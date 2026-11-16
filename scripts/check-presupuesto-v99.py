@@ -55,7 +55,9 @@ def _texto(documento: Path | None = None) -> str:
     """The document, or a clean failure: a missing budget is not a neutral state."""
     objetivo = documento or DOC
     if not objetivo.is_file():
-        raise SystemExit(f"no existe {objetivo.relative_to(ROOT)}: el presupuesto no esta declarado")
+        raise SystemExit(
+            f"no existe {objetivo.relative_to(ROOT)}: el presupuesto no esta declarado"
+        )
     return objetivo.read_text(encoding="utf-8")
 
 

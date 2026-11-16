@@ -18,7 +18,7 @@ import os
 import shutil
 import subprocess
 import sys
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -53,6 +53,62 @@ RESERVA_RAM_GB = 32.0
 RESERVA_HILOS = 4
 
 
+#: Las sondas de PowerShell, como constantes.
+#:
+#: Estan aqui y no dentro de las funciones porque una cadena de 160 caracteres esconde su propio
+#: error de tipeo, y porque leidas juntas son la lista de lo que se le pregunta al sistema. Ninguna
+#: se ejecuta sin pasar por `_ps`.
+PS_CPU = (
+    "$c=Get-CimInstance Win32_Processor; "
+    "'{0}|{1}|{2}' -f $c.Name,$c.NumberOfCores,$c.NumberOfLogicalProcessors"
+)
+PS_RAM_TOTAL = "[math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB,2)"
+PS_RAM_LIBRE = "[math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB,2)"
+PS_IGPU = (
+    "(Get-CimInstance Win32_VideoController "
+    "| Where-Object { $_.Name -notmatch 'NVIDIA' } | Select-Object -First 1).Name"
+)
+PS_NPU_PNP = (
+    "(Get-PnpDevice -Class ComputeAccelerator -ErrorAction SilentlyContinue "
+    "| Select-Object -First 1).FriendlyName"
+)
+PS_NPU_NOMBRE = (
+    "(Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue "
+    "| Where-Object { $_.Name -match 'AI Boost|VPU|Neural|NPU' } | Select-Object -First 1).Name"
+)
+
+
+#: Las sondas de PowerShell, como constantes.
+#:
+#: Estan aqui y no dentro de las funciones porque una cadena de 170 caracteres esconde su propio
+#: error de tipeo, y porque leidas juntas son la lista de lo que se le pregunta al sistema. Ninguna
+#: se ejecuta sin pasar por `_ps`.
+PS_CPU = (
+    "$c=Get-CimInstance Win32_Processor; "
+    "'{0}|{1}|{2}' -f $c.Name,$c.NumberOfCores,$c.NumberOfLogicalProcessors"
+)
+PS_IGPU = (
+    "(Get-CimInstance Win32_VideoController "
+    "| Where-Object { $_.Name -notmatch 'NVIDIA' } | Select-Object -First 1).Name"
+)
+PS_NPU_PNP = (
+    "(Get-PnpDevice -Class ComputeAccelerator -ErrorAction SilentlyContinue "
+    "| Select-Object -First 1).FriendlyName"
+)
+PS_NPU_NOMBRE = (
+    "(Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue "
+    "| Where-Object { $_.Name -match 'AI Boost|VPU|Neural|NPU' } | Select-Object -First 1).Name"
+)
+
+
+def _primera_linea(texto: str) -> str | None:
+    """La primera linea no vacia de una salida, o `None`. Existe para que el campo quepa en 100."""
+    for linea in texto.splitlines():
+        if linea.strip():
+            return linea.strip()
+    return None
+
+
 def _corre(cmd: list[str], timeout: int = 60, entorno: dict | None = None) -> dict:
     try:
         p = subprocess.run(
@@ -63,8 +119,13 @@ def _corre(cmd: list[str], timeout: int = 60, entorno: dict | None = None) -> di
             encoding="utf-8",
             errors="replace",
             env=entorno,
+            check=False,
         )
-        return {"ok": p.returncode == 0, "out": (p.stdout or "").strip(), "err": (p.stderr or "").strip()}
+        return {
+            "ok": p.returncode == 0,
+            "out": (p.stdout or "").strip(),
+            "err": (p.stderr or "").strip(),
+        }
     except FileNotFoundError:
         return {"ok": False, "out": "", "err": "no existe"}
     except subprocess.TimeoutExpired:
@@ -77,7 +138,7 @@ def _ps(cmd: str) -> str:
 
 
 def cpu() -> dict:
-    datos = _ps("$c=Get-CimInstance Win32_Processor; '{0}|{1}|{2}' -f $c.Name,$c.NumberOfCores,$c.NumberOfLogicalProcessors")
+    datos = _ps(PS_CPU)
     if not datos:
         return {"detectado": False, "source": "Absent"}
     nombre, fisicos, logicos = [x.strip() for x in datos.split("|")]
@@ -93,8 +154,8 @@ def cpu() -> dict:
 
 
 def ram() -> dict:
-    datos = _ps("[math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB,2)")
-    libre = _ps("[math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB,2)")
+    datos = _ps(PS_RAM_TOTAL)
+    libre = _ps(PS_RAM_LIBRE)
     if not datos:
         return {"detectado": False, "source": "Absent"}
     total = float(datos.replace(",", "."))
@@ -108,7 +169,13 @@ def ram() -> dict:
 
 
 def gpu() -> dict:
-    r = _corre(["nvidia-smi", "--query-gpu=name,memory.total,memory.free,driver_version,compute_cap", "--format=csv,noheader"])
+    r = _corre(
+        [
+            "nvidia-smi",
+            "--query-gpu=name,memory.total,memory.free,driver_version,compute_cap",
+            "--format=csv,noheader",
+        ]
+    )
     if not r["ok"]:
         return {"detectado": False, "source": "Absent", "salida": r["err"]}
     p = [x.strip() for x in r["out"].replace("\n", ",").split(",")]
@@ -129,8 +196,12 @@ def gpu() -> dict:
 
 
 def igpu() -> dict:
-    datos = _ps("(Get-CimInstance Win32_VideoController | Where-Object { $_.Name -notmatch 'NVIDIA' } | Select-Object -First 1).Name")
-    return {"detectado": bool(datos), "nombre": datos or None, "source": "Detected" if datos else "Absent"}
+    datos = _ps(PS_IGPU)
+    return {
+        "detectado": bool(datos),
+        "nombre": datos or None,
+        "source": "Detected" if datos else "Absent",
+    }
 
 
 def npu() -> dict:
@@ -138,12 +209,14 @@ def npu() -> dict:
     intentos = []
 
     # 1) El dispositivo en el arbol de PnP.
-    pnp = _ps("(Get-PnpDevice -Class ComputeAccelerator -ErrorAction SilentlyContinue | Select-Object -First 1).FriendlyName")
+    pnp = _ps(PS_NPU_PNP)
     intentos.append({"sonda": "Get-PnpDevice -Class ComputeAccelerator", "resultado": pnp or None})
 
     # 2) El nombre en la lista de dispositivos del sistema.
-    devs = _ps("(Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'AI Boost|VPU|Neural|NPU' } | Select-Object -First 1).Name")
-    intentos.append({"sonda": "Win32_PnPEntity con AI Boost|VPU|Neural|NPU", "resultado": devs or None})
+    devs = _ps(PS_NPU_NOMBRE)
+    intentos.append(
+        {"sonda": "Win32_PnPEntity con AI Boost|VPU|Neural|NPU", "resultado": devs or None}
+    )
 
     # 3) OpenVINO: la via normal de Intel para medir TOPS.
     ov = shutil.which("benchmark_app")
@@ -169,9 +242,12 @@ def npu() -> dict:
         "por_que_no_se_mide": (
             None
             if hay_medida
-            else "no hay OpenVINO ni una herramienta de medida del NPU instalada, y el unico escritor "
-            "de `npu_tops` en el arbol es `ProfileOptions::with_npu_tops`, que marca el campo "
-            "`Declared` por construccion (D99-S5)"
+            else (
+                "no hay OpenVINO ni una herramienta de medida del NPU instalada, y el "
+                "unico escritor de `npu_tops` en el arbol es "
+                "`ProfileOptions::with_npu_tops`, que marca el campo `Declared` por "
+                "construccion (D99-S5)"
+            )
         ),
         "intentos": intentos,
     }
@@ -194,7 +270,7 @@ def binario(ruta: Path) -> dict:
         "mb": round(ruta.stat().st_size / 1e6, 2),
         "list_devices_literal": salida,
         "ve_la_tarjeta": "(none)" not in salida and "CUDA" in salida,
-        "version_literal": (v["out"] or v["err"]).splitlines()[0] if (v["out"] or v["err"]) else None,
+        "version_literal": _primera_linea(v["out"] or v["err"]),
     }
 
 
@@ -216,14 +292,15 @@ def main() -> int:
 
     doc = {
         "_about": (
-            "Lo que el silicio de esta maquina tiene, campo por campo, con su FieldSource y la salida "
-            "literal de cada sonda. Es el artefacto de T91 (el inventario) y T92 (el techo del chipset)."
+            "Lo que el silicio de esta maquina tiene, campo por campo, con su FieldSource "
+            "y la salida literal de cada sonda. Es el artefacto de T91 (el inventario) y "
+            "T92 (el techo del chipset)."
         ),
         "_generated_by": "scripts/silicio-v99.py",
         "ronda": 99,
         "mitad": "silicio",
         "tickets": ["T91", "T92", "T101"],
-        "fecha": date.today().isoformat(),
+        "fecha": datetime.now(timezone.utc).date().isoformat(),
         "medido_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "vocabulario_de_fuente": {
             "Measured": "medido por un benchmark de este script o del crate",
@@ -253,9 +330,10 @@ def main() -> int:
             ),
             "lo_impone_algun_codigo": False,
             "por_que_no": (
-                "host_guard.rs decide Continue/Downgrade/Pause a partir de un `current_load` que le "
-                "pasa quien llama, con umbrales 0,70/0,80/0,85, y su propio docstring registra que no "
-                "impone limites del sistema operativo. El presupuesto se mide, no se garantiza."
+                "host_guard.rs decide Continue/Downgrade/Pause a partir de un "
+                "`current_load` que le pasa quien llama, con umbrales 0,70/0,80/0,85, y "
+                "su propio docstring registra que no impone limites del sistema "
+                "operativo. El presupuesto se mide, no se garantiza."
             ),
         },
         "motor": {
@@ -274,14 +352,30 @@ def main() -> int:
 
     SALIDA.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    print(f"cpu   : {c.get('nombre')} · {c.get('nucleos_fisicos')}F/{c.get('nucleos_logicos')}L · smt {c.get('smt')} · {c.get('source')}")
-    print(f"ram   : {r.get('total_gb')} GB ({r.get('libre_gb')} libres) · asignables {r.get('asignables_despues_de_la_reserva')}")
-    print(f"gpu   : {g.get('nombre')} · {g.get('vram_total_mib')} MiB ({g.get('vram_libre_mib')} libres) · {g.get('source')}")
+    print(
+        f"cpu   : {c.get('nombre')} · {c.get('nucleos_fisicos')}F/"
+        f"{c.get('nucleos_logicos')}L · smt {c.get('smt')} · {c.get('source')}"
+    )
+    print(
+        f"ram   : {r.get('total_gb')} GB ({r.get('libre_gb')} libres) · asignables "
+        f"{r.get('asignables_despues_de_la_reserva')}"
+    )
+    print(
+        f"gpu   : {g.get('nombre')} · {g.get('vram_total_mib')} MiB "
+        f"({g.get('vram_libre_mib')} libres) · {g.get('source')}"
+    )
     print(f"igpu  : {ig.get('nombre')} · {ig.get('source')}")
-    print(f"npu   : presente {n.get('dispositivo_presente')} · medible {n.get('se_puede_medir')} · tops {n.get('tops')} · {n.get('source')}")
+    print(
+        f"npu   : presente {n.get('dispositivo_presente')} · "
+        f"medible {n.get('se_puede_medir')} · tops {n.get('tops')} · {n.get('source')}"
+    )
     print(f"bin cpu: existe {cpu_bin.get('existe')} · ve la tarjeta {cpu_bin.get('ve_la_tarjeta')}")
     print(f"bin gpu: existe {gpu_bin.get('existe')} · ve la tarjeta {gpu_bin.get('ve_la_tarjeta')}")
-    print(f"presupuesto: cabe {doc['presupuesto_de_dispositivo']['cabe']} · lo impone algun codigo {doc['presupuesto_de_dispositivo']['lo_impone_algun_codigo']}")
+    presupuesto = doc["presupuesto_de_dispositivo"]
+    print(
+        f"presupuesto: cabe {presupuesto['cabe']} · lo impone algun codigo "
+        f"{presupuesto['lo_impone_algun_codigo']}"
+    )
     print(f"escrito: {SALIDA.relative_to(RAIZ)}")
 
     if "--json" in sys.argv[1:]:

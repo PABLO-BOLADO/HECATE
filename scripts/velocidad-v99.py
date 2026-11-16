@@ -24,14 +24,13 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import statistics
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -69,16 +68,29 @@ def _entorno() -> dict:
 
 
 def _espera(puerto: int, limite: float = 120.0) -> bool:
-    """Espera a que el servidor conteste /health."""
+    """Espera a que el servidor conteste /health.
+
+    # Por que el `try` va en una funcion propia y no en el bucle
+
+    Un `try` dentro de un bucle paga su coste en cada vuelta, y aqui el bucle dura hasta dos
+    minutos sondeando cada medio segundo. La excepcion es lo normal en las primeras vueltas --el
+    motor esta cargando el modelo-- asi que la sonda se aisla y el bucle solo pregunta si funciono.
+    """
     inicio = time.monotonic()
     while time.monotonic() - inicio < limite:
-        try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{puerto}/health", timeout=2) as r:
-                if r.status == 200:
-                    return True
-        except (urllib.error.URLError, OSError):
-            time.sleep(0.5)
+        if _contesta(puerto):
+            return True
+        time.sleep(0.5)
     return False
+
+
+def _contesta(puerto: int) -> bool:
+    """Una sola sonda a /health. Devuelve `False` si el servidor aun no escucha."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{puerto}/health", timeout=2) as r:
+            return r.status == 200
+    except (urllib.error.URLError, OSError):
+        return False
 
 
 def _pide(puerto: int, prompt: str, sistema: str) -> dict:
@@ -109,7 +121,15 @@ def _pide(puerto: int, prompt: str, sistema: str) -> dict:
     }
 
 
-def _mide_brazo(nombre: str, binario: Path, puerto: int, capas: int, hilos: int, sistema: str) -> dict:
+def _mide_brazo(
+    nombre: str,
+    binario: Path,
+    puerto: int,
+    *,
+    capas: int,
+    hilos: int,
+    sistema: str,
+) -> dict:
     """Arranca el servidor, mide las tareas, lo para. Una corrida de un brazo."""
     if not binario.exists():
         return {"brazo": nombre, "error": f"no existe {binario}"}
@@ -130,7 +150,7 @@ def _mide_brazo(nombre: str, binario: Path, puerto: int, capas: int, hilos: int,
         "--no-warmup",
         "--log-disable",
     ]
-    proceso = subprocess.Popen(  # noqa: S603
+    proceso = subprocess.Popen(
         orden,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -222,7 +242,7 @@ def main() -> int:
         "_generated_by": "scripts/velocidad-v99.py --mide",
         "ronda": 99,
         "tickets": ["T111", "T112", "T113", "T114", "T115", "T116", "T117", "T118"],
-        "fecha": date.today().isoformat(),
+        "fecha": datetime.now(timezone.utc).date().isoformat(),
         "medido_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "backend": "cuda",
         "n_gpu_layers": CAPAS_GPU,
@@ -284,7 +304,9 @@ def main() -> int:
             ),
         },
     }
-    SALIDA.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    SALIDA.write_text(
+        json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
 
     print()
     print(f"cpu  : mediana {mediana_cpu:.4f} tok/s · agregado {agregado_cpu:.4f}")

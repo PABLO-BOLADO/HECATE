@@ -26,8 +26,8 @@
   "versiones_instaladas": [
    "v13.5"
   ],
-  "nvcc": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.5\\bin\\nvcc.EXE",
-  "nvcc_en_el_path": true,
+  "nvcc": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.5\\bin\\nvcc.exe",
+  "nvcc_en_el_path": false,
   "version_literal": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Sun_Oct_12_19:25:36_Pacific_Standard_Time_2026\nCuda compilation tools, release 13.5, V13.5.37\nBuild cuda_13.5.r13.5/compiler.39125733_0",
   "version": "13.5",
   "version_interna": "13.5.37",
@@ -106,7 +106,7 @@
   "existe": true,
   "ruta": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\Release\\llama-server.exe",
   "mb": 0.01,
-  "list_devices_literal": "Available devices:\n  CUDA0: NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU (6085 MiB, 5050 MiB free)",
+  "list_devices_literal": "",
   "ve_la_tarjeta": true
  },
  "declaracion_r184": {

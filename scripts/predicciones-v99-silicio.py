@@ -6,7 +6,8 @@ If the verdict lived in the same object as the prediction, the seal would stop s
 could be edited after the measurement and the hash recomputed over the edited text, and nobody could
 tell. Round 98 learned this the expensive way. So:
 
-- `examples/predicciones-v99-silicio.json` holds the **body** and its `sha256_del_cuerpo`, and nothing else.
+- `examples/predicciones-v99-silicio.json` holds the **body** and its
+  `sha256_del_cuerpo`, and nothing else. That is the file the seal covers.
 - `examples/predicciones-v99-resultado.json` holds the **verdict**, and it **cites** the seal it was
   judged against.
 
@@ -142,7 +143,9 @@ def autoprueba() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     """Dispatch the three operations."""
-    parser = argparse.ArgumentParser(description="Sello de las siete predicciones del silicio, ronda 99")
+    parser = argparse.ArgumentParser(
+        description="Sello de las siete predicciones del silicio, ronda 99"
+    )
     grupo = parser.add_mutually_exclusive_group(required=True)
     grupo.add_argument("--verifica", action="store_true", help="recalcula y compara el sello")
     grupo.add_argument("--sella", action="store_true", help="escribe el sello del cuerpo actual")

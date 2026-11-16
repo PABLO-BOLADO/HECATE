@@ -9,7 +9,7 @@
   "T101"
  ],
  "fecha": "2026-11-16",
- "medido_en": "2026-11-16T16:36:43+00:00",
+ "medido_en": "2026-11-16T16:52:44+00:00",
  "vocabulario_de_fuente": {
   "Measured": "medido por un benchmark de este script o del crate",
   "Detected": "reportado por el sistema operativo o el driver",
@@ -29,7 +29,7 @@
  "ram": {
   "detectado": true,
   "total_gb": 63.49,
-  "libre_gb": 32.86,
+  "libre_gb": 31.56,
   "asignables_despues_de_la_reserva": 31.49,
   "source": "Detected"
  },

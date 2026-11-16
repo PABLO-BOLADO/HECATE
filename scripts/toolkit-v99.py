@@ -19,7 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
-from datetime import date
+from datetime import datetime, timezone
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -36,8 +36,21 @@ LLAMA = Path("C:/hecate-engines/llama.cpp")
 def _corre(cmd: list[str], timeout: int = 120) -> dict:
     """Ejecuta y devuelve stdout, stderr y el codigo, sin lanzar."""
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="replace")
-        return {"ok": p.returncode == 0, "rc": p.returncode, "out": (p.stdout or "").strip(), "err": (p.stderr or "").strip()}
+        p = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        return {
+            "ok": p.returncode == 0,
+            "rc": p.returncode,
+            "out": (p.stdout or "").strip(),
+            "err": (p.stderr or "").strip(),
+        }
     except FileNotFoundError:
         return {"ok": False, "rc": None, "out": "", "err": "no existe el ejecutable"}
     except subprocess.TimeoutExpired:
@@ -61,7 +74,13 @@ def _nvcc() -> Path | None:
 
 
 def driver() -> dict:
-    r = _corre(["nvidia-smi", "--query-gpu=driver_version,name,memory.total,compute_cap", "--format=csv,noheader"])
+    r = _corre(
+        [
+            "nvidia-smi",
+            "--query-gpu=driver_version,name,memory.total,compute_cap",
+            "--format=csv,noheader",
+        ]
+    )
     if not r["ok"]:
         return {"detectado": False, "salida": r["err"], "nvidia_smi": shutil.which("nvidia-smi")}
     partes = [p.strip() for p in r["out"].split(",")]
@@ -103,8 +122,12 @@ def toolkit() -> dict:
     d["version_interna"] = m.group(2) if m else None
     arq = _corre([str(nvcc), "--list-gpu-arch"])
     coc = _corre([str(nvcc), "--list-gpu-code"])
-    d["arquitecturas"] = [l.strip() for l in arq["out"].splitlines() if l.strip().startswith("compute_")]
-    d["codigos"] = [l.strip() for l in coc["out"].splitlines() if l.strip().startswith("sm_")]
+    d["arquitecturas"] = [
+        linea.strip() for linea in arq["out"].splitlines() if linea.strip().startswith("compute_")
+    ]
+    d["codigos"] = [
+        linea.strip() for linea in coc["out"].splitlines() if linea.strip().startswith("sm_")
+    ]
     return d
 
 
@@ -135,7 +158,8 @@ def compilador_host() -> dict:
     cl_instalado = _cl_instalado()
     gxx = shutil.which("g++")
     vcvars = Path(
-        r"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
+        r"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build"
+        r"\vcvars64.bat"
     )
     integracion = Path(
         r"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170"
@@ -161,7 +185,10 @@ def comprobacion_de_arquitectura(disp: dict, tk: dict) -> dict:
     """T99: la sm_ del dispositivo tiene que estar en lo que nvcc sabe emitir."""
     cc = disp.get("compute_cap")
     if not cc or not tk.get("codigos"):
-        return {"comprobable": False, "por_que": "falta la compute capability o la lista de codigos"}
+        return {
+            "comprobable": False,
+            "por_que": "falta la compute capability o la lista de codigos",
+        }
     sm = "sm_" + cc.replace(".", "")
     return {
         "comprobable": True,
@@ -223,7 +250,7 @@ def main() -> int:
         "_generated_by": "scripts/toolkit-v99.py",
         "ronda": 99,
         "tickets": ["T95", "T97", "T98", "T99", "T100", "T101", "T102"],
-        "fecha": date.today().isoformat(),
+        "fecha": datetime.now(timezone.utc).date().isoformat(),
         "driver": disp,
         "toolkit": tk,
         "compilador_host": host,
@@ -254,7 +281,9 @@ def main() -> int:
         }
     elif not host["integracion_cuda_msbuild"]:
         doc["bloqueo"] = {
-            "cual": "MSBuild no tiene la integracion de CUDA (CUDA se instalo antes que Visual Studio)",
+            "cual": (
+                "MSBuild no tiene la integracion de CUDA (CUDA se instalo antes que Visual Studio)"
+            ),
             "medido": True,
             "se_arregla": (
                 "copiar extras/visual_studio_integration/MSBuildExtensions al directorio "
@@ -276,9 +305,18 @@ def main() -> int:
 
     SALIDA.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    print(f"driver      : {disp.get('driver_version')} · CUDA UMD {disp.get('cuda_umd_del_driver')} · {disp.get('gpu')}")
-    print(f"toolkit     : {tk.get('versiones_instaladas')} · nvcc {tk.get('version')} en el PATH: {tk.get('nvcc_en_el_path')}")
-    print(f"arquitectura: dispositivo {arq.get('dispositivo')} -> {arq.get('sm_necesaria')} · en nvcc: {arq.get('esta_en_nvcc')}")
+    print(
+        f"driver      : {disp.get('driver_version')} · CUDA UMD "
+        f"{disp.get('cuda_umd_del_driver')} · {disp.get('gpu')}"
+    )
+    print(
+        f"toolkit     : {tk.get('versiones_instaladas')} · nvcc {tk.get('version')} "
+        f"en el PATH: {tk.get('nvcc_en_el_path')}"
+    )
+    print(
+        f"arquitectura: dispositivo {arq.get('dispositivo')} -> "
+        f"{arq.get('sm_necesaria')} · en nvcc: {arq.get('esta_en_nvcc')}"
+    )
     print(f"host        : cl {host['cl_en_el_path']} · g++ {host['gxx_en_el_path']}")
     print(f"fuente      : {src.get('commit')} · sucio: {src.get('arbol_sucio')}")
     print(f"build-gpu   : existe {gpu.get('existe')} · ve la tarjeta: {gpu.get('ve_la_tarjeta')}")

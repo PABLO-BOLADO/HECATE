@@ -9044,10 +9044,14 @@ def _backend_declarado() -> bool:
     datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
     problemas: list[str] = []
 
-    for campo in ("backend", "n_gpu_layers", "vram_disponible_mib"):
-        if campo not in datos:
-            problemas.append(f"el artefacto no publica `{campo}` (R184.1)")
+    problemas.extend(
+        f"el artefacto no publica `{campo}` (R184.1)"
+        for campo in ("backend", "n_gpu_layers", "vram_disponible_mib")
+        if campo not in datos
+    )
 
+    # El campo se valida una vez, fuera del bucle, para que el mensaje de fallo pueda nombrar
+    # tambien lo que si es aceptable.
     backend = str(datos.get("backend") or "").strip().lower()
     if backend and backend not in BACKENDS_EJECUTABLES:
         problemas.append(
@@ -9133,7 +9137,11 @@ def _veredicto_con_instrumento() -> bool:
         candidatos = [parte for parte in instrumento.replace(",", " ").split() if "/" in parte]
         for candidato in candidatos:
             limpio = candidato.strip("()[]`\"'.")
-            if limpio and not (RAIZ / limpio).exists() and not limpio.startswith(("python", "bash")):
+            if (
+                limpio
+                and not (RAIZ / limpio).exists()
+                and not limpio.startswith(("python", "bash"))
+            ):
                 problemas.append(
                     f"el instrumento nombra `{limpio}`, que no existe en el repositorio (R185.3)"
                 )
@@ -9179,13 +9187,17 @@ def _corridas_de_la_puerta() -> bool:
     datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
     corridas = datos.get("corridas_de_la_puerta") or []
     if not corridas:
-        return _falla("regla 186", "no hay ninguna corrida declarada", ["`corridas_de_la_puerta` vacio"])
+        return _falla(
+            "regla 186", "no hay ninguna corrida declarada", ["`corridas_de_la_puerta` vacio"]
+        )
     problemas: list[str] = []
 
-    for i, corrida in enumerate(corridas):
-        for campo in ("pasos", "sin_rust", "sin_python", "fast"):
-            if campo not in corrida:
-                problemas.append(f"corrida {i}: no declara `{campo}` (R186.2)")
+    problemas.extend(
+        f"corrida {i}: no declara `{campo}` (R186.2)"
+        for i, corrida in enumerate(corridas)
+        for campo in ("pasos", "sin_rust", "sin_python", "fast")
+        if campo not in corrida
+    )
 
     normales = [c for c in corridas if not c.get("fast")]
     rapidas = [c for c in corridas if c.get("fast")]
@@ -9202,7 +9214,9 @@ def _corridas_de_la_puerta() -> bool:
     if buena is not None:
         cita = next((c for c in corridas if c.get("id") == buena), None)
         if cita is None:
-            problemas.append(f"`corrida_buena` cita `{buena}`, que no esta entre las corridas (R186.4)")
+            problemas.append(
+                f"`corrida_buena` cita `{buena}`, que no esta entre las corridas (R186.4)"
+            )
         elif cita.get("fast"):
             problemas.append(
                 f"la corrida citada como buena (`{buena}`) lleva `fast`: una puerta con la bandera "
@@ -9259,8 +9273,8 @@ def _bytes_de_la_trama() -> bool:
     if isinstance(trama, int | float) and isinstance(ahorrados, int | float) and trama > 0:
         if ahorrados > trama:
             problemas.append(
-                f"se ahorran {ahorrados} bytes de una trama de {trama}: el ahorro no cabe en lo que "
-                "se ahorra (R187.2)"
+                f"se ahorran {ahorrados} bytes de una trama de {trama}: el ahorro no cabe en lo "
+                "que se ahorra (R187.2)"
             )
         publicado = datos.get("porcentaje")
         if publicado is not None:
