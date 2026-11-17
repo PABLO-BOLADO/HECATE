@@ -66,7 +66,6 @@ that did not close are named at the end of this section, with the command they a
 T46 and T47 (`arnes-v100.py`), T48–T50 (`laboratorio-v100.py`), T51 (`prompt-final-v100.py`),
 T52 and T57 (`deuda-v100.py`), T53 (the debt document itself), T58 (this record, which closes last).
 
-
 ## 4 · The three findings the phase owes the round
 
 **1 · R188's check did not exist in the tree.** The phase-16 record of round 99 listed five rules and

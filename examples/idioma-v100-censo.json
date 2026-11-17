@@ -1,0 +1,4796 @@
+{
+ "_about": "R170 y R178: el idioma se mide por secuencias de palabras funcion y el baseline no puede crecer. Los dos denominadores se publican, no se reconcilian",
+ "_generated_by": "python scripts/idioma-v100.py --censo",
+ "ronda": 100,
+ "tickets": [
+  "T5",
+  "T6",
+  "T13",
+  "T19",
+  "T24",
+  "T30"
+ ],
+ "generaciones": 0,
+ "por_que_cero_generaciones": "el instrumento mide texto versionado con `git ls-files`; no llama a ningun modelo",
+ "medido": true,
+ "instrumento": "scripts/idioma-v98.py (reutilizado: no se escribe un segundo contador)",
+ "secuencias": [
+  "a la",
+  "al que",
+  "con el",
+  "con la",
+  "de la",
+  "de las",
+  "de los",
+  "del que",
+  "en el",
+  "en la",
+  "es que",
+  "lo que",
+  "no se",
+  "para que",
+  "por el",
+  "por la",
+  "que se",
+  "se ha"
+ ],
+ "umbral": 0.0005,
+ "resolucion": "una secuencia en 2 000 palabras; por debajo de eso el instrumento no distingue un documento en espanol de uno en ingles (R126)",
+ "censo": {
+  "md_versionados_medidos": 1032,
+  "documentos_sin_secuencias": 88,
+  "documentos_por_encima_del_umbral": 943,
+  "documentos_sin_tildes": 95,
+  "palabras_totales": 843266,
+  "palabras_por_encima_del_umbral": 757461
+ },
+ "dos_denominadores": {
+  "censo_md_versionados": 1032,
+  "metrics_docs_count": 1020,
+  "divergencia": 12,
+  "por_que_no_coinciden": "`docs_count` cuenta `docs/**/*.md`; el censo cuenta todo `.md` versionado, `rounds/`, `paper/` y el resto incluidos. Forzar la igualdad seria elegir el denominador despues de ver el numerador (R176)"
+ },
+ "el_cambio_de_signo": {
+  "que_significa": "el censo de la ronda 99 midio 942 documentos y 754 357 palabras por encima del umbral. La ronda 100 puede bajar ese numero de dos maneras y solo una es progreso: traduciendo (el documento sale de la lista) o midiendo menos documentos (el denominador baja). Se publica cual de las dos ocurrio",
+  "como_se_distingue": "md_versionados_medidos crece o no, y la lista sellada no crece nunca"
+ },
+ "baseline": {
+  "documentos": [
+   {
+    "ruta": ".github/copilot-instructions.md",
+    "palabras": 2157,
+    "ratio": 0.029671
+   },
+   {
+    "ruta": "CHANGELOG.md",
+    "palabras": 46794,
+    "ratio": 0.028273
+   },
+   {
+    "ruta": "crates/experimental/README.md",
+    "palabras": 172,
+    "ratio": 0.02907
+   },
+   {
+    "ruta": "docker/README.md",
+    "palabras": 703,
+    "ratio": 0.027027
+   },
+   {
+    "ruta": "docs/README.md",
+    "palabras": 350,
+    "ratio": 0.011429
+   },
+   {
+    "ruta": "docs/adr/0001-acceleration-ratio.md",
+    "palabras": 1252,
+    "ratio": 0.030351
+   },
+   {
+    "ruta": "docs/adr/0002-host-guarantee.md",
+    "palabras": 1484,
+    "ratio": 0.03504
+   },
+   {
+    "ruta": "docs/adr/0003-halda-scheduling.md",
+    "palabras": 590,
+    "ratio": 0.023729
+   },
+   {
+    "ruta": "docs/adr/0004-backend-federation.md",
+    "palabras": 497,
+    "ratio": 0.022133
+   },
+   {
+    "ruta": "docs/adr/0005-moe-sharding.md",
+    "palabras": 572,
+    "ratio": 0.033217
+   },
+   {
+    "ruta": "docs/adr/0006-telomerase.md",
+    "palabras": 544,
+    "ratio": 0.029412
+   },
+   {
+    "ruta": "docs/adr/0007-growth.md",
+    "palabras": 498,
+    "ratio": 0.026104
+   },
+   {
+    "ruta": "docs/adr/0008-transport.md",
+    "palabras": 604,
+    "ratio": 0.039735
+   },
+   {
+    "ruta": "docs/adr/0009-transport-decision.md",
+    "palabras": 502,
+    "ratio": 0.021912
+   },
+   {
+    "ruta": "docs/adr/0010-free-threading-decision.md",
+    "palabras": 406,
+    "ratio": 0.017241
+   },
+   {
+    "ruta": "docs/adr/0011-tensorrt-decision.md",
+    "palabras": 397,
+    "ratio": 0.035264
+   },
+   {
+    "ruta": "docs/adr/0012-signed-gossip.md",
+    "palabras": 639,
+    "ratio": 0.021909
+   },
+   {
+    "ruta": "docs/adr/0013-quic-emulated-measurement.md",
+    "palabras": 984,
+    "ratio": 0.020325
+   },
+   {
+    "ruta": "docs/adr/0014-multi-stream-transport.md",
+    "palabras": 1132,
+    "ratio": 0.015901
+   },
+   {
+    "ruta": "docs/adr/0015-verdict-no-multiplexing.md",
+    "palabras": 776,
+    "ratio": 0.033505
+   },
+   {
+    "ruta": "docs/adr/0016-skill-moe-routing.md",
+    "palabras": 847,
+    "ratio": 0.029516
+   },
+   {
+    "ruta": "docs/adr/0017-compact-codec.md",
+    "palabras": 1303,
+    "ratio": 0.026861
+   },
+   {
+    "ruta": "docs/adr/0018-transport-frame-length.md",
+    "palabras": 753,
+    "ratio": 0.039841
+   },
+   {
+    "ruta": "docs/adr/0019-peer-verification-and-aggregation.md",
+    "palabras": 737,
+    "ratio": 0.028494
+   },
+   {
+    "ruta": "docs/adr/0020-ncm-decision.md",
+    "palabras": 1038,
+    "ratio": 0.015414
+   },
+   {
+    "ruta": "docs/adr/0021-tls-ingress.md",
+    "palabras": 965,
+    "ratio": 0.019689
+   },
+   {
+    "ruta": "docs/adr/0022-pipeline-failover.md",
+    "palabras": 1715,
+    "ratio": 0.029155
+   },
+   {
+    "ruta": "docs/adr/0023-four-modes-disposition.md",
+    "palabras": 775,
+    "ratio": 0.019355
+   },
+   {
+    "ruta": "docs/adr/0024-ncm-vs-llm.md",
+    "palabras": 1008,
+    "ratio": 0.026786
+   },
+   {
+    "ruta": "docs/adr/0025-ncm-final-decision.md",
+    "palabras": 1365,
+    "ratio": 0.027839
+   },
+   {
+    "ruta": "docs/adr/0026-bis-pluricellular-ontology-v2.md",
+    "palabras": 954,
+    "ratio": 0.031447
+   },
+   {
+    "ruta": "docs/adr/0026-pluricellular-ontology.md",
+    "palabras": 1448,
+    "ratio": 0.026243
+   },
+   {
+    "ruta": "docs/adr/0026-ter-third-and-final-measurement.md",
+    "palabras": 789,
+    "ratio": 0.024081
+   },
+   {
+    "ruta": "docs/adr/0027-category-error-and-restoration.md",
+    "palabras": 1311,
+    "ratio": 0.034325
+   },
+   {
+    "ruta": "docs/adr/0028-next-phase.md",
+    "palabras": 777,
+    "ratio": 0.02574
+   },
+   {
+    "ruta": "docs/adr/0029-ceiling-is-policy-not-bank.md",
+    "palabras": 918,
+    "ratio": 0.021786
+   },
+   {
+    "ruta": "docs/adr/0031-fallback-does-not-capture.md",
+    "palabras": 851,
+    "ratio": 0.034078
+   },
+   {
+    "ruta": "docs/adr/0032-what-was-built-and-what-cannot-be.md",
+    "palabras": 854,
+    "ratio": 0.035129
+   },
+   {
+    "ruta": "docs/adr/0033-judge-length-bias.md",
+    "palabras": 473,
+    "ratio": 0.033827
+   },
+   {
+    "ruta": "docs/adr/0034-judge-choice.md",
+    "palabras": 635,
+    "ratio": 0.03937
+   },
+   {
+    "ruta": "docs/adr/0035-diagnosis-revised.md",
+    "palabras": 889,
+    "ratio": 0.03712
+   },
+   {
+    "ruta": "docs/adr/0036-organization-state.md",
+    "palabras": 801,
+    "ratio": 0.033708
+   },
+   {
+    "ruta": "docs/adr/0037-release-v38.md",
+    "palabras": 644,
+    "ratio": 0.041925
+   },
+   {
+    "ruta": "docs/adr/0040-non-negotiable-rules.md",
+    "palabras": 1491,
+    "ratio": 0.034876
+   },
+   {
+    "ruta": "docs/adr/0042-thesis-v39.md",
+    "palabras": 857,
+    "ratio": 0.03734
+   },
+   {
+    "ruta": "docs/adr/0043-routing-line-closed.md",
+    "palabras": 987,
+    "ratio": 0.036474
+   },
+   {
+    "ruta": "docs/adr/0044-route-unblock-plans.md",
+    "palabras": 783,
+    "ratio": 0.033206
+   },
+   {
+    "ruta": "docs/adr/0045-backlog-is-finite.md",
+    "palabras": 636,
+    "ratio": 0.036164
+   },
+   {
+    "ruta": "docs/adr/0046-route-c-ring-and-arm64.md",
+    "palabras": 527,
+    "ratio": 0.032258
+   },
+   {
+    "ruta": "docs/adr/0047-route-a-hidden-states.md",
+    "palabras": 599,
+    "ratio": 0.045075
+   },
+   {
+    "ruta": "docs/adr/0048-papers-applied-and-closed.md",
+    "palabras": 507,
+    "ratio": 0.045365
+   },
+   {
+    "ruta": "docs/adr/0049-capacities-that-never-existed.md",
+    "palabras": 409,
+    "ratio": 0.03912
+   },
+   {
+    "ruta": "docs/adr/0050-route-b-scope.md",
+    "palabras": 468,
+    "ratio": 0.040598
+   },
+   {
+    "ruta": "docs/adr/0051-hardware-is-not-simulated.md",
+    "palabras": 381,
+    "ratio": 0.031496
+   },
+   {
+    "ruta": "docs/adr/0052-release-v40.md",
+    "palabras": 561,
+    "ratio": 0.032086
+   },
+   {
+    "ruta": "docs/adr/0053-route-b-falsified.md",
+    "palabras": 497,
+    "ratio": 0.032193
+   },
+   {
+    "ruta": "docs/adr/0054-route-c-nature-changed.md",
+    "palabras": 560,
+    "ratio": 0.025
+   },
+   {
+    "ruta": "docs/adr/0055-no-orphan-tickets.md",
+    "palabras": 569,
+    "ratio": 0.035149
+   },
+   {
+    "ruta": "docs/adr/0056-release-v401.md",
+    "palabras": 532,
+    "ratio": 0.043233
+   },
+   {
+    "ruta": "docs/adr/0057-route-d.md",
+    "palabras": 765,
+    "ratio": 0.036601
+   },
+   {
+    "ruta": "docs/adr/0058-release-v402.md",
+    "palabras": 661,
+    "ratio": 0.036309
+   },
+   {
+    "ruta": "docs/adr/0059-capacity-metric.md",
+    "palabras": 771,
+    "ratio": 0.023346
+   },
+   {
+    "ruta": "docs/adr/0060-release-v403.md",
+    "palabras": 552,
+    "ratio": 0.019928
+   },
+   {
+    "ruta": "docs/adr/0061-hardware-deferred.md",
+    "palabras": 824,
+    "ratio": 0.025485
+   },
+   {
+    "ruta": "docs/adr/0062-web-api-latency.md",
+    "palabras": 1016,
+    "ratio": 0.04626
+   },
+   {
+    "ruta": "docs/adr/0063-intelligence-scaling.md",
+    "palabras": 990,
+    "ratio": 0.032323
+   },
+   {
+    "ruta": "docs/adr/0064-r38-not-met-v411.md",
+    "palabras": 631,
+    "ratio": 0.045959
+   },
+   {
+    "ruta": "docs/adr/0065-r38-met-v410.md",
+    "palabras": 629,
+    "ratio": 0.042925
+   },
+   {
+    "ruta": "docs/adr/0066-thresholds-renegotiated.md",
+    "palabras": 1039,
+    "ratio": 0.033686
+   },
+   {
+    "ruta": "docs/adr/0067-thesis-reframed.md",
+    "palabras": 513,
+    "ratio": 0.040936
+   },
+   {
+    "ruta": "docs/adr/0068-metric-integrity.md",
+    "palabras": 863,
+    "ratio": 0.028969
+   },
+   {
+    "ruta": "docs/adr/0069-release-policy.md",
+    "palabras": 602,
+    "ratio": 0.038206
+   },
+   {
+    "ruta": "docs/adr/0070-close-every-ticket.md",
+    "palabras": 415,
+    "ratio": 0.016867
+   },
+   {
+    "ruta": "docs/adr/0071-thesis-interstice-sum.md",
+    "palabras": 490,
+    "ratio": 0.040816
+   },
+   {
+    "ruta": "docs/adr/0072-profile-correction.md",
+    "palabras": 457,
+    "ratio": 0.026258
+   },
+   {
+    "ruta": "docs/adr/0073-specialized-vs-multipotential.md",
+    "palabras": 380,
+    "ratio": 0.015789
+   },
+   {
+    "ruta": "docs/adr/0074-hours-and-hardware-estimate.md",
+    "palabras": 362,
+    "ratio": 0.041436
+   },
+   {
+    "ruta": "docs/adr/0075-remaining-tickets-v75.md",
+    "palabras": 1180,
+    "ratio": 0.031356
+   },
+   {
+    "ruta": "docs/adr/0076-release-v75.md",
+    "palabras": 819,
+    "ratio": 0.042735
+   },
+   {
+    "ruta": "docs/adr/0077-objective-at-fire.md",
+    "palabras": 653,
+    "ratio": 0.027565
+   },
+   {
+    "ruta": "docs/adr/0078-heterogeneous-roles.md",
+    "palabras": 603,
+    "ratio": 0.029851
+   },
+   {
+    "ruta": "docs/adr/0079-composite-bank.md",
+    "palabras": 550,
+    "ratio": 0.032727
+   },
+   {
+    "ruta": "docs/adr/0080-no-remeasure-thesis.md",
+    "palabras": 506,
+    "ratio": 0.035573
+   },
+   {
+    "ruta": "docs/adr/0081-two-outcomes-and-errors.md",
+    "palabras": 676,
+    "ratio": 0.028107
+   },
+   {
+    "ruta": "docs/adr/0082-release-v76.md",
+    "palabras": 577,
+    "ratio": 0.041594
+   },
+   {
+    "ruta": "docs/adr/0083-ttft-threshold-renegotiated.md",
+    "palabras": 684,
+    "ratio": 0.027778
+   },
+   {
+    "ruta": "docs/adr/0084-objective-at-fire-v2.md",
+    "palabras": 828,
+    "ratio": 0.030193
+   },
+   {
+    "ruta": "docs/adr/0085-two-bands.md",
+    "palabras": 437,
+    "ratio": 0.029748
+   },
+   {
+    "ruta": "docs/adr/0086-specialization-matrix.md",
+    "palabras": 627,
+    "ratio": 0.022329
+   },
+   {
+    "ruta": "docs/adr/0087-paper.md",
+    "palabras": 501,
+    "ratio": 0.025948
+   },
+   {
+    "ruta": "docs/adr/0088-band-070-cause.md",
+    "palabras": 585,
+    "ratio": 0.022222
+   },
+   {
+    "ruta": "docs/adr/0090-release-v77.md",
+    "palabras": 791,
+    "ratio": 0.044248
+   },
+   {
+    "ruta": "docs/adr/0091-objective-v3.md",
+    "palabras": 463,
+    "ratio": 0.049676
+   },
+   {
+    "ruta": "docs/adr/0092-capacity-includes-composite.md",
+    "palabras": 529,
+    "ratio": 0.034026
+   },
+   {
+    "ruta": "docs/adr/0093-independent-validation-bank.md",
+    "palabras": 609,
+    "ratio": 0.037767
+   },
+   {
+    "ruta": "docs/adr/0094-composition-by-step.md",
+    "palabras": 554,
+    "ratio": 0.037906
+   },
+   {
+    "ruta": "docs/adr/0095-latency-instrument.md",
+    "palabras": 564,
+    "ratio": 0.033688
+   },
+   {
+    "ruta": "docs/adr/0096-specialists-with-criterion.md",
+    "palabras": 484,
+    "ratio": 0.035124
+   },
+   {
+    "ruta": "docs/adr/0097-latency-resolution-ceiling.md",
+    "palabras": 756,
+    "ratio": 0.037037
+   },
+   {
+    "ruta": "docs/adr/0098-homogeneous-format-bank.md",
+    "palabras": 525,
+    "ratio": 0.028571
+   },
+   {
+    "ruta": "docs/adr/0099-no-second-specialist.md",
+    "palabras": 495,
+    "ratio": 0.034343
+   },
+   {
+    "ruta": "docs/adr/0100-release-v78.md",
+    "palabras": 954,
+    "ratio": 0.039832
+   },
+   {
+    "ruta": "docs/adr/0101-objective-v4.md",
+    "palabras": 627,
+    "ratio": 0.036683
+   },
+   {
+    "ruta": "docs/adr/0102-blind-construction.md",
+    "palabras": 615,
+    "ratio": 0.03252
+   },
+   {
+    "ruta": "docs/adr/0103-statistical-power.md",
+    "palabras": 522,
+    "ratio": 0.024904
+   },
+   {
+    "ruta": "docs/adr/0104-fragile-or-artifact.md",
+    "palabras": 623,
+    "ratio": 0.05939
+   },
+   {
+    "ruta": "docs/adr/0105-pool-specialists.md",
+    "palabras": 536,
+    "ratio": 0.029851
+   },
+   {
+    "ruta": "docs/adr/0106-formulacion-cierre.md",
+    "palabras": 401,
+    "ratio": 0.012469
+   },
+   {
+    "ruta": "docs/adr/0107-release-v79.md",
+    "palabras": 567,
+    "ratio": 0.035273
+   },
+   {
+    "ruta": "docs/adr/0108-cell-communication.md",
+    "palabras": 549,
+    "ratio": 0.027322
+   },
+   {
+    "ruta": "docs/adr/0109-holistic-intelligence.md",
+    "palabras": 513,
+    "ratio": 0.031189
+   },
+   {
+    "ruta": "docs/adr/0110-release-v80.md",
+    "palabras": 491,
+    "ratio": 0.02444
+   },
+   {
+    "ruta": "docs/adr/0111-superiority-by-construction.md",
+    "palabras": 669,
+    "ratio": 0.025411
+   },
+   {
+    "ruta": "docs/adr/0112-cell-bus-in-ingress.md",
+    "palabras": 571,
+    "ratio": 0.043783
+   },
+   {
+    "ruta": "docs/adr/0113-multi-component-judge.md",
+    "palabras": 611,
+    "ratio": 0.03437
+   },
+   {
+    "ruta": "docs/adr/0114-pool-two-specialists.md",
+    "palabras": 534,
+    "ratio": 0.029963
+   },
+   {
+    "ruta": "docs/adr/0115-capacity-with-full-architecture.md",
+    "palabras": 634,
+    "ratio": 0.055205
+   },
+   {
+    "ruta": "docs/adr/0116-verdict-is-how-much.md",
+    "palabras": 439,
+    "ratio": 0.015945
+   },
+   {
+    "ruta": "docs/adr/0117-release-v81.md",
+    "palabras": 812,
+    "ratio": 0.028325
+   },
+   {
+    "ruta": "docs/adr/0118-capacity-4-axes.md",
+    "palabras": 1268,
+    "ratio": 0.037855
+   },
+   {
+    "ruta": "docs/adr/0119-artifact-path.md",
+    "palabras": 452,
+    "ratio": 0.030973
+   },
+   {
+    "ruta": "docs/adr/0120-r38-reformulated.md",
+    "palabras": 476,
+    "ratio": 0.029412
+   },
+   {
+    "ruta": "docs/adr/0121-blind-banks-v82.md",
+    "palabras": 687,
+    "ratio": 0.040757
+   },
+   {
+    "ruta": "docs/adr/0122-negative-control-v82.md",
+    "palabras": 845,
+    "ratio": 0.031953
+   },
+   {
+    "ruta": "docs/adr/0123-release-v82.md",
+    "palabras": 642,
+    "ratio": 0.034268
+   },
+   {
+    "ruta": "docs/adr/0125-coherence-vs-random.md",
+    "palabras": 592,
+    "ratio": 0.043919
+   },
+   {
+    "ruta": "docs/adr/0126-specialist-distinto.md",
+    "palabras": 363,
+    "ratio": 0.052342
+   },
+   {
+    "ruta": "docs/adr/0127-aggregation-composes.md",
+    "palabras": 506,
+    "ratio": 0.027668
+   },
+   {
+    "ruta": "docs/adr/0128-judge-correction-vs-agreement.md",
+    "palabras": 433,
+    "ratio": 0.050808
+   },
+   {
+    "ruta": "docs/adr/0129-diagnose-before-attacking.md",
+    "palabras": 516,
+    "ratio": 0.032946
+   },
+   {
+    "ruta": "docs/adr/0130-release-v83.md",
+    "palabras": 479,
+    "ratio": 0.037578
+   },
+   {
+    "ruta": "docs/adr/0131-when-corroboration-fires.md",
+    "palabras": 503,
+    "ratio": 0.055666
+   },
+   {
+    "ruta": "docs/adr/0132-verification-by-type.md",
+    "palabras": 347,
+    "ratio": 0.037464
+   },
+   {
+    "ruta": "docs/adr/0133-composition-bank-share.md",
+    "palabras": 368,
+    "ratio": 0.027174
+   },
+   {
+    "ruta": "docs/adr/0134-versatility-by-type.md",
+    "palabras": 338,
+    "ratio": 0.035503
+   },
+   {
+    "ruta": "docs/adr/0135-capacity-at-open-and-close.md",
+    "palabras": 395,
+    "ratio": 0.04557
+   },
+   {
+    "ruta": "docs/adr/0136-synthesis-by-type.md",
+    "palabras": 791,
+    "ratio": 0.049305
+   },
+   {
+    "ruta": "docs/adr/0137-release-v83-3.md",
+    "palabras": 321,
+    "ratio": 0.040498
+   },
+   {
+    "ruta": "docs/adr/0138-judge-reads-whole-answer.md",
+    "palabras": 482,
+    "ratio": 0.045643
+   },
+   {
+    "ruta": "docs/adr/0139-composition-by-steps.md",
+    "palabras": 317,
+    "ratio": 0.031546
+   },
+   {
+    "ruta": "docs/adr/0140-projection-verified.md",
+    "palabras": 331,
+    "ratio": 0.045317
+   },
+   {
+    "ruta": "docs/adr/0142-category-gain.md",
+    "palabras": 303,
+    "ratio": 0.029703
+   },
+   {
+    "ruta": "docs/adr/0143-release-v83-4.md",
+    "palabras": 306,
+    "ratio": 0.026144
+   },
+   {
+    "ruta": "docs/adr/0144-composable-banks.md",
+    "palabras": 339,
+    "ratio": 0.047198
+   },
+   {
+    "ruta": "docs/adr/0145-no-heuristic-decomposer.md",
+    "palabras": 295,
+    "ratio": 0.023729
+   },
+   {
+    "ruta": "docs/adr/0146-capacity-remide.md",
+    "palabras": 374,
+    "ratio": 0.050802
+   },
+   {
+    "ruta": "docs/adr/0147-creativity-measured.md",
+    "palabras": 385,
+    "ratio": 0.036364
+   },
+   {
+    "ruta": "docs/adr/0148-juez-auditoria.md",
+    "palabras": 351,
+    "ratio": 0.02849
+   },
+   {
+    "ruta": "docs/adr/0149-formula-respects-control.md",
+    "palabras": 574,
+    "ratio": 0.027875
+   },
+   {
+    "ruta": "docs/adr/0150-errata-0141.md",
+    "palabras": 302,
+    "ratio": 0.05298
+   },
+   {
+    "ruta": "docs/adr/0151-release-v83-5.md",
+    "palabras": 410,
+    "ratio": 0.041463
+   },
+   {
+    "ruta": "docs/adr/0152-ephemeral-port-flake.md",
+    "palabras": 478,
+    "ratio": 0.029289
+   },
+   {
+    "ruta": "docs/adr/0153-gate-in-worktree.md",
+    "palabras": 591,
+    "ratio": 0.037225
+   },
+   {
+    "ruta": "docs/adr/0154-one-concept-one-number.md",
+    "palabras": 558,
+    "ratio": 0.041219
+   },
+   {
+    "ruta": "docs/adr/0155-generation-budget.md",
+    "palabras": 530,
+    "ratio": 0.049057
+   },
+   {
+    "ruta": "docs/adr/0156-human-label.md",
+    "palabras": 629,
+    "ratio": 0.022258
+   },
+   {
+    "ruta": "docs/adr/0157-axis-resolution.md",
+    "palabras": 630,
+    "ratio": 0.039683
+   },
+   {
+    "ruta": "docs/adr/0158-push-cadence.md",
+    "palabras": 628,
+    "ratio": 0.042994
+   },
+   {
+    "ruta": "docs/adr/0159-release-decision.md",
+    "palabras": 823,
+    "ratio": 0.034022
+   },
+   {
+    "ruta": "docs/adr/0160-commit-per-phase.md",
+    "palabras": 430,
+    "ratio": 0.048837
+   },
+   {
+    "ruta": "docs/adr/0161-round-ledger.md",
+    "palabras": 425,
+    "ratio": 0.032941
+   },
+   {
+    "ruta": "docs/adr/0162-session-handoff.md",
+    "palabras": 322,
+    "ratio": 0.043478
+   },
+   {
+    "ruta": "docs/adr/0163-block-order.md",
+    "palabras": 400,
+    "ratio": 0.035
+   },
+   {
+    "ruta": "docs/adr/0164-ticket-ceiling.md",
+    "palabras": 409,
+    "ratio": 0.026895
+   },
+   {
+    "ruta": "docs/adr/0165-condition-derivation.md",
+    "palabras": 636,
+    "ratio": 0.040881
+   },
+   {
+    "ruta": "docs/adr/0166-bottleneck-with-table.md",
+    "palabras": 569,
+    "ratio": 0.042179
+   },
+   {
+    "ruta": "docs/adr/0167-verification-crosses-cells.md",
+    "palabras": 476,
+    "ratio": 0.033613
+   },
+   {
+    "ruta": "docs/adr/0168-ruta-v89.md",
+    "palabras": 605,
+    "ratio": 0.036364
+   },
+   {
+    "ruta": "docs/adr/0169-consenso-por-categoria.md",
+    "palabras": 477,
+    "ratio": 0.050314
+   },
+   {
+    "ruta": "docs/adr/0170-verificacion-adoptada.md",
+    "palabras": 660,
+    "ratio": 0.027273
+   },
+   {
+    "ruta": "docs/adr/0171-celula-3b.md",
+    "palabras": 617,
+    "ratio": 0.038898
+   },
+   {
+    "ruta": "docs/adr/0172-banco-compuesto-v89.md",
+    "palabras": 639,
+    "ratio": 0.046948
+   },
+   {
+    "ruta": "docs/adr/0173-release-decision.md",
+    "palabras": 552,
+    "ratio": 0.048913
+   },
+   {
+    "ruta": "docs/adr/0174-no-retired-instrument.md",
+    "palabras": 737,
+    "ratio": 0.035278
+   },
+   {
+    "ruta": "docs/adr/0175-board-ordering.md",
+    "palabras": 499,
+    "ratio": 0.036072
+   },
+   {
+    "ruta": "docs/adr/0176-instrument-change.md",
+    "palabras": 469,
+    "ratio": 0.051173
+   },
+   {
+    "ruta": "docs/adr/0177-adaptive-consultation.md",
+    "palabras": 506,
+    "ratio": 0.029644
+   },
+   {
+    "ruta": "docs/adr/0178-hardware-decision.md",
+    "palabras": 435,
+    "ratio": 0.029885
+   },
+   {
+    "ruta": "docs/adr/0179-control-corregido-por-su-artefacto.md",
+    "palabras": 803,
+    "ratio": 0.028643
+   },
+   {
+    "ruta": "docs/adr/0180-per-round-controls.md",
+    "palabras": 757,
+    "ratio": 0.042272
+   },
+   {
+    "ruta": "docs/adr/0181-techo-estructural.md",
+    "palabras": 829,
+    "ratio": 0.038601
+   },
+   {
+    "ruta": "docs/adr/0182-release-decision.md",
+    "palabras": 575,
+    "ratio": 0.031304
+   },
+   {
+    "ruta": "docs/adr/0183-instrument-matches-product.md",
+    "palabras": 472,
+    "ratio": 0.038136
+   },
+   {
+    "ruta": "docs/adr/0184-verbosity-lever.md",
+    "palabras": 535,
+    "ratio": 0.035514
+   },
+   {
+    "ruta": "docs/adr/0185-inverted-axis.md",
+    "palabras": 557,
+    "ratio": 0.035907
+   },
+   {
+    "ruta": "docs/adr/0186-rules-must-govern.md",
+    "palabras": 593,
+    "ratio": 0.037099
+   },
+   {
+    "ruta": "docs/adr/0187-curve-and-ceiling.md",
+    "palabras": 535,
+    "ratio": 0.035514
+   },
+   {
+    "ruta": "docs/adr/0188-hardware-recheck.md",
+    "palabras": 515,
+    "ratio": 0.036893
+   },
+   {
+    "ruta": "docs/adr/0189-cobertura-coste-correction.md",
+    "palabras": 403,
+    "ratio": 0.039702
+   },
+   {
+    "ruta": "docs/adr/0190-retired-instruments-charged.md",
+    "palabras": 739,
+    "ratio": 0.028417
+   },
+   {
+    "ruta": "docs/adr/0191-release-decision.md",
+    "palabras": 746,
+    "ratio": 0.038874
+   },
+   {
+    "ruta": "docs/adr/0192-one-generation-contract.md",
+    "palabras": 995,
+    "ratio": 0.044221
+   },
+   {
+    "ruta": "docs/adr/0193-non-wired-lever-debt.md",
+    "palabras": 631,
+    "ratio": 0.031696
+   },
+   {
+    "ruta": "docs/adr/0194-adoption-end-to-end.md",
+    "palabras": 610,
+    "ratio": 0.027869
+   },
+   {
+    "ruta": "docs/adr/0195-contract-coherence.md",
+    "palabras": 742,
+    "ratio": 0.055256
+   },
+   {
+    "ruta": "docs/adr/0196-table-counter.md",
+    "palabras": 637,
+    "ratio": 0.034537
+   },
+   {
+    "ruta": "docs/adr/0197-release-decision.md",
+    "palabras": 561,
+    "ratio": 0.044563
+   },
+   {
+    "ruta": "docs/adr/0198-errata-0197.md",
+    "palabras": 714,
+    "ratio": 0.029412
+   },
+   {
+    "ruta": "docs/adr/0199-contract-three-params.md",
+    "palabras": 525,
+    "ratio": 0.034286
+   },
+   {
+    "ruta": "docs/adr/0200-meta-units.md",
+    "palabras": 527,
+    "ratio": 0.037951
+   },
+   {
+    "ruta": "docs/adr/0201-truncated-arm.md",
+    "palabras": 568,
+    "ratio": 0.02993
+   },
+   {
+    "ruta": "docs/adr/0202-budget-priority.md",
+    "palabras": 567,
+    "ratio": 0.045855
+   },
+   {
+    "ruta": "docs/adr/0203-release-decision.md",
+    "palabras": 730,
+    "ratio": 0.028767
+   },
+   {
+    "ruta": "docs/adr/0205-funcion-sin-argumentos.md",
+    "palabras": 794,
+    "ratio": 0.041562
+   },
+   {
+    "ruta": "docs/adr/0206-condicion-con-rampa.md",
+    "palabras": 917,
+    "ratio": 0.043621
+   },
+   {
+    "ruta": "docs/adr/0207-release-decision.md",
+    "palabras": 839,
+    "ratio": 0.039333
+   },
+   {
+    "ruta": "docs/adr/0208-la-nota-se-paga-en-estructura.md",
+    "palabras": 910,
+    "ratio": 0.027473
+   },
+   {
+    "ruta": "docs/adr/0209-el-coste-esta-en-dos-categorias.md",
+    "palabras": 675,
+    "ratio": 0.034074
+   },
+   {
+    "ruta": "docs/adr/0210-la-nota-se-paga-en-longitud.md",
+    "palabras": 778,
+    "ratio": 0.03856
+   },
+   {
+    "ruta": "docs/adr/0211-el-eje-mide-empate.md",
+    "palabras": 944,
+    "ratio": 0.036017
+   },
+   {
+    "ruta": "docs/adr/0212-formato-neto-negativo.md",
+    "palabras": 1060,
+    "ratio": 0.034906
+   },
+   {
+    "ruta": "docs/adr/0213-el-eje-se-cobra-con-el-banco-entero.md",
+    "palabras": 925,
+    "ratio": 0.033514
+   },
+   {
+    "ruta": "docs/adr/0214-las-condiciones-del-minor.md",
+    "palabras": 780,
+    "ratio": 0.038462
+   },
+   {
+    "ruta": "docs/adr/0215-el-hardware-no-se-compra.md",
+    "palabras": 617,
+    "ratio": 0.017828
+   },
+   {
+    "ruta": "docs/adr/0216-release-decision.md",
+    "palabras": 793,
+    "ratio": 0.035309
+   },
+   {
+    "ruta": "docs/adr/0219-publishing-in-english.md",
+    "palabras": 865,
+    "ratio": 0.001156
+   },
+   {
+    "ruta": "docs/adr/0222-release-decision.md",
+    "palabras": 786,
+    "ratio": 0.001272
+   },
+   {
+    "ruta": "docs/adr/0226-the-decision-with-a-date.md",
+    "palabras": 836,
+    "ratio": 0.001196
+   },
+   {
+    "ruta": "docs/adr/0230-the-conclusion-the-fragments-were-taking.md",
+    "palabras": 851,
+    "ratio": 0.001175
+   },
+   {
+    "ruta": "docs/adr/0231-no-work-documents-outside-the-repository.md",
+    "palabras": 662,
+    "ratio": 0.039275
+   },
+   {
+    "ruta": "docs/adr/README.md",
+    "palabras": 20277,
+    "ratio": 0.02525
+   },
+   {
+    "ruta": "docs/architecture.md",
+    "palabras": 897,
+    "ratio": 0.015608
+   },
+   {
+    "ruta": "docs/architecture/backend-flags.md",
+    "palabras": 770,
+    "ratio": 0.025974
+   },
+   {
+    "ruta": "docs/architecture/branching.md",
+    "palabras": 661,
+    "ratio": 0.040847
+   },
+   {
+    "ruta": "docs/architecture/capacity-metric.md",
+    "palabras": 1978,
+    "ratio": 0.030839
+   },
+   {
+    "ruta": "docs/architecture/cell-health.md",
+    "palabras": 1120,
+    "ratio": 0.030357
+   },
+   {
+    "ruta": "docs/architecture/cell-roles.md",
+    "palabras": 736,
+    "ratio": 0.025815
+   },
+   {
+    "ruta": "docs/architecture/composite-task-format.md",
+    "palabras": 492,
+    "ratio": 0.026423
+   },
+   {
+    "ruta": "docs/architecture/construccion-ciega-v82.md",
+    "palabras": 702,
+    "ratio": 0.035613
+   },
+   {
+    "ruta": "docs/architecture/construccion-ciega.md",
+    "palabras": 691,
+    "ratio": 0.037627
+   },
+   {
+    "ruta": "docs/architecture/expert-catalog.md",
+    "palabras": 872,
+    "ratio": 0.022936
+   },
+   {
+    "ruta": "docs/architecture/ingress-flow-v81.md",
+    "palabras": 566,
+    "ratio": 0.031802
+   },
+   {
+    "ruta": "docs/architecture/juez-multi-componente-v81.md",
+    "palabras": 457,
+    "ratio": 0.028446
+   },
+   {
+    "ruta": "docs/architecture/pareto-dimensions.md",
+    "palabras": 596,
+    "ratio": 0.036913
+   },
+   {
+    "ruta": "docs/architecture/pesos-capacidad-v82.md",
+    "palabras": 424,
+    "ratio": 0.035377
+   },
+   {
+    "ruta": "docs/architecture/pipeline.md",
+    "palabras": 931,
+    "ratio": 0.027927
+   },
+   {
+    "ruta": "docs/architecture/specialized-or-multipotential.md",
+    "palabras": 492,
+    "ratio": 0.018293
+   },
+   {
+    "ruta": "docs/architecture/specialized-vs-multipotential-final-v79.md",
+    "palabras": 544,
+    "ratio": 0.034926
+   },
+   {
+    "ruta": "docs/architecture/specialized-vs-multipotential-final.md",
+    "palabras": 1173,
+    "ratio": 0.031543
+   },
+   {
+    "ruta": "docs/architecture/tissue-topology.md",
+    "palabras": 1073,
+    "ratio": 0.023299
+   },
+   {
+    "ruta": "docs/architecture/utility-matching.md",
+    "palabras": 770,
+    "ratio": 0.031169
+   },
+   {
+    "ruta": "docs/architecture/v2-scalability.md",
+    "palabras": 1347,
+    "ratio": 0.024499
+   },
+   {
+    "ruta": "docs/architecture/v3-ingress-federation.md",
+    "palabras": 6909,
+    "ratio": 0.026342
+   },
+   {
+    "ruta": "docs/architecture/v4-strategy.md",
+    "palabras": 1018,
+    "ratio": 0.026523
+   },
+   {
+    "ruta": "docs/audit/README.md",
+    "palabras": 426,
+    "ratio": 0.039906
+   },
+   {
+    "ruta": "docs/audit/category-error.md",
+    "palabras": 879,
+    "ratio": 0.031854
+   },
+   {
+    "ruta": "docs/audit/concurrency.md",
+    "palabras": 940,
+    "ratio": 0.019149
+   },
+   {
+    "ruta": "docs/audit/divergences.md",
+    "palabras": 4185,
+    "ratio": 0.028674
+   },
+   {
+    "ruta": "docs/audit/estado-2026-10-23.md",
+    "palabras": 885,
+    "ratio": 0.027119
+   },
+   {
+    "ruta": "docs/audit/goal-audit.md",
+    "palabras": 2235,
+    "ratio": 0.029978
+   },
+   {
+    "ruta": "docs/audit/lineage.md",
+    "palabras": 2009,
+    "ratio": 0.025386
+   },
+   {
+    "ruta": "docs/audit/ncm-vs-spec.md",
+    "palabras": 2270,
+    "ratio": 0.028634
+   },
+   {
+    "ruta": "docs/audit/network-security.md",
+    "palabras": 874,
+    "ratio": 0.032037
+   },
+   {
+    "ruta": "docs/audit/push-2026-10-27.md",
+    "palabras": 207,
+    "ratio": 0.024155
+   },
+   {
+    "ruta": "docs/audit/quantization-consistency.md",
+    "palabras": 998,
+    "ratio": 0.031062
+   },
+   {
+    "ruta": "docs/audit/redundancy-coverage.md",
+    "palabras": 428,
+    "ratio": 0.037383
+   },
+   {
+    "ruta": "docs/audit/residual-2026-10-23.md",
+    "palabras": 2171,
+    "ratio": 0.026716
+   },
+   {
+    "ruta": "docs/audit/routing-failure-analysis.md",
+    "palabras": 942,
+    "ratio": 0.031847
+   },
+   {
+    "ruta": "docs/benchmarks/20-peticiones-v81.md",
+    "palabras": 329,
+    "ratio": 0.036474
+   },
+   {
+    "ruta": "docs/benchmarks/ab-bus-v81.md",
+    "palabras": 353,
+    "ratio": 0.033994
+   },
+   {
+    "ruta": "docs/benchmarks/ab-formulaciones-v79.md",
+    "palabras": 286,
+    "ratio": 0.020979
+   },
+   {
+    "ruta": "docs/benchmarks/ab-v76.md",
+    "palabras": 278,
+    "ratio": 0.046763
+   },
+   {
+    "ruta": "docs/benchmarks/ab-v77.md",
+    "palabras": 394,
+    "ratio": 0.038071
+   },
+   {
+    "ruta": "docs/benchmarks/ab-v79.md",
+    "palabras": 480,
+    "ratio": 0.025
+   },
+   {
+    "ruta": "docs/benchmarks/ab-validated-v381.md",
+    "palabras": 704,
+    "ratio": 0.034091
+   },
+   {
+    "ruta": "docs/benchmarks/agregacion-v83.md",
+    "palabras": 756,
+    "ratio": 0.03836
+   },
+   {
+    "ruta": "docs/benchmarks/analisis-49-v79.md",
+    "palabras": 400,
+    "ratio": 0.025
+   },
+   {
+    "ruta": "docs/benchmarks/ataque-hipotesis-v79.md",
+    "palabras": 594,
+    "ratio": 0.021886
+   },
+   {
+    "ruta": "docs/benchmarks/backend-federation-real.md",
+    "palabras": 544,
+    "ratio": 0.020221
+   },
+   {
+    "ruta": "docs/benchmarks/backend-federation.md",
+    "palabras": 515,
+    "ratio": 0.029126
+   },
+   {
+    "ruta": "docs/benchmarks/banco-ciego-v79.md",
+    "palabras": 833,
+    "ratio": 0.02521
+   },
+   {
+    "ruta": "docs/benchmarks/banco-composicion-v84.md",
+    "palabras": 416,
+    "ratio": 0.048077
+   },
+   {
+    "ruta": "docs/benchmarks/banco-compuesto-v89.md",
+    "palabras": 774,
+    "ratio": 0.042636
+   },
+   {
+    "ruta": "docs/benchmarks/banco-creatividad-v86.md",
+    "palabras": 332,
+    "ratio": 0.024096
+   },
+   {
+    "ruta": "docs/benchmarks/banco-v79-potencia.md",
+    "palabras": 569,
+    "ratio": 0.029877
+   },
+   {
+    "ruta": "docs/benchmarks/bancos-ciegos-v82.md",
+    "palabras": 591,
+    "ratio": 0.045685
+   },
+   {
+    "ruta": "docs/benchmarks/bancos-componibles-v88.md",
+    "palabras": 873,
+    "ratio": 0.032073
+   },
+   {
+    "ruta": "docs/benchmarks/banda-070-causa-v77.md",
+    "palabras": 1257,
+    "ratio": 0.040573
+   },
+   {
+    "ruta": "docs/benchmarks/baseline-formato-v94.md",
+    "palabras": 626,
+    "ratio": 0.030351
+   },
+   {
+    "ruta": "docs/benchmarks/baseline-random.md",
+    "palabras": 480,
+    "ratio": 0.027083
+   },
+   {
+    "ruta": "docs/benchmarks/cableado-consensus-v81.md",
+    "palabras": 270,
+    "ratio": 0.025926
+   },
+   {
+    "ruta": "docs/benchmarks/cableado-hypothesis-v81.md",
+    "palabras": 227,
+    "ratio": 0.039648
+   },
+   {
+    "ruta": "docs/benchmarks/cableado-self-correction-v81.md",
+    "palabras": 295,
+    "ratio": 0.033898
+   },
+   {
+    "ruta": "docs/benchmarks/cableado-shared-kv-v81.md",
+    "palabras": 274,
+    "ratio": 0.025547
+   },
+   {
+    "ruta": "docs/benchmarks/cableado-state-sync-v81.md",
+    "palabras": 273,
+    "ratio": 0.029304
+   },
+   {
+    "ruta": "docs/benchmarks/calibration.md",
+    "palabras": 851,
+    "ratio": 0.021152
+   },
+   {
+    "ruta": "docs/benchmarks/candidatos-v81.md",
+    "palabras": 356,
+    "ratio": 0.030899
+   },
+   {
+    "ruta": "docs/benchmarks/cascada-frontera-v41.md",
+    "palabras": 598,
+    "ratio": 0.053512
+   },
+   {
+    "ruta": "docs/benchmarks/cascada-v82.md",
+    "palabras": 561,
+    "ratio": 0.037433
+   },
+   {
+    "ruta": "docs/benchmarks/casuisticas-v41.md",
+    "palabras": 809,
+    "ratio": 0.019778
+   },
+   {
+    "ruta": "docs/benchmarks/celula-sola-phase2-v82.md",
+    "palabras": 548,
+    "ratio": 0.031022
+   },
+   {
+    "ruta": "docs/benchmarks/ciego-1-p1-v79.md",
+    "palabras": 396,
+    "ratio": 0.025253
+   },
+   {
+    "ruta": "docs/benchmarks/ciego-1-p3-v79.md",
+    "palabras": 106,
+    "ratio": 0.018868
+   },
+   {
+    "ruta": "docs/benchmarks/ciego-1-p4-v79.md",
+    "palabras": 138,
+    "ratio": 0.007246
+   },
+   {
+    "ruta": "docs/benchmarks/ciego-2-p2-v79.md",
+    "palabras": 89,
+    "ratio": 0.011236
+   },
+   {
+    "ruta": "docs/benchmarks/ciego-2-p3-v79.md",
+    "palabras": 98,
+    "ratio": 0.020408
+   },
+   {
+    "ruta": "docs/benchmarks/ciego-2-p4-v79.md",
+    "palabras": 116,
+    "ratio": 0.034483
+   },
+   {
+    "ruta": "docs/benchmarks/clopper-pearson.md",
+    "palabras": 601,
+    "ratio": 0.026622
+   },
+   {
+    "ruta": "docs/benchmarks/cobertura-v80.md",
+    "palabras": 395,
+    "ratio": 0.03038
+   },
+   {
+    "ruta": "docs/benchmarks/codec-size.md",
+    "palabras": 1082,
+    "ratio": 0.022181
+   },
+   {
+    "ruta": "docs/benchmarks/coherencia-v80.md",
+    "palabras": 396,
+    "ratio": 0.032828
+   },
+   {
+    "ruta": "docs/benchmarks/coherencia-v83.md",
+    "palabras": 389,
+    "ratio": 0.020566
+   },
+   {
+    "ruta": "docs/benchmarks/collective-intelligence-analysis-v77.md",
+    "palabras": 529,
+    "ratio": 0.034026
+   },
+   {
+    "ruta": "docs/benchmarks/collective-intelligence-v76.md",
+    "palabras": 845,
+    "ratio": 0.028402
+   },
+   {
+    "ruta": "docs/benchmarks/collective-intelligence-v77.md",
+    "palabras": 868,
+    "ratio": 0.029954
+   },
+   {
+    "ruta": "docs/benchmarks/collective-intelligence-v78.md",
+    "palabras": 1031,
+    "ratio": 0.047527
+   },
+   {
+    "ruta": "docs/benchmarks/collective-intelligence-validation-v77.md",
+    "palabras": 849,
+    "ratio": 0.044759
+   },
+   {
+    "ruta": "docs/benchmarks/composicion-bancos-v87.md",
+    "palabras": 398,
+    "ratio": 0.042714
+   },
+   {
+    "ruta": "docs/benchmarks/composicion-nicho-v82.md",
+    "palabras": 551,
+    "ratio": 0.038113
+   },
+   {
+    "ruta": "docs/benchmarks/composicion-por-paso-v78.md",
+    "palabras": 1050,
+    "ratio": 0.030476
+   },
+   {
+    "ruta": "docs/benchmarks/composicion-por-pasos-v86.md",
+    "palabras": 364,
+    "ratio": 0.016484
+   },
+   {
+    "ruta": "docs/benchmarks/composite-bank-qc-v76.md",
+    "palabras": 399,
+    "ratio": 0.015038
+   },
+   {
+    "ruta": "docs/benchmarks/compuesto-v93.md",
+    "palabras": 883,
+    "ratio": 0.047565
+   },
+   {
+    "ruta": "docs/benchmarks/comunicacion-cableada-v81.md",
+    "palabras": 756,
+    "ratio": 0.03836
+   },
+   {
+    "ruta": "docs/benchmarks/comunicacion-v80.md",
+    "palabras": 618,
+    "ratio": 0.037217
+   },
+   {
+    "ruta": "docs/benchmarks/confidence-auc.md",
+    "palabras": 573,
+    "ratio": 0.024433
+   },
+   {
+    "ruta": "docs/benchmarks/confidence-router.md",
+    "palabras": 556,
+    "ratio": 0.030576
+   },
+   {
+    "ruta": "docs/benchmarks/conformal-cascade-v39.md",
+    "palabras": 922,
+    "ratio": 0.0282
+   },
+   {
+    "ruta": "docs/benchmarks/conformal-cascade.md",
+    "palabras": 1916,
+    "ratio": 0.033403
+   },
+   {
+    "ruta": "docs/benchmarks/context-compression.md",
+    "palabras": 1458,
+    "ratio": 0.025377
+   },
+   {
+    "ruta": "docs/benchmarks/contrato-v94.md",
+    "palabras": 739,
+    "ratio": 0.035183
+   },
+   {
+    "ruta": "docs/benchmarks/control-negativo-capacidad-v82.md",
+    "palabras": 250,
+    "ratio": 0.036
+   },
+   {
+    "ruta": "docs/benchmarks/control-negativo-cobertura-v82.md",
+    "palabras": 290,
+    "ratio": 0.051724
+   },
+   {
+    "ruta": "docs/benchmarks/control-negativo-coherencia-v82.md",
+    "palabras": 332,
+    "ratio": 0.042169
+   },
+   {
+    "ruta": "docs/benchmarks/control-negativo-v79.md",
+    "palabras": 445,
+    "ratio": 0.01573
+   },
+   {
+    "ruta": "docs/benchmarks/control-negativo-v81.md",
+    "palabras": 430,
+    "ratio": 0.04186
+   },
+   {
+    "ruta": "docs/benchmarks/control-negativo-versatilidad-v82.md",
+    "palabras": 362,
+    "ratio": 0.035912
+   },
+   {
+    "ruta": "docs/benchmarks/coverage.md",
+    "palabras": 453,
+    "ratio": 0.028698
+   },
+   {
+    "ruta": "docs/benchmarks/creatividad-medida-v88.md",
+    "palabras": 591,
+    "ratio": 0.045685
+   },
+   {
+    "ruta": "docs/benchmarks/docker-lab.md",
+    "palabras": 961,
+    "ratio": 0.027055
+   },
+   {
+    "ruta": "docs/benchmarks/eje-1-capacidad-v81.md",
+    "palabras": 471,
+    "ratio": 0.04034
+   },
+   {
+    "ruta": "docs/benchmarks/eje-2-cobertura-v81.md",
+    "palabras": 387,
+    "ratio": 0.041344
+   },
+   {
+    "ruta": "docs/benchmarks/eje-3-coherencia-v81.md",
+    "palabras": 394,
+    "ratio": 0.032995
+   },
+   {
+    "ruta": "docs/benchmarks/eje-4-versatilidad-v81.md",
+    "palabras": 374,
+    "ratio": 0.034759
+   },
+   {
+    "ruta": "docs/benchmarks/eje-capacidad-ciego-1-v82.md",
+    "palabras": 221,
+    "ratio": 0.027149
+   },
+   {
+    "ruta": "docs/benchmarks/eje-capacidad-ciego-2-v82.md",
+    "palabras": 221,
+    "ratio": 0.027149
+   },
+   {
+    "ruta": "docs/benchmarks/eje-capacidad-v81.md",
+    "palabras": 817,
+    "ratio": 0.045288
+   },
+   {
+    "ruta": "docs/benchmarks/eje-capacidad-v82-final.md",
+    "palabras": 488,
+    "ratio": 0.028689
+   },
+   {
+    "ruta": "docs/benchmarks/eje-cobertura-coste-ciego-1-v82.md",
+    "palabras": 224,
+    "ratio": 0.026786
+   },
+   {
+    "ruta": "docs/benchmarks/eje-cobertura-coste-ciego-2-v82.md",
+    "palabras": 224,
+    "ratio": 0.026786
+   },
+   {
+    "ruta": "docs/benchmarks/eje-coherencia-ciego-1-v82.md",
+    "palabras": 245,
+    "ratio": 0.032653
+   },
+   {
+    "ruta": "docs/benchmarks/eje-coherencia-ciego-2-v82.md",
+    "palabras": 245,
+    "ratio": 0.032653
+   },
+   {
+    "ruta": "docs/benchmarks/eje-versatilidad-ciego-1-v82.md",
+    "palabras": 212,
+    "ratio": 0.037736
+   },
+   {
+    "ruta": "docs/benchmarks/eje-versatilidad-ciego-2-v82.md",
+    "palabras": 212,
+    "ratio": 0.037736
+   },
+   {
+    "ruta": "docs/benchmarks/embedding-judge-in-ingress.md",
+    "palabras": 674,
+    "ratio": 0.040059
+   },
+   {
+    "ruta": "docs/benchmarks/embedding-judge-in-quality.md",
+    "palabras": 868,
+    "ratio": 0.028802
+   },
+   {
+    "ruta": "docs/benchmarks/emergence-four-metrics-v2.md",
+    "palabras": 987,
+    "ratio": 0.038501
+   },
+   {
+    "ruta": "docs/benchmarks/emergence-four-metrics-v4.md",
+    "palabras": 486,
+    "ratio": 0.037037
+   },
+   {
+    "ruta": "docs/benchmarks/emergence-four-metrics-v5.md",
+    "palabras": 597,
+    "ratio": 0.043551
+   },
+   {
+    "ruta": "docs/benchmarks/emergence-four-metrics.md",
+    "palabras": 728,
+    "ratio": 0.034341
+   },
+   {
+    "ruta": "docs/benchmarks/emergence-v2.md",
+    "palabras": 1122,
+    "ratio": 0.029412
+   },
+   {
+    "ruta": "docs/benchmarks/emergence-v3.md",
+    "palabras": 950,
+    "ratio": 0.031579
+   },
+   {
+    "ruta": "docs/benchmarks/emergence.md",
+    "palabras": 1887,
+    "ratio": 0.025967
+   },
+   {
+    "ruta": "docs/benchmarks/errata-coherencia-v83.md",
+    "palabras": 573,
+    "ratio": 0.027923
+   },
+   {
+    "ruta": "docs/benchmarks/especialistas-v78.md",
+    "palabras": 878,
+    "ratio": 0.023918
+   },
+   {
+    "ruta": "docs/benchmarks/expert-profiles-v2.md",
+    "palabras": 771,
+    "ratio": 0.031128
+   },
+   {
+    "ruta": "docs/benchmarks/expert-profiles.md",
+    "palabras": 1045,
+    "ratio": 0.025837
+   },
+   {
+    "ruta": "docs/benchmarks/exploration.md",
+    "palabras": 745,
+    "ratio": 0.024161
+   },
+   {
+    "ruta": "docs/benchmarks/failover-v41.md",
+    "palabras": 736,
+    "ratio": 0.028533
+   },
+   {
+    "ruta": "docs/benchmarks/fallback-con-referencia.md",
+    "palabras": 705,
+    "ratio": 0.042553
+   },
+   {
+    "ruta": "docs/benchmarks/fallback-final-v2.md",
+    "palabras": 659,
+    "ratio": 0.040971
+   },
+   {
+    "ruta": "docs/benchmarks/fallback-final-v3.md",
+    "palabras": 545,
+    "ratio": 0.042202
+   },
+   {
+    "ruta": "docs/benchmarks/fallback-final.md",
+    "palabras": 718,
+    "ratio": 0.029248
+   },
+   {
+    "ruta": "docs/benchmarks/federated-in-net.md",
+    "palabras": 816,
+    "ratio": 0.028186
+   },
+   {
+    "ruta": "docs/benchmarks/fiabilidad-escalable-v75.md",
+    "palabras": 577,
+    "ratio": 0.02773
+   },
+   {
+    "ruta": "docs/benchmarks/final.md",
+    "palabras": 570,
+    "ratio": 0.031579
+   },
+   {
+    "ruta": "docs/benchmarks/formulacion-adoptada-v79.md",
+    "palabras": 322,
+    "ratio": 0.018634
+   },
+   {
+    "ruta": "docs/benchmarks/fragmentos-juez-corregido-v86.md",
+    "palabras": 352,
+    "ratio": 0.034091
+   },
+   {
+    "ruta": "docs/benchmarks/fragmentos-v85.md",
+    "palabras": 457,
+    "ratio": 0.043764
+   },
+   {
+    "ruta": "docs/benchmarks/free-threading.md",
+    "palabras": 322,
+    "ratio": 0.018634
+   },
+   {
+    "ruta": "docs/benchmarks/ganancia-por-categoria-v86.md",
+    "palabras": 268,
+    "ratio": 0.014925
+   },
+   {
+    "ruta": "docs/benchmarks/ganancia-por-categoria-v88.md",
+    "palabras": 467,
+    "ratio": 0.040685
+   },
+   {
+    "ruta": "docs/benchmarks/ganancia-por-categoria-v89.md",
+    "palabras": 413,
+    "ratio": 0.046005
+   },
+   {
+    "ruta": "docs/benchmarks/genealogia-bancos.md",
+    "palabras": 641,
+    "ratio": 0.039002
+   },
+   {
+    "ruta": "docs/benchmarks/gossip-recovery.md",
+    "palabras": 590,
+    "ratio": 0.033898
+   },
+   {
+    "ruta": "docs/benchmarks/growth.md",
+    "palabras": 377,
+    "ratio": 0.03183
+   },
+   {
+    "ruta": "docs/benchmarks/halda.md",
+    "palabras": 520,
+    "ratio": 0.042308
+   },
+   {
+    "ruta": "docs/benchmarks/hardware-real.md",
+    "palabras": 531,
+    "ratio": 0.015066
+   },
+   {
+    "ruta": "docs/benchmarks/hipotesis-no-efecto-v79.md",
+    "palabras": 534,
+    "ratio": 0.037453
+   },
+   {
+    "ruta": "docs/benchmarks/holistica-ciego-1-v81.md",
+    "palabras": 332,
+    "ratio": 0.01506
+   },
+   {
+    "ruta": "docs/benchmarks/holistica-ciego-2-v81.md",
+    "palabras": 403,
+    "ratio": 0.029777
+   },
+   {
+    "ruta": "docs/benchmarks/host-guarantee.md",
+    "palabras": 2156,
+    "ratio": 0.026902
+   },
+   {
+    "ruta": "docs/benchmarks/hybrid-1-v39.md",
+    "palabras": 605,
+    "ratio": 0.033058
+   },
+   {
+    "ruta": "docs/benchmarks/hybrid-2-v39.md",
+    "palabras": 776,
+    "ratio": 0.039948
+   },
+   {
+    "ruta": "docs/benchmarks/independencia-bancos-v82.md",
+    "palabras": 293,
+    "ratio": 0.027304
+   },
+   {
+    "ruta": "docs/benchmarks/instrumento-latencia-v78.md",
+    "palabras": 662,
+    "ratio": 0.042296
+   },
+   {
+    "ruta": "docs/benchmarks/instrumento-latencia-v79.md",
+    "palabras": 713,
+    "ratio": 0.030856
+   },
+   {
+    "ruta": "docs/benchmarks/integracion-http-v81.md",
+    "palabras": 390,
+    "ratio": 0.030769
+   },
+   {
+    "ruta": "docs/benchmarks/integracion-tejido-v80.md",
+    "palabras": 476,
+    "ratio": 0.044118
+   },
+   {
+    "ruta": "docs/benchmarks/inteligencia-holistica-v80.md",
+    "palabras": 529,
+    "ratio": 0.035917
+   },
+   {
+    "ruta": "docs/benchmarks/interfaces-v75.md",
+    "palabras": 533,
+    "ratio": 0.033771
+   },
+   {
+    "ruta": "docs/benchmarks/interfaces-v76.md",
+    "palabras": 325,
+    "ratio": 0.012308
+   },
+   {
+    "ruta": "docs/benchmarks/inventions-ab-v38.md",
+    "palabras": 836,
+    "ratio": 0.041866
+   },
+   {
+    "ruta": "docs/benchmarks/inventions-ab-v39.md",
+    "palabras": 413,
+    "ratio": 0.031477
+   },
+   {
+    "ruta": "docs/benchmarks/judge-agreement.md",
+    "palabras": 541,
+    "ratio": 0.038817
+   },
+   {
+    "ruta": "docs/benchmarks/judge-embedding.md",
+    "palabras": 764,
+    "ratio": 0.043194
+   },
+   {
+    "ruta": "docs/benchmarks/judge-graded.md",
+    "palabras": 510,
+    "ratio": 0.04902
+   },
+   {
+    "ruta": "docs/benchmarks/judge-length-bias.md",
+    "palabras": 681,
+    "ratio": 0.030837
+   },
+   {
+    "ruta": "docs/benchmarks/judge-migration.md",
+    "palabras": 738,
+    "ratio": 0.04336
+   },
+   {
+    "ruta": "docs/benchmarks/judge-multi-criteria.md",
+    "palabras": 590,
+    "ratio": 0.028814
+   },
+   {
+    "ruta": "docs/benchmarks/juez-comparacion-v81.md",
+    "palabras": 411,
+    "ratio": 0.026764
+   },
+   {
+    "ruta": "docs/benchmarks/juez-correccion-v83.md",
+    "palabras": 469,
+    "ratio": 0.03838
+   },
+   {
+    "ruta": "docs/benchmarks/juez-respuesta-final-v86.md",
+    "palabras": 457,
+    "ratio": 0.035011
+   },
+   {
+    "ruta": "docs/benchmarks/k-comparison-reference.md",
+    "palabras": 631,
+    "ratio": 0.033281
+   },
+   {
+    "ruta": "docs/benchmarks/k-comparison.md",
+    "palabras": 1080,
+    "ratio": 0.023148
+   },
+   {
+    "ruta": "docs/benchmarks/latencias-cableadas-v81.md",
+    "palabras": 389,
+    "ratio": 0.017995
+   },
+   {
+    "ruta": "docs/benchmarks/latency-reconciled-v75.md",
+    "palabras": 531,
+    "ratio": 0.037665
+   },
+   {
+    "ruta": "docs/benchmarks/llama-cpp-setup.md",
+    "palabras": 461,
+    "ratio": 0.017354
+   },
+   {
+    "ruta": "docs/benchmarks/logit-kv-integration.md",
+    "palabras": 479,
+    "ratio": 0.033403
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v80.md",
+    "palabras": 729,
+    "ratio": 0.024691
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v81.md",
+    "palabras": 862,
+    "ratio": 0.033643
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v82.md",
+    "palabras": 810,
+    "ratio": 0.023457
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v84.md",
+    "palabras": 457,
+    "ratio": 0.045952
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v86.md",
+    "palabras": 322,
+    "ratio": 0.024845
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v87.md",
+    "palabras": 348,
+    "ratio": 0.037356
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v88.md",
+    "palabras": 768,
+    "ratio": 0.028646
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v89.md",
+    "palabras": 612,
+    "ratio": 0.047386
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v90.md",
+    "palabras": 588,
+    "ratio": 0.037415
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v91.md",
+    "palabras": 954,
+    "ratio": 0.038784
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v92.md",
+    "palabras": 633,
+    "ratio": 0.056872
+   },
+   {
+    "ruta": "docs/benchmarks/manifestacion-v93.md",
+    "palabras": 632,
+    "ratio": 0.030063
+   },
+   {
+    "ruta": "docs/benchmarks/matriz-v80.md",
+    "palabras": 491,
+    "ratio": 0.028513
+   },
+   {
+    "ruta": "docs/benchmarks/methodology.md",
+    "palabras": 1546,
+    "ratio": 0.028461
+   },
+   {
+    "ruta": "docs/benchmarks/metrica-29-final.md",
+    "palabras": 470,
+    "ratio": 0.048936
+   },
+   {
+    "ruta": "docs/benchmarks/mla-fp8.md",
+    "palabras": 599,
+    "ratio": 0.03172
+   },
+   {
+    "ruta": "docs/benchmarks/moe-sharding.md",
+    "palabras": 519,
+    "ratio": 0.038536
+   },
+   {
+    "ruta": "docs/benchmarks/motor-levers-v41.md",
+    "palabras": 604,
+    "ratio": 0.033113
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-code-tokenizer.md",
+    "palabras": 534,
+    "ratio": 0.037453
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-comprexit.md",
+    "palabras": 615,
+    "ratio": 0.037398
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-corpus-frozen.md",
+    "palabras": 476,
+    "ratio": 0.037815
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-difficulty-v2.md",
+    "palabras": 516,
+    "ratio": 0.042636
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-efficiency-final-v2.md",
+    "palabras": 619,
+    "ratio": 0.037157
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-entropy-category.md",
+    "palabras": 508,
+    "ratio": 0.035433
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-entropy-final.md",
+    "palabras": 831,
+    "ratio": 0.028881
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-entropy.md",
+    "palabras": 857,
+    "ratio": 0.02217
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-federated.md",
+    "palabras": 526,
+    "ratio": 0.028517
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-head-v2-training.md",
+    "palabras": 615,
+    "ratio": 0.021138
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-recovery-audit.md",
+    "palabras": 1026,
+    "ratio": 0.017544
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-residual.md",
+    "palabras": 528,
+    "ratio": 0.030303
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-surprise-router.md",
+    "palabras": 646,
+    "ratio": 0.034056
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-surprise.md",
+    "palabras": 852,
+    "ratio": 0.036385
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-tokenizer-in-module.md",
+    "palabras": 834,
+    "ratio": 0.044365
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-tokenizer-v2-training.md",
+    "palabras": 359,
+    "ratio": 0.036212
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-transformer-eval-v2.md",
+    "palabras": 913,
+    "ratio": 0.026287
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-transformer-small.md",
+    "palabras": 1620,
+    "ratio": 0.028395
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-transformer-training.md",
+    "palabras": 1987,
+    "ratio": 0.029693
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-v2-recovery.md",
+    "palabras": 584,
+    "ratio": 0.027397
+   },
+   {
+    "ruta": "docs/benchmarks/ncm-vs-zstd.md",
+    "palabras": 888,
+    "ratio": 0.03491
+   },
+   {
+    "ruta": "docs/benchmarks/netem.md",
+    "palabras": 609,
+    "ratio": 0.032841
+   },
+   {
+    "ruta": "docs/benchmarks/odar-ab.md",
+    "palabras": 875,
+    "ratio": 0.022857
+   },
+   {
+    "ruta": "docs/benchmarks/odar-ts-v39.md",
+    "palabras": 1173,
+    "ratio": 0.026428
+   },
+   {
+    "ruta": "docs/benchmarks/oracle-router.md",
+    "palabras": 629,
+    "ratio": 0.025437
+   },
+   {
+    "ruta": "docs/benchmarks/overhead-cableado-v81.md",
+    "palabras": 360,
+    "ratio": 0.030556
+   },
+   {
+    "ruta": "docs/benchmarks/pareto-frontier-v75.md",
+    "palabras": 994,
+    "ratio": 0.042254
+   },
+   {
+    "ruta": "docs/benchmarks/peticion-real-v81.md",
+    "palabras": 274,
+    "ratio": 0.043796
+   },
+   {
+    "ruta": "docs/benchmarks/pipeline-failover.md",
+    "palabras": 768,
+    "ratio": 0.035156
+   },
+   {
+    "ruta": "docs/benchmarks/policy-confidence-intervals-v2.md",
+    "palabras": 546,
+    "ratio": 0.047619
+   },
+   {
+    "ruta": "docs/benchmarks/policy-confidence-intervals.md",
+    "palabras": 647,
+    "ratio": 0.02473
+   },
+   {
+    "ruta": "docs/benchmarks/pool-actual-v81.md",
+    "palabras": 340,
+    "ratio": 0.035294
+   },
+   {
+    "ruta": "docs/benchmarks/pool-nuevo-v79.md",
+    "palabras": 635,
+    "ratio": 0.023622
+   },
+   {
+    "ruta": "docs/benchmarks/pool-v79.md",
+    "palabras": 709,
+    "ratio": 0.03244
+   },
+   {
+    "ruta": "docs/benchmarks/pool-v80.md",
+    "palabras": 413,
+    "ratio": 0.033898
+   },
+   {
+    "ruta": "docs/benchmarks/pool-v81.md",
+    "palabras": 617,
+    "ratio": 0.035656
+   },
+   {
+    "ruta": "docs/benchmarks/pool-v83.md",
+    "palabras": 309,
+    "ratio": 0.045307
+   },
+   {
+    "ruta": "docs/benchmarks/pool-v89.md",
+    "palabras": 1111,
+    "ratio": 0.041404
+   },
+   {
+    "ruta": "docs/benchmarks/profile-correction-v75.md",
+    "palabras": 1000,
+    "ratio": 0.026
+   },
+   {
+    "ruta": "docs/benchmarks/quality.md",
+    "palabras": 1121,
+    "ratio": 0.031222
+   },
+   {
+    "ruta": "docs/benchmarks/quic-stress.md",
+    "palabras": 1135,
+    "ratio": 0.025551
+   },
+   {
+    "ruta": "docs/benchmarks/redundancy.md",
+    "palabras": 491,
+    "ratio": 0.03055
+   },
+   {
+    "ruta": "docs/benchmarks/reference-policy-decision.md",
+    "palabras": 505,
+    "ratio": 0.047525
+   },
+   {
+    "ruta": "docs/benchmarks/reference-policy-in-ingress.md",
+    "palabras": 780,
+    "ratio": 0.030769
+   },
+   {
+    "ruta": "docs/benchmarks/resource-stability.md",
+    "palabras": 595,
+    "ratio": 0.036975
+   },
+   {
+    "ruta": "docs/benchmarks/roles-heterogeneos-v76.md",
+    "palabras": 835,
+    "ratio": 0.032335
+   },
+   {
+    "ruta": "docs/benchmarks/route-a-v40.md",
+    "palabras": 856,
+    "ratio": 0.044393
+   },
+   {
+    "ruta": "docs/benchmarks/route-b-local.md",
+    "palabras": 573,
+    "ratio": 0.041885
+   },
+   {
+    "ruta": "docs/benchmarks/route-b-real-v41.md",
+    "palabras": 820,
+    "ratio": 0.030488
+   },
+   {
+    "ruta": "docs/benchmarks/route-b-v40.md",
+    "palabras": 502,
+    "ratio": 0.02988
+   },
+   {
+    "ruta": "docs/benchmarks/route-d-v41.md",
+    "palabras": 905,
+    "ratio": 0.027624
+   },
+   {
+    "ruta": "docs/benchmarks/router-slm-exploration.md",
+    "palabras": 580,
+    "ratio": 0.025862
+   },
+   {
+    "ruta": "docs/benchmarks/router-slm.md",
+    "palabras": 1706,
+    "ratio": 0.024619
+   },
+   {
+    "ruta": "docs/benchmarks/scale-10.md",
+    "palabras": 523,
+    "ratio": 0.021033
+   },
+   {
+    "ruta": "docs/benchmarks/scale-20.md",
+    "palabras": 918,
+    "ratio": 0.029412
+   },
+   {
+    "ruta": "docs/benchmarks/sesgo-61-v79.md",
+    "palabras": 416,
+    "ratio": 0.026442
+   },
+   {
+    "ruta": "docs/benchmarks/shortfall-heterogeneous.md",
+    "palabras": 664,
+    "ratio": 0.024096
+   },
+   {
+    "ruta": "docs/benchmarks/soak-test.md",
+    "palabras": 698,
+    "ratio": 0.022923
+   },
+   {
+    "ruta": "docs/benchmarks/specialization.md",
+    "palabras": 645,
+    "ratio": 0.029457
+   },
+   {
+    "ruta": "docs/benchmarks/specialized-vs-multipotential-v75.md",
+    "palabras": 621,
+    "ratio": 0.027375
+   },
+   {
+    "ruta": "docs/benchmarks/stability-v76.md",
+    "palabras": 245,
+    "ratio": 0.036735
+   },
+   {
+    "ruta": "docs/benchmarks/stability-v77.md",
+    "palabras": 402,
+    "ratio": 0.032338
+   },
+   {
+    "ruta": "docs/benchmarks/stability-v79.md",
+    "palabras": 429,
+    "ratio": 0.044289
+   },
+   {
+    "ruta": "docs/benchmarks/stress-1000.md",
+    "palabras": 584,
+    "ratio": 0.049658
+   },
+   {
+    "ruta": "docs/benchmarks/swarm-quality.md",
+    "palabras": 556,
+    "ratio": 0.02518
+   },
+   {
+    "ruta": "docs/benchmarks/tap-to-lora.md",
+    "palabras": 538,
+    "ratio": 0.022305
+   },
+   {
+    "ruta": "docs/benchmarks/tareas-ganadoras-v79.md",
+    "palabras": 365,
+    "ratio": 0.021918
+   },
+   {
+    "ruta": "docs/benchmarks/tareas-ganadoras-v81.md",
+    "palabras": 553,
+    "ratio": 0.027125
+   },
+   {
+    "ruta": "docs/benchmarks/telomerase.md",
+    "palabras": 450,
+    "ratio": 0.02
+   },
+   {
+    "ruta": "docs/benchmarks/thesis-v39.md",
+    "palabras": 1143,
+    "ratio": 0.029746
+   },
+   {
+    "ruta": "docs/benchmarks/thesis-v75.md",
+    "palabras": 718,
+    "ratio": 0.038997
+   },
+   {
+    "ruta": "docs/benchmarks/thompson-vs-odar.md",
+    "palabras": 490,
+    "ratio": 0.040816
+   },
+   {
+    "ruta": "docs/benchmarks/tie-fix-measurements.md",
+    "palabras": 524,
+    "ratio": 0.030534
+   },
+   {
+    "ruta": "docs/benchmarks/tie-frequency.md",
+    "palabras": 542,
+    "ratio": 0.04059
+   },
+   {
+    "ruta": "docs/benchmarks/transport.md",
+    "palabras": 473,
+    "ratio": 0.023256
+   },
+   {
+    "ruta": "docs/benchmarks/ttft-breakdown-v76.md",
+    "palabras": 643,
+    "ratio": 0.034215
+   },
+   {
+    "ruta": "docs/benchmarks/ttft-breakdown-v77.md",
+    "palabras": 617,
+    "ratio": 0.040519
+   },
+   {
+    "ruta": "docs/benchmarks/two-machines-simulated.md",
+    "palabras": 655,
+    "ratio": 0.032061
+   },
+   {
+    "ruta": "docs/benchmarks/udp-loss.md",
+    "palabras": 787,
+    "ratio": 0.038119
+   },
+   {
+    "ruta": "docs/benchmarks/udp-transport.md",
+    "palabras": 678,
+    "ratio": 0.017699
+   },
+   {
+    "ruta": "docs/benchmarks/veredicto-v79.md",
+    "palabras": 762,
+    "ratio": 0.038058
+   },
+   {
+    "ruta": "docs/benchmarks/verificacion-v89.md",
+    "palabras": 1012,
+    "ratio": 0.023715
+   },
+   {
+    "ruta": "docs/benchmarks/versatilidad-v80.md",
+    "palabras": 437,
+    "ratio": 0.022883
+   },
+   {
+    "ruta": "docs/benchmarks/weak-contribution.md",
+    "palabras": 534,
+    "ratio": 0.031835
+   },
+   {
+    "ruta": "docs/data-architecture/host-coexistence.md",
+    "palabras": 837,
+    "ratio": 0.020311
+   },
+   {
+    "ruta": "docs/data-architecture/model-zoo.md",
+    "palabras": 905,
+    "ratio": 0.025414
+   },
+   {
+    "ruta": "docs/data-architecture/modularity.md",
+    "palabras": 865,
+    "ratio": 0.016185
+   },
+   {
+    "ruta": "docs/data-architecture/profiling.md",
+    "palabras": 1273,
+    "ratio": 0.029851
+   },
+   {
+    "ruta": "docs/deep-research/decomposition.md",
+    "palabras": 870,
+    "ratio": 0.018391
+   },
+   {
+    "ruta": "docs/deep-research/growth.md",
+    "palabras": 708,
+    "ratio": 0.025424
+   },
+   {
+    "ruta": "docs/deep-research/jev.md",
+    "palabras": 700,
+    "ratio": 0.018571
+   },
+   {
+    "ruta": "docs/deep-research/latency.md",
+    "palabras": 843,
+    "ratio": 0.023725
+   },
+   {
+    "ruta": "docs/growth-protocol.md",
+    "palabras": 726,
+    "ratio": 0.026171
+   },
+   {
+    "ruta": "docs/hardware-agnosticism.md",
+    "palabras": 645,
+    "ratio": 0.018605
+   },
+   {
+    "ruta": "docs/hosting.md",
+    "palabras": 1974,
+    "ratio": 0.033941
+   },
+   {
+    "ruta": "docs/incidents/git-authorship.md",
+    "palabras": 728,
+    "ratio": 0.027473
+   },
+   {
+    "ruta": "docs/ncm.md",
+    "palabras": 1509,
+    "ratio": 0.025845
+   },
+   {
+    "ruta": "docs/operations/ab-jueces-v90.md",
+    "palabras": 626,
+    "ratio": 0.041534
+   },
+   {
+    "ruta": "docs/operations/ablacion-adaptatividad-v90.md",
+    "palabras": 559,
+    "ratio": 0.033989
+   },
+   {
+    "ruta": "docs/operations/agregacion-por-tipo-v84.md",
+    "palabras": 400,
+    "ratio": 0.0425
+   },
+   {
+    "ruta": "docs/operations/arm64-build.md",
+    "palabras": 194,
+    "ratio": 0.036082
+   },
+   {
+    "ruta": "docs/operations/arm64-cross-compile-v41.md",
+    "palabras": 457,
+    "ratio": 0.026258
+   },
+   {
+    "ruta": "docs/operations/auditoria-banco-v80.md",
+    "palabras": 386,
+    "ratio": 0.015544
+   },
+   {
+    "ruta": "docs/operations/auditoria-codigo-v80.md",
+    "palabras": 457,
+    "ratio": 0.039387
+   },
+   {
+    "ruta": "docs/operations/auditoria-fuentes-v90.md",
+    "palabras": 543,
+    "ratio": 0.027624
+   },
+   {
+    "ruta": "docs/operations/auditoria-juez-v80.md",
+    "palabras": 423,
+    "ratio": 0.033097
+   },
+   {
+    "ruta": "docs/operations/auditoria-juez-v88.md",
+    "palabras": 598,
+    "ratio": 0.0301
+   },
+   {
+    "ruta": "docs/operations/auditoria-juez-v89.md",
+    "palabras": 387,
+    "ratio": 0.03876
+   },
+   {
+    "ruta": "docs/operations/auditoria-pool-v80.md",
+    "palabras": 434,
+    "ratio": 0.034562
+   },
+   {
+    "ruta": "docs/operations/auditoria-transporte-v80.md",
+    "palabras": 446,
+    "ratio": 0.013453
+   },
+   {
+    "ruta": "docs/operations/auditoria-v100.md",
+    "palabras": 994,
+    "ratio": 0.013078
+   },
+   {
+    "ruta": "docs/operations/backlog-classified.md",
+    "palabras": 844,
+    "ratio": 0.03673
+   },
+   {
+    "ruta": "docs/operations/backlog-p64-p68.md",
+    "palabras": 2014,
+    "ratio": 0.018868
+   },
+   {
+    "ruta": "docs/operations/backlog.md",
+    "palabras": 1900,
+    "ratio": 0.032105
+   },
+   {
+    "ruta": "docs/operations/banco-cobertura-v90.md",
+    "palabras": 658,
+    "ratio": 0.044073
+   },
+   {
+    "ruta": "docs/operations/bar-oficial.md",
+    "palabras": 542,
+    "ratio": 0.053506
+   },
+   {
+    "ruta": "docs/operations/cadencia-v88.md",
+    "palabras": 673,
+    "ratio": 0.040119
+   },
+   {
+    "ruta": "docs/operations/cadencia-v89.md",
+    "palabras": 647,
+    "ratio": 0.041731
+   },
+   {
+    "ruta": "docs/operations/cadencia-v90.md",
+    "palabras": 637,
+    "ratio": 0.029827
+   },
+   {
+    "ruta": "docs/operations/cadencia-v91.md",
+    "palabras": 844,
+    "ratio": 0.041469
+   },
+   {
+    "ruta": "docs/operations/cadencia-v92.md",
+    "palabras": 826,
+    "ratio": 0.033898
+   },
+   {
+    "ruta": "docs/operations/cadencia-v93.md",
+    "palabras": 611,
+    "ratio": 0.031097
+   },
+   {
+    "ruta": "docs/operations/cadencia-v94.md",
+    "palabras": 701,
+    "ratio": 0.044223
+   },
+   {
+    "ruta": "docs/operations/cadencia-v95.md",
+    "palabras": 751,
+    "ratio": 0.04261
+   },
+   {
+    "ruta": "docs/operations/cadencia-v96.md",
+    "palabras": 785,
+    "ratio": 0.043312
+   },
+   {
+    "ruta": "docs/operations/cadencia-v97.md",
+    "palabras": 549,
+    "ratio": 0.005464
+   },
+   {
+    "ruta": "docs/operations/cadencia-v98.md",
+    "palabras": 617,
+    "ratio": 0.006483
+   },
+   {
+    "ruta": "docs/operations/calidad-del-banco-v90.md",
+    "palabras": 469,
+    "ratio": 0.042644
+   },
+   {
+    "ruta": "docs/operations/capacidad-fuentes-v90.md",
+    "palabras": 512,
+    "ratio": 0.037109
+   },
+   {
+    "ruta": "docs/operations/capacidad-item-por-item-v90.md",
+    "palabras": 601,
+    "ratio": 0.044925
+   },
+   {
+    "ruta": "docs/operations/capacidad-solo-tejido-v90.md",
+    "palabras": 624,
+    "ratio": 0.043269
+   },
+   {
+    "ruta": "docs/operations/capacity-delta-v75.md",
+    "palabras": 1042,
+    "ratio": 0.040307
+   },
+   {
+    "ruta": "docs/operations/capacity-delta-v76.md",
+    "palabras": 408,
+    "ratio": 0.04902
+   },
+   {
+    "ruta": "docs/operations/capacity-delta-v77.md",
+    "palabras": 588,
+    "ratio": 0.034014
+   },
+   {
+    "ruta": "docs/operations/capacity-delta-v78.md",
+    "palabras": 804,
+    "ratio": 0.028607
+   },
+   {
+    "ruta": "docs/operations/capacity-delta-v79.md",
+    "palabras": 343,
+    "ratio": 0.055394
+   },
+   {
+    "ruta": "docs/operations/capacity-delta-v80.md",
+    "palabras": 304,
+    "ratio": 0.036184
+   },
+   {
+    "ruta": "docs/operations/capacity-delta-v81.md",
+    "palabras": 370,
+    "ratio": 0.035135
+   },
+   {
+    "ruta": "docs/operations/capacity-delta-v82.md",
+    "palabras": 579,
+    "ratio": 0.029361
+   },
+   {
+    "ruta": "docs/operations/capacity-delta-v84.md",
+    "palabras": 428,
+    "ratio": 0.037383
+   },
+   {
+    "ruta": "docs/operations/capacity-projection-v86.md",
+    "palabras": 323,
+    "ratio": 0.06192
+   },
+   {
+    "ruta": "docs/operations/capacity-remide-v87.md",
+    "palabras": 547,
+    "ratio": 0.054845
+   },
+   {
+    "ruta": "docs/operations/capacity-report-v74.md",
+    "palabras": 519,
+    "ratio": 0.044316
+   },
+   {
+    "ruta": "docs/operations/capacity-report.md",
+    "palabras": 600,
+    "ratio": 0.03
+   },
+   {
+    "ruta": "docs/operations/capacity-v82.md",
+    "palabras": 704,
+    "ratio": 0.028409
+   },
+   {
+    "ruta": "docs/operations/capacity-v87.md",
+    "palabras": 441,
+    "ratio": 0.043084
+   },
+   {
+    "ruta": "docs/operations/carril-datos.md",
+    "palabras": 496,
+    "ratio": 0.052419
+   },
+   {
+    "ruta": "docs/operations/configuracion-del-producto-v91.md",
+    "palabras": 1410,
+    "ratio": 0.042553
+   },
+   {
+    "ruta": "docs/operations/confirmacion-fuente-retirada-v90.md",
+    "palabras": 79,
+    "ratio": 0.012658
+   },
+   {
+    "ruta": "docs/operations/contraste-p1-v90.md",
+    "palabras": 679,
+    "ratio": 0.055965
+   },
+   {
+    "ruta": "docs/operations/contraste-p2-v90.md",
+    "palabras": 1056,
+    "ratio": 0.032197
+   },
+   {
+    "ruta": "docs/operations/contraste-p3-v90.md",
+    "palabras": 572,
+    "ratio": 0.043706
+   },
+   {
+    "ruta": "docs/operations/contraste-p3-v91.md",
+    "palabras": 1353,
+    "ratio": 0.04139
+   },
+   {
+    "ruta": "docs/operations/contraste-p4-v90.md",
+    "palabras": 442,
+    "ratio": 0.040724
+   },
+   {
+    "ruta": "docs/operations/contraste-p5-v90.md",
+    "palabras": 528,
+    "ratio": 0.045455
+   },
+   {
+    "ruta": "docs/operations/contraste-p6-v90.md",
+    "palabras": 602,
+    "ratio": 0.049834
+   },
+   {
+    "ruta": "docs/operations/contrato-generacion-v92.md",
+    "palabras": 1571,
+    "ratio": 0.040102
+   },
+   {
+    "ruta": "docs/operations/contribucion-marginal-v90.md",
+    "palabras": 406,
+    "ratio": 0.029557
+   },
+   {
+    "ruta": "docs/operations/control-negativo-v90.md",
+    "palabras": 534,
+    "ratio": 0.033708
+   },
+   {
+    "ruta": "docs/operations/cuello-capacidad-v82.md",
+    "palabras": 580,
+    "ratio": 0.025862
+   },
+   {
+    "ruta": "docs/operations/cuello-v89.md",
+    "palabras": 562,
+    "ratio": 0.024911
+   },
+   {
+    "ruta": "docs/operations/curva-binario-v92.md",
+    "palabras": 1354,
+    "ratio": 0.046529
+   },
+   {
+    "ruta": "docs/operations/deploy-radxa-jetson.md",
+    "palabras": 575,
+    "ratio": 0.031304
+   },
+   {
+    "ruta": "docs/operations/desacuerdo-p95.md",
+    "palabras": 844,
+    "ratio": 0.03673
+   },
+   {
+    "ruta": "docs/operations/desacuerdo-p96.md",
+    "palabras": 1698,
+    "ratio": 0.036514
+   },
+   {
+    "ruta": "docs/operations/desacuerdo-p97.md",
+    "palabras": 1567,
+    "ratio": 0.001914
+   },
+   {
+    "ruta": "docs/operations/desacuerdo-p98.md",
+    "palabras": 1500,
+    "ratio": 0.001333
+   },
+   {
+    "ruta": "docs/operations/diagnostico-capacidad-v82.md",
+    "palabras": 304,
+    "ratio": 0.029605
+   },
+   {
+    "ruta": "docs/operations/diagnostico-cobertura-coste-v82.md",
+    "palabras": 268,
+    "ratio": 0.011194
+   },
+   {
+    "ruta": "docs/operations/diagnostico-coherencia-v82.md",
+    "palabras": 274,
+    "ratio": 0.025547
+   },
+   {
+    "ruta": "docs/operations/diagnostico-coherencia-v83.md",
+    "palabras": 1351,
+    "ratio": 0.03775
+   },
+   {
+    "ruta": "docs/operations/diagnostico-corroboracion-v84.md",
+    "palabras": 895,
+    "ratio": 0.030168
+   },
+   {
+    "ruta": "docs/operations/diagnostico-instrumento-v87.md",
+    "palabras": 741,
+    "ratio": 0.031039
+   },
+   {
+    "ruta": "docs/operations/diagnostico-jobqueue-v80.md",
+    "palabras": 361,
+    "ratio": 0.019391
+   },
+   {
+    "ruta": "docs/operations/diagnostico-juez-v86.md",
+    "palabras": 523,
+    "ratio": 0.01912
+   },
+   {
+    "ruta": "docs/operations/diagnostico-versatilidad-v82.md",
+    "palabras": 273,
+    "ratio": 0.021978
+   },
+   {
+    "ruta": "docs/operations/docker-lab-v2.md",
+    "palabras": 143,
+    "ratio": 0.034965
+   },
+   {
+    "ruta": "docs/operations/dos-bancos-v90.md",
+    "palabras": 544,
+    "ratio": 0.045956
+   },
+   {
+    "ruta": "docs/operations/e1-gap.md",
+    "palabras": 333,
+    "ratio": 0.027027
+   },
+   {
+    "ruta": "docs/operations/etiquetas-humanas-v90.md",
+    "palabras": 509,
+    "ratio": 0.027505
+   },
+   {
+    "ruta": "docs/operations/failover-current-state.md",
+    "palabras": 429,
+    "ratio": 0.055944
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v75.md",
+    "palabras": 397,
+    "ratio": 0.032746
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v76.md",
+    "palabras": 489,
+    "ratio": 0.02454
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v79.md",
+    "palabras": 365,
+    "ratio": 0.049315
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v80.md",
+    "palabras": 239,
+    "ratio": 0.016736
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v82.md",
+    "palabras": 550,
+    "ratio": 0.029091
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v83.md",
+    "palabras": 577,
+    "ratio": 0.036395
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v84.md",
+    "palabras": 435,
+    "ratio": 0.018391
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v88.md",
+    "palabras": 532,
+    "ratio": 0.026316
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v89.md",
+    "palabras": 564,
+    "ratio": 0.039007
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v90.md",
+    "palabras": 710,
+    "ratio": 0.025352
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v91.md",
+    "palabras": 634,
+    "ratio": 0.047319
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v92.md",
+    "palabras": 1020,
+    "ratio": 0.040196
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v93.md",
+    "palabras": 756,
+    "ratio": 0.03836
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v94.md",
+    "palabras": 836,
+    "ratio": 0.038278
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v95.md",
+    "palabras": 733,
+    "ratio": 0.042292
+   },
+   {
+    "ruta": "docs/operations/fase-0-closures-v96.md",
+    "palabras": 989,
+    "ratio": 0.021234
+   },
+   {
+    "ruta": "docs/operations/fase-0-v41.md",
+    "palabras": 714,
+    "ratio": 0.035014
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v41.md",
+    "palabras": 644,
+    "ratio": 0.015528
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v75.md",
+    "palabras": 1108,
+    "ratio": 0.030686
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v76.md",
+    "palabras": 539,
+    "ratio": 0.03525
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v77.md",
+    "palabras": 474,
+    "ratio": 0.050633
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v79.md",
+    "palabras": 544,
+    "ratio": 0.020221
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v80.md",
+    "palabras": 354,
+    "ratio": 0.008475
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v81.md",
+    "palabras": 357,
+    "ratio": 0.028011
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v82.md",
+    "palabras": 395,
+    "ratio": 0.035443
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v88.md",
+    "palabras": 897,
+    "ratio": 0.031215
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v89.md",
+    "palabras": 495,
+    "ratio": 0.030303
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v90.md",
+    "palabras": 924,
+    "ratio": 0.037879
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v91.md",
+    "palabras": 753,
+    "ratio": 0.035857
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v92.md",
+    "palabras": 778,
+    "ratio": 0.032134
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v93.md",
+    "palabras": 618,
+    "ratio": 0.045307
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v94.md",
+    "palabras": 612,
+    "ratio": 0.027778
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v95.md",
+    "palabras": 642,
+    "ratio": 0.037383
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v96.md",
+    "palabras": 679,
+    "ratio": 0.029455
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures-v97.md",
+    "palabras": 1171,
+    "ratio": 0.000854
+   },
+   {
+    "ruta": "docs/operations/fase-1-closures.md",
+    "palabras": 402,
+    "ratio": 0.039801
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v75.md",
+    "palabras": 890,
+    "ratio": 0.04382
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v76.md",
+    "palabras": 477,
+    "ratio": 0.041929
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v77.md",
+    "palabras": 529,
+    "ratio": 0.032136
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v79.md",
+    "palabras": 436,
+    "ratio": 0.020642
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v80.md",
+    "palabras": 273,
+    "ratio": 0.040293
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v81.md",
+    "palabras": 277,
+    "ratio": 0.018051
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v82.md",
+    "palabras": 491,
+    "ratio": 0.038697
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v88.md",
+    "palabras": 653,
+    "ratio": 0.035222
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v89.md",
+    "palabras": 852,
+    "ratio": 0.029343
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v90.md",
+    "palabras": 1001,
+    "ratio": 0.03996
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v91.md",
+    "palabras": 652,
+    "ratio": 0.03681
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v92.md",
+    "palabras": 933,
+    "ratio": 0.030011
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v93.md",
+    "palabras": 568,
+    "ratio": 0.033451
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v94.md",
+    "palabras": 872,
+    "ratio": 0.043578
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v95.md",
+    "palabras": 546,
+    "ratio": 0.031136
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v96.md",
+    "palabras": 951,
+    "ratio": 0.039958
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures-v98.md",
+    "palabras": 1362,
+    "ratio": 0.000734
+   },
+   {
+    "ruta": "docs/operations/fase-2-closures.md",
+    "palabras": 500,
+    "ratio": 0.032
+   },
+   {
+    "ruta": "docs/operations/fase-2-v41.md",
+    "palabras": 634,
+    "ratio": 0.028391
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v75.md",
+    "palabras": 538,
+    "ratio": 0.031599
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v76.md",
+    "palabras": 514,
+    "ratio": 0.031128
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v77.md",
+    "palabras": 513,
+    "ratio": 0.031189
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v79.md",
+    "palabras": 338,
+    "ratio": 0.014793
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v80.md",
+    "palabras": 278,
+    "ratio": 0.021583
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v81.md",
+    "palabras": 334,
+    "ratio": 0.035928
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v82.md",
+    "palabras": 437,
+    "ratio": 0.02746
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v88.md",
+    "palabras": 482,
+    "ratio": 0.037344
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v89.md",
+    "palabras": 631,
+    "ratio": 0.023772
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v90.md",
+    "palabras": 1146,
+    "ratio": 0.031414
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v91.md",
+    "palabras": 1835,
+    "ratio": 0.046322
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v92.md",
+    "palabras": 985,
+    "ratio": 0.047716
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v93.md",
+    "palabras": 754,
+    "ratio": 0.046419
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v94.md",
+    "palabras": 743,
+    "ratio": 0.032301
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v95.md",
+    "palabras": 630,
+    "ratio": 0.033333
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v96.md",
+    "palabras": 795,
+    "ratio": 0.040252
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures-v98.md",
+    "palabras": 742,
+    "ratio": 0.026954
+   },
+   {
+    "ruta": "docs/operations/fase-3-closures.md",
+    "palabras": 505,
+    "ratio": 0.039604
+   },
+   {
+    "ruta": "docs/operations/fase-3-en-curso-v93.md",
+    "palabras": 509,
+    "ratio": 0.053045
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v75.md",
+    "palabras": 1029,
+    "ratio": 0.036929
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v79.md",
+    "palabras": 399,
+    "ratio": 0.0401
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v80.md",
+    "palabras": 356,
+    "ratio": 0.019663
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v81.md",
+    "palabras": 397,
+    "ratio": 0.032746
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v82.md",
+    "palabras": 571,
+    "ratio": 0.028021
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v88.md",
+    "palabras": 493,
+    "ratio": 0.022312
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v89.md",
+    "palabras": 706,
+    "ratio": 0.042493
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v90.md",
+    "palabras": 724,
+    "ratio": 0.022099
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v91.md",
+    "palabras": 1084,
+    "ratio": 0.03321
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v92.md",
+    "palabras": 657,
+    "ratio": 0.041096
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v93.md",
+    "palabras": 922,
+    "ratio": 0.04013
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v94.md",
+    "palabras": 899,
+    "ratio": 0.03337
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v95.md",
+    "palabras": 858,
+    "ratio": 0.027972
+   },
+   {
+    "ruta": "docs/operations/fase-4-closures-v96.md",
+    "palabras": 977,
+    "ratio": 0.001024
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v75.md",
+    "palabras": 1199,
+    "ratio": 0.025021
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v76.md",
+    "palabras": 654,
+    "ratio": 0.03211
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v77.md",
+    "palabras": 485,
+    "ratio": 0.035052
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v79.md",
+    "palabras": 379,
+    "ratio": 0.021108
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v80.md",
+    "palabras": 267,
+    "ratio": 0.033708
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v88.md",
+    "palabras": 1096,
+    "ratio": 0.02646
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v89.md",
+    "palabras": 504,
+    "ratio": 0.027778
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v90.md",
+    "palabras": 679,
+    "ratio": 0.041237
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v91.md",
+    "palabras": 965,
+    "ratio": 0.033161
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v92.md",
+    "palabras": 944,
+    "ratio": 0.040254
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v93.md",
+    "palabras": 984,
+    "ratio": 0.04065
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v94.md",
+    "palabras": 764,
+    "ratio": 0.030105
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v95.md",
+    "palabras": 1415,
+    "ratio": 0.036749
+   },
+   {
+    "ruta": "docs/operations/fase-5-closures-v96.md",
+    "palabras": 667,
+    "ratio": 0.004498
+   },
+   {
+    "ruta": "docs/operations/fase-6-closures-v75.md",
+    "palabras": 1105,
+    "ratio": 0.030769
+   },
+   {
+    "ruta": "docs/operations/fase-6-closures-v80.md",
+    "palabras": 272,
+    "ratio": 0.040441
+   },
+   {
+    "ruta": "docs/operations/fase-6-closures-v90.md",
+    "palabras": 655,
+    "ratio": 0.036641
+   },
+   {
+    "ruta": "docs/operations/fase-6-closures-v91.md",
+    "palabras": 652,
+    "ratio": 0.044479
+   },
+   {
+    "ruta": "docs/operations/fase-6-closures-v92.md",
+    "palabras": 713,
+    "ratio": 0.039271
+   },
+   {
+    "ruta": "docs/operations/fase-6-closures-v93.md",
+    "palabras": 857,
+    "ratio": 0.049008
+   },
+   {
+    "ruta": "docs/operations/fase-6-closures-v94.md",
+    "palabras": 831,
+    "ratio": 0.028881
+   },
+   {
+    "ruta": "docs/operations/fase-6-closures-v95.md",
+    "palabras": 1178,
+    "ratio": 0.031409
+   },
+   {
+    "ruta": "docs/operations/fase-7-closures-v80.md",
+    "palabras": 228,
+    "ratio": 0.008772
+   },
+   {
+    "ruta": "docs/operations/fase-7-closures-v90.md",
+    "palabras": 1171,
+    "ratio": 0.038429
+   },
+   {
+    "ruta": "docs/operations/fase-7-closures-v91.md",
+    "palabras": 486,
+    "ratio": 0.030864
+   },
+   {
+    "ruta": "docs/operations/fase-7-closures-v92.md",
+    "palabras": 570,
+    "ratio": 0.042105
+   },
+   {
+    "ruta": "docs/operations/fase-7-closures-v93.md",
+    "palabras": 735,
+    "ratio": 0.027211
+   },
+   {
+    "ruta": "docs/operations/fase-7-closures-v94.md",
+    "palabras": 942,
+    "ratio": 0.026539
+   },
+   {
+    "ruta": "docs/operations/fase-7-closures-v95.md",
+    "palabras": 1303,
+    "ratio": 0.041443
+   },
+   {
+    "ruta": "docs/operations/fase-8-closures-v92.md",
+    "palabras": 563,
+    "ratio": 0.028419
+   },
+   {
+    "ruta": "docs/operations/fase-8-closures-v93.md",
+    "palabras": 821,
+    "ratio": 0.032887
+   },
+   {
+    "ruta": "docs/operations/fase-8-closures-v94.md",
+    "palabras": 944,
+    "ratio": 0.03178
+   },
+   {
+    "ruta": "docs/operations/fase-8-closures-v95.md",
+    "palabras": 704,
+    "ratio": 0.026989
+   },
+   {
+    "ruta": "docs/operations/fase-9-closures-v92.md",
+    "palabras": 438,
+    "ratio": 0.03653
+   },
+   {
+    "ruta": "docs/operations/fase-9-closures-v93.md",
+    "palabras": 784,
+    "ratio": 0.035714
+   },
+   {
+    "ruta": "docs/operations/fase-9-closures-v94.md",
+    "palabras": 511,
+    "ratio": 0.031311
+   },
+   {
+    "ruta": "docs/operations/fase-9-closures-v95.md",
+    "palabras": 870,
+    "ratio": 0.035632
+   },
+   {
+    "ruta": "docs/operations/formato-corto-v91.md",
+    "palabras": 1072,
+    "ratio": 0.035448
+   },
+   {
+    "ruta": "docs/operations/formula-v96.md",
+    "palabras": 843,
+    "ratio": 0.04745
+   },
+   {
+    "ruta": "docs/operations/fuente-retirada-v90.md",
+    "palabras": 297,
+    "ratio": 0.043771
+   },
+   {
+    "ruta": "docs/operations/fuentes-frescas-v90.md",
+    "palabras": 432,
+    "ratio": 0.032407
+   },
+   {
+    "ruta": "docs/operations/ganancia-por-categoria-v90.md",
+    "palabras": 578,
+    "ratio": 0.027682
+   },
+   {
+    "ruta": "docs/operations/gate-timing-v88.md",
+    "palabras": 2280,
+    "ratio": 0.028509
+   },
+   {
+    "ruta": "docs/operations/hardware-acquisition-v40.md",
+    "palabras": 462,
+    "ratio": 0.02381
+   },
+   {
+    "ruta": "docs/operations/hardware-blocked-v40.md",
+    "palabras": 520,
+    "ratio": 0.019231
+   },
+   {
+    "ruta": "docs/operations/hardware-coste-v90.md",
+    "palabras": 831,
+    "ratio": 0.038508
+   },
+   {
+    "ruta": "docs/operations/hardware-decision-v90.md",
+    "palabras": 1286,
+    "ratio": 0.030327
+   },
+   {
+    "ruta": "docs/operations/hardware-decision-v91.md",
+    "palabras": 728,
+    "ratio": 0.042582
+   },
+   {
+    "ruta": "docs/operations/hardware-decision-v92.md",
+    "palabras": 516,
+    "ratio": 0.03876
+   },
+   {
+    "ruta": "docs/operations/hardware-decision-v95.md",
+    "palabras": 717,
+    "ratio": 0.029289
+   },
+   {
+    "ruta": "docs/operations/hardware-estimate.md",
+    "palabras": 728,
+    "ratio": 0.023352
+   },
+   {
+    "ruta": "docs/operations/hardware-que-cambia-v90.md",
+    "palabras": 578,
+    "ratio": 0.034602
+   },
+   {
+    "ruta": "docs/operations/hardware-recomendacion-v90.md",
+    "palabras": 729,
+    "ratio": 0.030178
+   },
+   {
+    "ruta": "docs/operations/instrumento-calidad-v90.md",
+    "palabras": 559,
+    "ratio": 0.041145
+   },
+   {
+    "ruta": "docs/operations/instrumento-reparado-v87.md",
+    "palabras": 485,
+    "ratio": 0.020619
+   },
+   {
+    "ruta": "docs/operations/instrumento-y-r38-v90.md",
+    "palabras": 767,
+    "ratio": 0.039113
+   },
+   {
+    "ruta": "docs/operations/items-contrato-v92.md",
+    "palabras": 943,
+    "ratio": 0.044539
+   },
+   {
+    "ruta": "docs/operations/jetson-formateado.md",
+    "palabras": 479,
+    "ratio": 0.039666
+   },
+   {
+    "ruta": "docs/operations/jueces-comparados-v90.md",
+    "palabras": 509,
+    "ratio": 0.023576
+   },
+   {
+    "ruta": "docs/operations/kv-access.md",
+    "palabras": 330,
+    "ratio": 0.024242
+   },
+   {
+    "ruta": "docs/operations/logit-access.md",
+    "palabras": 464,
+    "ratio": 0.019397
+   },
+   {
+    "ruta": "docs/operations/medicion-latencia-v91.md",
+    "palabras": 928,
+    "ratio": 0.022629
+   },
+   {
+    "ruta": "docs/operations/medida-tope256-v93.md",
+    "palabras": 332,
+    "ratio": 0.033133
+   },
+   {
+    "ruta": "docs/operations/model-inventory-v41.md",
+    "palabras": 366,
+    "ratio": 0.032787
+   },
+   {
+    "ruta": "docs/operations/model-inventory-v89.md",
+    "palabras": 341,
+    "ratio": 0.052786
+   },
+   {
+    "ruta": "docs/operations/nota-que-baja-v90.md",
+    "palabras": 553,
+    "ratio": 0.0434
+   },
+   {
+    "ruta": "docs/operations/notas-v90.md",
+    "palabras": 288,
+    "ratio": 0.041667
+   },
+   {
+    "ruta": "docs/operations/numerador-cobertura-v90.md",
+    "palabras": 426,
+    "ratio": 0.044601
+   },
+   {
+    "ruta": "docs/operations/onedrive-shield.md",
+    "palabras": 660,
+    "ratio": 0.040909
+   },
+   {
+    "ruta": "docs/operations/orden-celulas-v90.md",
+    "palabras": 406,
+    "ratio": 0.027094
+   },
+   {
+    "ruta": "docs/operations/orden-instrumentos-v90.md",
+    "palabras": 288,
+    "ratio": 0.034722
+   },
+   {
+    "ruta": "docs/operations/p50-honesto-v91.md",
+    "palabras": 892,
+    "ratio": 0.04148
+   },
+   {
+    "ruta": "docs/operations/parallel-sessions.md",
+    "palabras": 623,
+    "ratio": 0.040128
+   },
+   {
+    "ruta": "docs/operations/politica-activa-v90.md",
+    "palabras": 715,
+    "ratio": 0.034965
+   },
+   {
+    "ruta": "docs/operations/presupuesto-generacion-v88.md",
+    "palabras": 499,
+    "ratio": 0.044088
+   },
+   {
+    "ruta": "docs/operations/presupuesto-generacion-v90.md",
+    "palabras": 677,
+    "ratio": 0.044313
+   },
+   {
+    "ruta": "docs/operations/presupuesto-generacion-v91.md",
+    "palabras": 1473,
+    "ratio": 0.038018
+   },
+   {
+    "ruta": "docs/operations/presupuesto-generacion-v92.md",
+    "palabras": 859,
+    "ratio": 0.050058
+   },
+   {
+    "ruta": "docs/operations/presupuesto-v93.md",
+    "palabras": 677,
+    "ratio": 0.042836
+   },
+   {
+    "ruta": "docs/operations/presupuesto-v95.md",
+    "palabras": 677,
+    "ratio": 0.033973
+   },
+   {
+    "ruta": "docs/operations/progress-diagnosis.md",
+    "palabras": 737,
+    "ratio": 0.024423
+   },
+   {
+    "ruta": "docs/operations/progress-history.md",
+    "palabras": 340,
+    "ratio": 0.029412
+   },
+   {
+    "ruta": "docs/operations/prompt57-baseline.md",
+    "palabras": 446,
+    "ratio": 0.029148
+   },
+   {
+    "ruta": "docs/operations/prompt59-baseline.md",
+    "palabras": 396,
+    "ratio": 0.05303
+   },
+   {
+    "ruta": "docs/operations/prompt60-baseline.md",
+    "palabras": 377,
+    "ratio": 0.037135
+   },
+   {
+    "ruta": "docs/operations/prompt65-baseline.md",
+    "palabras": 510,
+    "ratio": 0.031373
+   },
+   {
+    "ruta": "docs/operations/prompt66-baseline.md",
+    "palabras": 495,
+    "ratio": 0.028283
+   },
+   {
+    "ruta": "docs/operations/prompt66-p65-gaps.md",
+    "palabras": 788,
+    "ratio": 0.03934
+   },
+   {
+    "ruta": "docs/operations/prompt67-baseline.md",
+    "palabras": 1026,
+    "ratio": 0.040936
+   },
+   {
+    "ruta": "docs/operations/prompt67-plan.md",
+    "palabras": 535,
+    "ratio": 0.020561
+   },
+   {
+    "ruta": "docs/operations/prompt67-t5-metrica.md",
+    "palabras": 545,
+    "ratio": 0.034862
+   },
+   {
+    "ruta": "docs/operations/prompt68-baseline.md",
+    "palabras": 736,
+    "ratio": 0.033967
+   },
+   {
+    "ruta": "docs/operations/prompt71-baseline.md",
+    "palabras": 429,
+    "ratio": 0.027972
+   },
+   {
+    "ruta": "docs/operations/prompt73-baseline.md",
+    "palabras": 795,
+    "ratio": 0.036478
+   },
+   {
+    "ruta": "docs/operations/prompt73-closure.md",
+    "palabras": 1712,
+    "ratio": 0.028037
+   },
+   {
+    "ruta": "docs/operations/prompt74-baseline.md",
+    "palabras": 522,
+    "ratio": 0.019157
+   },
+   {
+    "ruta": "docs/operations/prompt75-baseline.md",
+    "palabras": 582,
+    "ratio": 0.015464
+   },
+   {
+    "ruta": "docs/operations/prompt75-status.md",
+    "palabras": 865,
+    "ratio": 0.034682
+   },
+   {
+    "ruta": "docs/operations/prompt76-baseline.md",
+    "palabras": 550,
+    "ratio": 0.043636
+   },
+   {
+    "ruta": "docs/operations/prompt77-baseline.md",
+    "palabras": 623,
+    "ratio": 0.025682
+   },
+   {
+    "ruta": "docs/operations/prompt78-baseline.md",
+    "palabras": 856,
+    "ratio": 0.026869
+   },
+   {
+    "ruta": "docs/operations/prompt78-resumen.md",
+    "palabras": 723,
+    "ratio": 0.038728
+   },
+   {
+    "ruta": "docs/operations/prompt79-baseline.md",
+    "palabras": 839,
+    "ratio": 0.029797
+   },
+   {
+    "ruta": "docs/operations/prompt80-baseline.md",
+    "palabras": 463,
+    "ratio": 0.036717
+   },
+   {
+    "ruta": "docs/operations/prompt81-baseline.md",
+    "palabras": 607,
+    "ratio": 0.034596
+   },
+   {
+    "ruta": "docs/operations/prompt82-baseline.md",
+    "palabras": 855,
+    "ratio": 0.033918
+   },
+   {
+    "ruta": "docs/operations/prompt82-closure.md",
+    "palabras": 613,
+    "ratio": 0.029364
+   },
+   {
+    "ruta": "docs/operations/prompt82-final.md",
+    "palabras": 831,
+    "ratio": 0.026474
+   },
+   {
+    "ruta": "docs/operations/prompt83-final.md",
+    "palabras": 609,
+    "ratio": 0.031199
+   },
+   {
+    "ruta": "docs/operations/prompt84-baseline.md",
+    "palabras": 326,
+    "ratio": 0.052147
+   },
+   {
+    "ruta": "docs/operations/prompt84-final.md",
+    "palabras": 475,
+    "ratio": 0.035789
+   },
+   {
+    "ruta": "docs/operations/prompt85-baseline.md",
+    "palabras": 362,
+    "ratio": 0.052486
+   },
+   {
+    "ruta": "docs/operations/prompt85-final.md",
+    "palabras": 442,
+    "ratio": 0.045249
+   },
+   {
+    "ruta": "docs/operations/prompt86-baseline.md",
+    "palabras": 204,
+    "ratio": 0.058824
+   },
+   {
+    "ruta": "docs/operations/prompt86-final.md",
+    "palabras": 530,
+    "ratio": 0.024528
+   },
+   {
+    "ruta": "docs/operations/prompt87-baseline.md",
+    "palabras": 662,
+    "ratio": 0.039275
+   },
+   {
+    "ruta": "docs/operations/prompt87-final.md",
+    "palabras": 483,
+    "ratio": 0.031056
+   },
+   {
+    "ruta": "docs/operations/prompt88-baseline.md",
+    "palabras": 818,
+    "ratio": 0.02445
+   },
+   {
+    "ruta": "docs/operations/prompt89-baseline.md",
+    "palabras": 811,
+    "ratio": 0.018496
+   },
+   {
+    "ruta": "docs/operations/prompt89-final.md",
+    "palabras": 729,
+    "ratio": 0.032922
+   },
+   {
+    "ruta": "docs/operations/prompt90-baseline.md",
+    "palabras": 883,
+    "ratio": 0.039638
+   },
+   {
+    "ruta": "docs/operations/prompt90-final.md",
+    "palabras": 1054,
+    "ratio": 0.035104
+   },
+   {
+    "ruta": "docs/operations/prompt91-baseline.md",
+    "palabras": 1669,
+    "ratio": 0.040743
+   },
+   {
+    "ruta": "docs/operations/prompt91-final.md",
+    "palabras": 846,
+    "ratio": 0.030733
+   },
+   {
+    "ruta": "docs/operations/prompt92-baseline.md",
+    "palabras": 1316,
+    "ratio": 0.050912
+   },
+   {
+    "ruta": "docs/operations/prompt92-final.md",
+    "palabras": 796,
+    "ratio": 0.037688
+   },
+   {
+    "ruta": "docs/operations/prompt93-baseline.md",
+    "palabras": 865,
+    "ratio": 0.030058
+   },
+   {
+    "ruta": "docs/operations/prompt93-final.md",
+    "palabras": 884,
+    "ratio": 0.028281
+   },
+   {
+    "ruta": "docs/operations/prompt94-baseline.md",
+    "palabras": 795,
+    "ratio": 0.041509
+   },
+   {
+    "ruta": "docs/operations/prompt94-final.md",
+    "palabras": 984,
+    "ratio": 0.038618
+   },
+   {
+    "ruta": "docs/operations/prompt95-baseline.md",
+    "palabras": 1010,
+    "ratio": 0.032673
+   },
+   {
+    "ruta": "docs/operations/prompt96-baseline.md",
+    "palabras": 1446,
+    "ratio": 0.03527
+   },
+   {
+    "ruta": "docs/operations/protocolo-latencia-v92.md",
+    "palabras": 760,
+    "ratio": 0.043421
+   },
+   {
+    "ruta": "docs/operations/r38-v90.md",
+    "palabras": 882,
+    "ratio": 0.044218
+   },
+   {
+    "ruta": "docs/operations/rampa-ticks-v89.md",
+    "palabras": 753,
+    "ratio": 0.034529
+   },
+   {
+    "ruta": "docs/operations/real-progress.md",
+    "palabras": 4918,
+    "ratio": 0.035584
+   },
+   {
+    "ruta": "docs/operations/reglas-p94.md",
+    "palabras": 550,
+    "ratio": 0.032727
+   },
+   {
+    "ruta": "docs/operations/reglas-p95.md",
+    "palabras": 1565,
+    "ratio": 0.038978
+   },
+   {
+    "ruta": "docs/operations/reglas-p96.md",
+    "palabras": 428,
+    "ratio": 0.042056
+   },
+   {
+    "ruta": "docs/operations/reglas-p97.md",
+    "palabras": 1854,
+    "ratio": 0.012406
+   },
+   {
+    "ruta": "docs/operations/reglas-p98.md",
+    "palabras": 976,
+    "ratio": 0.002049
+   },
+   {
+    "ruta": "docs/operations/reglas-que-gobiernan-v91.md",
+    "palabras": 461,
+    "ratio": 0.034707
+   },
+   {
+    "ruta": "docs/operations/reglas-que-gobiernan-v93.md",
+    "palabras": 518,
+    "ratio": 0.032819
+   },
+   {
+    "ruta": "docs/operations/release-decision-v39.md",
+    "palabras": 379,
+    "ratio": 0.034301
+   },
+   {
+    "ruta": "docs/operations/resolucion-ejes-v88.md",
+    "palabras": 874,
+    "ratio": 0.026316
+   },
+   {
+    "ruta": "docs/operations/resolucion-ejes-v94.md",
+    "palabras": 568,
+    "ratio": 0.035211
+   },
+   {
+    "ruta": "docs/operations/resolucion-ejes-v95.md",
+    "palabras": 1003,
+    "ratio": 0.025922
+   },
+   {
+    "ruta": "docs/operations/road-to-hardware.md",
+    "palabras": 776,
+    "ratio": 0.03866
+   },
+   {
+    "ruta": "docs/operations/robustez-pool2-v90.md",
+    "palabras": 472,
+    "ratio": 0.019068
+   },
+   {
+    "ruta": "docs/operations/route-verdict-v40.md",
+    "palabras": 766,
+    "ratio": 0.039164
+   },
+   {
+    "ruta": "docs/operations/route-verdict-v41.md",
+    "palabras": 535,
+    "ratio": 0.033645
+   },
+   {
+    "ruta": "docs/operations/router-remido-v90.md",
+    "palabras": 573,
+    "ratio": 0.062827
+   },
+   {
+    "ruta": "docs/operations/rutas-r38-v89.md",
+    "palabras": 631,
+    "ratio": 0.022187
+   },
+   {
+    "ruta": "docs/operations/senal-consulta-v90.md",
+    "palabras": 545,
+    "ratio": 0.047706
+   },
+   {
+    "ruta": "docs/operations/shell-detection.md",
+    "palabras": 497,
+    "ratio": 0.028169
+   },
+   {
+    "ruta": "docs/operations/sidecar-protocol-fix.md",
+    "palabras": 488,
+    "ratio": 0.034836
+   },
+   {
+    "ruta": "docs/operations/sintesis-distincion-v84.md",
+    "palabras": 525,
+    "ratio": 0.047619
+   },
+   {
+    "ruta": "docs/operations/sync-workflow.md",
+    "palabras": 515,
+    "ratio": 0.036893
+   },
+   {
+    "ruta": "docs/operations/tabla-k-adaptativa-v90.md",
+    "palabras": 433,
+    "ratio": 0.036952
+   },
+   {
+    "ruta": "docs/operations/tabla-k-v90.md",
+    "palabras": 399,
+    "ratio": 0.047619
+   },
+   {
+    "ruta": "docs/operations/tablero-v90.md",
+    "palabras": 327,
+    "ratio": 0.04893
+   },
+   {
+    "ruta": "docs/operations/tablero-v92.md",
+    "palabras": 347,
+    "ratio": 0.043228
+   },
+   {
+    "ruta": "docs/operations/tablero-v93.md",
+    "palabras": 493,
+    "ratio": 0.036511
+   },
+   {
+    "ruta": "docs/operations/tablero-v96.md",
+    "palabras": 363,
+    "ratio": 0.030303
+   },
+   {
+    "ruta": "docs/operations/tablero-v97.md",
+    "palabras": 336,
+    "ratio": 0.029762
+   },
+   {
+    "ruta": "docs/operations/techo-v91.md",
+    "palabras": 604,
+    "ratio": 0.033113
+   },
+   {
+    "ruta": "docs/operations/techo-v92.md",
+    "palabras": 600,
+    "ratio": 0.038333
+   },
+   {
+    "ruta": "docs/operations/techo-v93.md",
+    "palabras": 814,
+    "ratio": 0.041769
+   },
+   {
+    "ruta": "docs/operations/techo-v94.md",
+    "palabras": 1170,
+    "ratio": 0.04359
+   },
+   {
+    "ruta": "docs/operations/techo-v95.md",
+    "palabras": 1027,
+    "ratio": 0.040896
+   },
+   {
+    "ruta": "docs/operations/techo-v96.md",
+    "palabras": 176,
+    "ratio": 0.039773
+   },
+   {
+    "ruta": "docs/operations/threshold-ceilings.md",
+    "palabras": 807,
+    "ratio": 0.042131
+   },
+   {
+    "ruta": "docs/operations/ticket-audit-v76.md",
+    "palabras": 1333,
+    "ratio": 0.012753
+   },
+   {
+    "ruta": "docs/operations/ticket-audit-v77.md",
+    "palabras": 465,
+    "ratio": 0.027957
+   },
+   {
+    "ruta": "docs/operations/ticket-audit-v79.md",
+    "palabras": 435,
+    "ratio": 0.025287
+   },
+   {
+    "ruta": "docs/operations/ticket-audit-v80.md",
+    "palabras": 363,
+    "ratio": 0.016529
+   },
+   {
+    "ruta": "docs/operations/ticket-audit-v81.md",
+    "palabras": 398,
+    "ratio": 0.025126
+   },
+   {
+    "ruta": "docs/operations/ticket-audit-v82-rutas.md",
+    "palabras": 234,
+    "ratio": 0.029915
+   },
+   {
+    "ruta": "docs/operations/ticket-audit-v82.md",
+    "palabras": 433,
+    "ratio": 0.048499
+   },
+   {
+    "ruta": "docs/operations/ticket-audit.md",
+    "palabras": 1384,
+    "ratio": 0.012283
+   },
+   {
+    "ruta": "docs/operations/torch-threads.md",
+    "palabras": 496,
+    "ratio": 0.03629
+   },
+   {
+    "ruta": "docs/operations/trampas-v81.md",
+    "palabras": 790,
+    "ratio": 0.04557
+   },
+   {
+    "ruta": "docs/operations/traspaso-p94.md",
+    "palabras": 609,
+    "ratio": 0.022989
+   },
+   {
+    "ruta": "docs/operations/traspaso-p95.md",
+    "palabras": 819,
+    "ratio": 0.019536
+   },
+   {
+    "ruta": "docs/operations/traspaso-v89.md",
+    "palabras": 452,
+    "ratio": 0.042035
+   },
+   {
+    "ruta": "docs/operations/traspaso-v90.md",
+    "palabras": 218,
+    "ratio": 0.03211
+   },
+   {
+    "ruta": "docs/operations/traspaso-v91.md",
+    "palabras": 879,
+    "ratio": 0.040956
+   },
+   {
+    "ruta": "docs/operations/traspaso-v93.md",
+    "palabras": 380,
+    "ratio": 0.031579
+   },
+   {
+    "ruta": "docs/operations/truncamiento-v93.md",
+    "palabras": 724,
+    "ratio": 0.048343
+   },
+   {
+    "ruta": "docs/operations/ttft-palancas-v77.md",
+    "palabras": 584,
+    "ratio": 0.05137
+   },
+   {
+    "ruta": "docs/operations/two-machines-final.md",
+    "palabras": 211,
+    "ratio": 0.018957
+   },
+   {
+    "ruta": "docs/operations/two-machines-test.md",
+    "palabras": 1911,
+    "ratio": 0.030351
+   },
+   {
+    "ruta": "docs/operations/unidad-de-tokens-v90.md",
+    "palabras": 504,
+    "ratio": 0.03373
+   },
+   {
+    "ruta": "docs/operations/verbosidad-analisis-v91.md",
+    "palabras": 1124,
+    "ratio": 0.041815
+   },
+   {
+    "ruta": "docs/operations/verificador-protocolo-v89.md",
+    "palabras": 972,
+    "ratio": 0.030864
+   },
+   {
+    "ruta": "docs/operations/versatilidad-por-tipo-v84.md",
+    "palabras": 336,
+    "ratio": 0.03869
+   },
+   {
+    "ruta": "docs/operations/version-suffix.md",
+    "palabras": 542,
+    "ratio": 0.03321
+   },
+   {
+    "ruta": "docs/operations/via-b-cost-benefit-v41.md",
+    "palabras": 477,
+    "ratio": 0.025157
+   },
+   {
+    "ruta": "docs/operations/volume-verdict-v38-final.md",
+    "palabras": 780,
+    "ratio": 0.033333
+   },
+   {
+    "ruta": "docs/operations/volume-verdict-v38.md",
+    "palabras": 631,
+    "ratio": 0.034865
+   },
+   {
+    "ruta": "docs/operations/volume-verdict-v381.md",
+    "palabras": 608,
+    "ratio": 0.032895
+   },
+   {
+    "ruta": "docs/operations/volume-verdict-v39-rc1.md",
+    "palabras": 602,
+    "ratio": 0.046512
+   },
+   {
+    "ruta": "docs/operations/volume-verdict-v39-rc2.md",
+    "palabras": 533,
+    "ratio": 0.0394
+   },
+   {
+    "ruta": "docs/operations/volume-verdict-v39.md",
+    "palabras": 544,
+    "ratio": 0.033088
+   },
+   {
+    "ruta": "docs/operations/volume-verdict-v40.md",
+    "palabras": 658,
+    "ratio": 0.036474
+   },
+   {
+    "ruta": "docs/operations/volume-verdict-v41.md",
+    "palabras": 636,
+    "ratio": 0.036164
+   },
+   {
+    "ruta": "docs/operations/wifi-gap.md",
+    "palabras": 373,
+    "ratio": 0.02681
+   },
+   {
+    "ruta": "docs/performance/hot-paths.md",
+    "palabras": 1416,
+    "ratio": 0.023305
+   },
+   {
+    "ruta": "docs/portability-matrix.md",
+    "palabras": 481,
+    "ratio": 0.016632
+   },
+   {
+    "ruta": "docs/portability.md",
+    "palabras": 1012,
+    "ratio": 0.013834
+   },
+   {
+    "ruta": "docs/redundancy.md",
+    "palabras": 816,
+    "ratio": 0.018382
+   },
+   {
+    "ruta": "docs/release-1.0.0.md",
+    "palabras": 486,
+    "ratio": 0.032922
+   },
+   {
+    "ruta": "docs/research/00-repo-inventory.md",
+    "palabras": 3272,
+    "ratio": 0.014059
+   },
+   {
+    "ruta": "docs/research/01-ncm-vs-diffusion-vs-tokenization.md",
+    "palabras": 1787,
+    "ratio": 0.021824
+   },
+   {
+    "ruta": "docs/research/02-heterogeneous-expert-composition.md",
+    "palabras": 1570,
+    "ratio": 0.02293
+   },
+   {
+    "ruta": "docs/research/03-dual-mode-local-cluster.md",
+    "palabras": 1663,
+    "ratio": 0.013229
+   },
+   {
+    "ruta": "docs/research/03-ncm-injection-points.md",
+    "palabras": 1423,
+    "ratio": 0.023893
+   },
+   {
+    "ruta": "docs/research/04-efficiency-upgrade.md",
+    "palabras": 1561,
+    "ratio": 0.0205
+   },
+   {
+    "ruta": "docs/research/04-subword-tokenizer.md",
+    "palabras": 618,
+    "ratio": 0.022654
+   },
+   {
+    "ruta": "docs/research/05-gap-analysis.md",
+    "palabras": 1535,
+    "ratio": 0.02215
+   },
+   {
+    "ruta": "docs/research/06-architecture-proposal.md",
+    "palabras": 1312,
+    "ratio": 0.022866
+   },
+   {
+    "ruta": "docs/research/07-implementation-plan.md",
+    "palabras": 1729,
+    "ratio": 0.021978
+   },
+   {
+    "ruta": "docs/research/08-ncm-transformer-objective.md",
+    "palabras": 879,
+    "ratio": 0.035267
+   },
+   {
+    "ruta": "docs/research/09-corpus-split.md",
+    "palabras": 1044,
+    "ratio": 0.030651
+   },
+   {
+    "ruta": "docs/research/10-deep-research-2026-Q4.md",
+    "palabras": 3747,
+    "ratio": 0.019482
+   },
+   {
+    "ruta": "docs/research/12-technology-inventory.md",
+    "palabras": 966,
+    "ratio": 0.02381
+   },
+   {
+    "ruta": "docs/research/13-priority-matrix.md",
+    "palabras": 550,
+    "ratio": 0.014545
+   },
+   {
+    "ruta": "docs/research/14-deep-research-2027-Q1.md",
+    "palabras": 2007,
+    "ratio": 0.024913
+   },
+   {
+    "ruta": "docs/research/15-priority-matrix-2027-Q1.md",
+    "palabras": 691,
+    "ratio": 0.033285
+   },
+   {
+    "ruta": "docs/research/16-deep-research-2024-2025.md",
+    "palabras": 1709,
+    "ratio": 0.026331
+   },
+   {
+    "ruta": "docs/research/17-kv-cache-2024-2025.md",
+    "palabras": 667,
+    "ratio": 0.028486
+   },
+   {
+    "ruta": "docs/research/18-heterogeneous-2024-2025.md",
+    "palabras": 475,
+    "ratio": 0.029474
+   },
+   {
+    "ruta": "docs/research/19-cascades-2023-2025.md",
+    "palabras": 660,
+    "ratio": 0.030303
+   },
+   {
+    "ruta": "docs/research/20-papers-master-index.md",
+    "palabras": 880,
+    "ratio": 0.027273
+   },
+   {
+    "ruta": "docs/research/25-multi-agent-references-v80.md",
+    "palabras": 728,
+    "ratio": 0.024725
+   },
+   {
+    "ruta": "docs/research/README.md",
+    "palabras": 1397,
+    "ratio": 0.022906
+   },
+   {
+    "ruta": "docs/roadmap.md",
+    "palabras": 2249,
+    "ratio": 0.027123
+   },
+   {
+    "ruta": "docs/routing.md",
+    "palabras": 692,
+    "ratio": 0.028902
+   },
+   {
+    "ruta": "docs/scm.md",
+    "palabras": 693,
+    "ratio": 0.021645
+   },
+   {
+    "ruta": "docs/swarm-routing.md",
+    "palabras": 807,
+    "ratio": 0.018587
+   },
+   {
+    "ruta": "docs/targets.md",
+    "palabras": 6240,
+    "ratio": 0.004327
+   },
+   {
+    "ruta": "docs/telomerase.md",
+    "palabras": 844,
+    "ratio": 0.024882
+   },
+   {
+    "ruta": "docs/verify.md",
+    "palabras": 7814,
+    "ratio": 0.028155
+   },
+   {
+    "ruta": "paper/hecate-v4.2.0-draft.md",
+    "palabras": 3267,
+    "ratio": 0.020202
+   },
+   {
+    "ruta": "paper/hecate-v4.3.0-draft.md",
+    "palabras": 5028,
+    "ratio": 0.021082
+   },
+   {
+    "ruta": "paper/hecate-v4.4.0-draft.md",
+    "palabras": 3405,
+    "ratio": 0.032893
+   },
+   {
+    "ruta": "tools/pipeline/README.md",
+    "palabras": 1121,
+    "ratio": 0.022302
+   }
+  ],
+  "cuantos": 943,
+  "sellado": "9bcc9d1ed7425429512ff83b802c69ee8a34aaab9cb69dd0afbef6b19e1e74d0",
+  "serializacion": "sha256(json.dumps(cuerpo, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest()",
+  "no_puede_crecer": true
+ },
+ "autoprueba": {
+  "documento": "autoprueba-espanol-sin-tildes",
+  "palabras": 137,
+  "secuencias": 10,
+  "ratio": 0.072993,
+  "tildes_por_100_palabras": 0.0,
+  "umbral": 0.0005,
+  "veredicto": "rojo",
+  "por_que_existe": "espanol escrito sin una sola tilde: es el caso que R170 deja pasar en verde, y R178 tiene que ponerlo rojo leyendo lo que se escribe (R178.3)"
+ },
+ "deuda": {
+  "documentos": 943,
+  "palabras": 757461,
+  "horas_a_2000_palabras_hora": 378.7,
+  "que_se_hace": "siete lotes declarados antes de traducir la primera palabra (T7)"
+ }
+}
