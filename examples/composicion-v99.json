@@ -1,120 +1,309 @@
 {
-    "_about": "La composicion de la ronda 99, medida contra su ablacion y contra las tres condiciones que la gobiernan. Lo que este artefacto publica no es una estrategia elegida: es por que ninguna se puede cablear, con las cifras de las tres.",
-    "_generated_by": "written by hand from examples/base-que-el-binario-puede-elegir-v98.json and examples/ablacion-tejido-v96.json; verified by scripts/check-rules.py --solo-composicion-preserva",
-    "ronda": 99,
-    "tickets": [
-        "T127",
-        "T128",
-        "T129",
-        "T130",
-        "T131",
-        "T132",
-        "T133",
-        "T134"
-    ],
-    "generaciones": 0,
-    "por_que_cero_generaciones": "las 840 respuestas estan en examples/emergence-raw-v2.json desde la ronda 79; lo que cambia es la ESTRATEGIA de agregacion, no la generacion (R138)",
-    "denominador_declarado_antes_de_medir": {
-        "numerador": 22,
-        "denominador": 140,
-        "que_es": "las tareas donde las celulas discrepan, que son donde la composicion se dispara",
-        "declarado_en": "examples/base-que-el-binario-puede-elegir-v98.json, ronda 98, antes de medir",
-        "nota": "R176: un factor medido en un subconjunto no se extrapola al banco entero sin declararlo. Este se mide sobre 22 de 140 y se publica asi."
-    },
-    "capacidad_de_partida": 69.27,
-    "capacidad_con_el_silicio": 70.44,
-    "objetivo_r38": 70.92,
-    "falta_con_el_silicio": 0.48,
-    "estrategias": [
-        {
-            "regla": "una_celula[First]",
-            "que_hace": "una celula, su texto integro: es lo que hace hoy `SkillAggregation::First`",
-            "cableable_en_el_binario": true,
-            "victorias_sobre_las_22": 11,
-            "preserva_los_aciertos": 0.0,
-            "destruidos": 11,
-            "creados": 11,
-            "neto": -0.1471,
-            "capacidad": 69.1229,
-            "cruza_el_objetivo": false,
-            "veredicto": "es la ablacion, no una composicion"
-        },
-        {
-            "regla": "corroborada+marcador",
-            "que_hace": "concatena lo que mas de una celula corrobora y anade el marcador",
-            "cableable_en_el_binario": true,
-            "victorias_sobre_las_22": 15,
-            "preserva_los_aciertos": 0.3636,
-            "destruidos": 7,
-            "creados": 11,
-            "neto": 0.7792,
-            "capacidad_si_se_cableara": 71.2192,
-            "cruza_el_objetivo_si_se_cableara": true,
-            "por_que_no_se_cablea": "destruye 7 de los 11 aciertos que las celulas ya tenian (preserva_los_aciertos = 0,3636). R172 lo prohibe con esas palabras: «una composicion no puede perder lo que sus celulas ya aciertan», y «una estrategia regresiva no se cablea aunque gane en una categoria»",
-            "veredicto": "regresiva: gana 0,7792 puntos netos y pierde 7 aciertos que ya existian. No se cablea"
-        },
-        {
-            "regla": "reclutamiento+marcador",
-            "cableable_en_el_binario": true,
-            "victorias_sobre_las_22": 14,
-            "preserva_los_aciertos": 0.2727,
-            "destruidos": 8,
-            "creados": 11,
-            "neto": 0.5065,
-            "capacidad_si_se_cableara": 70.9465,
-            "por_que_no_se_cablea": "destruye 8 de 11: peor que corroborada en preservacion y menor en neto (R172)",
-            "veredicto": "regresiva"
-        },
-        {
-            "regla": "mas_larga+marcador",
-            "cableable_en_el_binario": true,
-            "victorias_sobre_las_22": 14,
-            "preserva_los_aciertos": 0.2727,
-            "destruidos": 8,
-            "creados": 11,
-            "neto": 0.5065,
-            "capacidad_si_se_cableara": 70.9465,
-            "por_que_no_se_cablea": "identica a reclutamiento en las cuatro cifras que importan, y regresiva por lo mismo (R172)",
-            "veredicto": "regresiva"
-        },
-        {
-            "regla": "confianza+marcador",
-            "que_hace": "elige la base por la confianza que la celula declara, y compone sobre ella",
-            "cableable_en_el_binario": false,
-            "por_que_no": "el contrato no transporta la confianza: `CompletionResponse` no la lleva y `PromptResponse` no la propaga",
-            "victorias_sobre_las_22": 20,
-            "preserva_los_aciertos": 1.0,
-            "destruidos": 0,
-            "creados": 9,
-            "neto": 2.1453,
-            "capacidad_si_se_cableara": 72.5853,
-            "cruza_el_objetivo_si_se_cableara": true,
-            "veredicto": "la unica que preserva todo lo que las celulas aciertan, y la unica que no se puede cablear con el contrato vigente"
-        }
-    ],
-    "umbral_de_victorias_de_la_ronda_98": 19,
-    "por_que_el_umbral_no_es_el_que_decide": "el umbral de 19 victorias lo puso la ronda 98 para el coste condicional; la condicion que de verdad impide cablear `corroborada+marcador` es la preservacion (R172), y esa no la levanta ningun recuento de victorias. Ganar 15 de 22 destruyendo 7 de los 11 que ya se acertaban es cambiar aciertos por otros aciertos, no anadir",
-    "la_aritmetica_del_objetivo": {
-        "capacidad_actual_con_el_silicio": 70.44,
-        "lo_que_daria_la_mejor_cableable": 71.2192,
-        "lo_que_daria_la_que_preserva": 72.5853,
-        "falta": 0.48,
-        "lectura": "el silicio pone 1,1728 de los 1,65 que faltaban. La composicion pondria los 0,48 restantes y 0,30 de margen, y no puede: la unica cableable es regresiva y la unica no regresiva no es cableable"
-    },
-    "veredicto": "fragil",
-    "veredicto_motivo": "fragil y no artefacto: la composicion si compone —`corroborada+marcador` sube de 11 a 15 de 22 y anade 0,7792 puntos netos— y lo que no se sostiene es la preservacion: destruye 7 de los 11 aciertos que las celulas ya tenian. La estrategia que preserva los 11 necesita un campo que el contrato no lleva",
-    "que_falta_para_cablear_la_que_paga": {
-        "que_hace_falta": "anadir `confianza: Option<f32>` a `CompletionResponse` y propagarla por `PromptResponse`",
-        "reglas_que_toca": [
-            "R149"
-        ],
-        "trabajo": "medir los cinco backends y rehacer el contrato de generacion",
-        "no_es_un_ticket": "es una ronda",
-        "comando": ".venv/Scripts/python.exe scripts/compute-capacity.py --json"
-    },
-    "lo_que_esta_ronda_no_hace": [
-        "no cablea `corroborada+marcador` aunque cruzaria el objetivo, porque R172 lo prohibe y el objetivo no compra la regla",
-        "no re-mide la ablacion: las 840 respuestas y sus notas no han cambiado desde la ronda 79, y R14 dice que una falsacion no se re-mide sin reabrir el ADR",
-        "no toca el contrato de generacion: es una ronda, y esta lo dice en vez de empezarla a mitad"
-    ]
+ "_about": "La composicion de la ronda 99, medida contra su ablacion y contra las tres condiciones que la gobiernan. Lo que este artefacto publica no es una estrategia elegida: es por que ninguna se puede cablear, con las cifras de las cinco.",
+ "_generated_by": "python scripts/composicion-v99.py --escribe",
+ "_recalculado_en_esta_ronda": "la capacidad de los cinco brazos, `preserva_los_aciertos` desde el banco, `cruza_el_objetivo` para todos y `celulas_disparadas`/`celulas_que_aportaron`. Las cuentas medidas de la ronda 98 se leen, no se re-miden (R14).",
+ "ronda": 99,
+ "fase": 15,
+ "tickets": [
+  "T127",
+  "T128",
+  "T129",
+  "T130",
+  "T131",
+  "T132",
+  "T133",
+  "T134"
+ ],
+ "generaciones": 0,
+ "por_que_cero_generaciones": "las 840 respuestas estan en examples/emergence-raw-v2.json desde la ronda 79; lo que cambia es la ESTRATEGIA de agregacion, no la generacion (R138)",
+ "las_celulas": {
+  "que_es": "Las celulas del banco leidas como estan en disco, no como se recordaban: el banco tiene seis y la ablacion consulta tres.",
+  "celulas_del_banco": [
+   {
+    "id": "qwen2.5-0.5b",
+    "fichero": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "nota_en_el_pool": 0.6159,
+    "se_consulta": true
+   },
+   {
+    "id": "qwen2.5-coder-0.5b",
+    "fichero": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+    "nota_en_el_pool": 0.5505,
+    "se_consulta": false
+   },
+   {
+    "id": "smollm2-360m",
+    "fichero": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
+    "nota_en_el_pool": 0.516,
+    "se_consulta": false
+   },
+   {
+    "id": "qwen2.5-3b",
+    "fichero": "qwen2.5-3b-instruct-q4_k_m.gguf",
+    "nota_en_el_pool": 0.6404,
+    "se_consulta": true
+   },
+   {
+    "id": "smollm2-135m",
+    "fichero": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+    "nota_en_el_pool": 0.3523,
+    "se_consulta": false
+   },
+   {
+    "id": "llama-3.2-3b",
+    "fichero": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "nota_en_el_pool": 0.727,
+    "se_consulta": true
+   }
+  ],
+  "celulas_consultadas": [
+   "llama-3.2-3b",
+   "qwen2.5-3b",
+   "qwen2.5-0.5b"
+  ],
+  "por_que_esas_tres": "son las tres de mayor nota en `pool-v81.json`, que es el mismo criterio que usa la ablacion de la ronda 96. No es un router: no se elige por historial de la tarea."
+ },
+ "denominador_declarado_antes_de_medir": {
+  "numerador": 22,
+  "denominador": 140,
+  "que_es": "las tareas donde las celulas discrepan, que son donde la composicion se dispara",
+  "declarado_en": "examples/base-que-el-binario-puede-elegir-v98.json, ronda 98, antes de medir",
+  "nota": "R176: un factor medido en un subconjunto no se extrapola al banco entero sin declararlo. Este se mide sobre 22 de 140 y se publica asi."
+ },
+ "capacidad_de_partida": 69.27,
+ "capacidad_con_el_silicio": 70.44,
+ "objetivo_r38": 70.92,
+ "falta_con_el_silicio": 0.48,
+ "la_ley_de_la_capacidad": "capacidad(brazo) = capacidad_con_el_silicio + neto(brazo). El silicio es un item de la formula y sube a los cinco brazos por igual, incluido el de ablacion",
+ "estrategias": [
+  {
+   "regla": "una_celula[First]",
+   "que_hace": "es lo que hace hoy `SkillAggregation::First`: una celula, su texto integro",
+   "cableable_en_el_binario": true,
+   "victorias_sobre_las_22": 11,
+   "aciertos_de_las_celulas": 11,
+   "destruidos": 11,
+   "creados": 11,
+   "preserva_los_aciertos": 0.0,
+   "neto": -0.1471,
+   "capacidad": 70.2929,
+   "cruza_el_objetivo": false,
+   "margen_puntos": -0.6271,
+   "tokens_condicionales": 45.275,
+   "tokens_uniformes": 101.379,
+   "de_donde_salen_las_cuentas": "base-que-el-binario-puede-elegir-v98.json · ronda 98"
+  },
+  {
+   "regla": "corroborada+marcador",
+   "que_hace": "la base es la celula cuya conclusion repiten mas celulas: sale del texto, no del historial",
+   "cableable_en_el_binario": true,
+   "victorias_sobre_las_22": 15,
+   "aciertos_de_las_celulas": 11,
+   "destruidos": 7,
+   "creados": 11,
+   "preserva_los_aciertos": 0.3636,
+   "neto": 0.7792,
+   "capacidad": 71.2192,
+   "cruza_el_objetivo": true,
+   "margen_puntos": 0.2992,
+   "tokens_condicionales": 54.265,
+   "tokens_uniformes": 196.803,
+   "de_donde_salen_las_cuentas": "base-que-el-binario-puede-elegir-v98.json · ronda 98"
+  },
+  {
+   "regla": "reclutamiento+marcador",
+   "que_hace": "la base es la primera que respondio, en el orden en que el router la recluto",
+   "cableable_en_el_binario": true,
+   "victorias_sobre_las_22": 14,
+   "aciertos_de_las_celulas": 11,
+   "destruidos": 8,
+   "creados": 11,
+   "preserva_los_aciertos": 0.2727,
+   "neto": 0.5065,
+   "capacidad": 70.9465,
+   "cruza_el_objetivo": true,
+   "margen_puntos": 0.0265,
+   "tokens_condicionales": 54.265,
+   "tokens_uniformes": 196.803,
+   "de_donde_salen_las_cuentas": "base-que-el-binario-puede-elegir-v98.json · ronda 98"
+  },
+  {
+   "regla": "mas_larga+marcador",
+   "que_hace": "la base es el texto mas largo: es `SkillAggregation::Longest` con composicion encima",
+   "cableable_en_el_binario": true,
+   "victorias_sobre_las_22": 14,
+   "aciertos_de_las_celulas": 11,
+   "destruidos": 8,
+   "creados": 11,
+   "preserva_los_aciertos": 0.2727,
+   "neto": 0.5065,
+   "capacidad": 70.9465,
+   "cruza_el_objetivo": true,
+   "margen_puntos": 0.0265,
+   "tokens_condicionales": 54.265,
+   "tokens_uniformes": 196.803,
+   "de_donde_salen_las_cuentas": "base-que-el-binario-puede-elegir-v98.json · ronda 98"
+  },
+  {
+   "regla": "confianza+marcador",
+   "que_hace": "la base se elige por la confianza que la celula declara: el contrato no la transporta",
+   "cableable_en_el_binario": false,
+   "victorias_sobre_las_22": 20,
+   "aciertos_de_las_celulas": 11,
+   "destruidos": 0,
+   "creados": 9,
+   "preserva_los_aciertos": 1.0,
+   "neto": 2.1453,
+   "capacidad": 72.5853,
+   "cruza_el_objetivo": true,
+   "margen_puntos": 1.6653,
+   "tokens_condicionales": 54.103,
+   "tokens_uniformes": 195.082,
+   "de_donde_salen_las_cuentas": "base-que-el-binario-puede-elegir-v98.json · ronda 98",
+   "por_que_no_es_cableable": "el contrato no transporta la confianza: `CompletionResponse` no la lleva y `PromptResponse` no la propaga"
+  }
+ ],
+ "la_puerta_de_r172": {
+  "regla": "R172: una composicion no puede perder lo que sus celulas ya aciertan",
+  "denominador_declarado_antes_de_medir": "los aciertos del brazo de ablacion sobre las 22 tareas discordantes, contados en el banco y no leidos de la tabla",
+  "aciertos_de_las_celulas": 11,
+  "conservan_todos_los_aciertos": [
+   "confianza+marcador"
+  ],
+  "pierden_algun_acierto": [
+   "una_celula[First]",
+   "corroborada+marcador",
+   "reclutamiento+marcador",
+   "mas_larga+marcador"
+  ],
+  "cableables_que_conservan": [],
+  "veredicto": "ninguna estrategia es a la vez cableable y conservadora"
+ },
+ "el_aporte_de_las_celulas": {
+  "que_es": "R175: una celula que no aporta no se dispara, y su no-aporte se mide. Una celula inerte no cuenta como usada.",
+  "alcance_declarado": "los 5 metodos de `agregacion.py` sobre las 140 tareas del banco, 3 celulas por tarea. **No dice nada de la correccion**: mide atribucion, no aciertos (R176).",
+  "por_metodo": [
+   {
+    "metodo": "seleccion",
+    "tareas": 140,
+    "celulas_disparadas": 420,
+    "celulas_que_aportaron": 140,
+    "ratio_de_aporte": 0.3333,
+    "celulas_inertes_por_tarea": 2.0,
+    "compone": false
+   },
+   {
+    "metodo": "consenso_numerico",
+    "tareas": 140,
+    "celulas_disparadas": 420,
+    "celulas_que_aportaron": 207,
+    "ratio_de_aporte": 0.4929,
+    "celulas_inertes_por_tarea": 1.5214,
+    "compone": false
+   },
+   {
+    "metodo": "consenso_textual",
+    "tareas": 140,
+    "celulas_disparadas": 420,
+    "celulas_que_aportaron": 165,
+    "ratio_de_aporte": 0.3929,
+    "celulas_inertes_por_tarea": 1.8214,
+    "compone": false
+   },
+   {
+    "metodo": "union_corroborada",
+    "tareas": 140,
+    "celulas_disparadas": 420,
+    "celulas_que_aportaron": 195,
+    "ratio_de_aporte": 0.4643,
+    "celulas_inertes_por_tarea": 1.6071,
+    "compone": false
+   },
+   {
+    "metodo": "fusion_conclusion",
+    "tareas": 140,
+    "celulas_disparadas": 420,
+    "celulas_que_aportaron": 89,
+    "ratio_de_aporte": 0.2119,
+    "celulas_inertes_por_tarea": 2.3643,
+    "compone": false
+   }
+  ],
+  "brazos_sin_la_cuenta": {
+   "reglas": [
+    "corroborada+marcador",
+    "reclutamiento+marcador",
+    "mas_larga+marcador",
+    "confianza+marcador"
+   ],
+   "por_que": "`base + marcador` devuelve el texto final, no el numero de contribuciones que sobreviven. Se declara `no_medible` en vez de deducirlo del texto."
+  }
+ },
+ "cablea_o_no_cablea": {
+  "que_es": "R83: el bus cableado en `ingress` o no cuenta. Aqui se decide cual se puede.",
+  "cableables_en_el_binario": [
+   "una_celula[First]",
+   "corroborada+marcador",
+   "reclutamiento+marcador",
+   "mas_larga+marcador"
+  ],
+  "no_cableables_en_el_binario": [
+   "confianza+marcador"
+  ],
+  "de_las_cableables_que_cruzan_el_objetivo": [
+   "corroborada+marcador",
+   "reclutamiento+marcador",
+   "mas_larga+marcador"
+  ],
+  "de_las_cableables_que_preservan": [],
+  "veredicto": "no se cablea ninguna: la unica que preserva no viaja en el contrato, y las que cruzan destruyen aciertos que ya existian (R172)"
+ },
+ "ablacion": {
+  "de_donde_sale": "examples/ablacion-tejido-v96.json · ronda 96",
+  "veredicto": "sin efecto: componer no bate a elegir",
+  "causa_nombrada": "composicion",
+  "delta_ventaja": {
+   "consenso_numerico": 0,
+   "consenso_textual": 0,
+   "union_corroborada": -11,
+   "fusion_conclusion": -7
+  },
+  "no_se_re_mide": "R14: las 840 respuestas y sus notas no han cambiado desde la ronda 79. Lo que cambia en esta ronda es la aritmetica de la capacidad, no la ablacion"
+ },
+ "umbral_de_victorias_de_la_ronda_98": 19,
+ "por_que_el_umbral_no_es_el_que_decide": "el umbral de 19 victorias lo puso la ronda 98 para el coste condicional; la condicion que de verdad impide cablear es la preservacion (R172), y esa no la levanta ningun recuento de victorias. Ganar 15 de 22 destruyendo 7 de los 11 que ya se acertaban es cambiar aciertos por otros aciertos, no anadir",
+ "la_aritmetica_del_objetivo": {
+  "capacidad_actual_con_el_silicio": 70.44,
+  "falta": 0.48,
+  "brazos_que_cruzan_el_objetivo": [
+   "corroborada+marcador",
+   "reclutamiento+marcador",
+   "mas_larga+marcador",
+   "confianza+marcador"
+  ],
+  "cuantos_cruzan": "4 de 5",
+  "de_los_que_cruzan_cableables": [
+   "corroborada+marcador",
+   "reclutamiento+marcador",
+   "mas_larga+marcador"
+  ],
+  "de_los_cableables_que_cruzan_preservan": [],
+  "lectura": "el objetivo se cruza por cuatro caminos y ninguno se puede andar: tres pierden aciertos que ya existian (R172) y el cuarto no viaja en el contrato. El silicio puso 1,17 de los 1,65 que faltaban; la composicion pondria los 0,48 restantes y no puede"
+ },
+ "veredicto": "fragil",
+ "veredicto_motivo": "fragil y no artefacto: la composicion si compone —cuatro de los cinco brazos cruzan R38— y lo que no se sostiene es la preservacion: tres de los cuatro destruyen aciertos que las celulas ya tenian, y el que los conserva necesita un campo que el contrato no lleva",
+ "que_falta_para_cablear_la_que_paga": {
+  "que_hace_falta": "anadir `confianza: Option<f32>` a `CompletionResponse` y propagarla por `PromptResponse`",
+  "reglas_que_toca": [
+   "R149"
+  ],
+  "trabajo": "medir los cinco backends y rehacer el contrato de generacion",
+  "no_es_un_ticket": "es una ronda",
+  "comando": ".venv/Scripts/python.exe scripts/compute-capacity.py --json"
+ },
+ "lo_que_esta_ronda_no_hace": [
+  "no cablea ninguna estrategia aunque cuatro crucen el objetivo, porque R172 lo prohibe y el objetivo no compra la regla",
+  "no re-mide la ablacion: las 840 respuestas y sus notas no han cambiado desde la ronda 79, y R14 dice que una falsacion no se re-mide sin reabrir el ADR",
+  "no toca el contrato de generacion: es una ronda, y esta lo dice en vez de empezarla a mitad"
+ ]
 }

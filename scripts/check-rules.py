@@ -8120,6 +8120,8 @@ def _composicion_preserva() -> bool:
                 "`regresiva`: una composicion que destruye mas de lo que crea no se cablea (R172.3)"
             )
 
+    problemas.extend(_composicion_v99_contra_su_ley())
+
     if problemas:
         return _falla("regla 172", "una composicion pierde aciertos que ya estaban", problemas)
     cableadas = [f for f in estrategias if f.get("cableada")]
@@ -8128,6 +8130,71 @@ def _composicion_preserva() -> bool:
         f"y `creados`; {len(cableadas)} cableada(s) y ninguna pierde en silencio"
     )
     return True
+
+
+def _composicion_v99_contra_su_ley() -> list[str]:
+    """R172 sobre el artefacto de la fase 15: la ablacion medida en la misma vara que los demas.
+
+    # El defecto que cierra
+
+    `examples/composicion-v99.json` sumaba el silicio (+1,17 puntos, el item `throughput` de
+    0,4136 a 1,0000) a **cuatro** de los cinco brazos y dejaba `una_celula[First]` en la cifra de
+    la ronda 98. Ese brazo **es la ablacion**, asi que la ganancia de componer salia **1,17 puntos
+    mas alta** de lo que es: el suelo se quedo quieto mientras los demas subian. Es la forma
+    aditiva del defecto de la ronda 78 — un cociente cuyo denominador se elige despues de ver el
+    numerador.
+
+    # Lo que se comprueba, recalculado y no leido
+
+    1. `capacidad == capacidad_con_el_silicio + neto`, para **todos** los brazos.
+    2. `cruza_el_objetivo == capacidad > objetivo_r38`, para todos.
+    3. `preserva_los_aciertos == 1 - destruidos / aciertos_de_las_celulas`.
+
+    El artefacto declara la ley en `la_ley_de_la_capacidad`; esta funcion la **ejecuta**. Sin esto
+    el artefacto seria un sello que nadie puede recalcular, y un sello asi no sella.
+    """
+    ruta = RAIZ / "examples" / "composicion-v99.json"
+    if not ruta.is_file():
+        return [f"falta {ruta.relative_to(RAIZ)}: la fase 15 no tiene artefacto que gobernar"]
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    brazos = datos.get("estrategias") or []
+    if not brazos:
+        return ["composicion-v99: no declara ninguna estrategia"]
+    silicio = float(datos.get("capacidad_con_el_silicio") or 0.0)
+    objetivo = float(datos.get("objetivo_r38") or 0.0)
+    problemas: list[str] = []
+    for brazo in brazos:
+        nombre = str(brazo.get("regla") or "?")
+        problemas.extend(
+            f"composicion-v99 · {nombre}: no publica `{campo}` (R172.1)"
+            for campo in ("preserva_los_aciertos", "destruidos", "creados", "neto", "capacidad")
+            if campo not in brazo
+        )
+        if "capacidad" not in brazo or "neto" not in brazo:
+            continue
+        ley = silicio + float(brazo["neto"])
+        if abs(float(brazo["capacidad"]) - ley) > 0.0006:
+            problemas.append(
+                f"composicion-v99 · {nombre}: capacidad {brazo['capacidad']} no es "
+                f"{silicio} + {brazo['neto']} = {round(ley, 4)}: el brazo esta medido en otra "
+                "vara que los demas (R172.4)"
+            )
+        if bool(brazo.get("cruza_el_objetivo")) != (float(brazo["capacidad"]) > objetivo):
+            problemas.append(
+                f"composicion-v99 · {nombre}: `cruza_el_objetivo` no coincide con su capacidad "
+                f"{brazo['capacidad']} contra {objetivo} (R172.4)"
+            )
+        aciertos = int(brazo.get("aciertos_de_las_celulas") or 0)
+        if aciertos:
+            esperado = round(1.0 - int(brazo["destruidos"]) / aciertos, 4)
+            if abs(float(brazo["preserva_los_aciertos"]) - esperado) > 0.0006:
+                problemas.append(
+                    f"composicion-v99 · {nombre}: preserva {brazo['preserva_los_aciertos']} no es "
+                    f"1 - {brazo['destruidos']}/{aciertos} = {esperado} (R172.5)"
+                )
+    if not problemas:
+        print(f"  . regla 172 · v99: {len(brazos)} brazos cumplen la ley de la capacidad")
+    return problemas
 
 
 def _coste_con_alcance() -> bool:
