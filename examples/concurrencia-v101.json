@@ -1,0 +1,122 @@
+{
+ "_about": "R195 · R159: la curva de concurrencia con cinco repeticiones por nivel. Cada nivel publica `repeticiones`, `mediana` y `delta_minima`; un nivel con menos de tres repeticiones es `un_punto` y no afirma factor",
+ "_generated_by": "python scripts/concurrencia-v101.py --mide",
+ "ronda": 101,
+ "tickets": [
+  "T59",
+  "T60",
+  "T61",
+  "T62",
+  "T63",
+  "T64"
+ ],
+ "medido": true,
+ "generaciones": 0,
+ "por_que_cero_generaciones": "no se construye banco: se mide el motor con peticiones de síntesis y 48 tokens de salida",
+ "backend": "cuda",
+ "n_gpu_layers": 99,
+ "motor": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\Release\\llama-server.exe",
+ "tokens_de_salida": 48,
+ "repeticiones_por_nivel": 5,
+ "repeticiones_minimas_declaradas": 3,
+ "delta_minima_ms": 368.307,
+ "como_se_calcula_la_delta_minima": "2 · RMS de las desviaciones tipicas DENTRO de cada nivel. Sale de repetir condiciones identicas, asi que mide el equipo y no la carga (ADR 0097)",
+ "niveles": [
+  {
+   "nivel": 1,
+   "repeticiones": 5,
+   "mediana_p95_ms": 1396.339,
+   "mediana_p50_ms": 1396.339,
+   "mediana_tokens_s_agregado": 34.356,
+   "rango_p95_ms": 696.885,
+   "muestras_p95_ms": [
+    1645.921,
+    1773.383,
+    1396.339,
+    1151.32,
+    1076.498
+   ],
+   "factor_sobre_un_nodo": 1.0,
+   "estado": "medido"
+  },
+  {
+   "nivel": 2,
+   "repeticiones": 5,
+   "mediana_p95_ms": 1118.288,
+   "mediana_p50_ms": 1118.1,
+   "mediana_tokens_s_agregado": 85.797,
+   "rango_p95_ms": 165.386,
+   "muestras_p95_ms": [
+    1118.288,
+    1047.057,
+    1099.693,
+    1198.487,
+    1212.443
+   ],
+   "factor_sobre_un_nodo": 2.4973,
+   "estado": "medido"
+  },
+  {
+   "nivel": 4,
+   "repeticiones": 5,
+   "mediana_p95_ms": 1367.747,
+   "mediana_p50_ms": 1367.052,
+   "mediana_tokens_s_agregado": 140.248,
+   "rango_p95_ms": 419.335,
+   "muestras_p95_ms": [
+    1738.228,
+    1318.893,
+    1363.882,
+    1367.747,
+    1455.572
+   ],
+   "factor_sobre_un_nodo": 4.0822,
+   "estado": "medido"
+  },
+  {
+   "nivel": 8,
+   "repeticiones": 5,
+   "mediana_p95_ms": 3496.62,
+   "mediana_p50_ms": 2620.807,
+   "mediana_tokens_s_agregado": 109.765,
+   "rango_p95_ms": 236.821,
+   "muestras_p95_ms": [
+    3370.779,
+    3302.49,
+    3539.311,
+    3496.62,
+    3518.777
+   ],
+   "factor_sobre_un_nodo": 3.1949,
+   "estado": "medido"
+  }
+ ],
+ "comparaciones": [
+  {
+   "de": 1,
+   "a": 2,
+   "diferencia_p95_ms": -278.051,
+   "delta_minima_ms": 368.307,
+   "se_afirma": false,
+   "por_que_no": "la diferencia 278.1 ms no supera la delta minima 368.307 ms"
+  },
+  {
+   "de": 2,
+   "a": 4,
+   "diferencia_p95_ms": 249.459,
+   "delta_minima_ms": 368.307,
+   "se_afirma": false,
+   "por_que_no": "la diferencia 249.5 ms no supera la delta minima 368.307 ms"
+  },
+  {
+   "de": 4,
+   "a": 8,
+   "diferencia_p95_ms": 2128.873,
+   "delta_minima_ms": 368.307,
+   "se_afirma": true,
+   "por_que_no": null
+  }
+ ],
+ "lo_que_se_busca": "el nivel donde el p95 se degrada mas que el agregado: ahi el motor satura sus ranuras",
+ "lo_que_esto_no_dice": "cuanto de la degradacion es del motor y cuanto del cliente: el cliente es `ThreadPoolExecutor` de Python y no se mide aparte"
+}

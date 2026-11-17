@@ -1,0 +1,69 @@
+{
+    "_about": "R10 y R174: el pre-vuelo de dos nodos. Los cuatro defectos que solo aparecen con una segunda maquina, cada uno con su linea literal, su estado y lo que falta. Declarado como verificado en codigo, NO con dos nodos fisicos: no hay segunda maquina",
+    "_generated_by": "escrito a mano tras leer el arbol, ronda 101, fase 4",
+    "ronda": 101,
+    "tickets": [
+        "T45",
+        "T46",
+        "T47",
+        "T48",
+        "T49",
+        "T50",
+        "T51",
+        "T52"
+    ],
+    "nodos_fisicos": 1,
+    "por_que_no_se_prueba_con_dos": "no hay segunda maquina fisica (R10: lo bloqueado se documenta, no se simula). Un segundo nodo en el mismo equipo comparte reloj, PID-space y sistema de ficheros, asi que no probaria ni la colision de identificadores ni la ruta del sidecar",
+    "defectos": [
+        {
+            "id": "D1",
+            "nombre": "los identificadores de lectura replicada colisionan entre origenes",
+            "linea": "crates/core/hecate-node/src/ingress.rs:4630",
+            "antes": "format!(\"hedge-{batch}-{index}\") con `batch` de un contador que empieza en 1 en CADA proceso",
+            "por_que_solo_aparece_con_dos_nodos": "un solo proceso nunca repite un lote; dos procesos emiten `hedge-1-0` los dos en el primer lote y una cancelacion aborta la peticion del vecino",
+            "estado": "arreglado",
+            "arreglo": "sal del proceso derivada de pid y reloj de arranque, en `hedge_id(salt, batch, index)`; funcion pura para poder probar el defecto sin lanzar dos procesos",
+            "verificado_con": "cargo test -p hecate_node --bins -- ident_ficador_de_replica (3 tests)",
+            "el_comentario_mentia": "el doc-comment decia que el contador «se combina con el identificador del nodo y con la marca de tiempo del proceso»; el codigo no combinaba nada. Un comentario que describe lo que el codigo no hace es peor que no tener comentario"
+        },
+        {
+            "id": "D2",
+            "nombre": "la ruta del sidecar se fija en compilacion y solo conoce el venv de Windows",
+            "linea": "crates/core/mesh-quality/src/embedding_judge_rpc.rs:358,430,956",
+            "antes": "tres copias del mismo bloque, las tres con `env!(\"CARGO_MANIFEST_DIR\")` y `.venv/Scripts/python.exe`",
+            "por_que_solo_aparece_con_dos_nodos": "en la Jetson el interprete es `.venv/bin/python`: el sidecar no arranca, el juez cae al Jaccard y **no lo dice**. Las notas parecen del juez bueno y son de la reserva",
+            "estado": "arreglado",
+            "arreglo": "una sola funcion `rutas_del_sidecar()`: `HECATE_JUDGE_PYTHON`/`HECATE_JUDGE_SIDECAR` primero, luego el venv con la ruta de ESTA plataforma, luego `python` del PATH. El helper de tests delega en ella en vez de repetir el criterio",
+            "verificado_con": "cargo test -p mesh_quality --lib -- lado mudo plazo (2 tests) y cargo clippy -p mesh_quality --all-targets (0 avisos)",
+            "copias_que_quedan_del_criterio": 1
+        },
+        {
+            "id": "D3",
+            "nombre": "un nodo con TLS es inalcanzable desde sus pares",
+            "linea": "crates/core/hecate-node/src/ingress.rs:2687 y 4792",
+            "antes": "format!(\"http://{}:{}\", host, port) mientras el servidor pide https",
+            "por_que_solo_aparece_con_dos_nodos": "con un nodo no hay reenvio entre pares; con dos, el par responde con un handshake TLS a una peticion en claro",
+            "estado": "abierto",
+            "por_que_no_se_arregla_aqui": "el esquema tiene que salir de la configuracion del nodo, no de una constante; toca `IngressConfig` y los dos sitios, y un arreglo a medias es peor que el defecto porque desplaza el fallo al handshake",
+            "lo_que_hace_falta": "un `esquema_de_par()` que lea si el nodo sirve TLS, y un test que arranque un par con TLS y compruebe que el forward llega"
+        },
+        {
+            "id": "D4",
+            "nombre": "el protocolo no declara version",
+            "linea": "proto/hecate.proto (0 coincidencias de `protocol_version` y de `schema_version` en todo el arbol)",
+            "antes": "el contrato de las tramas no lleva version",
+            "por_que_solo_aparece_con_dos_nodos": "un nodo suelto siempre habla consigo mismo; dos nodos de compilaciones distintas no tienen como detectar que no se entienden",
+            "estado": "abierto",
+            "por_que_no_se_arregla_aqui": "añadir un campo al proto regenera los stubs y toca los literales de los tests; es una ronda, no un ticket de fase",
+            "lo_que_hace_falta": "un campo de version en el saludo y una regla que rechace la conexion con una version que no sea la propia"
+        }
+    ],
+    "resumen": {
+        "defectos": 4,
+        "arreglados": 2,
+        "abiertos": 2,
+        "tests_nuevos": 3,
+        "reglas": "R10 (lo bloqueado se documenta), R174 (una ruta se cierra con sus cuatro campos)"
+    },
+    "lo_que_esto_no_dice": "si los cuatro defectos se manifiestan de verdad con dos maquinas. Se verifica que EXISTEN en el codigo, con su linea, y dos se han cerrado con test. La manifestacion conjunta necesita la segunda maquina, y esa ruta esta en `examples/jetson-v101.json`"
+}

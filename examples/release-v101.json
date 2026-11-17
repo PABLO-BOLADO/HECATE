@@ -1,0 +1,89 @@
+{
+    "_about": "R38 y R171: la decision de release con la aritmetica delante. La condicion del release y la de la compra son DOS y se publican juntas",
+    "ronda": 101,
+    "base_al_abrir": "v4.3.17 (3a87168)",
+    "capacidad_al_abrir": 70.44,
+    "capacidad_al_cerrar": 70.44,
+    "delta_de_la_ronda": 0.0,
+    "reparto_del_delta": [
+        {
+            "que": "eje de versatilidad retirado por su control (R121, ADR 0257)",
+            "puntos": 0.0,
+            "por_que_cero": "el eje ya valia 0,0000 en la formula: `entra_en_la_formula: false` desde la ronda 88. Retirarlo no mueve la cifra"
+        },
+        {
+            "que": "la log-probabilidad media como confianza (ADR 0259)",
+            "puntos": 0.0,
+            "por_que_cero": "se mide el AUC (0,8021) y no se cablea: el item `calibracion` lee un ECE, no un AUC. Cablearlo en la misma ronda en que se mide es autocalificarse (R169)"
+        },
+        {
+            "que": "dos defectos multi-nodo cerrados (ADR 0260)",
+            "puntos": 0.0,
+            "por_que_cero": "no hay ningun item de la formula que cuente defectos cerrados; el item `nodos_fisicos` sigue en 1 de 3"
+        }
+    ],
+    "condicion_del_release": {
+        "regla": "R38: capacidad >= base 68,92 + 2,00 = 70,92 para emitir v4.4.0",
+        "medido": 70.44,
+        "objetivo": 70.92,
+        "falta": 0.48,
+        "cumple": false,
+        "decision": "parche",
+        "version_que_corresponde": "4.3.18",
+        "por_que_no_es_la_4.4.0": "0,48 puntos por debajo del umbral, y el umbral no se mueve (R38)"
+    },
+    "condicion_de_la_compra": {
+        "regla": "ADR 0061, condicion A: capacidad >= 80 % para comprar hardware",
+        "medido": 70.44,
+        "objetivo": 80.0,
+        "falta": 9.56,
+        "cumple": false,
+        "y_la_segunda_mitad": "motor en 8 de 14 caracteristicas medidas",
+        "por_que_se_publica_al_lado": "R171: la condicion de la compra no se rebaja aunque la del release se cumpla. Hoy no se cumple ninguna de las dos"
+    },
+    "lo_que_falta_para_la_siguiente": [
+        {
+            "palanca": "nodos_fisicos",
+            "margen_puntos": 3.3333,
+            "desbloquea": "una segunda maquina con su `uname -a`. No es software: es hardware, y es la ruta mas corta",
+            "estado": "abierta, con sus cuatro campos en examples/jetson-v101.json",
+            "si_falla": "se cierra `falsado` con su tabla en la ronda 102 (R174), sin aplazar otra vez"
+        },
+        {
+            "palanca": "calibracion",
+            "margen_puntos": 1.3196,
+            "desbloquea": "llevar la confianza del motor al contrato y re-medir el ECE con el juez vivo",
+            "estado": "la senal esta probada (AUC 0,8021); el cableado es la ronda 102",
+            "si_falla": "el 1,3196 queda fuera del techo cobrable y se publica como deuda"
+        },
+        {
+            "palanca": "robustez_en_dificil",
+            "margen_puntos": 1.898,
+            "desbloquea": "re-puntuar lo almacenado con el juez vivo",
+            "estado": "0 generaciones, igual que `calibracion`",
+            "si_falla": "misma condicion que `calibracion`"
+        }
+    ],
+    "techo": {
+        "cobrable_al_abrir": 22.56,
+        "cobrable_al_cerrar": 20.56,
+        "por_que_baja": "el eje de versatilidad deja de contarse como cobrable al retirarse por su control (R121)",
+        "software": 89.6674,
+        "hardware": 73.7733
+    },
+    "las_siete_predicciones": {
+        "cumplidas": [
+            "P3",
+            "P4"
+        ],
+        "falsadas": [
+            "P1",
+            "P2",
+            "P5",
+            "P6",
+            "P7"
+        ],
+        "detalle": "examples/predicciones-v101-resultado.json, fuera del sello y citandolo"
+    },
+    "lo_que_esto_no_dice": "cuanto costaria el minor en horas. Lo mide `examples/plan-v101.json` por margen/hora y la palanca mejor pagada es `versatilidad`, que esta retirada"
+}

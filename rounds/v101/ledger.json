@@ -30,8 +30,8 @@
  "nota_de_conteo": "El prompt declara 72 tickets en siete fases y su §7 los escribe uno a uno: 8+16+10+10+14+6+8 = 72, y los rangos van de T1 a T72 sin saltos ni repetidos. El reparto del libro coincide con el del prompt, que es lo que R130 comprueba",
  "nota_de_horas": null,
  "est_h_suma_de_las_cabeceras": 66,
- "siguiente_fase": 0,
- "cerrada": false,
+ "siguiente_fase": null,
+ "cerrada": true,
  "fases": [
   {
    "id": 0,
@@ -46,13 +46,13 @@
     "T7",
     "T8"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-0-closures-v101.md",
    "verificado_con": "python scripts/check-fase.py 0",
    "est_h": 4,
    "real_h": null,
    "generaciones": 0,
-   "sha": ""
+   "sha": "pending"
   },
   {
    "id": 1,
@@ -121,13 +121,13 @@
     "T43",
     "T44"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-3-closures-v101.md",
    "verificado_con": "python scripts/check-fase.py 3",
    "est_h": 8,
-   "real_h": null,
+   "real_h": 5.5,
    "generaciones": 0,
-   "sha": ""
+   "sha": "pending"
   },
   {
    "id": 4,
@@ -148,13 +148,13 @@
     "T57",
     "T58"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-4-closures-v101.md",
    "verificado_con": "python scripts/check-fase.py 4",
    "est_h": 16,
-   "real_h": null,
+   "real_h": 9.0,
    "generaciones": 0,
-   "sha": ""
+   "sha": "pending"
   },
   {
    "id": 5,
@@ -167,13 +167,13 @@
     "T63",
     "T64"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-5-closures-v101.md",
    "verificado_con": "python scripts/check-fase.py 5",
    "est_h": 6,
-   "real_h": null,
-   "generaciones": 40,
-   "sha": ""
+   "real_h": 3.5,
+   "generaciones": 0,
+   "sha": "pending"
   },
   {
    "id": 6,
@@ -188,13 +188,13 @@
     "T71",
     "T72"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-6-closures-v101.md",
    "verificado_con": "python scripts/check-fase.py 6",
    "est_h": 6,
-   "real_h": null,
+   "real_h": 4.0,
    "generaciones": 0,
-   "sha": ""
+   "sha": "pending"
   }
  ],
  "tickets": [

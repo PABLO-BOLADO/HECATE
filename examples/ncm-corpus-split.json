@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 925,
+    "train": 932,
     "validacion": 102,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "a83742e0045715206863fc69bc24baa041591db5c5e4617f87771cec2c9dcbe9",
+      "sha256": "a3074d791a5978232bf6cd0d81f5c893749616c1fe5f9697e7915c7f15d0e7fd",
       "cubo": 21
     },
     {
@@ -1119,8 +1119,18 @@
       "cubo": 52
     },
     {
+      "ruta": "docs/adr/0259-the-mean-log-probability-separates-resolved-answers.md",
+      "sha256": "b0a6d539caa9676dbfbf5a15c387e648ceca5e641bc9e03053c40e3056a2be28",
+      "cubo": 38
+    },
+    {
+      "ruta": "docs/adr/0260-two-of-the-four-two-node-defects-are-fixed.md",
+      "sha256": "406b65b6e908ef5238c8bc56d87e2d9ef3a27747be91fee1d28b91d4e9739d93",
+      "cubo": 66
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "5b9bd718eb163c775467072f48afe3171853d5160816a0d73b68c47c0981db06",
+      "sha256": "73f0f790c37eba9ee4afed7b15fb469628d851ccceb64de1a61cf54a1653f995",
       "cubo": 0
     },
     {
@@ -3174,6 +3184,11 @@
       "cubo": 4
     },
     {
+      "ruta": "docs/operations/fase-3-closures-v101.md",
+      "sha256": "fef2fb45fab963ef414a3dcf5a4f2eb6fd0bb7223ae355ec901b5f149c9afc9d",
+      "cubo": 75
+    },
+    {
       "ruta": "docs/operations/fase-3-closures-v75.md",
       "sha256": "70f62511bd36492621a13f86071904aaa6a13019c43ca8e63390e1958df22855",
       "cubo": 12
@@ -3259,6 +3274,11 @@
       "cubo": 44
     },
     {
+      "ruta": "docs/operations/fase-4-closures-v101.md",
+      "sha256": "dd50839033b263d2f613fae384e2d7c8cda761d36a33ab85ebe0f14fc0cb2bde",
+      "cubo": 45
+    },
+    {
       "ruta": "docs/operations/fase-4-closures-v75.md",
       "sha256": "2956806c9cd46a12c93aa043a49887c52f38f06ab9b2ba6b4c0686e975d38122",
       "cubo": 33
@@ -3317,6 +3337,11 @@
       "ruta": "docs/operations/fase-4-closures-v97.md",
       "sha256": "317844a4da6a28778469b95522070cc00aec98c9c8525b7a5cb2c8cceafd3514",
       "cubo": 36
+    },
+    {
+      "ruta": "docs/operations/fase-5-closures-v101.md",
+      "sha256": "aa20b4f0b74141c22ce330cf070ffec60478fe17a4dfefbbfa63c46d89a1cab3",
+      "cubo": 29
     },
     {
       "ruta": "docs/operations/fase-5-closures-v75.md",
@@ -3397,6 +3422,11 @@
       "ruta": "docs/operations/fase-5-closures-v98.md",
       "sha256": "3b069e0011d0555169676ef472005436cb19597c9b6a1dddbc554a9bb7b46840",
       "cubo": 21
+    },
+    {
+      "ruta": "docs/operations/fase-6-closures-v101.md",
+      "sha256": "503d01742c9686489faaad3427b4ea7aae4e4d0227f8610261d968a200d2c820",
+      "cubo": 32
     },
     {
       "ruta": "docs/operations/fase-6-closures-v75.md",
@@ -4359,6 +4389,11 @@
       "cubo": 63
     },
     {
+      "ruta": "docs/operations/traspaso-p102.md",
+      "sha256": "b347d4078c3d40f6a407ba657009bc28749bdce66c5278780ae860f2970fc4d5",
+      "cubo": 0
+    },
+    {
       "ruta": "docs/operations/traspaso-p94.md",
       "sha256": "dc06863f57e9c291a3b887cfb7553570f4c5aae963c5bcac4faa1d3ed3f822ce",
       "cubo": 65
@@ -4625,7 +4660,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "427af88e345dee1bf931816ff5b95d3a5fae98554edd80f1ac51ce51a6052da6",
+      "sha256": "5eeecc88889631443c8e0dd373e0fe9a1dce1097d5432ae30edaab55b6382623",
       "cubo": 28
     },
     {
@@ -5132,7 +5167,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "1fe8210af4831139a0f29344ad375e3272e3495f31ee183ff981dc708ad83a38",
+      "sha256": "5651db6ec28d7524489dd714951b1c6de8fe7c1b78beb61a01639c47c3a9228d",
       "cubo": 89
     },
     {

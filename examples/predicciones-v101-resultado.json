@@ -1,0 +1,89 @@
+{
+    "_about": "R12, R73, R75: el veredicto de las siete predicciones, FUERA del sello y citandolo. El sello no se toca (R72): este fichero es el que puede crecer",
+    "ronda": 101,
+    "cita_el_sello_de": "examples/predicciones-v101.json",
+    "sha256_del_cuerpo_sellado": "f968f3082fbe5ff309a1a974d8f236d9d962a3df8f537cb01b23e597ca8875e5",
+    "verificado_con": "python scripts/predicciones-v101.py --verifica  (sale 0, y sigue saliendo 0 despues de escribir este fichero)",
+    "por_que_el_veredicto_vive_fuera": "si el veredicto entrara en el cuerpo, el sello cambiaria y dejaria de probar que las predicciones se escribieron antes de medir. `--autoprueba` demuestra que inyectar un veredicto dentro cambia el sha256",
+    "fecha_del_veredicto": "2026-11-18",
+    "resumen": {
+        "predicciones": 7,
+        "cumplidas": 2,
+        "falsadas": 5,
+        "indeterminadas": 0
+    },
+    "predicciones": [
+        {
+            "id": "P1",
+            "prediccion": "el tejido gana >= 1 de 2 categorias contra la mejor celula sola",
+            "criterio_de_falsacion": "0 de 2 -> se publica el delta de cada categoria y R38 no se paga por esta via",
+            "artefacto_del_sello": "examples/versatilidad-v101.json",
+            "artefacto_leido": "examples/versatilidad-v101.json",
+            "medido": "matematicas 0,5190 -> 0,3160 frente a llama-3.2-3b 0,7157 (delta -0,1967); razonamiento 0,3153 -> 0,2995 frente a 0,5057 (delta -0,1903); ganadas: []",
+            "resolucion_del_instrumento": "0,1995 y 0,2003 (delta minima del eje)",
+            "veredicto": "falsada",
+            "comentario": "las DOS categorias pierden, y la perdida supera la resolucion en las dos. La ronda 88 habia publicado deltas de -0,0912 y -0,1265, que estaban POR DEBAJO de la resolucion: el eje nunca habia medido nada"
+        },
+        {
+            "id": "P2",
+            "prediccion": "el control negativo separa: senal real > 0 y senal barajada = 0",
+            "criterio_de_falsacion": "las dos iguales -> R121 retira el eje con ADR y su peso no se redistribuye",
+            "artefacto_del_sello": "examples/versatilidad-v101.json",
+            "artefacto_leido": "examples/versatilidad-v101.json",
+            "medido": "senal real -0,3029; senal barajada (mediana de 50 replicas) -0,1904; diferencia -0,1125",
+            "veredicto": "falsada",
+            "comentario": "falsada por las DOS mitades: la senal real es negativa (no > 0) y la barajada no es 0. El control separa, pero separa al reves de lo predicho, y ese es el desenlace `artefacto` que retira el eje"
+        },
+        {
+            "id": "P3",
+            "prediccion": "el nodo no se cuelga con un sidecar que acepta y no contesta",
+            "criterio_de_falsacion": "se cuelga -> el `spawn_blocking` + plazo no basto y se publica el plazo medido",
+            "artefacto_del_sello": "examples/juez-v101.json",
+            "artefacto_leido": "examples/juez-v101.json",
+            "medido": "el test `un_sidecar_mudo_no_cuelga_el_juez_y_cae_al_jaccard` en verde: tarda 30,0 s (el plazo), no cuelga, cae al Jaccard con caidas=1 y servidas=0",
+            "veredicto": "cumplida",
+            "comentario": "el plazo es de 30 s y el test comprueba las DOS cotas: que tarda al menos el plazo (cae por plazo, no por puerta rapida) y menos del triple"
+        },
+        {
+            "id": "P4",
+            "prediccion": "la log-probabilidad media separa resueltas de no resueltas con AUC >= 0,65",
+            "criterio_de_falsacion": "< 0,65 -> `n_probs` no es la confianza que el contrato necesita y la 102 cambia de mecanismo",
+            "artefacto_del_sello": "examples/logprob-v101.json",
+            "artefacto_leido": "examples/logprob-v101.json",
+            "medido": "AUC 0,8021 con IC95 [0,7683, 0,8361] sobre 840 filas, 205 resueltas (0,2440)",
+            "veredicto": "cumplida",
+            "comentario": "el limite inferior del intervalo esta 0,18 por encima del umbral: no cumple por poco y no puede cumplir por azar del remuestreo. La longitud da 0,3822, asi que la confianza no es verbosidad disfrazada"
+        },
+        {
+            "id": "P5",
+            "prediccion": "los cuatro defectos multi-nodo se reproducen con dos nodos simulados",
+            "criterio_de_falsacion": "no se reproducen -> el defecto no era el que la auditoria decia y se publica",
+            "artefacto_del_sello": "examples/multi-nodo-v101.json",
+            "artefacto_leido": "examples/preflight-dos-nodos-v101.json",
+            "por_que_el_artefacto_no_es_el_del_sello": "el sello nombra `examples/multi-nodo-v101.json`, que no se creo; el pre-vuelo se publico como `examples/preflight-dos-nodos-v101.json`. El sello NO se edita (R72): la diferencia se publica aqui",
+            "medido": "0 de 4 reproducidos a nivel de nodo; 4 de 4 verificados a nivel de codigo con su linea literal; 2 de 4 cerrados con test",
+            "veredicto": "falsada",
+            "comentario": "un segundo proceso en el mismo equipo comparte reloj, espacio de PID y sistema de ficheros, asi que no puede exhibir ni el desajuste de esquema (D3) ni el desacuerdo de protocolo (D4). Simular lo que no se alcanza habria sido R10 al reves"
+        },
+        {
+            "id": "P6",
+            "prediccion": "la capacidad de cierre es >= 70,92 y se emite v4.4.0",
+            "criterio_de_falsacion": "< 70,92 -> release parche y se publica el reparto de lo que falto con su base",
+            "artefacto_del_sello": "examples/release-v101.json",
+            "artefacto_leido": "examples/release-v101.json",
+            "medido": "70,44 al cerrar (identica a la base) contra 70,92; falta 0,48",
+            "veredicto": "falsada",
+            "comentario": "la ronda retiro un eje y midio una senal, y ninguna de las dos cosas mueve la cifra. Release parche, no minor (R38)"
+        },
+        {
+            "id": "P7",
+            "prediccion": "las 980 pendientes cierran en 0",
+            "criterio_de_falsacion": "> 0 -> R124 bloquea la 102 y se publica el bloqueo",
+            "artefacto_del_sello": "examples/presupuesto-v101.json",
+            "artefacto_leido": "examples/presupuesto-v101.json",
+            "medido": "980 heredadas: 40 gastadas, 940 devueltas con motivo escrito, 80 pendientes",
+            "veredicto": "falsada",
+            "comentario": "80 pendientes no son 0. R124 prohibe abrir la 102 con mas de 500 pendientes, asi que la 102 sigue autorizada; las 80 se publican con su motivo, no se reportan como cero"
+        }
+    ]
+}

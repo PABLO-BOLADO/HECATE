@@ -31,8 +31,8 @@
    "existe": true,
    "umbral": 0.0005,
    "secuencias": 18,
-   "versionados": 1054,
-   "abre": 1054,
+   "versionados": 1061,
+   "abre": 1061,
    "por_que": "`_idioma_por_vocabulario()` llama a `_documentos_en_espanol()`, que recorre `git ls-files *.md` entero: la regla NO se limita al baseline (D99-L1)",
    "por_encima_del_umbral": 940,
    "nuevos_fuera_del_baseline": 0,
@@ -41,7 +41,7 @@
  },
  "documentos_abiertos_por_el_check": {
   "R170": 1,
-  "R178": 1054,
+  "R178": 1061,
   "por_que_dos_y_no_uno": "publicar un solo numero para `el control del idioma` repetiria el defecto que el campo existe para cerrar: los dos checks abren conjuntos distintos (R159, R180.1)"
  },
  "documentos_declarados_traducidos": {
@@ -49,8 +49,8 @@
   "por_que": "R170 trabaja sobre lo que el artefacto declara traducido, y hoy declara un documento de la ronda 96 (D99-L2)"
  },
  "los_dos_denominadores": {
-  "censo_md_versionados": 1054,
-  "metrics_docs_count": 1042,
+  "censo_md_versionados": 1061,
+  "metrics_docs_count": 1049,
   "divergencia": 12,
   "por_que_no_coinciden": "`docs_count` cuenta `docs/**/*.md`; el censo cuenta todo `.md` versionado. Forzar la igualdad seria elegir el denominador despues de ver el numerador (R176)"
  },
@@ -146,5 +146,5 @@
   "que_faltaba_y_que_se_publica": "El MECANISMO de R178 ya abria los 1 008; lo que no existia era el CAMPO que lo publica. R180.1 no se cumple por abrir mas documentos, se cumple por declarar cuantos abre cada check. Este artefacto lo declara por primera vez (D99-L1).",
   "lo_que_sigue_faltando": "R170 abre 1, y lo abre de `traduccion-v96.json`: su censo es de la ronda 96 (D99-L2, D99-L3). Eso no lo arregla R180, lo arregla un `traduccion-v99.json`."
  },
- "sello": "a0ce1de0ae4d5709a3cee8653260fb65434d25475d81bccf449992728c802c8f"
+ "sello": "719450b3854c16c8bd461bd794e5613bfad0e1902620d796aa5ed1baf43dd588"
 }

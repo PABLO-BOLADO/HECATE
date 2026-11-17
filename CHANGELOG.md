@@ -7,6 +7,65 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.18] - 2026-11-18
+
+### The tissue loses both categories, the confidence that could fix it costs nothing, and the round pays zero
+
+Round 101 asked two questions and both answers are uncomfortable. **The versatility axis is retired
+by its own control** (ADR 0257): the tissue loses `matematicas` 0,5190 → 0,3160 against 0,7157 and
+`razonamiento` 0,3153 → 0,2995 against 0,5057, with both drops wider than the instrument's own
+resolution (0,1995 and 0,2003), and the shuffled control lands at **−0,1904** where the real signal
+sits at **−0,3029**. Round 88 had published −0,0912 and −0,1265, both inside that resolution: the axis
+had never measured anything. `entra_en_la_formula: false` retires it and its weight is not
+redistributed (R121).
+
+**The mean log-probability is the confidence the contract needs** (ADR 0259), and it costs **zero
+generations**: `examples/emergence-raw-v2.json` already stores `confianza = exp(mean logprob)` for 840
+rows. AUC **0,8021** [0,7683, 0,8361] over 205 resolved answers (0,2440), and at 10 % coverage the
+accuracy is **0,7262** — a **2,98×** lift. The answer's length **anti-predicts** it at **0,3822**,
+which matters because `MockEvaluator` was 0,9076 `R²` on length and the whole round-62 correction
+existed to kill exactly that. The item is **not** paid: an AUC measures the ordering and `calibracion`
+reads an ECE, so the 1,3196 stays where it was and is named as round 102's.
+
+**A hung judge sidecar no longer holds a Tokio thread** (ADR 0258): an unbounded `read_exact` inside a
+`std::sync::Mutex` with no deadline became a **30 s** deadline, `spawn_blocking` went from **0 to 3**,
+the same answer is scored **once** instead of three times, and the reviewer is chosen by declared skill
+instead of alphabetical order. The judge's median cost is **0,0096 ms** against a resolution of
+**0,0145 ms**.
+
+**The aggregate saturates at four requests in flight.** 34,36 → 85,80 → **140,25** → 109,77 tok/s,
+with `p95` going 1 367,75 → **3 496,62** ms between levels 4 and 8 — **2 128,9 ms** against a declared
+resolution of **368,307 ms**, and the only one of the three comparisons the round asserts (the other
+two sit inside the rig's own noise). Round 100 published four single samples and could not state a
+factor at all.
+
+**Two of the four two-node defects are closed** (ADR 0260). A doc comment promised that the
+replicated-read counter *«se combina con el identificador del nodo y con la marca de tiempo del
+proceso»* and the code combined nothing: every process emitted `hedge-1-0`. The judge's sidecar path
+was compiled in as `.venv/Scripts/python.exe` in **three** copies, so on any Linux node the good judge
+would have fallen to Jaccard silently. Both fixed with tests. A hardcoded `http://` against a TLS peer
+and a versionless protocol stay open, and they are why the second machine is not connected.
+
+### The figures
+
+| what | value |
+| --- | ---: |
+| capacity at the open and at the close | **70,44** (Δ **0,00**) |
+| R38's threshold for `v4.4.0` | 70,92 — missing **0,48** |
+| release | **patch**, not minor |
+| collectable ceiling | 22,56 → **20,56** |
+| predictions | **2 cumplidas, 5 falsadas** of 7 |
+| gate steps | **176** (171 / 169 / 164, the fourth derived) |
+| new rules | **R194–R198**, 5 of 5 demonstrated red |
+
+### Why the delta is three different zeroes
+
+The retired axis already read `entra_en_la_formula: false`, so it could not fall further; the
+confidence is measured and **not wired**, because wiring it in the round that measures it is
+self-certification (R169); and no item counts closed defects. **A round can be useful and pay
+nothing**, and the 0,48 R38 needs is not in this round's artefacts — it is in a `uname -a` and in a
+wire that does not exist yet.
+
 ## [4.3.17] - 2026-11-16
 
 ### The cell squeezes its own silicon, and the silicon is measured before it is believed

@@ -1,0 +1,35 @@
+{
+    "_about": "R174: la ruta de la segunda maquina, con sus cuatro campos. Es el unico item de la formula que desbloquea capacidad sin tocar software: `nodos_fisicos` esta en 1 de 3 y vale 3,3333 puntos de margen",
+    "_generated_by": "escrito a mano, ronda 101, fase 4",
+    "ronda": 101,
+    "tickets": [
+        "T53",
+        "T54",
+        "T55",
+        "T56"
+    ],
+    "ruta": "segunda_maquina",
+    "estado": "abierta",
+    "que_desbloquea": {
+        "item": "nodos_fisicos",
+        "hoy": "1 de 3 = 0,3333",
+        "margen_puntos": 3.3333,
+        "con_una_segunda_maquina": "2 de 3 = 0,6667, +1,667 puntos",
+        "falta_para_r38": 0.48,
+        "por_que_importa": "una placa cruza R38 por 3,5x; nada de software pendiente lo hace solo"
+    },
+    "criterio": "la linea `uname -a` de una segunda maquina real, pegada desde su propio terminal, hace que el detector de `nodos_fisicos` cuente 2. Hoy `docs/operations/jetson-formateado.md` existe y lo dice el mismo: «si la linea no esta aqui, `nodos_fisicos` sigue en 1 de 3, y asi esta hoy». La condicion es la linea, no el documento",
+    "fecha": "ronda 102",
+    "que_pasa_si_falla": "si en la ronda 102 no hay `uname -a` de una segunda maquina, la ruta se cierra `falsado` con su tabla y `nodos_fisicos` se publica como bloqueado por hardware, con el 3,3333 FUERA del techo cobrable. R41 y R10 ya lo dicen: lo bloqueado no se simula. No se aplaza otra vez (R174)",
+    "coste": "una Jetson Orin Nano con JetPack 6: la placa, la fuente, una tarjeta microSD o NVMe y una sesion de formateo. En horas del agente: 16 h para el pre-vuelo de dos nodos (D3 y D4 cerrados antes de conectar), 8 h para el despliegue y 8 h para la primera medicion multi-nodo",
+    "por_que_una_jetson_y_no_otro_portatil": "`jetson-formateado.md` ya existe con el procedimiento; una Jetson Orin Nano con JetPack 6 da `Linux jetson 5.15.x-tegra ... aarch64 GNU/Linux`, que casa el patron del detector. Un segundo x86 tambien casaria, y es mas barato: la eleccion es del titular",
+    "alternativa_mas_barata": "un segundo equipo x86 en la misma red local, con `uname -a` pegado. Cuesta 0 y desbloquea lo mismo para este item; NO desbloquea ARM64, que es otra ruta y esta declarada aparte",
+    "lo_que_no_se_hace": "pegar una salida inventada (R10 + R15). La linea la pega el titular desde la maquina, no el agente desde aqui",
+    "precondiciones_medidas_en_esta_ronda": {
+        "D1_identificadores": "cerrado: dos procesos ya no emiten el mismo id de replica",
+        "D2_ruta_del_sidecar": "cerrado: el interprete se resuelve por plataforma y por variable de entorno",
+        "D3_esquema_del_par": "abierto: `http://` fijo contra un servidor https",
+        "D4_version_del_protocolo": "abierto: el proto no declara version",
+        "por_que_se_listan": "conectar la segunda maquina con D3 y D4 abiertos es cambiar «no hay segunda maquina» por «hay dos y no se hablan»"
+    }
+}

@@ -345,6 +345,46 @@ impl<'a> Cursor<'a> {
     }
 }
 
+/// Las rutas del sidecar, resueltas en **tiempo de ejecucion** y por plataforma.
+///
+/// # Ronda 101, ADR 0260
+///
+/// El defecto: la ruta se fijaba en **compilacion** con `env!("CARGO_MANIFEST_DIR")` y el
+/// interprete era siempre `.venv/Scripts/python.exe`. En un nodo Linux — la Jetson, que es la que
+/// desbloquea `nodos_fisicos` — ese fichero no existe (allí es `.venv/bin/python`), asi que el
+/// sidecar no arranca y el juez cae al Jaccard **sin decirlo**: las notas parecen del juez bueno y
+/// son de la reserva.
+///
+/// La resolucion pasa a ser, por orden:
+/// 1. `HECATE_JUDGE_PYTHON` y `HECATE_JUDGE_SIDECAR`, si estan puestas: un despliegue real no
+///    deberia depender de donde se compilo.
+/// 2. el venv del arbol, con la ruta de **esta** plataforma.
+/// 3. `python` del `PATH`.
+///
+/// Y hay **una** copia de este criterio, no tres: tres copias del mismo criterio divergen a la
+/// primera correccion.
+fn rutas_del_sidecar() -> (PathBuf, PathBuf) {
+    let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let script = std::env::var_os("HECATE_JUDGE_SIDECAR").map_or_else(
+        || raiz.join("scripts").join("embedding_judge_sidecar.py"),
+        PathBuf::from,
+    );
+    if let Some(elegido) = std::env::var_os("HECATE_JUDGE_PYTHON") {
+        return (script, PathBuf::from(elegido));
+    }
+    let venv = if cfg!(windows) {
+        raiz.join(".venv").join("Scripts").join("python.exe")
+    } else {
+        raiz.join(".venv").join("bin").join("python")
+    };
+    let python = if venv.is_file() {
+        venv
+    } else {
+        PathBuf::from("python")
+    };
+    (script, python)
+}
+
 impl EmbeddingJudgeClient {
     /// Intenta arrancar el sidecar. Si no puede, construye uno que cae al Jaccard.
     ///
@@ -355,16 +395,7 @@ impl EmbeddingJudgeClient {
     /// que las notas parecen de otro juez.
     #[must_use]
     pub fn nuevo() -> Self {
-        let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
-        let script = raiz.join("scripts").join("embedding_judge_sidecar.py");
-        let python = {
-            let venv = raiz.join(".venv").join("Scripts").join("python.exe");
-            if venv.is_file() {
-                venv
-            } else {
-                PathBuf::from("python")
-            }
-        };
+        let (script, python) = rutas_del_sidecar();
         Self::con_sidecar(&script, &python)
     }
 
@@ -427,16 +458,7 @@ impl EmbeddingJudgeClient {
     /// sidecar— **no arranca ningún proceso**. Un nodo que sí puntúa paga el coste una vez.
     #[must_use]
     pub fn perezoso() -> Self {
-        let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
-        let script = raiz.join("scripts").join("embedding_judge_sidecar.py");
-        let python = {
-            let venv = raiz.join(".venv").join("Scripts").join("python.exe");
-            if venv.is_file() {
-                venv
-            } else {
-                PathBuf::from("python")
-            }
-        };
+        let (script, python) = rutas_del_sidecar();
         Self {
             proceso: Mutex::new(None),
             reserva: ReferenceEvaluator::new(),
@@ -951,15 +973,13 @@ mod pruebas {
         );
     }
 
-    /// El intérprete del proyecto, o `python` si no hay venv.
+    /// El intérprete del proyecto, por la **misma** resolución que el camino de producción.
+    ///
+    /// Delegar aquí y no repetir el criterio es deliberado: antes había tres copias del mismo
+    /// bloque y las tres codificaban `Scripts/python.exe`, que no existe en Linux. El test habría
+    /// seguido pasando en Windows mientras el camino real fallaba en la Jetson.
     fn interprete() -> PathBuf {
-        let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
-        let venv = raiz.join(".venv").join("Scripts").join("python.exe");
-        if venv.is_file() {
-            venv
-        } else {
-            PathBuf::from("python")
-        }
+        rutas_del_sidecar().1
     }
 
     /// El sidecar que contesta la salud y después se calla.

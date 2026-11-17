@@ -1,0 +1,107 @@
+{
+ "_about": "R159 y R197: la log-probabilidad media como medida de confianza, medida sobre las 840 filas que ya existen. AUC contra `resuelta`, con su intervalo, y cero generaciones",
+ "_generated_by": "python scripts/logprob-v101.py --escribe",
+ "ronda": 101,
+ "tickets": [
+  "T35",
+  "T36",
+  "T37",
+  "T38",
+  "T39",
+  "T40",
+  "T41",
+  "T42",
+  "T43"
+ ],
+ "generaciones": 0,
+ "por_que_cero_generaciones": "`examples/emergence-raw-v2.json` guarda 840 respuestas con su `confianza`, que es `exp(media logprob)` del motor con `logprobs: true`: el volcado ya lleva la senal",
+ "origen": "examples/emergence-raw-v2.json (840 filas, 6 celulas x 140 tareas)",
+ "backend": "llama-server 0.7.0-dev con logprobs: true, top_logprobs: 1",
+ "modelo": "llama-3.2-3b, qwen2.5-3b, qwen2.5-coder-1.5b, qwen2.5-0.5b, qwen2.5-coder-0.5b, smollm2-360m",
+ "juez": "mesh_quality::TaskJudge (tres componentes, ADR 0113)",
+ "umbral_de_resuelta": 0.7,
+ "filas_totales": 840,
+ "filas_utiles": 840,
+ "filas_con_error": 0,
+ "filas_sin_referencia": 0,
+ "resueltas": 205,
+ "tasa_de_resueltas": 0.244,
+ "candidatos": {
+  "logprob_media": {
+   "auc": 0.8021,
+   "intervalo": {
+    "replicas": 2000,
+    "ic95_bajo": 0.7683,
+    "ic95_alto": 0.836,
+    "metodo": "bootstrap por filas, 2 000 remuestras, semilla 101"
+   },
+   "nota": null
+  },
+  "nota_del_juez": {
+   "auc": 1.0,
+   "intervalo": {
+    "replicas": 2000,
+    "ic95_bajo": 1.0,
+    "ic95_alto": 1.0,
+    "metodo": "bootstrap por filas, 2 000 remuestras, semilla 101"
+   },
+   "nota": null
+  },
+  "longitud": {
+   "auc": 0.3822,
+   "intervalo": {
+    "replicas": 2000,
+    "ic95_bajo": 0.3312,
+    "ic95_alto": 0.4311,
+    "metodo": "bootstrap por filas, 2 000 remuestras, semilla 101"
+   },
+   "nota": "la longitud esta en la tabla a proposito: `MockEvaluator` era 0,9076 de R2 sobre la longitud, y una confianza que en realidad fuese longitud repetiria ese defecto con otro nombre"
+  }
+ },
+ "auc_de_la_logprobabilidad": 0.8021,
+ "umbral_de_p4": 0.65,
+ "p4_cumple": true,
+ "curva_riesgo_cobertura": [
+  {
+   "cobertura": 0.1,
+   "filas": 84,
+   "confianza_minima": 0.93171,
+   "acierto": 0.7262
+  },
+  {
+   "cobertura": 0.2,
+   "filas": 168,
+   "confianza_minima": 0.879831,
+   "acierto": 0.5952
+  },
+  {
+   "cobertura": 0.3,
+   "filas": 252,
+   "confianza_minima": 0.825592,
+   "acierto": 0.5159
+  },
+  {
+   "cobertura": 0.5,
+   "filas": 420,
+   "confianza_minima": 0.718441,
+   "acierto": 0.3976
+  },
+  {
+   "cobertura": 0.7,
+   "filas": 588,
+   "confianza_minima": 0.605181,
+   "acierto": 0.3282
+  },
+  {
+   "cobertura": 1.0,
+   "filas": 840,
+   "confianza_minima": 0.201798,
+   "acierto": 0.244
+  }
+ ],
+ "los_dos_candidatos_descartados": {
+  "longitud": "AUC 0.3822: si fuera alto, la confianza seria longitud disfrazada y el defecto del `MockEvaluator` volveria con otro nombre",
+  "nota_del_juez": "AUC 1.0: la nota no puede predecir `resuelta` porque `resuelta` ES la nota por encima del umbral; un AUC alto aqui es tautologia y se publica para que se vea que es tautologia"
+ },
+ "lo_que_esto_no_dice": "el coste de pedir `n_probs` en el camino de la peticion. El motor ya lo devuelve cuando se le pide; cablearlo en el contrato es la ronda 102 (ADR 0259)"
+}

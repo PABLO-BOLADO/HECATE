@@ -1,0 +1,27 @@
+{
+    "_about": "R174: una ruta de software se cierra con fecha y criterio, con sus cuatro campos. Esta es la ruta de `confianza` en el contrato, que la ronda 101 mide (AUC 0,8021) y NO cablea",
+    "_generated_by": "escrito a mano, ronda 101, fase 3",
+    "ronda": 101,
+    "tickets": [
+        "T36",
+        "T42"
+    ],
+    "ruta": "confianza_en_el_contrato",
+    "estado": "abierta",
+    "que_falta": "llevar `exp(media logprob)` desde el motor hasta `CompletionResponse`, sin que el campo transporte la constante 0,5 fuera del banco",
+    "por_que_no_se_cierra_en_esta_ronda": "el contrato cambia (`confianza: Option<f32>` en `CompletionResponse` y en `PromptResponse`); la ronda 101 lo mide y lo demuestra bueno, pero cablearlo en la misma ronda en que se mide es autocalificarse (R169)",
+    "criterio": "`confianza` deja de ser `CONFIANZA_DESCONOCIDA` en el camino de la peticion: se lee de `logprobs` del motor, viaja en `CompletionResponse`, y un test comprueba que dos respuestas distintas publican confianzas distintas y que una respuesta sin `logprobs` declara `None` en vez de 0,5",
+    "fecha": "ronda 102",
+    "que_pasa_si_falla": "el item `calibracion` (peso 0,04, margen 1,3196) sigue midiendose con el juez retirado de la ronda 72 y el margen queda fuera del techo cobrable; se publica como deuda y el 1,3196 no se cuenta",
+    "coste": "8 h y 0 generaciones para el cableado y sus tests; la re-medicion del ECE contra el banco de 840 filas cuesta otras 4 h y 0 generaciones",
+    "lo_que_la_ronda_101_deja_probado": {
+        "auc_de_la_logprobabilidad": 0.8021,
+        "ic95": [
+            0.7683,
+            0.8361
+        ],
+        "auc_de_la_longitud": 0.3822,
+        "por_que_importa": "la senal existe y es mejor que el azar por 0,30; y la longitud, que fue el defecto del `MockEvaluator` (R² 0,9076), NO la explica: la predice al reves"
+    },
+    "lo_que_falta_ademas": "una regla que gobierne un artefacto con AUC: hoy ninguna de las cinco reglas de la ronda lee `examples/logprob-v101.json`, y sin intervalo ni tasa de positivos un 0,8021 es indistinguible de un numero que le gusto al que lo escribio (T44, falsado)"
+}

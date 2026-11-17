@@ -4626,8 +4626,9 @@ impl IngressState {
         // abortaría también la réplica que ganó si su petición siguiera viva en otro sitio, y sobre
         // todo impediría distinguir cuál de las dos hay que parar.
         let batch = next_request_sequence();
+        let salt = process_salt();
         let ids: Vec<String> = (0..total)
-            .map(|index| format!("hedge-{batch}-{index}"))
+            .map(|index| hedge_id(salt, batch, index))
             .collect();
         for (index, selection) in replicas.iter().enumerate() {
             let request_id = ids[index].clone();
@@ -4954,9 +4955,40 @@ type ForwardFuture<'a> = Pin<Box<dyn Future<Output = (u16, serde_json::Value)> +
 ///
 /// Los identificadores de petición tienen que ser únicos **entre nodos**, no sólo dentro de uno:
 /// dos procesos que empiecen a contar desde cero generarían `hedge-1-0` los dos y una cancelación
-/// podría abortar la petición del vecino. El contador se combina con el identificador del nodo y
-/// con la marca de tiempo del proceso para que la colisión sea improbable.
+/// podría abortar la petición del vecino. La unicidad entre procesos la pone
+/// [`process_salt`]; este contador sólo garantiza que dos lotes del **mismo** proceso no coincidan.
 static REQUEST_SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+/// Sal del proceso, para que dos nodos no emitan el mismo identificador de lectura replicada.
+///
+/// **Ronda 101, ADR 0260.** El comentario de arriba afirmaba que el contador «se combina con el
+/// identificador del nodo y con la marca de tiempo del proceso»; el código no combinaba nada y
+/// emitía `hedge-1-0` en cada proceso. Un comentario que describe lo que el código no hace es peor
+/// que no tener comentario: el defecto queda escrito y nadie lo ve.
+///
+/// La sal se deriva del **pid** y del reloj monótono del arranque, sin dependencia nueva y sin
+/// acuerdo con los pares: no necesita ser globalmente única, sólo distinta entre los procesos que
+/// pueden llegar a hablar entre sí.
+static PROCESS_SALT: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+
+/// Devuelve la sal del proceso, calculándola la primera vez.
+fn process_salt() -> u64 {
+    *PROCESS_SALT.get_or_init(|| {
+        let pid = u64::from(std::process::id());
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |desde| desde.as_nanos() as u64);
+        // El desplazamiento evita que el pid y el reloj se cancelen si caen en bits distintos.
+        pid.rotate_left(32) ^ nanos ^ 0x9E37_79B9_7F4A_7C15
+    })
+}
+
+/// Compone el identificador de una réplica: sal del proceso, lote e índice.
+///
+/// Es una función pura sobre la sal para poder probar el defecto sin lanzar dos procesos.
+fn hedge_id(salt: u64, batch: u64, index: usize) -> String {
+    format!("hedge-{salt:016x}-{batch}-{index}")
+}
 
 /// Siguiente número de lote de lectura replicada.
 fn next_request_sequence() -> u64 {
@@ -8245,5 +8277,54 @@ mod tests {
             NodeRegistry::default(),
         );
         assert!(state.calidad_para_el_registro("nunca-visto").is_none());
+    }
+
+    /// Ronda 101, ADR 0260 · dos nodos no pueden emitir el mismo identificador de replica.
+    ///
+    /// El defecto era que el comentario prometia una sal de nodo y el codigo emitia
+    /// `hedge-1-0` en **cada** proceso: dos nodos del mismo despliegue habrian colisionado en el
+    /// primer lote y una cancelacion habria abortado la peticion del vecino. Se prueba sobre la
+    /// funcion pura, que es donde el defecto vive, sin lanzar dos procesos.
+    #[test]
+    fn dos_nodos_no_emiten_el_mismo_identificador_de_replica() {
+        let uno = hedge_id(0xAAAA_BBBB_CCCC_DDDD, 1, 0);
+        let otro = hedge_id(0x1111_2222_3333_4444, 1, 0);
+        assert_ne!(
+            uno, otro,
+            "misma sal y mismo lote, distinto proceso: los ids tienen que diferir"
+        );
+        assert_eq!(
+            uno.matches('-').count(),
+            3,
+            "el id lleva sal, lote e indice: tres guiones, obtenido {uno}"
+        );
+        assert!(
+            uno.starts_with("hedge-"),
+            "el prefijo se conserva por compatibilidad: {uno}"
+        );
+    }
+
+    /// La sal es **estable dentro del proceso** y **no trivial**: un 1 fijo reproduciria el defecto.
+    #[test]
+    fn la_sal_del_proceso_es_estable_y_no_es_una_constante_trivial() {
+        let primera = process_salt();
+        let segunda = process_salt();
+        assert_eq!(
+            primera, segunda,
+            "la sal se calcula una vez y no cambia dentro del proceso"
+        );
+        assert_ne!(primera, 0, "una sal cero no distingue procesos");
+        assert_ne!(
+            primera, 1,
+            "una sal uno reproduce el identificador antiguo si el lote empieza en 1"
+        );
+    }
+
+    /// Dos replicas del **mismo** lote si se distinguen: el indice sigue haciendo su trabajo.
+    #[test]
+    fn las_replicas_de_un_lote_llevan_indices_distintos() {
+        let sal = process_salt();
+        let lote = next_request_sequence();
+        assert_ne!(hedge_id(sal, lote, 0), hedge_id(sal, lote, 1));
     }
 }
