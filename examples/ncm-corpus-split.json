@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 934,
+    "train": 937,
     "validacion": 102,
     "test": 16
   },
@@ -2519,6 +2519,11 @@
       "cubo": 33
     },
     {
+      "ruta": "docs/operations/cadencia-v102.md",
+      "sha256": "d2c29a01f35e425064f78bd1871a24167069c03b4793136644cd84233013bebc",
+      "cubo": 50
+    },
+    {
       "ruta": "docs/operations/cadencia-v88.md",
       "sha256": "64e330f99e325adb098582727a812fc525cfa488406b209607248d886b6007fa",
       "cubo": 42
@@ -2749,6 +2754,11 @@
       "cubo": 11
     },
     {
+      "ruta": "docs/operations/desacuerdo-p102.md",
+      "sha256": "598c2f7a2aa6e6f66ec40fc87295e92038e24db7cc80652a414cc1f300d1047e",
+      "cubo": 5
+    },
+    {
       "ruta": "docs/operations/desacuerdo-p96.md",
       "sha256": "edb06a9bbc5351e6b27faf640ff1121e7afe44fa77e8f30b906534342d0824fa",
       "cubo": 44
@@ -2847,6 +2857,11 @@
       "ruta": "docs/operations/fase-0-closures-v101.md",
       "sha256": "53a2572fdfbdc1e6dfb63067d75fe5b15a167ff17ca8200c90ec2df4544b703a",
       "cubo": 8
+    },
+    {
+      "ruta": "docs/operations/fase-0-closures-v102.md",
+      "sha256": "7b7bdaa50c125528b40cbc1e874530e999753c9fa3202ac6a895d98985258db7",
+      "cubo": 91
     },
     {
       "ruta": "docs/operations/fase-0-closures-v75.md",
@@ -3690,7 +3705,7 @@
     },
     {
       "ruta": "docs/operations/integracion-p102.md",
-      "sha256": "86a6bca59d65ada9d804762063ad5529d2838f0db17a74c41c698feb61102f8a",
+      "sha256": "c99cdaf28214dfbccf572face953b7e98fbe1a8eabd047d91028658833937ee0",
       "cubo": 33
     },
     {

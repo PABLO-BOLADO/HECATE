@@ -201,3 +201,52 @@ five rules from being announced and not built.
 - It does **not** move any figure of the product. Capacity stays **70,44**, R38 stays at **70,92**,
   the missing margin stays **0,48**, and the collectable ceiling stays where the formula publishes it.
 - It does **not** open the 102 ledger, seal its predictions or spend a generation. **0 generations.**
+
+## 9 · The gate round 102-BIS may branch from (T14)
+
+**`main` local, not `origin/main`.** That sentence is the whole section, and it exists because the
+first attempt at the parallel round stopped waiting for a remote that was not moving. An agent that
+branches from `origin/main` at `6ee57a6` starts at **round 99** and inherits neither round 100 nor
+round 101.
+
+| what the 102-BIS needs | value |
+| --- | --- |
+| branch from | **`main`** local, at the commit this phase publishes |
+| `origin/main` before this round's push | `6ee57a6` — **two whole rounds behind**; do not use it |
+| commits it inherits that the remote does not have | **19** (round 100 and round 101) |
+| gate state at that commit | **`[176/176]`**, `TODO EN VERDE` |
+| does it need to wait for anything? | **no.** Not for the remote, not for this round's phases 1–4 |
+
+### 9.1 · Files that already have an owner, and therefore are not the 102-BIS's to move
+
+The brief's §11.8 reserves `crates/`, `proto/` and `tests/` for the 102-BIS. Four artefacts inside
+those trees are the reason this round does not touch them, and each one is named so that two agents
+do not both edit it:
+
+| file | what the 102-BIS owns there | why round 102 stays out |
+| --- | --- | --- |
+| `crates/core/hecate-node/src/cableado.rs` | `UMBRAL_REVISION = 0.7` (line 40) — phase 2 publishes the curve and **passes it over**, it does not change the constant | the brief's §11.9 says so explicitly |
+| `crates/core/hecate-node/src/ingress.rs` | the firing site, and `hedge_id` (round 101's D1 fix) | it is where the review fires before scoring |
+| `crates/core/mesh-quality/src/embedding_judge_rpc.rs` | `rutas_del_sidecar()`, the seam round 101 added | it is the seam five of the sixteen tests need |
+| `tests/` and `proto/` | the eight red tests of `codebis-101`, as `BIS-01` to `BIS-08` | R202: they are retained with an owner, and the owner is the 102-BIS |
+
+### 9.2 · What this round hands the 102-BIS as measurements, not as code
+
+Three things the parallel round no longer has to measure, because they are published with their
+artefacts:
+
+1. **The review fires on 840 of 840 and sends none.** `docs/operations/integracion-p102.md` §4 and
+   round 101's act publish the count; phase 2 of this round publishes the three rates and the curve.
+2. **`UMBRAL_REVISION = 0.7` sits at the 92nd percentile** of a note distribution whose mean is
+   **0,5082**. The threshold is wrong because it was compared against a constant that was not a note,
+   not because of the order of the calls — the order is the 102-BIS's, the calibration is this
+   round's.
+3. **The confidence has signal and lacks a wire**: **AUC 0,8021** [0,7683, 0,8361] over 840 rows,
+   zero generations (ADR 0259). The wire is `CompletionResponse`, which is `crates/`.
+
+### 9.3 · What this section does not promise
+
+It does not promise the 102-BIS a green gate on arrival. Eight of the sixteen tests it inherits
+**fail by design**, and its own first push will have to decide whether they stay red (and the gate
+stays red with them) or whether each one gets its fix in the same round. Merging them to see what
+happens is the one move R202 forbids.

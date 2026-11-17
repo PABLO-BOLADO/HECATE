@@ -1,0 +1,780 @@
+{
+ "ronda": 102,
+ "base": "v4.3.18 (9e29d42)",
+ "tickets_declarados": 68,
+ "fases_declaradas": 5,
+ "reparto_declarado_en_el_prompt": [
+  14,
+  16,
+  14,
+  12,
+  12
+ ],
+ "reparto_contado_en_el_libro": [
+  14,
+  16,
+  14,
+  12,
+  12
+ ],
+ "presupuesto_declarado": 0,
+ "heredado_de_la_ronda_101": 80,
+ "generaciones_por_fase": 0,
+ "margen_declarado": 0,
+ "nota_de_estados": "68 tickets, estados leidos de los artefactos en disco y no de la memoria (R51, R159): abierto: 45 · cerrado: 23. El libro y el acta se cotejan; si discrepan manda el acta.",
+ "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige.",
+ "nota_de_conteo": "El prompt declara 68 tickets en cinco fases y su seccion 7 los escribe uno a uno: 14+16+14+12+12 = 68, y los rangos van de T1 a T68 sin saltos ni repetidos. R130 comprueba que el reparto del libro coincide con el del prompt",
+ "nota_de_horas": "Las horas son las de las cabeceras de fase del prompt: 12+16+14+8+8 = 58,0. No se inventan horas reales: `real_h` queda en null hasta que la fase cierra",
+ "est_h_suma_de_las_cabeceras": 58.0,
+ "siguiente_fase": 1,
+ "cerrada": false,
+ "fases": [
+  {
+   "id": 0,
+   "titulo": "Fase 0 — Publish, the branch state and the baseline",
+   "tickets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14"
+   ],
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-0-closures-v102.md",
+   "verificado_con": "python scripts/check-fase.py 0",
+   "est_h": 12.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": "pending"
+  },
+  {
+   "id": 1,
+   "titulo": "Fase 1 — The 0,08 of weight with a retired judge",
+   "tickets": [
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "T20",
+    "T21",
+    "T22",
+    "T23",
+    "T24",
+    "T25",
+    "T26",
+    "T27",
+    "T28",
+    "T29",
+    "T30"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v102.md",
+   "verificado_con": "python scripts/check-fase.py 1",
+   "est_h": 16.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": "pending"
+  },
+  {
+   "id": 2,
+   "titulo": "Fase 2 — The fire rate and the threshold",
+   "tickets": [
+    "T31",
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T36",
+    "T37",
+    "T38",
+    "T39",
+    "T40",
+    "T41",
+    "T42",
+    "T43",
+    "T44"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v102.md",
+   "verificado_con": "python scripts/check-fase.py 2",
+   "est_h": 14.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": "pending"
+  },
+  {
+   "id": 3,
+   "titulo": "Fase 3 — The rules and the retired axis",
+   "tickets": [
+    "T45",
+    "T46",
+    "T47",
+    "T48",
+    "T49",
+    "T50",
+    "T51",
+    "T52",
+    "T53",
+    "T54",
+    "T55",
+    "T56"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v102.md",
+   "verificado_con": "python scripts/check-fase.py 3",
+   "est_h": 8.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": "pending"
+  },
+  {
+   "id": 4,
+   "titulo": "Fase 4 — The close and the release",
+   "tickets": [
+    "T57",
+    "T58",
+    "T59",
+    "T60",
+    "T61",
+    "T62",
+    "T63",
+    "T64",
+    "T65",
+    "T66",
+    "T67",
+    "T68"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v102.md",
+   "verificado_con": "python scripts/check-fase.py 4",
+   "est_h": 8.0,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": "pending"
+  }
+ ],
+ "tickets": [
+  {
+   "id": "T1",
+   "fase": 0,
+   "titulo": "The thirteen figures, reproduced one by one",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/desacuerdo-p102.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T2",
+   "fase": 0,
+   "titulo": "The disagreement between the brief and the tree, before the first line",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/desacuerdo-p102.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T3",
+   "fase": 0,
+   "titulo": "The five open handover items, reproduced",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/desacuerdo-p102.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T4",
+   "fase": 0,
+   "titulo": "The system delta, reproduced before touching anything",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/desacuerdo-p102.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T5",
+   "fase": 0,
+   "titulo": "The state of the two branches, with their commits",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/integracion-p102.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T6",
+   "fase": 0,
+   "titulo": "The branch's sixteen tests, classified and with an owner",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/integracion-p102.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T7",
+   "fase": 0,
+   "titulo": "The eighty pending generations, returned with their reason",
+   "estado": "cerrado",
+   "artefacto": "examples/presupuesto-v102.json",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T8",
+   "fase": 0,
+   "titulo": "The seven predictions, sealed",
+   "estado": "cerrado",
+   "artefacto": "examples/predicciones-v102.json",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T9",
+   "fase": 0,
+   "titulo": "The round's ledger",
+   "estado": "cerrado",
+   "artefacto": "rounds/v102/ledger.json",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T10",
+   "fase": 0,
+   "titulo": "A clean tree before the push",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/integracion-p102.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.25
+  },
+  {
+   "id": "T11",
+   "fase": 0,
+   "titulo": "The preflight, before the push",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/integracion-p102.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.25
+  },
+  {
+   "id": "T12",
+   "fase": 0,
+   "titulo": "The integration act: the branch state without merging it",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/integracion-p102.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T13",
+   "fase": 0,
+   "titulo": "The push, confirmed with git ls-remote",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/integracion-p102.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T14",
+   "fase": 0,
+   "titulo": "The 102-BIS gate, published",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/integracion-p102.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T15",
+   "fase": 1,
+   "titulo": "The state of the two items, reproduced",
+   "estado": "cerrado",
+   "artefacto": "examples/retirados-v102.json",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T16",
+   "fase": 1,
+   "titulo": "The census of the 840 rows, with their content",
+   "estado": "cerrado",
+   "artefacto": "examples/retirados-v102.json",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T17",
+   "fase": 1,
+   "titulo": "The fit and holdout split, declared before",
+   "estado": "cerrado",
+   "artefacto": "examples/retirados-v102.json",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T18",
+   "fase": 1,
+   "titulo": "The ECE of calibracion with the live judge, fit half",
+   "estado": "cerrado",
+   "artefacto": "examples/retirados-v102.json",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T19",
+   "fase": 1,
+   "titulo": "The same, on the holdout",
+   "estado": "cerrado",
+   "artefacto": "examples/retirados-v102.json",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T20",
+   "fase": 1,
+   "titulo": "The reliability curve, with its buckets",
+   "estado": "cerrado",
+   "artefacto": "examples/retirados-v102.json",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T21",
+   "fase": 1,
+   "titulo": "robustez_en_dificil, same judge and same split",
+   "estado": "cerrado",
+   "artefacto": "examples/retirados-v102.json",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T22",
+   "fase": 1,
+   "titulo": "The sum with its sign, published whatever it is",
+   "estado": "cerrado",
+   "artefacto": "examples/retirados-v102.json",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T23",
+   "fase": 1,
+   "titulo": "The decision: rewire both, or leave them as they are",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0261-the-two-retired-judge-items-reproduce-under-the-live-judge.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T24",
+   "fase": 1,
+   "titulo": "The formula, with the two items rewired or not",
+   "estado": "abierto",
+   "artefacto": "examples/metrics.json",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T25",
+   "fase": 1,
+   "titulo": "real-progress.md with a single canonical figure",
+   "estado": "abierto",
+   "artefacto": "docs/operations/real-progress.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T26",
+   "fase": 1,
+   "titulo": "The ADR of the two items, with its table",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0261-the-two-retired-judge-items-reproduce-under-the-live-judge.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T27",
+   "fase": 1,
+   "titulo": "The reliability artefact, with its AUC if it has one",
+   "estado": "cerrado",
+   "artefacto": "examples/retirados-v102.json",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T28",
+   "fase": 1,
+   "titulo": "The red of R201, demonstrated",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T29",
+   "fase": 1,
+   "titulo": "The check of R200, demonstrated red",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T30",
+   "fase": 1,
+   "titulo": "The ADR, with the date if they are not rewired",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0261-the-two-retired-judge-items-reproduce-under-the-live-judge.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T31",
+   "fase": 2,
+   "titulo": "The opportunities, counted",
+   "estado": "abierto",
+   "artefacto": "examples/umbral-v102.json",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T32",
+   "fase": 2,
+   "titulo": "Today's fire rate",
+   "estado": "abierto",
+   "artefacto": "examples/umbral-v102.json",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T33",
+   "fase": 2,
+   "titulo": "The fire rate reading the node's own note",
+   "estado": "abierto",
+   "artefacto": "examples/umbral-v102.json",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T34",
+   "fase": 2,
+   "titulo": "The fire rate with the log-probability confidence",
+   "estado": "abierto",
+   "artefacto": "examples/umbral-v102.json",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T35",
+   "fase": 2,
+   "titulo": "The waste, with its arithmetic executed",
+   "estado": "abierto",
+   "artefacto": "examples/umbral-v102.json",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T36",
+   "fase": 2,
+   "titulo": "The threshold curve: coverage and risk, point by point",
+   "estado": "abierto",
+   "artefacto": "examples/umbral-v102.json",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T37",
+   "fase": 2,
+   "titulo": "The threshold that does separate, if 0,7 does not",
+   "estado": "abierto",
+   "artefacto": "examples/umbral-v102.json",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 2.0
+  },
+  {
+   "id": "T38",
+   "fase": 2,
+   "titulo": "What the review does NOT send, with its figure",
+   "estado": "abierto",
+   "artefacto": "examples/umbral-v102.json",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T39",
+   "fase": 2,
+   "titulo": "The cost that travels on the wire",
+   "estado": "abierto",
+   "artefacto": "examples/umbral-v102.json",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T40",
+   "fase": 2,
+   "titulo": "The cost that is NOT measured, and its command",
+   "estado": "abierto",
+   "artefacto": "examples/umbral-v102.json",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T41",
+   "fase": 2,
+   "titulo": "The threshold artefact, with its five figures",
+   "estado": "abierto",
+   "artefacto": "examples/umbral-v102.json",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T42",
+   "fase": 2,
+   "titulo": "The check of R199, demonstrated red",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T43",
+   "fase": 2,
+   "titulo": "The proposal to the 102-BIS, with its four fields",
+   "estado": "abierto",
+   "artefacto": "docs/operations/propuesta-102bis-v102.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T44",
+   "fase": 2,
+   "titulo": "The threshold verdict, with the mechanism named",
+   "estado": "abierto",
+   "artefacto": "docs/operations/propuesta-102bis-v102.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T45",
+   "fase": 3,
+   "titulo": "R199 to R203, with their step in the gate",
+   "estado": "abierto",
+   "artefacto": "docs/verify.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 1.5
+  },
+  {
+   "id": "T46",
+   "fase": 3,
+   "titulo": "The five reds, one by one",
+   "estado": "abierto",
+   "artefacto": "examples/rojo-reglas-v102.json",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T47",
+   "fase": 3,
+   "titulo": "The retired axis, with its state in the formula",
+   "estado": "abierto",
+   "artefacto": "scripts/compute-capacity.py",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T48",
+   "fase": 3,
+   "titulo": "The ceiling republished with the retired axis",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v102.json",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T49",
+   "fase": 3,
+   "titulo": "docs/verify.md with the five new rows",
+   "estado": "abierto",
+   "artefacto": "docs/verify.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T50",
+   "fase": 3,
+   "titulo": "Round 103, with what the retired axis needs to come back",
+   "estado": "abierto",
+   "artefacto": "docs/operations/traspaso-p103.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T51",
+   "fase": 3,
+   "titulo": "capacidad_solo_tejido, published and NOT collected",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v102.json",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T52",
+   "fase": 3,
+   "titulo": "The language debt, measured and not touched",
+   "estado": "abierto",
+   "artefacto": "examples/alcance-idioma-v99.json",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T53",
+   "fase": 3,
+   "titulo": "The ADR of the retired axis, cited and not rewritten",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0257-the-versatility-axis-is-retired-by-its-own-control.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.25
+  },
+  {
+   "id": "T54",
+   "fase": 3,
+   "titulo": "The proof that the zeros are three classes",
+   "estado": "abierto",
+   "artefacto": "examples/techos-v102.json",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T55",
+   "fase": 3,
+   "titulo": "The count of rules against flags",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T56",
+   "fase": 3,
+   "titulo": "The ADR of this phase",
+   "estado": "abierto",
+   "artefacto": "docs/adr/0262-five-rules-and-a-retired-axis-that-does-not-come-back.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T57",
+   "fase": 4,
+   "titulo": "The seven predictions, one per row, read from their artefact",
+   "estado": "abierto",
+   "artefacto": "examples/predicciones-v102-resultado.json",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T58",
+   "fase": 4,
+   "titulo": "The ticket counter, generated from the ledger",
+   "estado": "abierto",
+   "artefacto": "STATUS.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T59",
+   "fase": 4,
+   "titulo": "The closing capacity and the distribution of what was missing",
+   "estado": "abierto",
+   "artefacto": "examples/release-v102.json",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T60",
+   "fase": 4,
+   "titulo": "R28 governed: the release with the backlog read from the artefact",
+   "estado": "abierto",
+   "artefacto": "scripts/check-rules.py",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T61",
+   "fase": 4,
+   "titulo": "The release decision, with the arithmetic in front",
+   "estado": "abierto",
+   "artefacto": "examples/release-v102.json",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T62",
+   "fase": 4,
+   "titulo": "The tag, checked with git ls-remote",
+   "estado": "abierto",
+   "artefacto": "examples/release-v102.json",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T63",
+   "fase": 4,
+   "titulo": "The handover, with owner, date and criterion",
+   "estado": "abierto",
+   "artefacto": "docs/operations/traspaso-p103.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T64",
+   "fase": 4,
+   "titulo": "The census AFTER the last .md",
+   "estado": "abierto",
+   "artefacto": "examples/alcance-idioma-v99.json",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T65",
+   "fase": 4,
+   "titulo": "The four gate numbers, in the same commit",
+   "estado": "abierto",
+   "artefacto": "docs/verify.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T66",
+   "fase": 4,
+   "titulo": "The blind sheet of the human label, delivered",
+   "estado": "abierto",
+   "artefacto": "docs/operations/hoja-ciega-v102.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T67",
+   "fase": 4,
+   "titulo": "The first sentence of prompt 103, generated from the ledger",
+   "estado": "abierto",
+   "artefacto": "docs/operations/traspaso-p103.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T68",
+   "fase": 4,
+   "titulo": "The final push and its confirmation",
+   "estado": "abierto",
+   "artefacto": "docs/operations/traspaso-p103.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.0
+  }
+ ]
+}

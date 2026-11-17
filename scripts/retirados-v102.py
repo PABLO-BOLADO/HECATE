@@ -1,4 +1,4 @@
-"""Round 102 · the 0,08 of weight that still rests on a retired judge (T15, R84, R96, R126).
+"""Round 102 · the 0,08 resting on a retired judge (T15-T22, R84, R96, R201).
 
 # What is being re-measured
 
@@ -36,11 +36,20 @@ Two definitions of the same component are published side by side:
   one is a real calibration measurement — declared confidence against correctness by the live
   judge — and it is **not comparable** with 0,6701 for exactly that reason.
 
+# The ECE is published on its own, and on both halves (T18, T19, T20)
+
+`calibracion = 1 − ECE`, so the state alone hides how badly the note predicts. P3 asks whether the
+**holdout** ECE is at most **0,15**, and that question is answered here with its `n`, the
+range of the note and a bootstrap interval (R201), plus the **ten buckets** of the
+reliability curve, in a table and not as a picture: an ECE summarises a curve, and the
+curve says *where* it fails.
+
 # Resolution, before the verdict (R126)
 
 Each component is published with a percentile bootstrap interval over the 140 tasks, and a
-difference from the round-72 figure counts only when that figure falls **outside** the interval. A
-figure that lands inside is `no_separable`, which is a verdict and not a failure.
+difference from the round-72 figure counts only when that figure falls **outside** the
+interval. A figure that lands inside is `no_separable`, which is a verdict and not a
+failure.
 
 # A documentation defect found on the way
 
@@ -82,6 +91,8 @@ QUINTIL: Final[int] = 5
 #: Bootstrap replicas for the interval.
 REPLICAS: Final[int] = 2000
 SEMILLA: Final[int] = 102
+#: What P3 asks of the holdout ECE, sealed before measuring.
+ECE_MAXIMO: Final[float] = 0.15
 #: The three cells of round 72's configuration n=3, in the order the artefact lists them.
 CELDAS_V72: Final[tuple[str, ...]] = ("qwen2.5-3b", "qwen2.5-0.5b", "smollm2-135m")
 #: The four component weights, copied from round 72 so `I` stays comparable.
@@ -177,6 +188,66 @@ def _intervalo(filas: list[dict[str, Any]], componente: str) -> dict[str, float]
     return {"bajo": round(bajo, 4), "alto": round(alto, 4), "resolucion": round(alto - bajo, 4)}
 
 
+def _intervalo_ece(filas: list[dict[str, Any]]) -> dict[str, float]:
+    """Percentile bootstrap interval of the ECE, which is what P3 reads."""
+    azar = random.Random(SEMILLA + 1)  # noqa: S311 - es un bootstrap, no criptografia
+    valores: list[float] = []
+    for _ in range(REPLICAS):
+        muestra = [filas[azar.randrange(len(filas))] for _ in filas]
+        valores.append(_ece([f["nota"] for f in muestra], [f["resuelta"] for f in muestra]))
+    valores.sort()
+    bajo = valores[int(0.025 * REPLICAS)]
+    alto = valores[int(0.975 * REPLICAS) - 1]
+    return {"bajo": round(bajo, 4), "alto": round(alto, 4), "resolucion": round(alto - bajo, 4)}
+
+
+def _ece_con_muestra(filas: list[dict[str, Any]], nombre: str) -> dict[str, Any]:
+    """The ECE of one set of rows, with everything R201 asks for."""
+    notas = [f["nota"] for f in filas]
+    aciertos = [f["resuelta"] for f in filas]
+    ece = _ece(notas, aciertos)
+    return {
+        "conjunto": nombre,
+        "n": len(filas),
+        "ece": round(ece, 4),
+        "calibracion_que_implica": round(1.0 - ece, 4),
+        "rango_de_la_nota": {
+            "min": round(min(notas), 4) if notas else None,
+            "max": round(max(notas), 4) if notas else None,
+        },
+        "intervalo": _intervalo_ece(filas),
+        "tasa_positiva_del_banco": round(sum(1 for a in aciertos if a) / len(aciertos), 4)
+        if aciertos
+        else None,
+        "umbral_declarado_antes": {"ece_maximo": ECE_MAXIMO, "fecha": "2026-11-17"},
+        "cumple_p3": ece <= ECE_MAXIMO,
+    }
+
+
+def _curva(filas: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The ten buckets of the reliability curve, in a table and not as a picture."""
+    cubos: list[list[dict[str, Any]]] = [[] for _ in range(BINS)]
+    for f in filas:
+        cubos[min(BINS - 1, max(0, int(f["nota"] * BINS)))].append(f)
+    curva: list[dict[str, Any]] = []
+    for indice, cubo in enumerate(cubos):
+        if not cubo:
+            curva.append({"cubo": indice, "n": 0})
+            continue
+        nota_media = statistics.fmean(f["nota"] for f in cubo)
+        tasa = statistics.fmean(1.0 if f["resuelta"] else 0.0 for f in cubo)
+        curva.append(
+            {
+                "cubo": indice,
+                "n": len(cubo),
+                "nota_media": round(nota_media, 4),
+                "tasa_de_resuelta": round(tasa, 4),
+                "hueco": round(nota_media - tasa, 4),
+            }
+        )
+    return curva
+
+
 def _veredicto(medido: float, publicado: float, intervalo: dict[str, float]) -> dict[str, Any]:
     """Whether the published figure separates from what was measured."""
     fuera = publicado < intervalo["bajo"] or publicado > intervalo["alto"]
@@ -242,15 +313,17 @@ def mide() -> dict[str, Any]:
     veredictos = {
         c: _veredicto(completo[c], PUBLICADO_V72[c], intervalos[c]) for c in PUBLICADO_V72
     }
+    ece_fit = _ece_con_muestra(a, "fit")
+    ece_holdout = _ece_con_muestra(b, "holdout")
 
     return {
         "_about": (
-            "T15 y R126: los 0,08 de peso que aun leen un juez retirado, re-medidos con el juez "
-            "vivo sobre el mismo banco de 140 tareas, con su resolucion antes del veredicto"
+            "T15 a T22 y R126/R201: los 0,08 de peso que aun leen un juez retirado, re-medidos con "
+            "el juez vivo sobre el mismo banco de 140 tareas, con su resolucion antes del veredicto"
         ),
         "_generated_by": "python scripts/retirados-v102.py --escribe",
         "ronda": 102,
-        "tickets": ["T15"],
+        "tickets": ["T15", "T16", "T17", "T18", "T19", "T20", "T21", "T22"],
         "generaciones": 0,
         "por_que_cero_generaciones": (
             "`examples/emergence-raw-v2.json` ya guarda las respuestas de las tres celdas sobre "
@@ -262,6 +335,19 @@ def mide() -> dict[str, Any]:
             "origen": "examples/emergence-raw-v2.json",
             "misma_corrida_que_la_ronda_72": False,
             "que_cambia": "el juez (retirado -> TaskJudge) y la corrida de generacion, a la vez",
+            "censo": {
+                "filas_crudas": len(crudo["filas"]),
+                "filas_de_las_tres_celdas": sum(
+                    1 for f in crudo["filas"] if str(f.get("celda")) in CELDAS_V72
+                ),
+                "tareas_tras_agregar_por_mejor_nota": len(filas),
+                "con_referencia": sum(
+                    1
+                    for f in crudo["filas"]
+                    if tareas.get(str(f.get("tarea")), {}).get("referencia")
+                ),
+                "campos_de_una_fila_cruda": sorted(crudo["filas"][0].keys()),
+            },
         },
         "juez": {
             "nombre": "mesh_quality::TaskJudge (tres componentes, ADR 0113)",
@@ -285,6 +371,31 @@ def mide() -> dict[str, Any]:
                 "`exp(media logprob)` del motor, que es lo que la calibracion deberia medir"
             ),
         },
+        "particion": {
+            "mitad_y_mitad": True,
+            "semilla": SEMILLA,
+            "declarada_antes_de_mirar_el_ece": True,
+            "fit": len(a),
+            "holdout": len(b),
+            "por_que": (
+                "ajustar la isotonica sobre las mismas filas que se puntuan no es una medida; la "
+                "particion se declara antes y la cifra que gobierna es la de validacion"
+            ),
+        },
+        "ece": {
+            "fit": ece_fit,
+            "holdout": ece_holdout,
+            "p3": {
+                "pide": f"ECE de validacion <= {ECE_MAXIMO}",
+                "mide": ece_holdout["ece"],
+                "desenlace": "cumplida" if ece_holdout["cumple_p3"] else "falsada",
+            },
+            "por_que_el_ece_y_no_solo_el_estado": (
+                "`calibracion = 1 - ECE` empaqueta el error en una cifra que parece una nota; el "
+                "ECE dice cuanto error hay y la curva dice donde"
+            ),
+        },
+        "curva_de_fiabilidad": _curva(filas),
         "completo": {
             "componentes": {k: round(v, 4) for k, v in completo.items()},
             "I": round(sum(PESOS[k] * v for k, v in completo.items()), 4),
@@ -340,7 +451,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"escrito {SALIDA.relative_to(RAIZ)}")
     print(json.dumps(documento["veredicto"], ensure_ascii=False, indent=1))
-    print(json.dumps(documento["mitades"], ensure_ascii=False, indent=1))
+    print(json.dumps(documento["ece"]["p3"], ensure_ascii=False, indent=1))
     return 0
 
 

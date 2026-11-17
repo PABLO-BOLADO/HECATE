@@ -1,9 +1,16 @@
 {
- "_about": "T15 y R126: los 0,08 de peso que aun leen un juez retirado, re-medidos con el juez vivo sobre el mismo banco de 140 tareas, con su resolucion antes del veredicto",
+ "_about": "T15 a T22 y R126/R201: los 0,08 de peso que aun leen un juez retirado, re-medidos con el juez vivo sobre el mismo banco de 140 tareas, con su resolucion antes del veredicto",
  "_generated_by": "python scripts/retirados-v102.py --escribe",
  "ronda": 102,
  "tickets": [
-  "T15"
+  "T15",
+  "T16",
+  "T17",
+  "T18",
+  "T19",
+  "T20",
+  "T21",
+  "T22"
  ],
  "generaciones": 0,
  "por_que_cero_generaciones": "`examples/emergence-raw-v2.json` ya guarda las respuestas de las tres celdas sobre las 140 tareas; se re-puntua, no se genera",
@@ -16,7 +23,21 @@
   ],
   "origen": "examples/emergence-raw-v2.json",
   "misma_corrida_que_la_ronda_72": false,
-  "que_cambia": "el juez (retirado -> TaskJudge) y la corrida de generacion, a la vez"
+  "que_cambia": "el juez (retirado -> TaskJudge) y la corrida de generacion, a la vez",
+  "censo": {
+   "filas_crudas": 840,
+   "filas_de_las_tres_celdas": 420,
+   "tareas_tras_agregar_por_mejor_nota": 140,
+   "con_referencia": 840,
+   "campos_de_una_fila_cruda": [
+    "celda",
+    "confianza",
+    "ms",
+    "respuesta",
+    "tarea",
+    "tokens"
+   ]
+  }
  },
  "juez": {
   "nombre": "mesh_quality::TaskJudge (tres componentes, ADR 0113)",
@@ -33,6 +54,133 @@
   "nota_como_confianza": "la nota del juez es la confianza declarada: es la de la ronda 72",
   "confianza_declarada": "`exp(media logprob)` del motor, que es lo que la calibracion deberia medir"
  },
+ "particion": {
+  "mitad_y_mitad": true,
+  "semilla": 102,
+  "declarada_antes_de_mirar_el_ece": true,
+  "fit": 70,
+  "holdout": 70,
+  "por_que": "ajustar la isotonica sobre las mismas filas que se puntuan no es una medida; la particion se declara antes y la cifra que gobierna es la de validacion"
+ },
+ "ece": {
+  "fit": {
+   "conjunto": "fit",
+   "n": 70,
+   "ece": 0.3107,
+   "calibracion_que_implica": 0.6893,
+   "rango_de_la_nota": {
+    "min": 0.1,
+    "max": 1.0
+   },
+   "intervalo": {
+    "bajo": 0.2747,
+    "alto": 0.3474,
+    "resolucion": 0.0726
+   },
+   "tasa_positiva_del_banco": 0.5286,
+   "umbral_declarado_antes": {
+    "ece_maximo": 0.15,
+    "fecha": "2026-11-17"
+   },
+   "cumple_p3": false
+  },
+  "holdout": {
+   "conjunto": "holdout",
+   "n": 70,
+   "ece": 0.3928,
+   "calibracion_que_implica": 0.6072,
+   "rango_de_la_nota": {
+    "min": 0.1,
+    "max": 1.0
+   },
+   "intervalo": {
+    "bajo": 0.3451,
+    "alto": 0.4393,
+    "resolucion": 0.0942
+   },
+   "tasa_positiva_del_banco": 0.2857,
+   "umbral_declarado_antes": {
+    "ece_maximo": 0.15,
+    "fecha": "2026-11-17"
+   },
+   "cumple_p3": false
+  },
+  "p3": {
+   "pide": "ECE de validacion <= 0.15",
+   "mide": 0.3928,
+   "desenlace": "falsada"
+  },
+  "por_que_el_ece_y_no_solo_el_estado": "`calibracion = 1 - ECE` empaqueta el error en una cifra que parece una nota; el ECE dice cuanto error hay y la curva dice donde"
+ },
+ "curva_de_fiabilidad": [
+  {
+   "cubo": 0,
+   "n": 0
+  },
+  {
+   "cubo": 1,
+   "n": 7,
+   "nota_media": 0.1119,
+   "tasa_de_resuelta": 0.0,
+   "hueco": 0.1119
+  },
+  {
+   "cubo": 2,
+   "n": 14,
+   "nota_media": 0.2444,
+   "tasa_de_resuelta": 0.0,
+   "hueco": 0.2444
+  },
+  {
+   "cubo": 3,
+   "n": 15,
+   "nota_media": 0.3565,
+   "tasa_de_resuelta": 0.0,
+   "hueco": 0.3565
+  },
+  {
+   "cubo": 4,
+   "n": 5,
+   "nota_media": 0.4387,
+   "tasa_de_resuelta": 0.0,
+   "hueco": 0.4387
+  },
+  {
+   "cubo": 5,
+   "n": 11,
+   "nota_media": 0.5285,
+   "tasa_de_resuelta": 0.0,
+   "hueco": 0.5285
+  },
+  {
+   "cubo": 6,
+   "n": 31,
+   "nota_media": 0.6211,
+   "tasa_de_resuelta": 0.0,
+   "hueco": 0.6211
+  },
+  {
+   "cubo": 7,
+   "n": 43,
+   "nota_media": 0.7478,
+   "tasa_de_resuelta": 1.0,
+   "hueco": -0.2522
+  },
+  {
+   "cubo": 8,
+   "n": 8,
+   "nota_media": 0.8335,
+   "tasa_de_resuelta": 1.0,
+   "hueco": -0.1665
+  },
+  {
+   "cubo": 9,
+   "n": 6,
+   "nota_media": 0.9583,
+   "tasa_de_resuelta": 1.0,
+   "hueco": -0.0417
+  }
+ ],
  "completo": {
   "componentes": {
    "acierto": 0.5813,

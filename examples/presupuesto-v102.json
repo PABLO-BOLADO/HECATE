@@ -1,0 +1,62 @@
+{
+ "_about": "R124 y R166: el presupuesto de generacion de la ronda 102. Abre con 80 pendientes, gasta 0, devuelve 80 con su razon y su comando, y cierra en 0",
+ "_generated_by": "python scripts/check-presupuesto-v102.py --escribe",
+ "ronda": 102,
+ "tickets": [
+  "T7"
+ ],
+ "heredadas_pendientes_al_abrir": 80,
+ "propias_declaradas": 0,
+ "gastadas_en_total": 0,
+ "devueltas_en_total": 80,
+ "pendiente_al_cerrar": 0,
+ "techo_de_r124": 500,
+ "cabe_bajo_el_techo": true,
+ "deuda_de_generacion_reducida_en": 80,
+ "por_que_la_ronda_no_declara_generaciones": "`calibracion`, `robustez_en_dificil` y la tasa de disparo se calculan sobre las 840 filas que existen desde la ronda 79; no hace falta generar nada (R138)",
+ "bloques": [
+  {
+   "bloque": "el especialista nuevo en los dos bancos",
+   "declaradas": 40,
+   "gastadas": 0,
+   "devueltas": 40,
+   "comando_que_la_gastaria": "python scripts/versatilidad-v101.py",
+   "devuelta_por": "el eje al que alimentaba, `versatilidad`, se retiro por su propio control (ADR 0257): senal real -0,3029 contra barajada -0,1904, separa al reves. Generar un especialista para un eje retirado es re-medir una falsacion (R14) y R203 prohibe reabrirlo sin un banco nuevo cuyo barajado no pueda producir senal por construccion"
+  },
+  {
+   "bloque": "la repeticion de la curva de concurrencia",
+   "declaradas": 40,
+   "gastadas": 0,
+   "devueltas": 40,
+   "comando_que_la_gastaria": "python scripts/concurrencia-v101.py",
+   "devuelta_por": "ya se ejecuto: `examples/concurrencia-v101.json` publica `estabilidad_entre_corridas.corridas: 3` y cada nivel lleva `repeticiones: 5`, por encima del minimo declarado de 3. La curva satura a cuatro peticiones en vuelo y la resolucion la da la repeticion, no el tamano de la muestra (R195), asi que repetirla otra vez mide lo mismo"
+  }
+ ],
+ "desacuerdos_con_el_prompt": [
+  {
+   "que_dice_el_prompt": "total declarado 1 040 (A/B 560 + concurrencia 280 + tokens 140 + margen 60)",
+   "que_dice_el_arbol": "1 060: 560 + 280 + 140 + 40 + 40",
+   "clase": "aritmetica",
+   "prueba": "sum(b['declaradas'] for b in examples/presupuesto-v101.json['bloques']) == 1060"
+  },
+  {
+   "que_dice_el_prompt": "hay un bloque `margen` de 60",
+   "que_dice_el_arbol": "no existe ningun bloque con ese nombre",
+   "clase": "concepto",
+   "prueba": "[b['bloque'] for b in ...]['bloques'] no contiene 'margen'"
+  },
+  {
+   "que_dice_el_prompt": "los 80 pendientes son concurrencia (40) y tokens_por_tarea (40)",
+   "que_dice_el_arbol": "esos dos cerraron con pendiente 0; los 80 son el especialista nuevo (40) y la repeticion de la curva (40)",
+   "clase": "concepto",
+   "prueba": "los dos bloques con `pendiente > 0` en presupuesto-v101.json"
+  },
+  {
+   "que_dice_el_prompt": "la repeticion de la curva esta pendiente",
+   "que_dice_el_arbol": "se ejecuto: `concurrencia-v101.json` publica `corridas: 3`; su propia `nota` dice que sus 40 `se gastan`, mientras sus campos dicen `gastadas: 0`",
+   "clase": "concepto",
+   "prueba": "examples/concurrencia-v101.json['estabilidad_entre_corridas']['corridas'] == 3"
+  }
+ ],
+ "lo_que_no_hace": "no reescribe el libro de la ronda 101 (R123): solo lee su `pendiente_al_cerrar` y publica las cuatro divergencias que encuentra"
+}
