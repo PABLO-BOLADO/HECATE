@@ -19,6 +19,56 @@
     ],
     "permitidas": [
         {
+            "prefijo": "C:/Program Files (x86)/Git/bin/bash.exe",
+            "tipo": "herramienta del sistema",
+            "motivo": "el mismo bash en una instalacion de 32 bits. Se declara aparte porque el parentesis no casa con el prefijo de arriba."
+        },
+        {
+            "prefijo": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools",
+            "tipo": "herramienta del sistema",
+            "motivo": "el compilador de Visual Studio 2022 BuildTools. `nvcc` **rechaza** MinGW como host compiler y `FindCUDAToolkit` de CMake muere sin el: es la unica razon por la que se instalo, y sin esa ruta no se puede compilar `llama.cpp` con GGML_CUDA en Windows. Tambien es donde viven las BuildCustomizations que el CUDA Toolkit copia a mano."
+        },
+        {
+            "prefijo": "C:/Program Files/Git/bin/bash.exe",
+            "tipo": "herramienta del sistema",
+            "motivo": "el bash de Git. El `bash` que resuelve el PATH es el stub de WSL y no ejecuta nada: sale con codigo 1 sin hacer nada."
+        },
+        {
+            "prefijo": "C:/Program Files/Microsoft Visual Studio/2022",
+            "tipo": "herramienta del sistema",
+            "motivo": "la misma instalacion cuando cae en `Program Files` y no en `Program Files (x86)` (pasa con la edicion Community). El script sondea las dos rutas porque la de 64 y la de 32 bits no se distinguen desde CMake."
+        },
+        {
+            "prefijo": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA",
+            "tipo": "herramienta del sistema",
+            "motivo": "la raiz del CUDA toolkit. `scripts/motor-v99.py` la interroga para publicar si el toolkit esta instalado, que es lo que separa `la GPU existe y el motor no la ve` de `no hay GPU` (D99-1). Solo se lee; no se escribe nada dentro."
+        },
+        {
+            "prefijo": "C:/Users/josep/AppData/Local/Temp",
+            "tipo": "temporal del sistema",
+            "motivo": "el %TEMP% de Windows. Es el sitio legitimo para un mensaje de commit o un volcado intermedio: el sistema lo limpia solo y no se sincroniza a ninguna nube. Sustituye al directorio de borrado rapido de la raiz."
+        },
+        {
+            "prefijo": "C:/Users/josep/OneDrive/Escritorio",
+            "tipo": "arbol de trabajo (solo localizacion)",
+            "motivo": "la raiz del arbol sincronizado. Se nombra para LOCALIZAR repos hermanos y no para escribir: ningun script escribe aqui fuera de su propio repositorio."
+        },
+        {
+            "prefijo": "C:/Users/josep/Projects",
+            "tipo": "raiz de los repos hermanos e infraestructura",
+            "motivo": "contiene el gitdir, el target, el worktree de la puerta y las caches, y es donde viven los repos hermanos (auto-tardeo, mesh-silos, el sitio). Se declara como prefijo porque un script de tools/pipeline nombra la raiz, no una subcarpeta."
+        },
+        {
+            "prefijo": "C:/Users/josep/Projects/hecate-caches",
+            "tipo": "cache de herramientas",
+            "motivo": "RUFF_CACHE_DIR, MYPY_CACHE_DIR, PYTEST_ADDOPTS, HYPOTHESIS_STORAGE_DIRECTORY y PYTHONPYCACHEPREFIX. Son 8 835 ficheros que cambian en cada lint y cada test; dentro de OneDrive son el churn que ya corrompio el arbol una vez."
+        },
+        {
+            "prefijo": "C:/Users/josep/Projects/hecate-gate-worktree",
+            "tipo": "infraestructura de la puerta",
+            "motivo": "el worktree donde corre verify.sh sobre el commit (R122). Es el sujeto que se verifica, no el arbol de trabajo."
+        },
+        {
             "prefijo": "C:/Users/josep/Projects/hecate-git",
             "tipo": "infraestructura de git",
             "motivo": "el gitdir. `.git` en el arbol es un puntero de 42 bytes a esta ruta, porque OneDrive corrompe un `.git` que vive dentro. Moverlo rompe todos los comandos de git."
@@ -29,14 +79,9 @@
             "motivo": "CARGO_TARGET_DIR. Sin el, el arbol se llena de artefactos de compilacion que OneDrive sincroniza."
         },
         {
-            "prefijo": "C:/Users/josep/Projects/hecate-gate-worktree",
-            "tipo": "infraestructura de la puerta",
-            "motivo": "el worktree donde corre verify.sh sobre el commit (R122). Es el sujeto que se verifica, no el arbol de trabajo."
-        },
-        {
-            "prefijo": "C:/Users/josep/Projects/hecate-caches",
-            "tipo": "cache de herramientas",
-            "motivo": "RUFF_CACHE_DIR, MYPY_CACHE_DIR, PYTEST_ADDOPTS, HYPOTHESIS_STORAGE_DIRECTORY y PYTHONPYCACHEPREFIX. Son 8 835 ficheros que cambian en cada lint y cada test; dentro de OneDrive son el churn que ya corrompio el arbol una vez."
+            "prefijo": "C:/Windows/System32/nvidia-smi.exe",
+            "tipo": "herramienta del sistema",
+            "motivo": "el sondeo de utilizacion de la GPU. Se nombra por ruta absoluta y no por nombre porque `ruff` S607 rechaza un ejecutable buscado en el PATH: una medida de utilizacion que puede resolver a cualquier binario no es una medida. La ronda 101 lo necesita en scripts/juez-v101.py (R194)."
         },
         {
             "prefijo": "C:/hecate-engines",
@@ -44,49 +89,9 @@
             "motivo": "el `llama-server.exe` compilado y los siete GGUF. Es la procedencia de las cifras publicadas de latencia y tokens: borrarlo falsea la procedencia, no libera espacio."
         },
         {
-            "prefijo": "C:/Users/josep/Projects",
-            "tipo": "raiz de los repos hermanos e infraestructura",
-            "motivo": "contiene el gitdir, el target, el worktree de la puerta y las caches, y es donde viven los repos hermanos (auto-tardeo, mesh-silos, el sitio). Se declara como prefijo porque un script de tools/pipeline nombra la raiz, no una subcarpeta."
-        },
-        {
-            "prefijo": "C:/Users/josep/AppData/Local/Temp",
-            "tipo": "temporal del sistema",
-            "motivo": "el %TEMP% de Windows. Es el sitio legitimo para un mensaje de commit o un volcado intermedio: el sistema lo limpia solo y no se sincroniza a ninguna nube. Sustituye al directorio de borrado rapido de la raiz."
-        },
-        {
-            "prefijo": "C:/Program Files/Git/bin/bash.exe",
-            "tipo": "herramienta del sistema",
-            "motivo": "el bash de Git. El `bash` que resuelve el PATH es el stub de WSL y no ejecuta nada: sale con codigo 1 sin hacer nada."
-        },
-        {
-            "prefijo": "C:/Program Files (x86)/Git/bin/bash.exe",
-            "tipo": "herramienta del sistema",
-            "motivo": "el mismo bash en una instalacion de 32 bits. Se declara aparte porque el parentesis no casa con el prefijo de arriba."
-        },
-        {
-            "prefijo": "C:/Users/josep/OneDrive/Escritorio",
-            "tipo": "arbol de trabajo (solo localizacion)",
-            "motivo": "la raiz del arbol sincronizado. Se nombra para LOCALIZAR repos hermanos y no para escribir: ningun script escribe aqui fuera de su propio repositorio."
-        },
-        {
             "prefijo": "C:/otro/sitio",
             "tipo": "ficticia",
             "motivo": "ruta inventada que aparece en un ejemplo de documentacion y en un mensaje de un control. No existe ni se usa."
-        },
-        {
-            "prefijo": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA",
-            "tipo": "herramienta del sistema",
-            "motivo": "la raiz del CUDA toolkit. `scripts/motor-v99.py` la interroga para publicar si el toolkit esta instalado, que es lo que separa `la GPU existe y el motor no la ve` de `no hay GPU` (D99-1). Solo se lee; no se escribe nada dentro."
-        },
-        {
-            "prefijo": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools",
-            "tipo": "herramienta del sistema",
-            "motivo": "el compilador de Visual Studio 2022 BuildTools. `nvcc` **rechaza** MinGW como host compiler y `FindCUDAToolkit` de CMake muere sin el: es la unica razon por la que se instalo, y sin esa ruta no se puede compilar `llama.cpp` con GGML_CUDA en Windows. Tambien es donde viven las BuildCustomizations que el CUDA Toolkit copia a mano."
-        },
-        {
-            "prefijo": "C:/Program Files/Microsoft Visual Studio/2022",
-            "tipo": "herramienta del sistema",
-            "motivo": "la misma instalacion cuando cae en `Program Files` y no en `Program Files (x86)` (pasa con la edicion Community). El script sondea las dos rutas porque la de 64 y la de 32 bits no se distinguen desde CMake."
         }
     ],
     "lo_que_no_hace": [

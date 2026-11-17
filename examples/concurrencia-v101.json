@@ -12,82 +12,130 @@
  ],
  "medido": true,
  "generaciones": 0,
- "por_que_cero_generaciones": "no se construye banco: se mide el motor con peticiones de síntesis y 48 tokens de salida",
+ "por_que_cero_generaciones": "no se construye banco: se mide el motor con peticiones de sintesis y 48 tokens de salida",
  "backend": "cuda",
  "n_gpu_layers": 99,
  "motor": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\Release\\llama-server.exe",
  "tokens_de_salida": 48,
  "repeticiones_por_nivel": 5,
  "repeticiones_minimas_declaradas": 3,
- "delta_minima_ms": 368.307,
+ "delta_minima_ms": 287.574,
  "como_se_calcula_la_delta_minima": "2 · RMS de las desviaciones tipicas DENTRO de cada nivel. Sale de repetir condiciones identicas, asi que mide el equipo y no la carga (ADR 0097)",
  "niveles": [
   {
    "nivel": 1,
    "repeticiones": 5,
-   "mediana_p95_ms": 1396.339,
-   "mediana_p50_ms": 1396.339,
-   "mediana_tokens_s_agregado": 34.356,
-   "rango_p95_ms": 696.885,
+   "mediana": {
+    "p95_ms": 1324.179,
+    "p50_ms": 1324.179,
+    "tokens_s_agregado": 36.218
+   },
+   "delta_minima": 371.722,
+   "delta_minima_tokens_s": 13.673,
+   "rango_p95_ms": 462.811,
    "muestras_p95_ms": [
-    1645.921,
-    1773.383,
-    1396.339,
-    1151.32,
-    1076.498
+    1376.53,
+    1324.179,
+    1234.648,
+    1411.583,
+    948.772
+   ],
+   "muestras_tokens_s": [
+    34.445,
+    36.218,
+    38.855,
+    33.989,
+    50.554
    ],
    "factor_sobre_un_nodo": 1.0,
+   "afirma_factor": false,
    "estado": "medido"
   },
   {
    "nivel": 2,
    "repeticiones": 5,
-   "mediana_p95_ms": 1118.288,
-   "mediana_p50_ms": 1118.1,
-   "mediana_tokens_s_agregado": 85.797,
-   "rango_p95_ms": 165.386,
+   "mediana": {
+    "p95_ms": 932.709,
+    "p50_ms": 932.403,
+    "tokens_s_agregado": 102.847
+   },
+   "delta_minima": 81.831,
+   "delta_minima_tokens_s": 8.396,
+   "rango_p95_ms": 101.184,
    "muestras_p95_ms": [
-    1118.288,
-    1047.057,
-    1099.693,
-    1198.487,
-    1212.443
+    929.275,
+    916.659,
+    1017.843,
+    967.033,
+    932.709
    ],
-   "factor_sobre_un_nodo": 2.4973,
+   "muestras_tokens_s": [
+    103.173,
+    104.598,
+    94.203,
+    99.151,
+    102.847
+   ],
+   "factor_sobre_un_nodo": 2.8397,
+   "afirma_factor": true,
    "estado": "medido"
   },
   {
    "nivel": 4,
    "repeticiones": 5,
-   "mediana_p95_ms": 1367.747,
-   "mediana_p50_ms": 1367.052,
-   "mediana_tokens_s_agregado": 140.248,
-   "rango_p95_ms": 419.335,
+   "mediana": {
+    "p95_ms": 1361.889,
+    "p50_ms": 1361.221,
+    "tokens_s_agregado": 140.873
+   },
+   "delta_minima": 153.794,
+   "delta_minima_tokens_s": 14.623,
+   "rango_p95_ms": 200.507,
    "muestras_p95_ms": [
-    1738.228,
-    1318.893,
-    1363.882,
-    1367.747,
-    1455.572
+    1368.421,
+    1351.336,
+    1313.544,
+    1361.889,
+    1514.051
    ],
-   "factor_sobre_un_nodo": 4.0822,
+   "muestras_tokens_s": [
+    140.181,
+    141.993,
+    146.012,
+    140.873,
+    126.715
+   ],
+   "factor_sobre_un_nodo": 3.8896,
+   "afirma_factor": true,
    "estado": "medido"
   },
   {
    "nivel": 8,
    "repeticiones": 5,
-   "mediana_p95_ms": 3496.62,
-   "mediana_p50_ms": 2620.807,
-   "mediana_tokens_s_agregado": 109.765,
-   "rango_p95_ms": 236.821,
+   "mediana": {
+    "p95_ms": 3115.645,
+    "p50_ms": 2356.786,
+    "tokens_s_agregado": 123.072
+   },
+   "delta_minima": 402.826,
+   "delta_minima_tokens_s": 15.56,
+   "rango_p95_ms": 501.049,
    "muestras_p95_ms": [
-    3370.779,
-    3302.49,
-    3539.311,
-    3496.62,
-    3518.777
+    3261.911,
+    2996.937,
+    2909.799,
+    3410.848,
+    3115.645
    ],
-   "factor_sobre_un_nodo": 3.1949,
+   "muestras_tokens_s": [
+    117.628,
+    128.059,
+    131.763,
+    112.431,
+    123.072
+   ],
+   "factor_sobre_un_nodo": 3.3981,
+   "afirma_factor": true,
    "estado": "medido"
   }
  ],
@@ -95,28 +143,141 @@
   {
    "de": 1,
    "a": 2,
-   "diferencia_p95_ms": -278.051,
-   "delta_minima_ms": 368.307,
-   "se_afirma": false,
-   "por_que_no": "la diferencia 278.1 ms no supera la delta minima 368.307 ms"
+   "diferencia_p95_ms": -391.47,
+   "delta_minima_ms": 371.722,
+   "se_afirma": true,
+   "diferencia_tokens_s": 66.629,
+   "delta_minima_tokens_s": 13.673,
+   "factor_se_afirma": false,
+   "por_que_no": null,
+   "por_que_no_el_factor": "los rangos entre corridas se solapan: el ritmo de los dos niveles no se distingue aunque una corrida suelta muestre una diferencia"
   },
   {
    "de": 2,
    "a": 4,
-   "diferencia_p95_ms": 249.459,
-   "delta_minima_ms": 368.307,
-   "se_afirma": false,
-   "por_que_no": "la diferencia 249.5 ms no supera la delta minima 368.307 ms"
+   "diferencia_p95_ms": 429.18,
+   "delta_minima_ms": 153.794,
+   "se_afirma": true,
+   "diferencia_tokens_s": 38.026,
+   "delta_minima_tokens_s": 14.623,
+   "factor_se_afirma": true,
+   "por_que_no": null
   },
   {
    "de": 4,
    "a": 8,
-   "diferencia_p95_ms": 2128.873,
-   "delta_minima_ms": 368.307,
+   "diferencia_p95_ms": 1753.756,
+   "delta_minima_ms": 402.826,
    "se_afirma": true,
-   "por_que_no": null
+   "diferencia_tokens_s": -17.801,
+   "delta_minima_tokens_s": 15.56,
+   "factor_se_afirma": false,
+   "por_que_no": null,
+   "por_que_no_el_factor": "los rangos entre corridas se solapan: el ritmo de los dos niveles no se distingue aunque una corrida suelta muestre una diferencia"
   }
  ],
+ "estabilidad_entre_corridas": {
+  "corridas": 3,
+  "filas": 12,
+  "por_nivel": [
+   {
+    "nivel": 1,
+    "p95_ms": {
+     "min": 914.432,
+     "max": 1324.179
+    },
+    "tokens_s": {
+     "min": 36.218,
+     "max": 52.443,
+     "rango": 16.225,
+     "rango_pct_de_la_mediana": 39.3
+    }
+   },
+   {
+    "nivel": 2,
+    "p95_ms": {
+     "min": 932.709,
+     "max": 2296.373
+    },
+    "tokens_s": {
+     "min": 41.788,
+     "max": 102.847,
+     "rango": 61.059,
+     "rango_pct_de_la_mediana": 142.3
+    }
+   },
+   {
+    "nivel": 4,
+    "p95_ms": {
+     "min": 1346.619,
+     "max": 1690.929
+    },
+    "tokens_s": {
+     "min": 113.464,
+     "max": 142.332,
+     "rango": 28.868,
+     "rango_pct_de_la_mediana": 20.5
+    }
+   },
+   {
+    "nivel": 8,
+    "p95_ms": {
+     "min": 2745.241,
+     "max": 3258.746
+    },
+    "tokens_s": {
+     "min": 117.723,
+     "max": 139.813,
+     "rango": 22.09,
+     "rango_pct_de_la_mediana": 17.9
+    }
+   }
+  ],
+  "comparaciones_entre_corridas": [
+   {
+    "de": 1,
+    "a": 2,
+    "rango_del_de": [
+     36.218,
+     52.443
+    ],
+    "rango_del_a": [
+     41.788,
+     102.847
+    ],
+    "se_solapan": true,
+    "por_que_no_se_afirma": "los rangos de las dos corridas se solapan: la diferencia no es legible"
+   },
+   {
+    "de": 2,
+    "a": 4,
+    "rango_del_de": [
+     41.788,
+     102.847
+    ],
+    "rango_del_a": [
+     113.464,
+     142.332
+    ],
+    "se_solapan": false,
+    "por_que_no_se_afirma": null
+   },
+   {
+    "de": 4,
+    "a": 8,
+    "rango_del_de": [
+     113.464,
+     142.332
+    ],
+    "rango_del_a": [
+     117.723,
+     139.813
+    ],
+    "se_solapan": true,
+    "por_que_no_se_afirma": "los rangos de las dos corridas se solapan: la diferencia no es legible"
+   }
+  ]
+ },
  "lo_que_se_busca": "el nivel donde el p95 se degrada mas que el agregado: ahi el motor satura sus ranuras",
  "lo_que_esto_no_dice": "cuanto de la degradacion es del motor y cuanto del cliente: el cliente es `ThreadPoolExecutor` de Python y no se mide aparte"
 }
