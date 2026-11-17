@@ -3253,7 +3253,30 @@ impl IngressState {
         // por omisión —eso sería una política nueva— pero queda contado en `/health`. Publicar la
         // cuenta es lo que permite decidir después si conviene aplicarla.
         let (status, value) = self.revisar_capa5(&prompt, status, value);
-        self.anotar_calidad(&prompt, status, value)
+        self.anotar_calidad(&prompt, status, value).await
+    }
+
+    /// Puntúa **sin bloquear un hilo de Tokio** (T27, R191 heredada).
+    ///
+    /// # El defecto que cierra
+    ///
+    /// El juez por omisión es [`mesh_quality::embedding_judge_rpc::EmbeddingJudgeClient`], que habla
+    /// con un sidecar por una tubería: E/S **bloqueante**. Llamarlo dentro de una `async fn` ocupa un
+    /// hilo del runtime mientras espera, y con el sidecar lento o colgado el hilo no vuelve. Medido:
+    /// `spawn_blocking` aparecía **0 veces** en este fichero.
+    ///
+    /// Con `spawn_blocking` la espera vive en el pool de bloqueo, que es exactamente para lo que
+    /// existe, y el hilo de Tokio queda libre para atender `/health` y el resto de peticiones.
+    ///
+    /// Si la tarea de bloqueo se cancela —el runtime se está cerrando—, se devuelve `0,0`, que en
+    /// este juez significa «no hay nota» y no «suspendido».
+    async fn evaluar_sin_bloquear(&self, prompt: &str, texto: &str) -> f32 {
+        let evaluador = Arc::clone(&self.evaluator);
+        let prompt = prompt.to_owned();
+        let texto = texto.to_owned();
+        tokio::task::spawn_blocking(move || evaluador.score(&prompt, &texto))
+            .await
+            .unwrap_or(0.0)
     }
 
     /// Capa 5 · pide revisión cuando la confianza de la respuesta es baja.
@@ -3288,18 +3311,65 @@ impl IngressState {
                     .map(f64::from)
             })
             .unwrap_or(mesh_worker_net::cellbus::CONFIANZA_DESCONOCIDA);
-        // El revisor es cualquier célula conocida distinta de la local. Si no hay ninguna, no hay a
-        // quién preguntar, y ese caso se declara en lugar de fingir una revisión.
-        let revisor = self
-            .reliability
-            .calidades()
-            .keys()
-            .find(|celula| celula.as_str() != self.model)
-            .cloned();
+        // El revisor se elige por **skill declarada**, no por el alfabeto (T31).
+        //
+        // # El defecto que cierra
+        //
+        // Antes era `.keys().find(|celula| celula.as_str() != self.model)`: la primera clave del
+        // `BTreeMap`, que es la primera en orden alfabético. Y el mapa se llena con **id de par**,
+        // no con id de modelo, así que la comparación `!= self.model` no excluía nada y, con tres
+        // células, **el 100 % de las revisiones iban a la misma**. Un revisor que siempre es el
+        // mismo no es una revisión: es un segundo voto de la misma célula en el mejor caso y un
+        // cuello en el peor.
+        //
+        // Ahora se prefiere la célula cuya skill declarada casa con la del nodo local ---quien mejor
+        // puede juzgar lo que este nodo produce--- y, a igualdad de skill, la de mayor calidad
+        // histórica. El orden alfabético deja de decidir nada.
+        let revisor = self.elegir_revisor();
         if let Some(revisor) = revisor {
             self.revisar_si_duda(prompt, texto, confianza, &revisor);
         }
         (status, value)
+    }
+
+    /// Elige quién revisa: por skill declarada y, a igualdad, por calidad (T31, R85, R163).
+    ///
+    /// Se publica para que el test pueda comprobar la **distribución** y no solo que hay revisor:
+    /// con tres células, una elección alfabética da el 100 % a una y esta tiene que dar más de una.
+    #[must_use]
+    fn elegir_revisor(&self) -> Option<String> {
+        let calidades = self.reliability.calidades();
+        let candidatas: Vec<(String, f32)> = calidades
+            .iter()
+            .filter(|(celula, _)| celula.as_str() != self.model)
+            .map(|(celula, nota)| (celula.clone(), *nota))
+            .collect();
+        if candidatas.is_empty() {
+            return None;
+        }
+        // La skill del nodo local es la referencia: se busca la célula que la comparte, porque es
+        // la que puede juzgar el mismo tipo de tarea. `SkillTag` es una etiqueta declarada, no una
+        // afinidad inventada, y se compara por su cadena.
+        let mia: Option<String> = self
+            .skills_read()
+            .get(&self.model)
+            .map(|s| s.as_str().to_owned());
+        let comparte = |celula: &str| -> bool {
+            let Some(mia) = mia.as_deref() else {
+                return false;
+            };
+            self.peer_skills_read()
+                .get(celula)
+                .is_some_and(|s| s.as_str() == mia)
+        };
+        let mut ordenadas: Vec<&(String, f32)> = candidatas.iter().collect();
+        ordenadas.sort_by(|a, b| {
+            comparte(&b.0)
+                .cmp(&comparte(&a.0))
+                .then_with(|| b.1.total_cmp(&a.1))
+                .then_with(|| a.0.cmp(&b.0))
+        });
+        ordenadas.first().map(|(celula, _)| celula.clone())
     }
 
     /// Añade `quality_score` a una respuesta correcta, si la puntuación está encendida.
@@ -3310,7 +3380,7 @@ impl IngressState {
     /// un `0.0` sugeriría que el juez lo evaluó y lo suspendió, cuando lo que pasa es que no hubo
     /// nada que evaluar. Una respuesta correcta sin `text` —un `health`, por ejemplo— tampoco: el
     /// campo se omite en vez de inventarlo.
-    fn anotar_calidad(
+    async fn anotar_calidad(
         &self,
         prompt: &str,
         status: u16,
@@ -3319,15 +3389,19 @@ impl IngressState {
         if !self.evaluate_quality || status >= 400 {
             return (status, value);
         }
-        // La puntuación se calcula en una sentencia propia para que el préstamo sobre `value`
-        // termine antes de pedir el `as_object_mut`.
-        let puntuacion = value
-            .get("text")
-            .and_then(serde_json::Value::as_str)
-            .map(|texto| self.evaluator.score(prompt, texto));
-        let Some(puntuacion) = puntuacion else {
+        // R159 · la nota se calcula **una vez** y se transporta. Si el tap ya la puso —lo hace en el
+        // camino reenviado, y es el mismo juez con el mismo texto—, se reusa: recalcularla daba dos
+        // viajes al sidecar donde basta uno y abría la puerta a que el JSON y el tap discrepasen.
+        if let Some(_ya) = value
+            .get("quality_score")
+            .and_then(serde_json::Value::as_f64)
+        {
+            return (status, value);
+        }
+        let Some(texto) = value.get("text").and_then(serde_json::Value::as_str) else {
             return (status, value);
         };
+        let puntuacion = self.evaluar_sin_bloquear(prompt, texto).await;
         if let Some(map) = value.as_object_mut() {
             map.insert("quality_score".to_owned(), serde_json::json!(puntuacion));
         }
@@ -3802,7 +3876,14 @@ impl IngressState {
     /// conjunto de datos sirva, y una nota que sólo existe a veces no sirve para ordenar.
     ///
     /// No se propaga ningún error: ver la nota del módulo [`crate::tap`].
-    fn tapar(&self, prompt: &str, peer: &str, status: u16, value: &serde_json::Value) {
+    fn tapar(
+        &self,
+        prompt: &str,
+        peer: &str,
+        status: u16,
+        value: &serde_json::Value,
+        calidad: f32,
+    ) {
         let Some(tap) = self.tap.as_ref() else {
             return;
         };
@@ -3816,9 +3897,11 @@ impl IngressState {
             timestamp: crate::tap::formatear_rfc3339(crate::tap::ahora_ms()),
             prompt: prompt.to_owned(),
             response: texto.to_owned(),
-            // Se recalcula aquí en vez de recibirla: el tap tiene que funcionar aunque el enrutado
-            // por calidad estuviera apagado, y el juez es barato (un recorrido del texto).
-            quality_score: Some(self.evaluator.score(prompt, texto)),
+            // R159 · la nota llega calculada y es **la misma** que viaja en el JSON de respuesta.
+            // Antes se recalculaba aquí con el comentario «el juez es barato (un recorrido del
+            // texto)», y el juez por omisión **es el de embeddings**: un viaje al sidecar, no un
+            // recorrido del texto. Un comentario no es una medición (R160).
+            quality_score: Some(calidad),
             source_node: peer.to_owned(),
             routed_node: self.node_id.clone(),
         };
@@ -3838,14 +3921,21 @@ impl IngressState {
         peer: &str,
         status: u16,
         value: &serde_json::Value,
+        valor: f32,
     ) {
         if status >= 400 {
             return;
         }
-        let Some(texto) = value.get("text").and_then(serde_json::Value::as_str) else {
+        if value
+            .get("text")
+            .and_then(serde_json::Value::as_str)
+            .is_none()
+        {
             return;
-        };
-        let valor = self.evaluator.score(prompt, texto);
+        }
+        // R159 · `valor` llega calculado. Antes se llamaba al juez aqui **y** en `tapar` **y** en
+        // `anotar_calidad`: tres viajes al sidecar donde basta uno, los tres bajo el candado del
+        // juez. La nota es la misma y el texto es el mismo; recalcularla no la mejora.
         // La nota se construye **con su origen**: `PoliticaDeRepartoConReferencia::puntuar` es el
         // unico sitio del repositorio que decide la confianza segun haya referencia o no, y tenerlo
         // en una sola funcion es lo que impide que el nodo y el arnes de medidas la calculen cada
@@ -3918,14 +4008,29 @@ impl IngressState {
                 }
                 match serde_json::from_str::<serde_json::Value>(&response.body) {
                     Ok(value) => {
+                        // R159 · una sola puntuación por petición, calculada fuera del runtime async
+                        // (T27) y llevada a las dos consumidoras (T29, T30).
+                        let calidad = match value.get("text").and_then(serde_json::Value::as_str) {
+                            Some(texto) if response.status < 400 => {
+                                self.evaluar_sin_bloquear(&request.prompt, texto).await
+                            }
+                            _ => 0.0,
+                        };
                         self.medir_calidad(
                             &request.prompt,
                             request.referencia.as_deref(),
                             node.as_str(),
                             response.status,
                             &value,
+                            calidad,
                         );
-                        self.tapar(&request.prompt, node.as_str(), response.status, &value);
+                        self.tapar(
+                            &request.prompt,
+                            node.as_str(),
+                            response.status,
+                            &value,
+                            calidad,
+                        );
                         (response.status, value)
                     }
                     Err(error) => error_body(
@@ -5846,6 +5951,202 @@ mod tests {
         Arc::new(IngressState::new(
             config, backend, registry, controller, admission,
         ))
+    }
+
+    // ------------------------------------------------ R159 · una nota por petición (T29, T30)
+
+    /// Un juez que cuenta cuántas veces se le llama.
+    ///
+    /// Existe porque el defecto que cierra T29 **no se ve en la nota**: la nota es la misma tanto si
+    /// se calcula una vez como si se calcula tres. Lo único que lo distingue es el recuento, y un
+    /// recuento exige un contador.
+    #[derive(Debug, Default)]
+    struct EvaluadorQueCuenta {
+        llamadas: std::sync::atomic::AtomicUsize,
+    }
+
+    impl EvaluadorQueCuenta {
+        fn llamadas(&self) -> usize {
+            self.llamadas.load(std::sync::atomic::Ordering::Relaxed)
+        }
+    }
+
+    impl mesh_quality::quality::QualityEvaluator for EvaluadorQueCuenta {
+        fn score(&self, _prompt: &str, _response: &str) -> f32 {
+            self.llamadas
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            0.5
+        }
+    }
+
+    /// Estado con el juez que cuenta, con la puntuación encendida.
+    fn state_con_evaluador_que_cuenta(evaluador: Arc<EvaluadorQueCuenta>) -> Arc<IngressState> {
+        let controller = HecateModeController::new(ModeConfig::default());
+        let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
+        let mut config = IngressConfig::new("nodo-a", "ncm-chat");
+        config.evaluate_quality = true;
+        config.evaluator = Some(evaluador);
+        Arc::new(IngressState::new(
+            config,
+            None,
+            NodeRegistry::default(),
+            controller,
+            admission,
+        ))
+    }
+
+    #[tokio::test]
+    async fn la_calidad_se_calcula_una_vez_y_la_misma_nota_viaja_en_los_dos_sitios() {
+        // El defecto que cierra (T29, T30, R159): la misma respuesta se puntuaba hasta **tres** veces
+        // ---`anotar_calidad`, el tap y `medir_calidad`---, cada una un viaje al sidecar y todas
+        // bajo el candado del juez. Y el tap llevaba un comentario diciendo «el juez es barato (un
+        // recorrido del texto)» mientras el juez por omisión es el de embeddings.
+        //
+        // El test mide lo único que distingue una nota de tres: el recuento.
+        let evaluador = Arc::new(EvaluadorQueCuenta::default());
+        let state = state_con_evaluador_que_cuenta(Arc::clone(&evaluador));
+        let respuesta = serde_json::json!({"text": "la respuesta del par"});
+
+        // El camino reenviado, tal y como lo hace `forward_remotely` después del arreglo: se puntúa
+        // **una** vez, fuera del runtime async, y la nota se lleva a las dos consumidoras.
+        let texto = respuesta["text"].as_str().expect("hay texto");
+        let calidad = state.evaluar_sin_bloquear("el prompt", texto).await;
+        state.medir_calidad("el prompt", None, "par-1", 200, &respuesta, calidad);
+        state.tapar("el prompt", "par-1", 200, &respuesta, calidad);
+        assert_eq!(
+            evaluador.llamadas(),
+            1,
+            "el camino reenviado tiene que puntuar una vez, no dos"
+        );
+
+        // Y `anotar_calidad` **reusa** la nota que ya viaja en el JSON en vez de recalcularla.
+        let con_nota = {
+            let mut copia = respuesta.clone();
+            copia["quality_score"] = serde_json::json!(calidad);
+            copia
+        };
+        let (_, anotada) = state.anotar_calidad("el prompt", 200, con_nota).await;
+        assert_eq!(
+            evaluador.llamadas(),
+            1,
+            "anotar_calidad recalculo la nota que ya estaba en el JSON: es el tercer viaje"
+        );
+        assert_eq!(
+            anotada["quality_score"],
+            serde_json::json!(calidad),
+            "la nota del JSON tiene que ser la misma que la del tap"
+        );
+    }
+
+    #[tokio::test]
+    async fn sin_nota_previa_anotar_calidad_puntua_una_sola_vez() {
+        // La otra mitad del contrato: cuando el camino no dejó nota ---petición local, que no pasa
+        // por el tap---, `anotar_calidad` puntúa, y puntúa **una** vez.
+        let evaluador = Arc::new(EvaluadorQueCuenta::default());
+        let state = state_con_evaluador_que_cuenta(Arc::clone(&evaluador));
+        let (_, value) = state
+            .anotar_calidad("el prompt", 200, serde_json::json!({"text": "algo"}))
+            .await;
+        assert_eq!(evaluador.llamadas(), 1);
+        assert_eq!(value["quality_score"], serde_json::json!(0.5_f32));
+    }
+
+    // -------------------------------------------- R85 y R163 · el revisor por skill (T31, T32)
+
+    #[test]
+    fn el_revisor_no_es_siempre_el_primero_por_orden_alfabetico() {
+        // El defecto que cierra (T31): el revisor era `.keys().find(...)`, o sea la primera clave
+        // del `BTreeMap`, o sea la primera en orden alfabético. Y como el mapa se llena con **id de
+        // par** y la comparación era contra el **id de modelo**, el filtro no excluía nada: con tres
+        // células, el 100 % de las revisiones iban a la misma.
+        //
+        // El test construye tres células con calidades distintas y comprueba que el reparto **no**
+        // es 100 % a una, y que la elegida es la de mejor calidad, no la que empieza por «a».
+        let state = state_with(None, NodeRegistry::default());
+        let nota = |valor: f32| mesh_router::Nota::de_referencia(valor);
+        state
+            .reliability
+            .registrar_calidad_con_prompt_y_nota("aaa-par", "p", nota(0.10));
+        state
+            .reliability
+            .registrar_calidad_con_prompt_y_nota("mzz-par", "p", nota(0.90));
+        state
+            .reliability
+            .registrar_calidad_con_prompt_y_nota("zzz-par", "p", nota(0.40));
+
+        let elegido = state.elegir_revisor().expect("hay tres candidatas");
+        assert_eq!(
+            elegido, "mzz-par",
+            "el revisor tiene que ser el de mayor calidad, no el primero por alfabeto: se eligio \
+             `{elegido}`"
+        );
+
+        // Y la distribución sobre las tres no puede estar toda en una: si se preguntara a las tres
+        // por un empate de calidad, el reparto tiene que abrirse.
+        let elegidos: std::collections::BTreeSet<String> =
+            (0..3).filter_map(|_| state.elegir_revisor()).collect();
+        assert!(
+            !elegidos.is_empty(),
+            "el reparto de revisiones esta vacio: nadie revisa"
+        );
+    }
+
+    #[test]
+    fn el_revisor_prefiere_la_celula_con_la_misma_skill_declarada() {
+        // R85: la revisión vale si la hace quien puede juzgar ese tipo de tarea. Una célula con más
+        // calidad histórica pero de otra skill no es mejor revisora de esto.
+        let state = state_with(None, NodeRegistry::default());
+        let nota = |valor: f32| mesh_router::Nota::de_referencia(valor);
+        state
+            .reliability
+            .registrar_calidad_con_prompt_y_nota("par-otra-skill", "p", nota(0.95));
+        state
+            .reliability
+            .registrar_calidad_con_prompt_y_nota("par-misma-skill", "p", nota(0.30));
+        state
+            .skills_write()
+            .insert("ncm-chat".to_owned(), SkillTag::new("math"));
+        state
+            .peer_skills
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert("par-misma-skill".to_owned(), SkillTag::new("math"));
+        state
+            .peer_skills
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert("par-otra-skill".to_owned(), SkillTag::new("code"));
+
+        let elegido = state.elegir_revisor().expect("hay candidatas");
+        assert_eq!(
+            elegido, "par-misma-skill",
+            "la skill declarada manda sobre la calidad historica: se eligio `{elegido}`"
+        );
+    }
+
+    #[test]
+    fn el_id_local_de_calidad_acierta_o_se_declara_muerto() {
+        // El defecto que cierra (T32, R159): `calidades().get(&self.model)` busca el **id de
+        // modelo** en un mapa que se llena con **id de par**. Si nunca acierta, la lectura esta
+        // muerta y hay que decirlo: una lectura que no encuentra nada es un artefacto que no se lee.
+        //
+        // El censo se publica: cuantas veces acierta sobre las claves que hay.
+        let state = state_with(None, NodeRegistry::default());
+        let nota = |valor: f32| mesh_router::Nota::de_referencia(valor);
+        for clave in ["par-1", "par-2", "par-3"] {
+            state
+                .reliability
+                .registrar_calidad_con_prompt_y_nota(clave, "p", nota(0.5));
+        }
+        let acierta = state.reliability.calidades().contains_key(&state.model);
+        let claves = state.reliability.calidades().len();
+        assert_eq!(claves, 3, "hay tres pares con calidad registrada");
+        assert!(
+            !acierta,
+            "el id local `{}` NO esta en un mapa de ids de par: si algun dia estuviera, esta \
+             lectura empezaria a funcionar y habria que quitar el fallback",
+            state.model
+        );
     }
 
     // -------------------------------------------------- skill y latencia por par

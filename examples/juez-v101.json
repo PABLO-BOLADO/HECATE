@@ -1,0 +1,86 @@
+{
+ "_about": "R191 y R194: el coste del juez en el camino de la peticion, con la utilizacion al lado y una clave por recurso. Un `null` solo es legal con `ausente_porque`",
+ "_generated_by": "python scripts/juez-v101.py --escribe",
+ "ronda": 101,
+ "tickets": [
+  "T33",
+  "T34"
+ ],
+ "generaciones": 0,
+ "por_que_cero_generaciones": "el juez de tres componentes es aritmetica sobre el texto: no llama a ningun modelo",
+ "juez": "mesh_quality::TaskJudge (tres componentes, ADR 0113), el de por defecto del nodo",
+ "tareas": 20,
+ "latencias_ms": {
+  "mediana": 0.0096,
+  "p95": 0.0224,
+  "minima": 0.008,
+  "maxima": 0.1146,
+  "resolucion": {
+   "n": 20,
+   "sd": 0.0234,
+   "delta_minima": 0.0145,
+   "formula": "1,96 * sqrt(2 * sd^2 / n)"
+  }
+ },
+ "llamadas_por_peticion": {
+  "antes": 3,
+  "despues": 1,
+  "por_que_tres": "`anotar_calidad`, `tapar` y `medir_calidad` llamaban al juez cada uno; el tercero era incondicional",
+  "test": "hecate_node::ingress::tests::la_calidad_se_calcula_una_vez_y_la_misma_nota_viaja_en_los_dos_sitios",
+  "el_recuento_es_la_unica_senal": "la nota es la misma con una llamada que con tres, asi que un test que compare notas no distingue el defecto"
+ },
+ "utilizacion": {
+  "gpu_pct": 0.0,
+  "cpu_pct": 30.4,
+  "ram_pct": 61.0,
+  "metodo": "GPU: nvidia-smi --query-gpu=utilization.gpu. CPU: GetSystemTimes entre dos lecturas separadas 1 s. RAM: GlobalMemoryStatusEx, dwMemoryLoad. Sin psutil: el paquete no esta instalado y la puerta no instala nada para medir",
+  "claves_separadas": "R194: gpu_pct, cpu_pct y ram_pct llevan nombre propio. La ronda 100 publico `null` en la GPU porque dos claves `pct` se pisaban"
+ },
+ "defectos": [
+  {
+   "id": "D101-1",
+   "defecto": "E/S bloqueante bajo un `std::sync::Mutex`, sin plazo",
+   "donde": "crates/core/mesh-quality/src/embedding_judge_rpc.rs",
+   "evidencia_antes": "`read_exact` sobre la tuberia, sin plazo; `spawn_blocking` = 0 en ingress.rs",
+   "puede_colgar": true,
+   "test_que_lo_reproduce": "mesh_quality::embedding_judge_rpc::pruebas::un_sidecar_mudo_no_cuelga_el_juez_y_cae_al_jaccard",
+   "rojo_demostrado": true,
+   "como_se_demostro": "quitando el plazo util (3600 s es, para un test, ningun plazo) el test **no volvio en 120 s**. El cuelgue es el rojo, que es la forma que tiene este defecto de manifestarse",
+   "arreglo": "`recv_timeout(plazo)` sobre un canal que llena un hilo lector propio"
+  },
+  {
+   "id": "D101-2",
+   "defecto": "la misma respuesta se puntua hasta tres veces por peticion",
+   "donde": "crates/core/hecate-node/src/ingress.rs",
+   "evidencia_antes": "`anotar_calidad`, `tapar` y `medir_calidad` llamaban al juez cada uno",
+   "puede_colgar": true,
+   "test_que_lo_reproduce": "hecate_node::ingress::tests::la_calidad_se_calcula_una_vez_y_la_misma_nota_viaja_en_los_dos_sitios",
+   "rojo_demostrado": true,
+   "como_se_demostro": "el recuento es la unica senal: la nota es la misma con una llamada que con tres. El test cuenta y exige 1",
+   "arreglo": "la nota se calcula una vez, se lleva a las dos consumidoras y se reusa si ya viaja"
+  },
+  {
+   "id": "D101-3",
+   "defecto": "el revisor es la primera clave alfabetica del mapa",
+   "donde": "crates/core/hecate-node/src/ingress.rs",
+   "evidencia_antes": "`.keys().find(|c| c != self.model)` sobre un mapa de ids de par",
+   "puede_colgar": false,
+   "test_que_lo_reproduce": "hecate_node::ingress::tests::el_revisor_no_es_siempre_el_primero_por_orden_alfabetico",
+   "rojo_demostrado": true,
+   "como_se_demostro": "con tres celulas de calidades 0,10 / 0,90 / 0,40 el elegido era `aaa-par`: el test exige `mzz-par` y falla con el codigo anterior",
+   "arreglo": "se elige por skill declarada y, a igualdad, por calidad historica"
+  },
+  {
+   "id": "D101-4",
+   "defecto": "el id local de calidad se busca en un mapa de ids de par",
+   "donde": "crates/core/hecate-node/src/ingress.rs",
+   "evidencia_antes": "`calidades().get(&self.model)`; el mapa se llena con id de par",
+   "puede_colgar": false,
+   "test_que_lo_reproduce": "hecate_node::ingress::tests::el_id_local_de_calidad_acierta_o_se_declara_muerto",
+   "rojo_demostrado": true,
+   "como_se_demostro": "el test publica el censo: 3 claves y **0 aciertos**. Si algun dia acertara, el test falla y avisa de que el fallback sobra",
+   "arreglo": "se declara muerto y se conserva el fallback a `CONFIANZA_DESCONOCIDA`"
+  }
+ ],
+ "lo_que_esto_no_dice": "el coste del juez cuando el sidecar de embeddings esta encendido. Ese camino se mide en la ronda 102, y el plazo que lo corta se prueba aqui con un sidecar mudo"
+}

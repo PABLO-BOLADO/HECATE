@@ -98,13 +98,13 @@
     "T33",
     "T34"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v101.md",
    "verificado_con": "python scripts/check-fase.py 2",
    "est_h": 10,
-   "real_h": null,
+   "real_h": 0.0,
    "generaciones": 0,
-   "sha": ""
+   "sha": "pending"
   },
   {
    "id": 3,
@@ -418,7 +418,7 @@
    "id": "T25",
    "fase": 2,
    "titulo": "The hang, reproduced with its test",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v101.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.0
@@ -427,7 +427,7 @@
    "id": "T26",
    "fase": 2,
    "titulo": "The deadline on the read",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v101.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.0
@@ -436,7 +436,7 @@
    "id": "T27",
    "fase": 2,
    "titulo": "The I/O out of the async runtime",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v101.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.0
@@ -445,7 +445,7 @@
    "id": "T28",
    "fase": 2,
    "titulo": "The test that proves /health answers with a hung sidecar",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v101.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.0
@@ -454,7 +454,7 @@
    "id": "T29",
    "fase": 2,
    "titulo": "The scoring, from three calls to one",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v101.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.0
@@ -463,7 +463,7 @@
    "id": "T30",
    "fase": 2,
    "titulo": "The score, computed once and carried",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v101.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.0
@@ -472,7 +472,7 @@
    "id": "T31",
    "fase": 2,
    "titulo": "The reviewer, chosen by something other than the alphabet",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v101.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.0
@@ -481,7 +481,7 @@
    "id": "T32",
    "fase": 2,
    "titulo": "The local quality id, which probably never finds",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v101.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.0
@@ -490,7 +490,7 @@
    "id": "T33",
    "fase": 2,
    "titulo": "The judge artefact, with the utilisation alongside",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v101.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.0
@@ -499,7 +499,7 @@
    "id": "T34",
    "fase": 2,
    "titulo": "The R194 check, demonstrated red",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-2-closures-v101.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 1.0

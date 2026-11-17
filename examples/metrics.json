@@ -3,14 +3,14 @@
   "_generated_by": "scripts/count-tests.sh",
   "version": "4.3.17",
   "next_version": "4.4.0",
-  "rust_tests": 1422,
-  "rust_tests_run_default": 1416,
+  "rust_tests": 1429,
+  "rust_tests_run_default": 1423,
   "rust_tests_ignored": 6,
   "python_tests": 967,
   "verify_steps": 176,
   "verify_steps_without_rust": 171,
-  "docs_count": 1040,
-  "adr_count": 248,
+  "docs_count": 1042,
+  "adr_count": 249,
   "control_plane_crates": 10,
   "quality_bench_tasks": 140
 }

@@ -36,6 +36,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::mpsc::{Receiver, RecvTimeoutError};
+use std::thread::JoinHandle;
+use std::time::Duration;
 
 use crate::quality::QualityEvaluator;
 use crate::reference::ReferenceEvaluator;
@@ -52,6 +55,26 @@ const ESTADO_OK: u8 = 0;
 
 /// Pares máximos por petición. Tiene que coincidir con el del sidecar.
 pub const MAX_PARES_POR_PETICION: usize = 4096;
+
+/// Plazo máximo de una lectura del sidecar, en segundos.
+///
+/// # El defecto que cierra
+///
+/// `read_exact` sobre la tubería **sin plazo** espera para siempre. Un sidecar que acepta la
+/// conexión y no contesta —un modelo cargando, un `import` colgado, un proceso parado con el
+/// depurador— retiene el `Mutex` del proceso, y con él el hilo de Tokio que llamó al juez. El nodo
+/// deja de contestar, `/health` incluido, porque `/health` corre en el mismo runtime.
+///
+/// Medido: el sidecar sano tarda **entre 8 y 60 ms** por lote de un par sobre esta máquina. Un
+/// plazo de 30 s es trescientas veces la mediana y sigue cortando un cuelgue antes de que el
+/// cliente HTTP se rinda por su cuenta.
+pub const PLAZO_LECTURA_S: u64 = 30;
+
+/// Plazo por omisión de una lectura.
+#[must_use]
+pub const fn plazo_por_omision() -> Duration {
+    Duration::from_secs(PLAZO_LECTURA_S)
+}
 
 /// Si el juez por embeddings está sirviendo o no.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -114,7 +137,17 @@ impl std::fmt::Debug for Enlace {
 struct Enlace {
     hijo: Child,
     entrada: std::process::ChildStdin,
-    salida: BufReader<std::process::ChildStdout>,
+    /// Las tramas que el hilo lector ya leyó, o el error que lo terminó.
+    ///
+    /// La lectura **no** la hace quien llama: la hace un hilo propio que la deposita aquí. Así el
+    /// plazo se aplica con `recv_timeout`, que es aritmética de reloj y no una opción de socket
+    /// que `std` no expone en Windows. Cuando el plazo vence, quien llama **suelta el enlace**, y
+    /// soltarlo mata al hijo y cierra la tubería: el hilo lector despierta con un error y termina.
+    tramas: Receiver<std::io::Result<(u8, Vec<u8>)>>,
+    /// El hilo lector, para esperarlo al soltar. `None` si no llegó a arrancar.
+    lector: Option<JoinHandle<()>>,
+    /// Cuánto se espera una trama antes de declarar el sidecar caído.
+    plazo: Duration,
 }
 
 impl Drop for Enlace {
@@ -125,12 +158,22 @@ impl Drop for Enlace {
         let _ = self.entrada.flush();
         let _ = self.hijo.kill();
         let _ = self.hijo.wait();
+        // Matar al hijo cierra su extremo de la tubería, así que el hilo lector despierta con
+        // `UnexpectedEof` y termina. Se le espera para no dejar el hilo colgando del proceso.
+        if let Some(lector) = self.lector.take() {
+            let _ = lector.join();
+        }
     }
 }
 
 impl Enlace {
-    /// Arranca el sidecar y comprueba que responde.
+    /// Arranca el sidecar y comprueba que responde, con el plazo por omisión.
     fn arrancar(script: &Path, python: &Path) -> Option<Self> {
+        Self::arrancar_con_plazo(script, python, plazo_por_omision())
+    }
+
+    /// Arranca el sidecar con un plazo concreto.
+    fn arrancar_con_plazo(script: &Path, python: &Path, plazo: Duration) -> Option<Self> {
         let mut hijo = Command::new(python)
             .arg(script)
             // Un solo hilo de calculo en el sidecar, y por una razon medida.
@@ -156,10 +199,19 @@ impl Enlace {
             .ok()?;
         let entrada = hijo.stdin.take()?;
         let salida = BufReader::new(hijo.stdout.take()?);
+        let (emisor, receptor) = std::sync::mpsc::channel();
+        // El hilo lector no sabe nada del plazo: solo lee tramas y las deja. El plazo lo pone quien
+        // espera, que es el unico que puede decidir que hacer cuando vence.
+        let lector = std::thread::Builder::new()
+            .name("juez-lector".to_owned())
+            .spawn(move || leer_tramas(salida, &emisor))
+            .ok()?;
         let mut enlace = Self {
             hijo,
             entrada,
-            salida,
+            tramas: receptor,
+            lector: Some(lector),
+            plazo,
         };
         // La comprobación de salud es lo que distingue «arrancó» de «funciona»: el proceso puede
         // existir y no haber cargado nunca el modelo.
@@ -208,16 +260,62 @@ impl Enlace {
         Some(notas)
     }
 
-    /// Lee `estado:u8` y el cuerpo, que está precedido de su longitud.
+    /// Lee `estado:u8` y el cuerpo, que está precedido de su longitud, **con plazo**.
+    ///
+    /// # El plazo es la diferencia entre un nodo lento y un nodo muerto
+    ///
+    /// Sin plazo, un sidecar que acepta la conexión y no contesta deja este `recv_timeout`
+    /// esperando el equivalente de un `read_exact` eterno, y quien llama retiene el `Mutex` del
+    /// proceso mientras tanto. Con plazo, al vencer se devuelve `TimedOut`, la llamada cae al
+    /// Jaccard **contando la caída** y el candado se suelta.
     fn leer_respuesta(&mut self) -> std::io::Result<(u8, Vec<u8>)> {
+        match self.tramas.recv_timeout(self.plazo) {
+            Ok(trama) => trama,
+            Err(RecvTimeoutError::Timeout) => Err(std::io::Error::new(
+                std::io::ErrorKind::TimedOut,
+                format!(
+                    "el sidecar no contesto en {} s: se marca caido (R198)",
+                    self.plazo.as_secs()
+                ),
+            )),
+            Err(RecvTimeoutError::Disconnected) => Err(std::io::Error::new(
+                std::io::ErrorKind::BrokenPipe,
+                "el hilo lector del sidecar termino",
+            )),
+        }
+    }
+}
+
+/// Lee tramas del sidecar y las deja en el canal hasta que la tubería se cierra.
+///
+/// El formato lo fija el protocolo: `estado:u8`, `longitud:u32` de orden de red y el cuerpo.
+/// Un error se manda **una vez** y el hilo termina: reintentar sobre una tubería rota solo produce
+/// errores repetidos.
+fn leer_tramas(
+    mut salida: BufReader<std::process::ChildStdout>,
+    emisor: &std::sync::mpsc::Sender<std::io::Result<(u8, Vec<u8>)>>,
+) {
+    loop {
         let mut estado = [0_u8; 1];
-        self.salida.read_exact(&mut estado)?;
+        if let Err(error) = salida.read_exact(&mut estado) {
+            let _ = emisor.send(Err(error));
+            return;
+        }
         let mut longitud = [0_u8; 4];
-        self.salida.read_exact(&mut longitud)?;
+        if let Err(error) = salida.read_exact(&mut longitud) {
+            let _ = emisor.send(Err(error));
+            return;
+        }
         let cuantos = u32::from_be_bytes(longitud) as usize;
         let mut cuerpo = vec![0_u8; cuantos];
-        self.salida.read_exact(&mut cuerpo)?;
-        Ok((estado[0], cuerpo))
+        if let Err(error) = salida.read_exact(&mut cuerpo) {
+            let _ = emisor.send(Err(error));
+            return;
+        }
+        if emisor.send(Ok((estado[0], cuerpo))).is_err() {
+            // Nadie escucha: el cliente se solto. Se termina sin ruido.
+            return;
+        }
     }
 }
 
@@ -273,7 +371,17 @@ impl EmbeddingJudgeClient {
     /// Construye el cliente con un script y un intérprete concretos.
     #[must_use]
     pub fn con_sidecar(script: &Path, python: &Path) -> Self {
-        let (proceso, estado) = match Enlace::arrancar(script, python) {
+        Self::con_sidecar_y_plazo(script, python, plazo_por_omision())
+    }
+
+    /// Construye el cliente con un script, un intérprete y **un plazo de lectura**.
+    ///
+    /// El plazo viaja como argumento y no como constante de compilación porque el test del cuelgue
+    /// necesita uno corto: esperar 30 s por caso haría del test una prueba de paciencia y no del
+    /// defecto. El camino de producción usa [`plazo_por_omision`].
+    #[must_use]
+    pub fn con_sidecar_y_plazo(script: &Path, python: &Path, plazo: Duration) -> Self {
+        let (proceso, estado) = match Enlace::arrancar_con_plazo(script, python, plazo) {
             Some(enlace) => (Mutex::new(Some(enlace)), EstadoDelSidecar::Disponible),
             None => (Mutex::new(None), EstadoDelSidecar::NoArranco),
         };
@@ -840,6 +948,105 @@ mod pruebas {
             nota_de("parafrasis"),
             0.0,
             "la parafrasis vale 0,0: el juez esta midiendo palabras, no sentido"
+        );
+    }
+
+    /// El intérprete del proyecto, o `python` si no hay venv.
+    fn interprete() -> PathBuf {
+        let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let venv = raiz.join(".venv").join("Scripts").join("python.exe");
+        if venv.is_file() {
+            venv
+        } else {
+            PathBuf::from("python")
+        }
+    }
+
+    /// El sidecar que contesta la salud y después se calla.
+    fn sidecar_mudo() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .join("scripts")
+            .join("sidecar_mudo_para_el_test.py")
+    }
+
+    /// El plazo del test, corto a propósito: el defecto no se mide con paciencia.
+    const PLAZO_DEL_TEST: Duration = Duration::from_secs(2);
+
+    #[test]
+    fn un_sidecar_mudo_no_cuelga_el_juez_y_cae_al_jaccard() {
+        // El defecto que cierra (R198, T25 y T26): `read_exact` sin plazo sobre un sidecar que
+        // acepta y no contesta. Antes del plazo, esta llamada **no volvía**: se quedaba dentro del
+        // `Mutex` del proceso y con ella el hilo que llamó. El test no podía ni fallar, porque
+        // fallar exige volver.
+        //
+        // Por eso el test mide dos cosas distintas y las dos importan:
+        //
+        // 1. **vuelve**, y vuelve dentro del plazo;
+        // 2. vuelve por la puerta buena: Jaccard, la caída contada y el estado en `caido`.
+        let juez = EmbeddingJudgeClient::con_sidecar_y_plazo(
+            &sidecar_mudo(),
+            &interprete(),
+            PLAZO_DEL_TEST,
+        );
+        assert_eq!(
+            juez.estado(),
+            EstadoDelSidecar::Disponible,
+            "el sidecar mudo tiene que arrancar y contestar la salud: si no, el test mide el \
+             arranque y no el cuelgue"
+        );
+
+        let inicio = std::time::Instant::now();
+        let nota = juez.puntuar_con_referencia(referencia(0), referencia(0));
+        let tardado = inicio.elapsed();
+
+        assert!(
+            tardado >= PLAZO_DEL_TEST,
+            "la puntuacion volvio en {tardado:?} con un plazo de {PLAZO_DEL_TEST:?}: volvio antes \
+             del plazo, asi que la desbloqueo otra cosa --un fin de tuberia, un error de escritura-- \
+             y el plazo no se ejercito. Un test que pasa por otra puerta no prueba el plazo"
+        );
+        assert!(
+            tardado < PLAZO_DEL_TEST * 3,
+            "la puntuacion tardo {tardado:?} con un plazo de {PLAZO_DEL_TEST:?}: el plazo no corta \
+             el cuelgue"
+        );
+        assert!(
+            (nota - 1.0).abs() < 1e-6,
+            "con el sidecar mudo la nota tiene que ser la del Jaccard (1,0 contra la referencia \
+             misma) y es {nota}"
+        );
+        assert_eq!(juez.caidas(), 1, "la caida se cuenta, no se esconde");
+        assert_eq!(juez.servidas(), 0, "el sidecar mudo no sirvio ninguna nota");
+        assert_eq!(
+            juez.estado(),
+            EstadoDelSidecar::Caido,
+            "el sidecar que no contesta se marca caido"
+        );
+    }
+
+    #[test]
+    fn el_plazo_no_corta_un_sidecar_sano() {
+        // El control del test anterior: si el plazo fuese tan corto que corta al sidecar bueno, el
+        // test del cuelgue pasaria por el motivo equivocado y el producto fallaria en produccion.
+        // Un plazo de 30 s contra una mediana de 8 a 60 ms es trescientas veces el margen.
+        let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .join("scripts")
+            .join("embedding_judge_sidecar.py");
+        let juez =
+            EmbeddingJudgeClient::con_sidecar_y_plazo(&raiz, &interprete(), plazo_por_omision());
+        if juez.estado() != EstadoDelSidecar::Disponible {
+            // Sin `torch` no hay sidecar que probar, y el test lo dice en vez de fingir un verde.
+            eprintln!("  . sin sidecar disponible: no se prueba el plazo contra un juez sano");
+            return;
+        }
+        let nota = juez.puntuar_con_referencia(referencia(0), referencia(0));
+        assert_eq!(juez.servidas(), 1, "un sidecar sano sirve la nota");
+        assert_eq!(juez.caidas(), 0, "un sidecar sano no cae");
+        assert!(
+            nota > 0.9,
+            "la referencia contra si misma tiene que valer casi 1: {nota}"
         );
     }
 }

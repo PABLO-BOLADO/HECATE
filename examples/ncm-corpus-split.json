@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 923,
+    "train": 925,
     "validacion": 102,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "cfd824828c1f9a6a403f7a8647569a23285ad03ab14e641c562adf058e81f716",
+      "sha256": "a83742e0045715206863fc69bc24baa041591db5c5e4617f87771cec2c9dcbe9",
       "cubo": 21
     },
     {
@@ -1112,6 +1112,11 @@
       "ruta": "docs/adr/0257-the-versatility-axis-is-retired-by-its-own-control.md",
       "sha256": "182fd3ad041bd767baeac0c9700c83eb3f2292e2f18476a317d63e898aaf7d57",
       "cubo": 72
+    },
+    {
+      "ruta": "docs/adr/0258-a-hung-judge-sidecar-was-holding-a-tokio-thread.md",
+      "sha256": "96e63977a50218f1635b823091442eae8e0462e4166b1c89c4b40d3135e564c6",
+      "cubo": 52
     },
     {
       "ruta": "docs/adr/README.md",
@@ -3059,6 +3064,11 @@
       "cubo": 37
     },
     {
+      "ruta": "docs/operations/fase-2-closures-v101.md",
+      "sha256": "83a936d75caec0bd83f492640d37050069660b0f01fbadee6b6aca7c016893b4",
+      "cubo": 54
+    },
+    {
       "ruta": "docs/operations/fase-2-closures-v75.md",
       "sha256": "e33128923cdc0333ae7c1bbf4089252699308e5a89ae79b246f931ed44b0b6a2",
       "cubo": 38
@@ -4615,7 +4625,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "5b7c868b6bbfdc55d41d33c8b4254d71121123e43b9da3222c201ca46b7ef09d",
+      "sha256": "427af88e345dee1bf931816ff5b95d3a5fae98554edd80f1ac51ce51a6052da6",
       "cubo": 28
     },
     {
