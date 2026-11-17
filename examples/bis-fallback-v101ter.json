@@ -1,0 +1,31 @@
+{
+  "generado_por": "scripts/bis-fallback-v101ter.py",
+  "documento": "PROMPT 101-TER · T30",
+  "generaciones": 0,
+  "fuente": "examples/bis-notas-v101ter.json",
+  "regla_de_eleccion": "both scores >= 0.2, the answer one line of at most 160 ASCII characters without a double quote, largest absolute difference, ties to the first in the dump",
+  "filas": 840,
+  "pares_que_difieren": {
+    "definicion": "absolute difference > 0.1 and neither score at zero",
+    "cuantos": 463,
+    "fraccion": 0.5512
+  },
+  "ambos_cero": 0,
+  "diferencia_absoluta_media": 0.3107,
+  "candidatos_a_literal": 63,
+  "par": {
+    "tarea": "r20",
+    "celda": "llama-3.2-3b",
+    "prompt": "Si A implica B y A es cierto, que se deduce?",
+    "referencia": "B es cierto",
+    "respuesta": "Si A implica B y A es cierto, entonces se deduce que B es cierto.",
+    "embeddings": 0.795538,
+    "jaccard": 0.272727,
+    "diferencia": 0.522811
+  },
+  "p6": {
+    "pide": "a pair with embeddings != Jaccard exists",
+    "se_cumple": true
+  },
+  "usado_en": "crates/core/hecate-node/tests/fallback_jaccard.rs"
+}

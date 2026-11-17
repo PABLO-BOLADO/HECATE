@@ -498,14 +498,73 @@ def verifica() -> int:
     return 1 if problemas else 0
 
 
+REPETICION: Final[Path] = EJ / "bis-juez-repeticion-v101ter.json"
+
+
+def repite(veces: int) -> int:
+    """Runs the latency batch `veces` times and publishes the spread (R195).
+
+    One pass is a point. With repetitions the artifact can say how far the same measurement
+    moves on the same machine, which is the resolution any later comparison has to beat.
+    """
+    pasadas = []
+    for indice in range(veces):
+        datos = mide()
+        uso = datos["utilizacion_durante_la_tanda"]
+        pasadas.append(
+            {
+                "pasada": indice + 1,
+                "p50_ms": datos["latencia_por_llamada_ms"]["p50"],
+                "p95_ms": datos["latencia_por_llamada_ms"]["p95"],
+                "media_ms": datos["latencia_por_llamada_ms"]["media"],
+                "maximo_ms": datos["latencia_por_llamada_ms"]["maximo"],
+                "cpu_de_la_maquina_pct": uso["cpu_de_la_maquina_pct"],
+                "nucleos_del_sidecar": uso["cpu_del_sidecar"],
+                "gpu_pct": uso["gpu_pct"],
+            }
+        )
+    p50 = [p["p50_ms"] for p in pasadas]
+    p95 = [p["p95_ms"] for p in pasadas]
+    salida = {
+        "generado_por": "scripts/bis-juez-v101bis.py --repite",
+        "documento": "PROMPT 101-TER · T32",
+        "generaciones": 0,
+        "llamadas_por_pasada": 840,
+        "repeticiones": veces,
+        "un_punto": veces < 3,
+        "pasadas": pasadas,
+        "p50_ms": {"minimo": min(p50), "mediana": statistics.median(p50), "maximo": max(p50)},
+        "p95_ms": {"minimo": min(p95), "mediana": statistics.median(p95), "maximo": max(p95)},
+        "resolucion": {
+            "unidad": "ms",
+            "p50": round(max(p50) - min(p50), 3),
+            "p95": round(max(p95) - min(p95), 3),
+            "que_es": (
+                "the range between passes on the same machine: a difference smaller than this "
+                "is not distinguishable (R126)"
+            ),
+        },
+        "aviso": (
+            "another session shares this machine; `cpu_de_la_maquina_pct` of each pass says how "
+            "busy it was. The tail (p95) moves with that load far more than the median"
+        ),
+    }
+    REPETICION.write_text(json.dumps(salida, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"bis-juez: {veces} passes; p50 {salida['p50_ms']} ms; p95 {salida['p95_ms']} ms")
+    return 0
+
+
 def main() -> int:
     analizador = argparse.ArgumentParser(description=__doc__)
     grupo = analizador.add_mutually_exclusive_group(required=True)
     grupo.add_argument("--escribe", action="store_true")
     grupo.add_argument("--verifica", action="store_true")
+    grupo.add_argument("--repite", type=int, metavar="N")
     argumentos = analizador.parse_args()
     if argumentos.verifica:
         return verifica()
+    if argumentos.repite:
+        return repite(argumentos.repite)
     datos = mide()
     SALIDA.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return verifica()

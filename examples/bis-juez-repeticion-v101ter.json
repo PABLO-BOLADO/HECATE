@@ -1,0 +1,114 @@
+{
+  "generado_por": "scripts/bis-juez-v101bis.py --repite",
+  "documento": "PROMPT 101-TER · T32",
+  "generaciones": 0,
+  "llamadas_por_pasada": 840,
+  "repeticiones": 3,
+  "un_punto": false,
+  "pasadas": [
+    {
+      "pasada": 1,
+      "p50_ms": 23.373,
+      "p95_ms": 71.279,
+      "media_ms": 31.42,
+      "maximo_ms": 126.969,
+      "cpu_de_la_maquina_pct": {
+        "medido": true,
+        "unidad": "% of all cores",
+        "media": 38.01,
+        "maximo": 56.47,
+        "muestras": 24
+      },
+      "nucleos_del_sidecar": {
+        "medido": true,
+        "unidad": "CPU seconds of the sidecar process / wall seconds = cores busy",
+        "cpu_s": 25.312,
+        "pared_s": 26.395,
+        "nucleos_ocupados": 0.959,
+        "nucleos_de_la_maquina": 16
+      },
+      "gpu_pct": {
+        "medido": true,
+        "unidad": "% GPU utilisation",
+        "media": 0.0,
+        "maximo": 0.0,
+        "muestras": 24
+      }
+    },
+    {
+      "pasada": 2,
+      "p50_ms": 25.494,
+      "p95_ms": 80.872,
+      "media_ms": 35.532,
+      "maximo_ms": 130.302,
+      "cpu_de_la_maquina_pct": {
+        "medido": true,
+        "unidad": "% of all cores",
+        "media": 47.02,
+        "maximo": 70.92,
+        "muestras": 26
+      },
+      "nucleos_del_sidecar": {
+        "medido": true,
+        "unidad": "CPU seconds of the sidecar process / wall seconds = cores busy",
+        "cpu_s": 28.625,
+        "pared_s": 29.849,
+        "nucleos_ocupados": 0.959,
+        "nucleos_de_la_maquina": 16
+      },
+      "gpu_pct": {
+        "medido": true,
+        "unidad": "% GPU utilisation",
+        "media": 0.0,
+        "maximo": 0.0,
+        "muestras": 26
+      }
+    },
+    {
+      "pasada": 3,
+      "p50_ms": 25.256,
+      "p95_ms": 76.59,
+      "media_ms": 34.432,
+      "maximo_ms": 107.27,
+      "cpu_de_la_maquina_pct": {
+        "medido": true,
+        "unidad": "% of all cores",
+        "media": 42.21,
+        "maximo": 60.59,
+        "muestras": 26
+      },
+      "nucleos_del_sidecar": {
+        "medido": true,
+        "unidad": "CPU seconds of the sidecar process / wall seconds = cores busy",
+        "cpu_s": 27.984,
+        "pared_s": 28.925,
+        "nucleos_ocupados": 0.967,
+        "nucleos_de_la_maquina": 16
+      },
+      "gpu_pct": {
+        "medido": true,
+        "unidad": "% GPU utilisation",
+        "media": 0.0,
+        "maximo": 0.0,
+        "muestras": 26
+      }
+    }
+  ],
+  "p50_ms": {
+    "minimo": 23.373,
+    "mediana": 25.256,
+    "maximo": 25.494
+  },
+  "p95_ms": {
+    "minimo": 71.279,
+    "mediana": 76.59,
+    "maximo": 80.872
+  },
+  "resolucion": {
+    "unidad": "ms",
+    "p50": 2.121,
+    "p95": 9.593,
+    "que_es": "the range between passes on the same machine: a difference smaller than this is not distinguishable (R126)"
+  },
+  "aviso": "another session shares this machine; `cpu_de_la_maquina_pct` of each pass says how busy it was. The tail (p95) moves with that load far more than the median"
+}

@@ -21,16 +21,16 @@ BITACORA: Final[Path] = RAIZ / "docs" / "operations" / "bitacora-v101bis.md"
 
 def main() -> int:
     hecho = subprocess.run(
-        [sys.executable, str(RAIZ / "scripts" / "bis-cierra.py"), "--todo"],
+        [sys.executable, str(RAIZ / "scripts" / "bis-dosier.py"), "--escribe"],
         cwd=RAIZ,
         check=False,
     )
     if hecho.returncode != 0:
         return hecho.returncode
-    texto = BITACORA.read_text(encoding="utf-8")
-    entrega = texto.split("## Delivery", 1)[1].split("## Closing block", 1)[0]
+    texto = (RAIZ / "docs" / "operations" / "dosier-merge-v101bis.md").read_text(encoding="utf-8")
+    entrega = "\n\n" + texto
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
-    print("## Delivery" + entrega.rstrip())
+    print(entrega.strip())
     return 0
 
 

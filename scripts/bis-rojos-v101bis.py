@@ -215,11 +215,23 @@ def main() -> int:
     analizador.add_argument("--mide", action="store_true")
     analizador.add_argument("--antes", action="store_true")
     analizador.add_argument("--verifica", action="store_true")
+    analizador.add_argument("--historico", action="store_true")
     argumentos = analizador.parse_args()
-    if argumentos.mide:
-        datos = mide(con_antes=argumentos.antes)
-        SALIDA.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return verifica()
+    if argumentos.historico:
+        # Only meaningful with the tree at ed2410b checked out.
+        if argumentos.mide:
+            datos = mide(con_antes=argumentos.antes)
+            SALIDA.write_text(
+                json.dumps(datos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+        return verifica()
+    print(
+        "frozen: this script describes the branch at commit ed2410b, when it still carried the "
+        "reference implementation. Prompt 101-ter took that implementation out of the branch; "
+        "the current state is written and checked by scripts/bis-dosier.py",
+        file=sys.stderr,
+    )
+    return 1
 
 
 if __name__ == "__main__":

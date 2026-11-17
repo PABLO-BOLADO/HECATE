@@ -314,12 +314,59 @@ def verifica() -> int:
     return 1 if problemas else 0
 
 
+MINIMO: Final[Path] = EJ / "bis-logprob-min-v101ter.json"
+
+
+def minimo() -> int:
+    """T29 of prompt 101-ter: whether the minimum token log-probability is in the dump.
+
+    It looks at the columns the dump really has instead of assuming them. If a per-token or a
+    minimum column existed it would be measured; if not, the artifact says `medido: false` with
+    the command that would produce it (R15).
+    """
+    filas = json.loads(VOLCADO.read_text(encoding="utf-8"))["filas"]
+    columnas = sorted({clave for fila in filas for clave in fila})
+    utiles = [c for c in columnas if "logprob" in c or c in {"min", "tokens_logprob"}]
+    salida = {
+        "generado_por": "scripts/bis-logprob-v101bis.py --min",
+        "documento": "PROMPT 101-TER · T29",
+        "generaciones": 0,
+        "volcado": "examples/emergence-raw-v2.json",
+        "filas": len(filas),
+        "columnas_del_volcado": columnas,
+        "columnas_con_logprob_por_token_o_minimo": utiles,
+        "logprob_min": {
+            "medido": bool(utiles),
+            "por_que": (
+                "the dump has one confidence per answer, exp(mean token log-probability). The "
+                "per-token values were read by scripts/measure-emergence.py and not stored, so "
+                "the minimum cannot be recovered from the mean"
+            ),
+            "comando": (
+                "with the engine up, on a machine of its own: python scripts/measure-emergence.py "
+                "after making it store min(logprob) next to the mean; then "
+                "python scripts/bis-logprob-v101bis.py --mide reads the new column"
+            ),
+            "generaciones_que_costaria": len(filas),
+        },
+    }
+    MINIMO.write_text(json.dumps(salida, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(
+        f"bis-logprob --min: columns {columnas}; logprob_min measured: "
+        f"{salida['logprob_min']['medido']}"
+    )
+    return 0
+
+
 def main() -> int:
     analizador = argparse.ArgumentParser(description=__doc__)
     grupo = analizador.add_mutually_exclusive_group(required=True)
     grupo.add_argument("--mide", action="store_true")
     grupo.add_argument("--verifica", action="store_true")
+    grupo.add_argument("--min", action="store_true")
     argumentos = analizador.parse_args()
+    if argumentos.min:
+        return minimo()
     if argumentos.mide:
         datos = mide()
         SALIDA.write_text(json.dumps(datos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

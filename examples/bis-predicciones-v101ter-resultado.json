@@ -1,0 +1,54 @@
+{
+  "generado_por": "scripts/bis-dosier.py",
+  "cita_el_sello": {
+    "fichero": "bis-predicciones-v101ter.json",
+    "sha256": "9cfe14c2c441e2826f4ed1008e81a08631bdb30b941e384a09d9c91beac6afa4"
+  },
+  "generaciones_ejecutadas": 0,
+  "veredictos": [
+    {
+      "id": "P1",
+      "se_cumple": true,
+      "medida": "`git diff --stat 1e1df9f -- '*/src/*'` is empty",
+      "matiz": "the base is 1e1df9f. The prompt wrote origin/main, which is 15 commits BEHIND the base: reverting against it would have rolled src/ back",
+      "fuente": "git diff"
+    },
+    {
+      "id": "P2",
+      "se_cumple": false,
+      "medida": "git apply --check: ['error: crates/core/hecate-node/src/ingress.rs: patch does not apply', 'error: crates/core/mesh-quality/src/embedding_judge_rpc.rs: patch does not apply']",
+      "fuente": "git apply --check on round 101's worktree, check only"
+    },
+    {
+      "id": "P3",
+      "se_cumple": true,
+      "medida": "840 of 840 opportunities",
+      "fuente": "examples/bis-revision-v101ter.json and the test tasa_de_revision"
+    },
+    {
+      "id": "P4",
+      "se_cumple": false,
+      "medida": "773 of 840 = 0.9202 with the node's own score; with log-prob confidence 391 = 0.4655",
+      "fuente": "examples/bis-revision-v101ter.json"
+    },
+    {
+      "id": "P5",
+      "se_cumple": true,
+      "medida": "449 of 840 = 0.5345",
+      "matiz": "by the sealed formula. Of the 449 reviews it would drop, 279 are on answers the judge calls unresolved",
+      "fuente": "examples/bis-revision-v101ter.json"
+    },
+    {
+      "id": "P6",
+      "se_cumple": true,
+      "medida": "463 of 840 pairs differ by more than 0.1 with neither at 0",
+      "fuente": "examples/bis-fallback-v101ter.json"
+    },
+    {
+      "id": "P7",
+      "se_cumple": true,
+      "medida": "capacity 70.44; 0 foreign files in the diff",
+      "fuente": "scripts/compute-capacity.py --json and git diff against the base"
+    }
+  ]
+}

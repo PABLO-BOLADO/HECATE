@@ -1,0 +1,536 @@
+{
+  "generado_por": "scripts/bis-revision-v101ter.py",
+  "documento": "PROMPT 101-TER · package 2 (T14 to T23)",
+  "generaciones": 0,
+  "fuente": "examples/bis-notas-v101ter.json (840 rows, scored with zero generations)",
+  "constantes_leidas_del_fuente": {
+    "UMBRAL_REVISION": 0.7,
+    "donde_umbral": "crates/core/hecate-node/src/cableado.rs:40",
+    "CONFIANZA_DESCONOCIDA": 0.5,
+    "donde_desconocida": "crates/core/mesh-worker-net/src/cellbus.rs:59",
+    "linea_de_revisar_capa5": 3255,
+    "linea_de_anotar_calidad": 3256,
+    "la_revision_va_antes_de_la_nota": true,
+    "dispara_siempre": true,
+    "lineas_donde_la_peticion_se_descarta": [
+      3423
+    ],
+    "fichero": "crates/core/hecate-node/src/ingress.rs"
+  },
+  "oportunidades": {
+    "valor": 840,
+    "de": 840,
+    "definicion": "a row (task, cell) for which another cell answered the same task",
+    "por_que_son_todas": "the dump is 6 cells by 140 tasks: every answer has five peers by construction. On the binary the denominator is measured, not assumed: `un_nodo_sin_pares_no_finge_una_revision` shows 0 reviews with no peer"
+  },
+  "tasa_de_disparo": {
+    "unidad": "reviews fired / opportunities",
+    "umbral": 0.7,
+    "hoy": {
+      "disparos": 840,
+      "oportunidades": 840,
+      "tasa_de_disparo": 1.0,
+      "sin_revisar": 0,
+      "cobertura": 0.0,
+      "no_resueltas_sin_revisar": 0,
+      "riesgo_de_lo_no_revisado": null,
+      "por_que_no_hay_riesgo": "nothing is left unreviewed",
+      "revisiones_sobre_no_resueltas": 635,
+      "precision": 0.756,
+      "alcance_sobre_no_resueltas": 1.0
+    },
+    "con_la_nota_del_nodo": {
+      "disparos": 773,
+      "oportunidades": 840,
+      "tasa_de_disparo": 0.9202,
+      "sin_revisar": 67,
+      "cobertura": 0.0798,
+      "no_resueltas_sin_revisar": 39,
+      "riesgo_de_lo_no_revisado": 0.5821,
+      "por_que_no_hay_riesgo": null,
+      "revisiones_sobre_no_resueltas": 596,
+      "precision": 0.771,
+      "alcance_sobre_no_resueltas": 0.9386
+    },
+    "con_la_confianza_de_logprob": {
+      "disparos": 391,
+      "oportunidades": 840,
+      "tasa_de_disparo": 0.4655,
+      "sin_revisar": 449,
+      "cobertura": 0.5345,
+      "no_resueltas_sin_revisar": 279,
+      "riesgo_de_lo_no_revisado": 0.6214,
+      "por_que_no_hay_riesgo": null,
+      "revisiones_sobre_no_resueltas": 356,
+      "precision": 0.9105,
+      "alcance_sobre_no_resueltas": 0.5606
+    },
+    "al_lado_y_sin_decidir_nada": {
+      "task_judge": {
+        "disparos": 635,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.756,
+        "sin_revisar": 205,
+        "cobertura": 0.244,
+        "no_resueltas_sin_revisar": 0,
+        "riesgo_de_lo_no_revisado": 0.0,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 635,
+        "precision": 1.0,
+        "alcance_sobre_no_resueltas": 1.0
+      },
+      "jaccard": {
+        "disparos": 813,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.9679,
+        "sin_revisar": 27,
+        "cobertura": 0.0321,
+        "no_resueltas_sin_revisar": 4,
+        "riesgo_de_lo_no_revisado": 0.1481,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 631,
+        "precision": 0.7761,
+        "alcance_sobre_no_resueltas": 0.9937
+      }
+    },
+    "formulas": {
+      "hoy": "CONFIANZA_DESCONOCIDA < UMBRAL_REVISION, the same for every answer",
+      "con_la_nota_del_nodo": "embedding score against the reference < 0.7",
+      "con_la_confianza_de_logprob": "exp(mean token log-probability) < 0.7"
+    },
+    "resolucion": "one answer: these are counts over 840, not estimates"
+  },
+  "desperdicio": {
+    "unidad": "fraction of today's reviews",
+    "formula": "(disparos_hoy - disparos_con_logprob) / disparos_hoy",
+    "valor": 0.5345,
+    "revisiones_de_mas": 449,
+    "si_solo_se_moviera_el_orden": {
+      "formula": "(disparos_hoy - disparos_con_la_nota) / disparos_hoy",
+      "valor": 0.0798,
+      "revisiones_de_menos": 67,
+      "lectura": "moving the review after the score, and nothing else, saves this much: the judge's score is below 0.7 for almost every answer"
+    }
+  },
+  "por_celda": {
+    "llama-3.2-3b": {
+      "oportunidades": 140,
+      "con_la_nota": 129,
+      "con_logprob": 26,
+      "resueltas": 56
+    },
+    "qwen2.5-0.5b": {
+      "oportunidades": 140,
+      "con_la_nota": 135,
+      "con_logprob": 69,
+      "resueltas": 36
+    },
+    "qwen2.5-3b": {
+      "oportunidades": 140,
+      "con_la_nota": 101,
+      "con_logprob": 19,
+      "resueltas": 44
+    },
+    "qwen2.5-coder-0.5b": {
+      "oportunidades": 140,
+      "con_la_nota": 133,
+      "con_logprob": 64,
+      "resueltas": 33
+    },
+    "smollm2-135m": {
+      "oportunidades": 140,
+      "con_la_nota": 139,
+      "con_logprob": 112,
+      "resueltas": 8
+    },
+    "smollm2-360m": {
+      "oportunidades": 140,
+      "con_la_nota": 136,
+      "con_logprob": 101,
+      "resueltas": 28
+    }
+  },
+  "curva_con_logprob": {
+    "columna": "confianza",
+    "puntos": [
+      {
+        "disparos": 120,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.1429,
+        "sin_revisar": 720,
+        "cobertura": 0.8571,
+        "no_resueltas_sin_revisar": 519,
+        "riesgo_de_lo_no_revisado": 0.7208,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 116,
+        "precision": 0.9667,
+        "alcance_sobre_no_resueltas": 0.1827,
+        "umbral": 0.5,
+        "revisiones_ahorradas": 720
+      },
+      {
+        "disparos": 187,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.2226,
+        "sin_revisar": 653,
+        "cobertura": 0.7774,
+        "no_resueltas_sin_revisar": 453,
+        "riesgo_de_lo_no_revisado": 0.6937,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 182,
+        "precision": 0.9733,
+        "alcance_sobre_no_resueltas": 0.2866,
+        "umbral": 0.55,
+        "revisiones_ahorradas": 653
+      },
+      {
+        "disparos": 247,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.294,
+        "sin_revisar": 593,
+        "cobertura": 0.706,
+        "no_resueltas_sin_revisar": 399,
+        "riesgo_de_lo_no_revisado": 0.6728,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 236,
+        "precision": 0.9555,
+        "alcance_sobre_no_resueltas": 0.3717,
+        "umbral": 0.6,
+        "revisiones_ahorradas": 593
+      },
+      {
+        "disparos": 311,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.3702,
+        "sin_revisar": 529,
+        "cobertura": 0.6298,
+        "no_resueltas_sin_revisar": 344,
+        "riesgo_de_lo_no_revisado": 0.6503,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 291,
+        "precision": 0.9357,
+        "alcance_sobre_no_resueltas": 0.4583,
+        "umbral": 0.65,
+        "revisiones_ahorradas": 529
+      },
+      {
+        "disparos": 391,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.4655,
+        "sin_revisar": 449,
+        "cobertura": 0.5345,
+        "no_resueltas_sin_revisar": 279,
+        "riesgo_de_lo_no_revisado": 0.6214,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 356,
+        "precision": 0.9105,
+        "alcance_sobre_no_resueltas": 0.5606,
+        "umbral": 0.7,
+        "revisiones_ahorradas": 449
+      },
+      {
+        "disparos": 466,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.5548,
+        "sin_revisar": 374,
+        "cobertura": 0.4452,
+        "no_resueltas_sin_revisar": 216,
+        "riesgo_de_lo_no_revisado": 0.5775,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 419,
+        "precision": 0.8991,
+        "alcance_sobre_no_resueltas": 0.6598,
+        "umbral": 0.75,
+        "revisiones_ahorradas": 374
+      },
+      {
+        "disparos": 544,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.6476,
+        "sin_revisar": 296,
+        "cobertura": 0.3524,
+        "no_resueltas_sin_revisar": 154,
+        "riesgo_de_lo_no_revisado": 0.5203,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 481,
+        "precision": 0.8842,
+        "alcance_sobre_no_resueltas": 0.7575,
+        "umbral": 0.8,
+        "revisiones_ahorradas": 296
+      },
+      {
+        "disparos": 629,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.7488,
+        "sin_revisar": 211,
+        "cobertura": 0.2512,
+        "no_resueltas_sin_revisar": 95,
+        "riesgo_de_lo_no_revisado": 0.4502,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 540,
+        "precision": 0.8585,
+        "alcance_sobre_no_resueltas": 0.8504,
+        "umbral": 0.85,
+        "revisiones_ahorradas": 211
+      },
+      {
+        "disparos": 700,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.8333,
+        "sin_revisar": 140,
+        "cobertura": 0.1667,
+        "no_resueltas_sin_revisar": 50,
+        "riesgo_de_lo_no_revisado": 0.3571,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 585,
+        "precision": 0.8357,
+        "alcance_sobre_no_resueltas": 0.9213,
+        "umbral": 0.9,
+        "revisiones_ahorradas": 140
+      },
+      {
+        "disparos": 777,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.925,
+        "sin_revisar": 63,
+        "cobertura": 0.075,
+        "no_resueltas_sin_revisar": 15,
+        "riesgo_de_lo_no_revisado": 0.2381,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 620,
+        "precision": 0.7979,
+        "alcance_sobre_no_resueltas": 0.9764,
+        "umbral": 0.95,
+        "revisiones_ahorradas": 63
+      }
+    ],
+    "punto_de_giro": {
+      "de": 0.95,
+      "a": 0.9,
+      "sube_el_riesgo": 0.119,
+      "sube_la_cobertura": 0.0917
+    },
+    "por_que_no_hay_giro": null,
+    "umbral_de_mejor_separacion": {
+      "umbral": 0.8,
+      "criterio": "Youden's J over the grid (hit rate on unresolved - false alarm rate)",
+      "no_sellado": true,
+      "tasa_de_disparo": 0.6476,
+      "riesgo_de_lo_no_revisado": 0.5203
+    }
+  },
+  "curva_con_la_nota_del_nodo": {
+    "columna": "embeddings",
+    "puntos": [
+      {
+        "disparos": 605,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.7202,
+        "sin_revisar": 235,
+        "cobertura": 0.2798,
+        "no_resueltas_sin_revisar": 140,
+        "riesgo_de_lo_no_revisado": 0.5957,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 495,
+        "precision": 0.8182,
+        "alcance_sobre_no_resueltas": 0.7795,
+        "umbral": 0.5,
+        "revisiones_ahorradas": 235
+      },
+      {
+        "disparos": 664,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.7905,
+        "sin_revisar": 176,
+        "cobertura": 0.2095,
+        "no_resueltas_sin_revisar": 104,
+        "riesgo_de_lo_no_revisado": 0.5909,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 531,
+        "precision": 0.7997,
+        "alcance_sobre_no_resueltas": 0.8362,
+        "umbral": 0.55,
+        "revisiones_ahorradas": 176
+      },
+      {
+        "disparos": 720,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.8571,
+        "sin_revisar": 120,
+        "cobertura": 0.1429,
+        "no_resueltas_sin_revisar": 71,
+        "riesgo_de_lo_no_revisado": 0.5917,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 564,
+        "precision": 0.7833,
+        "alcance_sobre_no_resueltas": 0.8882,
+        "umbral": 0.6,
+        "revisiones_ahorradas": 120
+      },
+      {
+        "disparos": 748,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.8905,
+        "sin_revisar": 92,
+        "cobertura": 0.1095,
+        "no_resueltas_sin_revisar": 56,
+        "riesgo_de_lo_no_revisado": 0.6087,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 579,
+        "precision": 0.7741,
+        "alcance_sobre_no_resueltas": 0.9118,
+        "umbral": 0.65,
+        "revisiones_ahorradas": 92
+      },
+      {
+        "disparos": 773,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.9202,
+        "sin_revisar": 67,
+        "cobertura": 0.0798,
+        "no_resueltas_sin_revisar": 39,
+        "riesgo_de_lo_no_revisado": 0.5821,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 596,
+        "precision": 0.771,
+        "alcance_sobre_no_resueltas": 0.9386,
+        "umbral": 0.7,
+        "revisiones_ahorradas": 67
+      },
+      {
+        "disparos": 793,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.944,
+        "sin_revisar": 47,
+        "cobertura": 0.056,
+        "no_resueltas_sin_revisar": 24,
+        "riesgo_de_lo_no_revisado": 0.5106,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 611,
+        "precision": 0.7705,
+        "alcance_sobre_no_resueltas": 0.9622,
+        "umbral": 0.75,
+        "revisiones_ahorradas": 47
+      },
+      {
+        "disparos": 803,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.956,
+        "sin_revisar": 37,
+        "cobertura": 0.044,
+        "no_resueltas_sin_revisar": 15,
+        "riesgo_de_lo_no_revisado": 0.4054,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 620,
+        "precision": 0.7721,
+        "alcance_sobre_no_resueltas": 0.9764,
+        "umbral": 0.8,
+        "revisiones_ahorradas": 37
+      },
+      {
+        "disparos": 811,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.9655,
+        "sin_revisar": 29,
+        "cobertura": 0.0345,
+        "no_resueltas_sin_revisar": 10,
+        "riesgo_de_lo_no_revisado": 0.3448,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 625,
+        "precision": 0.7707,
+        "alcance_sobre_no_resueltas": 0.9843,
+        "umbral": 0.85,
+        "revisiones_ahorradas": 29
+      },
+      {
+        "disparos": 815,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.9702,
+        "sin_revisar": 25,
+        "cobertura": 0.0298,
+        "no_resueltas_sin_revisar": 6,
+        "riesgo_de_lo_no_revisado": 0.24,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 629,
+        "precision": 0.7718,
+        "alcance_sobre_no_resueltas": 0.9906,
+        "umbral": 0.9,
+        "revisiones_ahorradas": 25
+      },
+      {
+        "disparos": 815,
+        "oportunidades": 840,
+        "tasa_de_disparo": 0.9702,
+        "sin_revisar": 25,
+        "cobertura": 0.0298,
+        "no_resueltas_sin_revisar": 6,
+        "riesgo_de_lo_no_revisado": 0.24,
+        "por_que_no_hay_riesgo": null,
+        "revisiones_sobre_no_resueltas": 629,
+        "precision": 0.7718,
+        "alcance_sobre_no_resueltas": 0.9906,
+        "umbral": 0.95,
+        "revisiones_ahorradas": 25
+      }
+    ],
+    "punto_de_giro": {
+      "de": 0.9,
+      "a": 0.85,
+      "sube_el_riesgo": 0.1048,
+      "sube_la_cobertura": 0.0047
+    },
+    "por_que_no_hay_giro": null,
+    "umbral_de_mejor_separacion": {
+      "umbral": 0.5,
+      "criterio": "Youden's J over the grid (hit rate on unresolved - false alarm rate)",
+      "no_sellado": true,
+      "tasa_de_disparo": 0.7202,
+      "riesgo_de_lo_no_revisado": 0.5957
+    }
+  },
+  "coste": {
+    "que_se_mide": "the `PeticionRevision` that `pedir_revision` builds for each of the 840 answers, serialized as serde_json would: what would travel if the request were sent",
+    "bytes_de_la_peticion": {
+      "unidad": "bytes of JSON, UTF-8",
+      "p50": 284.0,
+      "p95": 580.0,
+      "maximo": 713,
+      "minimo": 183,
+      "media": 337.6,
+      "n": 840,
+      "tope": "the prompt is cut at 120 bytes and the answer at 512, so the size is bounded"
+    },
+    "construirla": {
+      "unidad": "microseconds of CPU per request built, in this Python port",
+      "valor": 3.069,
+      "peticiones_construidas": 168000,
+      "cpu_del_proceso_s": 0.516,
+      "pared_s": 0.558,
+      "nucleos_ocupados": 0.924,
+      "cpu_de_la_maquina": {
+        "medido": true,
+        "unidad": "% of all cores during the batch",
+        "valor": 58.57
+      },
+      "que_no_es": "the cost in the Rust binary: it is the cost of this port, published to show the request is cheap to build, not to quote a figure of the node"
+    },
+    "llamadas_por_peticion_hoy": {
+      "unidad": "review requests that reach a peer per answer that fires the layer",
+      "valor": 0,
+      "clase_del_cero": "a real zero, measured: `revisar_si_duda` builds the request and drops it",
+      "quien_lo_mide": "cargo test -p hecate_node --test tasa_de_revision: a fake peer counts what reaches it"
+    },
+    "coste_en_el_par": {
+      "medido": false,
+      "por_que": "a review that were sent would cost the reviewer one generation. That is paid by the other node. Measuring it here needs a second engine on this machine, and two engine processes on it run at 0.341x (round 100): the figure would measure the contention. And today no review is sent, so there is nothing to time",
+      "comando": "on a second machine, with its engine up and the review wired: python scripts/measure-emergence.py --solo <reviewer cell>, reading `ms` and `tokens` of the answers to the derived questions"
+    }
+  },
+  "veredicto": {
+    "sobre": "the order of the two calls: `revisar_capa5` before `anotar_calidad`",
+    "r75": "efecto_real",
+    "mecanismo": "the review reads `quality_score` before `anotar_calidad` writes it; the lookup of the local quality is by model id in a map keyed by peer node id and never hits; the confidence is therefore CONFIANZA_DESCONOCIDA, which is below UMBRAL_REVISION for every answer",
+    "por_que_no_es_fragil_ni_artefacto": "it is arithmetic on two constants read from the source, and the binary shows it: `tasa_de_revision` fires on 10 of 10 answers its own judge scored 1.0",
+    "lo_que_el_veredicto_no_dice": "that fixing the order is enough. It is not: see `desperdicio.si_solo_se_moviera_el_orden`"
+  }
+}

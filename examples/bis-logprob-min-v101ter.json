@@ -1,0 +1,22 @@
+{
+  "generado_por": "scripts/bis-logprob-v101bis.py --min",
+  "documento": "PROMPT 101-TER · T29",
+  "generaciones": 0,
+  "volcado": "examples/emergence-raw-v2.json",
+  "filas": 840,
+  "columnas_del_volcado": [
+    "celda",
+    "confianza",
+    "ms",
+    "respuesta",
+    "tarea",
+    "tokens"
+  ],
+  "columnas_con_logprob_por_token_o_minimo": [],
+  "logprob_min": {
+    "medido": false,
+    "por_que": "the dump has one confidence per answer, exp(mean token log-probability). The per-token values were read by scripts/measure-emergence.py and not stored, so the minimum cannot be recovered from the mean",
+    "comando": "with the engine up, on a machine of its own: python scripts/measure-emergence.py after making it store min(logprob) next to the mean; then python scripts/bis-logprob-v101bis.py --mide reads the new column",
+    "generaciones_que_costaria": 840
+  }
+}
