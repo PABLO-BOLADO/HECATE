@@ -53,46 +53,46 @@ CRITERIO_DEL_ORDEN: Final[str] = (
 #: formula, not from this table: the numbers are filled in by `--tabla`.
 DEUDAS: Final[list[dict[str, Any]]] = [
     {
-        "deuda": "el contrato de confianza",
+        "deuda": "the confidence contract",
         "item": "capacidad_solo_tejido",
         "detalle": (
-            "CompletionResponse no lleva `confianza`, asi que la composicion por umbral de "
-            "confianza no se puede cablear: la estrategia esta medida y el campo no existe. El "
-            "margen del item es 3,0000; la ganancia medida de la estrategia de composicion es "
-            "2,1453, que es otra cantidad y no se usa en esta tabla"
+            "CompletionResponse carries no `confianza`, so the composition by confidence threshold "
+            "cannot be wired: the strategy is measured and the field does not exist. The item's "
+            "margin is 3,0000; the measured gain of the composition strategy is 2,1453, which is a "
+            "different quantity and is not used in this table"
         ),
         "coste_h": 24.0,
-        "criterio": "el campo viaja por PromptResponse y los 2389 tests siguen verdes",
-        "fecha": "ronda 101",
+        "criterio": "the field travels through PromptResponse and the 2 389 tests stay green",
+        "fecha": "round 101",
         "que_pasa_si_falla": (
-            "la composicion sigue sin cablearse y su margen de 2,1453 puntos queda intacto"
+            "the composition stays unwired and its margin of 2,1453 points stays intact"
         ),
-        "dueno": "T43 · el contrato de generacion",
+        "dueno": "T43 · the generation contract",
         "pide": "software",
     },
     {
-        "deuda": "`versatilidad`: el segundo especialista",
+        "deuda": "`versatilidad`: the second specialist",
         "item": "versatilidad",
         "detalle": (
-            "0 de 2 categorias en siete rondas con un solo `Specialist`. R85 pide un segundo con "
-            "nicho distinto"
+            "0 of 2 categories in seven rounds with one `Specialist`. R85 asks for a second one "
+            "with a different niche"
         ),
         "coste_h": 8.0,
-        "criterio": "2 de 2 categorias cubiertas con dos especialistas de nicho distinto",
-        "fecha": "ronda 100, fase 3",
-        "que_pasa_si_falla": "el unico cero cobrable se queda en cero y el minor no se paga",
+        "criterio": "2 of 2 categories covered with two specialists of different niche",
+        "fecha": "round 100, phase 3",
+        "que_pasa_si_falla": "the only collectable zero stays at zero and the minor is not paid",
         "dueno": "T74 · versatilidad-v100.py --mide",
         "pide": "software",
     },
     {
-        "deuda": "los nodos fisicos",
+        "deuda": "the physical nodes",
         "item": "nodos_fisicos",
-        "detalle": "3,3333 puntos sobre 5 de peso, con una sola maquina y ARM64 sin compilar",
+        "detalle": "3,3333 points over 5 of weight, with one machine and ARM64 never compiled",
         "coste_h": 16.0,
-        "criterio": "una segunda maquina fisica responde a la puerta y el pool la declara",
-        "fecha": "bloqueada: sin fecha hasta que haya hardware",
+        "criterio": "a second physical machine answers the gate and the pool declares it",
+        "fecha": "blocked: no date until there is hardware",
         "que_pasa_si_falla": (
-            "el item se queda en 0,3333 y su margen en 3,3333, publicado como bloqueado"
+            "the item stays at 0,3333 and its margin at 3,3333, published as blocked"
         ),
         "dueno": "T82 · plan-v100.py --jetson",
         "pide": "maquina",
@@ -100,68 +100,78 @@ DEUDAS: Final[list[dict[str, Any]]] = [
     {
         "deuda": "`tokens_por_tarea`",
         "item": "tokens_por_tarea",
-        "detalle": "1,8590 puntos, y compite con la calidad: bajar tokens puede bajar el acierto",
+        "detalle": (
+            "1,8590 points, and it competes with quality: fewer tokens can mean fewer hits"
+        ),
         "coste_h": 12.0,
-        "criterio": "los tokens bajan sin que `calidad_del_banco` ni `robustez_en_dificil` bajen",
-        "fecha": "ronda 100, fase 3",
-        "que_pasa_si_falla": "se publica la bajada de calidad y el item no se toca",
+        "criterio": (
+            "the tokens go down without `calidad_del_banco` or `robustez_en_dificil` going down"
+        ),
+        "fecha": "round 100, phase 3",
+        "que_pasa_si_falla": "the quality drop is published and the item is not touched",
         "dueno": "T72 · eficiencia-v100.py --tokens",
         "pide": "software",
     },
     {
-        "deuda": "el banco compuesto",
+        "deuda": "the compound bank",
         "item": "tareas_compuestas_resueltas",
         "detalle": (
-            "3,9836 puntos de margen y 0,0041 de estado: el tejido acierta 1 de 244 tareas "
-            "compuestas"
+            "3,9836 points of margin and 0,0041 of state: the tissue gets 1 of 244 compound tasks"
         ),
         "coste_h": 40.0,
         "criterio": (
-            "un banco nuevo con piezas que ninguna celula sola resuelve, sellado antes de medir "
+            "a new bank with pieces that no single cell resolves, sealed before measuring "
             "(R72, R116)"
         ),
-        "fecha": "rondas 101 a 102",
-        "que_pasa_si_falla": "el item nominal del minor sigue sin cobrarse y se publica el reparto",
+        "fecha": "rounds 101 to 102",
+        "que_pasa_si_falla": (
+            "the minor's nominal item stays uncollected and the split is published"
+        ),
         "dueno": "T75 · eficiencia-v100.py --compuesto",
         "pide": "banco",
     },
     {
-        "deuda": "`ttft_p50` y `streaming_first`",
+        "deuda": "`ttft_p50` and `streaming_first`",
         "item": "ttft_p50",
         "detalle": (
-            "el item `ttft_p50` vale 0,3571 por si solo; `streaming_first` vale 0,2313 aparte y "
-            "suman 0,5884. Esta fila declara solo el margen de `ttft_p50`, que es el que su "
-            "comando mueve"
+            "the item `ttft_p50` is worth 0,3571 on its own; `streaming_first` is worth 0,2313 "
+            "separately and the two make 0,5884. This row declares only the `ttft_p50` margin, "
+            "because that is the one its command moves"
         ),
         "coste_h": 6.0,
-        "criterio": "el primer token baja por debajo de la delta minima detectable, con su backend",
-        "fecha": "ronda 100, fase 3",
-        "que_pasa_si_falla": "un movimiento menor que 30,4 ms no se afirma (R126)",
+        "criterio": (
+            "the first token falls below the minimum detectable delta, with its backend declared"
+        ),
+        "fecha": "round 100, phase 3",
+        "que_pasa_si_falla": "a move smaller than 30,4 ms is not claimed (R126)",
         "dueno": "T73 · eficiencia-v100.py --ttft",
         "pide": "software",
     },
     {
-        "deuda": "el banco de cobertura y coste",
+        "deuda": "the coverage and cost bank",
         "item": "cobertura_coste",
         "detalle": (
-            "4,0000 puntos de margen que **no existen**: ninguna categoria del banco paga el coste "
-            "de componer"
+            "4,0000 points of margin that **do not exist**: no category of the bank pays the cost "
+            "of composing"
         ),
         "coste_h": 60.0,
-        "criterio": "una categoria del banco donde componer salga mas barato que no componer",
-        "fecha": "sin fecha: es un cero por construccion",
-        "que_pasa_si_falla": "sigue en cero y el techo alcanzable no lo cuenta",
-        "dueno": "T56 · la deuda en un solo sitio",
+        "criterio": "a category of the bank where composing costs less than not composing",
+        "fecha": "no date: it is a zero by construction",
+        "que_pasa_si_falla": "it stays at zero and the collectable ceiling does not count it",
+        "dueno": "T56 · the debt in one place",
         "pide": "banco",
     },
     {
-        "deuda": "el arnes de medida",
+        "deuda": "the measurement harness",
         "item": None,
-        "detalle": "no puntua: es el instrumento con el que se medira el despliegue multi-nodo",
+        "detalle": (
+            "it scores nothing: it is the instrument the multi-node deployment will be measured "
+            "with"
+        ),
         "coste_h": 8.0,
-        "criterio": "el arnes publica su cuello con la utilizacion al lado (R191)",
-        "fecha": "ronda 100, fase 3",
-        "que_pasa_si_falla": "se sigue llamando cuello a lo que no se ha medido",
+        "criterio": "the harness publishes its bottleneck with the utilisation beside it (R191)",
+        "fecha": "round 100, phase 3",
+        "que_pasa_si_falla": "things that have not been measured keep being called bottlenecks",
         "dueno": "T46 · arnes-v100.py --mide",
         "pide": "software",
     },

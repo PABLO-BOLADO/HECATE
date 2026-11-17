@@ -38,48 +38,50 @@ SALIDA: Final[Path] = EJ / "plan-v100.json"
 DOC: Final[Path] = RAIZ / "docs" / "operations" / "plan-v100.md"
 
 CRITERIO: Final[str] = (
-    "margen en puntos / coste en horas. Fijado el 2026-11-17, antes de construir la tabla"
+    "margin in points / cost in hours. Fixed on 2026-11-17, before the table was built"
 )
 
 #: The four debts that score nothing and block the round anyway. Their margins are zero by
 #: construction and that is published, not hidden (R11).
 SIN_PUNTOS: Final[tuple[dict[str, Any], ...]] = (
     {
-        "deuda": "la deuda de idioma",
+        "deuda": "the language debt",
         "item": None,
         "margen_puntos": 0.0,
         "coste_h": 374.0,
         "riesgo": "alto",
-        "criterio": "el censo de documentos por encima del umbral baja y ningun lote nuevo entra",
-        "fecha": "lotes 2 a 7, rondas 100 a 104",
-        "que_pasa_si_falla": "se publica el censo sin bajar y el lote se revierte (R189)",
+        "criterio": ("the census of documents above the threshold falls and no new lot enters"),
+        "fecha": "lots 2 to 7, rounds 100 to 104",
+        "que_pasa_si_falla": (
+            "the census is published without falling and the lot is reverted (R189)"
+        ),
         "dueno": "T30 · scripts/idioma-v100.py --censo",
         "pide": "software",
         "commando": "python scripts/idioma-v100.py --censo",
     },
     {
-        "deuda": "la puerta, dos corridas por push",
+        "deuda": "the gate, two runs per push",
         "item": None,
         "margen_puntos": 0.0,
         "coste_h": 1.1,
         "riesgo": "medio",
-        "criterio": "una corrida por push con `git push` a secas y arbol limpio (R186)",
-        "fecha": "ronda 100, fase 3",
-        "que_pasa_si_falla": "se siguen gastando 65 minutos que nadie leyó",
+        "criterio": ("one run per push with a plain `git push` and a clean tree (R186)"),
+        "fecha": "round 100, phase 3",
+        "que_pasa_si_falla": "65 minutes keep being spent that nobody reads",
         "dueno": "T77 · scripts/corridas-puerta-v100.py",
         "pide": "software",
         "commando": "python scripts/corridas-puerta-v100.py",
     },
     {
-        "deuda": "el iGPU y la NPU, sin backend",
+        "deuda": "the iGPU and the NPU, with no backend",
         "item": None,
         "margen_puntos": 0.0,
         "coste_h": 6.0,
         "riesgo": "medio",
-        "criterio": "un dispositivo responde, o `no medido` con su comando y su error literal",
-        "fecha": "ronda 100, fase 3",
-        "que_pasa_si_falla": "se publica `no medido` con el comando que lo intento (R10)",
-        "dueno": "T67 y T68 · scripts/laboratorio-v100.py",
+        "criterio": ("a device answers, or `not measured` with its command and its literal error"),
+        "fecha": "round 100, phase 3",
+        "que_pasa_si_falla": ("`not measured` is published with the command that tried it (R10)"),
+        "dueno": "T67 and T68 · scripts/laboratorio-v100.py",
         "pide": "software",
         "commando": "python scripts/laboratorio-v100.py --inventario",
     },
@@ -88,20 +90,20 @@ SIN_PUNTOS: Final[tuple[dict[str, Any], ...]] = (
         # the bottleneck table of the audit already names it. `corroborada` destroys 7 of the 11
         # hits its own cells get, which is a product defect that no capacity item charges for —
         # so it enters with `margen_puntos: 0,0` and says so.
-        "deuda": "la composicion destruye 7 de 11 aciertos",
+        "deuda": "the composition destroys 7 of 11 hits",
         "item": None,
         "margen_puntos": 0.0,
         "coste_h": 24.0,
         "riesgo": "alto",
         "criterio": (
-            "una composicion publica `preserva_los_aciertos` y no destruye ninguno de los que sus "
-            "celulas ya aciertan (R172)"
+            "a composition publishes `preserva_los_aciertos` and destroys none of the hits "
+            "its own cells already get (R172)"
         ),
-        "fecha": "ronda 101, con el contrato de confianza",
+        "fecha": "round 101, with the confidence contract",
         "que_pasa_si_falla": (
-            "la estrategia regresiva no se cablea aunque gane en una categoria (R172.3)"
+            "the regressive strategy is not wired even if it wins in one category (R172.3)"
         ),
-        "dueno": "T43 · el contrato de generacion, y `docs/benchmarks/composicion-v99.md`",
+        "dueno": "T43 · the generation contract, and `docs/benchmarks/composicion-v99.md`",
         "pide": "software",
         "commando": "python scripts/auditoria-v100.py --publica",
     },
@@ -181,8 +183,9 @@ def plan() -> dict[str, Any]:
         "las_que_puntuan": sum(1 for f in filas if float(f["margen_puntos"]) > 0),
         "las_que_no_puntuan": sum(1 for f in filas if float(f["margen_puntos"]) == 0),
         "lo_que_el_plan_no_dice": (
-            "sumar los margenes de las doce filas no da el techo: los items comparten banco y "
-            "tocar uno mueve otro. El plan ordena por donde empezar, no promete la suma"
+            "adding up the twelve margins does not give the ceiling: the items share a bench "
+            "and touching one moves another. The plan orders where to start; it does not "
+            "promise the sum"
         ),
     }
 
@@ -236,7 +239,7 @@ def escribe() -> int:
         ]
     lineas += [f"**What the plan does not say:** {documento['lo_que_el_plan_no_dice']}", ""]
     DOC.write_text("\n".join(lineas), encoding="utf-8", newline="\n")
-    print(f"  {documento['cuantas']} filas · {documento['las_que_puntuan']} puntuan")
+    print(f"  {documento['cuantas']} rows · {documento['las_que_puntuan']} of them score")
     print(f"  escrito {SALIDA.relative_to(RAIZ)} y {DOC.relative_to(RAIZ)}")
     for fila in documento["filas"][:4]:
         print(f"    {fila['margen_por_hora']:>7} pts/h  {fila['deuda'][:52]}")
@@ -245,15 +248,13 @@ def escribe() -> int:
 
 def jetson() -> int:
     """The Jetson route, with the four fields R174 asks and no hardware touched."""
-    print("  . la ruta de la Jetson, con sus cuatro campos (R174):")
-    print("    criterio          ARM64 compila y `docker/test-failover.sh` verde con dos nodos")
-    print("    fecha             ronda 102, cuando el titular conecte la maquina")
-    print(
-        "    que_pasa_si_falla se cierra `falsado` con su tabla y la siguiente ruta entra en vigor"
-    )
-    print("    coste             16,0 h de trabajo mas el hardware, que ya esta comprado")
-    print("    cifra             `nodos_fisicos` 2/3 -> +1,667 puntos de los 3,3333 de margen")
-    print("  . y no se conecta: R174 pide el plan, no la ejecucion (11.4 del prompt)")
+    print("  . the Jetson route, with its four fields (R174):")
+    print("    criterion     ARM64 compiles and `docker/test-failover.sh` is green on two nodes")
+    print("    date          round 102, when the holder connects the machine")
+    print("    if it fails   it closes `falsified` with its table and the next route takes over")
+    print("    cost          16,0 h of work plus the hardware, which is already bought")
+    print("    figure        `nodos_fisicos` 2/3 -> +1,667 of the 3,3333 of margin")
+    print("  . and it is not connected: R174 asks for the plan, not the execution")
     return 0
 
 
