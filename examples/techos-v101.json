@@ -1,0 +1,137 @@
+{
+ "_about": "R190 y R176: los dos techos de la ronda 101, con `versatilidad` nombrada dentro del bloque de software y con su clase. El techo cobrable es 22,56 y el de software 89,6674; los dos se derivan de los margenes vivos de la formula, no de una tabla",
+ "_generated_by": "python scripts/techos-v101.py --escribe",
+ "ronda": 101,
+ "tickets": [
+  "T4",
+  "T12"
+ ],
+ "generaciones": 0,
+ "por_que_cero_generaciones": "se lee la formula viva y se agrupan sus margenes; no se genera ni un token (R138)",
+ "la_vara": {
+  "techo": "100 - capacidad",
+  "de_donde_sale": "examples/techo-v95.json · ronda 95, conservada y no reinventada",
+  "se_declara_antes": "los tres bloques y la clase de cada cero estan en las constantes de este generador, escritas antes de leer un solo margen (R176)"
+ },
+ "capacidad": 70.44,
+ "techo_total": 29.56,
+ "techo_cobrable": 22.56,
+ "techo_cobrable_si_el_control_no_separa": 20.56,
+ "techo_de_software": {
+  "que_es": "la capacidad si cada item que se puede mover con trabajo de software saturase. **No es un maximo simultaneo** (R126): los items compiten entre si",
+  "capacidad": 70.44,
+  "margen_que_suma": 19.2274,
+  "techo": 89.6674,
+  "los_items": {
+   "calidad_del_banco": {
+    "margen": 1.9672,
+    "clase": null
+   },
+   "tareas_compuestas_resueltas": {
+    "margen": 3.9836,
+    "clase": null
+   },
+   "supervivencia_al_fallo": {
+    "margen": 0.8333,
+    "clase": null
+   },
+   "estabilidad_de_la_politica": {
+    "margen": 0.1925,
+    "clase": null
+   },
+   "tokens_por_tarea": {
+    "margen": 1.859,
+    "clase": null
+   },
+   "ttft_p50": {
+    "margen": 0.3571,
+    "clase": null
+   },
+   "streaming_first": {
+    "margen": 0.2313,
+    "clase": null
+   },
+   "acierto_del_banco": {
+    "margen": 1.3,
+    "clase": null
+   },
+   "calibracion": {
+    "margen": 1.3196,
+    "clase": null
+   },
+   "cobertura_de_categorias": {
+    "margen": 0.2858,
+    "clase": null
+   },
+   "robustez_en_dificil": {
+    "margen": 1.898,
+    "clase": null
+   },
+   "capacidad_solo_tejido": {
+    "margen": 3.0,
+    "clase": "medido_y_cero"
+   },
+   "versatilidad": {
+    "margen": 2.0,
+    "clase": "medido_y_cero"
+   }
+  },
+  "la_diferencia_con_la_ronda_99": {
+   "ronda_99": 87.6674,
+   "ronda_101": 89.6674,
+   "delta": 2.0,
+   "por_que": "la ronda 99 dejo `versatilidad` en un bloque «sin clasificar» y su techo salio 2,00 puntos por debajo de su propia aritmetica. El item no es nuevo: estaba en la formula con nombre, peso 0,02 y margen 2,00"
+  },
+  "cruce_de_r38": {
+   "r38": 70.92,
+   "techo": 89.6674,
+   "cruza": true
+  }
+ },
+ "techo_de_hardware": {
+  "que_es": "la capacidad si ademas se comprara o encendiera la maquina que falta",
+  "margen_que_suma": 3.3333,
+  "techo": 73.7733,
+  "los_items": {
+   "nodos_fisicos": 3.3333
+  },
+  "bloqueado": "a este equipo no se le puede anadir el segundo nodo (R10)"
+ },
+ "margen_no_cobrable": {
+  "cobertura_coste": {
+   "margen": 4.0,
+   "clase": "por_construccion",
+   "por_que": "su numerador es cero por construccion: el coste de componer ya no se paga en ninguna categoria del banco, y subirlo exige un banco nuevo"
+  },
+  "coherencia": {
+   "margen": 3.0,
+   "clase": "retirado_por_su_control",
+   "por_que": "retirada por su propio control negativo en la ronda 87: el eje no distingue su senal de la barajada"
+  }
+ },
+ "versatilidad": {
+  "margen": 2.0,
+  "clase": "medido_y_cero",
+  "bloque": "software",
+  "entra_en_el_techo_de_software": true,
+  "entra_en_el_techo_cobrable": false,
+  "control_degenerado": true,
+  "control": {
+   "senal_real": 0.0,
+   "senal_con_barajado": 0.0,
+   "fuente": "examples/eje-versatilidad-v87.json",
+   "entra_en_la_formula": true
+  },
+  "por_que_la_clase_es_medido_y_cero": "H1 lo mide dos veces y lo pierde dos veces: `matematicas` 0,6533 contra 0,7446 y `razonamiento` 0,4431 contra 0,5696. No es un cero de contabilidad",
+  "que_lo_desbloquea": "ganar una de las dos categorias. En cuanto la gane, el control negativo tiene senal que barajar, R121 se vuelve aplicable y R196 deja de descontarlo"
+ },
+ "r38": {
+  "base": 68.92,
+  "objetivo": 70.92,
+  "capacidad": 70.44,
+  "falta": 0.48,
+  "lo_que_la_ronda_tiene_que_poner": 0.48,
+  "por_que_no_lo_paga_el_techo": "un techo no es un plan: faltan 0,48 puntos y el unico item que los puede poner sin banco nuevo es `versatilidad`, a +1,00 por categoria ganada"
+ },
+ "lo_que_esto_no_cubre": "la simultaneidad de los margenes. Cada item se mide con el resto quieto y subir uno suele costar tokens o calidad en otro: el techo es una cota, no un plan (R126)"
+}

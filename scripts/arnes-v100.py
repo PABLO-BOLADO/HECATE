@@ -107,14 +107,20 @@ class _Memoria(ctypes.Structure):
 
 
 def _ram() -> dict[str, float]:
-    """Total and available RAM in GiB, through `GlobalMemoryStatusEx`."""
+    """Total and available RAM in GiB, and the used fraction as a percentage (R194).
+
+    `ram_pct` exists because `R194` demands a **named key per resource**: a utilisation artefact
+    that publishes two percentages under one key loses one of them silently, which is what happened
+    to the GPU in this file's first version.
+    """
     estado = _Memoria()
     estado.dwLength = ctypes.sizeof(_Memoria)
     if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(estado)):  # type: ignore[attr-defined]
-        return {"total_gib": 0.0, "libre_gib": 0.0}
+        return {"total_gib": 0.0, "libre_gib": 0.0, "ram_pct": 0.0}
     return {
         "total_gib": round(estado.ullTotalPhys / 1024**3, 2),
         "libre_gib": round(estado.ullAvailPhys / 1024**3, 2),
+        "ram_pct": float(estado.dwMemoryLoad),
     }
 
 
@@ -205,18 +211,25 @@ class _Muestreador:
         gpu = [m["gpu_pct"] for m in self.muestras if isinstance(m.get("gpu_pct"), int)]
         cpu = [m["cpu_pct"] for m in self.muestras if isinstance(m.get("cpu_pct"), float)]
         libre = [m["libre_gib"] for m in self.muestras]
+        ram = [m["ram_pct"] for m in self.muestras if isinstance(m.get("ram_pct"), float)]
         vram = [m["vram_usada_mib"] for m in self.muestras if "vram_usada_mib" in m]
         return {
             "muestras": len(self.muestras),
             "gpu_pct_mediana": round(statistics.median(gpu), 1) if gpu else None,
             "gpu_pct_max": max(gpu) if gpu else None,
             "cpu_pct_mediana": round(statistics.median(cpu), 1) if cpu else None,
+            "ram_pct_mediana": round(statistics.median(ram), 1) if ram else None,
             "ram_libre_gib_mediana": round(statistics.median(libre), 2) if libre else None,
             "vram_usada_mib_mediana": round(statistics.median(vram), 1) if vram else None,
             "metodo": (
                 "GPU: nvidia-smi --query-gpu=utilization.gpu cada 50 ms. CPU: GetSystemTimes "
-                "entre dos lecturas separadas 1 s. RAM: GlobalMemoryStatusEx. Sin psutil: el "
-                "paquete no esta instalado y la puerta no instala nada para medir"
+                "entre dos lecturas separadas 1 s. RAM: GlobalMemoryStatusEx, dwMemoryLoad. Sin "
+                "psutil: el paquete no esta instalado y la puerta no instala nada para medir"
+            ),
+            "claves_separadas": (
+                "R194: gpu_pct, cpu_pct y ram_pct llevan nombre propio. Una primera version de "
+                "este fichero publicaba el porcentaje de la GPU y el de la CPU bajo la misma clave "
+                "`pct`, y el segundo borraba al primero"
             ),
         }
 
@@ -671,14 +684,58 @@ def cuello() -> int:
         print("  . el cuello es el arnes: la inferencia ya no domina la peticion")
     print(f"  . cuota del arnes: {datos['cuota_del_arnes_pct']} % (P3 pide >= 50 %)")
     util = EJ / "utilizacion-v100.json"
+    cuadro: dict[str, Any] | None = None
     if util.is_file():
         u = json.loads(util.read_text(encoding="utf-8"))
+        if u.get("medido"):
+            cuadro = {
+                "gpu_pct": u.get("gpu_pct_mediana"),
+                "cpu_pct": u.get("cpu_pct_mediana"),
+                "ram_pct": u.get("ram_pct_mediana"),
+                "metodo": u.get("metodo"),
+                "fuente": "examples/utilizacion-v100.json",
+                "medido_en": "--utilizacion",
+            }
+    if cuadro is not None:
         print(
-            f"  . utilizacion durante la medida: GPU {u.get('gpu_pct_mediana')} % · "
-            f"CPU {u.get('cpu_pct_mediana')} % · RAM libre {u.get('ram_libre_gib_mediana')} GiB"
+            f"  . utilizacion durante la medida: GPU {cuadro['gpu_pct']} % · "
+            f"CPU {cuadro['cpu_pct']} % · RAM {cuadro['ram_pct']} %"
         )
     else:
         print("  . sin cuadro de utilizacion: el cuello es un CANDIDATO, no un cuello (R191)")
+
+    # R191 · el veredicto se **publica**, no solo se imprime. Hasta aqui `cuello()` imprimia y
+    # devolvia 0, y `examples/arnes-v100.json` no llevaba ni `cuello` ni `candidato`: la regla
+    # pedia en el artefacto un campo que el unico escritor del artefacto no escribia. Un veredicto
+    # que solo sale por la consola no lo lee nadie despues, y el operador que no estaba delante no
+    # lo puede reconstruir. Si hay cuadro de utilizacion se nombra `cuello` y viaja el cuadro; si
+    # no lo hay, se nombra `candidato` y se declara por que.
+    if cuadro is not None:
+        datos["cuello"] = mayor[0]
+        datos["utilizacion"] = cuadro
+        datos.pop("candidato", None)
+        datos.pop("por_que_no_hay_cuadro", None)
+    else:
+        datos["candidato"] = mayor[0]
+        datos.pop("cuello", None)
+        datos.pop("utilizacion", None)
+        datos["por_que_no_hay_cuadro"] = (
+            "no existe examples/utilizacion-v100.json o no se midio: sin la utilizacion al lado, "
+            "lo unico honesto es llamarlo candidato (R191)"
+        )
+    datos["veredicto_R191"] = {
+        "dictado_por": ".venv/Scripts/python.exe scripts/arnes-v100.py --cuello",
+        "etapa_mayor": mayor[0],
+        "etapa_mayor_ms": mayor[1],
+        "etapa_mayor_pct_de_la_peticion": round(100.0 * mayor[1] / total, 3),
+        "como_se_eligio": (
+            "la etapa mayor de la tabla de capas, nombrada despues de medir y nunca antes (R134)"
+        ),
+    }
+    SALIDA.write_text(
+        json.dumps(datos, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
+    print(f"  . escrito {SALIDA.relative_to(RAIZ)} con `{'cuello' if cuadro else 'candidato'}`")
     return 0
 
 

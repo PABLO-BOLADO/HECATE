@@ -1,0 +1,850 @@
+{
+ "ronda": 101,
+ "base": "v4.3.17 (3a87168)",
+ "tickets_declarados": 72,
+ "fases_declaradas": 7,
+ "reparto_declarado_en_el_prompt": [
+  8,
+  16,
+  10,
+  10,
+  14,
+  6,
+  8
+ ],
+ "reparto_contado_en_el_libro": [
+  8,
+  16,
+  10,
+  10,
+  14,
+  6,
+  8
+ ],
+ "presupuesto_declarado": 80,
+ "generaciones_por_fase": 80,
+ "margen_declarado": 0,
+ "nota_de_estados": "Los tickets y las fases no empezados usan `abierto`, no `pendiente`: R131 prohibe `pendiente`. Al cerrar, `cerrado` si la hipotesis se confirmo, `falsado` si se midio y no, `propuesta_con_ADR` si no se ejecuto. R51: los tres con su tabla o sus campos.",
+ "nota_de_comandos": "Cada ticket nace con el comando de la puerta de su fase y el acta de su fase como artefacto. Al cerrarlo se sustituyen por el artefacto propio y su comando literal, que es lo que R29 exige.",
+ "nota_hallazgo_ledger": "El T8 del prompt 101 manda `python scripts/estado-ronda.py --ronda 101`, y ese script es de SOLO LECTURA: su `main()` no lee un solo argumento de escritura. Es la cuarta ronda con el mismo comando inexistente. El libro se abre con este generico, que ya existe desde la ronda 96 y toma el plan como dato",
+ "nota_de_conteo": "El prompt declara 72 tickets en siete fases y su §7 los escribe uno a uno: 8+16+10+10+14+6+8 = 72, y los rangos van de T1 a T72 sin saltos ni repetidos. El reparto del libro coincide con el del prompt, que es lo que R130 comprueba",
+ "nota_de_horas": null,
+ "est_h_suma_de_las_cabeceras": 66,
+ "siguiente_fase": 0,
+ "cerrada": false,
+ "fases": [
+  {
+   "id": 0,
+   "titulo": "Fase 0 · Baseline, the budget closed and the predictions",
+   "tickets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-0-closures-v101.md",
+   "verificado_con": "python scripts/check-fase.py 0",
+   "est_h": 4,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": ""
+  },
+  {
+   "id": 1,
+   "titulo": "Fase 1 · The tissue against the best cell",
+   "tickets": [
+    "T9",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "T20",
+    "T21",
+    "T22",
+    "T23",
+    "T24"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "verificado_con": "python scripts/check-fase.py 1",
+   "est_h": 16,
+   "real_h": null,
+   "generaciones": 40,
+   "sha": ""
+  },
+  {
+   "id": 2,
+   "titulo": "Fase 2 · The judge that can hang a node",
+   "tickets": [
+    "T25",
+    "T26",
+    "T27",
+    "T28",
+    "T29",
+    "T30",
+    "T31",
+    "T32",
+    "T33",
+    "T34"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v101.md",
+   "verificado_con": "python scripts/check-fase.py 2",
+   "est_h": 10,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": ""
+  },
+  {
+   "id": 3,
+   "titulo": "Fase 3 · n_probs: the confidence that is a constant today",
+   "tickets": [
+    "T35",
+    "T36",
+    "T37",
+    "T38",
+    "T39",
+    "T40",
+    "T41",
+    "T42",
+    "T43",
+    "T44"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v101.md",
+   "verificado_con": "python scripts/check-fase.py 3",
+   "est_h": 8,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": ""
+  },
+  {
+   "id": 4,
+   "titulo": "Fase 4 · The two-node pre-flight",
+   "tickets": [
+    "T45",
+    "T46",
+    "T47",
+    "T48",
+    "T49",
+    "T50",
+    "T51",
+    "T52",
+    "T53",
+    "T54",
+    "T55",
+    "T56",
+    "T57",
+    "T58"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "verificado_con": "python scripts/check-fase.py 4",
+   "est_h": 16,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": ""
+  },
+  {
+   "id": 5,
+   "titulo": "Fase 5 · The speed that is already saturated, and what can be charged",
+   "tickets": [
+    "T59",
+    "T60",
+    "T61",
+    "T62",
+    "T63",
+    "T64"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v101.md",
+   "verificado_con": "python scripts/check-fase.py 5",
+   "est_h": 6,
+   "real_h": null,
+   "generaciones": 40,
+   "sha": ""
+  },
+  {
+   "id": 6,
+   "titulo": "Fase 6 · The closure and the release",
+   "tickets": [
+    "T65",
+    "T66",
+    "T67",
+    "T68",
+    "T69",
+    "T70",
+    "T71",
+    "T72"
+   ],
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v101.md",
+   "verificado_con": "python scripts/check-fase.py 6",
+   "est_h": 6,
+   "real_h": null,
+   "generaciones": 0,
+   "sha": ""
+  }
+ ],
+ "tickets": [
+  {
+   "id": "T1",
+   "fase": 0,
+   "titulo": "The thirteen figures, reproduced one by one",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-0-closures-v101.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T2",
+   "fase": 0,
+   "titulo": "The disagreement between the prompt and the tree, before a line is touched",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-0-closures-v101.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T3",
+   "fase": 0,
+   "titulo": "The twelve plan debts, with their order reproduced",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-0-closures-v101.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T4",
+   "fase": 0,
+   "titulo": "The collectable and software ceilings, with versatilidad named",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-0-closures-v101.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T5",
+   "fase": 0,
+   "titulo": "The 1412 against 1422 Rust tests, resolved or declared",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-0-closures-v101.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T6",
+   "fase": 0,
+   "titulo": "The 980 budget, closed to zero",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-0-closures-v101.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T7",
+   "fase": 0,
+   "titulo": "The seven predictions, sealed",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-0-closures-v101.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T8",
+   "fase": 0,
+   "titulo": "The round-101 book, without touching round 100's",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-0-closures-v101.md",
+   "comando": "python scripts/check-fase.py 0",
+   "estimado_h": 0.5
+  },
+  {
+   "id": "T9",
+   "fase": 1,
+   "titulo": "The ablation, re-measured before anything is added",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T10",
+   "fase": 1,
+   "titulo": "The starting delta, with its resolution",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T11",
+   "fase": 1,
+   "titulo": "The specialist, with its niche declared before it is built",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T12",
+   "fase": 1,
+   "titulo": "The specialist, built and in the pool",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T13",
+   "fase": 1,
+   "titulo": "Its 40 answers in the two banks -- 40 generations",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T14",
+   "fase": 1,
+   "titulo": "The tissue, recomposed with the new cell",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T15",
+   "fase": 1,
+   "titulo": "Who is the best cell now?",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T16",
+   "fase": 1,
+   "titulo": "The delta per category and the count of categories won",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T17",
+   "fase": 1,
+   "titulo": "The negative control, exercised for the first time",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T18",
+   "fase": 1,
+   "titulo": "R121 decides: the axis pays or is retired",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T19",
+   "fase": 1,
+   "titulo": "The axis ADR, with its table",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T20",
+   "fase": 1,
+   "titulo": "The R196 check, demonstrated red",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T21",
+   "fase": 1,
+   "titulo": "real-progress.md with the new figure or with the fall",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T22",
+   "fase": 1,
+   "titulo": "The name of the mechanism, in the act's row",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T23",
+   "fase": 1,
+   "titulo": "The partial: if P1 holds and P2 does not, the axis does not pay",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T24",
+   "fase": 1,
+   "titulo": "The phase publishes its own shortfall",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-1-closures-v101.md",
+   "comando": "python scripts/check-fase.py 1",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T25",
+   "fase": 2,
+   "titulo": "The hang, reproduced with its test",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v101.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T26",
+   "fase": 2,
+   "titulo": "The deadline on the read",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v101.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T27",
+   "fase": 2,
+   "titulo": "The I/O out of the async runtime",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v101.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T28",
+   "fase": 2,
+   "titulo": "The test that proves /health answers with a hung sidecar",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v101.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T29",
+   "fase": 2,
+   "titulo": "The scoring, from three calls to one",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v101.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T30",
+   "fase": 2,
+   "titulo": "The score, computed once and carried",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v101.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T31",
+   "fase": 2,
+   "titulo": "The reviewer, chosen by something other than the alphabet",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v101.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T32",
+   "fase": 2,
+   "titulo": "The local quality id, which probably never finds",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v101.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T33",
+   "fase": 2,
+   "titulo": "The judge artefact, with the utilisation alongside",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v101.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T34",
+   "fase": 2,
+   "titulo": "The R194 check, demonstrated red",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-2-closures-v101.md",
+   "comando": "python scripts/check-fase.py 2",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T35",
+   "fase": 3,
+   "titulo": "The body to the engine, with what it does not carry today",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v101.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T36",
+   "fase": 3,
+   "titulo": "n_probs requested and read, without changing the contract",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v101.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T37",
+   "fase": 3,
+   "titulo": "The mean log-probability, as a measure of confidence",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v101.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T38",
+   "fase": 3,
+   "titulo": "The AUC against resuelta, over the 840 rows that already exist -- 0 generations",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v101.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T39",
+   "fase": 3,
+   "titulo": "The risk-coverage curve",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v101.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T40",
+   "fase": 3,
+   "titulo": "The two discarded candidates, named and measured",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v101.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T41",
+   "fase": 3,
+   "titulo": "The verdict: n_probs serves the contract or it does not",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v101.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T42",
+   "fase": 3,
+   "titulo": "What round 102 will need, written and not started",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v101.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T43",
+   "fase": 3,
+   "titulo": "The artefact, with its backend and its model",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v101.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T44",
+   "fase": 3,
+   "titulo": "The R197 check, demonstrated red",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-3-closures-v101.md",
+   "comando": "python scripts/check-fase.py 3",
+   "estimado_h": 0.8
+  },
+  {
+   "id": "T45",
+   "fase": 4,
+   "titulo": "The replicated-read ids, with their collision reproduced",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T46",
+   "fase": 4,
+   "titulo": "The id, with the node inside",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T47",
+   "fase": 4,
+   "titulo": "The sidecar path, resolved at run time",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T48",
+   "fase": 4,
+   "titulo": "Two nodes, two judges: the test that proves it",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T49",
+   "fase": 4,
+   "titulo": "The schema of the text between nodes: the proposal, with its ADR",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T50",
+   "fase": 4,
+   "titulo": "The version, demanded and rejected when it does not match",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T51",
+   "fase": 4,
+   "titulo": "The peer's https, with its decision",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T52",
+   "fase": 4,
+   "titulo": "The two-node test that proves the isolation",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T53",
+   "fase": 4,
+   "titulo": "The Jetson plan, with its four fields",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T54",
+   "fase": 4,
+   "titulo": "The command that is needed on day one, literal",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T55",
+   "fase": 4,
+   "titulo": "The list of what the Jetson unblocks, with its price",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T56",
+   "fase": 4,
+   "titulo": "The multi-node artefact, with what reproduced and what did not",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T57",
+   "fase": 4,
+   "titulo": "The R198 check, demonstrated red",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T58",
+   "fase": 4,
+   "titulo": "The phase closes with the four verdicts",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-4-closures-v101.md",
+   "comando": "python scripts/check-fase.py 4",
+   "estimado_h": 1.14
+  },
+  {
+   "id": "T59",
+   "fase": 5,
+   "titulo": "The ADR of the regime change of the latency artefact",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v101.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T60",
+   "fase": 5,
+   "titulo": "The three that are missing, measured with the GPU or declared",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v101.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T61",
+   "fase": 5,
+   "titulo": "ttft_p50: 60,2 ms against a target of 150",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v101.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T62",
+   "fase": 5,
+   "titulo": "streaming_first: the same number, and that is why it is not charged",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v101.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T63",
+   "fase": 5,
+   "titulo": "The concurrency curve, with repetition",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v101.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T64",
+   "fase": 5,
+   "titulo": "The R195 check, demonstrated red",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-5-closures-v101.md",
+   "comando": "python scripts/check-fase.py 5",
+   "estimado_h": 1.0
+  },
+  {
+   "id": "T65",
+   "fase": 6,
+   "titulo": "The seven predictions, one per row, read from their artefact",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v101.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T66",
+   "fase": 6,
+   "titulo": "The ticket counter, generated from the book",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v101.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T67",
+   "fase": 6,
+   "titulo": "The language census, measured and not touched",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v101.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T68",
+   "fase": 6,
+   "titulo": "The closing capacity and the distribution of what was missing",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v101.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T69",
+   "fase": 6,
+   "titulo": "The four gate numbers, in the same commit",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v101.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T70",
+   "fase": 6,
+   "titulo": "The handover, with owner, date and criterion",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v101.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T71",
+   "fase": 6,
+   "titulo": "The release decision, with the arithmetic in front",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v101.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.75
+  },
+  {
+   "id": "T72",
+   "fase": 6,
+   "titulo": "The tag, checked with git ls-remote",
+   "estado": "abierto",
+   "artefacto": "docs/operations/fase-6-closures-v101.md",
+   "comando": "python scripts/check-fase.py 6",
+   "estimado_h": 0.75
+  }
+ ]
+}

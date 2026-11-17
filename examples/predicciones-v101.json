@@ -1,0 +1,113 @@
+{
+ "_about": "Las siete predicciones de la ronda 101, selladas antes de la primera generacion (R12, R72). El veredicto vive FUERA de este fichero, en `examples/predicciones-v101-resultado.json`, que cita este sello",
+ "_generated_by": "python scripts/predicciones-v101.py --sella",
+ "ronda": 101,
+ "fecha_del_sello": "2026-11-18",
+ "por_que_antes": "el presupuesto de la ronda son 120 generaciones y ninguna se ha gastado todavia: el sello se escribe antes de la primera, no despues de ver el resultado",
+ "cuerpo": {
+  "predicciones": [
+   {
+    "id": "P1",
+    "prediccion": "el tejido gana >= 1 de 2 categorias contra la mejor celula sola",
+    "criterio_de_falsacion": "0 de 2 -> se publica el delta de cada categoria y R38 no se paga por esta via",
+    "que_la_mide": "examples/versatilidad-v101.json",
+    "cociente": null,
+    "por_que_no_hay_cociente": "el criterio es un recuento de categorias ganadas, no un cociente entre dos medidas",
+    "resolucion": {
+     "n": 2,
+     "minimo_detectable": "2 de 2",
+     "por_que": "con n = 2 no hay prueba de dos colas que distinga 1 de 2 de azar, y se dice antes de medir (R73). P1 pide 1 de 2 como movimiento de la nota, no como significancia"
+    },
+    "lo_que_cuesta_si_falla": "R38 no se paga: el unico item que puede poner los 0,48 puntos sin banco nuevo es este"
+   },
+   {
+    "id": "P2",
+    "prediccion": "el control negativo separa: senal real > 0 y senal barajada = 0",
+    "criterio_de_falsacion": "las dos iguales -> R121 retira el eje con ADR y su peso no se redistribuye",
+    "que_la_mide": "examples/versatilidad-v101.json",
+    "cociente": null,
+    "por_que_no_hay_cociente": "se comparan dos senales de la misma corrida y con el mismo instrumento: la resta no cruza condiciones",
+    "resolucion": {
+     "n": 2,
+     "minimo_detectable": "una categoria ganada, que es lo unico que da senal que barajar",
+     "por_que": "con 0 de 2 la senal real y la barajada son ambas cero y el control no distingue nada (R196): es el estado en que el eje lleva desde la ronda 87"
+    },
+    "es_la_misma_apuesta_que_P1": "P1 y P2 son la misma apuesta vista dos veces: ganar sin control no paga. Si P1 se cumple y P2 falla, la ronda cierra plana y su resultado es que el eje no medía lo que decía, que es más valioso que el punto"
+   },
+   {
+    "id": "P3",
+    "prediccion": "el nodo no se cuelga con un sidecar que acepta y no contesta",
+    "criterio_de_falsacion": "se cuelga -> el `spawn_blocking` + plazo no basto y se publica el plazo medido",
+    "que_la_mide": "examples/juez-v101.json",
+    "cociente": null,
+    "por_que_no_hay_cociente": "el criterio es un si/no con un plazo, no un cociente",
+    "resolucion": {
+     "n": 3,
+     "minimo_detectable": "una llamada de tres que exceda el plazo",
+     "por_que": "tres llamadas seguidas al juez con el sidecar colgado: si la primera no cuelga y las tres contestan, el candado no se retiene"
+    },
+    "el_defecto_que_cierra": "`embedding_judge_rpc.rs` hace E/S bloqueante bajo un `std::sync::Mutex` y `read_exact` sin plazo, y `spawn_blocking` aparece 0 veces en `ingress.rs`"
+   },
+   {
+    "id": "P4",
+    "prediccion": "la log-probabilidad media separa resueltas de no resueltas con AUC >= 0,65",
+    "criterio_de_falsacion": "< 0,65 -> `n_probs` no es la confianza que el contrato necesita y la 102 cambia de mecanismo",
+    "que_la_mide": "examples/logprob-v101.json",
+    "cociente": null,
+    "por_que_no_hay_cociente": "el AUC no es un cociente de dos medidas: es una probabilidad de orden sobre 840 filas",
+    "resolucion": {
+     "n": 840,
+     "minimo_detectable": "0,65 de AUC con el intervalo al lado",
+     "por_que": "las 840 filas ya existen y no se generan: la resolucion viene del tamano del banco puntuado, no de tokens nuevos"
+    },
+    "generaciones": 0
+   },
+   {
+    "id": "P5",
+    "prediccion": "los cuatro defectos multi-nodo se reproducen con dos nodos simulados",
+    "criterio_de_falsacion": "no se reproducen -> el defecto no era el que la auditoria decia y se publica",
+    "que_la_mide": "examples/multi-nodo-v101.json",
+    "cociente": null,
+    "por_que_no_hay_cociente": "el criterio es un recuento de defectos reproducidos sobre 4",
+    "resolucion": {
+     "n": 4,
+     "minimo_detectable": "1 de 4",
+     "por_que": "cada defecto se reproduce o no se reproduce por separado y su reproduccion se publica una a una: el recuento no promedia nada"
+    },
+    "declarado_como_simulado": "los dos nodos son procesos en la misma maquina, no dos maquinas (R10): lo simulado se declara simulado y no se publica como medido en hardware"
+   },
+   {
+    "id": "P6",
+    "prediccion": "la capacidad de cierre es >= 70,92 y se emite v4.4.0",
+    "criterio_de_falsacion": "< 70,92 -> release parche y se publica el reparto de lo que falto con su base",
+    "que_la_mide": "examples/release-v101.json",
+    "cociente": null,
+    "por_que_no_hay_cociente": "es una comparacion contra un umbral fijo, no un cociente",
+    "resolucion": {
+     "n": 1,
+     "minimo_detectable": "0,01 puntos, que es la resolucion de la formula",
+     "por_que": "la capacidad se publica con dos decimales y la falta es 0,48: el delta minimo de la formula esta muy por debajo de lo que hay que mover"
+    },
+    "base": 70.44,
+    "objetivo": 70.92,
+    "falta_al_sellar": 0.48
+   },
+   {
+    "id": "P7",
+    "prediccion": "las 980 pendientes cierran en 0",
+    "criterio_de_falsacion": "> 0 -> R124 bloquea la 102 y se publica el bloqueo",
+    "que_la_mide": "examples/presupuesto-v101.json",
+    "cociente": null,
+    "por_que_no_hay_cociente": "es un recuento de generaciones, no un cociente",
+    "resolucion": {
+     "n": 980,
+     "minimo_detectable": "1 generacion",
+     "por_que": "la unidad es entera y no hay redondeo: pendiente 0 o no lo es"
+    }
+   }
+  ]
+ },
+ "veredicto_fuera_del_sello": "examples/predicciones-v101-resultado.json",
+ "serializacion": "sha256(json.dumps(cuerpo, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False))",
+ "sha256_del_cuerpo": "f968f3082fbe5ff309a1a974d8f236d9d962a3df8f537cb01b23e597ca8875e5"
+}

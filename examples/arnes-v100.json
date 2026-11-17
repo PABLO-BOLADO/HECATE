@@ -36,5 +36,21 @@
  "resolucion": "la delta minima detectable es 30.4 ms (ADR 0097). Con la GPU la peticion baja de 300 ms a decenas, asi que el arnes se mueve por encima de esa delta y es medible",
  "como_se_reparte": "cada capa es una medicion: inferencia es prompt_ms + predicted_ms que declara el servidor, tokenizacion y postproceso son el ida y vuelta de /tokenize y /detokenize, red es un eco TCP local y scheduling es el residuo que el cliente ve por encima del servidor. Ninguna capa se reparte en tercios iguales",
  "cumple_p3": false,
- "p3_umbral_pct": 50.0
+ "p3_umbral_pct": 50.0,
+ "cuello": "t_inferencia",
+ "utilizacion": {
+  "gpu_pct": 80.5,
+  "cpu_pct": 67.8,
+  "ram_pct": 60.0,
+  "metodo": "GPU: nvidia-smi --query-gpu=utilization.gpu cada 50 ms. CPU: GetSystemTimes entre dos lecturas separadas 1 s. RAM: GlobalMemoryStatusEx, dwMemoryLoad. Sin psutil: el paquete no esta instalado y la puerta no instala nada para medir",
+  "fuente": "examples/utilizacion-v100.json",
+  "medido_en": "--utilizacion"
+ },
+ "veredicto_R191": {
+  "dictado_por": ".venv/Scripts/python.exe scripts/arnes-v100.py --cuello",
+  "etapa_mayor": "t_inferencia",
+  "etapa_mayor_ms": 1326.42,
+  "etapa_mayor_pct_de_la_peticion": 96.624,
+  "como_se_eligio": "la etapa mayor de la tabla de capas, nombrada despues de medir y nunca antes (R134)"
+ }
 }

@@ -1,0 +1,53 @@
+{
+ "_about": "Ronda 101: las cinco reglas nuevas, cada una con un defecto inyectado y su EXIT=1. Una regla que no se ha visto morder no se sabe si comprueba",
+ "_generated_by": "python scripts/rojo-reglas-v101.py",
+ "ronda": 101,
+ "tickets": [
+  "T20",
+  "T34",
+  "T44",
+  "T57",
+  "T64"
+ ],
+ "generaciones": 0,
+ "casos": [
+  {
+   "bandera": "--solo-utilizacion-no-nula",
+   "artefacto": "utilizacion-v100.json",
+   "defecto_inyectado": "`gpu_pct_mediana: null` con la GPU presente y sin `ausente_porque`",
+   "exit_code": 1,
+   "muerde": true
+  },
+  {
+   "bandera": "--solo-curva-con-resolucion",
+   "artefacto": "concurrencia-v101.json",
+   "defecto_inyectado": "un punto con `repeticiones: 1` afirmando un factor de 3,834x",
+   "exit_code": 1,
+   "muerde": true
+  },
+  {
+   "bandera": "--solo-control-degenerado",
+   "artefacto": "eje-versatilidad-v101.json",
+   "defecto_inyectado": "senal real = barajada = 0, `control_degenerado` ausente y el margen cobrado",
+   "exit_code": 1,
+   "muerde": true
+  },
+  {
+   "bandera": "--solo-cociente-de-condiciones",
+   "artefacto": "predicciones-v101.json",
+   "defecto_inyectado": "un cociente con dos condiciones distintas declarado como `prediccion`",
+   "exit_code": 1,
+   "muerde": true
+  },
+  {
+   "bandera": "--solo-test-del-cuelgue",
+   "artefacto": "juez-v101.json",
+   "defecto_inyectado": "un defecto que puede colgar con el test nombrado y sin rojo demostrado",
+   "exit_code": 1,
+   "muerde": true
+  }
+ ],
+ "todas_muerden": true,
+ "cuantas": 5,
+ "restaurado": "cada artefacto se restaura en el mismo proceso: los que no existian se borran y el que existia se reescribe desde memoria"
+}

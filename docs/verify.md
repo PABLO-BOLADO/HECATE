@@ -56,11 +56,11 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-**171 pasos**, en orden y con aborto al primer fallo:
+**176 pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **171 / 166 / 164 / 159**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **176 / 171 / 169 / 164**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `171 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `176 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -237,6 +237,11 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 169 | **Un cuello se mide con el recurso ocioso al lado** (Regla 191). | `python scripts/check-rules.py --solo-recurso-ocioso` exige que si el artefacto nombra `cuello`, viaje `utilizacion` con `gpu_pct`, `cpu_pct`, `ram_pct` y `metodo`; y que si no la lleva, el campo se llame `candidato` y no `cuello`. El defecto que cierra: doce rondas llamaron cuello a cosas cuya utilización nunca se midió. Con GPU, que el arnés sea el cuello y que la tarjeta esté ociosa entre peticiones **se ven igual en un cronómetro** y se tratan distinto: el primero se paga optimizando software, el segundo comprando ocupación. |
 | 170 | **El laboratorio declara reparto y sobrecoste** (Regla 192). | `python scripts/check-rules.py --solo-laboratorio` exige que cada brazo de `examples/laboratorio-v100.json` publique `tokens_s_individual`, `tokens_s_agregado`, `n_celulas`, `reparto` y `sobrecoste_pct`. El defecto que cierra: «correr modelos en paralelo» puede **bajar** el agregado, porque dos procesos compitiendo por la misma VRAM y el mismo bus se reparten un recurso ya saturado. Publicar el agregado sin el individual esconde exactamente eso, y es la forma más fácil de que un laboratorio de cuatro silicios produzca un número que sube por el motivo equivocado. |
 | 171 | **El censo de lo escrito y no cableado** (Regla 193). | `python scripts/check-rules.py --solo-modulos-huerfanos` exige que `examples/huerfanos-v100.json` publique `modulos_huerfanos` **aunque sea cero**, y que cada módulo lleve `ruta`, `simbolo`, `llamadas_fuera` y un veredicto de los tres permitidos —`cablear`, `retirar_con_ADR`, `declarar_API`—. El defecto que cierra: la ronda 92 ganó +4,77 puntos cableando una línea que ya existía y desde entonces nadie volvió a preguntar cuántos módulos más están así. La bandera se llama `--solo-modulos-huerfanos` y **no** `--solo-huerfanos` porque esa ya existía para R29; se comprobó ejecutando las dos, porque dos reglas con una bandera significa que una no corre nunca. |
+| 172 | **La utilización no publica `null` de un recurso que trabaja** (Regla 194). | `python scripts/check-rules.py --solo-utilizacion-no-nula` exige que `examples/utilizacion-v100.json` publique `gpu_pct_mediana`, `cpu_pct_mediana` y `ram_pct_mediana` con **nombre propio**, y que un `null` solo sea legal con `ausente_porque` —el recurso no existe—. El defecto que cierra: la ronda 100 midió la GPU y publicó `gpu_pct_mediana: null` **mientras la tarjeta decodificaba al 95 %**; `_gpu_uso()` y `_cpu()` publicaban su porcentaje bajo la misma clave `pct`, el segundo spread borró al primero y el filtro que buscaba un `int` encontró un `float`. Una colisión de clave que borra una medida es peor que una clave ausente, porque la ausente se nota. |
+| 173 | **La curva lleva su repetición y su resolución** (Regla 195). | `python scripts/check-rules.py --solo-curva-con-resolucion` exige que **cada punto** de `examples/concurrencia-v100.json` publique `repeticiones`, `mediana` y `delta_minima`, y que un punto con menos de tres repeticiones se publique como `un_punto` y **no afirme un factor**. El defecto que cierra: la ronda 100 midió **3,834×** de 1 a 8 peticiones en vuelo con **una sola corrida por nivel**; es su hallazgo más valioso y no tiene resolución declarada, porque un punto único no distingue 3,834× de 3,2×. |
+| 174 | **Un control degenerado no cobra el eje** (Regla 196). | `python scripts/check-rules.py --solo-control-degenerado` exige que un eje con `senal_real` y `senal_con_barajado` **ambas cero** declare `control_degenerado: true` y que su margen **no cuente en el techo cobrable** mientras el control no se ejercite. El defecto que cierra: `eje-versatilidad-v87.json` publica `senal_real: 0.0`, `senal_con_barajado: 0.0`, `caida: 0.0` y `entra_en_la_formula: true`; con señal cero el control **no distingue nada** porque no hay nada que barajar, así que R121 no puede ni evaluarlo. Un control que existe y no gobierna no es un control. |
+| 175 | **El cociente declara las condiciones de sus dos términos** (Regla 197). | `python scripts/check-rules.py --solo-cociente-de-condiciones` exige que toda predicción derivada de un cociente publique **el modelo, la longitud de la respuesta y el back-end de cada término**; si los tres no coinciden, se publica como `orden_de_magnitud` y su falsación no cuenta como falsación del mecanismo. El defecto que cierra: la ronda 100 abrió con «el arnés pasará del 10 % al 53,8 %» y midió **10,8 %**; el 53,8 % salía de `324,00 ms / 10,4945`, donde el dividendo era el `t_inferencia` de la era CPU para ~20 tokens y el divisor se midió en **otro modelo**. Un cociente de dos medidas tomadas en condiciones distintas no predice una tercera. |
+| 176 | **Un defecto que cuelga se cierra con el test que lo reproduce** (Regla 198). | `python scripts/check-rules.py --solo-test-del-cuelgue` exige que todo defecto marcado `puede_colgar` en `examples/juez-v101.json` publique `test_que_lo_reproduce` y `rojo_demostrado: true`. El defecto que cierra: `embedding_judge_rpc.rs` hace E/S bloqueante bajo un `std::sync::Mutex` y `read_exact` **sin plazo**, y `spawn_blocking` aparece **0 veces** en `ingress.rs`; un sidecar colgado retiene el candado y el nodo deja de contestar, `/health` incluido. Ninguna ronda lo cerró porque ninguno de sus tests se cuelga: pasan todos con un sidecar sano. |
 
 Los pasos **158–161** son las cuatro reglas de la ronda 99, y las cuatro se demuestran en rojo a la vez
 con `python scripts/rojo-reglas-v99.py`: rompe el artefacto, exige el rojo, restaura y exige la vuelta a
@@ -405,8 +410,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **166**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **164**. Con los dos a `1`, quedan **159** (171 − 5 − 7, derivado por `verify.sh`). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **171**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **169**. Con los dos a `1`, quedan **164** (176 − 5 − 7, derivado por `verify.sh`). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

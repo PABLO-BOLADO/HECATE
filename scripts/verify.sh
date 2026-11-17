@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=171
+STEP_TOTAL=176
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -149,6 +149,12 @@ STEP_TOTAL=171
 #
 # Cuatro numeros, y el cuarto se deriva: **171/166/164/159**.
 #
+# **Ronda 101: cinco pasos nuevos, y la resta vuelve a acertar sola.** Las cinco reglas que la ronda
+# escribe (R194 a R198) nacen con su paso, las cinco son incondicionales, y las cuatro constantes
+# pasan a **176/171/169/164**. No hubo que tocar la derivacion: `STEP_TOTAL` subio a 176 y las dos
+# parciales se restan de el, que es exactamente para lo que existe desde la ronda 90. El 171 que
+# sobrevive en la segunda posicion no es una errata: es 176 menos los cinco pasos de Rust.
+#
 # Las tres parciales de la ronda 88 estan **medidas**, no restadas: `SKIP_PYTHON=1` se corrio y dio
 # 98, y los dos SKIP dieron 93. Las de la ronda 87 (93/91/80) no cuadraban con ninguna corrida
 # parcial --99-5=94, no 93, y 99-5-8=86, no 80-- y nadie lo noto porque solo se probaba el modo
@@ -185,10 +191,11 @@ STEP_TOTAL=171
 # mueve, y aqui se queda atras en la direccion que **no** se nota: anuncia menos de los que corre.
 # Ahora las dos parciales se restan de `STEP_TOTAL` con las dos constantes delante, y el modo
 # completo sigue siendo el que fija el total.
+# Ronda 101: otros cinco (R194 a R198), incondicionales, y pasan a **176/171/169/164**
 STEPS_DE_RUST=5
 STEPS_DE_PYTHON=7
 # El total **documentado**, congelado antes de que los SKIP lo recorten. `docs/verify.md` lista los
-# 171 pasos del modo completo, así que su tabla se compara con este número y no con el recortado.
+# 176 pasos del modo completo, así que su tabla se compara con este número y no con el recortado.
 STEP_TOTAL_DOCUMENTADO=$STEP_TOTAL
 if [[ "$SKIP_RUST" == "1" ]]; then
   STEP_TOTAL=$((STEP_TOTAL - STEPS_DE_RUST))
@@ -1609,7 +1616,7 @@ fi
 
 section "eje no invertido · si premia acertar menos, sale de la formula (R144)"
 if ! regla_con_hueco eje-no-invertido \
-  "la curva por k completa, el flag `invertido` y el peso sin redistribuir" \
+  "la curva por k completa, el flag «invertido» y el peso sin redistribuir" \
   "R144 declarada con su comando: python scripts/measure-curva-eje-v91.py"; then
   die "el eje se alimenta de una curva decreciente mientras las resueltas suben"
 fi
@@ -1630,7 +1637,7 @@ fi
 
 section "techo recalculado · la ronda que mueve un margen rehace la tabla (R147)"
 if ! regla_con_hueco techo-recalculado \
-  "tabla de margenes de hoy, delta del techo y `superado_por` si cambio" \
+  "tabla de margenes de hoy, delta del techo y «superado_por» si cambio" \
   "R147 declarada con su comando: python scripts/build-techo-v91.py"; then
   die "el techo de la ronda anterior se sigue citando como si fuera el de hoy"
 fi
@@ -1747,7 +1754,7 @@ fi
 
 section "la condicion de un item sale de su rampa, no del margen que hace falta (R162)"
 if ! regla_con_hueco condicion-rampa \
-  "la `a` de la condicion es la fila de 4 de 4 de una rampa ejecutada, y el techo en puntos se publica" \
+  "la «a» de la condicion es la fila de 4 de 4 de una rampa ejecutada, y el techo en puntos se publica" \
   "R162 declarada con su comando: python scripts/rampa-compuestas-v94.py"; then
   die "hay una condicion escrita con el margen y no con la rampa: la `a` que haria falta para el minor no es una medicion"
 fi
@@ -1936,7 +1943,7 @@ fi
 
 section "una capacidad declarada no enruta (R188)"
 if ! regla_con_hueco declarado-no-enruta \
-  "un campo con nivel `Declared` no produce una decision de aceleracion y la guarda esta en el camino" \
+  "un campo con nivel «Declared» no produce una decision de aceleracion y la guarda esta en el camino" \
   "R188 declarada con su comando: python scripts/check-rules.py --solo-declarado-no-enruta"; then
   die "una capacidad declarada esta enrutando, o la guarda de backend_selector.rs desaparecio"
 fi
@@ -1957,7 +1964,7 @@ fi
 
 section "un cuello se mide con el recurso ocioso al lado (R191)"
 if ! regla_con_hueco recurso-ocioso \
-  "si se nombra `cuello` viaja la utilizacion de GPU, CPU y RAM con su metodo; si no, se llama `candidato`" \
+  "si se nombra «cuello» viaja la utilizacion de GPU, CPU y RAM con su metodo; si no, se llama «candidato»" \
   "R191 declarada con su comando: python scripts/check-rules.py --solo-recurso-ocioso"; then
   die "se llama cuello a algo cuya utilizacion no se ha medido"
 fi
@@ -1974,6 +1981,41 @@ if ! regla_con_hueco modulos-huerfanos \
   "el censo se publica aunque sea cero, cada modulo lleva ruta, simbolo, llamadas fuera y un veredicto de los tres" \
   "R193 declarada con su comando: python scripts/check-rules.py --solo-modulos-huerfanos"; then
   die "nadie ha censado lo escrito y no cableado, o el censo no declara veredicto"
+fi
+
+section "la utilizacion no publica null de un recurso que trabaja (R194)"
+if ! regla_con_hueco utilizacion-no-nula \
+  "gpu_pct, cpu_pct y ram_pct llevan nombre propio, y un null solo es legal con ausente_porque" \
+  "R194 declarada con su comando: python scripts/check-rules.py --solo-utilizacion-no-nula"; then
+  die "la utilizacion publica null de un recurso presente: una clave que borra una medida"
+fi
+
+section "la curva lleva su repeticion y su resolucion (R195)"
+if ! regla_con_hueco curva-con-resolucion \
+  "cada punto publica repeticiones, mediana y delta_minima, y con menos de tres repeticiones no afirma un factor" \
+  "R195 declarada con su comando: python scripts/check-rules.py --solo-curva-con-resolucion"; then
+  die "una curva afirma un factor con un solo punto"
+fi
+
+section "un control degenerado no cobra el eje (R196)"
+if ! regla_con_hueco control-degenerado \
+  "senal real y barajada ambas cero declaran control_degenerado y su margen queda fuera del techo cobrable" \
+  "R196 declarada con su comando: python scripts/check-rules.py --solo-control-degenerado"; then
+  die "un eje con control degenerado se esta cobrando"
+fi
+
+section "el cociente declara las condiciones de sus dos terminos (R197)"
+if ! regla_con_hueco cociente-de-condiciones \
+  "modelo, longitud de respuesta y backend por termino; si no coinciden, es orden_de_magnitud" \
+  "R197 declarada con su comando: python scripts/check-rules.py --solo-cociente-de-condiciones"; then
+  die "una prediccion sale de un cociente entre condiciones distintas"
+fi
+
+section "un defecto que cuelga se cierra con el test que lo reproduce (R198)"
+if ! regla_con_hueco test-del-cuelgue \
+  "todo defecto con puede_colgar publica test_que_lo_reproduce y rojo_demostrado" \
+  "R198 declarada con su comando: python scripts/check-rules.py --solo-test-del-cuelgue"; then
+  die "un defecto que puede colgar un nodo se cierra sin test que reproduzca el cuelgue"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

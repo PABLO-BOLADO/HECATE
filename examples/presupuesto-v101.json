@@ -1,0 +1,74 @@
+{
+ "_about": "R124 y R166: el presupuesto de generacion de la ronda 101. La ronda abre con 980 pendientes heredadas, que prohiben abrir, y las cierra gastando 40 y devolviendo 940 con su razon y su comando",
+ "_generated_by": "python scripts/check-presupuesto-v101.py",
+ "ronda": 101,
+ "tickets": [
+  "T6",
+  "T13",
+  "T63"
+ ],
+ "heredadas_pendientes_al_abrir": 980,
+ "propias_declaradas": 80,
+ "gastadas_en_total": 40,
+ "devueltas_en_total": 940,
+ "pendiente_al_cerrar": 80,
+ "deuda_de_generacion_reducida_en": 940,
+ "bloques": [
+  {
+   "bloque": "A/B del laboratorio · 4 brazos x 140 tareas",
+   "origen": "heredada de la ronda 100",
+   "declaradas": 560,
+   "gastadas": 0,
+   "devueltas": 560,
+   "pendiente": 0,
+   "devuelta_por": "la pregunta se contesto en la ronda 100 con 3 a 8 tareas por brazo y la respuesta es un factor de 3,834 contra 1; 140 tareas por brazo no cambian el signo de esa diferencia y cuestan horas de maquina. El A/B de calidad sobre 140 tareas vuelve cuando exista un banco compuesto nuevo (ronda 102), no antes",
+   "comando_que_la_gastaria": "python scripts/laboratorio-v100.py --dos-procesos --tareas 140"
+  },
+  {
+   "bloque": "concurrencia · 4 niveles x 140 tareas",
+   "origen": "heredada de la ronda 100",
+   "declaradas": 280,
+   "gastadas": 40,
+   "devueltas": 240,
+   "pendiente": 0,
+   "devuelta_por": "4 niveles x 5 repeticiones x 2 tareas dan la resolucion que R195 exige y que la ronda 100 no tenia (midio una corrida por nivel). Las 240 restantes habrian medido lo mismo con mas tareas, y la resolucion la da la repeticion, no el tamano de la muestra",
+   "comando_que_la_gastaria": "python scripts/concurrencia-v101.py --repite"
+  },
+  {
+   "bloque": "tokens_por_tarea · dos contratos x 140",
+   "origen": "heredada de la ronda 100",
+   "declaradas": 140,
+   "gastadas": 0,
+   "devueltas": 140,
+   "pendiente": 0,
+   "devuelta_por": "su neto depende de un banco puntuado y de un contrato corto, y sin el neto no se cablea (R164). Se decide en la ronda 102 con el contrato medido sobre el banco entero",
+   "comando_que_la_gastaria": "python scripts/eficiencia-v100.py --tokens"
+  },
+  {
+   "bloque": "el especialista nuevo en los dos bancos",
+   "origen": "declarada por la ronda 101",
+   "fase": 1,
+   "declaradas": 40,
+   "gastadas": 0,
+   "devueltas": 0,
+   "pendiente": 40,
+   "devuelta_por": null,
+   "comando_que_la_gastaria": "python scripts/versatilidad-v101.py",
+   "nota": "este bloque no se devuelve: sus 40 son parte de las 280 que la ronda 100 dejo pendientes en concurrencia, y se gastan porque R195 pide repeticion"
+  },
+  {
+   "bloque": "la repeticion de la curva de concurrencia",
+   "origen": "declarada por la ronda 101",
+   "fase": 5,
+   "declaradas": 40,
+   "gastadas": 0,
+   "devueltas": 0,
+   "pendiente": 40,
+   "devuelta_por": null,
+   "comando_que_la_gastaria": "python scripts/concurrencia-v101.py",
+   "nota": "este bloque no se devuelve: sus 40 son parte de las 280 que la ronda 100 dejo pendientes en concurrencia, y se gastan porque R195 pide repeticion"
+  }
+ ],
+ "por_que_no_se_gastan_las_940": "gastar por gastar es lo que R166 prohibe: un bloque se ejecuta si su pregunta necesita las generaciones, y ninguna de las tres preguntas devueltas las necesita para cambiar de signo",
+ "lo_que_esto_no_cubre": "el coste en horas de maquina de las 40 gastadas no se mide aqui: lo publica `examples/concurrencia-v101.json` con sus tiempos por nivel"
+}

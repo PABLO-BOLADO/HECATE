@@ -9078,6 +9078,15 @@ COMPROBACIONES_TRADUCCION_SIN_REESCRITURA_R183 = (
 # ---------------------------------------------------------------------------------------------
 
 #: Los artefactos de velocidad de la ronda del silicio, los que llevan el backend declarado.
+#: Los artefactos que leen las cinco reglas de la ronda 101. Cada uno lo escribe un
+#: instrumento con su
+#: comando, y la regla lo publica cuando falta: un hueco sin comando no pasa.
+UTILIZACION_V101 = "examples/utilizacion-v100.json"
+CONCURRENCIA_V101 = "examples/concurrencia-v101.json"
+VERSATILIDAD_V101 = "examples/eje-versatilidad-v101.json"
+PREDICCIONES_V101 = "examples/predicciones-v101.json"
+JUEZ_V101 = "examples/juez-v101.json"
+
 VELOCIDAD_SILICIO = "examples/velocidad-v99.json"
 
 #: El artefacto del toolkit, que es donde se declara que se compilo y con que.
@@ -10019,6 +10028,321 @@ COMPROBACIONES_MODULOS_HUERFANOS_R193 = (
     ("regla 193 · el censo de lo escrito y no cableado", _modulos_huerfanos),
 )
 
+# ---------------------------------------------------------------------------------------------
+# Ronda 101 · R194 a R198 (ADRs 0253 a 0257)
+#
+# Las cinco nacen de un defecto que la ronda 100 midio en su propio instrumento o que una auditoria
+# encontro con su linea. Cada una se demuestra EN ROJO antes de darse por buena.
+# ---------------------------------------------------------------------------------------------
+
+
+def _utilizacion_no_nula() -> bool:
+    """R194: un recurso que esta trabajando no puede publicar `null`.
+
+    # El defecto que cierra
+
+    La ronda 100 midio la utilizacion de la GPU y publico `gpu_pct_mediana: null` **mientras la
+    tarjeta decodificaba al 95 %**. La causa no era el recurso: `_gpu_uso()` y `_cpu()` publicaban
+    su porcentaje bajo la misma clave `pct`, el segundo spread borro al primero, y el filtro que
+    buscaba un `int` encontro un `float`. Una colision de clave que borra una medida es peor que
+    una clave ausente, porque la ausente se nota.
+
+    # Lo que comprueba
+
+    1. El artefacto de utilizacion publica `gpu_pct`, `cpu_pct` y `ram_pct` con **nombre propio**.
+    2. Un `null` solo es legal si el recurso **no existe**, y entonces hay `ausente_porque` con su
+       motivo. Un `null` con el recurso presente es rojo.
+    """
+    ruta = RAIZ / UTILIZACION_V101
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 194",
+            [UTILIZACION_V101],
+            "ningun artefacto publica la utilizacion con una clave por recurso",
+            ".venv/Scripts/python.exe scripts/arnes-v100.py --utilizacion",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+    if datos.get("medido") is not True:
+        return _rama_ausente(
+            "regla 194",
+            [UTILIZACION_V101],
+            f"la utilizacion no se midio: {datos.get('por_que_no')}",
+            ".venv/Scripts/python.exe scripts/arnes-v100.py --utilizacion",
+        )
+    for clave, recurso in (
+        ("gpu_pct_mediana", "la GPU"),
+        ("cpu_pct_mediana", "la CPU"),
+        ("ram_pct_mediana", "la RAM"),
+    ):
+        if clave not in datos:
+            problemas.append(f"el artefacto no publica `{clave}` con nombre propio (R194.1)")
+            continue
+        if datos[clave] is None and not datos.get("ausente_porque"):
+            problemas.append(
+                f"`{clave}` es null y {recurso} existe: un null sin `ausente_porque` es borrar una "
+                "medida (R194.2)"
+            )
+    if problemas:
+        return _falla(
+            "regla 194", "la utilizacion publica null de un recurso que trabaja", problemas
+        )
+    print(
+        f"  . regla 194: GPU {datos.get('gpu_pct_mediana')} %, "
+        f"CPU {datos.get('cpu_pct_mediana')} %, "
+        f"RAM {datos.get('ram_pct_mediana')} % — tres claves, ninguna perdida"
+    )
+    return True
+
+
+COMPROBACIONES_UTILIZACION_NO_NULA_R194 = (
+    ("regla 194 · la utilizacion no publica null de un recurso vivo", _utilizacion_no_nula),
+)
+
+
+def _curva_con_resolucion() -> bool:
+    """R195: una curva se publica con su repeticion y su resolucion, o es un punto.
+
+    # El defecto que cierra
+
+    La ronda 100 midio **3,834x** de 1 a 8 peticiones en vuelo con **una sola corrida por
+    nivel**. Es
+    el hallazgo mas valioso de la ronda y no tiene resolucion declarada: un punto unico no distingue
+    3,834x de 3,2x.
+
+    # Lo que comprueba
+
+    1. Cada punto de la curva publica `repeticiones`, `mediana` y `delta_minima`.
+    2. Un punto con `repeticiones < 3` se publica como `un_punto` y **no puede afirmar un factor**.
+    """
+    ruta = RAIZ / CONCURRENCIA_V101
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 195",
+            [CONCURRENCIA_V101],
+            "ninguna curva de concurrencia publica su repeticion ni su resolucion",
+            ".venv/Scripts/python.exe scripts/concurrencia-v101.py --repite",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+    niveles = datos.get("niveles") or []
+    if not niveles:
+        problemas.append("el artefacto no publica `niveles`: no hay curva que comprobar (R195.1)")
+    for nivel in niveles:
+        etiqueta = f"nivel {nivel.get('nivel')}"
+        if "repeticiones" not in nivel:
+            problemas.append(f"{etiqueta}: no publica `repeticiones` (R195.1)")
+            continue
+        if "mediana" not in nivel:
+            problemas.append(f"{etiqueta}: no publica `mediana` (R195.1)")
+        if "delta_minima" not in nivel:
+            problemas.append(f"{etiqueta}: no publica `delta_minima` (R195.1)")
+        if int(nivel.get("repeticiones") or 1) < 3 and nivel.get("afirma_factor") is not False:
+            problemas.append(
+                f"{etiqueta}: {nivel.get('repeticiones')} repeticion(es) y afirma "
+                f"un factor: con un "
+                "punto se publica `un_punto`, no un factor (R195.2)"
+            )
+    if problemas:
+        return _falla("regla 195", "una curva afirma un factor sin repeticion", problemas)
+    print(
+        f"  . regla 195: {len(niveles)} puntos, "
+        f"{min(int(n.get('repeticiones') or 0) for n in niveles)} repeticiones como minimo, "
+        "cada uno con su delta minima"
+    )
+    return True
+
+
+COMPROBACIONES_CURVA_CON_RESOLUCION_R195 = (
+    ("regla 195 · la curva lleva repeticion y resolucion", _curva_con_resolucion),
+)
+
+
+def _control_degenerado() -> bool:
+    """R196: un control negativo degenerado no autoriza a cobrar el eje.
+
+    # El defecto que cierra
+
+    `eje-versatilidad-v87.json` publica `senal_real: 0.0`, `senal_con_barajado: 0.0`, `caida: 0.0`
+    y `entra_en_la_formula: true`. Con senal cero el control **no distingue nada**: no hay nada que
+    barajar. R121 existe para retirar un eje cuyo control no lo permite, y este caso ni siquiera se
+    puede evaluar.
+
+    # Lo que comprueba
+
+    1. Un eje con `senal_real = 0` y `senal_con_barajado = 0` declara `control_degenerado: true`.
+    2. Su margen **no cuenta en el techo cobrable** mientras el control no se ejercite.
+    3. En cuanto la senal es mayor que cero, el control se mide y R121 decide.
+    """
+    ruta = RAIZ / VERSATILIDAD_V101
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 196",
+            [VERSATILIDAD_V101],
+            "el control del eje no se ha ejercitado con el eje ganando alguna categoria",
+            ".venv/Scripts/python.exe scripts/versatilidad-v101.py --control",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    control = datos.get("control_negativo") or {}
+    real = float(control.get("senal_real") or 0.0)
+    barajada = float(control.get("senal_con_barajado") or 0.0)
+    problemas: list[str] = []
+    degenerado = real == 0.0 and barajada == 0.0
+    if degenerado:
+        if datos.get("control_degenerado") is not True:
+            problemas.append(
+                "senal real y barajada son ambas cero y el artefacto no declara "
+                "`control_degenerado: true` (R196.1)"
+            )
+        if datos.get("entra_en_la_formula") is True and datos.get("margen_cobrado") is True:
+            problemas.append(
+                "el eje se cobra con el control degenerado: su margen no cuenta en el techo "
+                "cobrable hasta que el control se ejercite (R196.2)"
+            )
+    elif "desenlace" not in control:
+        problemas.append(
+            "la senal ya no es cero y el control no publica su `desenlace`: R121 tiene que "
+            "decidir con el (R196.3)"
+        )
+    if problemas:
+        return _falla("regla 196", "un control degenerado autoriza a cobrar el eje", problemas)
+    if degenerado:
+        print(
+            "  . regla 196: control degenerado (senal 0 = barajada 0), declarado, y su margen "
+            "fuera del techo cobrable"
+        )
+    else:
+        print(
+            f"  . regla 196: control ejercitado — real {real} contra barajada {barajada}, "
+            f"desenlace `{control.get('desenlace')}`"
+        )
+    return True
+
+
+COMPROBACIONES_CONTROL_DEGENERADO_R196 = (
+    ("regla 196 · un control degenerado no cobra el eje", _control_degenerado),
+)
+
+
+def _cociente_de_condiciones() -> bool:
+    """R197: un cociente entre dos mediciones de condiciones distintas no es una prediccion.
+
+    # El defecto que cierra
+
+    La ronda 100 abrio con «el arnes pasara del 10 % al 53,8 %» y midio **10,8 %**. El 53,8 % salia
+    de `324,00 ms / 10,4945`, donde el dividendo era el `t_inferencia` de la era CPU para una
+    respuesta de ~20 tokens y el divisor se midio en **otro modelo**. Un cociente de dos medidas
+    tomadas en condiciones distintas no predice una tercera.
+
+    # Lo que comprueba
+
+    Toda prediccion derivada de un cociente publica **el modelo, la longitud de la respuesta y el
+    back-end de cada termino**. Si los tres no coinciden, se publica como `orden_de_magnitud` y su
+    falsacion no cuenta como falsacion del mecanismo.
+    """
+    ruta = RAIZ / PREDICCIONES_V101
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 197",
+            [PREDICCIONES_V101],
+            "ninguna prediccion declara las condiciones de los dos terminos de su cociente",
+            ".venv/Scripts/python.exe scripts/predicciones-v101.py --sella",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    cuerpo = datos.get("cuerpo") or datos
+    problemas: list[str] = []
+    cocientes = 0
+    for prediccion in cuerpo.get("predicciones") or []:
+        cociente = prediccion.get("cociente")
+        if not cociente:
+            continue
+        cocientes += 1
+        etiqueta = str(prediccion.get("id") or "?")
+        terminos = cociente.get("terminos") or []
+        if len(terminos) < 2:
+            problemas.append(f"{etiqueta}: el cociente no declara sus dos terminos (R197.1)")
+            continue
+        condiciones = {
+            (t.get("modelo"), t.get("longitud_respuesta"), t.get("backend")) for t in terminos
+        }
+        if len(condiciones) > 1 and cociente.get("tipo") != "orden_de_magnitud":
+            problemas.append(
+                f"{etiqueta}: los dos terminos se midieron en condiciones distintas y el cociente "
+                "no se declara `orden_de_magnitud` (R197.2)"
+            )
+    if problemas:
+        return _falla(
+            "regla 197",
+            "un cociente de condiciones distintas se presenta como prediccion",
+            problemas,
+        )
+    print(
+        f"  . regla 197: {cocientes} prediccion(es) con cociente, cada una con las condiciones de "
+        "sus dos terminos"
+    )
+    return True
+
+
+COMPROBACIONES_COCIENTE_DE_CONDICIONES_R197 = (
+    ("regla 197 · el cociente declara sus condiciones", _cociente_de_condiciones),
+)
+
+
+def _test_del_cuelgue() -> bool:
+    """R198: un defecto que puede colgar un nodo se cierra con un test que reproduce el cuelgue.
+
+    # El defecto que cierra
+
+    `embedding_judge_rpc.rs` hace E/S bloqueante bajo un `std::sync::Mutex` y `read_exact` **sin
+    plazo**, y `spawn_blocking` aparece **0 veces** en `ingress.rs`. Un sidecar colgado retiene el
+    candado y el nodo deja de contestar, `/health` incluido. Ninguna ronda lo ha cerrado porque no
+    hay ningun test que se cuelgue: los tests pasan con un sidecar sano.
+
+    # Lo que comprueba
+
+    Todo defecto marcado `puede_colgar` publica `test_que_lo_reproduce` y `rojo_demostrado: true`.
+    Un arreglo sin ese test no cierra el ticket (R51).
+    """
+    ruta = RAIZ / JUEZ_V101
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 198",
+            [JUEZ_V101],
+            "ningun defecto que puede colgar publica el test que reproduce el cuelgue",
+            ".venv/Scripts/python.exe scripts/juez-v101.py --escribe",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+    defectos = datos.get("defectos") or []
+    if not defectos:
+        problemas.append("el artefacto no publica `defectos`: no hay nada que comprobar (R198.1)")
+    colgantes = 0
+    for defecto in defectos:
+        if defecto.get("puede_colgar") is not True:
+            continue
+        colgantes += 1
+        nombre = str(defecto.get("id") or defecto.get("defecto") or "?")
+        if not defecto.get("test_que_lo_reproduce"):
+            problemas.append(
+                f"{nombre}: puede colgar y no nombra el test que lo reproduce (R198.1)"
+            )
+        if defecto.get("rojo_demostrado") is not True:
+            problemas.append(
+                f"{nombre}: el test no se ha visto fallar antes del arreglo (R198.2); un rojo que "
+                "no rompe nada se publica VERDE y se cree"
+            )
+    if problemas:
+        return _falla(
+            "regla 198", "un defecto que cuelga se cierra sin test que lo reproduzca", problemas
+        )
+    print(f"  . regla 198: {colgantes} defecto(s) que pueden colgar, cada uno con su test en rojo")
+    return True
+
+
+COMPROBACIONES_TEST_DEL_CUELGUE_R198 = (
+    ("regla 198 · el cuelgue se cierra con su test", _test_del_cuelgue),
+)
+
 
 def _capacidad_declarada_no_enruta() -> bool:
     """R188 restaurada: una capacidad `Declared` no enruta sin confirmar.
@@ -10619,6 +10943,26 @@ def main() -> int:
         "--solo-laboratorio": (
             COMPROBACIONES_LABORATORIO_R192,
             "el laboratorio declara reparto y sobrecoste · ADR 0250 (R192)",
+        ),
+        "--solo-utilizacion-no-nula": (
+            COMPROBACIONES_UTILIZACION_NO_NULA_R194,
+            "la utilizacion no publica null de un recurso vivo · ADR 0253 (R194)",
+        ),
+        "--solo-curva-con-resolucion": (
+            COMPROBACIONES_CURVA_CON_RESOLUCION_R195,
+            "la curva lleva repeticion y resolucion · ADR 0254 (R195)",
+        ),
+        "--solo-control-degenerado": (
+            COMPROBACIONES_CONTROL_DEGENERADO_R196,
+            "un control degenerado no cobra el eje · ADR 0255 (R196)",
+        ),
+        "--solo-cociente-de-condiciones": (
+            COMPROBACIONES_COCIENTE_DE_CONDICIONES_R197,
+            "el cociente declara sus condiciones · ADR 0256 (R197)",
+        ),
+        "--solo-test-del-cuelgue": (
+            COMPROBACIONES_TEST_DEL_CUELGUE_R198,
+            "el cuelgue se cierra con su test · ADR 0257 (R198)",
         ),
         "--solo-modulos-huerfanos": (
             COMPROBACIONES_MODULOS_HUERFANOS_R193,

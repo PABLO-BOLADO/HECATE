@@ -45,6 +45,164 @@ RAIZ = Path(__file__).resolve().parent.parent
 FASE96 = list[tuple[int, str, float, int, list[str]]]
 
 PLANES: dict[int, dict[str, object]] = {
+    101: {
+        "base": "v4.3.17 (3a87168)",
+        "fases_declaradas": 7,
+        "tickets_declarados": 72,
+        "presupuesto_declarado": 80,
+        "margen_declarado": 0,
+        "sufijo": "v101",
+        "reparto_declarado_en_el_prompt": [8, 16, 10, 10, 14, 6, 8],
+        "nota_de_presupuesto": (
+            "El §9.2 del prompt declara 80 generaciones nuevas y 40 heredadas gastadas: 120 "
+            "en total. El T6 del mismo prompt dice 220 gastadas y 760 devueltas, y el §9.1 "
+            "dice 40 gastadas y 940 devueltas. Gana el §9.1, que es el unico que razona "
+            "bloque a bloque, y la contradiccion se publica en "
+            "docs/operations/desacuerdo-p101.md. El libro declara las 80 NUEVAS porque las "
+            "40 heredadas se cuentan en el libro de la ronda 100, que no se reescribe (R123)"
+        ),
+        "nota_hallazgo_ledger": (
+            "El T8 del prompt 101 manda `python scripts/estado-ronda.py --ronda 101`, y ese "
+            "script es de SOLO LECTURA: su `main()` no lee un solo argumento de escritura. Es "
+            "la cuarta ronda con el mismo comando inexistente. El libro se abre con este "
+            "generico, que ya existe desde la ronda 96 y toma el plan como dato"
+        ),
+        "nota_de_conteo": (
+            "El prompt declara 72 tickets en siete fases y su §7 los escribe uno a uno: "
+            "8+16+10+10+14+6+8 = 72, y los rangos van de T1 a T72 sin saltos ni repetidos. "
+            "El reparto del libro coincide con el del prompt, que es lo que R130 comprueba"
+        ),
+        "fases": [
+            (
+                0,
+                "Baseline, the budget closed and the predictions",
+                4,
+                0,
+                [
+                    "The thirteen figures, reproduced one by one",
+                    "The disagreement between the prompt and the tree, before a line is touched",
+                    "The twelve plan debts, with their order reproduced",
+                    "The collectable and software ceilings, with versatilidad named",
+                    "The 1412 against 1422 Rust tests, resolved or declared",
+                    "The 980 budget, closed to zero",
+                    "The seven predictions, sealed",
+                    "The round-101 book, without touching round 100's",
+                ],
+            ),
+            (
+                1,
+                "The tissue against the best cell",
+                16,
+                40,
+                [
+                    "The ablation, re-measured before anything is added",
+                    "The starting delta, with its resolution",
+                    "The specialist, with its niche declared before it is built",
+                    "The specialist, built and in the pool",
+                    "Its 40 answers in the two banks -- 40 generations",
+                    "The tissue, recomposed with the new cell",
+                    "Who is the best cell now?",
+                    "The delta per category and the count of categories won",
+                    "The negative control, exercised for the first time",
+                    "R121 decides: the axis pays or is retired",
+                    "The axis ADR, with its table",
+                    "The R196 check, demonstrated red",
+                    "real-progress.md with the new figure or with the fall",
+                    "The name of the mechanism, in the act's row",
+                    "The partial: if P1 holds and P2 does not, the axis does not pay",
+                    "The phase publishes its own shortfall",
+                ],
+            ),
+            (
+                2,
+                "The judge that can hang a node",
+                10,
+                0,
+                [
+                    "The hang, reproduced with its test",
+                    "The deadline on the read",
+                    "The I/O out of the async runtime",
+                    "The test that proves /health answers with a hung sidecar",
+                    "The scoring, from three calls to one",
+                    "The score, computed once and carried",
+                    "The reviewer, chosen by something other than the alphabet",
+                    "The local quality id, which probably never finds",
+                    "The judge artefact, with the utilisation alongside",
+                    "The R194 check, demonstrated red",
+                ],
+            ),
+            (
+                3,
+                "n_probs: the confidence that is a constant today",
+                8,
+                0,
+                [
+                    "The body to the engine, with what it does not carry today",
+                    "n_probs requested and read, without changing the contract",
+                    "The mean log-probability, as a measure of confidence",
+                    "The AUC against resuelta, over the 840 rows that exist -- 0 generations",
+                    "The risk-coverage curve",
+                    "The two discarded candidates, named and measured",
+                    "The verdict: n_probs serves the contract or it does not",
+                    "What round 102 will need, written and not started",
+                    "The artefact, with its backend and its model",
+                    "The R197 check, demonstrated red",
+                ],
+            ),
+            (
+                4,
+                "The two-node pre-flight",
+                16,
+                0,
+                [
+                    "The replicated-read ids, with their collision reproduced",
+                    "The id, with the node inside",
+                    "The sidecar path, resolved at run time",
+                    "Two nodes, two judges: the test that proves it",
+                    "The schema of the text between nodes: the proposal, with its ADR",
+                    "The version, demanded and rejected when it does not match",
+                    "The peer's https, with its decision",
+                    "The two-node test that proves the isolation",
+                    "The Jetson plan, with its four fields",
+                    "The command that is needed on day one, literal",
+                    "The list of what the Jetson unblocks, with its price",
+                    "The multi-node artefact, with what reproduced and what did not",
+                    "The R198 check, demonstrated red",
+                    "The phase closes with the four verdicts",
+                ],
+            ),
+            (
+                5,
+                "The speed that is already saturated, and what can be charged",
+                6,
+                40,
+                [
+                    "The ADR of the regime change of the latency artefact",
+                    "The three that are missing, measured with the GPU or declared",
+                    "ttft_p50: 60,2 ms against a target of 150",
+                    "streaming_first: the same number, and that is why it is not charged",
+                    "The concurrency curve, with repetition",
+                    "The R195 check, demonstrated red",
+                ],
+            ),
+            (
+                6,
+                "The closure and the release",
+                6,
+                0,
+                [
+                    "The seven predictions, one per row, read from their artefact",
+                    "The ticket counter, generated from the book",
+                    "The language census, measured and not touched",
+                    "The closing capacity and the distribution of what was missing",
+                    "The four gate numbers, in the same commit",
+                    "The handover, with owner, date and criterion",
+                    "The release decision, with the arithmetic in front",
+                    "The tag, checked with git ls-remote",
+                ],
+            ),
+        ],
+    },
     96: {
         "base": "v4.3.13 (d954cff)",
         "fases_declaradas": 9,

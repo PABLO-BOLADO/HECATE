@@ -1,0 +1,915 @@
+{
+ "_about": "T5: los tests de Rust del arbol contados por su forma, contra la cifra que publica `metrics.json`. Cargo cuenta lo que emite el compilador; un censo por atributos cuenta menos porque `proptest!` genera un test por `fn` sin atributo",
+ "_generated_by": "python scripts/tests-v101.py",
+ "ronda": 101,
+ "tickets": [
+  "T5"
+ ],
+ "generaciones": 0,
+ "ficheros_con_tests": 139,
+ "de_esos": {
+  "test": 1170,
+  "tokio_test": 243,
+  "atributos_en_total": 1413,
+  "propiedades_de_proptest": 14
+ },
+ "tests_que_el_arbol_declara": 1427,
+ "tests_que_cargo_lista": 1422,
+ "diferencia": -5,
+ "coincide": false,
+ "las_propiedades": [
+  {
+   "fichero": "crates/core/mesh-scheduler/src/halda.rs",
+   "propiedad": "the_plan_is_feasible"
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/halda.rs",
+   "propiedad": "halda_is_never_slower_than_uniform"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "assigned_ranges_never_overlap"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "assignment_covers_every_layer"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "redundancy_map_matches_the_assignments"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "ranges_stay_within_the_model"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "duplicate_node_ids_are_rejected"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "lower_latency_never_increases_cost"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "lower_load_never_increases_cost"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "route_cost_is_finite_and_non_negative"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "no_gpu_node_gets_accelerated_variant"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "npu_node_never_reaches_gpu_precision"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "more_acceleration_never_shrinks_the_allowed_precision"
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "propiedad": "acceleration_ratio_only_takes_the_three_declared_values"
+  }
+ ],
+ "lo_que_esto_no_ve": "una macro propia que expanda a `#[test]` no se detecta por atributo ni por `proptest!`. Si `diferencia` no es cero despues de contar las dos formas, es eso o es `cargo` contando un target que este censo no recorre, y el comando que lo resuelve es `cargo test --workspace -- --list` comparado binary a binary",
+ "por_fichero": [
+  {
+   "fichero": "crates/core/hecate-node/src/ingress.rs",
+   "test": 36,
+   "tokio_test": 53,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/ingress.rs",
+   "test": 45,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/conformal_cascade/tests.rs",
+   "test": 38,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/four_metrics.rs",
+   "test": 37,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/fallback_policy/tests.rs",
+   "test": 34,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/transport.rs",
+   "test": 10,
+   "tokio_test": 19,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-quality/src/benchmark_quality.rs",
+   "test": 27,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/cell_health/tests.rs",
+   "test": 25,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/expert_profile/tests_utilidad.rs",
+   "test": 25,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/selector.rs",
+   "test": 24,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/host_guard.rs",
+   "test": 23,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-discovery/src/gossip.rs",
+   "test": 22,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/bayesian_peer.rs",
+   "test": 22,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/expert_profile/tests.rs",
+   "test": 22,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/tissue_topology/tests.rs",
+   "test": 20,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/frame.rs",
+   "test": 13,
+   "tokio_test": 6,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/jev.rs",
+   "test": 9,
+   "tokio_test": 9,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-profiler/src/capability.rs",
+   "test": 18,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/moe.rs",
+   "test": 18,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/src/main.rs",
+   "test": 17,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/expert_router.rs",
+   "test": 17,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/cellbus.rs",
+   "test": 17,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/partition.rs",
+   "test": 16,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/src/cableado.rs",
+   "test": 15,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/mode_controller.rs",
+   "test": 0,
+   "tokio_test": 15,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/dimension_posteriors/tests.rs",
+   "test": 15,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/expert_catalog.rs",
+   "test": 15,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/halda.rs",
+   "test": 15,
+   "tokio_test": 0,
+   "propiedades": 2
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/ncm_federated.rs",
+   "test": 15,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-profiler/src/bench.rs",
+   "test": 11,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/route.rs",
+   "test": 14,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "test": 11,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/swarm.rs",
+   "test": 13,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/model_zoo.rs",
+   "test": 13,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/wifi.rs",
+   "test": 10,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/tests/network_emulation.rs",
+   "test": 2,
+   "tokio_test": 11,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-discovery/src/signing.rs",
+   "test": 12,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-quality/src/embedding_judge_rpc.rs",
+   "test": 12,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/expert_profile/tests_exploracion.rs",
+   "test": 12,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/plan.rs",
+   "test": 12,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/profile.rs",
+   "test": 12,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/swarm.rs",
+   "test": 12,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/udp.rs",
+   "test": 12,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "tests/rust/tests/properties.rs",
+   "test": 12,
+   "tokio_test": 0,
+   "propiedades": 12
+  },
+  {
+   "fichero": "tests/rust/tests/swarm_integration.rs",
+   "test": 12,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "tests/rust/tests/swarm_routing.rs",
+   "test": 12,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-profiler/src/host.rs",
+   "test": 11,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/swarm_route.rs",
+   "test": 11,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/growth.rs",
+   "test": 11,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/lib.rs",
+   "test": 11,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/kv_cache_type.rs",
+   "test": 11,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/movil.rs",
+   "test": 8,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/interop.rs",
+   "test": 10,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "tests/rust/tests/growth_telomerase.rs",
+   "test": 5,
+   "tokio_test": 5,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/backend_selector.rs",
+   "test": 9,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-proto/src/interfaces.rs",
+   "test": 9,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/isotonic.rs",
+   "test": 9,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/backend/http.rs",
+   "test": 5,
+   "tokio_test": 4,
+   "propiedades": 0
+  },
+  {
+   "fichero": "tests/rust/tests/data_allocation.rs",
+   "test": 9,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "tests/rust/tests/host_guard.rs",
+   "test": 9,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/src/tls.rs",
+   "test": 8,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-discovery/src/lib.rs",
+   "test": 8,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-net-emulator/src/lib.rs",
+   "test": 4,
+   "tokio_test": 4,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-profiler/src/silicon_blocks.rs",
+   "test": 8,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-quality/src/quality.rs",
+   "test": 8,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/hybrid_policy.rs",
+   "test": 8,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/interfaces_detect.rs",
+   "test": 8,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/tests/network_auth.rs",
+   "test": 0,
+   "tokio_test": 8,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/tls.rs",
+   "test": 0,
+   "tokio_test": 7,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/telomerase.rs",
+   "test": 1,
+   "tokio_test": 6,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-profiler/src/operator_split.rs",
+   "test": 7,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/kv_cache.rs",
+   "test": 7,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/src/tap.rs",
+   "test": 2,
+   "tokio_test": 4,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/pipeline.rs",
+   "test": 0,
+   "tokio_test": 6,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/cell_failover.rs",
+   "test": 6,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/speculative.rs",
+   "test": 6,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-profiler/src/profile.rs",
+   "test": 1,
+   "tokio_test": 5,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-proto/src/lib.rs",
+   "test": 6,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-quality/src/reference.rs",
+   "test": 6,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/session_hash.rs",
+   "test": 6,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/capacity.rs",
+   "test": 6,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/transport_quic.rs",
+   "test": 6,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/tests/concurrency.rs",
+   "test": 0,
+   "tokio_test": 6,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/tests/quic_engine.rs",
+   "test": 0,
+   "tokio_test": 6,
+   "propiedades": 0
+  },
+  {
+   "fichero": "tests/rust/tests/backend_integration.rs",
+   "test": 0,
+   "tokio_test": 6,
+   "propiedades": 0
+  },
+  {
+   "fichero": "tests/rust/tests/quantization_parity.rs",
+   "test": 6,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/instruccion_generacion.rs",
+   "test": 5,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/tap.rs",
+   "test": 0,
+   "tokio_test": 5,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/lib.rs",
+   "test": 2,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/src/supervisor.rs",
+   "test": 4,
+   "tokio_test": 1,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-profiler/src/detect_hal.rs",
+   "test": 5,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-profiler/src/hal.rs",
+   "test": 5,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-profiler/src/latency_predictor.rs",
+   "test": 5,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/cost.rs",
+   "test": 5,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/tests/odar_ab.rs",
+   "test": 5,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/gate.rs",
+   "test": 5,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/tests/port_allocation.rs",
+   "test": 5,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/tests/quic_stress.rs",
+   "test": 1,
+   "tokio_test": 4,
+   "propiedades": 0
+  },
+  {
+   "fichero": "tests/rust/tests/acceleration_policy.rs",
+   "test": 5,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/bus_cableado.rs",
+   "test": 4,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/telomerase.rs",
+   "test": 4,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/tests/backend_federation.rs",
+   "test": 1,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-profiler/src/detect.rs",
+   "test": 4,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-quality/tests/judge_length_bias.rs",
+   "test": 4,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/state.rs",
+   "test": 4,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/moe_sharding.rs",
+   "test": 4,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/backend/mock.rs",
+   "test": 1,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/backend/openai.rs",
+   "test": 0,
+   "tokio_test": 4,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/pool.rs",
+   "test": 1,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "tests/rust/tests/acceleration_parity.rs",
+   "test": 4,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/hybrid.rs",
+   "test": 3,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/quic_transport.rs",
+   "test": 0,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-orchestrator/tests/zero_traffic.rs",
+   "test": 2,
+   "tokio_test": 1,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-quality/tests/judge_semantics.rs",
+   "test": 3,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-scheduler/src/weights.rs",
+   "test": 3,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/backend/llama_cpp.rs",
+   "test": 1,
+   "tokio_test": 2,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/dataplane.rs",
+   "test": 2,
+   "tokio_test": 1,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/mock.rs",
+   "test": 0,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/tests/cellbus_red.rs",
+   "test": 3,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/tests/federated_integration.rs",
+   "test": 3,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/tests/service_gate.rs",
+   "test": 0,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "tests/rust/tests/mode_serving.rs",
+   "test": 0,
+   "tokio_test": 3,
+   "propiedades": 0
+  },
+  {
+   "fichero": "tests/rust/tests/quality_integration.rs",
+   "test": 3,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/emergence.rs",
+   "test": 2,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/metrics_aggregate.rs",
+   "test": 2,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/scale.rs",
+   "test": 0,
+   "tokio_test": 2,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-router/src/expert_profile/tests_adr_0043.rs",
+   "test": 2,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/telomerase.rs",
+   "test": 2,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/worker.rs",
+   "test": 0,
+   "tokio_test": 2,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/tests/fuzz_robustness.rs",
+   "test": 0,
+   "tokio_test": 2,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/gossip_recovery.rs",
+   "test": 0,
+   "tokio_test": 1,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/resource_leak.rs",
+   "test": 0,
+   "tokio_test": 1,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/router_gate.rs",
+   "test": 1,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/routing_audit.rs",
+   "test": 1,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/hecate-node/tests/two_machines_simulated.rs",
+   "test": 0,
+   "tokio_test": 1,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-quality/src/voto.rs",
+   "test": 1,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-quality/tests/export_tasks.rs",
+   "test": 1,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/backend/mlc.rs",
+   "test": 1,
+   "tokio_test": 0,
+   "propiedades": 0
+  },
+  {
+   "fichero": "crates/core/mesh-worker-net/src/backend/vllm.rs",
+   "test": 1,
+   "tokio_test": 0,
+   "propiedades": 0
+  }
+ ]
+}
