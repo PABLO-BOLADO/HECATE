@@ -89,9 +89,13 @@ async fn con_nota_y_tap_encendidos_cada_peticion_viaja_una_vez_al_juez() {
         "bis: {total} trips to the judge for {peticiones} forwarded requests \
          (--evaluate-quality and tap on)"
     );
+    assert_ne!(
+        total, 0,
+        "SEAM MISSING: no scoring request reached the fake sidecar. This tree has no run-time          seam for the judge's path (the base commit has none), so the trips cannot be counted"
+    );
     assert_eq!(
         total, peticiones,
-        "judge calls per request must be 1, not 3: {total} trips for {peticiones} requests"
+        "DEFECT REPRODUCED: judge calls per request must be 1, not 3: {total} trips for          {peticiones} requests"
     );
 
     // The single score is the one every consumer sees: the reply, the tap and the routing table.
@@ -140,9 +144,13 @@ async fn ninguna_combinacion_de_banderas_cuesta_mas_de_un_viaje() {
         let _ = reenviar(&origen, 3).await;
         let total = viajes(&registro);
         println!("bis: {nombre}: {total} trips for 3 forwarded requests");
+        assert_ne!(
+            total, 0,
+            "SEAM MISSING: {nombre}: no scoring request reached the fake sidecar"
+        );
         assert_eq!(
             total, 3,
-            "{nombre}: one trip per request, got {total} for 3"
+            "DEFECT REPRODUCED: {nombre}: one trip per request, got {total} for 3"
         );
     }
 }
@@ -162,5 +170,9 @@ async fn una_respuesta_local_puntuada_viaja_una_vez() {
         Some(NOTA_DEL_FALSO),
         "{valor}"
     );
-    assert_eq!(viajes(&registro), 1);
+    assert_eq!(
+        viajes(&registro),
+        1,
+        "SEAM MISSING if zero: the local score has to travel once to the fake sidecar"
+    );
 }

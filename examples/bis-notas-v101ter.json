@@ -1,0 +1,8417 @@
+{
+ "generado_por": "scripts/bis-notas-v101ter.py",
+ "documento": "PROMPT 101-TER",
+ "generaciones": 0,
+ "fuente": "examples/emergence-raw-v2.json x examples/judge-tasks.json",
+ "juez_de_embeddings": "sentence-transformers/all-MiniLM-L6-v2",
+ "umbral_de_resuelta": 0.7,
+ "columnas": {
+  "embeddings": "cosine of the sidecar, clamped to [0, 1]: the node's `quality_score`",
+  "jaccard": "mesh_quality::reference::jaccard_con_referencia (the fallback judge)",
+  "task_judge": "hecate.runtime.task_judge.TaskJudge().puntuar_una(...).nota",
+  "resuelta": "task_judge >= umbral_de_resuelta",
+  "confianza": "exp(mean token log-probability), from the dump"
+ },
+ "filas": [
+  {
+   "tarea": "m01",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 8,
+   "embeddings": 0.426461,
+   "jaccard": 0.5,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.957647
+  },
+  {
+   "tarea": "m02",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 12,
+   "embeddings": 0.151395,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.6939
+  },
+  {
+   "tarea": "m03",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 17,
+   "embeddings": 0.379442,
+   "jaccard": 0.142857,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.992795
+  },
+  {
+   "tarea": "m04",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 13,
+   "embeddings": 0.481921,
+   "jaccard": 0.2,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.983707
+  },
+  {
+   "tarea": "m05",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 12,
+   "embeddings": 0.476633,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.984516
+  },
+  {
+   "tarea": "m06",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 18,
+   "embeddings": 0.392389,
+   "jaccard": 0.125,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.960488
+  },
+  {
+   "tarea": "m07",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 17,
+   "embeddings": 0.146644,
+   "jaccard": 0.0,
+   "task_judge": 0.266667,
+   "resuelta": false,
+   "confianza": 0.844337
+  },
+  {
+   "tarea": "m08",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 15,
+   "embeddings": 0.370292,
+   "jaccard": 0.142857,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.908107
+  },
+  {
+   "tarea": "m09",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 60,
+   "embeddings": 0.226629,
+   "jaccard": 0.041667,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.767353
+  },
+  {
+   "tarea": "m10",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 22,
+   "embeddings": 0.389432,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.872049
+  },
+  {
+   "tarea": "m11",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 12,
+   "embeddings": 0.517819,
+   "jaccard": 0.2,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.916221
+  },
+  {
+   "tarea": "m12",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 12,
+   "embeddings": 0.489523,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.921341
+  },
+  {
+   "tarea": "m13",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 14,
+   "embeddings": 0.64587,
+   "jaccard": 0.2,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.982281
+  },
+  {
+   "tarea": "m14",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 13,
+   "embeddings": 0.58592,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.940093
+  },
+  {
+   "tarea": "m15",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 16,
+   "embeddings": 0.484924,
+   "jaccard": 0.125,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.962386
+  },
+  {
+   "tarea": "m16",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 12,
+   "embeddings": 0.457089,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.989382
+  },
+  {
+   "tarea": "m17",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 11,
+   "embeddings": 0.507822,
+   "jaccard": 0.333333,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.954419
+  },
+  {
+   "tarea": "m18",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 66,
+   "embeddings": 0.293871,
+   "jaccard": 0.052632,
+   "task_judge": 1.0,
+   "resuelta": true,
+   "confianza": 0.826985
+  },
+  {
+   "tarea": "m19",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 12,
+   "embeddings": 0.511416,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.942667
+  },
+  {
+   "tarea": "m20",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 14,
+   "embeddings": 0.389584,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.988319
+  },
+  {
+   "tarea": "c01",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 17,
+   "embeddings": 0.686038,
+   "jaccard": 0.714286,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.952693
+  },
+  {
+   "tarea": "c02",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 17,
+   "embeddings": 0.369706,
+   "jaccard": 0.071429,
+   "task_judge": 0.225,
+   "resuelta": false,
+   "confianza": 0.736415
+  },
+  {
+   "tarea": "c03",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 42,
+   "embeddings": 0.36067,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.559246
+  },
+  {
+   "tarea": "c04",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.39181,
+   "jaccard": 0.078947,
+   "task_judge": 0.733333,
+   "resuelta": true,
+   "confianza": 0.767773
+  },
+  {
+   "tarea": "c05",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.520114,
+   "jaccard": 0.047619,
+   "task_judge": 0.55,
+   "resuelta": false,
+   "confianza": 0.560579
+  },
+  {
+   "tarea": "c06",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 87,
+   "embeddings": 0.270218,
+   "jaccard": 0.0625,
+   "task_judge": 0.71,
+   "resuelta": true,
+   "confianza": 0.698137
+  },
+  {
+   "tarea": "c07",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.439903,
+   "jaccard": 0.03125,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.700195
+  },
+  {
+   "tarea": "c08",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 66,
+   "embeddings": 0.155213,
+   "jaccard": 0.0,
+   "task_judge": 0.418333,
+   "resuelta": false,
+   "confianza": 0.755656
+  },
+  {
+   "tarea": "c09",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.535136,
+   "jaccard": 0.071429,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.655052
+  },
+  {
+   "tarea": "c10",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.514383,
+   "jaccard": 0.026316,
+   "task_judge": 0.458333,
+   "resuelta": false,
+   "confianza": 0.639909
+  },
+  {
+   "tarea": "c11",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 20,
+   "embeddings": 0.190215,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.678817
+  },
+  {
+   "tarea": "c12",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 61,
+   "embeddings": 0.356637,
+   "jaccard": 0.037037,
+   "task_judge": 0.335,
+   "resuelta": false,
+   "confianza": 0.605181
+  },
+  {
+   "tarea": "c13",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.366055,
+   "jaccard": 0.051282,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.67713
+  },
+  {
+   "tarea": "c14",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 36,
+   "embeddings": 0.397129,
+   "jaccard": 0.1,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.590482
+  },
+  {
+   "tarea": "c15",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 18,
+   "embeddings": 0.748054,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.814652
+  },
+  {
+   "tarea": "c16",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.661236,
+   "jaccard": 0.051282,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.738775
+  },
+  {
+   "tarea": "c17",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 34,
+   "embeddings": 0.407117,
+   "jaccard": 0.071429,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.66368
+  },
+  {
+   "tarea": "c18",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.608061,
+   "jaccard": 0.060606,
+   "task_judge": 1.0,
+   "resuelta": true,
+   "confianza": 0.64443
+  },
+  {
+   "tarea": "c19",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.392353,
+   "jaccard": 0.05,
+   "task_judge": 1.0,
+   "resuelta": true,
+   "confianza": 0.630374
+  },
+  {
+   "tarea": "c20",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 38,
+   "embeddings": 0.354046,
+   "jaccard": 0.038462,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.400114
+  },
+  {
+   "tarea": "k01",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 10,
+   "embeddings": 0.66878,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.967682
+  },
+  {
+   "tarea": "k02",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 15,
+   "embeddings": 0.550227,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.875217
+  },
+  {
+   "tarea": "k03",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 24,
+   "embeddings": 0.253287,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.731254
+  },
+  {
+   "tarea": "k04",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 11,
+   "embeddings": 0.279366,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.799052
+  },
+  {
+   "tarea": "k05",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 26,
+   "embeddings": 0.673669,
+   "jaccard": 0.214286,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.658467
+  },
+  {
+   "tarea": "k06",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 10,
+   "embeddings": 0.594951,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.876236
+  },
+  {
+   "tarea": "k07",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 8,
+   "embeddings": 0.726038,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.963172
+  },
+  {
+   "tarea": "k08",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 11,
+   "embeddings": 0.57921,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.913395
+  },
+  {
+   "tarea": "k09",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 8,
+   "embeddings": 0.354137,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.862839
+  },
+  {
+   "tarea": "k10",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 15,
+   "embeddings": 0.42997,
+   "jaccard": 0.111111,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.860339
+  },
+  {
+   "tarea": "k11",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 13,
+   "embeddings": 0.322145,
+   "jaccard": 0.142857,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.867058
+  },
+  {
+   "tarea": "k12",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 27,
+   "embeddings": 0.233212,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.886496
+  },
+  {
+   "tarea": "k13",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 22,
+   "embeddings": 0.31135,
+   "jaccard": 0.0,
+   "task_judge": 0.183333,
+   "resuelta": false,
+   "confianza": 0.837622
+  },
+  {
+   "tarea": "k14",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 26,
+   "embeddings": 0.304571,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.572273
+  },
+  {
+   "tarea": "k15",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 10,
+   "embeddings": 0.689783,
+   "jaccard": 0.142857,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.769217
+  },
+  {
+   "tarea": "k16",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 13,
+   "embeddings": 0.230001,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.918373
+  },
+  {
+   "tarea": "k17",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 12,
+   "embeddings": 0.453364,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.840682
+  },
+  {
+   "tarea": "k18",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 18,
+   "embeddings": 0.552455,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.872731
+  },
+  {
+   "tarea": "k19",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 15,
+   "embeddings": 0.605219,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.903835
+  },
+  {
+   "tarea": "k20",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 21,
+   "embeddings": 0.666905,
+   "jaccard": 0.083333,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.783712
+  },
+  {
+   "tarea": "x01",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 41,
+   "embeddings": 0.377687,
+   "jaccard": 0.090909,
+   "task_judge": 0.392857,
+   "resuelta": false,
+   "confianza": 0.369808
+  },
+  {
+   "tarea": "x02",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 5,
+   "embeddings": 0.17482,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.32813
+  },
+  {
+   "tarea": "x03",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 16,
+   "embeddings": 0.65136,
+   "jaccard": 0.0,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.544734
+  },
+  {
+   "tarea": "x04",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 27,
+   "embeddings": 0.466524,
+   "jaccard": 0.133333,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.400589
+  },
+  {
+   "tarea": "x05",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 20,
+   "embeddings": 0.521445,
+   "jaccard": 0.066667,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.337035
+  },
+  {
+   "tarea": "x06",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 19,
+   "embeddings": 0.456436,
+   "jaccard": 0.076923,
+   "task_judge": 0.225,
+   "resuelta": false,
+   "confianza": 0.362112
+  },
+  {
+   "tarea": "x07",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 5,
+   "embeddings": 0.249905,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.378443
+  },
+  {
+   "tarea": "x08",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 14,
+   "embeddings": 0.574931,
+   "jaccard": 0.0,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.460685
+  },
+  {
+   "tarea": "x09",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 21,
+   "embeddings": 0.518114,
+   "jaccard": 0.153846,
+   "task_judge": 0.45,
+   "resuelta": false,
+   "confianza": 0.412827
+  },
+  {
+   "tarea": "x10",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 8,
+   "embeddings": 0.126203,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.484202
+  },
+  {
+   "tarea": "x11",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 25,
+   "embeddings": 0.349146,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.439172
+  },
+  {
+   "tarea": "x12",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 11,
+   "embeddings": 0.172699,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.36266
+  },
+  {
+   "tarea": "x13",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 7,
+   "embeddings": 0.26456,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.521747
+  },
+  {
+   "tarea": "x14",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 10,
+   "embeddings": 0.321522,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.599365
+  },
+  {
+   "tarea": "x15",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 37,
+   "embeddings": 0.338065,
+   "jaccard": 0.041667,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.459927
+  },
+  {
+   "tarea": "x16",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 5,
+   "embeddings": 0.254436,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.436347
+  },
+  {
+   "tarea": "x17",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 20,
+   "embeddings": 0.293898,
+   "jaccard": 0.083333,
+   "task_judge": 0.266667,
+   "resuelta": false,
+   "confianza": 0.384444
+  },
+  {
+   "tarea": "x18",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 38,
+   "embeddings": 0.319469,
+   "jaccard": 0.038462,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.444679
+  },
+  {
+   "tarea": "x19",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 7,
+   "embeddings": 0.206204,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.370242
+  },
+  {
+   "tarea": "x20",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 46,
+   "embeddings": 0.218308,
+   "jaccard": 0.083333,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.475919
+  },
+  {
+   "tarea": "r01",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 22,
+   "embeddings": 0.739208,
+   "jaccard": 0.142857,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.649382
+  },
+  {
+   "tarea": "r02",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 16,
+   "embeddings": 0.216143,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.834365
+  },
+  {
+   "tarea": "r03",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 18,
+   "embeddings": 0.232387,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.873894
+  },
+  {
+   "tarea": "r04",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 26,
+   "embeddings": 0.24462,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.749334
+  },
+  {
+   "tarea": "r05",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 24,
+   "embeddings": 0.403889,
+   "jaccard": 0.1,
+   "task_judge": 0.683333,
+   "resuelta": false,
+   "confianza": 0.901972
+  },
+  {
+   "tarea": "r06",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.385856,
+   "jaccard": 0.052632,
+   "task_judge": 0.376667,
+   "resuelta": false,
+   "confianza": 0.776175
+  },
+  {
+   "tarea": "r07",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 30,
+   "embeddings": 0.281761,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.680152
+  },
+  {
+   "tarea": "r08",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 13,
+   "embeddings": 0.314551,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.665751
+  },
+  {
+   "tarea": "r09",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 17,
+   "embeddings": 0.195596,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.856362
+  },
+  {
+   "tarea": "r10",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 9,
+   "embeddings": 0.713289,
+   "jaccard": 0.428571,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.838883
+  },
+  {
+   "tarea": "r11",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 19,
+   "embeddings": 0.275916,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.837136
+  },
+  {
+   "tarea": "r12",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 21,
+   "embeddings": 0.582416,
+   "jaccard": 0.3,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.754652
+  },
+  {
+   "tarea": "r13",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 18,
+   "embeddings": 0.159062,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.883653
+  },
+  {
+   "tarea": "r14",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 18,
+   "embeddings": 0.16233,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.857125
+  },
+  {
+   "tarea": "r15",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 18,
+   "embeddings": 0.233437,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.714857
+  },
+  {
+   "tarea": "r16",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 16,
+   "embeddings": 0.251006,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.848557
+  },
+  {
+   "tarea": "r17",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 8,
+   "embeddings": 0.683857,
+   "jaccard": 0.4,
+   "task_judge": 0.433333,
+   "resuelta": false,
+   "confianza": 0.819896
+  },
+  {
+   "tarea": "r18",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 16,
+   "embeddings": 0.178308,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.83862
+  },
+  {
+   "tarea": "r19",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 13,
+   "embeddings": 0.362451,
+   "jaccard": 0.0,
+   "task_judge": 0.225,
+   "resuelta": false,
+   "confianza": 0.563416
+  },
+  {
+   "tarea": "r20",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 22,
+   "embeddings": 0.79384,
+   "jaccard": 0.272727,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.901679
+  },
+  {
+   "tarea": "d01",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 78,
+   "embeddings": 0.383202,
+   "jaccard": 0.0,
+   "task_judge": 0.46,
+   "resuelta": false,
+   "confianza": 0.598785
+  },
+  {
+   "tarea": "d02",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 31,
+   "embeddings": 0.460818,
+   "jaccard": 0.083333,
+   "task_judge": 0.433333,
+   "resuelta": false,
+   "confianza": 0.700451
+  },
+  {
+   "tarea": "d03",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 32,
+   "embeddings": 0.353482,
+   "jaccard": 0.083333,
+   "task_judge": 0.433333,
+   "resuelta": false,
+   "confianza": 0.488347
+  },
+  {
+   "tarea": "d04",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 30,
+   "embeddings": 0.474979,
+   "jaccard": 0.1,
+   "task_judge": 0.516667,
+   "resuelta": false,
+   "confianza": 0.503281
+  },
+  {
+   "tarea": "d05",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 30,
+   "embeddings": 0.261626,
+   "jaccard": 0.0,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.522581
+  },
+  {
+   "tarea": "d06",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 28,
+   "embeddings": 0.191997,
+   "jaccard": 0.117647,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.632966
+  },
+  {
+   "tarea": "d07",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 52,
+   "embeddings": 0.594529,
+   "jaccard": 0.12,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.49043
+  },
+  {
+   "tarea": "d08",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 72,
+   "embeddings": 0.563985,
+   "jaccard": 0.078947,
+   "task_judge": 0.666667,
+   "resuelta": false,
+   "confianza": 0.567582
+  },
+  {
+   "tarea": "d09",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 19,
+   "embeddings": 0.490531,
+   "jaccard": 0.0625,
+   "task_judge": 0.225,
+   "resuelta": false,
+   "confianza": 0.433456
+  },
+  {
+   "tarea": "d10",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 26,
+   "embeddings": 0.349123,
+   "jaccard": 0.176471,
+   "task_judge": 0.625,
+   "resuelta": false,
+   "confianza": 0.657141
+  },
+  {
+   "tarea": "d11",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 82,
+   "embeddings": 0.282733,
+   "jaccard": 0.027778,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.640832
+  },
+  {
+   "tarea": "d12",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 66,
+   "embeddings": 0.259803,
+   "jaccard": 0.032258,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.510073
+  },
+  {
+   "tarea": "d13",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 27,
+   "embeddings": 0.294763,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.460787
+  },
+  {
+   "tarea": "d14",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 47,
+   "embeddings": 0.259152,
+   "jaccard": 0.0,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.518025
+  },
+  {
+   "tarea": "d15",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 24,
+   "embeddings": 0.400488,
+   "jaccard": 0.105263,
+   "task_judge": 0.433333,
+   "resuelta": false,
+   "confianza": 0.376105
+  },
+  {
+   "tarea": "d16",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 84,
+   "embeddings": 0.386418,
+   "jaccard": 0.0,
+   "task_judge": 0.293333,
+   "resuelta": false,
+   "confianza": 0.58695
+  },
+  {
+   "tarea": "d17",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.465739,
+   "jaccard": 0.023256,
+   "task_judge": 0.531429,
+   "resuelta": false,
+   "confianza": 0.605261
+  },
+  {
+   "tarea": "d18",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 67,
+   "embeddings": 0.410591,
+   "jaccard": 0.12,
+   "task_judge": 0.708333,
+   "resuelta": true,
+   "confianza": 0.496891
+  },
+  {
+   "tarea": "d19",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 28,
+   "embeddings": 0.550355,
+   "jaccard": 0.117647,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.453626
+  },
+  {
+   "tarea": "d20",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.284828,
+   "jaccard": 0.020833,
+   "task_judge": 0.376667,
+   "resuelta": false,
+   "confianza": 0.492427
+  },
+  {
+   "tarea": "h01",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 71,
+   "embeddings": 0.308816,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.83511
+  },
+  {
+   "tarea": "h02",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 14,
+   "embeddings": 0.369851,
+   "jaccard": 0.2,
+   "task_judge": 0.71,
+   "resuelta": true,
+   "confianza": 0.913645
+  },
+  {
+   "tarea": "h03",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 14,
+   "embeddings": 0.294507,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.832977
+  },
+  {
+   "tarea": "h04",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 25,
+   "embeddings": 0.375849,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.892802
+  },
+  {
+   "tarea": "h05",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 11,
+   "embeddings": 0.53646,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.942815
+  },
+  {
+   "tarea": "h06",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 13,
+   "embeddings": 0.400989,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.962231
+  },
+  {
+   "tarea": "h07",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 23,
+   "embeddings": 0.27636,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.804561
+  },
+  {
+   "tarea": "h08",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 13,
+   "embeddings": 0.383237,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.909737
+  },
+  {
+   "tarea": "h09",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 13,
+   "embeddings": 0.259261,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.875876
+  },
+  {
+   "tarea": "h10",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 12,
+   "embeddings": 0.386711,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.927212
+  },
+  {
+   "tarea": "h11",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 34,
+   "embeddings": 0.442619,
+   "jaccard": 0.047619,
+   "task_judge": 0.225,
+   "resuelta": false,
+   "confianza": 0.562118
+  },
+  {
+   "tarea": "h12",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 33,
+   "embeddings": 0.404931,
+   "jaccard": 0.090909,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.605816
+  },
+  {
+   "tarea": "h13",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 15,
+   "embeddings": 0.482231,
+   "jaccard": 0.166667,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.548167
+  },
+  {
+   "tarea": "h14",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 30,
+   "embeddings": 0.276001,
+   "jaccard": 0.0,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.667779
+  },
+  {
+   "tarea": "h15",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 32,
+   "embeddings": 0.479047,
+   "jaccard": 0.095238,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.455219
+  },
+  {
+   "tarea": "h16",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 34,
+   "embeddings": 0.411304,
+   "jaccard": 0.043478,
+   "task_judge": 0.266667,
+   "resuelta": false,
+   "confianza": 0.487422
+  },
+  {
+   "tarea": "h17",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 59,
+   "embeddings": 0.432436,
+   "jaccard": 0.060606,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.479264
+  },
+  {
+   "tarea": "h18",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 96,
+   "embeddings": 0.378333,
+   "jaccard": 0.078947,
+   "task_judge": 0.55,
+   "resuelta": false,
+   "confianza": 0.437513
+  },
+  {
+   "tarea": "h19",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 24,
+   "embeddings": 0.398558,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.410269
+  },
+  {
+   "tarea": "h20",
+   "celda": "qwen2.5-0.5b",
+   "tokens": 50,
+   "embeddings": 0.402443,
+   "jaccard": 0.064516,
+   "task_judge": 0.625,
+   "resuelta": false,
+   "confianza": 0.431678
+  },
+  {
+   "tarea": "m01",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 9,
+   "embeddings": 0.538726,
+   "jaccard": 0.333333,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.857526
+  },
+  {
+   "tarea": "m02",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 14,
+   "embeddings": 0.17252,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.821507
+  },
+  {
+   "tarea": "m03",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 17,
+   "embeddings": 0.379442,
+   "jaccard": 0.142857,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.977751
+  },
+  {
+   "tarea": "m04",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 13,
+   "embeddings": 0.481921,
+   "jaccard": 0.2,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.935612
+  },
+  {
+   "tarea": "m05",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 12,
+   "embeddings": 0.476633,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.913362
+  },
+  {
+   "tarea": "m06",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 18,
+   "embeddings": 0.392389,
+   "jaccard": 0.125,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.917708
+  },
+  {
+   "tarea": "m07",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 8,
+   "embeddings": 0.230719,
+   "jaccard": 0.0,
+   "task_judge": 0.183333,
+   "resuelta": false,
+   "confianza": 0.604439
+  },
+  {
+   "tarea": "m08",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 19,
+   "embeddings": 0.321291,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.901098
+  },
+  {
+   "tarea": "m09",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 19,
+   "embeddings": 0.423156,
+   "jaccard": 0.1,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.863317
+  },
+  {
+   "tarea": "m10",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 15,
+   "embeddings": 0.572133,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.894682
+  },
+  {
+   "tarea": "m11",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 11,
+   "embeddings": 0.48576,
+   "jaccard": 0.333333,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.913483
+  },
+  {
+   "tarea": "m12",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 12,
+   "embeddings": 0.489523,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.90866
+  },
+  {
+   "tarea": "m13",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 14,
+   "embeddings": 0.64587,
+   "jaccard": 0.2,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.92407
+  },
+  {
+   "tarea": "m14",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 13,
+   "embeddings": 0.58592,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.984668
+  },
+  {
+   "tarea": "m15",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 16,
+   "embeddings": 0.484924,
+   "jaccard": 0.125,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.923172
+  },
+  {
+   "tarea": "m16",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 12,
+   "embeddings": 0.457089,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.894715
+  },
+  {
+   "tarea": "m17",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 11,
+   "embeddings": 0.507822,
+   "jaccard": 0.333333,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.908494
+  },
+  {
+   "tarea": "m18",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 20,
+   "embeddings": 0.356479,
+   "jaccard": 0.083333,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.842174
+  },
+  {
+   "tarea": "m19",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 12,
+   "embeddings": 0.511416,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.907157
+  },
+  {
+   "tarea": "m20",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 14,
+   "embeddings": 0.389584,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.911958
+  },
+  {
+   "tarea": "c01",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 60,
+   "embeddings": 0.555618,
+   "jaccard": 0.172414,
+   "task_judge": 0.71,
+   "resuelta": true,
+   "confianza": 0.815738
+  },
+  {
+   "tarea": "c02",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 94,
+   "embeddings": 0.455279,
+   "jaccard": 0.083333,
+   "task_judge": 0.668333,
+   "resuelta": false,
+   "confianza": 0.768481
+  },
+  {
+   "tarea": "c03",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 45,
+   "embeddings": 0.502399,
+   "jaccard": 0.066667,
+   "task_judge": 0.55,
+   "resuelta": false,
+   "confianza": 0.57772
+  },
+  {
+   "tarea": "c04",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.386078,
+   "jaccard": 0.088235,
+   "task_judge": 0.733333,
+   "resuelta": true,
+   "confianza": 0.844455
+  },
+  {
+   "tarea": "c05",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.517906,
+   "jaccard": 0.075,
+   "task_judge": 0.693333,
+   "resuelta": false,
+   "confianza": 0.748456
+  },
+  {
+   "tarea": "c06",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.362224,
+   "jaccard": 0.029412,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.726701
+  },
+  {
+   "tarea": "c07",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 16,
+   "embeddings": 0.487126,
+   "jaccard": 0.090909,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.824203
+  },
+  {
+   "tarea": "c08",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 95,
+   "embeddings": 0.155078,
+   "jaccard": 0.0,
+   "task_judge": 0.293333,
+   "resuelta": false,
+   "confianza": 0.800925
+  },
+  {
+   "tarea": "c09",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 35,
+   "embeddings": 0.264081,
+   "jaccard": 0.041667,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.555799
+  },
+  {
+   "tarea": "c10",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 75,
+   "embeddings": 0.61215,
+   "jaccard": 0.068966,
+   "task_judge": 0.585,
+   "resuelta": false,
+   "confianza": 0.822364
+  },
+  {
+   "tarea": "c11",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 20,
+   "embeddings": 0.194003,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.757022
+  },
+  {
+   "tarea": "c12",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 89,
+   "embeddings": 0.458054,
+   "jaccard": 0.074074,
+   "task_judge": 0.46,
+   "resuelta": false,
+   "confianza": 0.770348
+  },
+  {
+   "tarea": "c13",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 60,
+   "embeddings": 0.251751,
+   "jaccard": 0.068966,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.534758
+  },
+  {
+   "tarea": "c14",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 47,
+   "embeddings": 0.181595,
+   "jaccard": 0.0,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.532334
+  },
+  {
+   "tarea": "c15",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 18,
+   "embeddings": 0.768722,
+   "jaccard": 0.153846,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.822977
+  },
+  {
+   "tarea": "c16",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.666025,
+   "jaccard": 0.055556,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.865637
+  },
+  {
+   "tarea": "c17",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 31,
+   "embeddings": 0.396546,
+   "jaccard": 0.058824,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.59802
+  },
+  {
+   "tarea": "c18",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 16,
+   "embeddings": 0.748651,
+   "jaccard": 0.2,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.639213
+  },
+  {
+   "tarea": "c19",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.622014,
+   "jaccard": 0.057143,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.69422
+  },
+  {
+   "tarea": "c20",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 18,
+   "embeddings": 0.435968,
+   "jaccard": 0.1,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.62823
+  },
+  {
+   "tarea": "k01",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 9,
+   "embeddings": 0.66878,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.949115
+  },
+  {
+   "tarea": "k02",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 12,
+   "embeddings": 0.550227,
+   "jaccard": 0.111111,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.804268
+  },
+  {
+   "tarea": "k03",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 17,
+   "embeddings": 0.18889,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.680984
+  },
+  {
+   "tarea": "k04",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 11,
+   "embeddings": 0.270399,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.716889
+  },
+  {
+   "tarea": "k05",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 15,
+   "embeddings": 0.765617,
+   "jaccard": 0.375,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.849589
+  },
+  {
+   "tarea": "k06",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 9,
+   "embeddings": 0.236592,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.911179
+  },
+  {
+   "tarea": "k07",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 8,
+   "embeddings": 0.579441,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.918802
+  },
+  {
+   "tarea": "k08",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 9,
+   "embeddings": 0.57921,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.843318
+  },
+  {
+   "tarea": "k09",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 9,
+   "embeddings": 0.639553,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.870201
+  },
+  {
+   "tarea": "k10",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 18,
+   "embeddings": 0.108005,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.751623
+  },
+  {
+   "tarea": "k11",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 14,
+   "embeddings": 0.124486,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.719839
+  },
+  {
+   "tarea": "k12",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 18,
+   "embeddings": 0.297253,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.89067
+  },
+  {
+   "tarea": "k13",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 27,
+   "embeddings": 0.278155,
+   "jaccard": 0.0,
+   "task_judge": 0.143333,
+   "resuelta": false,
+   "confianza": 0.749366
+  },
+  {
+   "tarea": "k14",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 12,
+   "embeddings": 0.203715,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.665296
+  },
+  {
+   "tarea": "k15",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 10,
+   "embeddings": 0.458905,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.823588
+  },
+  {
+   "tarea": "k16",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 13,
+   "embeddings": 0.274196,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.789664
+  },
+  {
+   "tarea": "k17",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 13,
+   "embeddings": 0.399213,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.851623
+  },
+  {
+   "tarea": "k18",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 15,
+   "embeddings": 0.38108,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.855535
+  },
+  {
+   "tarea": "k19",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 16,
+   "embeddings": 0.591199,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.709217
+  },
+  {
+   "tarea": "k20",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 16,
+   "embeddings": 0.258372,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.674761
+  },
+  {
+   "tarea": "x01",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 24,
+   "embeddings": 0.483329,
+   "jaccard": 0.045455,
+   "task_judge": 0.392857,
+   "resuelta": false,
+   "confianza": 0.235232
+  },
+  {
+   "tarea": "x02",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 6,
+   "embeddings": 0.204456,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.304621
+  },
+  {
+   "tarea": "x03",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 23,
+   "embeddings": 0.350973,
+   "jaccard": 0.058824,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.388015
+  },
+  {
+   "tarea": "x04",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 35,
+   "embeddings": 0.406621,
+   "jaccard": 0.045455,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.387146
+  },
+  {
+   "tarea": "x05",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 9,
+   "embeddings": 0.28346,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.332863
+  },
+  {
+   "tarea": "x06",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 17,
+   "embeddings": 0.380115,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.2774
+  },
+  {
+   "tarea": "x07",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 9,
+   "embeddings": 0.198953,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.314218
+  },
+  {
+   "tarea": "x08",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 13,
+   "embeddings": 0.460189,
+   "jaccard": 0.0,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.295702
+  },
+  {
+   "tarea": "x09",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.300612,
+   "jaccard": 0.076923,
+   "task_judge": 0.45,
+   "resuelta": false,
+   "confianza": 0.531298
+  },
+  {
+   "tarea": "x10",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 6,
+   "embeddings": 0.152901,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.22321
+  },
+  {
+   "tarea": "x11",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 23,
+   "embeddings": 0.442756,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.35313
+  },
+  {
+   "tarea": "x12",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 24,
+   "embeddings": 0.282775,
+   "jaccard": 0.111111,
+   "task_judge": 0.266667,
+   "resuelta": false,
+   "confianza": 0.355674
+  },
+  {
+   "tarea": "x13",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 9,
+   "embeddings": 0.212522,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.352207
+  },
+  {
+   "tarea": "x14",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 9,
+   "embeddings": 0.453346,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.794578
+  },
+  {
+   "tarea": "x15",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 24,
+   "embeddings": 0.352812,
+   "jaccard": 0.047619,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.384116
+  },
+  {
+   "tarea": "x16",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 7,
+   "embeddings": 0.398415,
+   "jaccard": 0.2,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.21194
+  },
+  {
+   "tarea": "x17",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 18,
+   "embeddings": 0.34483,
+   "jaccard": 0.0,
+   "task_judge": 0.266667,
+   "resuelta": false,
+   "confianza": 0.304389
+  },
+  {
+   "tarea": "x18",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 52,
+   "embeddings": 0.253137,
+   "jaccard": 0.05,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.483132
+  },
+  {
+   "tarea": "x19",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 8,
+   "embeddings": 0.162143,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.299352
+  },
+  {
+   "tarea": "x20",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 44,
+   "embeddings": 0.366499,
+   "jaccard": 0.111111,
+   "task_judge": 0.55,
+   "resuelta": false,
+   "confianza": 0.353681
+  },
+  {
+   "tarea": "r01",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 6,
+   "embeddings": 0.768327,
+   "jaccard": 0.5,
+   "task_judge": 0.433333,
+   "resuelta": false,
+   "confianza": 0.829649
+  },
+  {
+   "tarea": "r02",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 11,
+   "embeddings": 0.314945,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.780806
+  },
+  {
+   "tarea": "r03",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 10,
+   "embeddings": 0.3596,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.772904
+  },
+  {
+   "tarea": "r04",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 13,
+   "embeddings": 0.359637,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.80748
+  },
+  {
+   "tarea": "r05",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 10,
+   "embeddings": 0.519181,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.748444
+  },
+  {
+   "tarea": "r06",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.138719,
+   "jaccard": 0.0,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.739075
+  },
+  {
+   "tarea": "r07",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 12,
+   "embeddings": 0.634763,
+   "jaccard": 0.25,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.749978
+  },
+  {
+   "tarea": "r08",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 17,
+   "embeddings": 0.385288,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.624405
+  },
+  {
+   "tarea": "r09",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 11,
+   "embeddings": 0.486887,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.819098
+  },
+  {
+   "tarea": "r10",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 9,
+   "embeddings": 0.713289,
+   "jaccard": 0.428571,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.921918
+  },
+  {
+   "tarea": "r11",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.380311,
+   "jaccard": 0.04,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.955005
+  },
+  {
+   "tarea": "r12",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 5,
+   "embeddings": 0.83219,
+   "jaccard": 0.5,
+   "task_judge": 0.433333,
+   "resuelta": false,
+   "confianza": 0.732729
+  },
+  {
+   "tarea": "r13",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 18,
+   "embeddings": 0.159062,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.880335
+  },
+  {
+   "tarea": "r14",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.267715,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.926333
+  },
+  {
+   "tarea": "r15",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 14,
+   "embeddings": 0.305839,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.588465
+  },
+  {
+   "tarea": "r16",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.34211,
+   "jaccard": 0.052632,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.946377
+  },
+  {
+   "tarea": "r17",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 7,
+   "embeddings": 0.624061,
+   "jaccard": 0.0,
+   "task_judge": 0.266667,
+   "resuelta": false,
+   "confianza": 0.64577
+  },
+  {
+   "tarea": "r18",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 10,
+   "embeddings": 0.284113,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.721202
+  },
+  {
+   "tarea": "r19",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 15,
+   "embeddings": 0.480162,
+   "jaccard": 0.0,
+   "task_judge": 0.475,
+   "resuelta": false,
+   "confianza": 0.66999
+  },
+  {
+   "tarea": "r20",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 18,
+   "embeddings": 0.821605,
+   "jaccard": 0.375,
+   "task_judge": 0.683333,
+   "resuelta": false,
+   "confianza": 0.770897
+  },
+  {
+   "tarea": "d01",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 38,
+   "embeddings": 0.411371,
+   "jaccard": 0.047619,
+   "task_judge": 0.266667,
+   "resuelta": false,
+   "confianza": 0.623716
+  },
+  {
+   "tarea": "d02",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.513508,
+   "jaccard": 0.05,
+   "task_judge": 0.751667,
+   "resuelta": true,
+   "confianza": 0.708174
+  },
+  {
+   "tarea": "d03",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 22,
+   "embeddings": 0.654828,
+   "jaccard": 0.285714,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.704072
+  },
+  {
+   "tarea": "d04",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 32,
+   "embeddings": 0.449862,
+   "jaccard": 0.111111,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.543433
+  },
+  {
+   "tarea": "d05",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 18,
+   "embeddings": 0.416073,
+   "jaccard": 0.0,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.615615
+  },
+  {
+   "tarea": "d06",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 24,
+   "embeddings": 0.176621,
+   "jaccard": 0.142857,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.716417
+  },
+  {
+   "tarea": "d07",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 64,
+   "embeddings": 0.531363,
+   "jaccard": 0.025641,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.61776
+  },
+  {
+   "tarea": "d08",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 44,
+   "embeddings": 0.458743,
+   "jaccard": 0.153846,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.611993
+  },
+  {
+   "tarea": "d09",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 83,
+   "embeddings": 0.3675,
+   "jaccard": 0.029412,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.618339
+  },
+  {
+   "tarea": "d10",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.262527,
+   "jaccard": 0.066667,
+   "task_judge": 0.791667,
+   "resuelta": true,
+   "confianza": 0.684794
+  },
+  {
+   "tarea": "d11",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.287589,
+   "jaccard": 0.05,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.599834
+  },
+  {
+   "tarea": "d12",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 35,
+   "embeddings": 0.209915,
+   "jaccard": 0.045455,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.594944
+  },
+  {
+   "tarea": "d13",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 48,
+   "embeddings": 0.244914,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.500936
+  },
+  {
+   "tarea": "d14",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.20659,
+   "jaccard": 0.0,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.582158
+  },
+  {
+   "tarea": "d15",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 71,
+   "embeddings": 0.463396,
+   "jaccard": 0.137931,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.571977
+  },
+  {
+   "tarea": "d16",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 39,
+   "embeddings": 0.470038,
+   "jaccard": 0.0,
+   "task_judge": 0.333333,
+   "resuelta": false,
+   "confianza": 0.554477
+  },
+  {
+   "tarea": "d17",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 96,
+   "embeddings": 0.542627,
+   "jaccard": 0.107143,
+   "task_judge": 0.547619,
+   "resuelta": false,
+   "confianza": 0.664267
+  },
+  {
+   "tarea": "d18",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 62,
+   "embeddings": 0.29275,
+   "jaccard": 0.1,
+   "task_judge": 0.708333,
+   "resuelta": true,
+   "confianza": 0.588116
+  },
+  {
+   "tarea": "d19",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 20,
+   "embeddings": 0.57966,
+   "jaccard": 0.133333,
+   "task_judge": 0.433333,
+   "resuelta": false,
+   "confianza": 0.580498
+  },
+  {
+   "tarea": "d20",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 47,
+   "embeddings": 0.313957,
+   "jaccard": 0.0,
+   "task_judge": 0.376667,
+   "resuelta": false,
+   "confianza": 0.541406
+  },
+  {
+   "tarea": "h01",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 26,
+   "embeddings": 0.32579,
+   "jaccard": 0.0,
+   "task_judge": 0.183333,
+   "resuelta": false,
+   "confianza": 0.695496
+  },
+  {
+   "tarea": "h02",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 15,
+   "embeddings": 0.364742,
+   "jaccard": 0.166667,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.772496
+  },
+  {
+   "tarea": "h03",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 14,
+   "embeddings": 0.338695,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.874058
+  },
+  {
+   "tarea": "h04",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 15,
+   "embeddings": 0.504476,
+   "jaccard": 0.142857,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.892296
+  },
+  {
+   "tarea": "h05",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 11,
+   "embeddings": 0.53646,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.923181
+  },
+  {
+   "tarea": "h06",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 13,
+   "embeddings": 0.400989,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.862616
+  },
+  {
+   "tarea": "h07",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 14,
+   "embeddings": 0.245444,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.669124
+  },
+  {
+   "tarea": "h08",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 13,
+   "embeddings": 0.383237,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.811478
+  },
+  {
+   "tarea": "h09",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 13,
+   "embeddings": 0.259261,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.763706
+  },
+  {
+   "tarea": "h10",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 11,
+   "embeddings": 0.547715,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.916914
+  },
+  {
+   "tarea": "h11",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 35,
+   "embeddings": 0.319424,
+   "jaccard": 0.043478,
+   "task_judge": 0.225,
+   "resuelta": false,
+   "confianza": 0.449927
+  },
+  {
+   "tarea": "h12",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 19,
+   "embeddings": 0.334825,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.513612
+  },
+  {
+   "tarea": "h13",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 16,
+   "embeddings": 0.564779,
+   "jaccard": 0.25,
+   "task_judge": 0.4,
+   "resuelta": false,
+   "confianza": 0.467936
+  },
+  {
+   "tarea": "h14",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 23,
+   "embeddings": 0.566256,
+   "jaccard": 0.0,
+   "task_judge": 0.4,
+   "resuelta": false,
+   "confianza": 0.607397
+  },
+  {
+   "tarea": "h15",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 16,
+   "embeddings": 0.394721,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.60547
+  },
+  {
+   "tarea": "h16",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 46,
+   "embeddings": 0.36178,
+   "jaccard": 0.041667,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.517078
+  },
+  {
+   "tarea": "h17",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 23,
+   "embeddings": 0.493909,
+   "jaccard": 0.055556,
+   "task_judge": 0.225,
+   "resuelta": false,
+   "confianza": 0.587764
+  },
+  {
+   "tarea": "h18",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 28,
+   "embeddings": 0.412434,
+   "jaccard": 0.095238,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.488064
+  },
+  {
+   "tarea": "h19",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 20,
+   "embeddings": 0.415386,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.6218
+  },
+  {
+   "tarea": "h20",
+   "celda": "qwen2.5-coder-0.5b",
+   "tokens": 21,
+   "embeddings": 0.448443,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.439173
+  },
+  {
+   "tarea": "m01",
+   "celda": "smollm2-360m",
+   "tokens": 16,
+   "embeddings": 0.403764,
+   "jaccard": 0.2,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.610806
+  },
+  {
+   "tarea": "m02",
+   "celda": "smollm2-360m",
+   "tokens": 17,
+   "embeddings": 0.202555,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.577957
+  },
+  {
+   "tarea": "m03",
+   "celda": "smollm2-360m",
+   "tokens": 17,
+   "embeddings": 0.379442,
+   "jaccard": 0.142857,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.864294
+  },
+  {
+   "tarea": "m04",
+   "celda": "smollm2-360m",
+   "tokens": 14,
+   "embeddings": 0.507242,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.756619
+  },
+  {
+   "tarea": "m05",
+   "celda": "smollm2-360m",
+   "tokens": 13,
+   "embeddings": 0.476633,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.730856
+  },
+  {
+   "tarea": "m06",
+   "celda": "smollm2-360m",
+   "tokens": 18,
+   "embeddings": 0.273595,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.800958
+  },
+  {
+   "tarea": "m07",
+   "celda": "smollm2-360m",
+   "tokens": 21,
+   "embeddings": 0.319861,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.56974
+  },
+  {
+   "tarea": "m08",
+   "celda": "smollm2-360m",
+   "tokens": 51,
+   "embeddings": 0.403892,
+   "jaccard": 0.076923,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.819523
+  },
+  {
+   "tarea": "m09",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.31876,
+   "jaccard": 0.1,
+   "task_judge": 0.96,
+   "resuelta": true,
+   "confianza": 0.82505
+  },
+  {
+   "tarea": "m10",
+   "celda": "smollm2-360m",
+   "tokens": 48,
+   "embeddings": 0.461069,
+   "jaccard": 0.2,
+   "task_judge": 1.0,
+   "resuelta": true,
+   "confianza": 0.820933
+  },
+  {
+   "tarea": "m11",
+   "celda": "smollm2-360m",
+   "tokens": 27,
+   "embeddings": 0.450944,
+   "jaccard": 0.125,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.572985
+  },
+  {
+   "tarea": "m12",
+   "celda": "smollm2-360m",
+   "tokens": 40,
+   "embeddings": 0.324807,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.497978
+  },
+  {
+   "tarea": "m13",
+   "celda": "smollm2-360m",
+   "tokens": 15,
+   "embeddings": 0.550125,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.745663
+  },
+  {
+   "tarea": "m14",
+   "celda": "smollm2-360m",
+   "tokens": 13,
+   "embeddings": 0.585186,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.77379
+  },
+  {
+   "tarea": "m15",
+   "celda": "smollm2-360m",
+   "tokens": 17,
+   "embeddings": 0.398755,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.786717
+  },
+  {
+   "tarea": "m16",
+   "celda": "smollm2-360m",
+   "tokens": 14,
+   "embeddings": 0.318703,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.809426
+  },
+  {
+   "tarea": "m17",
+   "celda": "smollm2-360m",
+   "tokens": 27,
+   "embeddings": 0.444459,
+   "jaccard": 0.125,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.583805
+  },
+  {
+   "tarea": "m18",
+   "celda": "smollm2-360m",
+   "tokens": 26,
+   "embeddings": 0.272275,
+   "jaccard": 0.0,
+   "task_judge": 0.183333,
+   "resuelta": false,
+   "confianza": 0.743241
+  },
+  {
+   "tarea": "m19",
+   "celda": "smollm2-360m",
+   "tokens": 29,
+   "embeddings": 0.393824,
+   "jaccard": 0.0,
+   "task_judge": 0.333333,
+   "resuelta": false,
+   "confianza": 0.630165
+  },
+  {
+   "tarea": "m20",
+   "celda": "smollm2-360m",
+   "tokens": 15,
+   "embeddings": 0.389584,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.779547
+  },
+  {
+   "tarea": "c01",
+   "celda": "smollm2-360m",
+   "tokens": 14,
+   "embeddings": 0.804989,
+   "jaccard": 0.833333,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.86907
+  },
+  {
+   "tarea": "c02",
+   "celda": "smollm2-360m",
+   "tokens": 51,
+   "embeddings": 0.300885,
+   "jaccard": 0.071429,
+   "task_judge": 0.501667,
+   "resuelta": false,
+   "confianza": 0.662543
+  },
+  {
+   "tarea": "c03",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.215973,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.687523
+  },
+  {
+   "tarea": "c04",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.312098,
+   "jaccard": 0.083333,
+   "task_judge": 0.733333,
+   "resuelta": true,
+   "confianza": 0.804917
+  },
+  {
+   "tarea": "c05",
+   "celda": "smollm2-360m",
+   "tokens": 85,
+   "embeddings": 0.579411,
+   "jaccard": 0.173913,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.77955
+  },
+  {
+   "tarea": "c06",
+   "celda": "smollm2-360m",
+   "tokens": 27,
+   "embeddings": 0.188845,
+   "jaccard": 0.125,
+   "task_judge": 0.666667,
+   "resuelta": false,
+   "confianza": 0.876
+  },
+  {
+   "tarea": "c07",
+   "celda": "smollm2-360m",
+   "tokens": 7,
+   "embeddings": 0.543546,
+   "jaccard": 0.25,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.569838
+  },
+  {
+   "tarea": "c08",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.15786,
+   "jaccard": 0.071429,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.805359
+  },
+  {
+   "tarea": "c09",
+   "celda": "smollm2-360m",
+   "tokens": 40,
+   "embeddings": 0.514993,
+   "jaccard": 0.083333,
+   "task_judge": 0.666667,
+   "resuelta": false,
+   "confianza": 0.646304
+  },
+  {
+   "tarea": "c10",
+   "celda": "smollm2-360m",
+   "tokens": 23,
+   "embeddings": 0.434306,
+   "jaccard": 0.1,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.805703
+  },
+  {
+   "tarea": "c11",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.224695,
+   "jaccard": 0.043478,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.691225
+  },
+  {
+   "tarea": "c12",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.45428,
+   "jaccard": 0.060606,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.52199
+  },
+  {
+   "tarea": "c13",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.514094,
+   "jaccard": 0.166667,
+   "task_judge": 0.625,
+   "resuelta": false,
+   "confianza": 0.625617
+  },
+  {
+   "tarea": "c14",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.223078,
+   "jaccard": 0.037037,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.607856
+  },
+  {
+   "tarea": "c15",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.633697,
+   "jaccard": 0.08,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.678693
+  },
+  {
+   "tarea": "c16",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.636181,
+   "jaccard": 0.064516,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.724751
+  },
+  {
+   "tarea": "c17",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.508275,
+   "jaccard": 0.038462,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.512315
+  },
+  {
+   "tarea": "c18",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.410323,
+   "jaccard": 0.032258,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.562666
+  },
+  {
+   "tarea": "c19",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.350337,
+   "jaccard": 0.095238,
+   "task_judge": 0.543333,
+   "resuelta": false,
+   "confianza": 0.815938
+  },
+  {
+   "tarea": "c20",
+   "celda": "smollm2-360m",
+   "tokens": 62,
+   "embeddings": 0.170305,
+   "jaccard": 0.047619,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.522041
+  },
+  {
+   "tarea": "k01",
+   "celda": "smollm2-360m",
+   "tokens": 10,
+   "embeddings": 0.455852,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.60918
+  },
+  {
+   "tarea": "k02",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.447823,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.764123
+  },
+  {
+   "tarea": "k03",
+   "celda": "smollm2-360m",
+   "tokens": 17,
+   "embeddings": 0.09381,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.592012
+  },
+  {
+   "tarea": "k04",
+   "celda": "smollm2-360m",
+   "tokens": 22,
+   "embeddings": 0.2054,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.690306
+  },
+  {
+   "tarea": "k05",
+   "celda": "smollm2-360m",
+   "tokens": 41,
+   "embeddings": 0.556269,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.538309
+  },
+  {
+   "tarea": "k06",
+   "celda": "smollm2-360m",
+   "tokens": 8,
+   "embeddings": 0.268371,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.795546
+  },
+  {
+   "tarea": "k07",
+   "celda": "smollm2-360m",
+   "tokens": 9,
+   "embeddings": 0.726038,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.796223
+  },
+  {
+   "tarea": "k08",
+   "celda": "smollm2-360m",
+   "tokens": 12,
+   "embeddings": 0.252518,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.699952
+  },
+  {
+   "tarea": "k09",
+   "celda": "smollm2-360m",
+   "tokens": 14,
+   "embeddings": 0.192089,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.548988
+  },
+  {
+   "tarea": "k10",
+   "celda": "smollm2-360m",
+   "tokens": 16,
+   "embeddings": 0.124164,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.718241
+  },
+  {
+   "tarea": "k11",
+   "celda": "smollm2-360m",
+   "tokens": 15,
+   "embeddings": 0.166539,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.677583
+  },
+  {
+   "tarea": "k12",
+   "celda": "smollm2-360m",
+   "tokens": 31,
+   "embeddings": 0.274473,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.520217
+  },
+  {
+   "tarea": "k13",
+   "celda": "smollm2-360m",
+   "tokens": 25,
+   "embeddings": 0.256292,
+   "jaccard": 0.0,
+   "task_judge": 0.183333,
+   "resuelta": false,
+   "confianza": 0.687042
+  },
+  {
+   "tarea": "k14",
+   "celda": "smollm2-360m",
+   "tokens": 33,
+   "embeddings": 0.182857,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.436498
+  },
+  {
+   "tarea": "k15",
+   "celda": "smollm2-360m",
+   "tokens": 15,
+   "embeddings": 0.385393,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.540984
+  },
+  {
+   "tarea": "k16",
+   "celda": "smollm2-360m",
+   "tokens": 23,
+   "embeddings": 0.274002,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.575743
+  },
+  {
+   "tarea": "k17",
+   "celda": "smollm2-360m",
+   "tokens": 13,
+   "embeddings": 0.352087,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.772829
+  },
+  {
+   "tarea": "k18",
+   "celda": "smollm2-360m",
+   "tokens": 26,
+   "embeddings": 0.526522,
+   "jaccard": 0.083333,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.594257
+  },
+  {
+   "tarea": "k19",
+   "celda": "smollm2-360m",
+   "tokens": 35,
+   "embeddings": 0.283541,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.534592
+  },
+  {
+   "tarea": "k20",
+   "celda": "smollm2-360m",
+   "tokens": 75,
+   "embeddings": 0.468824,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.468753
+  },
+  {
+   "tarea": "x01",
+   "celda": "smollm2-360m",
+   "tokens": 64,
+   "embeddings": 0.379277,
+   "jaccard": 0.071429,
+   "task_judge": 0.321429,
+   "resuelta": false,
+   "confianza": 0.543245
+  },
+  {
+   "tarea": "x02",
+   "celda": "smollm2-360m",
+   "tokens": 16,
+   "embeddings": 0.241481,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.560584
+  },
+  {
+   "tarea": "x03",
+   "celda": "smollm2-360m",
+   "tokens": 46,
+   "embeddings": 0.455463,
+   "jaccard": 0.05,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.36265
+  },
+  {
+   "tarea": "x04",
+   "celda": "smollm2-360m",
+   "tokens": 79,
+   "embeddings": 0.30504,
+   "jaccard": 0.047619,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.514872
+  },
+  {
+   "tarea": "x05",
+   "celda": "smollm2-360m",
+   "tokens": 9,
+   "embeddings": 0.398069,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.390972
+  },
+  {
+   "tarea": "x06",
+   "celda": "smollm2-360m",
+   "tokens": 9,
+   "embeddings": 0.163396,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.201798
+  },
+  {
+   "tarea": "x07",
+   "celda": "smollm2-360m",
+   "tokens": 13,
+   "embeddings": 0.197054,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.44603
+  },
+  {
+   "tarea": "x08",
+   "celda": "smollm2-360m",
+   "tokens": 48,
+   "embeddings": 0.414109,
+   "jaccard": 0.0,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.367683
+  },
+  {
+   "tarea": "x09",
+   "celda": "smollm2-360m",
+   "tokens": 35,
+   "embeddings": 0.438517,
+   "jaccard": 0.181818,
+   "task_judge": 0.45,
+   "resuelta": false,
+   "confianza": 0.375486
+  },
+  {
+   "tarea": "x10",
+   "celda": "smollm2-360m",
+   "tokens": 6,
+   "embeddings": 0.168008,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.31074
+  },
+  {
+   "tarea": "x11",
+   "celda": "smollm2-360m",
+   "tokens": 20,
+   "embeddings": 0.3833,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.507975
+  },
+  {
+   "tarea": "x12",
+   "celda": "smollm2-360m",
+   "tokens": 19,
+   "embeddings": 0.355822,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.419471
+  },
+  {
+   "tarea": "x13",
+   "celda": "smollm2-360m",
+   "tokens": 13,
+   "embeddings": 0.182945,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.370783
+  },
+  {
+   "tarea": "x14",
+   "celda": "smollm2-360m",
+   "tokens": 8,
+   "embeddings": 0.387207,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.502355
+  },
+  {
+   "tarea": "x15",
+   "celda": "smollm2-360m",
+   "tokens": 29,
+   "embeddings": 0.375704,
+   "jaccard": 0.117647,
+   "task_judge": 0.45,
+   "resuelta": false,
+   "confianza": 0.351271
+  },
+  {
+   "tarea": "x16",
+   "celda": "smollm2-360m",
+   "tokens": 11,
+   "embeddings": 0.354254,
+   "jaccard": 0.2,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.317989
+  },
+  {
+   "tarea": "x17",
+   "celda": "smollm2-360m",
+   "tokens": 7,
+   "embeddings": 0.094018,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.422112
+  },
+  {
+   "tarea": "x18",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.230071,
+   "jaccard": 0.037037,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.522744
+  },
+  {
+   "tarea": "x19",
+   "celda": "smollm2-360m",
+   "tokens": 20,
+   "embeddings": 0.136247,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.463057
+  },
+  {
+   "tarea": "x20",
+   "celda": "smollm2-360m",
+   "tokens": 51,
+   "embeddings": 0.407735,
+   "jaccard": 0.117647,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.478326
+  },
+  {
+   "tarea": "r01",
+   "celda": "smollm2-360m",
+   "tokens": 11,
+   "embeddings": 0.684449,
+   "jaccard": 0.285714,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.599866
+  },
+  {
+   "tarea": "r02",
+   "celda": "smollm2-360m",
+   "tokens": 8,
+   "embeddings": 0.376371,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.623076
+  },
+  {
+   "tarea": "r03",
+   "celda": "smollm2-360m",
+   "tokens": 10,
+   "embeddings": 0.3596,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.600148
+  },
+  {
+   "tarea": "r04",
+   "celda": "smollm2-360m",
+   "tokens": 20,
+   "embeddings": 0.27653,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.71348
+  },
+  {
+   "tarea": "r05",
+   "celda": "smollm2-360m",
+   "tokens": 20,
+   "embeddings": 0.383986,
+   "jaccard": 0.125,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.823838
+  },
+  {
+   "tarea": "r06",
+   "celda": "smollm2-360m",
+   "tokens": 49,
+   "embeddings": 0.388772,
+   "jaccard": 0.111111,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.846019
+  },
+  {
+   "tarea": "r07",
+   "celda": "smollm2-360m",
+   "tokens": 19,
+   "embeddings": 0.248032,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.695585
+  },
+  {
+   "tarea": "r08",
+   "celda": "smollm2-360m",
+   "tokens": 18,
+   "embeddings": 0.286243,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.400346
+  },
+  {
+   "tarea": "r09",
+   "celda": "smollm2-360m",
+   "tokens": 9,
+   "embeddings": 0.527077,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.615344
+  },
+  {
+   "tarea": "r10",
+   "celda": "smollm2-360m",
+   "tokens": 10,
+   "embeddings": 0.713289,
+   "jaccard": 0.428571,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.624748
+  },
+  {
+   "tarea": "r11",
+   "celda": "smollm2-360m",
+   "tokens": 11,
+   "embeddings": 0.455492,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.669488
+  },
+  {
+   "tarea": "r12",
+   "celda": "smollm2-360m",
+   "tokens": 17,
+   "embeddings": 0.650399,
+   "jaccard": 0.3,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.679637
+  },
+  {
+   "tarea": "r13",
+   "celda": "smollm2-360m",
+   "tokens": 15,
+   "embeddings": 0.174865,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.617755
+  },
+  {
+   "tarea": "r14",
+   "celda": "smollm2-360m",
+   "tokens": 19,
+   "embeddings": 0.201982,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.67479
+  },
+  {
+   "tarea": "r15",
+   "celda": "smollm2-360m",
+   "tokens": 9,
+   "embeddings": 0.24103,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.63628
+  },
+  {
+   "tarea": "r16",
+   "celda": "smollm2-360m",
+   "tokens": 20,
+   "embeddings": 0.154808,
+   "jaccard": 0.0,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.65032
+  },
+  {
+   "tarea": "r17",
+   "celda": "smollm2-360m",
+   "tokens": 9,
+   "embeddings": 0.683857,
+   "jaccard": 0.4,
+   "task_judge": 0.433333,
+   "resuelta": false,
+   "confianza": 0.696576
+  },
+  {
+   "tarea": "r18",
+   "celda": "smollm2-360m",
+   "tokens": 23,
+   "embeddings": 0.194211,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.430402
+  },
+  {
+   "tarea": "r19",
+   "celda": "smollm2-360m",
+   "tokens": 41,
+   "embeddings": 0.486591,
+   "jaccard": 0.0,
+   "task_judge": 0.225,
+   "resuelta": false,
+   "confianza": 0.43257
+  },
+  {
+   "tarea": "r20",
+   "celda": "smollm2-360m",
+   "tokens": 21,
+   "embeddings": 0.805898,
+   "jaccard": 0.3,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.715379
+  },
+  {
+   "tarea": "d01",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.398023,
+   "jaccard": 0.027778,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.488309
+  },
+  {
+   "tarea": "d02",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.487133,
+   "jaccard": 0.1,
+   "task_judge": 0.625,
+   "resuelta": false,
+   "confianza": 0.562289
+  },
+  {
+   "tarea": "d03",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.36373,
+   "jaccard": 0.115385,
+   "task_judge": 0.791667,
+   "resuelta": true,
+   "confianza": 0.631501
+  },
+  {
+   "tarea": "d04",
+   "celda": "smollm2-360m",
+   "tokens": 58,
+   "embeddings": 0.365801,
+   "jaccard": 0.05,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.558791
+  },
+  {
+   "tarea": "d05",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.286933,
+   "jaccard": 0.038462,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.516633
+  },
+  {
+   "tarea": "d06",
+   "celda": "smollm2-360m",
+   "tokens": 39,
+   "embeddings": 0.385812,
+   "jaccard": 0.047619,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.466349
+  },
+  {
+   "tarea": "d07",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.352046,
+   "jaccard": 0.03125,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.574928
+  },
+  {
+   "tarea": "d08",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.38455,
+   "jaccard": 0.130435,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.658047
+  },
+  {
+   "tarea": "d09",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.319632,
+   "jaccard": 0.034483,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.448454
+  },
+  {
+   "tarea": "d10",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.37974,
+   "jaccard": 0.107143,
+   "task_judge": 0.708333,
+   "resuelta": true,
+   "confianza": 0.600182
+  },
+  {
+   "tarea": "d11",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.349187,
+   "jaccard": 0.060606,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.523923
+  },
+  {
+   "tarea": "d12",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.318401,
+   "jaccard": 0.035714,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.455218
+  },
+  {
+   "tarea": "d13",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.254637,
+   "jaccard": 0.0,
+   "task_judge": 0.333333,
+   "resuelta": false,
+   "confianza": 0.536797
+  },
+  {
+   "tarea": "d14",
+   "celda": "smollm2-360m",
+   "tokens": 77,
+   "embeddings": 0.226457,
+   "jaccard": 0.0,
+   "task_judge": 0.333333,
+   "resuelta": false,
+   "confianza": 0.42087
+  },
+  {
+   "tarea": "d15",
+   "celda": "smollm2-360m",
+   "tokens": 61,
+   "embeddings": 0.433065,
+   "jaccard": 0.032258,
+   "task_judge": 0.46,
+   "resuelta": false,
+   "confianza": 0.406762
+  },
+  {
+   "tarea": "d16",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.412779,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.517734
+  },
+  {
+   "tarea": "d17",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.447612,
+   "jaccard": 0.090909,
+   "task_judge": 0.547619,
+   "resuelta": false,
+   "confianza": 0.45511
+  },
+  {
+   "tarea": "d18",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.386452,
+   "jaccard": 0.107143,
+   "task_judge": 0.708333,
+   "resuelta": true,
+   "confianza": 0.498513
+  },
+  {
+   "tarea": "d19",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.60502,
+   "jaccard": 0.060606,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.5236
+  },
+  {
+   "tarea": "d20",
+   "celda": "smollm2-360m",
+   "tokens": 76,
+   "embeddings": 0.265654,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.437623
+  },
+  {
+   "tarea": "h01",
+   "celda": "smollm2-360m",
+   "tokens": 22,
+   "embeddings": 0.361308,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.768511
+  },
+  {
+   "tarea": "h02",
+   "celda": "smollm2-360m",
+   "tokens": 21,
+   "embeddings": 0.448445,
+   "jaccard": 0.111111,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.761635
+  },
+  {
+   "tarea": "h03",
+   "celda": "smollm2-360m",
+   "tokens": 19,
+   "embeddings": 0.352453,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.724958
+  },
+  {
+   "tarea": "h04",
+   "celda": "smollm2-360m",
+   "tokens": 15,
+   "embeddings": 0.43506,
+   "jaccard": 0.0,
+   "task_judge": 0.183333,
+   "resuelta": false,
+   "confianza": 0.654196
+  },
+  {
+   "tarea": "h05",
+   "celda": "smollm2-360m",
+   "tokens": 12,
+   "embeddings": 0.518243,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.770603
+  },
+  {
+   "tarea": "h06",
+   "celda": "smollm2-360m",
+   "tokens": 14,
+   "embeddings": 0.46619,
+   "jaccard": 0.2,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.7505
+  },
+  {
+   "tarea": "h07",
+   "celda": "smollm2-360m",
+   "tokens": 21,
+   "embeddings": 0.341813,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.726966
+  },
+  {
+   "tarea": "h08",
+   "celda": "smollm2-360m",
+   "tokens": 20,
+   "embeddings": 0.328574,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.770997
+  },
+  {
+   "tarea": "h09",
+   "celda": "smollm2-360m",
+   "tokens": 13,
+   "embeddings": 0.42215,
+   "jaccard": 0.0,
+   "task_judge": 0.333333,
+   "resuelta": false,
+   "confianza": 0.780745
+  },
+  {
+   "tarea": "h10",
+   "celda": "smollm2-360m",
+   "tokens": 12,
+   "embeddings": 0.543651,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.741316
+  },
+  {
+   "tarea": "h11",
+   "celda": "smollm2-360m",
+   "tokens": 28,
+   "embeddings": 0.411964,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.392679
+  },
+  {
+   "tarea": "h12",
+   "celda": "smollm2-360m",
+   "tokens": 39,
+   "embeddings": 0.283751,
+   "jaccard": 0.05,
+   "task_judge": 0.225,
+   "resuelta": false,
+   "confianza": 0.459114
+  },
+  {
+   "tarea": "h13",
+   "celda": "smollm2-360m",
+   "tokens": 15,
+   "embeddings": 0.531682,
+   "jaccard": 0.181818,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.37918
+  },
+  {
+   "tarea": "h14",
+   "celda": "smollm2-360m",
+   "tokens": 40,
+   "embeddings": 0.335354,
+   "jaccard": 0.0,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.409478
+  },
+  {
+   "tarea": "h15",
+   "celda": "smollm2-360m",
+   "tokens": 32,
+   "embeddings": 0.548078,
+   "jaccard": 0.117647,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.42328
+  },
+  {
+   "tarea": "h16",
+   "celda": "smollm2-360m",
+   "tokens": 34,
+   "embeddings": 0.285032,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.402594
+  },
+  {
+   "tarea": "h17",
+   "celda": "smollm2-360m",
+   "tokens": 73,
+   "embeddings": 0.429682,
+   "jaccard": 0.033333,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.417877
+  },
+  {
+   "tarea": "h18",
+   "celda": "smollm2-360m",
+   "tokens": 96,
+   "embeddings": 0.43306,
+   "jaccard": 0.058824,
+   "task_judge": 0.45,
+   "resuelta": false,
+   "confianza": 0.452613
+  },
+  {
+   "tarea": "h19",
+   "celda": "smollm2-360m",
+   "tokens": 35,
+   "embeddings": 0.402716,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.488803
+  },
+  {
+   "tarea": "h20",
+   "celda": "smollm2-360m",
+   "tokens": 82,
+   "embeddings": 0.263703,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.470376
+  },
+  {
+   "tarea": "m01",
+   "celda": "qwen2.5-3b",
+   "tokens": 8,
+   "embeddings": 0.426461,
+   "jaccard": 0.5,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.962857
+  },
+  {
+   "tarea": "m02",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.998732
+  },
+  {
+   "tarea": "m03",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.960393
+  },
+  {
+   "tarea": "m04",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.998805
+  },
+  {
+   "tarea": "m05",
+   "celda": "qwen2.5-3b",
+   "tokens": 2,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.975554
+  },
+  {
+   "tarea": "m06",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.983095
+  },
+  {
+   "tarea": "m07",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 0.763359,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.711773
+  },
+  {
+   "tarea": "m08",
+   "celda": "qwen2.5-3b",
+   "tokens": 18,
+   "embeddings": 0.382496,
+   "jaccard": 0.111111,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.937421
+  },
+  {
+   "tarea": "m09",
+   "celda": "qwen2.5-3b",
+   "tokens": 14,
+   "embeddings": 0.391623,
+   "jaccard": 0.125,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.930485
+  },
+  {
+   "tarea": "m10",
+   "celda": "qwen2.5-3b",
+   "tokens": 15,
+   "embeddings": 0.572133,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.998669
+  },
+  {
+   "tarea": "m11",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 0.673187,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.884564
+  },
+  {
+   "tarea": "m12",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.998433
+  },
+  {
+   "tarea": "m13",
+   "celda": "qwen2.5-3b",
+   "tokens": 4,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.961542
+  },
+  {
+   "tarea": "m14",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.846149
+  },
+  {
+   "tarea": "m15",
+   "celda": "qwen2.5-3b",
+   "tokens": 2,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.912171
+  },
+  {
+   "tarea": "m16",
+   "celda": "qwen2.5-3b",
+   "tokens": 2,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.998919
+  },
+  {
+   "tarea": "m17",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 0.521254,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.587515
+  },
+  {
+   "tarea": "m18",
+   "celda": "qwen2.5-3b",
+   "tokens": 14,
+   "embeddings": 0.347706,
+   "jaccard": 0.125,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.899663
+  },
+  {
+   "tarea": "m19",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.997306
+  },
+  {
+   "tarea": "m20",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.839937
+  },
+  {
+   "tarea": "c01",
+   "celda": "qwen2.5-3b",
+   "tokens": 13,
+   "embeddings": 0.804989,
+   "jaccard": 0.833333,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.939725
+  },
+  {
+   "tarea": "c02",
+   "celda": "qwen2.5-3b",
+   "tokens": 69,
+   "embeddings": 0.451783,
+   "jaccard": 0.111111,
+   "task_judge": 0.668333,
+   "resuelta": false,
+   "confianza": 0.844529
+  },
+  {
+   "tarea": "c03",
+   "celda": "qwen2.5-3b",
+   "tokens": 37,
+   "embeddings": 0.300377,
+   "jaccard": 0.038462,
+   "task_judge": 0.45,
+   "resuelta": false,
+   "confianza": 0.758073
+  },
+  {
+   "tarea": "c04",
+   "celda": "qwen2.5-3b",
+   "tokens": 53,
+   "embeddings": 0.364495,
+   "jaccard": 0.12,
+   "task_judge": 0.733333,
+   "resuelta": true,
+   "confianza": 0.876512
+  },
+  {
+   "tarea": "c05",
+   "celda": "qwen2.5-3b",
+   "tokens": 35,
+   "embeddings": 0.566889,
+   "jaccard": 0.15,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.785802
+  },
+  {
+   "tarea": "c06",
+   "celda": "qwen2.5-3b",
+   "tokens": 29,
+   "embeddings": 0.421953,
+   "jaccard": 0.076923,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.906765
+  },
+  {
+   "tarea": "c07",
+   "celda": "qwen2.5-3b",
+   "tokens": 28,
+   "embeddings": 0.460269,
+   "jaccard": 0.066667,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.833488
+  },
+  {
+   "tarea": "c08",
+   "celda": "qwen2.5-3b",
+   "tokens": 24,
+   "embeddings": 0.317464,
+   "jaccard": 0.166667,
+   "task_judge": 0.625,
+   "resuelta": false,
+   "confianza": 0.80781
+  },
+  {
+   "tarea": "c09",
+   "celda": "qwen2.5-3b",
+   "tokens": 47,
+   "embeddings": 0.421152,
+   "jaccard": 0.043478,
+   "task_judge": 0.433333,
+   "resuelta": false,
+   "confianza": 0.694577
+  },
+  {
+   "tarea": "c10",
+   "celda": "qwen2.5-3b",
+   "tokens": 96,
+   "embeddings": 0.693232,
+   "jaccard": 0.085714,
+   "task_judge": 0.585,
+   "resuelta": false,
+   "confianza": 0.844252
+  },
+  {
+   "tarea": "c11",
+   "celda": "qwen2.5-3b",
+   "tokens": 12,
+   "embeddings": 0.277541,
+   "jaccard": 0.0,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.924499
+  },
+  {
+   "tarea": "c12",
+   "celda": "qwen2.5-3b",
+   "tokens": 45,
+   "embeddings": 0.427888,
+   "jaccard": 0.074074,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.736239
+  },
+  {
+   "tarea": "c13",
+   "celda": "qwen2.5-3b",
+   "tokens": 65,
+   "embeddings": 0.470533,
+   "jaccard": 0.107143,
+   "task_judge": 0.625,
+   "resuelta": false,
+   "confianza": 0.848801
+  },
+  {
+   "tarea": "c14",
+   "celda": "qwen2.5-3b",
+   "tokens": 30,
+   "embeddings": 0.421572,
+   "jaccard": 0.133333,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.874368
+  },
+  {
+   "tarea": "c15",
+   "celda": "qwen2.5-3b",
+   "tokens": 12,
+   "embeddings": 0.707009,
+   "jaccard": 0.333333,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.919547
+  },
+  {
+   "tarea": "c16",
+   "celda": "qwen2.5-3b",
+   "tokens": 51,
+   "embeddings": 0.613461,
+   "jaccard": 0.095238,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.892889
+  },
+  {
+   "tarea": "c17",
+   "celda": "qwen2.5-3b",
+   "tokens": 24,
+   "embeddings": 0.319664,
+   "jaccard": 0.153846,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.857923
+  },
+  {
+   "tarea": "c18",
+   "celda": "qwen2.5-3b",
+   "tokens": 36,
+   "embeddings": 0.730533,
+   "jaccard": 0.111111,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.825592
+  },
+  {
+   "tarea": "c19",
+   "celda": "qwen2.5-3b",
+   "tokens": 96,
+   "embeddings": 0.556667,
+   "jaccard": 0.090909,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.913103
+  },
+  {
+   "tarea": "c20",
+   "celda": "qwen2.5-3b",
+   "tokens": 35,
+   "embeddings": 0.447042,
+   "jaccard": 0.047619,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.830062
+  },
+  {
+   "tarea": "k01",
+   "celda": "qwen2.5-3b",
+   "tokens": 4,
+   "embeddings": 0.962887,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.765689
+  },
+  {
+   "tarea": "k02",
+   "celda": "qwen2.5-3b",
+   "tokens": 15,
+   "embeddings": 0.559307,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.968703
+  },
+  {
+   "tarea": "k03",
+   "celda": "qwen2.5-3b",
+   "tokens": 17,
+   "embeddings": 0.435376,
+   "jaccard": 0.125,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.948693
+  },
+  {
+   "tarea": "k04",
+   "celda": "qwen2.5-3b",
+   "tokens": 14,
+   "embeddings": 0.551664,
+   "jaccard": 0.125,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.925579
+  },
+  {
+   "tarea": "k05",
+   "celda": "qwen2.5-3b",
+   "tokens": 15,
+   "embeddings": 0.823543,
+   "jaccard": 0.5,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.969376
+  },
+  {
+   "tarea": "k06",
+   "celda": "qwen2.5-3b",
+   "tokens": 11,
+   "embeddings": 0.594951,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.993981
+  },
+  {
+   "tarea": "k07",
+   "celda": "qwen2.5-3b",
+   "tokens": 8,
+   "embeddings": 0.726038,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.95499
+  },
+  {
+   "tarea": "k08",
+   "celda": "qwen2.5-3b",
+   "tokens": 11,
+   "embeddings": 0.560269,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.930836
+  },
+  {
+   "tarea": "k09",
+   "celda": "qwen2.5-3b",
+   "tokens": 9,
+   "embeddings": 0.624937,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.944127
+  },
+  {
+   "tarea": "k10",
+   "celda": "qwen2.5-3b",
+   "tokens": 18,
+   "embeddings": 0.426072,
+   "jaccard": 0.083333,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.952187
+  },
+  {
+   "tarea": "k11",
+   "celda": "qwen2.5-3b",
+   "tokens": 2,
+   "embeddings": 0.382949,
+   "jaccard": 0.0,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.675928
+  },
+  {
+   "tarea": "k12",
+   "celda": "qwen2.5-3b",
+   "tokens": 28,
+   "embeddings": 0.233212,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.974102
+  },
+  {
+   "tarea": "k13",
+   "celda": "qwen2.5-3b",
+   "tokens": 24,
+   "embeddings": 0.337253,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.920177
+  },
+  {
+   "tarea": "k14",
+   "celda": "qwen2.5-3b",
+   "tokens": 10,
+   "embeddings": 0.660073,
+   "jaccard": 0.25,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.904105
+  },
+  {
+   "tarea": "k15",
+   "celda": "qwen2.5-3b",
+   "tokens": 10,
+   "embeddings": 0.689783,
+   "jaccard": 0.142857,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.928449
+  },
+  {
+   "tarea": "k16",
+   "celda": "qwen2.5-3b",
+   "tokens": 15,
+   "embeddings": 0.459,
+   "jaccard": 0.111111,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.861064
+  },
+  {
+   "tarea": "k17",
+   "celda": "qwen2.5-3b",
+   "tokens": 4,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.849599
+  },
+  {
+   "tarea": "k18",
+   "celda": "qwen2.5-3b",
+   "tokens": 19,
+   "embeddings": 0.409241,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.884097
+  },
+  {
+   "tarea": "k19",
+   "celda": "qwen2.5-3b",
+   "tokens": 15,
+   "embeddings": 0.573573,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.997454
+  },
+  {
+   "tarea": "k20",
+   "celda": "qwen2.5-3b",
+   "tokens": 7,
+   "embeddings": 1.0,
+   "jaccard": 0.2,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.925814
+  },
+  {
+   "tarea": "x01",
+   "celda": "qwen2.5-3b",
+   "tokens": 18,
+   "embeddings": 0.456594,
+   "jaccard": 0.0,
+   "task_judge": 0.392857,
+   "resuelta": false,
+   "confianza": 0.609564
+  },
+  {
+   "tarea": "x02",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 0.187428,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.560749
+  },
+  {
+   "tarea": "x03",
+   "celda": "qwen2.5-3b",
+   "tokens": 28,
+   "embeddings": 0.497207,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.752188
+  },
+  {
+   "tarea": "x04",
+   "celda": "qwen2.5-3b",
+   "tokens": 28,
+   "embeddings": 0.43256,
+   "jaccard": 0.133333,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.747441
+  },
+  {
+   "tarea": "x05",
+   "celda": "qwen2.5-3b",
+   "tokens": 11,
+   "embeddings": 0.754596,
+   "jaccard": 0.285714,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.704606
+  },
+  {
+   "tarea": "x06",
+   "celda": "qwen2.5-3b",
+   "tokens": 13,
+   "embeddings": 0.313189,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.74096
+  },
+  {
+   "tarea": "x07",
+   "celda": "qwen2.5-3b",
+   "tokens": 4,
+   "embeddings": 0.205157,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.749653
+  },
+  {
+   "tarea": "x08",
+   "celda": "qwen2.5-3b",
+   "tokens": 17,
+   "embeddings": 0.550592,
+   "jaccard": 0.1,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.708336
+  },
+  {
+   "tarea": "x09",
+   "celda": "qwen2.5-3b",
+   "tokens": 16,
+   "embeddings": 0.566899,
+   "jaccard": 0.181818,
+   "task_judge": 0.4,
+   "resuelta": false,
+   "confianza": 0.632761
+  },
+  {
+   "tarea": "x10",
+   "celda": "qwen2.5-3b",
+   "tokens": 6,
+   "embeddings": 0.396752,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.533083
+  },
+  {
+   "tarea": "x11",
+   "celda": "qwen2.5-3b",
+   "tokens": 20,
+   "embeddings": 0.404438,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.711333
+  },
+  {
+   "tarea": "x12",
+   "celda": "qwen2.5-3b",
+   "tokens": 8,
+   "embeddings": 0.283724,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.541051
+  },
+  {
+   "tarea": "x13",
+   "celda": "qwen2.5-3b",
+   "tokens": 5,
+   "embeddings": 0.33267,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.417549
+  },
+  {
+   "tarea": "x14",
+   "celda": "qwen2.5-3b",
+   "tokens": 6,
+   "embeddings": 0.289903,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.770165
+  },
+  {
+   "tarea": "x15",
+   "celda": "qwen2.5-3b",
+   "tokens": 19,
+   "embeddings": 0.431955,
+   "jaccard": 0.0,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.805929
+  },
+  {
+   "tarea": "x16",
+   "celda": "qwen2.5-3b",
+   "tokens": 6,
+   "embeddings": 0.265726,
+   "jaccard": 0.0,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.818878
+  },
+  {
+   "tarea": "x17",
+   "celda": "qwen2.5-3b",
+   "tokens": 10,
+   "embeddings": 0.288243,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.767079
+  },
+  {
+   "tarea": "x18",
+   "celda": "qwen2.5-3b",
+   "tokens": 24,
+   "embeddings": 0.465675,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.754421
+  },
+  {
+   "tarea": "x19",
+   "celda": "qwen2.5-3b",
+   "tokens": 4,
+   "embeddings": 0.136388,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.529935
+  },
+  {
+   "tarea": "x20",
+   "celda": "qwen2.5-3b",
+   "tokens": 13,
+   "embeddings": 0.410987,
+   "jaccard": 0.090909,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.763528
+  },
+  {
+   "tarea": "r01",
+   "celda": "qwen2.5-3b",
+   "tokens": 6,
+   "embeddings": 0.985222,
+   "jaccard": 1.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.944231
+  },
+  {
+   "tarea": "r02",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.999792
+  },
+  {
+   "tarea": "r03",
+   "celda": "qwen2.5-3b",
+   "tokens": 2,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.954413
+  },
+  {
+   "tarea": "r04",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.999357
+  },
+  {
+   "tarea": "r05",
+   "celda": "qwen2.5-3b",
+   "tokens": 10,
+   "embeddings": 0.520223,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.976422
+  },
+  {
+   "tarea": "r06",
+   "celda": "qwen2.5-3b",
+   "tokens": 13,
+   "embeddings": 0.158957,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.974606
+  },
+  {
+   "tarea": "r07",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.999503
+  },
+  {
+   "tarea": "r08",
+   "celda": "qwen2.5-3b",
+   "tokens": 10,
+   "embeddings": 0.713206,
+   "jaccard": 0.25,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.750464
+  },
+  {
+   "tarea": "r09",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.999048
+  },
+  {
+   "tarea": "r10",
+   "celda": "qwen2.5-3b",
+   "tokens": 10,
+   "embeddings": 0.73468,
+   "jaccard": 0.428571,
+   "task_judge": 0.433333,
+   "resuelta": false,
+   "confianza": 0.890953
+  },
+  {
+   "tarea": "r11",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.999473
+  },
+  {
+   "tarea": "r12",
+   "celda": "qwen2.5-3b",
+   "tokens": 5,
+   "embeddings": 0.971855,
+   "jaccard": 1.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.975146
+  },
+  {
+   "tarea": "r13",
+   "celda": "qwen2.5-3b",
+   "tokens": 19,
+   "embeddings": 0.211454,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.969784
+  },
+  {
+   "tarea": "r14",
+   "celda": "qwen2.5-3b",
+   "tokens": 16,
+   "embeddings": 0.365403,
+   "jaccard": 0.166667,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.945387
+  },
+  {
+   "tarea": "r15",
+   "celda": "qwen2.5-3b",
+   "tokens": 22,
+   "embeddings": 0.274624,
+   "jaccard": 0.076923,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.884854
+  },
+  {
+   "tarea": "r16",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 1.0,
+   "jaccard": 1.0,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.998777
+  },
+  {
+   "tarea": "r17",
+   "celda": "qwen2.5-3b",
+   "tokens": 11,
+   "embeddings": 0.88022,
+   "jaccard": 0.428571,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.941481
+  },
+  {
+   "tarea": "r18",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 0.485343,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.719397
+  },
+  {
+   "tarea": "r19",
+   "celda": "qwen2.5-3b",
+   "tokens": 31,
+   "embeddings": 0.496719,
+   "jaccard": 0.0,
+   "task_judge": 0.558333,
+   "resuelta": false,
+   "confianza": 0.763739
+  },
+  {
+   "tarea": "r20",
+   "celda": "qwen2.5-3b",
+   "tokens": 6,
+   "embeddings": 0.982576,
+   "jaccard": 1.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.899042
+  },
+  {
+   "tarea": "d01",
+   "celda": "qwen2.5-3b",
+   "tokens": 62,
+   "embeddings": 0.467097,
+   "jaccard": 0.030303,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.75161
+  },
+  {
+   "tarea": "d02",
+   "celda": "qwen2.5-3b",
+   "tokens": 35,
+   "embeddings": 0.631755,
+   "jaccard": 0.083333,
+   "task_judge": 0.625,
+   "resuelta": false,
+   "confianza": 0.741212
+  },
+  {
+   "tarea": "d03",
+   "celda": "qwen2.5-3b",
+   "tokens": 33,
+   "embeddings": 0.260602,
+   "jaccard": 0.055556,
+   "task_judge": 0.458333,
+   "resuelta": false,
+   "confianza": 0.818645
+  },
+  {
+   "tarea": "d04",
+   "celda": "qwen2.5-3b",
+   "tokens": 33,
+   "embeddings": 0.44065,
+   "jaccard": 0.086957,
+   "task_judge": 0.433333,
+   "resuelta": false,
+   "confianza": 0.688212
+  },
+  {
+   "tarea": "d05",
+   "celda": "qwen2.5-3b",
+   "tokens": 71,
+   "embeddings": 0.296475,
+   "jaccard": 0.066667,
+   "task_judge": 0.666667,
+   "resuelta": false,
+   "confianza": 0.752563
+  },
+  {
+   "tarea": "d06",
+   "celda": "qwen2.5-3b",
+   "tokens": 13,
+   "embeddings": 0.326174,
+   "jaccard": 0.090909,
+   "task_judge": 0.266667,
+   "resuelta": false,
+   "confianza": 0.942993
+  },
+  {
+   "tarea": "d07",
+   "celda": "qwen2.5-3b",
+   "tokens": 18,
+   "embeddings": 0.469154,
+   "jaccard": 0.066667,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.812142
+  },
+  {
+   "tarea": "d08",
+   "celda": "qwen2.5-3b",
+   "tokens": 26,
+   "embeddings": 0.57075,
+   "jaccard": 0.041667,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.802789
+  },
+  {
+   "tarea": "d09",
+   "celda": "qwen2.5-3b",
+   "tokens": 36,
+   "embeddings": 0.372247,
+   "jaccard": 0.0,
+   "task_judge": 0.185,
+   "resuelta": false,
+   "confianza": 0.801595
+  },
+  {
+   "tarea": "d10",
+   "celda": "qwen2.5-3b",
+   "tokens": 41,
+   "embeddings": 0.299754,
+   "jaccard": 0.074074,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.789058
+  },
+  {
+   "tarea": "d11",
+   "celda": "qwen2.5-3b",
+   "tokens": 63,
+   "embeddings": 0.314865,
+   "jaccard": 0.0625,
+   "task_judge": 0.791667,
+   "resuelta": true,
+   "confianza": 0.767429
+  },
+  {
+   "tarea": "d12",
+   "celda": "qwen2.5-3b",
+   "tokens": 38,
+   "embeddings": 0.431887,
+   "jaccard": 0.095238,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.825659
+  },
+  {
+   "tarea": "d13",
+   "celda": "qwen2.5-3b",
+   "tokens": 34,
+   "embeddings": 0.195923,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.582112
+  },
+  {
+   "tarea": "d14",
+   "celda": "qwen2.5-3b",
+   "tokens": 34,
+   "embeddings": 0.166703,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.613564
+  },
+  {
+   "tarea": "d15",
+   "celda": "qwen2.5-3b",
+   "tokens": 52,
+   "embeddings": 0.382887,
+   "jaccard": 0.03125,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.616765
+  },
+  {
+   "tarea": "d16",
+   "celda": "qwen2.5-3b",
+   "tokens": 58,
+   "embeddings": 0.298048,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.699317
+  },
+  {
+   "tarea": "d17",
+   "celda": "qwen2.5-3b",
+   "tokens": 44,
+   "embeddings": 0.530182,
+   "jaccard": 0.142857,
+   "task_judge": 0.607143,
+   "resuelta": false,
+   "confianza": 0.671429
+  },
+  {
+   "tarea": "d18",
+   "celda": "qwen2.5-3b",
+   "tokens": 47,
+   "embeddings": 0.349058,
+   "jaccard": 0.045455,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.736502
+  },
+  {
+   "tarea": "d19",
+   "celda": "qwen2.5-3b",
+   "tokens": 26,
+   "embeddings": 0.553214,
+   "jaccard": 0.058824,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.662351
+  },
+  {
+   "tarea": "d20",
+   "celda": "qwen2.5-3b",
+   "tokens": 54,
+   "embeddings": 0.259724,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.729162
+  },
+  {
+   "tarea": "h01",
+   "celda": "qwen2.5-3b",
+   "tokens": 4,
+   "embeddings": 0.607992,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.813287
+  },
+  {
+   "tarea": "h02",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 0.534225,
+   "jaccard": 0.5,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.956955
+  },
+  {
+   "tarea": "h03",
+   "celda": "qwen2.5-3b",
+   "tokens": 4,
+   "embeddings": 0.731009,
+   "jaccard": 0.5,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.99269
+  },
+  {
+   "tarea": "h04",
+   "celda": "qwen2.5-3b",
+   "tokens": 5,
+   "embeddings": 0.705985,
+   "jaccard": 0.5,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.936513
+  },
+  {
+   "tarea": "h05",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 0.737943,
+   "jaccard": 0.5,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.990081
+  },
+  {
+   "tarea": "h06",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 0.684139,
+   "jaccard": 0.5,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.998644
+  },
+  {
+   "tarea": "h07",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 0.42824,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.785896
+  },
+  {
+   "tarea": "h08",
+   "celda": "qwen2.5-3b",
+   "tokens": 12,
+   "embeddings": 0.591699,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.983777
+  },
+  {
+   "tarea": "h09",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 0.693716,
+   "jaccard": 0.5,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.998164
+  },
+  {
+   "tarea": "h10",
+   "celda": "qwen2.5-3b",
+   "tokens": 3,
+   "embeddings": 0.60694,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.898929
+  },
+  {
+   "tarea": "h11",
+   "celda": "qwen2.5-3b",
+   "tokens": 25,
+   "embeddings": 0.450026,
+   "jaccard": 0.117647,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.770475
+  },
+  {
+   "tarea": "h12",
+   "celda": "qwen2.5-3b",
+   "tokens": 33,
+   "embeddings": 0.380246,
+   "jaccard": 0.1,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.74587
+  },
+  {
+   "tarea": "h13",
+   "celda": "qwen2.5-3b",
+   "tokens": 25,
+   "embeddings": 0.541388,
+   "jaccard": 0.235294,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.723912
+  },
+  {
+   "tarea": "h14",
+   "celda": "qwen2.5-3b",
+   "tokens": 39,
+   "embeddings": 0.73141,
+   "jaccard": 0.111111,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.718441
+  },
+  {
+   "tarea": "h15",
+   "celda": "qwen2.5-3b",
+   "tokens": 21,
+   "embeddings": 0.669004,
+   "jaccard": 0.058824,
+   "task_judge": 0.225,
+   "resuelta": false,
+   "confianza": 0.747262
+  },
+  {
+   "tarea": "h16",
+   "celda": "qwen2.5-3b",
+   "tokens": 39,
+   "embeddings": 0.232469,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.660806
+  },
+  {
+   "tarea": "h17",
+   "celda": "qwen2.5-3b",
+   "tokens": 24,
+   "embeddings": 0.505981,
+   "jaccard": 0.117647,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.663526
+  },
+  {
+   "tarea": "h18",
+   "celda": "qwen2.5-3b",
+   "tokens": 49,
+   "embeddings": 0.477238,
+   "jaccard": 0.064516,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.747532
+  },
+  {
+   "tarea": "h19",
+   "celda": "qwen2.5-3b",
+   "tokens": 32,
+   "embeddings": 0.421711,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.72312
+  },
+  {
+   "tarea": "h20",
+   "celda": "qwen2.5-3b",
+   "tokens": 35,
+   "embeddings": 0.372851,
+   "jaccard": 0.043478,
+   "task_judge": 0.225,
+   "resuelta": false,
+   "confianza": 0.709897
+  },
+  {
+   "tarea": "m01",
+   "celda": "smollm2-135m",
+   "tokens": 9,
+   "embeddings": 0.418053,
+   "jaccard": 0.5,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.684106
+  },
+  {
+   "tarea": "m02",
+   "celda": "smollm2-135m",
+   "tokens": 14,
+   "embeddings": 0.21753,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.409823
+  },
+  {
+   "tarea": "m03",
+   "celda": "smollm2-135m",
+   "tokens": 18,
+   "embeddings": 0.250956,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.693058
+  },
+  {
+   "tarea": "m04",
+   "celda": "smollm2-135m",
+   "tokens": 56,
+   "embeddings": 0.380616,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.528911
+  },
+  {
+   "tarea": "m05",
+   "celda": "smollm2-135m",
+   "tokens": 15,
+   "embeddings": 0.351516,
+   "jaccard": 0.142857,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.462451
+  },
+  {
+   "tarea": "m06",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.264053,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.446013
+  },
+  {
+   "tarea": "m07",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.198372,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.503412
+  },
+  {
+   "tarea": "m08",
+   "celda": "smollm2-135m",
+   "tokens": 20,
+   "embeddings": 0.220999,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.711128
+  },
+  {
+   "tarea": "m09",
+   "celda": "smollm2-135m",
+   "tokens": 22,
+   "embeddings": 0.24322,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.637567
+  },
+  {
+   "tarea": "m10",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.1102,
+   "jaccard": 0.0,
+   "task_judge": 0.376667,
+   "resuelta": false,
+   "confianza": 0.664416
+  },
+  {
+   "tarea": "m11",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.198164,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.659156
+  },
+  {
+   "tarea": "m12",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.049363,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.587248
+  },
+  {
+   "tarea": "m13",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.260193,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.542772
+  },
+  {
+   "tarea": "m14",
+   "celda": "smollm2-135m",
+   "tokens": 17,
+   "embeddings": 0.443946,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.533761
+  },
+  {
+   "tarea": "m15",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.393511,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.773322
+  },
+  {
+   "tarea": "m16",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.294599,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.688165
+  },
+  {
+   "tarea": "m17",
+   "celda": "smollm2-135m",
+   "tokens": 59,
+   "embeddings": 0.158568,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.528743
+  },
+  {
+   "tarea": "m18",
+   "celda": "smollm2-135m",
+   "tokens": 21,
+   "embeddings": 0.356479,
+   "jaccard": 0.083333,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.627777
+  },
+  {
+   "tarea": "m19",
+   "celda": "smollm2-135m",
+   "tokens": 20,
+   "embeddings": 0.353302,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.556371
+  },
+  {
+   "tarea": "m20",
+   "celda": "smollm2-135m",
+   "tokens": 18,
+   "embeddings": 0.198805,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.395918
+  },
+  {
+   "tarea": "c01",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.178101,
+   "jaccard": 0.0,
+   "task_judge": 0.45,
+   "resuelta": false,
+   "confianza": 0.582979
+  },
+  {
+   "tarea": "c02",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.345707,
+   "jaccard": 0.037037,
+   "task_judge": 0.501667,
+   "resuelta": false,
+   "confianza": 0.675577
+  },
+  {
+   "tarea": "c03",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.264605,
+   "jaccard": 0.027778,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.726914
+  },
+  {
+   "tarea": "c04",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.160704,
+   "jaccard": 0.05,
+   "task_judge": 0.55,
+   "resuelta": false,
+   "confianza": 0.705639
+  },
+  {
+   "tarea": "c05",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.517589,
+   "jaccard": 0.086957,
+   "task_judge": 0.676667,
+   "resuelta": false,
+   "confianza": 0.573171
+  },
+  {
+   "tarea": "c06",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.168008,
+   "jaccard": 0.052632,
+   "task_judge": 0.666667,
+   "resuelta": false,
+   "confianza": 0.597925
+  },
+  {
+   "tarea": "c07",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.484975,
+   "jaccard": 0.111111,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.661093
+  },
+  {
+   "tarea": "c08",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.201899,
+   "jaccard": 0.1,
+   "task_judge": 0.835,
+   "resuelta": true,
+   "confianza": 0.819939
+  },
+  {
+   "tarea": "c09",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.350745,
+   "jaccard": 0.125,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.762311
+  },
+  {
+   "tarea": "c10",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.445613,
+   "jaccard": 0.047619,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.695369
+  },
+  {
+   "tarea": "c11",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.206941,
+   "jaccard": 0.0,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.759227
+  },
+  {
+   "tarea": "c12",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.281984,
+   "jaccard": 0.0625,
+   "task_judge": 0.585,
+   "resuelta": false,
+   "confianza": 0.596721
+  },
+  {
+   "tarea": "c13",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.171269,
+   "jaccard": 0.051282,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.696716
+  },
+  {
+   "tarea": "c14",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.138719,
+   "jaccard": 0.0,
+   "task_judge": 0.71,
+   "resuelta": true,
+   "confianza": 0.560538
+  },
+  {
+   "tarea": "c15",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.594281,
+   "jaccard": 0.030303,
+   "task_judge": 0.626667,
+   "resuelta": false,
+   "confianza": 0.854512
+  },
+  {
+   "tarea": "c16",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.517563,
+   "jaccard": 0.030303,
+   "task_judge": 0.666667,
+   "resuelta": false,
+   "confianza": 0.814761
+  },
+  {
+   "tarea": "c17",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.25278,
+   "jaccard": 0.034483,
+   "task_judge": 0.376667,
+   "resuelta": false,
+   "confianza": 0.780026
+  },
+  {
+   "tarea": "c18",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.483405,
+   "jaccard": 0.034483,
+   "task_judge": 0.666667,
+   "resuelta": false,
+   "confianza": 0.761695
+  },
+  {
+   "tarea": "c19",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.250403,
+   "jaccard": 0.027027,
+   "task_judge": 0.543333,
+   "resuelta": false,
+   "confianza": 0.871159
+  },
+  {
+   "tarea": "c20",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.092217,
+   "jaccard": 0.0,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.756647
+  },
+  {
+   "tarea": "k01",
+   "celda": "smollm2-135m",
+   "tokens": 19,
+   "embeddings": 0.396755,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.517604
+  },
+  {
+   "tarea": "k02",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.371087,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.607547
+  },
+  {
+   "tarea": "k03",
+   "celda": "smollm2-135m",
+   "tokens": 29,
+   "embeddings": 0.040412,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.387922
+  },
+  {
+   "tarea": "k04",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.111609,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.517465
+  },
+  {
+   "tarea": "k05",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.434448,
+   "jaccard": 0.0625,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.647913
+  },
+  {
+   "tarea": "k06",
+   "celda": "smollm2-135m",
+   "tokens": 17,
+   "embeddings": 0.155609,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.417373
+  },
+  {
+   "tarea": "k07",
+   "celda": "smollm2-135m",
+   "tokens": 61,
+   "embeddings": 0.389823,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.539237
+  },
+  {
+   "tarea": "k08",
+   "celda": "smollm2-135m",
+   "tokens": 10,
+   "embeddings": 0.306303,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.602459
+  },
+  {
+   "tarea": "k09",
+   "celda": "smollm2-135m",
+   "tokens": 9,
+   "embeddings": 0.281579,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.640494
+  },
+  {
+   "tarea": "k10",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.023503,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.504315
+  },
+  {
+   "tarea": "k11",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.045839,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.47744
+  },
+  {
+   "tarea": "k12",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.231623,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.527457
+  },
+  {
+   "tarea": "k13",
+   "celda": "smollm2-135m",
+   "tokens": 26,
+   "embeddings": 0.303608,
+   "jaccard": 0.0,
+   "task_judge": 0.183333,
+   "resuelta": false,
+   "confianza": 0.485431
+  },
+  {
+   "tarea": "k14",
+   "celda": "smollm2-135m",
+   "tokens": 18,
+   "embeddings": 0.267236,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.37783
+  },
+  {
+   "tarea": "k15",
+   "celda": "smollm2-135m",
+   "tokens": 19,
+   "embeddings": 0.384162,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.442476
+  },
+  {
+   "tarea": "k16",
+   "celda": "smollm2-135m",
+   "tokens": 17,
+   "embeddings": 0.185857,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.748008
+  },
+  {
+   "tarea": "k17",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.224082,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.672998
+  },
+  {
+   "tarea": "k18",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.311159,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.504594
+  },
+  {
+   "tarea": "k19",
+   "celda": "smollm2-135m",
+   "tokens": 9,
+   "embeddings": 0.27987,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.617533
+  },
+  {
+   "tarea": "k20",
+   "celda": "smollm2-135m",
+   "tokens": 16,
+   "embeddings": 0.277614,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.360482
+  },
+  {
+   "tarea": "x01",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.124368,
+   "jaccard": 0.0,
+   "task_judge": 0.321429,
+   "resuelta": false,
+   "confianza": 0.349441
+  },
+  {
+   "tarea": "x02",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.070016,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.672863
+  },
+  {
+   "tarea": "x03",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.362894,
+   "jaccard": 0.076923,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.705516
+  },
+  {
+   "tarea": "x04",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.246101,
+   "jaccard": 0.021277,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.494299
+  },
+  {
+   "tarea": "x05",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.325528,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.598016
+  },
+  {
+   "tarea": "x06",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.362596,
+   "jaccard": 0.0,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.5032
+  },
+  {
+   "tarea": "x07",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.102617,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.677842
+  },
+  {
+   "tarea": "x08",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.301408,
+   "jaccard": 0.047619,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.408057
+  },
+  {
+   "tarea": "x09",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.295617,
+   "jaccard": 0.090909,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.893441
+  },
+  {
+   "tarea": "x10",
+   "celda": "smollm2-135m",
+   "tokens": 21,
+   "embeddings": 0.286153,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.275826
+  },
+  {
+   "tarea": "x11",
+   "celda": "smollm2-135m",
+   "tokens": 20,
+   "embeddings": 0.37817,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.22759
+  },
+  {
+   "tarea": "x12",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.2878,
+   "jaccard": 0.055556,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.528822
+  },
+  {
+   "tarea": "x13",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.281627,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.691777
+  },
+  {
+   "tarea": "x14",
+   "celda": "smollm2-135m",
+   "tokens": 18,
+   "embeddings": 0.365215,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.360388
+  },
+  {
+   "tarea": "x15",
+   "celda": "smollm2-135m",
+   "tokens": 39,
+   "embeddings": 0.43498,
+   "jaccard": 0.052632,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.328974
+  },
+  {
+   "tarea": "x16",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.235001,
+   "jaccard": 0.083333,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.700076
+  },
+  {
+   "tarea": "x17",
+   "celda": "smollm2-135m",
+   "tokens": 9,
+   "embeddings": 0.405395,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.30529
+  },
+  {
+   "tarea": "x18",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.350535,
+   "jaccard": 0.05,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.643257
+  },
+  {
+   "tarea": "x19",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.114234,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.619948
+  },
+  {
+   "tarea": "x20",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.141989,
+   "jaccard": 0.1,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.791244
+  },
+  {
+   "tarea": "r01",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.257483,
+   "jaccard": 0.0,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.666796
+  },
+  {
+   "tarea": "r02",
+   "celda": "smollm2-135m",
+   "tokens": 16,
+   "embeddings": 0.213327,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.542204
+  },
+  {
+   "tarea": "r03",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.125509,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.581773
+  },
+  {
+   "tarea": "r04",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.144146,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.826223
+  },
+  {
+   "tarea": "r05",
+   "celda": "smollm2-135m",
+   "tokens": 20,
+   "embeddings": 0.383986,
+   "jaccard": 0.125,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.799689
+  },
+  {
+   "tarea": "r06",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.048636,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.547207
+  },
+  {
+   "tarea": "r07",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.178182,
+   "jaccard": 0.0,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.726988
+  },
+  {
+   "tarea": "r08",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.194364,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.892022
+  },
+  {
+   "tarea": "r09",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.019868,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.81659
+  },
+  {
+   "tarea": "r10",
+   "celda": "smollm2-135m",
+   "tokens": 14,
+   "embeddings": 0.690852,
+   "jaccard": 0.3,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.53336
+  },
+  {
+   "tarea": "r11",
+   "celda": "smollm2-135m",
+   "tokens": 19,
+   "embeddings": 0.278934,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.617211
+  },
+  {
+   "tarea": "r12",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.365708,
+   "jaccard": 0.125,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.522908
+  },
+  {
+   "tarea": "r13",
+   "celda": "smollm2-135m",
+   "tokens": 18,
+   "embeddings": 0.182634,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.573869
+  },
+  {
+   "tarea": "r14",
+   "celda": "smollm2-135m",
+   "tokens": 18,
+   "embeddings": 0.197802,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.594174
+  },
+  {
+   "tarea": "r15",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.091075,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.852846
+  },
+  {
+   "tarea": "r16",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.121798,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.643793
+  },
+  {
+   "tarea": "r17",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.364567,
+   "jaccard": 0.071429,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.667616
+  },
+  {
+   "tarea": "r18",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.121782,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.614944
+  },
+  {
+   "tarea": "r19",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.452465,
+   "jaccard": 0.105263,
+   "task_judge": 0.625,
+   "resuelta": false,
+   "confianza": 0.619888
+  },
+  {
+   "tarea": "r20",
+   "celda": "smollm2-135m",
+   "tokens": 50,
+   "embeddings": 0.642881,
+   "jaccard": 0.176471,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.676843
+  },
+  {
+   "tarea": "d01",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.326762,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.521464
+  },
+  {
+   "tarea": "d02",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.766577,
+   "jaccard": 0.1,
+   "task_judge": 0.71,
+   "resuelta": true,
+   "confianza": 0.584571
+  },
+  {
+   "tarea": "d03",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.533525,
+   "jaccard": 0.130435,
+   "task_judge": 0.625,
+   "resuelta": false,
+   "confianza": 0.533743
+  },
+  {
+   "tarea": "d04",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.221714,
+   "jaccard": 0.037037,
+   "task_judge": 0.543333,
+   "resuelta": false,
+   "confianza": 0.576778
+  },
+  {
+   "tarea": "d05",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.260888,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.518972
+  },
+  {
+   "tarea": "d06",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.298541,
+   "jaccard": 0.0,
+   "task_judge": 0.376667,
+   "resuelta": false,
+   "confianza": 0.485004
+  },
+  {
+   "tarea": "d07",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.63182,
+   "jaccard": 0.117647,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.625582
+  },
+  {
+   "tarea": "d08",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.514331,
+   "jaccard": 0.105263,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.557599
+  },
+  {
+   "tarea": "d09",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.211563,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.686018
+  },
+  {
+   "tarea": "d10",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.463317,
+   "jaccard": 0.083333,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.680417
+  },
+  {
+   "tarea": "d11",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.007369,
+   "jaccard": 0.0,
+   "task_judge": 0.335,
+   "resuelta": false,
+   "confianza": 0.484908
+  },
+  {
+   "tarea": "d12",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.254705,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.75233
+  },
+  {
+   "tarea": "d13",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.101002,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.642865
+  },
+  {
+   "tarea": "d14",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.264812,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.62021
+  },
+  {
+   "tarea": "d15",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.436445,
+   "jaccard": 0.1875,
+   "task_judge": 0.666667,
+   "resuelta": false,
+   "confianza": 0.755276
+  },
+  {
+   "tarea": "d16",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.38314,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.555103
+  },
+  {
+   "tarea": "d17",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.131744,
+   "jaccard": 0.142857,
+   "task_judge": 0.171429,
+   "resuelta": false,
+   "confianza": 0.874444
+  },
+  {
+   "tarea": "d18",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.262641,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.563791
+  },
+  {
+   "tarea": "d19",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.250227,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.599156
+  },
+  {
+   "tarea": "d20",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.271679,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.691924
+  },
+  {
+   "tarea": "h01",
+   "celda": "smollm2-135m",
+   "tokens": 51,
+   "embeddings": 0.490674,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.60829
+  },
+  {
+   "tarea": "h02",
+   "celda": "smollm2-135m",
+   "tokens": 53,
+   "embeddings": 0.543363,
+   "jaccard": 0.125,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.67815
+  },
+  {
+   "tarea": "h03",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.408653,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.615283
+  },
+  {
+   "tarea": "h04",
+   "celda": "smollm2-135m",
+   "tokens": 82,
+   "embeddings": 0.432414,
+   "jaccard": 0.0,
+   "task_judge": 0.46,
+   "resuelta": false,
+   "confianza": 0.675282
+  },
+  {
+   "tarea": "h05",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.447886,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.485703
+  },
+  {
+   "tarea": "h06",
+   "celda": "smollm2-135m",
+   "tokens": 78,
+   "embeddings": 0.426609,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.462374
+  },
+  {
+   "tarea": "h07",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.362178,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.60542
+  },
+  {
+   "tarea": "h08",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.448633,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.776041
+  },
+  {
+   "tarea": "h09",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.333341,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.574747
+  },
+  {
+   "tarea": "h10",
+   "celda": "smollm2-135m",
+   "tokens": 49,
+   "embeddings": 0.424744,
+   "jaccard": 0.0,
+   "task_judge": 0.06,
+   "resuelta": false,
+   "confianza": 0.662881
+  },
+  {
+   "tarea": "h11",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.159466,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.541705
+  },
+  {
+   "tarea": "h12",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.061176,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.429698
+  },
+  {
+   "tarea": "h13",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.257031,
+   "jaccard": 0.021277,
+   "task_judge": 0.55,
+   "resuelta": false,
+   "confianza": 0.502767
+  },
+  {
+   "tarea": "h14",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.304039,
+   "jaccard": 0.04,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.425857
+  },
+  {
+   "tarea": "h15",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.216246,
+   "jaccard": 0.0,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.505001
+  },
+  {
+   "tarea": "h16",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.264769,
+   "jaccard": 0.034483,
+   "task_judge": 0.666667,
+   "resuelta": false,
+   "confianza": 0.639252
+  },
+  {
+   "tarea": "h17",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.314981,
+   "jaccard": 0.0,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.506247
+  },
+  {
+   "tarea": "h18",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.16715,
+   "jaccard": 0.0,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.520309
+  },
+  {
+   "tarea": "h19",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.232987,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.535388
+  },
+  {
+   "tarea": "h20",
+   "celda": "smollm2-135m",
+   "tokens": 96,
+   "embeddings": 0.114024,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.53185
+  },
+  {
+   "tarea": "m01",
+   "celda": "llama-3.2-3b",
+   "tokens": 8,
+   "embeddings": 0.426461,
+   "jaccard": 0.5,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.905542
+  },
+  {
+   "tarea": "m02",
+   "celda": "llama-3.2-3b",
+   "tokens": 14,
+   "embeddings": 0.194,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.75757
+  },
+  {
+   "tarea": "m03",
+   "celda": "llama-3.2-3b",
+   "tokens": 15,
+   "embeddings": 0.379442,
+   "jaccard": 0.142857,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.978805
+  },
+  {
+   "tarea": "m04",
+   "celda": "llama-3.2-3b",
+   "tokens": 8,
+   "embeddings": 0.563814,
+   "jaccard": 0.333333,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.818937
+  },
+  {
+   "tarea": "m05",
+   "celda": "llama-3.2-3b",
+   "tokens": 11,
+   "embeddings": 0.476633,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.974826
+  },
+  {
+   "tarea": "m06",
+   "celda": "llama-3.2-3b",
+   "tokens": 12,
+   "embeddings": 0.375418,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.832782
+  },
+  {
+   "tarea": "m07",
+   "celda": "llama-3.2-3b",
+   "tokens": 46,
+   "embeddings": 0.398129,
+   "jaccard": 0.055556,
+   "task_judge": 0.96,
+   "resuelta": true,
+   "confianza": 0.782582
+  },
+  {
+   "tarea": "m08",
+   "celda": "llama-3.2-3b",
+   "tokens": 55,
+   "embeddings": 0.285126,
+   "jaccard": 0.052632,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.834423
+  },
+  {
+   "tarea": "m09",
+   "celda": "llama-3.2-3b",
+   "tokens": 39,
+   "embeddings": 0.377175,
+   "jaccard": 0.071429,
+   "task_judge": 1.0,
+   "resuelta": true,
+   "confianza": 0.836673
+  },
+  {
+   "tarea": "m10",
+   "celda": "llama-3.2-3b",
+   "tokens": 19,
+   "embeddings": 0.504407,
+   "jaccard": 0.142857,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.901032
+  },
+  {
+   "tarea": "m11",
+   "celda": "llama-3.2-3b",
+   "tokens": 9,
+   "embeddings": 0.484614,
+   "jaccard": 0.333333,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.912089
+  },
+  {
+   "tarea": "m12",
+   "celda": "llama-3.2-3b",
+   "tokens": 9,
+   "embeddings": 0.550503,
+   "jaccard": 0.25,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.864991
+  },
+  {
+   "tarea": "m13",
+   "celda": "llama-3.2-3b",
+   "tokens": 10,
+   "embeddings": 0.64587,
+   "jaccard": 0.2,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.893728
+  },
+  {
+   "tarea": "m14",
+   "celda": "llama-3.2-3b",
+   "tokens": 11,
+   "embeddings": 0.58592,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.996972
+  },
+  {
+   "tarea": "m15",
+   "celda": "llama-3.2-3b",
+   "tokens": 12,
+   "embeddings": 0.429982,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.950014
+  },
+  {
+   "tarea": "m16",
+   "celda": "llama-3.2-3b",
+   "tokens": 11,
+   "embeddings": 0.457089,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.982635
+  },
+  {
+   "tarea": "m17",
+   "celda": "llama-3.2-3b",
+   "tokens": 9,
+   "embeddings": 0.510895,
+   "jaccard": 0.333333,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.889945
+  },
+  {
+   "tarea": "m18",
+   "celda": "llama-3.2-3b",
+   "tokens": 81,
+   "embeddings": 0.244643,
+   "jaccard": 0.04,
+   "task_judge": 0.96,
+   "resuelta": true,
+   "confianza": 0.948352
+  },
+  {
+   "tarea": "m19",
+   "celda": "llama-3.2-3b",
+   "tokens": 11,
+   "embeddings": 0.511416,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.942374
+  },
+  {
+   "tarea": "m20",
+   "celda": "llama-3.2-3b",
+   "tokens": 11,
+   "embeddings": 0.389584,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.963967
+  },
+  {
+   "tarea": "c01",
+   "celda": "llama-3.2-3b",
+   "tokens": 16,
+   "embeddings": 0.686038,
+   "jaccard": 0.714286,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.962739
+  },
+  {
+   "tarea": "c02",
+   "celda": "llama-3.2-3b",
+   "tokens": 90,
+   "embeddings": 0.411422,
+   "jaccard": 0.060606,
+   "task_judge": 0.626667,
+   "resuelta": false,
+   "confianza": 0.767962
+  },
+  {
+   "tarea": "c03",
+   "celda": "llama-3.2-3b",
+   "tokens": 85,
+   "embeddings": 0.645531,
+   "jaccard": 0.108108,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.69859
+  },
+  {
+   "tarea": "c04",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.318469,
+   "jaccard": 0.028571,
+   "task_judge": 0.716667,
+   "resuelta": true,
+   "confianza": 0.866265
+  },
+  {
+   "tarea": "c05",
+   "celda": "llama-3.2-3b",
+   "tokens": 84,
+   "embeddings": 0.55344,
+   "jaccard": 0.117647,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.851628
+  },
+  {
+   "tarea": "c06",
+   "celda": "llama-3.2-3b",
+   "tokens": 92,
+   "embeddings": 0.554751,
+   "jaccard": 0.032258,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.790577
+  },
+  {
+   "tarea": "c07",
+   "celda": "llama-3.2-3b",
+   "tokens": 42,
+   "embeddings": 0.467766,
+   "jaccard": 0.0625,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.885317
+  },
+  {
+   "tarea": "c08",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.242603,
+   "jaccard": 0.064516,
+   "task_judge": 0.835,
+   "resuelta": true,
+   "confianza": 0.881105
+  },
+  {
+   "tarea": "c09",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.580121,
+   "jaccard": 0.055556,
+   "task_judge": 0.71,
+   "resuelta": true,
+   "confianza": 0.805591
+  },
+  {
+   "tarea": "c10",
+   "celda": "llama-3.2-3b",
+   "tokens": 94,
+   "embeddings": 0.636065,
+   "jaccard": 0.103448,
+   "task_judge": 0.71,
+   "resuelta": true,
+   "confianza": 0.822972
+  },
+  {
+   "tarea": "c11",
+   "celda": "llama-3.2-3b",
+   "tokens": 59,
+   "embeddings": 0.163351,
+   "jaccard": 0.0,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.868983
+  },
+  {
+   "tarea": "c12",
+   "celda": "llama-3.2-3b",
+   "tokens": 80,
+   "embeddings": 0.532342,
+   "jaccard": 0.071429,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.832675
+  },
+  {
+   "tarea": "c13",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.432454,
+   "jaccard": 0.064516,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.846402
+  },
+  {
+   "tarea": "c14",
+   "celda": "llama-3.2-3b",
+   "tokens": 70,
+   "embeddings": 0.301815,
+   "jaccard": 0.034483,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.697134
+  },
+  {
+   "tarea": "c15",
+   "celda": "llama-3.2-3b",
+   "tokens": 64,
+   "embeddings": 0.732261,
+   "jaccard": 0.095238,
+   "task_judge": 0.876667,
+   "resuelta": true,
+   "confianza": 0.909986
+  },
+  {
+   "tarea": "c16",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.621571,
+   "jaccard": 0.066667,
+   "task_judge": 0.96,
+   "resuelta": true,
+   "confianza": 0.891989
+  },
+  {
+   "tarea": "c17",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.358413,
+   "jaccard": 0.064516,
+   "task_judge": 0.376667,
+   "resuelta": false,
+   "confianza": 0.822076
+  },
+  {
+   "tarea": "c18",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.662597,
+   "jaccard": 0.090909,
+   "task_judge": 0.96,
+   "resuelta": true,
+   "confianza": 0.906564
+  },
+  {
+   "tarea": "c19",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.509565,
+   "jaccard": 0.064516,
+   "task_judge": 0.793333,
+   "resuelta": true,
+   "confianza": 0.93754
+  },
+  {
+   "tarea": "c20",
+   "celda": "llama-3.2-3b",
+   "tokens": 61,
+   "embeddings": 0.401342,
+   "jaccard": 0.035714,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.65984
+  },
+  {
+   "tarea": "k01",
+   "celda": "llama-3.2-3b",
+   "tokens": 10,
+   "embeddings": 0.66878,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.966114
+  },
+  {
+   "tarea": "k02",
+   "celda": "llama-3.2-3b",
+   "tokens": 14,
+   "embeddings": 0.559307,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.89088
+  },
+  {
+   "tarea": "k03",
+   "celda": "llama-3.2-3b",
+   "tokens": 15,
+   "embeddings": 0.435376,
+   "jaccard": 0.125,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.948603
+  },
+  {
+   "tarea": "k04",
+   "celda": "llama-3.2-3b",
+   "tokens": 26,
+   "embeddings": 0.41315,
+   "jaccard": 0.066667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.880876
+  },
+  {
+   "tarea": "k05",
+   "celda": "llama-3.2-3b",
+   "tokens": 15,
+   "embeddings": 0.765617,
+   "jaccard": 0.375,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.930014
+  },
+  {
+   "tarea": "k06",
+   "celda": "llama-3.2-3b",
+   "tokens": 10,
+   "embeddings": 0.592322,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.918251
+  },
+  {
+   "tarea": "k07",
+   "celda": "llama-3.2-3b",
+   "tokens": 8,
+   "embeddings": 0.726038,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.968612
+  },
+  {
+   "tarea": "k08",
+   "celda": "llama-3.2-3b",
+   "tokens": 10,
+   "embeddings": 0.560269,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.924432
+  },
+  {
+   "tarea": "k09",
+   "celda": "llama-3.2-3b",
+   "tokens": 10,
+   "embeddings": 0.640446,
+   "jaccard": 0.166667,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.919881
+  },
+  {
+   "tarea": "k10",
+   "celda": "llama-3.2-3b",
+   "tokens": 61,
+   "embeddings": 0.303132,
+   "jaccard": 0.03125,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.736
+  },
+  {
+   "tarea": "k11",
+   "celda": "llama-3.2-3b",
+   "tokens": 13,
+   "embeddings": 0.322145,
+   "jaccard": 0.142857,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.986031
+  },
+  {
+   "tarea": "k12",
+   "celda": "llama-3.2-3b",
+   "tokens": 9,
+   "embeddings": 0.853762,
+   "jaccard": 0.5,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.700472
+  },
+  {
+   "tarea": "k13",
+   "celda": "llama-3.2-3b",
+   "tokens": 19,
+   "embeddings": 0.308234,
+   "jaccard": 0.0,
+   "task_judge": 0.333333,
+   "resuelta": false,
+   "confianza": 0.908609
+  },
+  {
+   "tarea": "k14",
+   "celda": "llama-3.2-3b",
+   "tokens": 17,
+   "embeddings": 0.543169,
+   "jaccard": 0.111111,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.93171
+  },
+  {
+   "tarea": "k15",
+   "celda": "llama-3.2-3b",
+   "tokens": 11,
+   "embeddings": 0.723699,
+   "jaccard": 0.285714,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.92754
+  },
+  {
+   "tarea": "k16",
+   "celda": "llama-3.2-3b",
+   "tokens": 12,
+   "embeddings": 0.434216,
+   "jaccard": 0.142857,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.971423
+  },
+  {
+   "tarea": "k17",
+   "celda": "llama-3.2-3b",
+   "tokens": 14,
+   "embeddings": 0.583888,
+   "jaccard": 0.125,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.897001
+  },
+  {
+   "tarea": "k18",
+   "celda": "llama-3.2-3b",
+   "tokens": 31,
+   "embeddings": 0.490115,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.877201
+  },
+  {
+   "tarea": "k19",
+   "celda": "llama-3.2-3b",
+   "tokens": 13,
+   "embeddings": 0.573573,
+   "jaccard": 0.166667,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.943151
+  },
+  {
+   "tarea": "k20",
+   "celda": "llama-3.2-3b",
+   "tokens": 20,
+   "embeddings": 0.618812,
+   "jaccard": 0.083333,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.913501
+  },
+  {
+   "tarea": "x01",
+   "celda": "llama-3.2-3b",
+   "tokens": 26,
+   "embeddings": 0.446288,
+   "jaccard": 0.0,
+   "task_judge": 0.464286,
+   "resuelta": false,
+   "confianza": 0.676092
+  },
+  {
+   "tarea": "x02",
+   "celda": "llama-3.2-3b",
+   "tokens": 6,
+   "embeddings": 0.226274,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.627277
+  },
+  {
+   "tarea": "x03",
+   "celda": "llama-3.2-3b",
+   "tokens": 29,
+   "embeddings": 0.613984,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.789821
+  },
+  {
+   "tarea": "x04",
+   "celda": "llama-3.2-3b",
+   "tokens": 47,
+   "embeddings": 0.501675,
+   "jaccard": 0.130435,
+   "task_judge": 0.4,
+   "resuelta": false,
+   "confianza": 0.694525
+  },
+  {
+   "tarea": "x05",
+   "celda": "llama-3.2-3b",
+   "tokens": 13,
+   "embeddings": 0.812537,
+   "jaccard": 0.428571,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.720541
+  },
+  {
+   "tarea": "x06",
+   "celda": "llama-3.2-3b",
+   "tokens": 21,
+   "embeddings": 0.435135,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.658924
+  },
+  {
+   "tarea": "x07",
+   "celda": "llama-3.2-3b",
+   "tokens": 9,
+   "embeddings": 0.267447,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.623794
+  },
+  {
+   "tarea": "x08",
+   "celda": "llama-3.2-3b",
+   "tokens": 14,
+   "embeddings": 0.561893,
+   "jaccard": 0.222222,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.523652
+  },
+  {
+   "tarea": "x09",
+   "celda": "llama-3.2-3b",
+   "tokens": 40,
+   "embeddings": 0.51769,
+   "jaccard": 0.076923,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.522892
+  },
+  {
+   "tarea": "x10",
+   "celda": "llama-3.2-3b",
+   "tokens": 9,
+   "embeddings": 0.234145,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.546307
+  },
+  {
+   "tarea": "x11",
+   "celda": "llama-3.2-3b",
+   "tokens": 25,
+   "embeddings": 0.337438,
+   "jaccard": 0.0,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.84792
+  },
+  {
+   "tarea": "x12",
+   "celda": "llama-3.2-3b",
+   "tokens": 10,
+   "embeddings": 0.339056,
+   "jaccard": 0.0,
+   "task_judge": 0.266667,
+   "resuelta": false,
+   "confianza": 0.478751
+  },
+  {
+   "tarea": "x13",
+   "celda": "llama-3.2-3b",
+   "tokens": 5,
+   "embeddings": 0.245115,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.525774
+  },
+  {
+   "tarea": "x14",
+   "celda": "llama-3.2-3b",
+   "tokens": 45,
+   "embeddings": 0.518643,
+   "jaccard": 0.052632,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.732356
+  },
+  {
+   "tarea": "x15",
+   "celda": "llama-3.2-3b",
+   "tokens": 29,
+   "embeddings": 0.411234,
+   "jaccard": 0.052632,
+   "task_judge": 0.3,
+   "resuelta": false,
+   "confianza": 0.812124
+  },
+  {
+   "tarea": "x16",
+   "celda": "llama-3.2-3b",
+   "tokens": 6,
+   "embeddings": 0.173291,
+   "jaccard": 0.0,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.577254
+  },
+  {
+   "tarea": "x17",
+   "celda": "llama-3.2-3b",
+   "tokens": 12,
+   "embeddings": 0.463272,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.654454
+  },
+  {
+   "tarea": "x18",
+   "celda": "llama-3.2-3b",
+   "tokens": 71,
+   "embeddings": 0.34371,
+   "jaccard": 0.052632,
+   "task_judge": 0.45,
+   "resuelta": false,
+   "confianza": 0.793089
+  },
+  {
+   "tarea": "x19",
+   "celda": "llama-3.2-3b",
+   "tokens": 9,
+   "embeddings": 0.229858,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.585141
+  },
+  {
+   "tarea": "x20",
+   "celda": "llama-3.2-3b",
+   "tokens": 23,
+   "embeddings": 0.478077,
+   "jaccard": 0.05,
+   "task_judge": 0.2,
+   "resuelta": false,
+   "confianza": 0.575796
+  },
+  {
+   "tarea": "r01",
+   "celda": "llama-3.2-3b",
+   "tokens": 12,
+   "embeddings": 0.886543,
+   "jaccard": 0.285714,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.876774
+  },
+  {
+   "tarea": "r02",
+   "celda": "llama-3.2-3b",
+   "tokens": 21,
+   "embeddings": 0.31131,
+   "jaccard": 0.076923,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.728968
+  },
+  {
+   "tarea": "r03",
+   "celda": "llama-3.2-3b",
+   "tokens": 51,
+   "embeddings": 0.33676,
+   "jaccard": 0.041667,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.852498
+  },
+  {
+   "tarea": "r04",
+   "celda": "llama-3.2-3b",
+   "tokens": 30,
+   "embeddings": 0.333788,
+   "jaccard": 0.058824,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.797693
+  },
+  {
+   "tarea": "r05",
+   "celda": "llama-3.2-3b",
+   "tokens": 10,
+   "embeddings": 0.520223,
+   "jaccard": 0.0,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.866096
+  },
+  {
+   "tarea": "r06",
+   "celda": "llama-3.2-3b",
+   "tokens": 58,
+   "embeddings": 0.38889,
+   "jaccard": 0.047619,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.879831
+  },
+  {
+   "tarea": "r07",
+   "celda": "llama-3.2-3b",
+   "tokens": 80,
+   "embeddings": 0.243788,
+   "jaccard": 0.04,
+   "task_judge": 0.46,
+   "resuelta": false,
+   "confianza": 0.8697
+  },
+  {
+   "tarea": "r08",
+   "celda": "llama-3.2-3b",
+   "tokens": 6,
+   "embeddings": 0.848482,
+   "jaccard": 0.5,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.877101
+  },
+  {
+   "tarea": "r09",
+   "celda": "llama-3.2-3b",
+   "tokens": 42,
+   "embeddings": 0.406306,
+   "jaccard": 0.043478,
+   "task_judge": 0.333333,
+   "resuelta": false,
+   "confianza": 0.750889
+  },
+  {
+   "tarea": "r10",
+   "celda": "llama-3.2-3b",
+   "tokens": 22,
+   "embeddings": 0.779125,
+   "jaccard": 0.545455,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.780218
+  },
+  {
+   "tarea": "r11",
+   "celda": "llama-3.2-3b",
+   "tokens": 30,
+   "embeddings": 0.331142,
+   "jaccard": 0.058824,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.829372
+  },
+  {
+   "tarea": "r12",
+   "celda": "llama-3.2-3b",
+   "tokens": 20,
+   "embeddings": 0.587386,
+   "jaccard": 0.333333,
+   "task_judge": 0.683333,
+   "resuelta": false,
+   "confianza": 0.814076
+  },
+  {
+   "tarea": "r13",
+   "celda": "llama-3.2-3b",
+   "tokens": 18,
+   "embeddings": 0.163462,
+   "jaccard": 0.0,
+   "task_judge": 0.1,
+   "resuelta": false,
+   "confianza": 0.907048
+  },
+  {
+   "tarea": "r14",
+   "celda": "llama-3.2-3b",
+   "tokens": 30,
+   "embeddings": 0.286998,
+   "jaccard": 0.058824,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.841557
+  },
+  {
+   "tarea": "r15",
+   "celda": "llama-3.2-3b",
+   "tokens": 10,
+   "embeddings": 0.353101,
+   "jaccard": 0.166667,
+   "task_judge": 0.35,
+   "resuelta": false,
+   "confianza": 0.830515
+  },
+  {
+   "tarea": "r16",
+   "celda": "llama-3.2-3b",
+   "tokens": 28,
+   "embeddings": 0.332232,
+   "jaccard": 0.066667,
+   "task_judge": 0.25,
+   "resuelta": false,
+   "confianza": 0.758604
+  },
+  {
+   "tarea": "r17",
+   "celda": "llama-3.2-3b",
+   "tokens": 11,
+   "embeddings": 0.88022,
+   "jaccard": 0.428571,
+   "task_judge": 0.6,
+   "resuelta": false,
+   "confianza": 0.927193
+  },
+  {
+   "tarea": "r18",
+   "celda": "llama-3.2-3b",
+   "tokens": 23,
+   "embeddings": 0.288097,
+   "jaccard": 0.076923,
+   "task_judge": 0.71,
+   "resuelta": true,
+   "confianza": 0.749778
+  },
+  {
+   "tarea": "r19",
+   "celda": "llama-3.2-3b",
+   "tokens": 30,
+   "embeddings": 0.492839,
+   "jaccard": 0.0,
+   "task_judge": 0.475,
+   "resuelta": false,
+   "confianza": 0.602379
+  },
+  {
+   "tarea": "r20",
+   "celda": "llama-3.2-3b",
+   "tokens": 22,
+   "embeddings": 0.795538,
+   "jaccard": 0.272727,
+   "task_judge": 0.683333,
+   "resuelta": false,
+   "confianza": 0.918595
+  },
+  {
+   "tarea": "d01",
+   "celda": "llama-3.2-3b",
+   "tokens": 70,
+   "embeddings": 0.463901,
+   "jaccard": 0.027778,
+   "task_judge": 0.583333,
+   "resuelta": false,
+   "confianza": 0.705802
+  },
+  {
+   "tarea": "d02",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.514809,
+   "jaccard": 0.047619,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.8123
+  },
+  {
+   "tarea": "d03",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.361491,
+   "jaccard": 0.105263,
+   "task_judge": 0.916667,
+   "resuelta": true,
+   "confianza": 0.772749
+  },
+  {
+   "tarea": "d04",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.338763,
+   "jaccard": 0.027778,
+   "task_judge": 0.46,
+   "resuelta": false,
+   "confianza": 0.732647
+  },
+  {
+   "tarea": "d05",
+   "celda": "llama-3.2-3b",
+   "tokens": 59,
+   "embeddings": 0.140489,
+   "jaccard": 0.03125,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.714559
+  },
+  {
+   "tarea": "d06",
+   "celda": "llama-3.2-3b",
+   "tokens": 42,
+   "embeddings": 0.210672,
+   "jaccard": 0.043478,
+   "task_judge": 0.543333,
+   "resuelta": false,
+   "confianza": 0.777508
+  },
+  {
+   "tarea": "d07",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.56808,
+   "jaccard": 0.023256,
+   "task_judge": 0.708333,
+   "resuelta": true,
+   "confianza": 0.712908
+  },
+  {
+   "tarea": "d08",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.417981,
+   "jaccard": 0.081081,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.684888
+  },
+  {
+   "tarea": "d09",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.323908,
+   "jaccard": 0.022727,
+   "task_judge": 0.543333,
+   "resuelta": false,
+   "confianza": 0.782726
+  },
+  {
+   "tarea": "d10",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.119222,
+   "jaccard": 0.019608,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.738665
+  },
+  {
+   "tarea": "d11",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.399677,
+   "jaccard": 0.044444,
+   "task_judge": 0.666667,
+   "resuelta": false,
+   "confianza": 0.682001
+  },
+  {
+   "tarea": "d12",
+   "celda": "llama-3.2-3b",
+   "tokens": 36,
+   "embeddings": 0.27942,
+   "jaccard": 0.041667,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.72667
+  },
+  {
+   "tarea": "d13",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.343512,
+   "jaccard": 0.047619,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.686663
+  },
+  {
+   "tarea": "d14",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.335307,
+   "jaccard": 0.023256,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.620157
+  },
+  {
+   "tarea": "d15",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.39888,
+   "jaccard": 0.086957,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.776782
+  },
+  {
+   "tarea": "d16",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.329118,
+   "jaccard": 0.0,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.694943
+  },
+  {
+   "tarea": "d17",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.409993,
+   "jaccard": 0.071429,
+   "task_judge": 0.674286,
+   "resuelta": false,
+   "confianza": 0.68536
+  },
+  {
+   "tarea": "d18",
+   "celda": "llama-3.2-3b",
+   "tokens": 55,
+   "embeddings": 0.230788,
+   "jaccard": 0.037037,
+   "task_judge": 0.375,
+   "resuelta": false,
+   "confianza": 0.697661
+  },
+  {
+   "tarea": "d19",
+   "celda": "llama-3.2-3b",
+   "tokens": 74,
+   "embeddings": 0.510868,
+   "jaccard": 0.051282,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.703496
+  },
+  {
+   "tarea": "d20",
+   "celda": "llama-3.2-3b",
+   "tokens": 96,
+   "embeddings": 0.238271,
+   "jaccard": 0.0,
+   "task_judge": 0.21,
+   "resuelta": false,
+   "confianza": 0.700399
+  },
+  {
+   "tarea": "h01",
+   "celda": "llama-3.2-3b",
+   "tokens": 82,
+   "embeddings": 0.440187,
+   "jaccard": 0.0,
+   "task_judge": 0.46,
+   "resuelta": false,
+   "confianza": 0.817613
+  },
+  {
+   "tarea": "h02",
+   "celda": "llama-3.2-3b",
+   "tokens": 11,
+   "embeddings": 0.361071,
+   "jaccard": 0.166667,
+   "task_judge": 0.71,
+   "resuelta": true,
+   "confianza": 0.861897
+  },
+  {
+   "tarea": "h03",
+   "celda": "llama-3.2-3b",
+   "tokens": 8,
+   "embeddings": 0.558439,
+   "jaccard": 0.333333,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.878197
+  },
+  {
+   "tarea": "h04",
+   "celda": "llama-3.2-3b",
+   "tokens": 23,
+   "embeddings": 0.4337,
+   "jaccard": 0.111111,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.842234
+  },
+  {
+   "tarea": "h05",
+   "celda": "llama-3.2-3b",
+   "tokens": 8,
+   "embeddings": 0.53646,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.930695
+  },
+  {
+   "tarea": "h06",
+   "celda": "llama-3.2-3b",
+   "tokens": 8,
+   "embeddings": 0.56842,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.829654
+  },
+  {
+   "tarea": "h07",
+   "celda": "llama-3.2-3b",
+   "tokens": 42,
+   "embeddings": 0.425225,
+   "jaccard": 0.0625,
+   "task_judge": 0.96,
+   "resuelta": true,
+   "confianza": 0.83166
+  },
+  {
+   "tarea": "h08",
+   "celda": "llama-3.2-3b",
+   "tokens": 13,
+   "embeddings": 0.367714,
+   "jaccard": 0.111111,
+   "task_judge": 0.75,
+   "resuelta": true,
+   "confianza": 0.872788
+  },
+  {
+   "tarea": "h09",
+   "celda": "llama-3.2-3b",
+   "tokens": 11,
+   "embeddings": 0.42215,
+   "jaccard": 0.0,
+   "task_judge": 0.333333,
+   "resuelta": false,
+   "confianza": 0.897823
+  },
+  {
+   "tarea": "h10",
+   "celda": "llama-3.2-3b",
+   "tokens": 8,
+   "embeddings": 0.547715,
+   "jaccard": 0.25,
+   "task_judge": 0.833333,
+   "resuelta": true,
+   "confianza": 0.92225
+  },
+  {
+   "tarea": "h11",
+   "celda": "llama-3.2-3b",
+   "tokens": 42,
+   "embeddings": 0.517719,
+   "jaccard": 0.086957,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.71666
+  },
+  {
+   "tarea": "h12",
+   "celda": "llama-3.2-3b",
+   "tokens": 51,
+   "embeddings": 0.4897,
+   "jaccard": 0.074074,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.774116
+  },
+  {
+   "tarea": "h13",
+   "celda": "llama-3.2-3b",
+   "tokens": 51,
+   "embeddings": 0.450408,
+   "jaccard": 0.16,
+   "task_judge": 0.65,
+   "resuelta": false,
+   "confianza": 0.703028
+  },
+  {
+   "tarea": "h14",
+   "celda": "llama-3.2-3b",
+   "tokens": 50,
+   "embeddings": 0.566981,
+   "jaccard": 0.035714,
+   "task_judge": 0.65,
+   "resuelta": false,
+   "confianza": 0.805514
+  },
+  {
+   "tarea": "h15",
+   "celda": "llama-3.2-3b",
+   "tokens": 40,
+   "embeddings": 0.630759,
+   "jaccard": 0.1,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.767724
+  },
+  {
+   "tarea": "h16",
+   "celda": "llama-3.2-3b",
+   "tokens": 93,
+   "embeddings": 0.290204,
+   "jaccard": 0.021739,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.686761
+  },
+  {
+   "tarea": "h17",
+   "celda": "llama-3.2-3b",
+   "tokens": 60,
+   "embeddings": 0.538688,
+   "jaccard": 0.066667,
+   "task_judge": 0.625,
+   "resuelta": false,
+   "confianza": 0.754473
+  },
+  {
+   "tarea": "h18",
+   "celda": "llama-3.2-3b",
+   "tokens": 72,
+   "embeddings": 0.319984,
+   "jaccard": 0.057143,
+   "task_judge": 0.45,
+   "resuelta": false,
+   "confianza": 0.706547
+  },
+  {
+   "tarea": "h19",
+   "celda": "llama-3.2-3b",
+   "tokens": 37,
+   "embeddings": 0.647217,
+   "jaccard": 0.047619,
+   "task_judge": 0.416667,
+   "resuelta": false,
+   "confianza": 0.83547
+  },
+  {
+   "tarea": "h20",
+   "celda": "llama-3.2-3b",
+   "tokens": 49,
+   "embeddings": 0.596125,
+   "jaccard": 0.034483,
+   "task_judge": 0.5,
+   "resuelta": false,
+   "confianza": 0.742853
+  }
+ ]
+}

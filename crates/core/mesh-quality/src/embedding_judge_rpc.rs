@@ -30,26 +30,12 @@
 //! [`ReferenceEvaluator`] y lo cuenta. Un juez que devuelve error cuando el proceso auxiliar no está
 //! convertiría un nodo sano en un nodo que no puntúa, y el enrutado por calidad dejaría de funcionar
 //! por una dependencia opcional.
-//!
-//! # The deadline (prompt 101-bis, D1)
-//!
-//! "Falls" used to cover a sidecar that is absent or that dies. It did not cover one that
-//! **stays alive and says nothing**: the reply was read with a blocking `read_exact` and no
-//! deadline, under the client's mutex, so a mute sidecar kept every caller waiting forever. The
-//! pipe I/O now lives on a thread of its own and the caller waits for the reply with a deadline
-//! ([`Plazos`]). When it expires the sidecar is killed, marked [`EstadoDelSidecar::Caido`], and
-//! the score falls to Jaccard, counted in [`EmbeddingJudgeClient::caidas`] and in
-//! [`EmbeddingJudgeClient::plazos_vencidos`].
-//!
-//! The call is still **blocking** for up to the deadline. A caller on an async runtime has to
-//! move it off the runtime's worker threads; `hecate-node` does so with `spawn_blocking`.
 
 use std::io::{BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Mutex, mpsc};
-use std::time::Duration;
 
 use crate::quality::QualityEvaluator;
 use crate::reference::ReferenceEvaluator;
@@ -66,210 +52,6 @@ const ESTADO_OK: u8 = 0;
 
 /// Pares máximos por petición. Tiene que coincidir con el del sidecar.
 pub const MAX_PARES_POR_PETICION: usize = 4096;
-
-/// Environment variable with the path of the sidecar script. Wins over any search.
-pub const VARIABLE_SCRIPT: &str = "HECATE_JUEZ_SCRIPT";
-/// Environment variable with the interpreter that runs the sidecar. Wins over any search.
-pub const VARIABLE_PYTHON: &str = "HECATE_JUEZ_PYTHON";
-
-/// Environment variable with the deadline of one scoring exchange, in milliseconds.
-pub const VARIABLE_PLAZO_MS: &str = "HECATE_JUEZ_PLAZO_MS";
-/// Environment variable with the deadline of the sidecar's start-up, in milliseconds.
-pub const VARIABLE_PLAZO_DE_ARRANQUE_MS: &str = "HECATE_JUEZ_PLAZO_ARRANQUE_MS";
-
-/// Default deadline of one scoring exchange.
-pub const PLAZO_POR_OMISION: Duration = Duration::from_secs(5);
-/// Default deadline of the start-up: an interpreter that imports `torch` and loads the model.
-pub const PLAZO_DE_ARRANQUE_POR_OMISION: Duration = Duration::from_secs(120);
-/// Pairs covered by one deadline in a batch: a batch of `n` pairs gets `1 + n / 50` deadlines.
-pub const PARES_POR_PLAZO: usize = 50;
-
-/// The two deadlines of the client.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Plazos {
-    /// How long one scoring exchange may take before the sidecar is declared fallen.
-    pub puntuacion: Duration,
-    /// How long the sidecar may take to answer its first health check.
-    pub arranque: Duration,
-}
-
-impl Default for Plazos {
-    fn default() -> Self {
-        Self {
-            puntuacion: PLAZO_POR_OMISION,
-            arranque: PLAZO_DE_ARRANQUE_POR_OMISION,
-        }
-    }
-}
-
-impl Plazos {
-    /// The deadlines of the process environment, or the defaults.
-    #[must_use]
-    pub fn del_entorno() -> Self {
-        Self::resolver(
-            std::env::var(VARIABLE_PLAZO_MS).ok().as_deref(),
-            std::env::var(VARIABLE_PLAZO_DE_ARRANQUE_MS).ok().as_deref(),
-        )
-    }
-
-    /// The deadlines as a function of the two raw values (R160).
-    ///
-    /// A value that is not a positive integer of milliseconds is **ignored**, not obeyed: a
-    /// deadline of zero would turn every score into a fall, and that is not something a typo
-    /// should be able to do.
-    #[must_use]
-    pub fn resolver(puntuacion_ms: Option<&str>, arranque_ms: Option<&str>) -> Self {
-        let leer = |crudo: Option<&str>, por_omision: Duration| {
-            crudo
-                .and_then(|texto| texto.trim().parse::<u64>().ok())
-                .filter(|milisegundos| *milisegundos > 0)
-                .map_or(por_omision, Duration::from_millis)
-        };
-        Self {
-            puntuacion: leer(puntuacion_ms, PLAZO_POR_OMISION),
-            arranque: leer(arranque_ms, PLAZO_DE_ARRANQUE_POR_OMISION),
-        }
-    }
-
-    /// The deadline of a batch of `pares` pairs: `puntuacion * (1 + pares / 50)`.
-    #[must_use]
-    pub fn de_un_lote(&self, pares: usize) -> Duration {
-        let factor = u32::try_from(1 + pares / PARES_POR_PLAZO).unwrap_or(u32::MAX);
-        self.puntuacion.saturating_mul(factor)
-    }
-}
-
-/// Path of the sidecar script, relative to the root of a checkout or of an installation.
-const SCRIPT_RELATIVO: [&str; 2] = ["scripts", "embedding_judge_sidecar.py"];
-
-/// Where a path of the sidecar came from. Published so that an operator can tell a configured
-/// judge from one that was merely found.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum OrigenDeRuta {
-    /// The environment variable was set.
-    Entorno,
-    /// Found walking up from the executable or from the working directory.
-    BusquedaRelativa,
-    /// Nothing was found at run time: the path baked in at compile time, which only exists on
-    /// the machine that built the binary.
-    Compilacion,
-    /// A bare interpreter name, left for the operating system to find on `PATH`.
-    Path,
-}
-
-impl OrigenDeRuta {
-    /// Stable label for reports.
-    #[must_use]
-    pub const fn etiqueta(self) -> &'static str {
-        match self {
-            Self::Entorno => "entorno",
-            Self::BusquedaRelativa => "busqueda_relativa",
-            Self::Compilacion => "compilacion",
-            Self::Path => "path",
-        }
-    }
-}
-
-/// The script and the interpreter the client will launch, each with its origin.
-///
-/// # The order of precedence, and it is the whole contract (D5)
-///
-/// 1. **Environment**: [`VARIABLE_SCRIPT`] and [`VARIABLE_PYTHON`]. An empty value counts as unset.
-/// 2. **Relative search**, at run time: the first ancestor of the executable's directory, and
-///    then of the working directory, that holds `scripts/embedding_judge_sidecar.py`. The
-///    interpreter is that root's virtual environment (`.venv/Scripts/python.exe` on Windows,
-///    `.venv/bin/python` elsewhere) if it exists.
-/// 3. **Last resort**: the script path baked in at compile time, and a bare interpreter name on
-///    `PATH`. On a machine that did not build the binary the first does not exist, the sidecar
-///    does not start, and the client falls back to Jaccard **counting it** — see
-///    [`EmbeddingJudgeClient::caidas`] and [`EmbeddingJudgeClient::estado`].
-///
-/// Before prompt 101-bis only the third step existed, and it only knew the Windows layout.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ResolucionDelSidecar {
-    /// The sidecar script.
-    pub script: PathBuf,
-    /// Where the script path came from.
-    pub origen_del_script: OrigenDeRuta,
-    /// The interpreter.
-    pub python: PathBuf,
-    /// Where the interpreter path came from.
-    pub origen_del_python: OrigenDeRuta,
-}
-
-impl ResolucionDelSidecar {
-    /// Resolves with the process environment, the executable's directory and the working one.
-    #[must_use]
-    pub fn del_entorno() -> Self {
-        let mut partidas = Vec::with_capacity(2);
-        if let Some(directorio) = std::env::current_exe()
-            .ok()
-            .and_then(|exe| exe.parent().map(Path::to_path_buf))
-        {
-            partidas.push(directorio);
-        }
-        if let Ok(directorio) = std::env::current_dir() {
-            partidas.push(directorio);
-        }
-        Self::resolver(
-            std::env::var_os(VARIABLE_SCRIPT).map(PathBuf::from),
-            std::env::var_os(VARIABLE_PYTHON).map(PathBuf::from),
-            &partidas,
-        )
-    }
-
-    /// The resolution as a function of its arguments (R160), so that the order can be tested
-    /// without touching the environment of the process.
-    #[must_use]
-    pub fn resolver(
-        script_del_entorno: Option<PathBuf>,
-        python_del_entorno: Option<PathBuf>,
-        partidas: &[PathBuf],
-    ) -> Self {
-        let script_del_entorno = script_del_entorno.filter(|ruta| !ruta.as_os_str().is_empty());
-        let python_del_entorno = python_del_entorno.filter(|ruta| !ruta.as_os_str().is_empty());
-        let relativo: PathBuf = SCRIPT_RELATIVO.iter().collect();
-        let raiz_encontrada = partidas.iter().find_map(|partida| {
-            partida
-                .ancestors()
-                .find(|candidata| candidata.join(&relativo).is_file())
-                .map(Path::to_path_buf)
-        });
-        let raiz_de_compilacion = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
-
-        let (script, origen_del_script) = match (script_del_entorno, raiz_encontrada.as_ref()) {
-            (Some(ruta), _) => (ruta, OrigenDeRuta::Entorno),
-            (None, Some(raiz)) => (raiz.join(&relativo), OrigenDeRuta::BusquedaRelativa),
-            (None, None) => (
-                raiz_de_compilacion.join(&relativo),
-                OrigenDeRuta::Compilacion,
-            ),
-        };
-        let (python, origen_del_python) = python_del_entorno.map_or_else(
-            || {
-                let raiz = raiz_encontrada.as_ref().unwrap_or(&raiz_de_compilacion);
-                let del_venv = if cfg!(windows) {
-                    raiz.join(".venv").join("Scripts").join("python.exe")
-                } else {
-                    raiz.join(".venv").join("bin").join("python")
-                };
-                if del_venv.is_file() {
-                    (del_venv, OrigenDeRuta::BusquedaRelativa)
-                } else {
-                    let nombre = if cfg!(windows) { "python" } else { "python3" };
-                    (PathBuf::from(nombre), OrigenDeRuta::Path)
-                }
-            },
-            |ruta| (ruta, OrigenDeRuta::Entorno),
-        );
-        Self {
-            script,
-            origen_del_script,
-            python,
-            origen_del_python,
-        }
-    }
-}
 
 /// Si el juez por embeddings está sirviendo o no.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -320,13 +102,6 @@ pub struct EmbeddingJudgeClient {
     /// Es lo que hace posible [`Self::perezoso`]: construir el cliente sin pagar los segundos de
     /// cargar el modelo, y arrancarlo en la primera puntuacion de verdad.
     pendiente: Mutex<Option<(PathBuf, PathBuf)>>,
-    /// How the paths were resolved. `None` when the caller gave them explicitly or there is no
-    /// sidecar at all.
-    resolucion: Option<ResolucionDelSidecar>,
-    /// The deadlines of the exchanges with the sidecar.
-    plazos: Plazos,
-    /// Exchanges that ended because the deadline expired: the sidecar was alive and mute.
-    plazos_vencidos: AtomicU64,
 }
 
 impl std::fmt::Debug for Enlace {
@@ -335,46 +110,27 @@ impl std::fmt::Debug for Enlace {
     }
 }
 
-/// Why an exchange with the sidecar did not produce a reply.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Fallo {
-    /// The deadline expired with the sidecar alive: it is mute.
-    Plazo,
-    /// The pipe broke, the process died, or the reply was not the expected one.
-    Roto,
-}
-
-/// What the I/O thread sends back for each request.
-type Respuesta = std::io::Result<(u8, Vec<u8>)>;
-
-/// The process and the thread that owns its two pipes.
-///
-/// # Why a thread owns the pipes
-///
-/// A blocking read on an anonymous pipe cannot be given a deadline portably, and this crate has no
-/// dependencies to do it otherwise. The thread does the blocking write and read; the caller waits
-/// on a channel, which **can** time out. When it does, dropping the `Enlace` kills the child, the
-/// thread's read ends at end-of-file, and the thread exits on its own.
+/// El proceso y sus dos extremos.
 struct Enlace {
     hijo: Child,
-    peticiones: mpsc::Sender<Vec<u8>>,
-    respuestas: mpsc::Receiver<Respuesta>,
+    entrada: std::process::ChildStdin,
+    salida: BufReader<std::process::ChildStdout>,
 }
 
 impl Drop for Enlace {
     fn drop(&mut self) {
         // Cerrar el hijo es obligatorio: sin esto, cada reinicio deja un intérprete con el modelo
-        // cargado. Se pide el cierre ordenado y, si no contesta, se mata. Matar es también lo que
-        // libera al hilo de E/S si estaba bloqueado en una lectura.
-        let _ = self.peticiones.send(vec![OP_CERRAR]);
+        // cargado. Se pide el cierre ordenado y, si no contesta, se mata.
+        let _ = self.entrada.write_all(&[OP_CERRAR]);
+        let _ = self.entrada.flush();
         let _ = self.hijo.kill();
         let _ = self.hijo.wait();
     }
 }
 
 impl Enlace {
-    /// Arranca el sidecar y comprueba que responde, dentro de `plazo_de_arranque`.
-    fn arrancar(script: &Path, python: &Path, plazo_de_arranque: Duration) -> Option<Self> {
+    /// Arranca el sidecar y comprueba que responde.
+    fn arrancar(script: &Path, python: &Path) -> Option<Self> {
         let mut hijo = Command::new(python)
             .arg(script)
             // Un solo hilo de calculo en el sidecar, y por una razon medida.
@@ -398,104 +154,71 @@ impl Enlace {
             .stderr(Stdio::inherit())
             .spawn()
             .ok()?;
-        let (Some(mut entrada), Some(salida)) = (hijo.stdin.take(), hijo.stdout.take()) else {
-            let _ = hijo.kill();
-            let _ = hijo.wait();
-            return None;
-        };
-        let (peticiones, bandeja) = mpsc::channel::<Vec<u8>>();
-        let (contestar, respuestas) = mpsc::channel::<Respuesta>();
-        let lector = std::thread::Builder::new()
-            .name("hecate-juez-es".to_owned())
-            .spawn(move || {
-                let mut salida = BufReader::new(salida);
-                while let Ok(peticion) = bandeja.recv() {
-                    let resultado = entrada
-                        .write_all(&peticion)
-                        .and_then(|()| entrada.flush())
-                        .and_then(|()| leer_respuesta(&mut salida));
-                    let roto = resultado.is_err();
-                    if contestar.send(resultado).is_err() || roto {
-                        break;
-                    }
-                }
-            });
+        let entrada = hijo.stdin.take()?;
+        let salida = BufReader::new(hijo.stdout.take()?);
         let mut enlace = Self {
             hijo,
-            peticiones,
-            respuestas,
+            entrada,
+            salida,
         };
-        // Without the I/O thread there is no way to talk to the child: dropping the link kills it.
-        lector.ok()?;
         // La comprobación de salud es lo que distingue «arrancó» de «funciona»: el proceso puede
         // existir y no haber cargado nunca el modelo.
-        let _modelo = enlace.salud(plazo_de_arranque).ok()?;
+        let _modelo = enlace.salud()?;
         Some(enlace)
     }
 
-    /// Sends one request and waits for its reply, at most `plazo`.
-    fn intercambiar(&mut self, peticion: Vec<u8>, plazo: Duration) -> Result<Vec<u8>, Fallo> {
-        self.peticiones.send(peticion).map_err(|_| Fallo::Roto)?;
-        match self.respuestas.recv_timeout(plazo) {
-            Ok(Ok((ESTADO_OK, cuerpo))) => Ok(cuerpo),
-            Ok(_) | Err(mpsc::RecvTimeoutError::Disconnected) => Err(Fallo::Roto),
-            Err(mpsc::RecvTimeoutError::Timeout) => Err(Fallo::Plazo),
+    /// Pregunta el nombre del modelo. Devuelve `None` si la respuesta no es la esperada.
+    fn salud(&mut self) -> Option<String> {
+        self.entrada.write_all(&[OP_LISTO]).ok()?;
+        self.entrada.flush().ok()?;
+        let (estado, cuerpo) = self.leer_respuesta().ok()?;
+        if estado != ESTADO_OK {
+            return None;
         }
-    }
-
-    /// Pregunta el nombre del modelo.
-    fn salud(&mut self, plazo: Duration) -> Result<String, Fallo> {
         // Para `listo` el cuerpo es una cadena, no un lote: el estado es `OK` y la forma la decide la
         // operación que se pidió, que el cliente conoce.
-        let cuerpo = self.intercambiar(vec![OP_LISTO], plazo)?;
-        Ok(String::from_utf8_lossy(&cuerpo).into_owned())
+        Some(String::from_utf8_lossy(&cuerpo).into_owned())
     }
 
     /// Envía un lote de pares y devuelve las notas.
-    fn puntuar(&mut self, pares: &[(&str, &str)], plazo: Duration) -> Result<Vec<f64>, Fallo> {
-        let largo = |cuantos: usize| u32::try_from(cuantos).map_err(|_| Fallo::Roto);
+    fn puntuar(&mut self, pares: &[(&str, &str)]) -> Option<Vec<f64>> {
         let mut peticion = Vec::with_capacity(64 + pares.len() * 32);
         peticion.push(OP_PUNTUAR);
-        peticion.extend_from_slice(&largo(pares.len())?.to_be_bytes());
+        peticion.extend_from_slice(&u32::try_from(pares.len()).ok()?.to_be_bytes());
         for (respuesta, referencia) in pares {
             for parte in [respuesta, referencia] {
-                peticion.extend_from_slice(&largo(parte.len())?.to_be_bytes());
+                peticion.extend_from_slice(&u32::try_from(parte.len()).ok()?.to_be_bytes());
                 peticion.extend_from_slice(parte.as_bytes());
             }
         }
-        let cuerpo = self.intercambiar(peticion, plazo)?;
+        self.entrada.write_all(&peticion).ok()?;
+        self.entrada.flush().ok()?;
+
+        let (estado, cuerpo) = self.leer_respuesta().ok()?;
+        if estado != ESTADO_OK {
+            return None;
+        }
         // El cuerpo de un lote es `n:u32` seguido de `n` f64.
         let mut cursor = Cursor::nuevo(&cuerpo);
-        let cuantos = cursor
-            .u32()
-            .and_then(|n| usize::try_from(n).ok())
-            .ok_or(Fallo::Roto)?;
-        let mut notas = Vec::with_capacity(cuantos.min(MAX_PARES_POR_PETICION));
+        let cuantos = usize::try_from(cursor.u32()?).ok()?;
+        let mut notas = Vec::with_capacity(cuantos);
         for _ in 0..cuantos {
-            notas.push(cursor.f64().ok_or(Fallo::Roto)?);
+            notas.push(cursor.f64()?);
         }
-        // A reply with another number of scores is not a reply to this request.
-        if notas.len() == pares.len() {
-            Ok(notas)
-        } else {
-            Err(Fallo::Roto)
-        }
+        Some(notas)
     }
-}
 
-/// Lee `estado:u8` y el cuerpo, que está precedido de su longitud.
-///
-/// Runs on the I/O thread: it blocks for as long as the sidecar stays silent, and that is why
-/// nobody else is allowed to call it.
-fn leer_respuesta(salida: &mut impl Read) -> Respuesta {
-    let mut estado = [0_u8; 1];
-    salida.read_exact(&mut estado)?;
-    let mut longitud = [0_u8; 4];
-    salida.read_exact(&mut longitud)?;
-    let cuantos = u32::from_be_bytes(longitud) as usize;
-    let mut cuerpo = vec![0_u8; cuantos];
-    salida.read_exact(&mut cuerpo)?;
-    Ok((estado[0], cuerpo))
+    /// Lee `estado:u8` y el cuerpo, que está precedido de su longitud.
+    fn leer_respuesta(&mut self) -> std::io::Result<(u8, Vec<u8>)> {
+        let mut estado = [0_u8; 1];
+        self.salida.read_exact(&mut estado)?;
+        let mut longitud = [0_u8; 4];
+        self.salida.read_exact(&mut longitud)?;
+        let cuantos = u32::from_be_bytes(longitud) as usize;
+        let mut cuerpo = vec![0_u8; cuantos];
+        self.salida.read_exact(&mut cuerpo)?;
+        Ok((estado[0], cuerpo))
+    }
 }
 
 /// Un lector sobre el cuerpo de una respuesta.
@@ -534,39 +257,33 @@ impl EmbeddingJudgeClient {
     /// que las notas parecen de otro juez.
     #[must_use]
     pub fn nuevo() -> Self {
-        let resolucion = ResolucionDelSidecar::del_entorno();
-        let mut cliente = Self::con_sidecar(&resolucion.script, &resolucion.python);
-        cliente.resolucion = Some(resolucion);
-        cliente
+        let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let script = raiz.join("scripts").join("embedding_judge_sidecar.py");
+        let python = {
+            let venv = raiz.join(".venv").join("Scripts").join("python.exe");
+            if venv.is_file() {
+                venv
+            } else {
+                PathBuf::from("python")
+            }
+        };
+        Self::con_sidecar(&script, &python)
     }
 
-    /// Construye el cliente con un script y un intérprete concretos, y los plazos del entorno.
+    /// Construye el cliente con un script y un intérprete concretos.
     #[must_use]
     pub fn con_sidecar(script: &Path, python: &Path) -> Self {
-        Self::con_sidecar_y_plazos(script, python, Plazos::del_entorno())
-    }
-
-    /// As [`Self::con_sidecar`], with explicit deadlines.
-    #[must_use]
-    pub fn con_sidecar_y_plazos(script: &Path, python: &Path, plazos: Plazos) -> Self {
-        let enlace = Enlace::arrancar(script, python, plazos.arranque);
-        let estado = if enlace.is_some() {
-            EstadoDelSidecar::Disponible
-        } else {
-            avisar_de_la_caida("the sidecar did not start", script, python);
-            EstadoDelSidecar::NoArranco
+        let (proceso, estado) = match Enlace::arrancar(script, python) {
+            Some(enlace) => (Mutex::new(Some(enlace)), EstadoDelSidecar::Disponible),
+            None => (Mutex::new(None), EstadoDelSidecar::NoArranco),
         };
-        let proceso = Mutex::new(enlace);
         Self {
-            plazos,
-            plazos_vencidos: AtomicU64::new(0),
             proceso,
             reserva: ReferenceEvaluator::new(),
             servidas: AtomicU64::new(0),
             caidas: AtomicU64::new(0),
             estado: Mutex::new(estado),
             pendiente: Mutex::new(None),
-            resolucion: None,
         }
     }
 
@@ -580,9 +297,6 @@ impl EmbeddingJudgeClient {
             caidas: AtomicU64::new(0),
             estado: Mutex::new(EstadoDelSidecar::NoArranco),
             pendiente: Mutex::new(None),
-            resolucion: None,
-            plazos: Plazos::del_entorno(),
-            plazos_vencidos: AtomicU64::new(0),
         }
     }
 
@@ -605,12 +319,17 @@ impl EmbeddingJudgeClient {
     /// sidecar— **no arranca ningún proceso**. Un nodo que sí puntúa paga el coste una vez.
     #[must_use]
     pub fn perezoso() -> Self {
-        let resolucion = ResolucionDelSidecar::del_entorno();
-        let (script, python) = (resolucion.script.clone(), resolucion.python.clone());
+        let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let script = raiz.join("scripts").join("embedding_judge_sidecar.py");
+        let python = {
+            let venv = raiz.join(".venv").join("Scripts").join("python.exe");
+            if venv.is_file() {
+                venv
+            } else {
+                PathBuf::from("python")
+            }
+        };
         Self {
-            plazos: Plazos::del_entorno(),
-            plazos_vencidos: AtomicU64::new(0),
-            resolucion: Some(resolucion),
             proceso: Mutex::new(None),
             reserva: ReferenceEvaluator::new(),
             servidas: AtomicU64::new(0),
@@ -643,12 +362,9 @@ impl EmbeddingJudgeClient {
         if guardia.is_some() {
             return;
         }
-        let enlace = Enlace::arrancar(&script, &python, self.plazos.arranque);
-        let estado = if enlace.is_some() {
-            EstadoDelSidecar::Disponible
-        } else {
-            avisar_de_la_caida("the sidecar did not start", &script, &python);
-            EstadoDelSidecar::NoArranco
+        let (enlace, estado) = match Enlace::arrancar(&script, &python) {
+            Some(enlace) => (Some(enlace), EstadoDelSidecar::Disponible),
+            None => (None, EstadoDelSidecar::NoArranco),
         };
         *guardia = enlace;
         drop(guardia);
@@ -673,12 +389,6 @@ impl EmbeddingJudgeClient {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    /// How the script and the interpreter were resolved, when the client resolved them itself.
-    #[must_use]
-    pub const fn resolucion(&self) -> Option<&ResolucionDelSidecar> {
-        self.resolucion.as_ref()
-    }
-
     /// Puntuaciones servidas por el sidecar.
     #[must_use]
     pub fn servidas(&self) -> u64 {
@@ -689,37 +399,6 @@ impl EmbeddingJudgeClient {
     #[must_use]
     pub fn caidas(&self) -> u64 {
         self.caidas.load(Ordering::Relaxed)
-    }
-
-    /// Exchanges that ended because the deadline expired with the sidecar alive.
-    #[must_use]
-    pub fn plazos_vencidos(&self) -> u64 {
-        self.plazos_vencidos.load(Ordering::Relaxed)
-    }
-
-    /// The deadlines this client applies.
-    #[must_use]
-    pub const fn plazos(&self) -> Plazos {
-        self.plazos
-    }
-
-    /// Marks the sidecar as fallen after a failed exchange, and says why once.
-    ///
-    /// The caller releases the process: it is not retried on every call —starting an interpreter
-    /// with `torch` costs seconds— so the node keeps serving with Jaccard until it is restarted.
-    fn marcar_caido(&self, fallo: Fallo) {
-        if fallo == Fallo::Plazo {
-            self.plazos_vencidos.fetch_add(1, Ordering::Relaxed);
-        }
-        *self
-            .estado
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = EstadoDelSidecar::Caido;
-        let motivo = match fallo {
-            Fallo::Plazo => "the sidecar did not answer within the deadline and was killed",
-            Fallo::Roto => "the sidecar died or answered something unreadable",
-        };
-        eprintln!("hecate: embedding judge fell back to Jaccard: {motivo}");
     }
 
     /// Puntúa **con la referencia delante**, que es el caso en que este juez aporta algo.
@@ -739,18 +418,20 @@ impl EmbeddingJudgeClient {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Some(enlace) = guardia.as_mut() {
-            match enlace.puntuar(&[(respuesta, referencia)], self.plazos.puntuacion) {
-                Ok(notas) => {
-                    if let Some(nota) = notas.first() {
-                        self.servidas.fetch_add(1, Ordering::Relaxed);
-                        return nota.clamp(0.0, 1.0) as f32;
-                    }
-                    self.marcar_caido(Fallo::Roto);
-                }
-                // El sidecar estaba y dejó de contestar, o tardó más que el plazo: se marca caído
-                // y se suelta el proceso, que es lo que lo mata.
-                Err(fallo) => self.marcar_caido(fallo),
+            if let Some(nota) = enlace
+                .puntuar(&[(respuesta, referencia)])
+                .and_then(|mut notas| notas.pop())
+            {
+                self.servidas.fetch_add(1, Ordering::Relaxed);
+                return nota.clamp(0.0, 1.0) as f32;
             }
+            // El sidecar estaba y dejó de contestar: se marca caído y se suelta el proceso. No se
+            // reintenta en cada llamada —arrancar un intérprete con torch cuesta segundos— así que
+            // el nodo sigue sirviendo con el Jaccard hasta que alguien lo reinicie.
+            *self
+                .estado
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = EstadoDelSidecar::Caido;
             *guardia = None;
         }
         drop(guardia);
@@ -776,13 +457,14 @@ impl EmbeddingJudgeClient {
                     .iter()
                     .map(|(r, f)| (r.as_str(), f.as_str()))
                     .collect();
-                let notas = match enlace.puntuar(&crudos, self.plazos.de_un_lote(crudos.len())) {
-                    Ok(notas) => notas,
-                    Err(fallo) => {
-                        self.marcar_caido(fallo);
-                        *guardia = None;
-                        break;
-                    }
+                let Some(notas) = enlace.puntuar(&crudos) else {
+                    *self
+                        .estado
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner) =
+                        EstadoDelSidecar::Caido;
+                    *guardia = None;
+                    break;
                 };
                 acumuladas.extend(notas.into_iter().map(|n| n.clamp(0.0, 1.0) as f32));
             }
@@ -801,19 +483,6 @@ impl EmbeddingJudgeClient {
             })
             .collect()
     }
-}
-
-/// Says once, on stderr, that the judge is going to score with Jaccard and why (D5).
-///
-/// This crate has no logging dependency on purpose, so the record is a line on stderr plus the
-/// counters. Silence was the defect: a copied binary fell back to another judge and nothing said so.
-fn avisar_de_la_caida(motivo: &str, script: &Path, python: &Path) {
-    eprintln!(
-        "hecate: embedding judge fell back to Jaccard: {motivo} (script: {}, interpreter: {}; \
-         set {VARIABLE_SCRIPT} and {VARIABLE_PYTHON} to point at them)",
-        script.display(),
-        python.display()
-    );
 }
 
 impl QualityEvaluator for EmbeddingJudgeClient {

@@ -20,7 +20,10 @@ use bis_comun::{
 /// The read deadline the node is started with, in milliseconds.
 const PLAZO_MS: u64 = 1_500;
 /// How long the test waits before declaring the hang reproduced.
-const VIGILANTE: Duration = Duration::from_secs(25);
+///
+/// Longer than round 101's fixed read deadline (30 s), so that a node that does fall back at
+/// its deadline is not reported as hung.
+const VIGILANTE: Duration = Duration::from_secs(45);
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn una_peticion_puntuada_vuelve_aunque_el_sidecar_enmudezca() {
@@ -45,7 +48,9 @@ async fn una_peticion_puntuada_vuelve_aunque_el_sidecar_enmudezca() {
     assert_eq!(
         viajes(&registro),
         1,
-        "the scoring request has to reach the fake sidecar exactly once"
+        "SEAM MISSING: the scoring request has to reach the fake sidecar exactly once. With \
+         zero trips this tree has no run-time seam for the judge's path (the base commit has \
+         none), so the node never started the fake and this test could not reach the hang"
     );
     let Some((estado, valor)) = respuesta else {
         panic!(

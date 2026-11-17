@@ -16,10 +16,28 @@ use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-/// Environment variables the node reads to find and bound the judge's sidecar.
+/// Environment variables a node may read to find and bound the judge's sidecar.
+///
+/// Two implementations of the same seam exist and were written without seeing each other: the
+/// reference of prompt 101-bis (`HECATE_JUEZ_*`, now a patch outside this branch) and round
+/// 101's (`HECATE_JUDGE_*`). The tests set **both** families, so that they measure whichever
+/// implementation the tree under test has. The base commit has neither: there the node ignores
+/// all of them, and the tests that need the fake sidecar say so in their failure.
 pub const VARIABLE_SCRIPT: &str = "HECATE_JUEZ_SCRIPT";
 pub const VARIABLE_PYTHON: &str = "HECATE_JUEZ_PYTHON";
 pub const VARIABLE_PLAZO_MS: &str = "HECATE_JUEZ_PLAZO_MS";
+/// Round 101's names for the script and the interpreter. It has no variable for the deadline:
+/// its read deadline is the constant `PLAZO_LECTURA_S = 30`.
+pub const VARIABLE_SCRIPT_101: &str = "HECATE_JUDGE_SIDECAR";
+pub const VARIABLE_PYTHON_101: &str = "HECATE_JUDGE_PYTHON";
+/// Every variable above, for the code that sets or clears them all.
+pub const VARIABLES_DEL_JUEZ: [&str; 5] = [
+    VARIABLE_SCRIPT,
+    VARIABLE_PYTHON,
+    VARIABLE_PLAZO_MS,
+    VARIABLE_SCRIPT_101,
+    VARIABLE_PYTHON_101,
+];
 
 /// Environment variables only the **fake** reads.
 pub const FALSO_MODO: &str = "BIS_SIDECAR_MODO";
@@ -115,6 +133,11 @@ pub fn entorno_del_falso(
     vec![
         (VARIABLE_SCRIPT.to_owned(), script.display().to_string()),
         (VARIABLE_PYTHON.to_owned(), python().display().to_string()),
+        (VARIABLE_SCRIPT_101.to_owned(), script.display().to_string()),
+        (
+            VARIABLE_PYTHON_101.to_owned(),
+            python().display().to_string(),
+        ),
         (VARIABLE_PLAZO_MS.to_owned(), plazo_ms.to_string()),
         (FALSO_MODO.to_owned(), modo.to_owned()),
         (FALSO_REGISTRO.to_owned(), registro.display().to_string()),
@@ -175,12 +198,12 @@ pub async fn arrancar_sin_motor(
         .arg("--no-guard")
         .arg("--no-discovery")
         .args(extra)
-        // A node of the test never inherits the developer's judge configuration.
-        .env_remove(VARIABLE_SCRIPT)
-        .env_remove(VARIABLE_PYTHON)
-        .env_remove(VARIABLE_PLAZO_MS)
         .stdout(Stdio::null())
         .stderr(Stdio::null());
+    // A node of the test never inherits the developer's judge configuration.
+    for variable in VARIABLES_DEL_JUEZ {
+        comando.env_remove(variable);
+    }
     for (clave, valor) in entorno {
         comando.env(clave, valor);
     }
@@ -296,6 +319,16 @@ impl ServidorFalso {
 
 /// Starts the fake. With `retener` every `POST` is held until [`ServidorFalso::soltar`].
 pub async fn servidor_falso(nombre: &'static str, retener: bool) -> ServidorFalso {
+    servidor_falso_que_contesta(nombre, retener, "ok".to_owned()).await
+}
+
+/// As [`servidor_falso`], answering every completion with `texto`: the test chooses what the
+/// "peer" said, and therefore what the judge of the node under test has to score.
+pub async fn servidor_falso_que_contesta(
+    nombre: &'static str,
+    retener: bool,
+    texto: String,
+) -> ServidorFalso {
     let escucha = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await
         .expect("bind the fake server");
@@ -310,6 +343,7 @@ pub async fn servidor_falso(nombre: &'static str, retener: bool) -> ServidorFals
             };
             let registro = std::sync::Arc::clone(&registro);
             let mut suelto = suelto.clone();
+            let texto = texto.clone();
             tokio::spawn(async move {
                 let mut buffer = Vec::new();
                 let mut trozo = [0u8; 8192];
@@ -356,9 +390,9 @@ pub async fn servidor_falso(nombre: &'static str, retener: bool) -> ServidorFals
                 }
                 let respuesta = serde_json::json!({
                     "status": "ok",
-                    "content": "ok",
-                    "choices": [{ "message": { "content": "ok" } }],
-                    "text": "ok",
+                    "content": texto,
+                    "choices": [{ "message": { "content": texto } }],
+                    "text": texto,
                     "backend": "mock",
                     "model_id": "ncm-remoto",
                     "served_by": nombre,

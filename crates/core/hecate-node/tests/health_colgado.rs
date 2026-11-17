@@ -61,7 +61,9 @@ async fn health_contesta_mientras_el_juez_esta_colgado() {
     while viajes(&registro) == 0 {
         assert!(
             espera.elapsed() < Duration::from_secs(20),
-            "no scoring request ever reached the fake sidecar"
+            "SEAM MISSING: no scoring request ever reached the fake sidecar. This tree has no \
+             run-time seam for the judge's path (the base commit has none), so the node never \
+             started the fake and this test could not reach the hang"
         );
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
