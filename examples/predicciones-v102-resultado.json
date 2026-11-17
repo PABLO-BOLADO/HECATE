@@ -1,0 +1,91 @@
+{
+ "_about": "T57 y R159/R185: los siete veredictos de la ronda 102, cada uno leido de su artefacto y con el instrumento que lo midio. Vive FUERA del sello, que cita",
+ "_generated_by": "python scripts/cierre-v102.py --escribe",
+ "ronda": 102,
+ "tickets": [
+  "T57",
+  "T59",
+  "T61"
+ ],
+ "generaciones": 0,
+ "sello_que_cita": "7573cdf2020aabdf84b172b3445fb7e81c80dec60d548bff61092ec1fddd71b7",
+ "sello_intacto": true,
+ "por_que_fuera": "inyectar el veredicto dentro del cuerpo cambia el sha256 y destruye la prueba de que las predicciones se escribieron antes; `--autoprueba` lo demuestra",
+ "veredictos": [
+  {
+   "id": "P1",
+   "prediccion": "origin/main queda en el mismo commit que HEAD y el log acaba en [N/N]",
+   "medido": "9e29d42 -> 6f19c07 -> a17c120 -> 75d7cf2, todas con el log en [181/181] o [176/176] y `git ls-remote` igual a `HEAD`",
+   "artefacto": "docs/operations/integracion-p102.md",
+   "instrumento": "git ls-remote origin main contra git rev-parse HEAD",
+   "generaciones": 0,
+   "veredicto": "cumplida"
+  },
+  {
+   "id": "P2",
+   "prediccion": "codebis-101 NO entra en main, y sus 16 tests quedan clasificados con dueno",
+   "medido": "tests_integrados 0 · tests_retenidos 16 · tests_sin_costura 5 · 8 rojos con ticket BIS-01..BIS-08 y dueno 102-BIS",
+   "artefacto": "docs/operations/integracion-p102.md",
+   "instrumento": "las filas de la tabla de retenidos, contadas por R202",
+   "generaciones": 0,
+   "veredicto": "cumplida"
+  },
+  {
+   "id": "P3",
+   "prediccion": "el ECE de calibracion en validacion es <= 0,15",
+   "medido": "0.3928 sobre n = 70, intervalo [0.3451, 0.4393]",
+   "artefacto": "examples/retirados-v102.json",
+   "instrumento": "scripts/retirados-v102.py · TaskJudge vivo · bootstrap 2000",
+   "generaciones": 0,
+   "veredicto": "falsada",
+   "por_que_falsada": "0,3928 esta 0,2428 por encima del maximo declarado y fuera de su propio intervalo: la calibracion no generaliza, y por eso los dos items NO se recablean"
+  },
+  {
+   "id": "P4",
+   "prediccion": "el signo de delta calibracion + delta robustez es positivo",
+   "medido": "suma -0.0032: calibracion -0,0218 y robustez +0,0186",
+   "artefacto": "examples/retirados-v102.json",
+   "instrumento": "scripts/retirados-v102.py · intervalos por bootstrap",
+   "generaciones": 0,
+   "veredicto": "falsada",
+   "por_que_falsada": "los dos signos se cancelan casi exactos. Es el escenario D que la ronda declaro al abrir como posible y no como fracaso: lo que habia que publicar es que el estado reproduce, y se publica. La bajada NO se oculta (R11)"
+  },
+  {
+   "id": "P5",
+   "prediccion": "la tasa de disparo con la confianza de log-probabilidad es < 0,60",
+   "medido": "0.4655 = 391 de 840",
+   "artefacto": "examples/umbral-v102.json",
+   "instrumento": "scripts/umbral-v102.py · las dos constantes leidas del fuente",
+   "generaciones": 0,
+   "veredicto": "cumplida"
+  },
+  {
+   "id": "P6",
+   "prediccion": "la capacidad de cierre es >= 70,92 y se emite la v4.4.0",
+   "medido": "70.44, que son 0.48 por debajo",
+   "artefacto": "examples/release-v102.json",
+   "instrumento": "scripts/compute-capacity.py --json",
+   "generaciones": 0,
+   "veredicto": "falsada",
+   "por_que_falsada": "la ronda midio un instrumento y no movio la capacidad: 70,44 al abrir y al cerrar. El release es parche y el umbral no se mueve (R38)"
+  },
+  {
+   "id": "P7",
+   "prediccion": "el pendiente de generacion cierra en 0 desde 80",
+   "medido": "0 pendientes, 0 gastadas, 80 devueltas con su razon",
+   "artefacto": "examples/presupuesto-v102.json",
+   "instrumento": "scripts/check-presupuesto-v102.py",
+   "generaciones": 0,
+   "veredicto": "cumplida"
+  }
+ ],
+ "cuenta": {
+  "cumplida": 4,
+  "falsada": 3
+ },
+ "rojos_de_las_reglas": {
+  "todas_muerden": true,
+  "rojos_demostrados": 7,
+  "pruebas_totales": 7
+ }
+}

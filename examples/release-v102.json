@@ -1,0 +1,49 @@
+{
+ "_about": "T59 y T61 y R38/R103/R171: la capacidad de cierre, el delta de sistema y el release decidido por la aritmetica, no por el deseo",
+ "_generated_by": "python scripts/cierre-v102.py --escribe",
+ "ronda": 102,
+ "tickets": [
+  "T59",
+  "T60",
+  "T61",
+  "T65"
+ ],
+ "generaciones": 0,
+ "version_de_apertura": "v4.3.18",
+ "version_emitida": "v4.3.19",
+ "capacidad_al_abrir": 70.44,
+ "capacidad_al_cerrar": 70.44,
+ "delta_contra_la_entrega_anterior": 0.0,
+ "delta_contra_la_base_de_r38": 1.52,
+ "delta_de_sistema": -1.21,
+ "delta_de_definicion": 6.91,
+ "cual_gobierna": "`delta_sistema` (R103): los otros dos se publican y solo este decide. Su valor no se mueve esta ronda porque la ronda no toco la formula",
+ "objetivo_de_r38": 70.92,
+ "falta_para_r38": 0.48,
+ "es_minor": false,
+ "por_que": "R38 pide +2,00 sobre 68,92 y la capacidad es 70,44: faltan 0.48 y el umbral no se mueve. La ronda midio un instrumento; no movio la cifra",
+ "decision_de_etiquetar": "se eleva al titular (R171): la ronda cierra en parche y la condicion de compra no se rebaja",
+ "que_falta_y_donde_esta": [
+  {
+   "item": "capacidad_solo_tejido",
+   "margen": 3.0,
+   "dueno": "102-BIS",
+   "por_que": "la confianza tiene senal (AUC 0,8021) y le falta el cable, que es `crates/`"
+  },
+  {
+   "item": "tareas_compuestas_resueltas",
+   "margen": 3.9836,
+   "dueno": "una ronda con banco nuevo",
+   "por_que": "pide un banco compuesto que no existe"
+  },
+  {
+   "item": "calibracion + robustez_en_dificil",
+   "margen": 3.2176,
+   "dueno": "ronda 103",
+   "por_que": "el ECE de validacion es 0,3928 y no generaliza: recablearlos cobraria una calibracion que no existe"
+  }
+ ],
+ "techo_cobrable": 20.56,
+ "techo_de_software": 89.6674,
+ "techo_de_hardware": 73.7733
+}
