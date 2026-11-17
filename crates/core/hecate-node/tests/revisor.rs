@@ -31,8 +31,9 @@ use std::time::Duration;
 use bis_comun::{arrancar, completar, salud};
 
 const PLAZO: Duration = Duration::from_secs(20);
-/// Local answers sent after the three cells are known. Each one is of unknown confidence
-/// (`CONFIANZA_DESCONOCIDA = 0.5`, below the review threshold of 0.7), so each asks for a review.
+/// Local answers sent after the three cells are known. Each is a prompt of the bank answered
+/// by the mock engine, which the judge scores below the review threshold, so each asks for a
+/// review.
 const LOCALES: usize = 30;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -55,6 +56,10 @@ async fn con_tres_celulas_las_revisiones_no_van_todas_a_la_misma() {
         banderas.push("--ingress-seed");
         banderas.push(semilla.as_str());
     }
+    // Adapted in prompt 102-bis: the local answers have to carry a signal for the layer to
+    // fire. With `--evaluate-quality` the node scores them, and the mock engine's text scores
+    // at the bottom against any reference of the bank.
+    banderas.push("--evaluate-quality");
     let origen = arrancar("celula-a", "modelo-a", &banderas, &[]).await;
 
     // Make the three cells **known with a quality**: two forwarded answers each.
@@ -91,7 +96,7 @@ async fn con_tres_celulas_las_revisiones_no_van_todas_a_la_misma() {
     let modelo_local = antes["model"].as_str().expect("model").to_owned();
     let mut aciertos = 0;
     for indice in 0..LOCALES {
-        let cuerpo = serde_json::json!({ "prompt": format!("bis local question {indice}") });
+        let cuerpo = serde_json::json!({ "prompt": bis_comun::prompt_del_banco(indice) });
         let (estado, valor) = completar(origen.ingress, &cuerpo, PLAZO)
             .await
             .expect("the origin answers");
@@ -114,7 +119,7 @@ async fn con_tres_celulas_las_revisiones_no_van_todas_a_la_misma() {
     );
     assert_eq!(
         revisiones, LOCALES as u64,
-        "every local answer of unknown confidence asks for a review"
+        "every local answer the judge scores at the bottom asks for a review"
     );
 
     let Some(reparto) = despues["tissue"]["bus"]["reviews_by_cell"].as_object() else {

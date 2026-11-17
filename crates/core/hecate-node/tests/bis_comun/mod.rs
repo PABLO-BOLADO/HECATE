@@ -176,6 +176,22 @@ pub async fn arrancar_sin_motor(
     extra: &[&str],
     entorno: &[(String, String)],
 ) -> Nodo {
+    match intentar_arrancar(node_id, modelo, extra, entorno).await {
+        Ok(nodo) => nodo,
+        Err(motivo) => panic!("the node `{node_id}` did not start: {motivo}"),
+    }
+}
+
+/// As [`arrancar_sin_motor`], returning what the node wrote on stderr when it refuses to start.
+///
+/// A node that rejects its own configuration exits with a reason. A test of that refusal needs
+/// the reason, not a panic.
+pub async fn intentar_arrancar(
+    node_id: &str,
+    modelo: &str,
+    extra: &[&str],
+    entorno: &[(String, String)],
+) -> Result<Nodo, String> {
     let listen: SocketAddr = format!("127.0.0.1:{}", mesh_worker_net::testing::free_port())
         .parse()
         .expect("address");
@@ -199,7 +215,7 @@ pub async fn arrancar_sin_motor(
         .arg("--no-discovery")
         .args(extra)
         .stdout(Stdio::null())
-        .stderr(Stdio::null());
+        .stderr(Stdio::piped());
     // A node of the test never inherits the developer's judge configuration.
     for variable in VARIABLES_DEL_JUEZ {
         comando.env_remove(variable);
@@ -209,17 +225,44 @@ pub async fn arrancar_sin_motor(
     }
     // Owned by `Nodo` from the first instant: its `Drop` kills and waits, also if the wait below
     // panics.
-    let nodo = Nodo {
+    let mut nodo = Nodo {
         child: comando.spawn().expect("start hecate-node serve"),
         ingress,
     };
+    // stderr is drained on a thread of its own: a node that logs more than a pipe holds would
+    // otherwise block on its own log. What it wrote is only read if it never listens.
+    let escrito = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    if let Some(mut errores) = nodo.child.stderr.take() {
+        let destino = std::sync::Arc::clone(&escrito);
+        std::thread::spawn(move || {
+            use std::io::Read;
+            let mut trozo = [0_u8; 4096];
+            while let Ok(leido) = errores.read(&mut trozo) {
+                if leido == 0 {
+                    break;
+                }
+                if let Ok(mut guardado) = destino.lock() {
+                    guardado.extend_from_slice(&trozo[..leido]);
+                }
+            }
+        });
+    }
     for _ in 0..600 {
         if tokio::net::TcpStream::connect(ingress).await.is_ok() {
-            return nodo;
+            return Ok(nodo);
+        }
+        if let Ok(Some(salida)) = nodo.child.try_wait() {
+            // Give the reader a moment to take the last lines.
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            let texto = escrito
+                .lock()
+                .map(|guardado| String::from_utf8_lossy(&guardado).into_owned())
+                .unwrap_or_default();
+            return Err(format!("it exited with {salida}: {}", texto.trim()));
         }
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
-    panic!("the ingress {ingress} never accepted a connection");
+    Err(format!("the ingress {ingress} never accepted a connection"))
 }
 
 /// One raw HTTP/1.1 request. `None` when the node did not answer within `plazo`.

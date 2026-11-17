@@ -1,0 +1,119 @@
+{
+  "generado_por": "scripts/bis102-revision.py",
+  "documento": "PROMPT 102-BIS · T19 and T21",
+  "generaciones": 0,
+  "fuente": "examples/emergence-raw-v2.json x examples/judge-tasks.json, 840 answers",
+  "juez_de_la_nota": "sentence-transformers/all-MiniLM-L6-v2",
+  "resueltas": 205,
+  "percentil_provisional": {
+    "valor": 50,
+    "por_que_provisional": "the prompt asks for the value round 102 measures on its curve, which did not exist when this was written. The median is a declared stand-in: it reviews the worse half of the bank. Replacing it is one constant here and two in cableado.rs"
+  },
+  "antes": {
+    "regla": "the constant 0.5 compared with the absolute threshold 0.7",
+    "tasa_de_disparo": {
+      "disparos": 840,
+      "oportunidades": 840,
+      "valor": 1.0
+    },
+    "peticiones_enviadas": 0
+  },
+  "nota": {
+    "senal": "the node's quality_score (embedding judge)",
+    "n": 840,
+    "media": 0.4159,
+    "percentiles": {
+      "5": 0.155213,
+      "10": 0.194003,
+      "15": 0.230071,
+      "20": 0.258372,
+      "25": 0.279366,
+      "30": 0.301408,
+      "35": 0.328574,
+      "40": 0.354254,
+      "45": 0.377687,
+      "50": 0.389823,
+      "55": 0.410987,
+      "60": 0.4337,
+      "65": 0.456594,
+      "70": 0.484924,
+      "75": 0.517719,
+      "80": 0.552455,
+      "85": 0.591699,
+      "90": 0.666905,
+      "95": 0.766577
+    },
+    "percentil_del_umbral": 50,
+    "umbral": 0.389823,
+    "regla": "an answer is sent to review when its signal is strictly below the threshold",
+    "tasa_de_disparo": {
+      "disparos": 419,
+      "oportunidades": 840,
+      "valor": 0.4988
+    },
+    "de_las_revisadas_no_resueltas": {
+      "cuantas": 363,
+      "de": 419
+    },
+    "de_las_no_revisadas_no_resueltas": {
+      "cuantas": 272,
+      "de": 421
+    },
+    "donde_cae_el_umbral_anterior": {
+      "umbral": 0.7,
+      "percentil": 92.0,
+      "lectura": "the share of the bank the old absolute threshold would have sent to review"
+    }
+  },
+  "confianza": {
+    "senal": "exp(mean token log-probability)",
+    "n": 840,
+    "media": 0.7052,
+    "percentiles": {
+      "5": 0.387146,
+      "10": 0.453626,
+      "15": 0.503412,
+      "20": 0.533761,
+      "25": 0.573171,
+      "30": 0.604439,
+      "35": 0.631501,
+      "40": 0.669124,
+      "45": 0.694525,
+      "50": 0.718241,
+      "55": 0.749366,
+      "60": 0.770165,
+      "65": 0.800958,
+      "70": 0.82505,
+      "75": 0.851623,
+      "80": 0.878197,
+      "85": 0.908609,
+      "90": 0.930836,
+      "95": 0.968612
+    },
+    "percentil_del_umbral": 50,
+    "umbral": 0.718241,
+    "regla": "an answer is sent to review when its signal is strictly below the threshold",
+    "tasa_de_disparo": {
+      "disparos": 419,
+      "oportunidades": 840,
+      "valor": 0.4988
+    },
+    "de_las_revisadas_no_resueltas": {
+      "cuantas": 381,
+      "de": 419
+    },
+    "de_las_no_revisadas_no_resueltas": {
+      "cuantas": 254,
+      "de": 421
+    },
+    "donde_cae_el_umbral_anterior": {
+      "umbral": 0.7,
+      "percentil": 46.5,
+      "lectura": "the share of the bank the old absolute threshold would have sent to review"
+    }
+  },
+  "que_lee_la_revision": "the node's own score when it scored the answer; otherwise the engine's confidence; with neither, there is no signal and the layer does not fire, and counts it",
+  "constantes_en_cableado_rs": {
+    "UMBRAL_REVISION": 0.7
+  }
+}

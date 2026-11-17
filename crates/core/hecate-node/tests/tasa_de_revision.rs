@@ -39,13 +39,24 @@ const RESPUESTAS: usize = 10;
 /// A task of the bank whose reference is a sentence, not a single token.
 const TAREA: &str = "r20";
 
-/// An origin that knows one peer, and that peer is a fake that answers the task's reference.
-async fn montar(banderas: &[&str]) -> (ServidorFalso, Nodo, &'static str) {
+/// What the fake peer answers: the task's reference, or noise no judge can score above zero.
+#[derive(Clone, Copy)]
+enum Respuesta {
+    LaReferencia,
+    Ruido,
+}
+
+/// An origin that knows one peer, and that peer is a fake that answers as told.
+async fn montar(banderas: &[&str], respuesta: Respuesta) -> (ServidorFalso, Nodo, &'static str) {
     let tarea = hecate_node::benchmark_quality::TAREAS
         .iter()
         .find(|tarea| tarea.id == TAREA)
         .expect("the task is in the bank");
-    let par = servidor_falso_que_contesta("celula-b", false, tarea.referencia.to_owned()).await;
+    let texto = match respuesta {
+        Respuesta::LaReferencia => tarea.referencia.to_owned(),
+        Respuesta::Ruido => "zzz qqq xxx".to_owned(),
+    };
+    let par = servidor_falso_que_contesta("celula-b", false, texto).await;
     let semilla = format!("celula-b=http://{},modelo-b", par.direccion);
     let mut extra = vec!["--ingress-seed", semilla.as_str()];
     extra.extend_from_slice(banderas);
@@ -77,7 +88,7 @@ async fn revisiones(origen: &Nodo) -> u64 {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn una_respuesta_que_el_juez_aprueba_no_pide_revision() {
-    let (_par, origen, prompt) = montar(&["--evaluate-quality"]).await;
+    let (_par, origen, prompt) = montar(&["--evaluate-quality"], Respuesta::LaReferencia).await;
     let respuestas = preguntar(&origen, prompt).await;
 
     // The precondition, read from the replies themselves: the node's own score of every answer
@@ -108,7 +119,11 @@ async fn una_respuesta_que_el_juez_aprueba_no_pide_revision() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn una_revision_contada_es_una_revision_enviada() {
-    let (par, origen, prompt) = montar(&[]).await;
+    // Adapted in prompt 102-bis. This test used to rely on the layer firing on every answer;
+    // that was the defect, and it is fixed. For the layer to fire now the answer has to be bad:
+    // the peer answers noise, which the node scores when it arrives (a forwarded answer is
+    // always scored for the routing table, with or without `--evaluate-quality`).
+    let (par, origen, prompt) = montar(&[], Respuesta::Ruido).await;
     let _ = preguntar(&origen, prompt).await;
     // A review sent from a detached task would still be on its way.
     tokio::time::sleep(Duration::from_millis(800)).await;

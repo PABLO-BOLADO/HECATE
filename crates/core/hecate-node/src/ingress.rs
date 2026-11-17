@@ -144,6 +144,110 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::Semaphore;
 use tracing::{debug, info, warn};
 
+tokio::task_local! {
+    /// The scores the judge already gave **for the request being served**: `(prompt, text, score)`.
+    ///
+    /// One forwarded answer was scored when it arrived (for the routing table and the tap) and
+    /// again for the `quality_score` of the reply: two trips to the embedding sidecar for the same
+    /// text. The consumers live in different functions of the request path and the answer travels
+    /// between them as JSON; threading the score through as a private JSON key would put an
+    /// internal value one forgotten `remove` away from the client.
+    ///
+    /// The scope is one request, opened in [`IngressState::complete`]. A process-wide cache would
+    /// change what the judge measures: a judge that is not pure would be frozen at its first
+    /// opinion, and its fall-back counters would stop counting.
+    static NOTAS_DE_LA_PETICION: std::cell::RefCell<Vec<(String, String, f32)>>;
+}
+
+/// The score already given to `(prompt, texto)` in this request, if any.
+fn nota_de_esta_peticion(prompt: &str, texto: &str) -> Option<f32> {
+    NOTAS_DE_LA_PETICION
+        .try_with(|notas| {
+            notas
+                .borrow()
+                .iter()
+                .find(|(p, t, _)| p == prompt && t == texto)
+                .map(|(_, _, nota)| *nota)
+        })
+        .ok()
+        .flatten()
+}
+
+/// Remembers a score for the rest of this request. Outside a request nothing is kept.
+fn recordar_nota(prompt: &str, texto: &str, nota: f32) {
+    let _ = NOTAS_DE_LA_PETICION.try_with(|notas| {
+        notas
+            .borrow_mut()
+            .push((prompt.to_owned(), texto.to_owned(), nota));
+    });
+}
+
+/// The ledger of layer 5: what the review layer could do, did, and sent (R199).
+///
+/// A layer that decides *whether* to act has to publish how often it decides yes. Until prompt
+/// 102-bis this one said yes to every answer and sent none of the reviews it counted, and no
+/// instrument showed either: both were found by reading the code.
+#[derive(Debug, Default)]
+struct LibroDeRevision {
+    /// Answers the layer could have sent to review: a correct answer with text, and a reviewer.
+    oportunidades: std::sync::atomic::AtomicU64,
+    /// Opportunities for which the answer carried no signal at all: neither a score nor a
+    /// confidence. The layer does not fire on them; it counts them.
+    sin_senal: std::sync::atomic::AtomicU64,
+    /// Opportunities whose signal was below its threshold.
+    disparos: std::sync::atomic::AtomicU64,
+    /// Review requests handed to the network.
+    enviadas: std::sync::atomic::AtomicU64,
+    /// Review requests the reviewer answered with a `2xx`.
+    contestadas: std::sync::atomic::AtomicU64,
+    /// Review requests that could not be sent or were refused.
+    fallidas: std::sync::atomic::AtomicU64,
+    /// Reviews fired, by reviewer.
+    por_celula: std::sync::Mutex<BTreeMap<String, u64>>,
+}
+
+impl LibroDeRevision {
+    fn sumar(contador: &std::sync::atomic::AtomicU64) {
+        contador.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    fn leer(contador: &std::sync::atomic::AtomicU64) -> u64 {
+        contador.load(std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// Reviews fired, by reviewer.
+    fn por_celula(&self) -> BTreeMap<String, u64> {
+        self.por_celula
+            .lock()
+            .map(|guardia| guardia.clone())
+            .unwrap_or_default()
+    }
+
+    /// The ledger for `/health`.
+    ///
+    /// `fire_rate` is `fired / opportunities`, and `null` with no opportunity: without a
+    /// denominator there is no rate, and a `0.0` would be a measurement nobody made.
+    fn a_json(&self) -> serde_json::Value {
+        let oportunidades = Self::leer(&self.oportunidades);
+        let disparos = Self::leer(&self.disparos);
+        #[allow(clippy::cast_precision_loss)]
+        let tasa = (oportunidades > 0).then(|| disparos as f64 / oportunidades as f64);
+        serde_json::json!({
+            "opportunities": oportunidades,
+            "no_signal": Self::leer(&self.sin_senal),
+            "fired": disparos,
+            "fire_rate": tasa,
+            "sent": Self::leer(&self.enviadas),
+            "answered": Self::leer(&self.contestadas),
+            "failed": Self::leer(&self.fallidas),
+            "by_cell": self.por_celula(),
+            "percentile": crate::cableado::PERCENTIL_DE_REVISION,
+            "threshold_score": crate::cableado::UMBRAL_REVISION_NOTA,
+            "threshold_confidence": crate::cableado::UMBRAL_REVISION_CONFIANZA,
+        })
+    }
+}
+
 /// Ruta que atiende continuaciones.
 pub const COMPLETIONS_PATH: &str = "/v1/completions";
 
@@ -1326,6 +1430,16 @@ pub struct PromptRequest {
     /// afirmacion segun haya o no con que compararlas.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub referencia: Option<String>,
+    /// Marks this request as a **review** that layer 5 of another node is asking for.
+    ///
+    /// The node that receives it answers the derived question like any other prompt, and does
+    /// **not** start a review of that answer: without this mark, a review would ask for a review
+    /// of the review, and two nodes that know each other would never stop.
+    ///
+    /// Absent means `false`, and `false` is not serialized, so a request that is not a review is
+    /// byte for byte what it was before the field existed.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub es_revision: bool,
 }
 
 /// Cuerpo de `POST /v1/cancel`.
@@ -1549,6 +1663,8 @@ pub struct IngressState {
     /// importaba: el eje de capacidad salió 0 solo-tejido / 22 solo-router. Este campo es la pieza
     /// que faltaba. Ver [`crate::cableado`].
     bus: Arc<crate::cableado::BusDelTejido>,
+    /// What layer 5 could do, did and sent. Published in `/health.tissue.review`.
+    revision: Arc<LibroDeRevision>,
 }
 
 /// Contadores que la tarea de fondo de telomerasa publica a través del estado del ingress.
@@ -1966,6 +2082,7 @@ impl IngressState {
             metricas: MetricasDeServicio::default(),
             peers_metrics_unreachable: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             bus: Arc::new(crate::cableado::BusDelTejido::nuevo()),
+            revision: Arc::new(LibroDeRevision::default()),
         }
     }
 
@@ -3257,15 +3374,33 @@ impl IngressState {
     /// primero, skill-moe por longitud, skill-moe por calidad) y anotar en cada una garantiza que
     /// la próxima que se añada se olvide. Un envoltorio sólo tiene que olvidarse una vez.
     pub async fn complete(&self, request: PromptRequest) -> (u16, serde_json::Value) {
+        // The scores of this request live exactly as long as the request.
+        NOTAS_DE_LA_PETICION
+            .scope(
+                std::cell::RefCell::new(Vec::new()),
+                self.complete_con_notas(request),
+            )
+            .await
+    }
+
+    /// [`Self::complete`] inside the scope that remembers the scores of the request.
+    async fn complete_con_notas(&self, request: PromptRequest) -> (u16, serde_json::Value) {
         let prompt = request.prompt.clone();
+        let es_revision = request.es_revision;
         let (status, value) = self.complete_sin_puntuar(request).await;
-        // Capa 5 del bus · self-correction (R83). Se ejecuta sobre la respuesta ya formada, que es
-        // el único punto donde se conoce a la vez el texto y la confianza. Si la confianza es baja,
-        // se pide revisión a otra célula; el resultado de esa revisión **no** cambia la respuesta
-        // por omisión —eso sería una política nueva— pero queda contado en `/health`. Publicar la
-        // cuenta es lo que permite decidir después si conviene aplicarla.
-        let (status, value) = self.revisar_capa5(&prompt, status, value);
-        self.anotar_calidad(&prompt, status, value).await
+        // The answer is scored **first**. Layer 5 used to run before this line: it read a
+        // `quality_score` that did not exist yet, fell to the constant 0.5, and fired on every
+        // answer. A review is decided on what is known of the answer, and this is where the node
+        // comes to know it.
+        let (status, value) = self.anotar_calidad(&prompt, status, value).await;
+        // Capa 5 del bus · self-correction (R83). Si la señal de la respuesta es baja, se pide
+        // revisión a otra célula; el resultado de esa revisión **no** cambia la respuesta por
+        // omisión —eso sería una política nueva— pero la petición viaja y queda contada en
+        // `/health`. Una petición que ya es una revisión no pide otra.
+        if !es_revision {
+            self.revisar_capa5(&prompt, status, &value);
+        }
+        (status, value)
     }
 
     /// Puntúa **sin bloquear un hilo de Tokio** (T27, R191 heredada).
@@ -3282,66 +3417,136 @@ impl IngressState {
     ///
     /// Si la tarea de bloqueo se cancela —el runtime se está cerrando—, se devuelve `0,0`, que en
     /// este juez significa «no hay nota» y no «suspendido».
+    ///
+    /// # Once per request
+    ///
+    /// The score of a `(prompt, text)` already judged in this request is reused, not asked for
+    /// again: see [`NOTAS_DE_LA_PETICION`]. Measured with a fake sidecar that logs its trips: a
+    /// forwarded answer with `--evaluate-quality` cost two trips, and costs one.
     async fn evaluar_sin_bloquear(&self, prompt: &str, texto: &str) -> f32 {
+        if let Some(nota) = nota_de_esta_peticion(prompt, texto) {
+            return nota;
+        }
         let evaluador = Arc::clone(&self.evaluator);
-        let prompt = prompt.to_owned();
-        let texto = texto.to_owned();
-        tokio::task::spawn_blocking(move || evaluador.score(&prompt, &texto))
-            .await
-            .unwrap_or(0.0)
+        let (prompt_del_juez, texto_del_juez) = (prompt.to_owned(), texto.to_owned());
+        let Ok(nota) =
+            tokio::task::spawn_blocking(move || evaluador.score(&prompt_del_juez, &texto_del_juez))
+                .await
+        else {
+            // The blocking task was cancelled: there is no score, and nothing is remembered.
+            return 0.0;
+        };
+        recordar_nota(prompt, texto, nota);
+        nota
     }
 
-    /// Capa 5 · pide revisión cuando la confianza de la respuesta es baja.
+    /// Capa 5 · pide revisión cuando la señal de la respuesta es baja, y la pide de verdad.
     ///
-    /// La confianza se toma del `quality_score` si el juez lo calculó, y la calidad histórica del
-    /// modelo en caso contrario. Sin ninguna de las dos, se usa
-    /// [`mesh_worker_net::cellbus::CONFIANZA_DESCONOCIDA`], que es exactamente lo que su nombre dice:
-    /// no saber no es aprobar.
-    fn revisar_capa5(
-        &self,
-        prompt: &str,
-        status: u16,
-        value: serde_json::Value,
-    ) -> (u16, serde_json::Value) {
+    /// # What the layer reads, in this order
+    ///
+    /// 1. the node's own score of the answer: the `quality_score` of the reply, or the score the
+    ///    judge gave this text earlier in the same request (a forwarded answer is always scored,
+    ///    for the routing table, whether or not `--evaluate-quality` publishes it);
+    /// 2. the engine's confidence, `confianza`, when the answer carries it;
+    /// 3. nothing. With no signal the layer **does not fire** and counts the answer under
+    ///    `no_signal`. It used to treat "unknown" as the constant 0.5 and fire: not knowing is
+    ///    not a reason to ask everybody, it is a reason to say that the node does not know.
+    ///
+    /// Each signal is compared with **its own** threshold, a declared percentile of that signal's
+    /// distribution on the bank ([`crate::cableado::PERCENTIL_DE_REVISION`], R200).
+    ///
+    /// # What it does when it fires
+    ///
+    /// It builds the review request and **sends it** to the reviewer, from a detached task: the
+    /// client that waits for the answer does not pay for the review. The reviewer's reply does
+    /// not change the answer —applying it is a policy this layer does not have— but the request
+    /// travels, and `/health.tissue.review` says how many were sent and how many were answered.
+    fn revisar_capa5(&self, prompt: &str, status: u16, value: &serde_json::Value) {
         if status >= 400 {
-            return (status, value);
+            return;
         }
         let Some(texto) = value.get("text").and_then(serde_json::Value::as_str) else {
             // Una respuesta sin `text` no se puede revisar: pedir revisión de nada sería contar una
             // capa que no se ejecutó.
-            return (status, value);
+            return;
         };
-        #[allow(clippy::cast_possible_truncation)]
-        let confianza = value
+        // El revisor se elige por **skill declarada**, no por el alfabeto (T31 de la ronda 101).
+        // Si no hay ninguna otra célula, no hay a quién preguntar: no es una oportunidad.
+        let Some(revisor) = self.elegir_revisor() else {
+            return;
+        };
+        LibroDeRevision::sumar(&self.revision.oportunidades);
+
+        let nota = value
             .get("quality_score")
             .and_then(serde_json::Value::as_f64)
-            .or_else(|| {
-                self.reliability
-                    .calidades()
-                    .get(&self.model)
-                    .copied()
-                    .map(f64::from)
-            })
-            .unwrap_or(mesh_worker_net::cellbus::CONFIANZA_DESCONOCIDA);
-        // El revisor se elige por **skill declarada**, no por el alfabeto (T31).
-        //
-        // # El defecto que cierra
-        //
-        // Antes era `.keys().find(|celula| celula.as_str() != self.model)`: la primera clave del
-        // `BTreeMap`, que es la primera en orden alfabético. Y el mapa se llena con **id de par**,
-        // no con id de modelo, así que la comparación `!= self.model` no excluía nada y, con tres
-        // células, **el 100 % de las revisiones iban a la misma**. Un revisor que siempre es el
-        // mismo no es una revisión: es un segundo voto de la misma célula en el mejor caso y un
-        // cuello en el peor.
-        //
-        // Ahora se prefiere la célula cuya skill declarada casa con la del nodo local ---quien mejor
-        // puede juzgar lo que este nodo produce--- y, a igualdad de skill, la de mayor calidad
-        // histórica. El orden alfabético deja de decidir nada.
-        let revisor = self.elegir_revisor();
-        if let Some(revisor) = revisor {
-            self.revisar_si_duda(prompt, texto, confianza, &revisor);
+            .or_else(|| nota_de_esta_peticion(prompt, texto).map(f64::from));
+        let confianza = value.get("confianza").and_then(serde_json::Value::as_f64);
+        let (senal, umbral) = match (nota, confianza) {
+            (Some(nota), _) => (nota, crate::cableado::UMBRAL_REVISION_NOTA),
+            (None, Some(confianza)) => (confianza, crate::cableado::UMBRAL_REVISION_CONFIANZA),
+            (None, None) => {
+                LibroDeRevision::sumar(&self.revision.sin_senal);
+                return;
+            }
+        };
+        if senal >= umbral {
+            return;
         }
-        (status, value)
+        LibroDeRevision::sumar(&self.revision.disparos);
+        if let Ok(mut por_celula) = self.revision.por_celula.lock() {
+            *por_celula.entry(revisor.clone()).or_insert(0) += 1;
+        }
+        let peticion = self
+            .bus
+            .pedir_revision(&self.model, &revisor, prompt, texto);
+        self.enviar_revision(&revisor, &peticion.pregunta);
+    }
+
+    /// Sends one review request to `revisor`, from a detached task.
+    ///
+    /// The request is an ordinary completion of the **derived question**, marked `es_revision` so
+    /// that the reviewer answers it without starting a review of its own, and with one hop
+    /// consumed so that it answers it itself instead of forwarding it.
+    fn enviar_revision(&self, revisor: &str, pregunta: &str) {
+        let libro = Arc::clone(&self.revision);
+        let Some(par) = self.peer_ingress_url(&NodeId::from(revisor.to_owned())) else {
+            // Known by its quality and without an ingress to reach it: counted, not hidden.
+            LibroDeRevision::sumar(&libro.fallidas);
+            return;
+        };
+        let payload = PromptRequest {
+            prompt: pregunta.to_owned(),
+            hops: 1,
+            es_revision: true,
+            ..PromptRequest::default()
+        };
+        let (Ok(cuerpo), Ok(endpoint)) = (
+            serde_json::to_string(&payload),
+            Endpoint::parse(&format!("{par}{COMPLETIONS_PATH}")),
+        ) else {
+            LibroDeRevision::sumar(&libro.fallidas);
+            return;
+        };
+        let plazo = self.forward_timeout;
+        let revisor = revisor.to_owned();
+        LibroDeRevision::sumar(&libro.enviadas);
+        tokio::spawn(async move {
+            match post_json(&endpoint, &cuerpo, plazo).await {
+                Ok(respuesta) if respuesta.is_success() => {
+                    LibroDeRevision::sumar(&libro.contestadas);
+                    debug!(peer = %revisor, "revisión contestada");
+                }
+                Ok(respuesta) => {
+                    LibroDeRevision::sumar(&libro.fallidas);
+                    debug!(peer = %revisor, status = respuesta.status, "el revisor rechazó la revisión");
+                }
+                Err(error) => {
+                    LibroDeRevision::sumar(&libro.fallidas);
+                    debug!(peer = %revisor, %error, "no se pudo enviar la revisión");
+                }
+            }
+        });
     }
 
     /// Elige quién revisa: por skill declarada y, a igualdad, por calidad (T31, R85, R163).
@@ -3491,24 +3696,6 @@ impl IngressState {
         let _ = self.bus.recuperar_contexto(prompt);
         self.bus
             .compartir_contexto(&self.model, prompt, prompt.as_bytes().to_vec());
-    }
-
-    /// Ejecuta la capa de autocorrección si la confianza de la respuesta es baja.
-    ///
-    /// Se dispara por debajo de [`crate::cableado::UMBRAL_REVISION`], que es el umbral de «resuelta»
-    /// del banco de calidad: una respuesta que no llega a la barra de resuelta es exactamente la que
-    /// merece una segunda mirada.
-    ///
-    /// La revisión se **pide**; aplicarla es una política del ingress y hoy no cambia la respuesta
-    /// por defecto. Lo que sí hace es quedar contada en `/health.self_correction`, para que el
-    /// operador sepa cuántas respuestas se sometieron a revisión y cuántas no.
-    fn revisar_si_duda(&self, prompt: &str, respuesta: &str, confianza: f64, revisor: &str) {
-        if confianza >= crate::cableado::UMBRAL_REVISION {
-            return;
-        }
-        let _peticion = self
-            .bus
-            .pedir_revision(&self.model, revisor, prompt, respuesta);
     }
 
     /// El camino de la petición sin la anotación de calidad. Ver [`Self::complete`].
@@ -3990,6 +4177,7 @@ impl IngressState {
             max_tokens: Some(max_tokens),
             hops: request.hops + 1,
             request_id,
+            es_revision: request.es_revision,
         };
         let Ok(body) = serde_json::to_string(&payload) else {
             return error_body(500, "no se pudo serializar el reenvío");
@@ -5524,6 +5712,15 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
         let tejido = state.topologia_del_tejido().resumen();
         // El bus, contado, y el resto del tejido con él. Se construye aparte porque cada clave nueva
         // dentro del `json!` de `/health` vuelve a agotar la recursión del macro.
+        let mut bus = state.bus.informe().a_json();
+        if let Some(mapa) = bus.as_object_mut() {
+            // To whom the reviews went. Without this the choice of reviewer cannot be seen from
+            // outside: the count alone does not tell one reviewer from three.
+            mapa.insert(
+                "reviews_by_cell".to_owned(),
+                serde_json::json!(state.revision.por_celula()),
+            );
+        }
         let bus_y_tejido = serde_json::json!({
             "cells": tejido.celulas,
             "reachable": tejido.alcanzables,
@@ -5533,7 +5730,10 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
             "edges": tejido.aristas,
             // El bus, contado. Un `state_sync` en cero después de una petición dice que el
             // cableado se rompió, sin necesidad de leer un registro (R83, ADR 0112).
-            "bus": state.bus.informe().a_json(),
+            "bus": bus,
+            // Layer 5, with its rate and its denominator (R199): what it could review, what it
+            // fired on, what it sent, and the thresholds it applies with their percentile.
+            "review": state.revision.a_json(),
             // La coherencia de R80 medida **en caliente**: `utilizado / disponible`. El numerador
             // son las células que han contribuido y el denominador las que están en la pizarra.
             // `null` cuando no hay cómputo disponible: sin denominador no hay cifra, y un `0,0`

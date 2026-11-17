@@ -32,12 +32,31 @@ use mesh_worker_net::cellbus::{
     Voto, consensuar, huella_de,
 };
 
-/// Umbral de confianza por debajo del cual se pide revisión (capa 5).
+/// The percentile of its signal's distribution below which an answer is sent to review.
 ///
-/// `0,7` no es un número elegido a ojo: es el umbral de «resuelta» del banco de calidad
-/// (`umbral_resuelta = 0,7`). Una respuesta por debajo de la barra de resuelta es exactamente la que
-/// merece que otra célula la mire antes de devolverla.
-pub const UMBRAL_REVISION: f64 = 0.7;
+/// # Why a percentile and not a number (R200)
+///
+/// Until prompt 102-bis the threshold was the absolute `0.7`, "the bar of a resolved answer".
+/// Measured on the 840 answers of the bank, `0.7` is the **92nd percentile** of the node's own
+/// score: reading the real score, the layer would still have sent nine answers of every ten to
+/// review. A threshold is a cut of a distribution, and it has to say which one.
+///
+/// The two constants below are this percentile of the two signals the review can read, taken by
+/// `scripts/bis102-revision.py` and published in `examples/bis102-revision.json`. The test
+/// `umbral` fails if the constants and the artifact disagree.
+///
+/// **Provisional.** The median reviews the worse half of the bank. The prompt asks for the value
+/// round 102 measures on its curve; when it exists, it replaces this number and the script is
+/// run again.
+pub const PERCENTIL_DE_REVISION: u8 = 50;
+
+/// Review threshold for the node's own score (`quality_score`): its
+/// [`PERCENTIL_DE_REVISION`]th percentile on the bank. Dimensionless, in `[0, 1]`.
+pub const UMBRAL_REVISION_NOTA: f64 = 0.389_823;
+
+/// Review threshold for the engine's confidence (`confianza`, `exp(mean token logprob)`): its
+/// [`PERCENTIL_DE_REVISION`]th percentile on the bank. Dimensionless, in `(0, 1]`.
+pub const UMBRAL_REVISION_CONFIANZA: f64 = 0.718_241;
 
 /// Las cinco capas, contadas.
 ///
