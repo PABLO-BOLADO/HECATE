@@ -124,12 +124,16 @@ fn puntuar_con_mudo(script: &Path, python: &Path) -> (f32, EstadoDelSidecar, u64
 }
 
 /// T1 + T2. Red before the fix (the watchdog fires), green after.
+///
+/// The watchdog is 60 s on purpose. Round 101's read deadline is a fixed 30 s; with a watchdog of
+/// 30 s this test called that fix a hang, because the fall-back arrives a few milliseconds after
+/// the deadline. A watchdog has to be longer than every deadline it may be run against.
 #[test]
 fn un_sidecar_mudo_no_cuelga_la_puntuacion_y_la_caida_se_cuenta() {
     let python = python();
     let script = escribir_falso("mudo");
     let ((nota, estado, servidas, caidas), tardo) =
-        con_vigilante(Duration::from_secs(30), move || {
+        con_vigilante(Duration::from_secs(60), move || {
             puntuar_con_mudo(&script, &python)
         });
     println!("bis: mute sidecar released after {} ms", tardo.as_millis());

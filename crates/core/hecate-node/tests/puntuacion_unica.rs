@@ -165,14 +165,16 @@ async fn una_respuesta_local_puntuada_viaja_una_vez() {
         .expect("the origin answers");
     assert_eq!(estado, 200, "{valor}");
     assert_eq!(valor["forwarded"], serde_json::json!(false), "{valor}");
+    assert_ne!(
+        viajes(&registro),
+        0,
+        "SEAM MISSING: the local score never reached the fake sidecar. This tree has no \
+         run-time seam for the judge's path (the base commit has none)"
+    );
     assert_eq!(
         valor["quality_score"].as_f64(),
         Some(NOTA_DEL_FALSO),
         "{valor}"
     );
-    assert_eq!(
-        viajes(&registro),
-        1,
-        "SEAM MISSING if zero: the local score has to travel once to the fake sidecar"
-    );
+    assert_eq!(viajes(&registro), 1, "one local answer, one trip");
 }
