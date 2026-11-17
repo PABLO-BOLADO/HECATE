@@ -98,7 +98,9 @@ the agent does not decide it.
 **The census is measured after the last `.md`**, which is the order that rejected this round's second
 push: **1075 of 1075** tracked documents opened, **940 above the threshold, 0 new in Spanish**. The
 divergence of 12 against `docs_count` (**1063**) is the difference between "every tracked `.md`" and
-"everything under `docs/`", and it is published, not forced to agree (R176).
+"everything under `docs/`", and it is published, not forced to agree (R176). **Both figures were
+counted twice**, and the one reading of 1064 seen once during the release cascade is **not** published:
+a number that does not reproduce is not a measurement (R11, R161).
 
 ## 6 · What this round does not claim
 
@@ -150,7 +152,7 @@ the ledger able to say both.
 
 ## 8 · How many times the gate ran (R186), and where that number lives
 
-**Five times, one per push, and two of them rejected.** The full list, with the commit and the count
+**Seven times, one per push, and two of them rejected.** The full list, with the commit and the count
 that the log's last numbered line carried:
 
 | # | commit / point | steps in the log | outcome | what it taught |
@@ -159,7 +161,16 @@ that the log's last numbered line carried:
 | 2 | `6f19c07` | `[176/176]` | **rejected at step 158** | R180 read 1063 documents against 1062 published: a new `.md` without its census |
 | 3 | `a17c120` | `[176/176]` | green | the R127 repair, with its red demonstrated |
 | 4 | `75d7cf2` | `[181/181]` | **rejected at the prose check** | the table grew to 181 rows and the sentence three lines above still said 176 |
-| 5 | the closing commit | `[181/181]` | green | the five rules, the acts and the release in one tree |
+| 5 | `d915930` | `[181/181]` | green | the five rules, the acts and the release in one tree |
+| 6 | `1cded66` | `[169/169]` | green, **both planes narrowed** | the push touched one `.md`, so the hook declared `SKIP_RUST=1` and `SKIP_PYTHON=1` and ran the fourth number: the skip is written in the log, not hidden |
+| 7 | the release commit | `[181/181]` | green | `Cargo.toml` changes, so both planes run in full |
+
+**Two numbers in one round, and the reason is the hook, not a shortcut.** Runs 1 to 5 and 7 carry
+`[181/181]`; run 6 carries `[169/169]` because the hook narrows the gate to the planes the push
+actually touches and **says so in the log** -- `▶ el push no toca el plano de datos: se omite`. A
+documentation-only push that ran 181 steps would have spent 35 minutes of pytest re-verifying code it
+cannot have broken; a push that skipped a plane **without declaring it** is the defect R110 exists to
+catch. Both facts are in the log, so the operator can see which of the four numbers was in force.
 
 **No run carried `HECATE_FAST`.** The push goes through the hook, so the number of runs per push is
 **one**: `git push` with a clean tree, not `gate-worktree.sh --push`, which the header of that script
@@ -213,3 +224,38 @@ the gate verified -- and it caught a document defect on the way.
 should be doing, and the guard is the reason the leak is fixed rather than shipped. It is written
 here instead of quietly amended, because a document that talks about honesty while carrying shell
 fragments is the exact failure this round keeps finding one level up.
+
+## 11 · The release is emitted, and the tag is not (R171)
+
+**Emitted: `4.3.19`.** The version is declared **once**, in `[workspace.package] version` of
+`Cargo.toml`, and the rest of the tree is propagated from it -- `pyproject.toml` reads it,
+`CHANGELOG.md` documents it, `CITATION.cff` and `examples/metrics.json` repeat it, and
+`scripts/check_versions.py` fails if any of them lags. That is why the bump is six files changing in
+one commit rather than a number written into a closing artefact: **an artefact that claims a version
+the tree does not have is the defect R161 exists to catch.**
+
+**Not tagged, and the decision is the holder's.** `scripts/tag-release.sh` derives the tag from
+`Cargo.toml`, so it would now create `v4.3.19` and it would pass: the tree is clean, `HEAD` is
+`origin/main`, and the gate ran green. R171 is what stops it -- **the decision to tag is not the
+agent's** -- and the prompt's §5.5 says so with the same words.
+
+**A drift found while checking, and published rather than fixed in passing:**
+
+| version | in the tree | tagged in git |
+| --- | --- | --- |
+| `v4.3.17` | yes | **yes**, at `8498536` |
+| `v4.3.18` | yes, with its `CHANGELOG` section dated 2026-11-18 | **no** |
+| `v4.3.19` | yes, this round | **no** -- and it will not be the agent who decides |
+
+So the last tag on the remote is **`v4.3.17`**, two releases behind the tree. Round 102 does **not**
+close that gap by tagging twice at the same commit: a tag names a commit, and two tags on one commit
+would claim that two different release states were verified when only one was. The gap is written
+here, and the holder tags whichever of the two they consider published.
+
+**The command, for whoever holds the decision:**
+
+```bash
+bash scripts/tag-release.sh                 # creates v4.3.19 at the commit that passed the gate
+git push origin v4.3.19
+git ls-remote --tags origin | grep v4.3.19  # the confirmation, never a pipeline's rc
+```

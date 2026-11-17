@@ -7,6 +7,42 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.19] - 2026-11-17
+
+### The review fires on everything and the two retired-judge items are the same number twice
+
+Round 102 asked whether **0,08 of weight** charged against a judge the project declared dead still
+measured anything, and whether a coordination layer that fires on every request coordinates. **Both
+were measured, neither moved the capacity**, and the round says so instead of dressing a measurement
+up as a gain: **70,44** at the open and at the close, **0,48** under R38's 70,92.
+
+**The two items reproduce and do not generalise** (ADR 0261). Under the live judge `calibracion`
+lands at **0,6483** [0,6192, 0,6783] against 0,6701 and `robustez_en_dificil` at **0,5441**
+[0,4712, 0,6098] against 0,5255, both **`no_separable`**, sum **−0,0032**. But the isotonic fit's
+holdout ECE is **0,3928** [0,3451, 0,4393] against a sealed maximum of **0,15**: the calibration does
+not generalise, so **neither item is rewired** and the date is written. Zero generations spent.
+
+**The review layer fires on 840 of 840 and sends zero requests.** Today's rate is **1,000** because
+`CONFIANZA_DESCONOCIDA = 0,5` is compared against `UMBRAL_REVISION = 0,7`, a constant against a
+threshold; reading the node's own note gives **0,756**, and the log-probability confidence **0,4655**.
+Waste **449/840 = 53,45 %**. And the threshold's percentile **depends on the cell that answers**:
+**94,29** in `smollm2-135m`, **60,00** in `llama-3.2-3b`, **75,60** over the set — an absolute cannot
+serve a heterogeneous pool (R200).
+
+**Five rules, each demonstrated red.** R199 a layer that always fires declares its rate · R200 an
+absolute threshold is justified against the distribution that receives it · R201 an AUC publishes its
+interval, positive rate and threshold declared beforehand · R202 a branch integrates whole or not at
+all · R203 what is retired by its control does not return without a new control. The gate grows to
+**181 steps** — **181 / 176 / 174 / 169**, the fourth derived — and unique flags to **82**.
+
+**`codebis-101` is published and not merged.** Sixteen tests, **8** of which reproduce defects the
+current code has not closed; merging it breaks the gate and merging only the green ones leaves the
+other eight on a branch nobody will read. Each red carries a ticket (`BIS-01`..`BIS-08`) and an owner.
+
+**The collectable ceiling is republished at 20,56** — 29,56 − 4,00 by construction − 3,00 coherence −
+2,00 the retired axis — with the retired axis's weight **not redistributed** (R121) and the three
+classes of zero named (R190). **The release is a patch** and the decision to tag it is the holder's
+(R171).
 ## [4.3.18] - 2026-11-18
 
 ### The tissue loses both categories, the confidence that could fix it costs nothing, and the round pays zero

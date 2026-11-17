@@ -25,7 +25,7 @@
 | Verification steps | **181**, all green | `scripts/verify.sh` |
 | Documents | **1063** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
-| Published version | **4.3.18** | `[workspace.package] version` in `Cargo.toml` |
+| Published version | **4.3.19** | `[workspace.package] version` in `Cargo.toml` |
 | Next planned version | **4.4.0** | derived from the above; `docs/roadmap.md` has to agree |
 
 The difference between 883 and 877 is not rounding: it is the 6 tests in

@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 945,
+    "train": 946,
     "validacion": 103,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "63cc54f18b614649caa409973d7af353aa09c57383712e86e70b4eed59fd433f",
+      "sha256": "280c99bee397cf6631191f596a1a3c0001ebc948a585bf92bd7c6699a281a427",
       "cubo": 21
     },
     {
@@ -2694,6 +2694,11 @@
       "cubo": 74
     },
     {
+      "ruta": "docs/operations/consolidacion-p103bis.md",
+      "sha256": "ee531d37465cd41306359583c1ae32886de47ed2b16e0653d468ae19c4a2f45e",
+      "cubo": 46
+    },
+    {
       "ruta": "docs/operations/contraste-p1-v90.md",
       "sha256": "2c166e2b304559bea8e180d0b617e3085c098acccc03cda580f214fb6f8f534f",
       "cubo": 38
@@ -3325,7 +3330,7 @@
     },
     {
       "ruta": "docs/operations/fase-4-closures-v102.md",
-      "sha256": "16514056e340a28cfb0b1093e0452665b36e2e8b7fd160c156d02317e934ab72",
+      "sha256": "5d9fc0ee2466bb1b398ca1d865f34b90f1289aa773e2d92cfbc76075065a8c47",
       "cubo": 94
     },
     {
@@ -5207,7 +5212,7 @@
     },
     {
       "ruta": "docs/operations/traspaso-p103.md",
-      "sha256": "1f5f91b8a2a6e5732af3a11b897335a41117d71729f65d2a566560123e73e627",
+      "sha256": "66a91f6b060eb64c2023b798e66e36b4953772dc49261686ad6980769c352cdc",
       "cubo": 86
     },
     {
@@ -5237,7 +5242,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "5651db6ec28d7524489dd714951b1c6de8fe7c1b78beb61a01639c47c3a9228d",
+      "sha256": "e3d13fa4305bb4bbcc1cf7fa027646a549b9648648b9191c74a299deb10e659e",
       "cubo": 89
     },
     {
