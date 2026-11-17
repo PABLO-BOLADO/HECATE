@@ -1,0 +1,351 @@
+//! The HTTP client a node uses to talk to **its peers**, in plain HTTP or over TLS (D3).
+//!
+//! # The defect it closes
+//!
+//! A node's ingress can serve TLS. The client that every node used to reach the ingress of
+//! another one could not speak it: it refused any `https://` URL, and the code that builds the
+//! URL of a peer always wrote `http://`. A node with TLS was unreachable from its peers —forward,
+//! peer query, cancellation, metrics, gossip— and the failure was charged to the peer.
+//!
+//! # What this module is
+//!
+//! The same four names the ingress already used (`Endpoint`, `get`, `post_json`,
+//! `post_json_with_headers`), with a destination that knows its scheme. `ingress.rs` imports
+//! them from here instead of from `mesh_worker_net`, and none of its call sites changes: a
+//! client written a second time at seven call sites would have been seven places to forget.
+//!
+//! # Where the trust comes from
+//!
+//! From configuration, once per process: `--peer-ca <pem>` is the authority that signs the
+//! certificates of the peers. Without it a node has **no** way to verify a TLS peer, and it says
+//! so in the error instead of skipping the verification. There is no "accept any certificate"
+//! mode: a mesh whose nodes trust whoever answers has no TLS, it has encryption towards an
+//! unknown party.
+//!
+//! If the node has a certificate of its own (`--tls-cert`, `--tls-key`), it presents it, so that
+//! a peer that demands client certificates (`--tls-client-ca`) accepts it.
+//!
+//! # A peer that turns out to speak TLS
+//!
+//! A peer learnt without its scheme —an `http://` seed, an announcement from a node that predates
+//! the scheme— is first spoken to in plain HTTP. A TLS ingress answers that with
+//! [`AVISO_DE_TLS`]. The client recognises it, remembers that this host and port speak TLS, and
+//! repeats the request over TLS; the next request goes straight there.
+
+use std::collections::BTreeSet;
+use std::path::Path;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::Duration;
+
+use mesh_worker_net::backend::BackendError;
+use mesh_worker_net::backend::http::{self, HttpResponse};
+use tokio::net::TcpStream;
+use tokio_rustls::TlsConnector;
+use tokio_rustls::rustls::ClientConfig;
+use tokio_rustls::rustls::pki_types::ServerName;
+
+/// What a TLS ingress answers, in plain HTTP and with `400`, to a client that did not speak TLS.
+///
+/// It is one constant because the server writes it and this client recognises it: two copies of
+/// the sentence would drift apart at the first rewording.
+pub const AVISO_DE_TLS: &str =
+    "este puerto habla TLS: usa https:// (o quita --tls-cert/--tls-key para HTTP plano)";
+
+/// Where a peer's ingress is: host, port, path, and whether it speaks TLS.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Endpoint {
+    destino: http::Endpoint,
+    tls: bool,
+}
+
+impl Endpoint {
+    /// Parses `http://host:port/path` or `https://host:port/path`.
+    ///
+    /// # Errors
+    /// [`BackendError::Config`] if the URL has neither scheme, no host or an invalid port.
+    pub fn parse(url: &str) -> Result<Self, BackendError> {
+        if let Some(resto) = url.strip_prefix("https://") {
+            // Same grammar as plain HTTP, with the default port of the scheme.
+            let con_puerto = if resto.split('/').next().is_some_and(|a| a.contains(':')) {
+                resto.to_owned()
+            } else {
+                let (autoridad, ruta) = resto.split_once('/').map_or((resto, ""), |(a, r)| (a, r));
+                format!("{autoridad}:443/{ruta}")
+            };
+            let destino = http::Endpoint::parse(&format!("http://{con_puerto}"))?;
+            return Ok(Self { destino, tls: true });
+        }
+        Ok(Self {
+            destino: http::Endpoint::parse(url)?,
+            tls: false,
+        })
+    }
+
+    /// Host of the peer.
+    #[must_use]
+    pub fn host(&self) -> &str {
+        &self.destino.host
+    }
+
+    /// Port of the peer's ingress.
+    #[must_use]
+    pub const fn port(&self) -> u16 {
+        self.destino.port
+    }
+
+    /// Whether the URL said `https://`.
+    #[must_use]
+    pub const fn tls(&self) -> bool {
+        self.tls
+    }
+}
+
+/// The process-wide configuration of the client: the trust for TLS peers, and what it learnt.
+#[derive(Debug, Default)]
+pub struct ClienteDePares {
+    /// `None` without `--peer-ca`: this node cannot verify a TLS peer.
+    tls: Option<Arc<ClientConfig>>,
+    /// `host:port` of the peers that answered a plain request with [`AVISO_DE_TLS`].
+    aprendidos: Mutex<BTreeSet<(String, u16)>>,
+}
+
+impl ClienteDePares {
+    /// A client that verifies TLS peers against the authority in `autoridad` (PEM).
+    ///
+    /// With `identidad` —the node's own certificate and key— it presents a client certificate.
+    ///
+    /// # Errors
+    /// A message for the operator if a file cannot be read or does not hold what it should.
+    pub fn con_autoridad(
+        autoridad: &Path,
+        identidad: Option<(&Path, &Path)>,
+    ) -> Result<Self, String> {
+        let raices = crate::tls::leer_raices(autoridad)?;
+        let base = ClientConfig::builder_with_provider(Arc::new(
+            tokio_rustls::rustls::crypto::ring::default_provider(),
+        ))
+        .with_safe_default_protocol_versions()
+        .map_err(|error| format!("no se pudo fijar las versiones de TLS: {error}"))?
+        .with_root_certificates(raices);
+        let config = match identidad {
+            Some((cert, clave)) => base
+                .with_client_auth_cert(
+                    crate::tls::leer_certificados(cert)?,
+                    crate::tls::leer_clave(clave)?,
+                )
+                .map_err(|error| {
+                    format!(
+                        "el certificado {} no sirve como identidad de cliente ante los pares: \
+                         {error}",
+                        cert.display()
+                    )
+                })?,
+            None => base.with_no_client_auth(),
+        };
+        Ok(Self {
+            tls: Some(Arc::new(config)),
+            aprendidos: Mutex::default(),
+        })
+    }
+
+    /// Whether this client can verify a TLS peer.
+    #[must_use]
+    pub const fn verifica_tls(&self) -> bool {
+        self.tls.is_some()
+    }
+
+    fn se_sabe_que_habla_tls(&self, destino: &Endpoint) -> bool {
+        self.aprendidos.lock().is_ok_and(|aprendidos| {
+            aprendidos.contains(&(destino.host().to_owned(), destino.port()))
+        })
+    }
+
+    fn recordar_que_habla_tls(&self, destino: &Endpoint) {
+        if let Ok(mut aprendidos) = self.aprendidos.lock() {
+            aprendidos.insert((destino.host().to_owned(), destino.port()));
+        }
+    }
+
+    /// Sends one serialized request to `destino` and returns the reply.
+    async fn enviar(
+        &self,
+        destino: &Endpoint,
+        peticion: &str,
+        plazo: Duration,
+    ) -> Result<HttpResponse, BackendError> {
+        if destino.tls || self.se_sabe_que_habla_tls(destino) {
+            return self.enviar_por_tls(destino, peticion, plazo).await;
+        }
+        let respuesta = http::intercambiar(&destino.destino, peticion, plazo).await?;
+        if respuesta.status == 400 && respuesta.body.contains(AVISO_DE_TLS) {
+            // The peer is healthy and speaks TLS; this node was told `http://`, or nothing.
+            self.recordar_que_habla_tls(destino);
+            return self.enviar_por_tls(destino, peticion, plazo).await;
+        }
+        Ok(respuesta)
+    }
+
+    async fn enviar_por_tls(
+        &self,
+        destino: &Endpoint,
+        peticion: &str,
+        plazo: Duration,
+    ) -> Result<HttpResponse, BackendError> {
+        let Some(config) = self.tls.as_ref() else {
+            // `Config`, not `Transport`: the peer did nothing wrong. The caller must not count
+            // this against it.
+            return Err(BackendError::Config(format!(
+                "the peer {}:{} serves TLS and this node has no authority to verify it: start \
+                 it with --peer-ca <pem> (the CA that signs the peers' certificates)",
+                destino.host(),
+                destino.port()
+            )));
+        };
+        let nombre = ServerName::try_from(destino.host().to_owned()).map_err(|error| {
+            BackendError::Config(format!(
+                "`{}` is not a name a certificate can be verified against: {error}",
+                destino.host()
+            ))
+        })?;
+        let conector = TlsConnector::from(Arc::clone(config));
+        let intercambio = async {
+            let socket = TcpStream::connect((destino.host(), destino.port()))
+                .await
+                .map_err(|error| {
+                    BackendError::Transport(format!(
+                        "no se pudo conectar a {}:{}: {error}",
+                        destino.host(),
+                        destino.port()
+                    ))
+                })?;
+            let _ = socket.set_nodelay(true);
+            let mut flujo = conector.connect(nombre, socket).await.map_err(|error| {
+                BackendError::Transport(format!(
+                    "TLS handshake with {}:{} failed: {error}",
+                    destino.host(),
+                    destino.port()
+                ))
+            })?;
+            http::intercambiar_sobre(&mut flujo, peticion).await
+        };
+        tokio::time::timeout(plazo, intercambio)
+            .await
+            .map_err(|_| {
+                BackendError::Transport(format!("el par no respondió en {} ms", plazo.as_millis()))
+            })?
+    }
+}
+
+/// The client of this process. Set once by `serve`; plain HTTP only until then.
+static CLIENTE: OnceLock<ClienteDePares> = OnceLock::new();
+
+/// Installs the client of the process. Returns `false` if one was already installed.
+pub fn configurar(cliente: ClienteDePares) -> bool {
+    CLIENTE.set(cliente).is_ok()
+}
+
+/// The client of the process.
+pub fn cliente() -> &'static ClienteDePares {
+    CLIENTE.get_or_init(ClienteDePares::default)
+}
+
+/// `POST` with a JSON body to a peer.
+///
+/// # Errors
+/// [`BackendError::Config`] when the peer serves TLS and this node cannot verify it;
+/// [`BackendError::Transport`] and [`BackendError::Protocol`] as the plain client.
+pub async fn post_json(
+    destino: &Endpoint,
+    cuerpo: &str,
+    plazo: Duration,
+) -> Result<HttpResponse, BackendError> {
+    post_json_with_headers(destino, cuerpo, &[], plazo).await
+}
+
+/// As [`post_json`], with extra headers.
+///
+/// # Errors
+/// The same as [`post_json`].
+pub async fn post_json_with_headers(
+    destino: &Endpoint,
+    cuerpo: &str,
+    cabeceras: &[(&str, &str)],
+    plazo: Duration,
+) -> Result<HttpResponse, BackendError> {
+    let peticion = http::peticion_post(&destino.destino, cuerpo, cabeceras);
+    cliente().enviar(destino, &peticion, plazo).await
+}
+
+/// `GET` to a peer.
+///
+/// # Errors
+/// The same as [`post_json`].
+pub async fn get(destino: &Endpoint, plazo: Duration) -> Result<HttpResponse, BackendError> {
+    let peticion = http::peticion_get(&destino.destino);
+    cliente().enviar(destino, &peticion, plazo).await
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::*;
+
+    #[test]
+    fn el_esquema_sale_de_la_url() {
+        let claro = Endpoint::parse("http://10.0.0.2:8080/v1/completions").expect("http");
+        assert!(!claro.tls());
+        assert_eq!((claro.host(), claro.port()), ("10.0.0.2", 8080));
+
+        let cifrado = Endpoint::parse("https://jetson.local:8443/health").expect("https");
+        assert!(cifrado.tls());
+        assert_eq!((cifrado.host(), cifrado.port()), ("jetson.local", 8443));
+
+        let por_omision = Endpoint::parse("https://jetson.local/health").expect("https sin puerto");
+        assert_eq!(por_omision.port(), 443, "the default port of https");
+
+        assert!(Endpoint::parse("ftp://x").is_err());
+    }
+
+    #[test]
+    fn la_autoridad_y_la_identidad_se_cargan_de_sus_ficheros() {
+        let dir = std::env::temp_dir().join(format!("hecate-par-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("directorio");
+        let par =
+            rcgen::generate_simple_self_signed(vec!["localhost".to_owned()]).expect("certificado");
+        let (cert, clave) = (dir.join("nodo.crt"), dir.join("nodo.key"));
+        std::fs::write(&cert, par.cert.pem()).expect("certificado");
+        std::fs::write(&clave, par.key_pair.serialize_pem()).expect("clave");
+
+        let solo_autoridad = ClienteDePares::con_autoridad(&cert, None).expect("autoridad");
+        assert!(solo_autoridad.verifica_tls());
+        // With the node's own certificate the client is built to present it to peers that ask.
+        // That the handshake with a client certificate succeeds is NOT measured here: it needs a
+        // peer that demands one, and no test of this crate has it yet.
+        let con_identidad = ClienteDePares::con_autoridad(&cert, Some((&cert, &clave)))
+            .expect("autoridad e identidad");
+        assert!(con_identidad.verifica_tls());
+
+        let basura = dir.join("basura.pem");
+        std::fs::write(&basura, "esto no es un certificado").expect("basura");
+        assert!(
+            ClienteDePares::con_autoridad(&basura, None).is_err(),
+            "un fichero que no es una CA se rechaza al arrancar, no en el primer reenvio"
+        );
+    }
+
+    #[tokio::test]
+    async fn sin_autoridad_un_par_con_tls_se_rechaza_como_configuracion() {
+        let sin = ClienteDePares::default();
+        assert!(!sin.verifica_tls());
+        let destino = Endpoint::parse("https://127.0.0.1:1/health").expect("url");
+        let error = sin
+            .enviar(&destino, "GET / HTTP/1.1\r\n\r\n", Duration::from_secs(1))
+            .await
+            .expect_err("no authority, no TLS");
+        match error {
+            BackendError::Config(mensaje) => assert!(mensaje.contains("--peer-ca"), "{mensaje}"),
+            otro => panic!("it has to be a configuration error, got {otro:?}"),
+        }
+    }
+}

@@ -184,10 +184,16 @@ async fn sin_autoridad_el_par_con_tls_se_rechaza_con_su_motivo() {
         "the refusal names the cause and the flag that fixes it: {texto}"
     );
     let (_, informe) = salud(origen.ingress, PLAZO).await.expect("/health");
-    assert_eq!(
-        informe["peers_degraded"].as_u64(),
-        Some(0),
+    assert!(
+        informe["peers_degraded"]
+            .as_object()
+            .is_some_and(serde_json::Map::is_empty),
         "a peer this node cannot verify is not a failed peer: {}",
         informe["peers_degraded"]
+    );
+    assert_eq!(
+        informe["tissue"]["peer_tls_verification"],
+        serde_json::json!(false),
+        "and the node says it cannot verify TLS peers"
     );
 }

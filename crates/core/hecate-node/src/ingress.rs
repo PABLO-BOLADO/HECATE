@@ -136,7 +136,9 @@ use mesh_router::{
     LAMBDA_INCERTIDUMBRE, LatencyEstimate, LocalFirstExpertRouter, NodeId,
     PoliticaDeRepartoConReferencia, Query, SkillTag,
 };
-use mesh_worker_net::backend::http::{Endpoint, get, post_json, post_json_with_headers};
+// The peer client: the same four names as the plain one, with a destination that knows its
+// scheme and a TLS path (D3). See [`crate::par`].
+use crate::par::{Endpoint, get, post_json, post_json_with_headers};
 use mesh_worker_net::{CompletionRequest, ForwardAdmission, ForwardDecision, InferenceBackend};
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
@@ -379,6 +381,26 @@ pub const MAX_GOSSIP_HOPS: u32 = 3;
 /// El valor viene de [`mesh_discovery::INGRESS_PORT_CAPACITY_KEY`] para que anunciante
 /// (arranque del nodo) y lector (este módulo y `gossip::GossipPayload`) no puedan desincronizarse.
 pub const INGRESS_PORT_KEY: &str = mesh_discovery::INGRESS_PORT_CAPACITY_KEY;
+
+/// Capacity key with which a node says that its ingress serves TLS (`1.0`).
+///
+/// The scheme of a peer travels the same way its port does: in the capacities it
+/// announces, or that a seed declares for it. A peer without the key is spoken to in plain
+/// HTTP first; if it answers that it speaks TLS, the client learns it. See [`crate::par`].
+pub const INGRESS_TLS_KEY: &str = "ingress_tls";
+
+/// `https` if the capacities of a peer say its ingress serves TLS, `http` otherwise.
+#[must_use]
+pub fn esquema_de_par(capacities: &BTreeMap<String, f64>) -> &'static str {
+    if capacities
+        .get(INGRESS_TLS_KEY)
+        .is_some_and(|valor| *valor >= 0.5)
+    {
+        "https"
+    } else {
+        "http"
+    }
+}
 
 /// Clave con la que un par declara su latencia en el mapa de capacidades.
 ///
@@ -2904,7 +2926,12 @@ impl IngressState {
                 }
                 Some((
                     node.node_id.clone(),
-                    format!("http://{}:{}", node.host, port as u16),
+                    format!(
+                        "{}://{}:{}",
+                        esquema_de_par(&node.capacities),
+                        node.host,
+                        port as u16
+                    ),
                 ))
             })
             .collect()
@@ -4359,6 +4386,12 @@ impl IngressState {
                     ),
                 }
             }
+            // The peer serves TLS and **this** node is not configured to verify it. The peer is
+            // healthy: nothing is counted against it, and the reply says what to configure.
+            Err(error @ mesh_worker_net::backend::BackendError::Config(_)) => {
+                warn!(node = %self.node_id, peer = %node, %error, "reenvío rechazado por configuración");
+                error_body(502, &format!("no se pudo reenviar a {node}: {error}"))
+            }
             Err(error) => {
                 let fallos = self.reliability.registrar_fallo(node.as_str());
                 warn!(
@@ -5110,7 +5143,12 @@ impl IngressState {
         if !(1.0..=f64::from(u16::MAX)).contains(&port) {
             return None;
         }
-        Some(format!("http://{}:{}", found.host, port as u16))
+        Some(format!(
+            "{}://{}:{}",
+            esquema_de_par(&found.capacities),
+            found.host,
+            port as u16
+        ))
     }
 
     /// Comprueba que un par está vivo **antes** de mandarle trabajo.
@@ -5576,10 +5614,7 @@ async fn handle_connection(
                     Ok(Ok(_)) => {}
                 }
             }
-            let (_, cuerpo) = error_body(
-                400,
-                "este puerto habla TLS: usa https:// (o quita --tls-cert/--tls-key para HTTP plano)",
-            );
+            let (_, cuerpo) = error_body(400, crate::par::AVISO_DE_TLS);
             write_body(
                 &mut stream,
                 400,
@@ -5863,6 +5898,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 "served": informe.servidas,
                 "fallbacks": informe.caidas,
             })),
+            // Whether this node can verify a peer that serves TLS (`--peer-ca`). `false` means
+            // such a peer is refused, with that reason, instead of being reached (D3).
+            "peer_tls_verification": crate::par::cliente().verifica_tls(),
             // The version of the text contract this node speaks (D4).
             "protocol_version": VERSION_DEL_PROTOCOLO,
             // La coherencia de R80 medida **en caliente**: `utilizado / disponible`. El numerador

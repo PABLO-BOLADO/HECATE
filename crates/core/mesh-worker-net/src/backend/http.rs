@@ -135,6 +135,20 @@ pub async fn post_json_with_headers(
     extra_headers: &[(&str, &str)],
     timeout: Duration,
 ) -> Result<HttpResponse, BackendError> {
+    intercambiar(
+        endpoint,
+        &peticion_post(endpoint, body, extra_headers),
+        timeout,
+    )
+    .await
+}
+
+/// The bytes of a `POST` with a JSON body, ready to be written on a stream.
+///
+/// Public so that a caller that brings its own stream —TLS, in `hecate-node`— sends exactly the
+/// request this client sends, instead of a second copy of it.
+#[must_use]
+pub fn peticion_post(endpoint: &Endpoint, body: &str, extra_headers: &[(&str, &str)]) -> String {
     let mut extra = String::new();
     for (name, value) in extra_headers {
         extra.push_str(name);
@@ -142,15 +156,25 @@ pub async fn post_json_with_headers(
         extra.push_str(value);
         extra.push_str("\r\n");
     }
-    let request = format!(
+    format!(
         "POST {} HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\n\
          Content-Length: {}\r\nAccept: application/json\r\nConnection: close\r\n{extra}\r\n{}",
         endpoint.path,
         endpoint.authority(),
         body.len(),
         body
-    );
-    exchange(endpoint, &request, timeout).await
+    )
+}
+
+/// The bytes of a `GET` without a body, ready to be written on a stream.
+#[must_use]
+pub fn peticion_get(endpoint: &Endpoint) -> String {
+    format!(
+        "GET {} HTTP/1.1\r\nHost: {}\r\nAccept: application/json\r\n\
+         Connection: close\r\n\r\n",
+        endpoint.path,
+        endpoint.authority()
+    )
 }
 
 /// Envía un `GET` sin cuerpo y devuelve la respuesta.
@@ -166,17 +190,15 @@ pub async fn post_json_with_headers(
 /// # Errors
 /// Las mismas que [`post_json`].
 pub async fn get(endpoint: &Endpoint, timeout: Duration) -> Result<HttpResponse, BackendError> {
-    let request = format!(
-        "GET {} HTTP/1.1\r\nHost: {}\r\nAccept: application/json\r\n\
-         Connection: close\r\n\r\n",
-        endpoint.path,
-        endpoint.authority()
-    );
-    exchange(endpoint, &request, timeout).await
+    intercambiar(endpoint, &peticion_get(endpoint), timeout).await
 }
 
-/// Escribe la petición ya serializada y lee la respuesta completa.
-async fn exchange(
+/// Writes an already serialized request over plain TCP and reads the whole reply.
+///
+/// # Errors
+/// [`BackendError::Transport`] if the connection, the write or the read fail or `timeout`
+/// expires; [`BackendError::Protocol`] if the reply is not HTTP.
+pub async fn intercambiar(
     endpoint: &Endpoint,
     request: &str,
     timeout: Duration,
@@ -193,30 +215,47 @@ async fn exchange(
         stream
             .set_nodelay(true)
             .map_err(|source| BackendError::Transport(source.to_string()))?;
-        stream
-            .write_all(request.as_bytes())
-            .await
-            .map_err(|source| BackendError::Transport(source.to_string()))?;
-        stream
-            .flush()
-            .await
-            .map_err(|source| BackendError::Transport(source.to_string()))?;
-        let mut raw = Vec::new();
-        stream
-            .read_to_end(&mut raw)
-            .await
-            .map_err(|source| BackendError::Transport(source.to_string()))?;
-        Ok::<Vec<u8>, BackendError>(raw)
+        intercambiar_sobre(&mut stream, request).await
     };
+    tokio::time::timeout(timeout, exchange).await.map_err(|_| {
+        BackendError::Transport(format!(
+            "el motor no respondió en {} ms",
+            timeout.as_millis()
+        ))
+    })?
+}
 
-    let raw = tokio::time::timeout(timeout, exchange)
+/// Writes an already serialized request on an **open** stream and reads the whole reply.
+///
+/// The stream is whatever the caller connected: a `TcpStream` here, a TLS stream in the peer
+/// client of `hecate-node`. The caller owns the deadline.
+///
+/// # Errors
+/// [`BackendError::Transport`] if the write or the read fail; [`BackendError::Protocol`] if the
+/// reply is not HTTP.
+pub async fn intercambiar_sobre<S>(
+    stream: &mut S,
+    request: &str,
+) -> Result<HttpResponse, BackendError>
+where
+    S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin,
+{
+    stream
+        .write_all(request.as_bytes())
         .await
-        .map_err(|_| {
-            BackendError::Transport(format!(
-                "el motor no respondió en {} ms",
-                timeout.as_millis()
-            ))
-        })??;
+        .map_err(|source| BackendError::Transport(source.to_string()))?;
+    stream
+        .flush()
+        .await
+        .map_err(|source| BackendError::Transport(source.to_string()))?;
+    let mut raw = Vec::new();
+    // A TLS peer may close without `close_notify`; what was read up to there is the reply if it
+    // parses, and `parse_response` decides that.
+    if let Err(source) = stream.read_to_end(&mut raw).await
+        && raw.is_empty()
+    {
+        return Err(BackendError::Transport(source.to_string()));
+    }
     parse_response(&raw)
 }
 

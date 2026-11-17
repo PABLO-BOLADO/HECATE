@@ -15,6 +15,7 @@
 // no lo importa en ninguna parte salvo en sus propios tests.
 mod cableado;
 mod ingress;
+mod par;
 mod tap;
 mod tls;
 
@@ -202,6 +203,10 @@ OPCIONES DE `serve`:
   --tls-key <path>        Clave privada PEM (sin contrasena) del certificado anterior
   --tls-client-ca <path>  CA en PEM que firma los certificados de cliente. Exige que el cliente
                           presente uno (TLS mutuo) y rechaza en el handshake a quien no lo traiga
+  --peer-ca <path>        CA en PEM que firma los certificados de los PARES. Con ella este nodo
+                          alcanza por https:// a un par cuyo ingress sirve TLS (declarado con una
+                          semilla https:// o descubierto porque contesta que habla TLS). Sin ella,
+                          un par con TLS se rechaza diciendo por qué; nunca se confía sin verificar
   --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
   --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión), `longest`
                           (el texto más largo), `quality` (la puntuación más alta) o `vote` (la
@@ -387,6 +392,8 @@ struct IngressSeed {
     host: String,
     /// Puerto HTTP del ingress del par.
     port: u16,
+    /// Whether the seed said `https://`: the peer's ingress serves TLS.
+    tls: bool,
     /// Modelo que el par sirve. `None` significa «no se sabe», no «el mío».
     model: Option<String>,
     /// Skill que el operador declara para **este par**. Ver
@@ -516,12 +523,15 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
             }
         }
         let url = url.ok_or_else(|| format!("--ingress-seed sin URL: {raw}"))?;
-        let endpoint = mesh_worker_net::backend::http::Endpoint::parse(url)
+        // `http://` or `https://`: the scheme of a peer comes from its seed (D3). It used to
+        // be refused here because the client could not speak TLS; now it can.
+        let endpoint = par::Endpoint::parse(url)
             .map_err(|error| format!("--ingress-seed con URL inválida {url}: {error}"))?;
         seeds.push(IngressSeed {
             node_id: node_id.trim().to_owned(),
-            host: endpoint.host,
-            port: endpoint.port,
+            host: endpoint.host().to_owned(),
+            port: endpoint.port(),
+            tls: endpoint.tls(),
             model,
             skill,
             declared_latency_ms,
@@ -802,6 +812,9 @@ async fn serve(args: &[String]) -> CliResult {
     for seed in parse_seeds(args)? {
         let mut capacities = BTreeMap::new();
         capacities.insert(ingress::INGRESS_PORT_KEY.to_owned(), f64::from(seed.port));
+        if seed.tls {
+            capacities.insert(ingress::INGRESS_TLS_KEY.to_owned(), 1.0);
+        }
         // La latencia declarada entra por la misma puerta que la de mDNS —el mapa de
         // capacidades—, así que `build_registry` la ve sin una vía nueva y sin saber de dónde
         // vino. Es **declarada**: el registro de expertos la marca como tal y `/health` no la
@@ -873,6 +886,8 @@ async fn serve(args: &[String]) -> CliResult {
             model: model.clone(),
             worker_port: address.port(),
             ingress_port,
+            // The two flags go together or not at all, so both present means the ingress serves TLS.
+            ingress_tls: value(args, "--tls-cert").is_some() && value(args, "--tls-key").is_some(),
             window: discovery_window,
             registry: node_registry.clone(),
             controller: mode_controller.clone(),
@@ -1157,6 +1172,28 @@ async fn serve(args: &[String]) -> CliResult {
                 }
             };
             ingress_config.tls_enabled = tls_enabled;
+            // The authority this node verifies its TLS **peers** with (D3). Without it a peer
+            // that serves TLS is refused with that reason; it is never trusted unverified. With
+            // a certificate of its own, the node presents it to peers that demand one.
+            if let Some(autoridad) = value(args, "--peer-ca") {
+                let identidad = match (tls_cert, tls_key) {
+                    (Some(cert), Some(clave)) => {
+                        Some((std::path::Path::new(cert), std::path::Path::new(clave)))
+                    }
+                    _ => None,
+                };
+                let cliente =
+                    par::ClienteDePares::con_autoridad(std::path::Path::new(autoridad), identidad)?;
+                info!(
+                    node = %node_id,
+                    autoridad,
+                    presenta_certificado = identidad.is_some(),
+                    "los pares con TLS se verifican contra --peer-ca"
+                );
+                if !par::configurar(cliente) {
+                    return Err("el cliente de pares ya estaba configurado en este proceso".into());
+                }
+            }
             ingress_config.telomerase_counters = Some(telomerase_counters.clone());
             if ingress_config.evaluate_quality {
                 info!(
@@ -1344,6 +1381,8 @@ struct DiscoveryConfig {
     worker_port: u16,
     /// Puerto del ingress HTTP, si está abierto.
     ingress_port: Option<u16>,
+    /// Whether that ingress serves TLS, to announce the scheme with the port.
+    ingress_tls: bool,
     /// Ventana de escucha de cada ciclo de descubrimiento.
     window: Duration,
     /// Registro compartido con el ingress: lo que se descubre se publica ahí.
@@ -1386,13 +1425,20 @@ fn spawn_discovery(
         model,
         worker_port,
         ingress_port,
+        ingress_tls,
         window,
         registry,
         controller,
         stop,
     } = config;
+    // A node whose ingress serves TLS says so with its port, so that a peer that learns it by
+    // discovery builds `https://` and not `http://` (D3).
+    let mut extra = BTreeMap::new();
+    if ingress_tls {
+        extra.insert(ingress::INGRESS_TLS_KEY.to_owned(), 1.0);
+    }
     let capacities = match ingress_port {
-        Some(port) => ingress::ingress_capacities(port, &BTreeMap::new()),
+        Some(port) => ingress::ingress_capacities(port, &extra),
         None => BTreeMap::new(),
     };
     let mut discovery = MdnsDiscovery::new(node_id.clone(), worker_port, capacities, registry)?;
@@ -3438,10 +3484,16 @@ mod tests {
     fn una_semilla_mal_formada_se_rechaza() {
         assert!(parse_seeds(&["--ingress-seed".to_owned(), "sin-igual".to_owned()]).is_err());
         assert!(parse_seeds(&["--ingress-seed".to_owned(), "=http://x".to_owned()]).is_err());
-        assert!(
-            parse_seeds(&["--ingress-seed".to_owned(), "a=https://x".to_owned()]).is_err(),
-            "el cliente no habla TLS: una URL https debe rechazarse al arrancar"
-        );
+        // Until prompt 102-bis an `https://` seed was refused: the client could not speak
+        // TLS. It can now, and the seed carries the scheme of the peer (D3).
+        let cifrada = parse_seeds(&["--ingress-seed".to_owned(), "a=https://x:8443".to_owned()])
+            .expect("una semilla https es valida");
+        assert!(cifrada[0].tls);
+        assert_eq!((cifrada[0].host.as_str(), cifrada[0].port), ("x", 8443));
+        let clara = parse_seeds(&["--ingress-seed".to_owned(), "a=http://x:8080".to_owned()])
+            .expect("una semilla http es valida");
+        assert!(!clara[0].tls);
+        assert!(parse_seeds(&["--ingress-seed".to_owned(), "a=ftp://x".to_owned()]).is_err());
         assert!(parse_seeds(&["--ingress-seed".to_owned()]).is_err());
     }
 

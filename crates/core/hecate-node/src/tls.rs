@@ -142,7 +142,7 @@ fn construir(cert: &Path, key: &Path, cliente_ca: Option<&Path>) -> Result<TlsAc
 }
 
 /// Lee una o varias CA de un PEM y las convierte en anclas de confianza.
-fn leer_raices(ruta: &Path) -> Result<RootCertStore, String> {
+pub(crate) fn leer_raices(ruta: &Path) -> Result<RootCertStore, String> {
     let mut raices = RootCertStore::empty();
     for certificado in leer_certificados(ruta)? {
         raices.add(certificado).map_err(|error| {
@@ -162,7 +162,7 @@ fn leer_raices(ruta: &Path) -> Result<RootCertStore, String> {
     Ok(raices)
 }
 
-fn leer_certificados(
+pub(crate) fn leer_certificados(
     ruta: &Path,
 ) -> Result<Vec<tokio_rustls::rustls::pki_types::CertificateDer<'static>>, String> {
     let fichero = std::fs::File::open(ruta).map_err(|error| {
@@ -190,7 +190,7 @@ fn leer_certificados(
     Ok(certificados)
 }
 
-fn leer_clave(
+pub(crate) fn leer_clave(
     ruta: &Path,
 ) -> Result<tokio_rustls::rustls::pki_types::PrivateKeyDer<'static>, String> {
     let fichero = std::fs::File::open(ruta)
