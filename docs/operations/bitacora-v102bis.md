@@ -20,8 +20,10 @@ it is sent a field it does not know.
    to cherry-pick `8f62d63` and `ff06c3b`; `8f62d63` also reverts `src/` to an older base and
    carries `examples/` and `scripts/` files this branch may not write. The ten test files were
    taken as files at `ff06c3b` instead: the same end state for `tests/`.
-4. **The ticket numbers have a gap.** The prompt arrived in two parts and the second renumbered
-   package 2 from T17: there is no T14, T15 or T16, and the tickets are 30, labelled up to T33.
+4. **The prompt arrived three times, and the ticket numbers moved.** The first copy was cut at
+   T17 and its continuation numbered package 2 from T17; the complete copy numbers it from T14.
+   This log uses the complete copy's numbers, T1 to T30. The work was done under the earlier
+   ones, and the commit messages do not cite ticket numbers.
 5. **Round 101's single score was two.** Its ADR says one score per request; a fake sidecar
    counted two trips for a forwarded answer with `--evaluate-quality`. It is one now.
 6. **Round 101's reviewer still sends every review to one cell.** Its choice is deterministic by
@@ -142,23 +144,23 @@ stand-in, not a tuned value: see D2.
 | T11 | 1 | Two answers, two confidences | `cerrado` | 0.9801986813545228 and 0.24659696221351624 |
 | T12 | 1 | Without logprobs, `None` | `cerrado` | `null`, never 0.5 |
 | T13 | 1 | The confidence artifact | `cerrado` | `examples/bis102-confianza.json`; `n_gpu_layers` and the model's sha256 are `medido: false`: no engine ran |
-| T17 | 2 | The order, with its test | `cerrado` | `orden_de_la_revision`: red on the source before (12 reviews for 6 good and 6 bad), 6 after |
-| T18 | 2 | The review after the score | `cerrado` | `complete` scores first; nothing else in the workspace broke |
-| T19 | 2 | The threshold as a percentile | `cerrado` | P50 of each signal: 0.389823 for the score, 0.718241 for the confidence. **Provisional**: round 102's value did not exist |
-| T20 | 2 | The review really sends | `cerrado` | 8 review requests reached the reviewer for 8 answers; with no peer, 0 and declared |
-| T21 | 2 | The fire rate, published | `cerrado` | `/health.tissue.review`; on the bank 419 of 840 = 0.4988 (was 1.0) |
-| T22 | 3 | The defect of the scheme | `cerrado` | `esquema_de_par` red before: an https seed made the node exit; a TLS peer gave the client a 400 |
-| T23 | 3 | The scheme from configuration | `cerrado` | `esquema_de_par()` reads the capacity `ingress_tls`; https seed -> 200 |
-| T24 | 3 | Reachable or refused with a reason | `cerrado` | reached: 200 and 200; refused: 502, naming `--peer-ca` |
-| T25 | 3 | What one machine cannot measure | `cerrado` | `medido_en: un_proceso`, in the test and in D3. No separate `tls_peer` test: the client-certificate handshake is built and not measured |
-| T26 | 3 | The decision of D3 | `cerrado` | D3 in `decisiones-v102bis.md` |
-| T27 | 4 | The silence, demonstrated | `cerrado` | `version` was red on the base: 200 with no trace |
-| T28 | 4 | The version enforced | `cerrado` | `protocol_version: 999` -> 400 |
-| T29 | 4 | The unknown field | `cerrado` | declared, not denied: served and listed under `ignored_fields`; the why is in D4 |
-| T30 | 4 | The `.proto` proposal | `propuesta_con_ADR` | D5; `proto/hecate.proto` is untouched |
-| T31 | 5 | The eight, one by one | `cerrado` | 7 green, 1 retained with its reason |
-| T32 | 5 | Nothing foreign was touched | `cerrado` | capacity 70.44; 0 files outside this prompt's paths |
-| T33 | 5 | The delivery | `cerrado` | section Delivery |
+| T14 | 2 | The order, with its test | `cerrado` | `orden_de_la_revision`: red on the source before (12 reviews for 6 good and 6 bad), 6 after |
+| T15 | 2 | The review after the score | `cerrado` | `complete` scores first; nothing else in the workspace broke |
+| T16 | 2 | The threshold as a percentile | `cerrado` | P50 of each signal: 0.389823 for the score, 0.718241 for the confidence. **Provisional**: round 102's value did not exist |
+| T17 | 2 | The review really sends | `cerrado` | 8 review requests reached the reviewer for 8 answers; with no peer, 0 and declared |
+| T18 | 2 | The fire rate, published | `cerrado` | `/health.tissue.review`; on the bank 419 of 840 = 0.4988 (was 1.0) |
+| T19 | 3 | The defect of the scheme | `cerrado` | `esquema_de_par` red before: an https seed made the node exit; a TLS peer gave the client a 400 |
+| T20 | 3 | The scheme from configuration | `cerrado` | `esquema_de_par()` reads the capacity `ingress_tls`; https seed -> 200 |
+| T21 | 3 | Reachable or refused with a reason | `cerrado` | reached: 200 and 200; refused: 502, naming `--peer-ca` |
+| T22 | 3 | What one machine cannot measure | `cerrado` | `medido_en: un_proceso`, in the test and in D3. No separate `tls_peer` test: the client-certificate handshake is built and not measured |
+| T23 | 3 | The decision of D3 | `cerrado` | D3 in `decisiones-v102bis.md` |
+| T24 | 4 | The silence, demonstrated | `cerrado` | `version` was red on the base: 200 with no trace |
+| T25 | 4 | The version enforced | `cerrado` | `protocol_version: 999` -> 400 |
+| T26 | 4 | The unknown field | `cerrado` | declared, not denied: served and listed under `ignored_fields`; the why is in D4 |
+| T27 | 4 | The `.proto` proposal | `propuesta_con_ADR` | D5; `proto/hecate.proto` is untouched |
+| T28 | 5 | The eight, one by one | `cerrado` | 7 green, 1 retained with its reason |
+| T29 | 5 | Nothing foreign was touched | `cerrado` | capacity 70.44; 0 files outside this prompt's paths |
+| T30 | 5 | The delivery | `cerrado` | section Delivery |
 
 ## Delivery
 
@@ -215,6 +217,10 @@ machine does not serve. The two are the door to `v5.0`.
 - `crates/core/mesh-worker-net/src/backend/openai.rs`
 - `crates/core/mesh-worker-net/tests/confianza.rs`
 - `crates/core/mesh-worker-net/tests/logprob.rs`
+- `docs/operations/bitacora-v102bis.md`
+- `docs/operations/decisiones-v102bis.md`
+- `examples/bis102-confianza.json`
+- `examples/bis102-predicciones-resultado.json`
 - `examples/bis102-predicciones.json`
 - `examples/bis102-revision.json`
 - `examples/bis102-tests.json`
