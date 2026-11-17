@@ -68,7 +68,7 @@ the defect R159 punishes, applied to the book of works.
 | **Fase 11** | 6 | the toolkit read, installed, the architecture checked, `llama.cpp` compiled | 6 | 0.16 | `548fc95` | |
 | **Fase 12** | 8 | the engine sees the silicon: `--list-devices`, VRAM, the backend | 8 | 0.67 | `c0426a6` | |
 | **Fase 13** | 8 | the speedup on the same tasks, A/B interleaved, and the falsification table | 8 | 0.14 | `35583df` | |
-| **Fase 14** | 8 | the device budget, and the desktop that survives it | 8 | | | |
+| **Fase 14** | 8 | the device budget, and the desktop that survives it | 8 | 3.00 | `4a0202f` | |
 | **Fase 15** | 8 | the composition: five strategies, three conditions, and none wired | 8 | | | |
 | **Fase 16** | 8 | R184 to R188, each red before green | 8 | | | |
 | **Fase 17** | 8 | the NPU: detected, not measurable, and published as such | 8 | | | |
@@ -80,6 +80,13 @@ the defect R159 punishes, applied to the book of works.
 installing CUDA Toolkit, VS BuildTools and CMake, and compiling `llama.cpp`, produce **no commits**, so
 git's clock measures 0.16 h. The wall time is not in the instrument. Publishing the clock and naming
 what is missing beats inventing a number.
+
+**Phase 14's clock measures 15,46 h and the ledger publishes 3,00 h, and both figures travel.** The
+gap is the night between 16 and 17 November, which is not work. A cap per interval of **3 h** was
+applied — the same one round 98 used, for the same reason — and the uncapped figure is written into
+`nota_de_horas_reales` instead of being deleted. **The first attempt at this arithmetic published
+1 794 409 932,76 h**, because `/ 3600` bound to the second term only; the parenthesis is the fix and
+the generator now carries a comment saying so.
 
 The `sha` of a phase is written **after** its push. This round breaks that in a declared way, and the
 reason is in §5.

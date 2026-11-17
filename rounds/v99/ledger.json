@@ -40,7 +40,7 @@
  "nota_de_conteo": "88 tickets en 11 fases, techo 90 (R132). El reparto contado coincide con el declarado.",
  "nota_de_horas": "`real_h` de una fase cerrada es el reloj de git entre el ultimo commit de la fase anterior y el de esta, sin techo porque ninguna pasa de 3 h. **La fase 11 no contiene su propio coste**: instalar CUDA Toolkit, VS BuildTools, CMake y compilar `llama.cpp` no produce commits, asi que el reloj mide 0,16 h y el tiempo de pared no esta en el instrumento. Se publica asi en vez de inventarlo.",
  "est_h_suma_de_las_cabeceras": 88.0,
- "siguiente_fase": 14,
+ "siguiente_fase": 15,
  "cerrada": false,
  "fases": [
   {
@@ -138,13 +138,13 @@
     "T125",
     "T126"
    ],
-   "estado": "abierto",
-   "artefacto": null,
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-14-closures-v99.md",
    "verificado_con": "python scripts/check-fase.py 14",
    "est_h": 8.0,
-   "real_h": null,
+   "real_h": 3.0,
    "generaciones": 0,
-   "sha": null
+   "sha": "4a0202f"
   },
   {
    "id": 15,
@@ -580,7 +580,7 @@
    "id": "T119",
    "fase": 14,
    "titulo": "the budget as a constant: VRAM, RAM, threads reserved",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/presupuesto-dispositivo-v99.json",
    "comando": "python scripts/dispositivo-v99.py --presupuesto",
    "estimado_h": 0.5
@@ -589,7 +589,7 @@
    "id": "T120",
    "fase": 14,
    "titulo": "the machine before: the four figures, sampled",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/presupuesto-dispositivo-v99.json",
    "comando": "python scripts/dispositivo-v99.py --antes",
    "estimado_h": 0.5
@@ -598,7 +598,7 @@
    "id": "T121",
    "fase": 14,
    "titulo": "the machine during: the same four, while the engine runs",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/presupuesto-dispositivo-v99.json",
    "comando": "python scripts/dispositivo-v99.py --durante",
    "estimado_h": 1.5
@@ -607,7 +607,7 @@
    "id": "T122",
    "fase": 14,
    "titulo": "the machine after: the four again, once it has stopped",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/presupuesto-dispositivo-v99.json",
    "comando": "python scripts/dispositivo-v99.py --despues",
    "estimado_h": 0.5
@@ -616,7 +616,7 @@
    "id": "T123",
    "fase": 14,
    "titulo": "P7 measured: the desktop answered while the engine was saturated",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/presupuesto-dispositivo-v99.json",
    "comando": "python scripts/dispositivo-v99.py --p7",
    "estimado_h": 1.0
@@ -625,7 +625,7 @@
    "id": "T124",
    "fase": 14,
    "titulo": "the threads the engine was given, and the ones left to the operator",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/presupuesto-dispositivo-v99.json",
    "comando": "python scripts/dispositivo-v99.py --hilos",
    "estimado_h": 0.5
@@ -634,7 +634,7 @@
    "id": "T125",
    "fase": 14,
    "titulo": "the guard's thresholds against what was measured, not against theory",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/presupuesto-dispositivo-v99.json",
    "comando": "python scripts/dispositivo-v99.py --guardia",
    "estimado_h": 1.0
@@ -643,7 +643,7 @@
    "id": "T126",
    "fase": 14,
    "titulo": "the budget's verdict: was it respected, and by how much",
-   "estado": "abierto",
+   "estado": "falsado",
    "artefacto": "examples/presupuesto-dispositivo-v99.json",
    "comando": "python scripts/dispositivo-v99.py --veredicto",
    "estimado_h": 0.5
@@ -1121,6 +1121,7 @@
    "estimado_h": 0.5
   }
  ],
- "real_h_medido_en_git": 1.58,
- "nota_de_libro_partido": "R132 tiene techo 90 tickets por ronda y este libro declaro 176: **la ronda se parte**, que es lo que la regla manda hacer con ADR. La mitad del silicio (fases 10-20) se queda aqui porque es la que esta cerrada y la que la puerta tiene que gobernar; la mitad del idioma (fases 0-9, 88 tickets) vive en `rounds/v99/ledger-idioma.json` y se verifica con `python scripts/check-constancia.py --libro rounds/v99/ledger-idioma.json`. Pegarlas en un solo libro no era una ronda grande: era un libro que decia dos cosas."
+ "real_h_medido_en_git": 4.58,
+ "nota_de_libro_partido": "R132 tiene techo 90 tickets por ronda y este libro declaro 176: **la ronda se parte**, que es lo que la regla manda hacer con ADR. La mitad del silicio (fases 10-20) se queda aqui porque es la que esta cerrada y la que la puerta tiene que gobernar; la mitad del idioma (fases 0-9, 88 tickets) vive en `rounds/v99/ledger-idioma.json` y se verifica con `python scripts/check-constancia.py --libro rounds/v99/ledger-idioma.json`. Pegarlas en un solo libro no era una ronda grande: era un libro que decia dos cosas.",
+ "nota_de_horas_reales": "`real_h` de cada fase es el reloj de git entre el commit que cerro la anterior y el de esta, con un techo de 3 h por intervalo. El transcurrido sin topar de la fase 14 es 15.46 h y **no se esconde**: contiene la noche entre el 16 y el 17 de noviembre, que no es trabajo. Se deriva con el script de cierre de la fase, no se escribe a mano."
 }
