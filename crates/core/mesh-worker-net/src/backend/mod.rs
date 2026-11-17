@@ -150,6 +150,50 @@ pub struct CompletionResponse {
     pub latency_ms: Option<f64>,
     /// Motor que respondió.
     pub backend: BackendKind,
+    /// Confidence of the engine in what it wrote, in `(0, 1]`, or `None` when the engine gave
+    /// no token probabilities.
+    ///
+    /// See [`confianza_de_logprobs`] for the formula. `None` is **not** the same as a low
+    /// confidence, and it is never filled with a constant: a field that always says `0.5` looks
+    /// like a measurement and is not one.
+    ///
+    /// # Compatibility (R154)
+    ///
+    /// The field is optional and defaults to `None` when absent, so a reply serialized before it
+    /// existed still deserializes; a reader that does not know the field ignores it.
+    #[serde(default)]
+    pub confianza: Option<f32>,
+}
+
+/// The confidence of an answer from the log-probabilities of its tokens.
+///
+/// ```text
+/// confianza = exp( mean over the generated tokens of ln p(token) )
+/// ```
+///
+/// It is the **geometric mean of the token probabilities**: dimensionless, in `(0, 1]`, and it
+/// does not shrink just because the answer is longer, which the product of the probabilities
+/// would. Measured on the 840 answers of `examples/emergence-raw-v2.json` with zero
+/// generations: it separates the answers the judge calls resolved from the rest with an AUC of
+/// 0.8021 (0.779 within one cell), where the length of the answer does not.
+///
+/// Returns `None` for an empty list or when any value is not a finite number that is at most
+/// zero: with no signal, or with a signal that cannot be a log-probability, there is no
+/// confidence to report.
+#[must_use]
+pub fn confianza_de_logprobs(logprobs: &[f64]) -> Option<f32> {
+    if logprobs.is_empty()
+        || logprobs
+            .iter()
+            .any(|valor| !valor.is_finite() || *valor > 0.0)
+    {
+        return None;
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let media = logprobs.iter().sum::<f64>() / logprobs.len() as f64;
+    #[allow(clippy::cast_possible_truncation)]
+    let confianza = media.exp() as f32;
+    Some(confianza)
 }
 
 /// Fallo al hablar con un motor.

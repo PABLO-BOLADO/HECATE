@@ -6,7 +6,10 @@ use async_trait::async_trait;
 use serde::Deserialize;
 
 use super::http::{Endpoint, get, post_json};
-use super::{BackendError, BackendKind, CompletionRequest, CompletionResponse, InferenceBackend};
+use super::{
+    BackendError, BackendKind, CompletionRequest, CompletionResponse, InferenceBackend,
+    confianza_de_logprobs,
+};
 
 /// Cliente del servidor de `llama.cpp`.
 ///
@@ -76,6 +79,12 @@ impl LlamaCpp {
             "max_tokens": request.max_tokens,
             "temperature": request.temperature,
             "stream": false,
+            // The probability of what the engine writes (prompt 102-bis). `logprobs` makes the
+            // server attach, to each generated token, its log-probability; `top_logprobs: 1` is
+            // the smallest list it accepts, and only the chosen token is read. This changes the
+            // **request**, not the messages: the system instruction is untouched (R149).
+            "logprobs": true,
+            "top_logprobs": 1,
         });
         if let Some(seed) = request.seed {
             body["seed"] = serde_json::json!(seed);
@@ -90,11 +99,17 @@ impl LlamaCpp {
         let parsed: ChatResponse = serde_json::from_str(&response.body).map_err(|error| {
             BackendError::Protocol(format!("respuesta de chat de llama.cpp: {error}"))
         })?;
-        let text = parsed
-            .choices
-            .first()
+        let eleccion = parsed.choices.first();
+        let text = eleccion
             .map(|eleccion| eleccion.message.content.clone())
             .unwrap_or_default();
+        let confianza = eleccion
+            .and_then(|eleccion| eleccion.logprobs.as_ref())
+            .and_then(|logprobs| {
+                let valores: Vec<f64> =
+                    logprobs.content.iter().map(|token| token.logprob).collect();
+                confianza_de_logprobs(&valores)
+            });
         let tokens = parsed.usage.as_ref().and_then(|uso| uso.completion_tokens);
         // `llama-server` no publica `timings` en el dialecto de chat; el reloj lo pone quien llama.
         Ok(CompletionResponse {
@@ -102,6 +117,7 @@ impl LlamaCpp {
             tokens,
             latency_ms: None,
             backend: BackendKind::LlamaCpp,
+            confianza,
         })
     }
 }
@@ -112,6 +128,62 @@ struct LlamaResponse {
     content: String,
     #[serde(default)]
     timings: Option<LlamaTimings>,
+    /// One entry per generated token, present when the request carried `n_probs`.
+    #[serde(default)]
+    completion_probabilities: Vec<ProbabilidadDeToken>,
+}
+
+/// The probability of one generated token on `/completion`.
+///
+/// `llama-server` has published this in two shapes. The current one gives the chosen token's
+/// `logprob` directly. The older one gives the token as `content` and a list `probs` of the most
+/// likely candidates, each with its `tok_str` and its linear `prob`. Both are read; nothing else
+/// is assumed.
+#[derive(Debug, Deserialize)]
+struct ProbabilidadDeToken {
+    #[serde(default)]
+    logprob: Option<f64>,
+    #[serde(default)]
+    content: Option<String>,
+    #[serde(default)]
+    probs: Vec<Candidato>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Candidato {
+    #[serde(default)]
+    tok_str: Option<String>,
+    #[serde(default)]
+    prob: Option<f64>,
+}
+
+impl ProbabilidadDeToken {
+    /// The log-probability of the token the engine **chose**, if the reply lets it be known.
+    ///
+    /// In the older shape the chosen token is looked up among the candidates by its text. If it
+    /// is not there —with sampling the engine may pick a token outside the list it was asked
+    /// for— the answer is `None`: the probability of another token is not this token's.
+    fn logprob_del_elegido(&self) -> Option<f64> {
+        if let Some(valor) = self.logprob {
+            return Some(valor);
+        }
+        let elegido = self.content.as_deref()?;
+        self.probs
+            .iter()
+            .find(|candidato| candidato.tok_str.as_deref() == Some(elegido))
+            .and_then(|candidato| candidato.prob)
+            .filter(|prob| *prob > 0.0)
+            .map(f64::ln)
+    }
+}
+
+/// The confidence of a `/completion` reply: `None` unless **every** token's probability is known.
+fn confianza_de_continuacion(tokens: &[ProbabilidadDeToken]) -> Option<f32> {
+    let valores: Option<Vec<f64>> = tokens
+        .iter()
+        .map(ProbabilidadDeToken::logprob_del_elegido)
+        .collect();
+    confianza_de_logprobs(&valores?)
 }
 
 #[derive(Debug, Deserialize)]
@@ -138,6 +210,21 @@ struct ChatResponse {
 #[derive(Debug, Deserialize)]
 struct ChatChoice {
     message: ChatMessage,
+    /// Present when the request carried `logprobs: true`.
+    #[serde(default)]
+    logprobs: Option<ChatLogprobs>,
+}
+
+/// `choices[].logprobs` of the chat dialect: one entry per generated token.
+#[derive(Debug, Deserialize)]
+struct ChatLogprobs {
+    #[serde(default)]
+    content: Vec<ChatLogprob>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ChatLogprob {
+    logprob: f64,
 }
 
 #[derive(Debug, Deserialize)]
@@ -174,6 +261,9 @@ impl InferenceBackend for LlamaCpp {
             "n_predict": request.max_tokens,
             "temperature": request.temperature,
             "stream": false,
+            // The `/completion` name of the same request: the probability of each generated
+            // token. One candidate is enough, only the chosen token is read.
+            "n_probs": 1,
         });
         if let Some(seed) = request.seed {
             body["seed"] = serde_json::json!(seed);
@@ -187,12 +277,14 @@ impl InferenceBackend for LlamaCpp {
         }
         let parsed: LlamaResponse = serde_json::from_str(&response.body)
             .map_err(|error| BackendError::Protocol(format!("respuesta de llama.cpp: {error}")))?;
+        let confianza = confianza_de_continuacion(&parsed.completion_probabilities);
         let timings = parsed.timings;
         Ok(CompletionResponse {
             text: parsed.content,
             tokens: timings.as_ref().and_then(|value| value.predicted_n),
             latency_ms: timings.as_ref().and_then(|value| value.predicted_ms),
             backend: BackendKind::LlamaCpp,
+            confianza,
         })
     }
 

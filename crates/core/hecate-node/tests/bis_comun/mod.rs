@@ -329,6 +329,38 @@ pub async fn servidor_falso_que_contesta(
     retener: bool,
     texto: String,
 ) -> ServidorFalso {
+    servidor_falso_programable(
+        retener,
+        std::sync::Arc::new(move |_, _| {
+            serde_json::json!({
+                "status": "ok",
+                "content": texto,
+                "choices": [{ "message": { "content": texto } }],
+                "text": texto,
+                "backend": "mock",
+                "model_id": "ncm-remoto",
+                "served_by": nombre,
+                "served_by_local": true,
+                "mode": "normal",
+                "expert": nombre,
+                "estimated_latency_ms": 1.0,
+                "latency_ms": 1.0,
+                "tokens": 1,
+                "forwarded": false,
+                "routing_note": "fake",
+            })
+        }),
+    )
+    .await
+}
+
+/// What a programmable fake answers: a function of the path and the body of the request.
+pub type Respondedor = std::sync::Arc<dyn Fn(&str, &str) -> serde_json::Value + Send + Sync>;
+
+/// The fake in its general form: every request is recorded and answered `200` with whatever
+/// `respondedor(path, body)` returns. A test that needs the "engine" to say different things to
+/// different prompts —different log-probabilities, say— writes that function.
+pub async fn servidor_falso_programable(retener: bool, respondedor: Respondedor) -> ServidorFalso {
     let escucha = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await
         .expect("bind the fake server");
@@ -343,7 +375,7 @@ pub async fn servidor_falso_que_contesta(
             };
             let registro = std::sync::Arc::clone(&registro);
             let mut suelto = suelto.clone();
-            let texto = texto.clone();
+            let respondedor = std::sync::Arc::clone(&respondedor);
             tokio::spawn(async move {
                 let mut buffer = Vec::new();
                 let mut trozo = [0u8; 8192];
@@ -378,34 +410,18 @@ pub async fn servidor_falso_que_contesta(
                 let mut primera = cabeceras.lines().next().unwrap_or("").split_whitespace();
                 let metodo = primera.next().unwrap_or("").to_owned();
                 let ruta = primera.next().unwrap_or("").to_owned();
-                registro.lock().expect("lock").push((
-                    metodo.clone(),
-                    ruta,
-                    String::from_utf8_lossy(&cuerpo).into_owned(),
-                ));
+                let ruta_pedida = ruta.clone();
+                let cuerpo_pedido = String::from_utf8_lossy(&cuerpo).into_owned();
+                registro
+                    .lock()
+                    .expect("lock")
+                    .push((metodo.clone(), ruta, cuerpo_pedido.clone()));
                 if metodo == "POST" {
                     // Held until released. If the node gives up first, the write below fails and
                     // that is fine.
                     let _ = suelto.wait_for(|listo| *listo).await;
                 }
-                let respuesta = serde_json::json!({
-                    "status": "ok",
-                    "content": texto,
-                    "choices": [{ "message": { "content": texto } }],
-                    "text": texto,
-                    "backend": "mock",
-                    "model_id": "ncm-remoto",
-                    "served_by": nombre,
-                    "served_by_local": true,
-                    "mode": "normal",
-                    "expert": nombre,
-                    "estimated_latency_ms": 1.0,
-                    "latency_ms": 1.0,
-                    "tokens": 1,
-                    "forwarded": false,
-                    "routing_note": "fake",
-                })
-                .to_string();
+                let respuesta = respondedor(&ruta_pedida, &cuerpo_pedido).to_string();
                 let crudo = format!(
                     "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\
                      Connection: close\r\n\r\n{respuesta}",

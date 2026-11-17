@@ -1362,6 +1362,18 @@ pub struct PromptResponse {
     pub forwarded: bool,
     /// Nota sobre qué decidió el router, para que el operador no tenga que adivinarlo.
     pub routing_note: String,
+    /// Confidence of the engine in this answer, in `(0, 1]`: `exp(mean token log-probability)`.
+    ///
+    /// `null` when the engine gave no probabilities. It is published as `null` and not left out,
+    /// so that a reader can tell "this node has no signal for this answer" from "this node does
+    /// not know the field". It is never filled with `CONFIANZA_DESCONOCIDA`: that constant is a
+    /// stand-in inside the bus, not a measurement, and a contract field that carried it would
+    /// look like one.
+    ///
+    /// Optional on input (`#[serde(default)]`), so a reply of a node that predates the field
+    /// still deserializes (R154).
+    #[serde(default)]
+    pub confianza: Option<f32>,
 }
 
 /// Estado del ingress.
@@ -3849,6 +3861,7 @@ impl IngressState {
                     tokens: response.tokens,
                     forwarded: false,
                     routing_note,
+                    confianza: response.confianza,
                 };
                 match serde_json::to_value(&body) {
                     Ok(value) => (200, value),

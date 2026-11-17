@@ -86,6 +86,8 @@ impl InferenceBackend for MockBackend {
             tokens: Some(tokens),
             latency_ms: Some(self.latency.as_secs_f64() * 1000.0 * f64::from(tokens)),
             backend: BackendKind::Mock,
+            // The mock computes no probability, and says so instead of inventing one.
+            confianza: None,
         })
     }
 

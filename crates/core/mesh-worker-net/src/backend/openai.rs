@@ -156,6 +156,9 @@ impl InferenceBackend for OpenAiCompatible {
             // medir también la red y el encolado del motor, que no es lo que dice el campo.
             latency_ms: None,
             backend: self.kind,
+            // Not asked for on this dialect yet: only the `llama.cpp` adapter requests the
+            // token probabilities. `None`, not a stand-in.
+            confianza: None,
         })
     }
 
