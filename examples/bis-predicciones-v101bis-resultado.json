@@ -1,0 +1,72 @@
+{
+  "generado_por": "scripts/bis-cierra.py",
+  "cita_el_sello": {
+    "fichero": "bis-predicciones-v101bis.json",
+    "sha256": "0a3b70aa1484014a6f364f340e7a52372e72b5abdb4b004f5cc00f99ea35f369"
+  },
+  "generaciones_ejecutadas": 0,
+  "veredictos": [
+    {
+      "id": "P1",
+      "se_cumple": true,
+      "medida": "HANG REPRODUCED: the judge did not come back in 30000 ms with a mute sidecar",
+      "fuente": "examples/bis-rojos-v101bis.json -> rojo_antes_del_arreglo_de_referencia",
+      "instrumento": "cargo test -p mesh_quality --test sidecar_mudo, base source",
+      "generaciones": 0
+    },
+    {
+      "id": "P2",
+      "se_cumple": true,
+      "alcance": "on the reference implementation of this branch; the fix is round 101's",
+      "medida": "/health answered 200 in 2 ms with 18 scored requests stuck",
+      "fuente": "examples/bis-rojos-v101bis.json -> health_colgado",
+      "instrumento": "cargo test -p hecate_node --test health_colgado",
+      "generaciones": 0
+    },
+    {
+      "id": "P3",
+      "se_cumple": true,
+      "alcance": "on the reference implementation of this branch; the fix is round 101's",
+      "medida": "5 trips for 5 forwarded requests; 15 before",
+      "fuente": "examples/bis-rojos-v101bis.json -> puntuacion_unica, and observado_en_la_sesion for the 15",
+      "instrumento": "cargo test -p hecate_node --test puntuacion_unica",
+      "generaciones": 0
+    },
+    {
+      "id": "P4",
+      "se_cumple": null,
+      "estado": "no_medida",
+      "por_que": "the scope was cut to tests: the choice of reviewer was not changed here, so there is no distribution after a fix to measure. The test is red today",
+      "medida": "30 reviews requested and the node does not publish to whom; by the code, all to the first cell in alphabetical order",
+      "fuente": "examples/bis-rojos-v101bis.json -> revisor",
+      "instrumento": "cargo test -p hecate_node --test revisor",
+      "generaciones": 0
+    },
+    {
+      "id": "P5",
+      "se_cumple": true,
+      "medida": "2 ids in common between two fresh origins; a peer with two requests in flight under one id tracked 1",
+      "fuente": "examples/bis-rojos-v101bis.json -> hedge_ids",
+      "instrumento": "cargo test -p hecate_node --test hedge_ids",
+      "generaciones": 0
+    },
+    {
+      "id": "P6",
+      "se_cumple": true,
+      "medida": "AUC 0.8021 [0.7683, 0.836], mean within a cell 0.7786, lowest cell 0.6828",
+      "veredicto_r75": "efecto_real",
+      "fuente": "examples/bis-logprob-v101bis.json",
+      "instrumento": "python scripts/bis-logprob-v101bis.py --mide",
+      "generaciones": 0
+    },
+    {
+      "id": "P7",
+      "se_cumple": true,
+      "medida": "capacity 70.44; 0 files owned by round 101 in the diff; metrics.json untouched ({'rust_tests': 1422, 'python_tests': 967, 'verify_steps': 176, 'adr_count': 247})",
+      "matiz": "metrics.json is not regenerated here: the cascade of figures is the merge owner's. The branch adds 25 Rust tests, 5 of them red until round 101's fixes land",
+      "fuente": "scripts/compute-capacity.py --json + git diff against the base",
+      "instrumento": "python scripts/bis-cierra.py --todo",
+      "generaciones": 0
+    }
+  ]
+}

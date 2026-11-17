@@ -110,7 +110,7 @@ class Sidecar:
             {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "TOKENIZERS_PARALLELISM": "false"}
         )
         inicio = time.perf_counter()
-        self.proceso = subprocess.Popen(  # noqa: S603
+        self.proceso = subprocess.Popen(
             [sys.executable, str(SIDECAR)],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
@@ -249,7 +249,7 @@ def gpu() -> dict[str, float] | None:
     if binario is None:
         return None
     try:
-        salida = subprocess.run(  # noqa: S603
+        salida = subprocess.run(
             [
                 binario,
                 "--query-gpu=utilization.gpu,memory.used,memory.total",

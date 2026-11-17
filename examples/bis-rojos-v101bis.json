@@ -1,0 +1,272 @@
+{
+  "generado_por": "scripts/bis-rojos-v101bis.py",
+  "documento": "PROMPT 101-BIS",
+  "base": "1e1df9f8dddc5be4226febbc634967770895abaa",
+  "generaciones": 0,
+  "objetivos": [
+    {
+      "paquete": 1,
+      "crate": "mesh_quality",
+      "objetivo": "sidecar_mudo",
+      "esperado": "verde",
+      "visto": "verde",
+      "comando": "cargo test -p mesh_quality --test sidecar_mudo -- --nocapture",
+      "compila": true,
+      "tests": {
+        "el_mismo_falso_cuando_contesta_sirve_la_nota": "ok",
+        "un_sidecar_mudo_no_cuelga_la_puntuacion_y_la_caida_se_cuenta": "ok"
+      },
+      "pasan": 2,
+      "fallan": 0,
+      "lineas_bis": [
+        "bis: mute sidecar released after 5071 ms"
+      ],
+      "reproducido": []
+    },
+    {
+      "paquete": 1,
+      "crate": "mesh_quality",
+      "objetivo": "plazo_sidecar",
+      "esperado": "verde",
+      "visto": "verde",
+      "comando": "cargo test -p mesh_quality --test plazo_sidecar -- --nocapture",
+      "compila": true,
+      "tests": {
+        "el_plazo_vencido_se_cuenta_aparte": "ok",
+        "un_sidecar_mudo_al_arrancar_no_cuelga_la_construccion": "ok"
+      },
+      "pasan": 2,
+      "fallan": 0,
+      "lineas_bis": [
+        "bis: sidecar mute at start-up released after 1550 ms"
+      ],
+      "reproducido": []
+    },
+    {
+      "paquete": 1,
+      "crate": "hecate_node",
+      "objetivo": "juez_colgado",
+      "esperado": "verde",
+      "visto": "verde",
+      "comando": "cargo test -p hecate_node --test juez_colgado -- --nocapture",
+      "compila": true,
+      "tests": {
+        "una_peticion_puntuada_vuelve_aunque_el_sidecar_enmudezca": "ok"
+      },
+      "pasan": 1,
+      "fallan": 0,
+      "lineas_bis": [
+        "bis: scored request came back in 1642 ms (read deadline 1500 ms)"
+      ],
+      "reproducido": []
+    },
+    {
+      "paquete": 1,
+      "crate": "hecate_node",
+      "objetivo": "health_colgado",
+      "esperado": "verde",
+      "visto": "verde",
+      "comando": "cargo test -p hecate_node --test health_colgado -- --nocapture",
+      "compila": true,
+      "tests": {
+        "health_contesta_mientras_el_juez_esta_colgado": "ok"
+      },
+      "pasan": 1,
+      "fallan": 0,
+      "lineas_bis": [
+        "bis: /health answered 200 in 2 ms with 18 scored requests stuck"
+      ],
+      "reproducido": []
+    },
+    {
+      "paquete": 1,
+      "crate": "hecate_node",
+      "objetivo": "puntuacion_unica",
+      "esperado": "verde",
+      "visto": "verde",
+      "comando": "cargo test -p hecate_node --test puntuacion_unica -- --nocapture",
+      "compila": true,
+      "tests": {
+        "con_nota_y_tap_encendidos_cada_peticion_viaja_una_vez_al_juez": "ok",
+        "una_respuesta_local_puntuada_viaja_una_vez": "ok",
+        "ninguna_combinacion_de_banderas_cuesta_mas_de_un_viaje": "ok"
+      },
+      "pasan": 3,
+      "fallan": 0,
+      "lineas_bis": [
+        "bis: 5 trips to the judge for 5 forwarded requests (--evaluate-quality and tap on)",
+        "bis: unica-ninguna: 3 trips for 3 forwarded requests",
+        "bis: unica-nota: 3 trips for 3 forwarded requests",
+        "bis: unica-solo-tap: 3 trips for 3 forwarded requests"
+      ],
+      "reproducido": []
+    },
+    {
+      "paquete": 2,
+      "crate": "hecate_node",
+      "objetivo": "revisor",
+      "esperado": "rojo",
+      "visto": "rojo",
+      "comando": "cargo test -p hecate_node --test revisor -- --nocapture",
+      "compila": true,
+      "tests": {
+        "un_nodo_sin_pares_no_finge_una_revision": "ok",
+        "con_tres_celulas_las_revisiones_no_van_todas_a_la_misma": "FAILED"
+      },
+      "pasan": 1,
+      "fallan": 1,
+      "lineas_bis": [
+        "bis: local quality lookup by model id `modelo-a` could hit 0 of 30 times (the map is keyed by [\"celula-b\", \"celula-c\", \"celula-d\"]); 30 reviews requested for 30 local answers"
+      ],
+      "reproducido": [
+        "DEFECT REPRODUCED (1 of 2): 30 reviews were requested and the node does not say to whom: `/health.tissue.bus` is {\"cells_on_board\":4,\"consensus_loop\":0,\"hypothesis_broadcast\":36,\"layers_run\":4,\"missing_layer\":\"consensus_loop\",\"self_correction\":36,\"shared_kv\":36,\"shared_kv_reused\":0,\"state_sync\":36}. Reading the code, all of them went to `celula-b`, the first known cell in alphabetical order"
+      ]
+    },
+    {
+      "paquete": 3,
+      "crate": "hecate_node",
+      "objetivo": "hedge_ids",
+      "esperado": "rojo",
+      "visto": "rojo",
+      "comando": "cargo test -p hecate_node --test hedge_ids -- --nocapture",
+      "compila": true,
+      "tests": {
+        "dos_peticiones_en_vuelo_con_el_mismo_id_siguen_siendo_dos_cancelables": "FAILED",
+        "dos_origenes_recien_arrancados_no_mandan_los_mismos_ids": "FAILED"
+      },
+      "pasan": 0,
+      "fallan": 2,
+      "lineas_bis": [
+        "bis: two requests in the engine with id `hedge-1-0`; the peer tracked 1 as cancellable; first cancel -> {\"cancelled\":true,\"request_id\":\"hedge-1-0\"}, second cancel -> {\"cancelled\":false,\"request_id\":\"hedge-1-0\"}; the two requests ended [Some(200), Some(499)]",
+        "bis: origin a sent {\"hedge-1-0\", \"hedge-1-1\"}, origin b sent {\"hedge-1-0\", \"hedge-1-1\"}; 2 ids in common; 9 bytes per id"
+      ],
+      "reproducido": [
+        "assertion `left == right` failed: COLLISION REPRODUCED: two requests are in flight with the id `hedge-1-0` and the peer tracks 1: the second origin overwrote the first one's abort handle, so one of the two can no longer be cancelled (they ended [Some(200), Some(499)])",
+        "COLLISION REPRODUCED: two origins sent the same request ids to the same peers: [\"hedge-1-0\", \"hedge-1-1\"]"
+      ]
+    },
+    {
+      "paquete": 4,
+      "crate": "mesh_quality",
+      "objetivo": "ruta_sidecar",
+      "esperado": "verde",
+      "visto": "verde",
+      "comando": "cargo test -p mesh_quality --test ruta_sidecar -- --nocapture",
+      "compila": true,
+      "tests": {
+        "el_plazo_de_un_lote_crece_con_sus_pares": "ok",
+        "los_nombres_de_las_variables_son_los_documentados": "ok",
+        "los_plazos_ignoran_un_valor_que_no_es_un_entero_positivo": "ok",
+        "si_nada_se_encuentra_queda_la_ruta_de_compilacion_y_su_origen_lo_declara": "ok",
+        "una_variable_vacia_cuenta_como_ausente": "ok",
+        "sin_venv_el_interprete_queda_para_el_path_y_se_dice": "ok",
+        "la_variable_de_entorno_gana_a_la_busqueda": "ok",
+        "sin_variable_se_busca_hacia_arriba_desde_el_ejecutable": "ok",
+        "sin_ese_venv_el_cliente_cae_a_jaccard_y_cuenta_la_caida": "ok"
+      },
+      "pasan": 9,
+      "fallan": 0,
+      "lineas_bis": [],
+      "reproducido": []
+    },
+    {
+      "paquete": 4,
+      "crate": "mesh_quality",
+      "objetivo": "juez_divergente",
+      "esperado": "verde",
+      "visto": "verde",
+      "comando": "cargo test -p mesh_quality --test juez_divergente -- --nocapture",
+      "compila": true,
+      "tests": {
+        "el_jaccard_de_reserva_vale_lo_que_el_guion_supone": "ok"
+      },
+      "pasan": 1,
+      "fallan": 0,
+      "lineas_bis": [],
+      "reproducido": []
+    },
+    {
+      "paquete": 4,
+      "crate": "hecate_node",
+      "objetivo": "fallback_jaccard",
+      "esperado": "rojo",
+      "visto": "rojo",
+      "comando": "cargo test -p hecate_node --test fallback_jaccard -- --nocapture",
+      "compila": true,
+      "tests": {
+        "sin_venv_el_juez_cae_a_jaccard_y_health_tiene_que_decirlo": "FAILED"
+      },
+      "pasan": 0,
+      "fallan": 1,
+      "lineas_bis": [
+        "bis: quality_score 0 with the sidecar absent; Jaccard of the same pair 0"
+      ],
+      "reproducido": [
+        "DEFECT REPRODUCED: the judge fell back to Jaccard (score 0) and `/health` does not say so anywhere: the stable label `no_arranco` is absent from {\"alive\":true,\"backend\":true,\"cell_health\":{\"cpu_load\":0.0,\"critica\":false,\"factor_de_calidad\":1.0,\"factor_de_latencia\":1.0,\"health_score\":1.0,\"motivo\":null,\"ram_free_pct\":1.0,\"temperature_c\":45.0,\"uptime_s\":0,\"vram_free_pct\":1.0},\"discovery_rescued\":0,\"discovery_waits\":0,\"generation\":{\"es_la_del_contrato\":true,\"mode\":\"chat_template\",\"sha256\":\"ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2\",\"system\":\"Responde de forma breve y directa"
+      ]
+    },
+    {
+      "paquete": 6,
+      "crate": "hecate_node",
+      "objetivo": "version",
+      "esperado": "rojo",
+      "visto": "rojo",
+      "comando": "cargo test -p hecate_node --test version -- --nocapture",
+      "compila": true,
+      "tests": {
+        "un_campo_desconocido_no_se_acepta_en_silencio": "FAILED"
+      },
+      "pasan": 0,
+      "fallan": 1,
+      "lineas_bis": [
+        "bis: a request with `protocol_version: 999` and an unknown field got 200; the reply mentions either of them: false"
+      ],
+      "reproducido": [
+        "DEFECT REPRODUCED: a request with `protocol_version: 999` and an unknown field was answered 200 with no trace of either: two versions cannot detect a change of semantics. Reply: {\"backend\":\"mock\",\"estimated_latency_ms\":0.0,\"expert\":\"nodo-version@ncm-test\",\"forwarded\":false,\"latency_ms\":0.0573,\"mode\":\"Standalone\",\"model_id\":\"ncm-test\",\"routing_note\":\"el router eligió el experto local; sin skill resuelta\",\"served_by\":\"nodo-version\",\"served_by_local\":true,\"text\":\"t0 t1 t2 t3 t4 t5 t6\",\"tokens\":7}"
+      ]
+    }
+  ],
+  "tests_nuevos": 25,
+  "rojos_hoy": 5,
+  "verdes_hoy": 20,
+  "rojo_antes_del_arreglo_de_referencia": {
+    "comando": "cargo test -p mesh_quality --test sidecar_mudo -- --nocapture",
+    "compila": true,
+    "tests": {
+      "el_mismo_falso_cuando_contesta_sirve_la_nota": "ok",
+      "un_sidecar_mudo_no_cuelga_la_puntuacion_y_la_caida_se_cuenta": "FAILED"
+    },
+    "pasan": 1,
+    "fallan": 1,
+    "lineas_bis": [],
+    "reproducido": [
+      "HANG REPRODUCED: the judge did not come back in 30000 ms with a mute sidecar"
+    ],
+    "fuente_del_juez": "1e1df9f8dddc5be4226febbc634967770895abaa:crates/core/mesh-quality/src/embedding_judge_rpc.rs"
+  },
+  "observado_en_la_sesion": {
+    "que_es": "reds of the node-level tests of package 1, seen at states of the tree that are not a commit. They are quoted from the session, not re-run by this script",
+    "filas": [
+      {
+        "test": "hecate_node --test juez_colgado",
+        "estado_del_arbol": "base + run-time path resolution, no deadline",
+        "linea": "HANG REPRODUCED: the scored request did not come back in 25000 ms with a mute sidecar"
+      },
+      {
+        "test": "hecate_node --test health_colgado",
+        "estado_del_arbol": "base + run-time path resolution, no deadline",
+        "linea": "HANG REPRODUCED: /health did not answer in 3000 ms with 18 scored requests stuck behind a mute sidecar (16 hardware threads)"
+      },
+      {
+        "test": "hecate_node --test health_colgado",
+        "estado_del_arbol": "deadline in the judge, no spawn_blocking in the ingress (ablation)",
+        "linea": "HANG REPRODUCED: /health did not answer in 3000 ms with 18 scored requests stuck behind a mute sidecar (16 hardware threads)"
+      },
+      {
+        "test": "hecate_node --test puntuacion_unica",
+        "estado_del_arbol": "deadline in the judge, ingress of the base commit",
+        "linea": "15 trips to the judge for 5 forwarded requests (--evaluate-quality and tap on)"
+      }
+    ]
+  }
+}

@@ -174,7 +174,9 @@ def verifica() -> int:
     if "veredicto" in json.dumps(sellado["cuerpo"]):
         print("el cuerpo sellado lleva un veredicto dentro", file=sys.stderr)
         return 1
-    print(f"el sello reproduce: {calculada} · {len(sellado['cuerpo']['predicciones'])} predicciones")
+    print(
+        f"el sello reproduce: {calculada} · {len(sellado['cuerpo']['predicciones'])} predicciones"
+    )
     return 0
 
 

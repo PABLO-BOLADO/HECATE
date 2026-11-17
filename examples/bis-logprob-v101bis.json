@@ -1,0 +1,168 @@
+{
+  "generado_por": "scripts/bis-logprob-v101bis.py",
+  "documento": "PROMPT 101-BIS · package 5 (T24, T25, T26)",
+  "generaciones": 0,
+  "por_que_cero_generaciones": "the 840 answers and their mean log-probability exist since round 79 in examples/emergence-raw-v2.json",
+  "fuente": {
+    "volcado": "examples/emergence-raw-v2.json",
+    "filas": 840,
+    "celdas": 6,
+    "tareas": 140,
+    "como_se_obtuvo_la_logprob": "scripts/measure-emergence.py asked llama-server for `logprobs: true, top_logprobs: 1` on /v1/chat/completions and stored exp(mean token logprob)",
+    "juez_de_resuelta": "hecate.runtime.task_judge.TaskJudge, nota >= umbral",
+    "umbral_de_resuelta": 0.7,
+    "resueltas": 205
+  },
+  "formula": {
+    "logprob_media": "ln(confianza) = mean over generated tokens of ln p(token)",
+    "confianza": "exp(logprob_media), the geometric mean of the token probabilities",
+    "logprob_min": {
+      "medido": false,
+      "por_que": "the dump kept only the mean; the minimum needs the per-token values, which means generating again, and this prompt declares zero generations",
+      "comando": "python scripts/measure-emergence.py  (with the engine up; round 102)"
+    }
+  },
+  "auc": {
+    "unidad": "AUC, dimensionless in [0, 1]; 0.5 is chance",
+    "umbral_de_p6": 0.65,
+    "logprob_media_agrupada": 0.8021,
+    "intervalo_95": [
+      0.7683,
+      0.836
+    ],
+    "como_se_calcula_el_intervalo": "percentile bootstrap, 2000 resamples of the 840 rows, seed 101",
+    "resolucion": "the interval is the resolution: a difference smaller than its half-width is not distinguishable on these rows (R126)",
+    "por_celda": {
+      "llama-3.2-3b": {
+        "n": 140,
+        "resueltas": 56,
+        "auc": 0.7007,
+        "logprob_media": -0.2268
+      },
+      "qwen2.5-0.5b": {
+        "n": 140,
+        "resueltas": 36,
+        "auc": 0.8037,
+        "logprob_media": -0.4026
+      },
+      "qwen2.5-3b": {
+        "n": 140,
+        "resueltas": 44,
+        "auc": 0.8807,
+        "logprob_media": -0.1914
+      },
+      "qwen2.5-coder-0.5b": {
+        "n": 140,
+        "resueltas": 33,
+        "auc": 0.8131,
+        "logprob_media": -0.4204
+      },
+      "smollm2-135m": {
+        "n": 140,
+        "resueltas": 8,
+        "auc": 0.6828,
+        "logprob_media": -0.5354
+      },
+      "smollm2-360m": {
+        "n": 140,
+        "resueltas": 28,
+        "auc": 0.7905,
+        "logprob_media": -0.5455
+      }
+    },
+    "media_dentro_de_celda": 0.7786,
+    "minima_dentro_de_celda": 0.6828,
+    "por_que_se_publica_por_celda": "the pooled AUC also rewards telling a big model from a small one; inside a cell only the answer changes (R163: the tail is published)",
+    "control_longitud": {
+      "que_es": "AUC of `-tokens` (shorter answer = more confident) against resuelta",
+      "auc": 0.5892,
+      "lectura": "what a confidence that only measured brevity would score"
+    }
+  },
+  "riesgo_cobertura": {
+    "unidad": "cobertura and riesgo are fractions in [0, 1]",
+    "riesgo_sin_abstenerse": 0.756,
+    "puntos": [
+      {
+        "umbral_de_confianza": 0.201798,
+        "cobertura": 1.0,
+        "riesgo": 0.756,
+        "respuestas": 840
+      },
+      {
+        "umbral_de_confianza": 0.45511,
+        "cobertura": 0.9,
+        "riesgo": 0.7302,
+        "respuestas": 756
+      },
+      {
+        "umbral_de_confianza": 0.534592,
+        "cobertura": 0.8,
+        "riesgo": 0.7024,
+        "respuestas": 672
+      },
+      {
+        "umbral_de_confianza": 0.605181,
+        "cobertura": 0.7,
+        "riesgo": 0.6718,
+        "respuestas": 588
+      },
+      {
+        "umbral_de_confianza": 0.669488,
+        "cobertura": 0.6,
+        "riesgo": 0.6389,
+        "respuestas": 504
+      },
+      {
+        "umbral_de_confianza": 0.718441,
+        "cobertura": 0.5,
+        "riesgo": 0.6024,
+        "respuestas": 420
+      },
+      {
+        "umbral_de_confianza": 0.770348,
+        "cobertura": 0.4,
+        "riesgo": 0.5506,
+        "respuestas": 336
+      },
+      {
+        "umbral_de_confianza": 0.825592,
+        "cobertura": 0.3,
+        "riesgo": 0.4841,
+        "respuestas": 252
+      },
+      {
+        "umbral_de_confianza": 0.879831,
+        "cobertura": 0.2,
+        "riesgo": 0.4048,
+        "respuestas": 168
+      },
+      {
+        "umbral_de_confianza": 0.93171,
+        "cobertura": 0.1,
+        "riesgo": 0.2738,
+        "respuestas": 84
+      }
+    ],
+    "repeticion": "one pass over the 840 rows; ten thresholds, the deciles of confidence",
+    "que_dice": "if abstaining below a threshold does not lower the risk, the confidence does not let a cell abstain, whatever its AUC"
+  },
+  "regla_del_veredicto": {
+    "no_sirve": "pooled AUC < 0.65: P6 is falsified and round 102 changes mechanism",
+    "artefacto": "pooled AUC >= 0.65 but the mean AUC **within** a cell is < 0.55: the pooled figure separates big models from small ones, not good answers from bad ones",
+    "fragil": "pooled AUC >= 0.65 but the lower end of its 95 % interval is < 0.65, or the mean AUC within a cell is < 0.65",
+    "efecto_real": "pooled AUC >= 0.65, the lower end of its 95 % interval >= 0.65, and the mean AUC within a cell >= 0.65"
+  },
+  "veredicto": "efecto_real",
+  "sirve_para_el_contrato": true,
+  "p6": {
+    "pide": "AUC >= 0.65",
+    "auc": 0.8021,
+    "se_cumple": true
+  },
+  "lo_que_necesita_la_ronda_102": {
+    "en_el_motor": "crates/core/mesh-worker-net/src/backend/llama_cpp.rs sends messages, max_tokens, temperature, stream and seed. It has to send `logprobs: true` and `top_logprobs: 1` on /v1/chat/completions (and `n_probs` on /completion) and read choices[0].logprobs.content[].logprob. It sends no `stop` either.",
+    "en_el_contrato": "the field is worth adding only with this measurement behind it; the request changes, examples/instruccion-sistema.txt does not (R149)",
+    "no_tocado_aqui": "llama_cpp.rs was not edited: the fix belongs to round 101"
+  }
+}
