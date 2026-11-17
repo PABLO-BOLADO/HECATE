@@ -141,6 +141,18 @@ pub async fn arrancar(
     extra: &[&str],
     entorno: &[(String, String)],
 ) -> Nodo {
+    let mut banderas = vec!["--mock-backend"];
+    banderas.extend_from_slice(extra);
+    arrancar_sin_motor(node_id, modelo, &banderas, entorno).await
+}
+
+/// Starts a node **without** choosing its backend: the caller passes `--backend` in `extra`.
+pub async fn arrancar_sin_motor(
+    node_id: &str,
+    modelo: &str,
+    extra: &[&str],
+    entorno: &[(String, String)],
+) -> Nodo {
     let listen: SocketAddr = format!("127.0.0.1:{}", mesh_worker_net::testing::free_port())
         .parse()
         .expect("address");
@@ -160,7 +172,6 @@ pub async fn arrancar(
         .arg(ingress.to_string())
         .arg("--layers")
         .arg("0-11")
-        .arg("--mock-backend")
         .arg("--no-guard")
         .arg("--no-discovery")
         .args(extra)
@@ -252,4 +263,128 @@ pub async fn salud(direccion: SocketAddr, plazo: Duration) -> Option<(u16, serde
 /// the only kind that reaches the sidecar.
 pub fn prompt_del_banco(indice: usize) -> &'static str {
     hecate_node::benchmark_quality::TAREAS[indice].prompt
+}
+
+/// What a fake HTTP server saw: `(method, path, body)` of every request, in order of arrival.
+pub type Vistas = std::sync::Arc<std::sync::Mutex<Vec<(String, String, String)>>>;
+
+/// A fake HTTP peer or engine: it records every request and answers `200` with one JSON object
+/// that satisfies every dialect the node speaks to it (its own ingress, `llama.cpp` and chat).
+pub struct ServidorFalso {
+    pub direccion: SocketAddr,
+    pub vistas: Vistas,
+    soltar: tokio::sync::watch::Sender<bool>,
+}
+
+impl ServidorFalso {
+    /// Lets every held `POST` answer, now and from now on.
+    pub fn soltar(&self) {
+        let _ = self.soltar.send(true);
+    }
+
+    /// The bodies of the `POST`s received on `ruta`.
+    pub fn cuerpos(&self, ruta: &str) -> Vec<serde_json::Value> {
+        self.vistas
+            .lock()
+            .expect("lock")
+            .iter()
+            .filter(|(metodo, camino, _)| metodo == "POST" && camino == ruta)
+            .filter_map(|(_, _, cuerpo)| serde_json::from_str(cuerpo).ok())
+            .collect()
+    }
+}
+
+/// Starts the fake. With `retener` every `POST` is held until [`ServidorFalso::soltar`].
+pub async fn servidor_falso(nombre: &'static str, retener: bool) -> ServidorFalso {
+    let escucha = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind the fake server");
+    let direccion = escucha.local_addr().expect("address of the fake server");
+    let vistas: Vistas = std::sync::Arc::default();
+    let (soltar, suelto) = tokio::sync::watch::channel(!retener);
+    let registro = std::sync::Arc::clone(&vistas);
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut flujo, _)) = escucha.accept().await else {
+                return;
+            };
+            let registro = std::sync::Arc::clone(&registro);
+            let mut suelto = suelto.clone();
+            tokio::spawn(async move {
+                let mut buffer = Vec::new();
+                let mut trozo = [0u8; 8192];
+                let (cabeceras, mut cuerpo) = loop {
+                    let Ok(leido) = flujo.read(&mut trozo).await else {
+                        return;
+                    };
+                    if leido == 0 {
+                        return;
+                    }
+                    buffer.extend_from_slice(&trozo[..leido]);
+                    if let Some(fin) = buffer.windows(4).position(|v| v == b"\r\n\r\n") {
+                        let cabeceras = String::from_utf8_lossy(&buffer[..fin]).into_owned();
+                        break (cabeceras, buffer[fin + 4..].to_vec());
+                    }
+                };
+                let largo = cabeceras
+                    .lines()
+                    .filter_map(|linea| linea.split_once(':'))
+                    .find(|(clave, _)| clave.eq_ignore_ascii_case("content-length"))
+                    .and_then(|(_, valor)| valor.trim().parse::<usize>().ok())
+                    .unwrap_or(0);
+                while cuerpo.len() < largo {
+                    let Ok(leido) = flujo.read(&mut trozo).await else {
+                        return;
+                    };
+                    if leido == 0 {
+                        break;
+                    }
+                    cuerpo.extend_from_slice(&trozo[..leido]);
+                }
+                let mut primera = cabeceras.lines().next().unwrap_or("").split_whitespace();
+                let metodo = primera.next().unwrap_or("").to_owned();
+                let ruta = primera.next().unwrap_or("").to_owned();
+                registro.lock().expect("lock").push((
+                    metodo.clone(),
+                    ruta,
+                    String::from_utf8_lossy(&cuerpo).into_owned(),
+                ));
+                if metodo == "POST" {
+                    // Held until released. If the node gives up first, the write below fails and
+                    // that is fine.
+                    let _ = suelto.wait_for(|listo| *listo).await;
+                }
+                let respuesta = serde_json::json!({
+                    "status": "ok",
+                    "content": "ok",
+                    "choices": [{ "message": { "content": "ok" } }],
+                    "text": "ok",
+                    "backend": "mock",
+                    "model_id": "ncm-remoto",
+                    "served_by": nombre,
+                    "served_by_local": true,
+                    "mode": "normal",
+                    "expert": nombre,
+                    "estimated_latency_ms": 1.0,
+                    "latency_ms": 1.0,
+                    "tokens": 1,
+                    "forwarded": false,
+                    "routing_note": "fake",
+                })
+                .to_string();
+                let crudo = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\
+                     Connection: close\r\n\r\n{respuesta}",
+                    respuesta.len()
+                );
+                let _ = flujo.write_all(crudo.as_bytes()).await;
+                let _ = flujo.shutdown().await;
+            });
+        }
+    });
+    ServidorFalso {
+        direccion,
+        vistas,
+        soltar,
+    }
 }
