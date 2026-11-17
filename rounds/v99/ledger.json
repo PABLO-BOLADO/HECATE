@@ -40,7 +40,7 @@
  "nota_de_conteo": "88 tickets en 11 fases, techo 90 (R132). El reparto contado coincide con el declarado.",
  "nota_de_horas": "`real_h` de una fase cerrada es el reloj de git entre el ultimo commit de la fase anterior y el de esta, sin techo porque ninguna pasa de 3 h. **La fase 11 no contiene su propio coste**: instalar CUDA Toolkit, VS BuildTools, CMake y compilar `llama.cpp` no produce commits, asi que el reloj mide 0,16 h y el tiempo de pared no esta en el instrumento. Se publica asi en vez de inventarlo.",
  "est_h_suma_de_las_cabeceras": 88.0,
- "siguiente_fase": 15,
+ "siguiente_fase": 16,
  "cerrada": false,
  "fases": [
   {
@@ -159,13 +159,13 @@
     "T133",
     "T134"
    ],
-   "estado": "abierto",
-   "artefacto": null,
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-15-closures-v99.md",
    "verificado_con": "python scripts/check-fase.py 15",
    "est_h": 8.0,
-   "real_h": null,
+   "real_h": 1.31,
    "generaciones": 0,
-   "sha": null
+   "sha": "2fa1851"
   },
   {
    "id": 16,
@@ -656,7 +656,7 @@
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --celulas",
    "estimado_h": 0.5,
-   "motivo_del_cierre": "las 22 celulas, leidas como estan"
+   "motivo_del_cierre": "las seis celulas del banco leidas como estan; tres consultadas por nota del pool"
   },
   {
    "id": "T128",
@@ -666,7 +666,7 @@
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --denominador",
    "estimado_h": 0.5,
-   "motivo_del_cierre": "el denominador 22 de 140 declarado antes de medir (R176)"
+   "motivo_del_cierre": "el denominador 22 de 140 declarado antes de medir, y no extrapolado (R176)"
   },
   {
    "id": "T129",
@@ -676,7 +676,7 @@
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --cablea",
    "estimado_h": 2.0,
-   "motivo_del_cierre": "no se cablea: la unica estrategia que cruzaria destruye 7 de 11 (R172)"
+   "motivo_del_cierre": "no se cablea: `cableables que cruzan y preservan: []` (R172 y el contrato)"
   },
   {
    "id": "T130",
@@ -686,7 +686,7 @@
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --ablacion",
    "estimado_h": 2.0,
-   "motivo_del_cierre": "la ablacion: cinco estrategias con sus cuatro cifras"
+   "motivo_del_cierre": "la ablacion contra las cuatro que componen: 11 -> 15 / 14 / 14 / 20 de 22"
   },
   {
    "id": "T131",
@@ -696,7 +696,7 @@
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --preserva",
    "estimado_h": 1.0,
-   "motivo_del_cierre": "preserva_los_aciertos, destruidos y creados, con su base"
+   "motivo_del_cierre": "preserva_los_aciertos 0,3636 / 0,2727 / 0,2727 / 1,0000 sobre 11 aciertos previos"
   },
   {
    "id": "T132",
@@ -706,7 +706,7 @@
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --aporte",
    "estimado_h": 0.5,
-   "motivo_del_cierre": "las celulas que aportan contra las disparadas"
+   "motivo_del_cierre": "disparadas 420 -> aportaron 140 / 207 / 165 / 195 / 89 por metodo (R175)"
   },
   {
    "id": "T133",
@@ -716,7 +716,7 @@
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/composicion-v99.py --capacidad",
    "estimado_h": 0.5,
-   "motivo_del_cierre": "la capacidad con cada estrategia: 70,29 a 72,59"
+   "motivo_del_cierre": "la ley ejecutada: capacidad 70,2929 a 72,5853, y 4 de 5 cruzan R38"
   },
   {
    "id": "T134",
@@ -726,7 +726,7 @@
    "artefacto": "examples/composicion-v99.json",
    "comando": "python scripts/check-rules.py --solo-composicion-preserva",
    "estimado_h": 0.5,
-   "motivo_del_cierre": "el veredicto, nombrado por su mecanismo: `fragil`, causa `composicion`"
+   "motivo_del_cierre": "el veredicto `fragil`, causa `composicion`, con su control en verde"
   },
   {
    "id": "T135",
@@ -1121,7 +1121,7 @@
    "estimado_h": 0.5
   }
  ],
- "real_h_medido_en_git": 4.58,
+ "real_h_medido_en_git": 5.89,
  "nota_de_libro_partido": "R132 tiene techo 90 tickets por ronda y este libro declaro 176: **la ronda se parte**, que es lo que la regla manda hacer con ADR. La mitad del silicio (fases 10-20) se queda aqui porque es la que esta cerrada y la que la puerta tiene que gobernar; la mitad del idioma (fases 0-9, 88 tickets) vive en `rounds/v99/ledger-idioma.json` y se verifica con `python scripts/check-constancia.py --libro rounds/v99/ledger-idioma.json`. Pegarlas en un solo libro no era una ronda grande: era un libro que decia dos cosas.",
  "nota_de_horas_reales": "`real_h` de cada fase es el reloj de git entre el commit que cerro la anterior y el de esta, con un techo de 3 h por intervalo. El transcurrido sin topar de la fase 14 es 15.46 h y **no se esconde**: contiene la noche entre el 16 y el 17 de noviembre, que no es trabajo. Se deriva con el script de cierre de la fase, no se escribe a mano."
 }
