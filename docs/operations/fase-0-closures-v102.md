@@ -95,6 +95,51 @@ command, and in `cmd | tail` that is `tail`. **The log and `git ls-remote` are t
 this figure**, and both are quoted above. `R110` says `EXIT=0` only counts when the last step is green;
 this round adds the complement: **`EXIT≠0` counts for nothing either.**
 
+### 3.3 · A threshold that punished writing the document correctly (R127)
+
+The fourth gate run — the one that carried this act — was **rejected at step 105**, and the reason is
+a defect worth more than the push it cost:
+
+```
+x regla 127: falta el preflight, o el documento de cadencia, o la prohibicion de HECATE_FAST
+```
+
+`regla_127_cadencia_push` required **`fases >= 6`**, a figure from when rounds had six phases. But
+`_doc_de_la_ronda` **falls back** to the historical document when the current round's does not exist.
+So a round with **three** phases — round 100 — passed green by reading the six rows of
+`cadencia-v89.md`, while a round that did the right thing and wrote its own cadence document with its
+**five** phases **failed the gate for having written it correctly**.
+
+**Measured, not argued:**
+
+| round | phases in its ledger | did it write `cadencia-v<N>.md`? | rows the check read | verdict |
+| ---: | ---: | --- | ---: | --- |
+| 89 | 6 | yes | 6 | green |
+| 100 | **3** | **no** | 6 (from `v89`) | **green** |
+| 101 | 7 | yes | 7 | green |
+| **102** | **5** | **yes** | **5** | **red** |
+
+The fix derives the required number from the **ledger**, which is where the truth is, and it is
+exactly what R128 already does. For a round with six or more phases the criterion is **the same** as
+before; for a round with fewer it is **stricter** than what was being applied in practice, because it
+now demands precisely what the ledger declares instead of accepting another round's rows.
+
+**And the red was demonstrated, not asserted** — a check that has never been seen to fail is not known
+to check anything (R198, R182):
+
+```
+rc = 1
+x regla 127: el documento de cadencia tiene 4 filas y el libro declara 5 fases
+    docs/operations/cadencia-v102.md: una fila por fase, ni una mas ni una menos
+```
+
+The document was restored to its five rows afterwards, and the green run prints both numbers:
+`. cadencia: preflight con sus comandos, 5 fases con hora de push (el libro declara 5)`.
+
+**The lesson, and it is the same one as R145's:** a control that can be satisfied by measuring
+**something else** rewards not writing the document. Deriving the figure from the artefact it governs
+is what closes it.
+
 ## 4 · The branch, and why none of it is merged (R202)
 
 Full detail in `docs/operations/integracion-p102.md`. The three numbers R202 asks for:

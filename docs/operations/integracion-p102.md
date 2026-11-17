@@ -30,7 +30,7 @@ whole rounds were unpublished. One `git push`, therefore **one gate run**, publi
 | `git rev-parse HEAD` | `9e29d42397cad203a3d409fdb43583be2ad9eefb` |
 
 The remote hash **is** `HEAD`, which is the criterion the correction asks for. The shell reported
-`RC_PUSH=False` for that same command: it was PowerShell's `$?`, which has now lied three times in
+`RC_PUSH=False` for that same command: it was PowerShell's `$?`, which has now lied **four times** in
 this repository and is never a source for this figure. The log and `git ls-remote` are.
 
 ## 3 · The branch, as measured

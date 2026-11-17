@@ -4747,14 +4747,35 @@ def _resolucion_de_la_ronda(ronda: dict, nombre: str) -> bool:
     return True
 
 
-def regla_127_cadencia_push() -> bool:
-    """R127: preflight corto por commit, push por fase, y el documento con sus seis fases.
+def regla_127_cadencia_push() -> bool:  # noqa: PLR0911
+    """R127: preflight corto por commit, push por fase, y el documento con una fila por fase.
 
     # Que se comprueba
 
     1. `scripts/preflight.sh` existe y declara los seis comandos.
-    2. El documento de cadencia tiene las seis fases con su hora de push.
+    2. El documento de cadencia tiene **una fila por cada fase del libro**, y al menos una.
     3. La prohibicion de `HECATE_FAST` en el push esta en `verify.sh`.
+
+    # El umbral fijo de seis premiaba no escribir el documento
+
+    Esta comprobacion exigia `fases >= 6`, un numero de cuando las rondas tenian seis fases.
+    Pero
+    `_doc_de_la_ronda` **retrocede** al documento historico cuando el de la ronda no existe, asi que
+    una ronda de tres fases --la 100-- pasaba en verde leyendo las seis filas de
+    `cadencia-v89.md`, y una ronda que hiciera lo correcto, escribir su `cadencia-v<N>.md`
+    con sus cinco fases, **fallaba
+    la puerta por haberlo escrito bien**. Medido: la ronda 102, cinco fases, rojo en el paso 105.
+
+    El defecto es el que R145 y R159 persiguen: un control que se satisface midiendo otra
+    cosa. Se
+    cierra derivando el numero de fases de **donde esta la verdad**, que es el libro, y es lo que
+    R128 ya hace. Para toda ronda sin libro, el suelo de seis se conserva.
+
+    # Por que esto no debilita la puerta
+
+    Para una ronda de seis o mas fases el criterio es **el mismo** que antes. Para una de menos, el
+    criterio es **mas estricto** que el que se aplicaba de hecho, porque ahora se exige
+    exactamente lo que el libro declara en vez de aceptar las filas de un documento ajeno.
     """
     script = RAIZ / "scripts" / "preflight.sh"
     cadencia = _doc_de_la_ronda(
@@ -4782,7 +4803,20 @@ def regla_127_cadencia_push() -> bool:
     # cifra que no era la del documento -- justo lo que R123 persigue. Medido antes del arreglo:
     # 8 filas. Despues: 6.
     fases = sum(1 for linea in docs.splitlines() if linea.strip().startswith("| **Fase"))
-    if fases < 6:
+    # El suelo sale del libro: el documento tiene que tener una fila por fase declarada.
+    # Sin libro se conserva el suelo historico de seis, que es el de la ronda que inspiro
+    # la regla.
+    libro = _ledger()
+    declaradas = len(libro.get("fases") or [])
+    if declaradas:
+        if fases != declaradas:
+            return _falla(
+                "regla 127",
+                "el documento de cadencia tiene "
+                f"{fases} filas y el libro declara {declaradas} fases",
+                [f"{cadencia}: una fila por fase, ni una mas ni una menos"],
+            )
+    elif fases < 6:
         return _falla(
             "regla 127", "el documento de cadencia no tiene las seis fases", [f"{fases} filas"]
         )
@@ -4793,7 +4827,10 @@ def regla_127_cadencia_push() -> bool:
             "verify.sh no prohibe HECATE_FAST en el push",
             ["falta la comprobacion de HECATE_FAST + VERIFY_HOOK"],
         )
-    print(f"  . cadencia: preflight con sus comandos, {fases} fases con hora de push")
+    print(
+        f"  . cadencia: preflight con sus comandos, {fases} fases con hora "
+        "de push" + (f" (el libro declara {declaradas})" if declaradas else "")
+    )
     return True
 
 
