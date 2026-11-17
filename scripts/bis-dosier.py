@@ -47,7 +47,7 @@ BITACORA: Final[Path] = OPS / "bitacora-v101bis.md"
 DECISIONES: Final[Path] = OPS / "decisiones-v101bis.md"
 SELLO: Final[Path] = EJ / "bis-predicciones-v101ter.json"
 RESULTADO: Final[Path] = EJ / "bis-predicciones-v101ter-resultado.json"
-PARCHE: Final[Path] = Path("C:/tmp/bis-referencia.patch")
+PARCHE: Final[Path] = EJ / "bis-referencia-v101ter.patch"
 BASE: Final[str] = "1e1df9f8dddc5be4226febbc634967770895abaa"
 RAMA_DE_LA_101: Final[str] = "main"
 #: Round 101's worktree, a sibling of this one. Only ever read, and by `git apply --check`.
@@ -638,7 +638,7 @@ TICKETS: Final[tuple[tuple[str, int, str, str, str], ...]] = (
         "The patch, saved and counted",
         "cerrado",
         (
-            "`C:/tmp/bis-referencia.patch`, {parche_lineas} lines, {parche_n} files; also the local "
+            "`examples/bis-referencia-v101ter.patch`, {parche_lineas} lines, {parche_n} files; also the local "
             "branch `codebis-101-referencia`"
         ),
     ),
@@ -992,7 +992,7 @@ capacity at closing        : {m["capacidad"]:.2f}
 gate steps                 : {m["cifras_de_la_rama"]["verify_steps"]} (not touched)
 generations                : 0 declared · 0 executed
 THE BRANCH IS TESTS ONLY
-  reference extracted to   : C:/tmp/bis-referencia.patch, {m["parche_lineas"]} lines; branch {RAMA_DE_REFERENCIA}
+  reference extracted to   : examples/bis-referencia-v101ter.patch, {m["parche_lineas"]} lines; branch {RAMA_DE_REFERENCIA}
   src diff against the base: empty
   patch applies on 101     : {"yes" if m["parche_aplica"] else "no, both source files conflict"}
   tests red again          : {otra_vez}
@@ -1116,7 +1116,7 @@ Three kinds of red, and they are not the same thing:
 ## The one command
 
 ```bash
-export CARGO_TARGET_DIR=/c/hecate-target-bis
+export CARGO_TARGET_DIR=/c/Users/josep/Projects/hecate-target
 python scripts/bis-dosier.py --corre     # runs every target twice and writes the JSON
 python scripts/bis-dosier.py --tabla     # prints the three tables below
 ```
@@ -1144,7 +1144,7 @@ test stays red whatever `elegir_revisor` does.
 
 ## What is not in the branch
 
-- The reference implementation of prompt 101-bis: `C:/tmp/bis-referencia.patch`
+- The reference implementation of prompt 101-bis: `examples/bis-referencia-v101ter.patch`
   ({m["parche_lineas"]} lines, {len(m["parche_ficheros"])} files) and the local branch
   `{RAMA_DE_REFERENCIA}`. `git apply --check` on round 101's tree: {"applies" if m["parche_aplica"] else "does not apply, " + "; ".join(m["parche_conflictos"])}.
   It duplicates what round 101 already did for the deadline, `spawn_blocking`, the seam and the
