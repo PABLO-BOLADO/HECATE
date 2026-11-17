@@ -10,11 +10,11 @@
 
 | census | unit | command |
 | --- | --- | --- |
-| 1 · los 25 items | item de la formula | `python scripts/auditoria-v100.py --items` |
-| 2 · lo escrito y no cableado | modulo con simbolo publico | `python scripts/auditoria-v100.py --huerfanos` |
-| 3 · las pruebas que no prueban | test | `python scripts/auditoria-v100.py --pruebas` |
-| 4 · los documentos que contradicen el arbol | documento y cifra | `python scripts/auditoria-v100.py --cifras` |
-| 5 · la deuda de idioma | documento .md versionado | `python scripts/idioma-v99.py --censo` |
+| 1 · the 25 items | item of the formula | `python scripts/auditoria-v100.py --items` |
+| 2 · written and not wired | module with a public symbol | `python scripts/auditoria-v100.py --huerfanos` |
+| 3 · tests that do not test | test | `python scripts/auditoria-v100.py --pruebas` |
+| 4 · documents that contradict the tree | document and figure | `python scripts/auditoria-v100.py --cifras` |
+| 5 · the language debt | tracked `.md` document | `python scripts/idioma-v99.py --censo` |
 
 ## 2 · Census 1 · the three zeros, with their class (R190)
 
@@ -73,7 +73,7 @@ The round-99 artefact **is not rewritten** (R123): the corrected figure is publi
 **Spot-checked by hand:** `with_memory_pause_threshold`, `worker_state` and `new_for_profile` each appear **once** in the whole tree — the declaration.
 `quantize` appears **12** times: the prompt expected an orphan and the census says it is wired.
 
-**What this census does not see:** una llamada por reflexion, por `macro_rules!` o por el nombre en una cadena no se detecta: el censo mira identificadores en el texto, no el enlazador
+**What this census does not see:** a call made by reflection, by `macro_rules!` or by the name inside a string is not detected: the census reads identifiers in the text, not the linker
 
 ## 5 · Census 3 · tests that do not test
 
@@ -85,19 +85,19 @@ The round-99 artefact **is not rewritten** (R123): the corrected figure is publi
 | Python `parametrize` marks | 28 | — | — |
 | Python `skip` / `importorskip` | 41 | — | — |
 
-**Why the Python column disagrees:** 878 funciones y 967 tests recogidos: la diferencia son las 28 marcas `parametrize`, que convierten una funcion en varias pruebas. No es deuda, pero tampoco es el mismo numero
+**Why the Python column disagrees:** 878 functions against 967 collected tests: they differ by the 28 `parametrize` marks, which turn one function into several tests. It is not debt, but it is not the same number either
 
 **A first version of this census published 1 285 Rust tests and stayed silent about the 137 missing.** They were `#[tokio::test(flavor = "multi_thread")]`, invisible to a regex without argument support — and they live in `tests/**/*.rs`, outside `crates/`.
 
-**The disconnection test:** el censo cuenta; la prueba de que un test prueba algo es desconectar lo que dice probar y verlo rojo. Eso se hizo para las cinco reglas de la ronda 99 (`scripts/rojo-reglas-v99-silicio.py`) y no se puede hacer para 2 389 tests en una fase
+**The disconnection test:** counting is not proving. The proof that a check checks something is to disconnect what it claims to watch and see it go red; that was done for the six rules of this round (`scripts/rojo-reglas-v100.py`, six injected defects, six EXIT=1, six restorations) and it cannot be done for 2 389 tests inside one phase
 
-**Declared sample:** la muestra de desconexion de esta ronda es la de las reglas, no la de los tests: se declara el limite en vez de fingir cobertura
+**Declared sample:** the disconnection sample of this round is the rules', not the tests': the limit is declared in writing instead of faking coverage
 
 ## 6 · Census 4 · documents that contradict the tree
 
 **Verdict: `alineadas`** — exit code **0** from `python scripts/check_metrics.py`, with **11 checks passed** and **0 contradictions**.
 
-**Why no new census was written:** check_metrics.py ya compara cada cifra publicada contra `examples/metrics.json`. Un segundo censo mas blando daria un numero distinto para el mismo hecho
+**Why no new census was written:** check_metrics.py already compares every published figure against `examples/metrics.json`. A second, softer census would give a different number for the same fact
 
 > **A first version of this census looked for the word `OK` in the output.**
 > `check_metrics.py` marks a passed check with `  . `, so the census printed
@@ -105,7 +105,7 @@ The round-99 artefact **is not rewritten** (R123): the corrected figure is publi
 > the very defect this round exists to chase. The verdict is now the exit code,
 > printed as a number, and the counts use the marker the script actually writes.
 
-**What this census does not see:** una cifra que la documentacion no menciona no se compara: el censo vigila las que se publican, no las que faltan
+**What this census does not see:** a figure the documentation does not mention is not compared: the census watches the figures that are published, not the ones that are missing
 
 ## 7 · Census 4b · artefacts nobody reads (R159)
 
@@ -129,7 +129,7 @@ do not appear by name in any script. The list is public, not a count:
 - `composite-bank-v78-p4.json`
 - … and 55 more
 
-**What this census does not see:** un artefacto leido por una ruta construida en tiempo de ejecucion (f-strings con el nombre) saldria como huerfano sin serlo
+**What this census does not see:** an artefact read through a path built at run time (an f-string with the name) would show up as an orphan without being one
 
 ## 8 · Census 5 · the hardware debt
 
@@ -140,7 +140,7 @@ do not appear by name in any script. The list is public, not a count:
 | pide_maquina | **3.3333** |
 | no_cobrable | **3.0** |
 
-**pide maquina 3.3333 puntos y pide banco 7.9836: lo que falta no es comprar hardware, es pagar items que ya se pueden pagar, salvo los nodos fisicos**
+**machine asked for by 3.3333 points, a bank asked for by 7.9836: what is missing is not buying hardware, it is paying items that can already be paid, except the physical nodes**
 
 ## 9 · The debt, ordered by margin per hour
 
@@ -184,4 +184,4 @@ the multi-node deployment will need and it does not compete for tokens with any 
 | 2 · written and not wired | `efecto_real`: the count is public, each has a verdict |
 | 3 · tests that do not test | `fragil`: counted, the disconnection is not sampled |
 | 4 · documents vs tree | `fragil`: the class is named, the sweep is not exhaustive |
-| 5 · language | `efecto_real`: 942 documents with a price in hours |
+| 5 · language | `efecto_real`: 943 documents sealed before translating, 757461 words with a price in hours |

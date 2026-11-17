@@ -64,37 +64,40 @@ CLASE_DEL_CERO: Final[dict[str, str]] = {
     ),
 }
 
-#: The five censuses, frozen before looking (T31).
+#: The five censuses, frozen before looking (T31). The prose is English because this table is
+#: published in `docs/operations/auditoria-v100.md`, and everything new here is written in English
+#: (R170). Writing it in Spanish is not a style choice: it is new translation debt, and R178 makes
+#: it red at the gate.
 METODO: Final[list[dict[str, str]]] = [
     {
-        "censo": "1 · los 25 items",
-        "unidad": "item de la formula",
+        "censo": "1 · the 25 items",
+        "unidad": "item of the formula",
         "comando": "python scripts/auditoria-v100.py --items",
-        "fuente": "scripts/compute-capacity.py --json, ejecutado",
+        "fuente": "scripts/compute-capacity.py --json, executed",
     },
     {
-        "censo": "2 · lo escrito y no cableado",
-        "unidad": "modulo con simbolo publico",
+        "censo": "2 · written and not wired",
+        "unidad": "module with a public symbol",
         "comando": "python scripts/auditoria-v100.py --huerfanos",
-        "fuente": "grep sobre crates/ y python/, llamadas fuera del fichero de definicion",
+        "fuente": "grep over crates/ and python/, calls outside the defining file",
     },
     {
-        "censo": "3 · las pruebas que no prueban",
+        "censo": "3 · tests that do not test",
         "unidad": "test",
         "comando": "python scripts/auditoria-v100.py --pruebas",
-        "fuente": "recuento de `#[test]`, `#[ignore]` y `pytest.skip`",
+        "fuente": "count of `#[test]`, `#[ignore]` and `pytest.skip`",
     },
     {
-        "censo": "4 · los documentos que contradicen el arbol",
-        "unidad": "documento y cifra",
+        "censo": "4 · documents that contradict the tree",
+        "unidad": "document and figure",
         "comando": "python scripts/auditoria-v100.py --cifras",
-        "fuente": "cifras canonicas de examples/ cruzadas con docs/",
+        "fuente": "canonical figures from examples/ crossed with docs/",
     },
     {
-        "censo": "5 · la deuda de idioma",
-        "unidad": "documento .md versionado",
+        "censo": "5 · the language debt",
+        "unidad": "tracked `.md` document",
         "comando": "python scripts/idioma-v99.py --censo",
-        "fuente": "examples/idioma-v99.json, citado y no re-medido (R14)",
+        "fuente": "examples/idioma-v99.json, cited and not re-measured (R14)",
     },
 ]
 
@@ -312,8 +315,8 @@ def _huerfanos() -> dict[str, Any]:
         "cuantos": len(muertos),
         "el_numero_se_publica_aunque_sea_cero": True,
         "lo_que_este_censo_no_ve": (
-            "una llamada por reflexion, por `macro_rules!` o por el nombre en una cadena no se "
-            "detecta: el censo mira identificadores en el texto, no el enlazador"
+            "a call made by reflection, by `macro_rules!` or by the name inside a string is not "
+            "detected: the census reads identifiers in the text, not the linker"
         ),
         "los_tres_candidatos_que_el_prompt_nombra": {
             "kv_cache::quantize": "se comprueba en su fichero; el censo lo vera si no se llama",
@@ -345,8 +348,8 @@ def _artefactos() -> dict[str, Any]:
             "cuyo nombre no aparece en ningun script no lo lee nadie"
         ),
         "lo_que_esto_no_ve": (
-            "un artefacto leido por una ruta construida en tiempo de ejecucion (f-strings con el "
-            "nombre) saldria como huerfano sin serlo"
+            "an artefact read through a path built at run time (an f-string with the name) would "
+            "show up as an orphan without being one"
         ),
         "filas": filas,
     }
@@ -423,19 +426,19 @@ def _pruebas() -> dict[str, Any]:
         "python_tests_segun_metrics": metricas["python_tests"],
         "python_saltos_declarados": saltados,
         "python_por_que_no_cuadra": (
-            f"{python} funciones y {metricas['python_tests']} tests recogidos: la diferencia "
-            f"son las {parametrizados} marcas `parametrize`, que convierten una funcion en "
-            "varias pruebas. No es deuda, pero tampoco es el mismo numero"
+            f"{python} functions against {metricas['python_tests']} collected tests: they differ "
+            f"by the {parametrizados} `parametrize` marks, which turn one function into several "
+            "tests. It is not debt, but it is not the same number either"
         ),
         "la_prueba_de_la_desconexion": (
-            "el censo cuenta; la prueba de que un test prueba algo es desconectar lo que dice "
-            "probar y verlo rojo. Eso se hizo para las cinco reglas de la ronda 99 "
-            "(`scripts/rojo-reglas-v99-silicio.py`) y no se puede hacer para 2 389 tests "
-            "en una fase"
+            "counting is not proving. The proof that a check checks something is to disconnect "
+            "what it claims to watch and see it go red; that was done for the six rules of this "
+            "round (`scripts/rojo-reglas-v100.py`, six injected defects, six EXIT=1, six "
+            "restorations) and it cannot be done for 2 389 tests inside one phase"
         ),
         "muestra_declarada": (
-            "la muestra de desconexion de esta ronda es la de las reglas, no la de los tests: se "
-            "declara el limite en vez de fingir cobertura"
+            "the disconnection sample of this round is the rules', not the tests': the limit is "
+            "declared in writing instead of faking coverage"
         ),
     }
 
@@ -475,12 +478,13 @@ def _cifras() -> dict[str, Any]:
             "recuentos usan la marca `  . ` que `check_metrics.py` escribe"
         ),
         "por_que_no_se_escribe_un_censo_nuevo": (
-            "check_metrics.py ya compara cada cifra publicada contra `examples/metrics.json`. "
-            "Un segundo censo mas blando daria un numero distinto para el mismo hecho"
+            "check_metrics.py already compares every published figure against "
+            "`examples/metrics.json`. A second, softer census would give a different number for "
+            "the same fact"
         ),
         "lo_que_esto_no_ve": (
-            "una cifra que la documentacion no menciona no se compara: el censo vigila las que se "
-            "publican, no las que faltan"
+            "a figure the documentation does not mention is not compared: the census watches the "
+            "figures that are published, not the ones that are missing"
         ),
         "cola": salida.splitlines()[-3:] if salida else [],
     }
@@ -525,9 +529,9 @@ def _hardware() -> dict[str, Any]:
         "filas": filas,
         "suma_por_clase": sumas,
         "lectura": (
-            f"pide maquina {sumas.get('pide_maquina', 0)} puntos y pide banco "
-            f"{sumas.get('pide_banco', 0)}: lo que falta no es comprar hardware, es pagar "
-            "items que ya se pueden pagar, salvo los nodos fisicos"
+            f"machine asked for by {sumas.get('pide_maquina', 0)} points, a bank asked for by "
+            f"{sumas.get('pide_banco', 0)}: what is missing is not buying hardware, it is paying "
+            "items that can already be paid, except the physical nodes"
         ),
     }
 
@@ -572,6 +576,21 @@ def _camino() -> dict[str, Any]:
             k: v for k, v in latencia.items() if isinstance(v, int | float)
         },
         "lo_que_falta": "las etapas con la GPU encendida: `python scripts/arnes-v100.py --mide`",
+    }
+
+
+def _sello() -> dict[str, Any]:
+    """The sealed language baseline (R72): 943 documents and their words, cited and not re-counted.
+
+    A first version of this document published *942 documents* here while the seal held 943: one
+    number was read from the round-99 census and the other from the round-100 seal. Citing the
+    seal makes the row unable to disagree with the rule that enforces it (R123).
+    """
+    sello = _json(EJ / "idioma-v100-baseline.json")
+    return {
+        "cuantos_documentos": sello["cuantos_documentos"],
+        "palabras": sello["palabras"],
+        "sha256_del_cuerpo": sello["sha256_del_cuerpo"],
     }
 
 
@@ -821,7 +840,10 @@ def _md(
         "| 2 · written and not wired | `efecto_real`: the count is public, each has a verdict |",
         "| 3 · tests that do not test | `fragil`: counted, the disconnection is not sampled |",
         "| 4 · documents vs tree | `fragil`: the class is named, the sweep is not exhaustive |",
-        "| 5 · language | `efecto_real`: 942 documents with a price in hours |",
+        (
+            f"| 5 · language | `efecto_real`: {_sello()['cuantos_documentos']} documents "
+            f"sealed before translating, {_sello()['palabras']} words with a price in hours |"
+        ),
         "",
     ]
     return "\n".join(lineas)

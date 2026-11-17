@@ -3859,7 +3859,7 @@
  "cuantos_solo_local": 375,
  "cuantos": 52,
  "el_numero_se_publica_aunque_sea_cero": true,
- "lo_que_este_censo_no_ve": "una llamada por reflexion, por `macro_rules!` o por el nombre en una cadena no se detecta: el censo mira identificadores en el texto, no el enlazador",
+ "lo_que_este_censo_no_ve": "a call made by reflection, by `macro_rules!` or by the name inside a string is not detected: the census reads identifiers in the text, not the linker",
  "los_tres_candidatos_que_el_prompt_nombra": {
   "kv_cache::quantize": "se comprueba en su fichero; el censo lo vera si no se llama",
   "npu_tops": "el escritor es `with_declared_npu`, con llamadas fuera",
