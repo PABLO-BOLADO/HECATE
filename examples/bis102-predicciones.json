@@ -1,0 +1,58 @@
+{
+  "serializacion": "sha256(json.dumps(cuerpo, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False))",
+  "sha256": "3111353d4c2890ff134c7b5eafe41316526a6435c8f84b0b57cbfdc51f6cc8d3",
+  "cuerpo": {
+    "documento": "PROMPT 102-BIS",
+    "base": "9e29d42",
+    "generaciones_declaradas": 0,
+    "capacidad_declarada": 0.0,
+    "la_misma_apuesta": "P3 y P4 son la misma apuesta con el signo contrario: un campo que siempre vale lo mismo es peor que no tener campo, porque parece que mide",
+    "lo_que_falta_al_sellar": "T19 pide usar como umbral el valor que la ronda 102 mida en su curva. Al sellar no existe: el umbral saldrá de la distribución de las 840 notas ya medidas y se marcará como provisional",
+    "predicciones": [
+      {
+        "id": "P1",
+        "prediccion": "el motor devuelve logprobs y el cliente los lee",
+        "criterio_de_falsacion": "no los devuelve -> el motor no los soporta y se publica",
+        "que_la_mide": "tests de `llama_cpp` contra una respuesta grabada del dialecto de chat",
+        "limite_declarado": "cero generaciones: el motor real no se enciende. Se prueba que el cliente pide `logprobs` y lee la forma que `scripts/measure-emergence.py` ya obtuvo de `llama-server` (choices[0].logprobs.content[].logprob). Que ESTA versión del binario los devuelva se comprueba leyendo su fuente, no generando"
+      },
+      {
+        "id": "P2",
+        "prediccion": "`CompletionResponse` lleva `confianza: Option<f32>` y el contrato viejo se lee",
+        "criterio_de_falsacion": "rompe un cliente -> no es compatible y se cierra `falsado`",
+        "que_la_mide": "cargo test --workspace: los tests de la base siguen verdes"
+      },
+      {
+        "id": "P3",
+        "prediccion": "dos respuestas distintas publican distinta `confianza`",
+        "criterio_de_falsacion": "la misma -> el campo transporta una constante",
+        "que_la_mide": "test de extremo a extremo con un motor falso que devuelve logprobs distintos"
+      },
+      {
+        "id": "P4",
+        "prediccion": "una respuesta sin logprobs publica `None`, nunca 0,5",
+        "criterio_de_falsacion": "publica 0,5 -> el campo miente",
+        "que_la_mide": "test del caso vacío"
+      },
+      {
+        "id": "P5",
+        "prediccion": "la revisión dispara menos y envía más de 0 peticiones",
+        "criterio_de_falsacion": "sigue en todas y 0 -> el orden no se movió o el umbral sigue mal",
+        "que_la_mide": "tests de la capa 5 sobre el binario, con un par falso que cuenta lo que recibe"
+      },
+      {
+        "id": "P6",
+        "prediccion": "un nodo con TLS es alcanzable desde un par, o se rechaza con motivo",
+        "criterio_de_falsacion": "ni una ni otra -> el esquema no sale de configuración",
+        "que_la_mide": "test de dos nodos, uno con TLS",
+        "limite_declarado": "dos procesos en una máquina: `medido_en: un_proceso`"
+      },
+      {
+        "id": "P7",
+        "prediccion": "un par con versión distinta se rechaza con código y mensaje",
+        "criterio_de_falsacion": "se ignora en silencio -> no hay versión",
+        "que_la_mide": "test de versión"
+      }
+    ]
+  }
+}
