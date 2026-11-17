@@ -1,0 +1,255 @@
+//! Shared plumbing for the tests of prompt 101-bis.
+//!
+//! `ingress` is a module of the **binary**, not of the library, so nothing here can build an
+//! `IngressState` in process or inject an evaluator. Every test drives the real `hecate-node serve`
+//! and observes it from outside: over HTTP, and through a fake sidecar that logs every trip.
+//!
+//! The fake sidecar speaks the binary protocol of `scripts/embedding_judge_sidecar.py` with the
+//! Python standard library only. It loads no model and generates nothing.
+
+#![allow(dead_code, clippy::unwrap_used, clippy::expect_used)]
+
+use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::time::Duration;
+
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+/// Environment variables the node reads to find and bound the judge's sidecar.
+pub const VARIABLE_SCRIPT: &str = "HECATE_JUEZ_SCRIPT";
+pub const VARIABLE_PYTHON: &str = "HECATE_JUEZ_PYTHON";
+pub const VARIABLE_PLAZO_MS: &str = "HECATE_JUEZ_PLAZO_MS";
+
+/// Environment variables only the **fake** reads.
+pub const FALSO_MODO: &str = "BIS_SIDECAR_MODO";
+pub const FALSO_REGISTRO: &str = "BIS_SIDECAR_REGISTRO";
+
+/// The fake sidecar.
+///
+/// * `BIS_SIDECAR_MODO=mudo` — passes the health check, then never answers a scoring request. It
+///   blocks on its own stdin, so it still dies with the node and leaves no orphan behind.
+/// * `BIS_SIDECAR_MODO=contesta` — answers every pair with `0.75`.
+/// * `BIS_SIDECAR_REGISTRO=<file>` — appends one line per scoring request **received**, before
+///   answering or going mute. That file is the trip counter of the tests.
+const FALSO: &str = r#"
+import os, struct, sys
+MODO = os.environ.get("BIS_SIDECAR_MODO", "contesta")
+REGISTRO = os.environ.get("BIS_SIDECAR_REGISTRO")
+ent, sal = sys.stdin.buffer, sys.stdout.buffer
+def leer(n):
+    datos = ent.read(n)
+    if len(datos) < n:
+        sys.exit(0)
+    return datos
+def contestar(cuerpo):
+    sal.write(bytes([0]) + struct.pack(">I", len(cuerpo)) + cuerpo)
+    sal.flush()
+while True:
+    op = leer(1)[0]
+    if op == 0:
+        break
+    if op == 1:
+        contestar(b"falso")
+    if op == 2:
+        n = struct.unpack(">I", leer(4))[0]
+        for _ in range(2 * n):
+            leer(struct.unpack(">I", leer(4))[0])
+        if REGISTRO:
+            with open(REGISTRO, "a", encoding="utf-8") as registro:
+                registro.write(f"{n}\n")
+        if MODO == "mudo":
+            ent.read()
+            sys.exit(0)
+        contestar(struct.pack(">I", n) + b"".join(struct.pack(">d", 0.75) for _ in range(n)))
+"#;
+
+/// A fresh temporary directory for one test.
+pub fn directorio(nombre: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("hecate-bis-{nombre}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("temporary directory");
+    dir
+}
+
+/// Writes the fake sidecar into `directorio` and returns its path.
+pub fn escribir_falso(directorio: &Path) -> PathBuf {
+    let script = directorio.join("sidecar_falso.py");
+    std::fs::write(&script, FALSO).expect("write the fake sidecar");
+    script
+}
+
+/// The interpreter for the fake: `HECATE_JUEZ_PYTHON` if set, otherwise `python` on `PATH`.
+///
+/// The test **fails** without one instead of skipping (R9): a hang test that silently does not
+/// run is the defect R198 exists to prevent.
+pub fn python() -> PathBuf {
+    let elegido =
+        std::env::var_os(VARIABLE_PYTHON).map_or_else(|| PathBuf::from("python"), PathBuf::from);
+    let responde = Command::new(&elegido)
+        .arg("--version")
+        .output()
+        .is_ok_and(|salida| salida.status.success());
+    assert!(
+        responde,
+        "this test needs a Python interpreter (standard library only): set {VARIABLE_PYTHON} or \
+         put `python` on PATH"
+    );
+    elegido
+}
+
+/// Lines the fake wrote to its log: one per scoring request that reached the sidecar.
+pub fn viajes(registro: &Path) -> usize {
+    std::fs::read_to_string(registro).map_or(0, |texto| {
+        texto.lines().filter(|l| !l.trim().is_empty()).count()
+    })
+}
+
+/// The environment that points a node at the fake sidecar.
+pub fn entorno_del_falso(
+    script: &Path,
+    modo: &str,
+    registro: &Path,
+    plazo_ms: u64,
+) -> Vec<(String, String)> {
+    vec![
+        (VARIABLE_SCRIPT.to_owned(), script.display().to_string()),
+        (VARIABLE_PYTHON.to_owned(), python().display().to_string()),
+        (VARIABLE_PLAZO_MS.to_owned(), plazo_ms.to_string()),
+        (FALSO_MODO.to_owned(), modo.to_owned()),
+        (FALSO_REGISTRO.to_owned(), registro.display().to_string()),
+    ]
+}
+
+/// A `hecate-node serve`, killed when the test ends even if it fails.
+pub struct Nodo {
+    child: Child,
+    pub ingress: SocketAddr,
+}
+
+impl Drop for Nodo {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+/// Starts a node on the mock backend with an HTTP ingress.
+pub async fn arrancar(
+    node_id: &str,
+    modelo: &str,
+    extra: &[&str],
+    entorno: &[(String, String)],
+) -> Nodo {
+    let listen: SocketAddr = format!("127.0.0.1:{}", mesh_worker_net::testing::free_port())
+        .parse()
+        .expect("address");
+    let ingress: SocketAddr = format!("127.0.0.1:{}", mesh_worker_net::testing::free_port())
+        .parse()
+        .expect("ingress address");
+    let mut comando = Command::new(env!("CARGO_BIN_EXE_hecate-node"));
+    comando
+        .arg("serve")
+        .arg("--node-id")
+        .arg(node_id)
+        .arg("--model")
+        .arg(modelo)
+        .arg("--listen")
+        .arg(listen.to_string())
+        .arg("--ingress")
+        .arg(ingress.to_string())
+        .arg("--layers")
+        .arg("0-11")
+        .arg("--mock-backend")
+        .arg("--no-guard")
+        .arg("--no-discovery")
+        .args(extra)
+        // A node of the test never inherits the developer's judge configuration.
+        .env_remove(VARIABLE_SCRIPT)
+        .env_remove(VARIABLE_PYTHON)
+        .env_remove(VARIABLE_PLAZO_MS)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    for (clave, valor) in entorno {
+        comando.env(clave, valor);
+    }
+    // Owned by `Nodo` from the first instant: its `Drop` kills and waits, also if the wait below
+    // panics.
+    let nodo = Nodo {
+        child: comando.spawn().expect("start hecate-node serve"),
+        ingress,
+    };
+    for _ in 0..600 {
+        if tokio::net::TcpStream::connect(ingress).await.is_ok() {
+            return nodo;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    panic!("the ingress {ingress} never accepted a connection");
+}
+
+/// One raw HTTP/1.1 request. `None` when the node did not answer within `plazo`.
+///
+/// Returning `None` instead of panicking is the point: the tests of this round assert on whether
+/// the node **answers at all**.
+pub async fn pedir(
+    direccion: SocketAddr,
+    metodo: &str,
+    ruta: &str,
+    cuerpo: Option<&str>,
+    plazo: Duration,
+) -> Option<(u16, String)> {
+    let trabajo = async {
+        let mut flujo = tokio::net::TcpStream::connect(direccion).await.ok()?;
+        let cuerpo = cuerpo.unwrap_or("");
+        let peticion = format!(
+            "{metodo} {ruta} HTTP/1.1\r\nHost: {direccion}\r\nContent-Length: {}\r\n\
+             Content-Type: application/json\r\nConnection: close\r\n\r\n{cuerpo}",
+            cuerpo.len()
+        );
+        flujo.write_all(peticion.as_bytes()).await.ok()?;
+        let mut buffer = Vec::new();
+        let mut trozo = [0u8; 8192];
+        loop {
+            let leido = flujo.read(&mut trozo).await.ok()?;
+            if leido == 0 {
+                break;
+            }
+            buffer.extend_from_slice(&trozo[..leido]);
+        }
+        let texto = String::from_utf8_lossy(&buffer).into_owned();
+        let (cabeceras, cuerpo) = texto.split_once("\r\n\r\n")?;
+        let estado: u16 = cabeceras.split_whitespace().nth(1)?.parse().ok()?;
+        Some((estado, cuerpo.to_owned()))
+    };
+    tokio::time::timeout(plazo, trabajo).await.ok().flatten()
+}
+
+/// `POST /v1/completions` with the given JSON body.
+pub async fn completar(
+    direccion: SocketAddr,
+    cuerpo: &serde_json::Value,
+    plazo: Duration,
+) -> Option<(u16, serde_json::Value)> {
+    let (estado, texto) = pedir(
+        direccion,
+        "POST",
+        "/v1/completions",
+        Some(&cuerpo.to_string()),
+        plazo,
+    )
+    .await?;
+    Some((estado, serde_json::from_str(&texto).unwrap_or_default()))
+}
+
+/// `GET /health`, parsed.
+pub async fn salud(direccion: SocketAddr, plazo: Duration) -> Option<(u16, serde_json::Value)> {
+    let (estado, texto) = pedir(direccion, "GET", "/health", None, plazo).await?;
+    Some((estado, serde_json::from_str(&texto).unwrap_or_default()))
+}
+
+/// A prompt **of the bank**: the only kind for which the trait looks up a reference and therefore
+/// the only kind that reaches the sidecar.
+pub fn prompt_del_banco(indice: usize) -> &'static str {
+    hecate_node::benchmark_quality::TAREAS[indice].prompt
+}

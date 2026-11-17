@@ -144,6 +144,49 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::Semaphore;
 use tracing::{debug, info, warn};
 
+tokio::task_local! {
+    /// The scores the judge already gave **for the request being served**: `(prompt, text, score)`.
+    ///
+    /// # Why it exists (prompt 101-bis, D2)
+    ///
+    /// One forwarded answer used to be scored up to three times on the same node —for the routing
+    /// table, for the tap and for the `quality_score` of the reply— and each was a round trip to
+    /// the embedding sidecar. The three consumers are in different functions of the request path,
+    /// and the answer travels between them as JSON. Threading the score through as a private JSON
+    /// key would put an internal value one forgotten `remove` away from the client.
+    ///
+    /// # Why its scope is one request and not the process
+    ///
+    /// A process-wide cache would change what the judge **measures**: a judge that is not pure
+    /// would be frozen at its first opinion, and the fall-back counters would stop counting. The
+    /// scope opens in [`IngressState::complete`] and dies with it.
+    static NOTAS_DE_LA_PETICION: std::cell::RefCell<Vec<(String, String, f32)>>;
+}
+
+/// The score already given to `(prompt, texto)` in this request, if any.
+fn nota_de_esta_peticion(prompt: &str, texto: &str) -> Option<f32> {
+    NOTAS_DE_LA_PETICION
+        .try_with(|notas| {
+            notas
+                .borrow()
+                .iter()
+                .find(|(p, t, _)| p == prompt && t == texto)
+                .map(|(_, _, nota)| *nota)
+        })
+        .ok()
+        .flatten()
+}
+
+/// Remembers a score for the rest of this request. Outside a request there is nothing to
+/// remember it for, and nothing is kept.
+fn recordar_nota(prompt: &str, texto: &str, nota: f32) {
+    let _ = NOTAS_DE_LA_PETICION.try_with(|notas| {
+        notas
+            .borrow_mut()
+            .push((prompt.to_owned(), texto.to_owned(), nota));
+    });
+}
+
 /// Ruta que atiende continuaciones.
 pub const COMPLETIONS_PATH: &str = "/v1/completions";
 
@@ -3245,6 +3288,17 @@ impl IngressState {
     /// primero, skill-moe por longitud, skill-moe por calidad) y anotar en cada una garantiza que
     /// la próxima que se añada se olvide. Un envoltorio sólo tiene que olvidarse una vez.
     pub async fn complete(&self, request: PromptRequest) -> (u16, serde_json::Value) {
+        // The scores of this request live exactly as long as the request (D2).
+        NOTAS_DE_LA_PETICION
+            .scope(
+                std::cell::RefCell::new(Vec::new()),
+                self.complete_con_notas(request),
+            )
+            .await
+    }
+
+    /// [`Self::complete`] inside the scope that remembers the scores of the request.
+    async fn complete_con_notas(&self, request: PromptRequest) -> (u16, serde_json::Value) {
         let prompt = request.prompt.clone();
         let (status, value) = self.complete_sin_puntuar(request).await;
         // Capa 5 del bus · self-correction (R83). Se ejecuta sobre la respuesta ya formada, que es
@@ -3253,7 +3307,45 @@ impl IngressState {
         // por omisión —eso sería una política nueva— pero queda contado en `/health`. Publicar la
         // cuenta es lo que permite decidir después si conviene aplicarla.
         let (status, value) = self.revisar_capa5(&prompt, status, value);
-        self.anotar_calidad(&prompt, status, value)
+        self.anotar_calidad(&prompt, status, value).await
+    }
+
+    /// Scores `texto` as an answer to `prompt`: **once per request, and off the async runtime**.
+    ///
+    /// # Why `spawn_blocking` (prompt 101-bis, D1)
+    ///
+    /// The default judge talks to a sidecar process over a pipe, with blocking I/O, under a
+    /// mutex, for up to its read deadline. Called straight from this task it occupied a Tokio
+    /// worker thread for all that time, and the next scored request occupied another one waiting
+    /// for the mutex. With as many stuck scores as worker threads nobody was left to accept a
+    /// connection, and `/health` —which shares the runtime— stopped answering: the node looked
+    /// dead while alive. On the blocking pool a stuck judge costs a parked thread, not the node.
+    ///
+    /// # Why once (D2)
+    ///
+    /// See [`NOTAS_DE_LA_PETICION`]: the routing table, the tap and the reply read the same score.
+    async fn puntuar(&self, prompt: &str, texto: &str) -> f32 {
+        if let Some(nota) = nota_de_esta_peticion(prompt, texto) {
+            return nota;
+        }
+        let evaluator = Arc::clone(&self.evaluator);
+        let (prompt_del_juez, texto_del_juez) = (prompt.to_owned(), texto.to_owned());
+        let tarea =
+            tokio::task::spawn_blocking(move || evaluator.score(&prompt_del_juez, &texto_del_juez));
+        let nota = match tarea.await {
+            Ok(nota) => nota,
+            // A judge that panics keeps doing what it did when it ran on this task: it takes the
+            // request down with it instead of handing out a score nobody computed.
+            Err(error) => match error.try_into_panic() {
+                Ok(panico) => std::panic::resume_unwind(panico),
+                Err(error) => {
+                    warn!(node = %self.node_id, %error, "the judge was cancelled: no score");
+                    return 0.0;
+                }
+            },
+        };
+        recordar_nota(prompt, texto, nota);
+        nota
     }
 
     /// Capa 5 · pide revisión cuando la confianza de la respuesta es baja.
@@ -3310,7 +3402,7 @@ impl IngressState {
     /// un `0.0` sugeriría que el juez lo evaluó y lo suspendió, cuando lo que pasa es que no hubo
     /// nada que evaluar. Una respuesta correcta sin `text` —un `health`, por ejemplo— tampoco: el
     /// campo se omite en vez de inventarlo.
-    fn anotar_calidad(
+    async fn anotar_calidad(
         &self,
         prompt: &str,
         status: u16,
@@ -3320,14 +3412,12 @@ impl IngressState {
             return (status, value);
         }
         // La puntuación se calcula en una sentencia propia para que el préstamo sobre `value`
-        // termine antes de pedir el `as_object_mut`.
-        let puntuacion = value
-            .get("text")
-            .and_then(serde_json::Value::as_str)
-            .map(|texto| self.evaluator.score(prompt, texto));
-        let Some(puntuacion) = puntuacion else {
+        // termine antes de pedir el `as_object_mut`. Si la respuesta vino de un par, la nota ya
+        // se calculó al recibirla y aquí se reutiliza: no hay segundo viaje al juez.
+        let Some(texto) = value.get("text").and_then(serde_json::Value::as_str) else {
             return (status, value);
         };
+        let puntuacion = self.puntuar(prompt, texto).await;
         if let Some(map) = value.as_object_mut() {
             map.insert("quality_score".to_owned(), serde_json::json!(puntuacion));
         }
@@ -3797,32 +3887,53 @@ impl IngressState {
     /// conjunto de datos. Una respuesta sin `text` —un `health` o un error— tampoco se guarda: no
     /// hay nada que entrenar y una línea vacía sólo ensucia el recuento.
     ///
-    /// La nota se calcula con el juez **siempre** que hay texto, no sólo con `--evaluate-quality`.
-    /// El flag decide si la nota viaja en el JSON de respuesta; el tap necesita la nota para que el
-    /// conjunto de datos sirva, y una nota que sólo existe a veces no sirve para ordenar.
+    /// La nota llega **siempre** que hay texto, no sólo con `--evaluate-quality`. El flag decide
+    /// si la nota viaja en el JSON de respuesta; el tap necesita la nota para que el conjunto de
+    /// datos sirva, y una nota que sólo existe a veces no sirve para ordenar.
+    ///
+    /// `nota` is the score [`Self::nota_de_un_par`] computed for this answer. It is received, not
+    /// recomputed: the tap still works with quality routing off because that score is
+    /// unconditional, and the judge is **not** cheap — by default it is a round trip to the
+    /// embedding sidecar (prompt 101-bis, D2).
     ///
     /// No se propaga ningún error: ver la nota del módulo [`crate::tap`].
-    fn tapar(&self, prompt: &str, peer: &str, status: u16, value: &serde_json::Value) {
+    fn tapar(&self, prompt: &str, peer: &str, value: &serde_json::Value, nota: Option<f32>) {
         let Some(tap) = self.tap.as_ref() else {
             return;
         };
-        if status >= 400 {
-            return;
-        }
-        let Some(texto) = value.get("text").and_then(serde_json::Value::as_str) else {
+        let (Some(texto), Some(nota)) =
+            (value.get("text").and_then(serde_json::Value::as_str), nota)
+        else {
             return;
         };
         let entrada = crate::tap::TapEntry {
             timestamp: crate::tap::formatear_rfc3339(crate::tap::ahora_ms()),
             prompt: prompt.to_owned(),
             response: texto.to_owned(),
-            // Se recalcula aquí en vez de recibirla: el tap tiene que funcionar aunque el enrutado
-            // por calidad estuviera apagado, y el juez es barato (un recorrido del texto).
-            quality_score: Some(self.evaluator.score(prompt, texto)),
+            quality_score: Some(nota),
             source_node: peer.to_owned(),
             routed_node: self.node_id.clone(),
         };
         tap.record(&entrada);
+    }
+
+    /// The judge's score for the answer of a peer, or `None` when there is nothing to judge.
+    ///
+    /// An error (`status >= 400`) and an answer without `text` are not scored: there is nothing to
+    /// evaluate, and a `0.0` would say the judge looked at it and failed it. This is the **one**
+    /// place where the answer of a peer meets the judge; the routing table and the tap receive
+    /// what it returns.
+    async fn nota_de_un_par(
+        &self,
+        prompt: &str,
+        status: u16,
+        value: &serde_json::Value,
+    ) -> Option<f32> {
+        if status >= 400 {
+            return None;
+        }
+        let texto = value.get("text").and_then(serde_json::Value::as_str)?;
+        Some(self.puntuar(prompt, texto).await)
     }
 
     /// Mide la calidad de una respuesta de un par y la guarda, haya tap o no.
@@ -3831,21 +3942,10 @@ impl IngressState {
     /// querer apagar, y el enrutado por calidad tiene que seguir funcionando sin él. Si las dos
     /// cosas estuvieran atadas, apagar el registro cambiaría a quién se enruta, y eso convierte
     /// un instrumento de observación en un parámetro de comportamiento sin decirlo.
-    fn medir_calidad(
-        &self,
-        prompt: &str,
-        referencia: Option<&str>,
-        peer: &str,
-        status: u16,
-        value: &serde_json::Value,
-    ) {
-        if status >= 400 {
-            return;
-        }
-        let Some(texto) = value.get("text").and_then(serde_json::Value::as_str) else {
+    fn medir_calidad(&self, prompt: &str, referencia: Option<&str>, peer: &str, nota: Option<f32>) {
+        let Some(valor) = nota else {
             return;
         };
-        let valor = self.evaluator.score(prompt, texto);
         // La nota se construye **con su origen**: `PoliticaDeRepartoConReferencia::puntuar` es el
         // unico sitio del repositorio que decide la confianza segun haya referencia o no, y tenerlo
         // en una sola funcion es lo que impide que el nodo y el arnes de medidas la calculen cada
@@ -3918,14 +4018,16 @@ impl IngressState {
                 }
                 match serde_json::from_str::<serde_json::Value>(&response.body) {
                     Ok(value) => {
+                        let nota = self
+                            .nota_de_un_par(&request.prompt, response.status, &value)
+                            .await;
                         self.medir_calidad(
                             &request.prompt,
                             request.referencia.as_deref(),
                             node.as_str(),
-                            response.status,
-                            &value,
+                            nota,
                         );
-                        self.tapar(&request.prompt, node.as_str(), response.status, &value);
+                        self.tapar(&request.prompt, node.as_str(), &value, nota);
                         (response.status, value)
                     }
                     Err(error) => error_body(
@@ -4090,13 +4192,15 @@ impl IngressState {
 
         if self.skill_aggregate.collects_all() && !recogidas.is_empty() {
             if self.skill_aggregate == SkillAggregation::Quality {
-                return self.agregar_por_calidad(
-                    &request.prompt,
-                    &recogidas,
-                    &modelos,
-                    &routing_note,
-                    started,
-                );
+                return self
+                    .agregar_por_calidad(
+                        &request.prompt,
+                        &recogidas,
+                        &modelos,
+                        &routing_note,
+                        started,
+                    )
+                    .await;
             }
             if self.skill_aggregate == SkillAggregation::Vote {
                 // Las confianzas salen de la medida histórica por par: es la misma cifra que
@@ -4396,7 +4500,7 @@ impl IngressState {
     /// corta que la contesta— pero **no es una medida de calidad**: no hay conjunto de tareas con
     /// respuestas de referencia que lo respalde. Está escrito en [`crate::quality`] y en
     /// `docs/targets.md` §2.3.
-    fn agregar_por_calidad(
+    async fn agregar_por_calidad(
         &self,
         prompt: &str,
         recogidas: &[(usize, u16, serde_json::Value)],
@@ -4408,14 +4512,18 @@ impl IngressState {
         // Se puntúa cada respuesta **una sola vez** y se guarda: volver a llamar al juez para el
         // ganador daría el mismo número pero pagaría el recorrido dos veces, y con un juez que no
         // sea puro ni siquiera daría el mismo número.
-        let mut puntuadas: Vec<(usize, u16, f32, &serde_json::Value)> = recogidas
-            .iter()
-            .map(|(index, status, value)| {
-                let texto = value.get("text").and_then(serde_json::Value::as_str);
-                let nota = texto.map_or(0.0, |texto| self.evaluator.score(prompt, texto));
-                (*index, *status, nota, value)
-            })
-            .collect();
+        //
+        // The score of an answer that came from a peer was already computed when it arrived, and
+        // is reused here (prompt 101-bis, D2).
+        let mut puntuadas: Vec<(usize, u16, f32, &serde_json::Value)> =
+            Vec::with_capacity(recogidas.len());
+        for (index, status, value) in recogidas {
+            let nota = match value.get("text").and_then(serde_json::Value::as_str) {
+                Some(texto) => self.puntuar(prompt, texto).await,
+                None => 0.0,
+            };
+            puntuadas.push((*index, *status, nota, value));
+        }
 
         // Orden estable y descendente por nota; a igualdad, el índice más bajo primero. Se ordena
         // el vector en vez de usar `max_by` porque el desempate tiene que ser explícito: dos notas

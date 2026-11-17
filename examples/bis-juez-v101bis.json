@@ -1,0 +1,95 @@
+{
+  "generado_por": "scripts/bis-juez-v101bis.py",
+  "documento": "PROMPT 101-BIS · T6 and T19",
+  "generaciones": 0,
+  "por_que_cero_generaciones": "the pairs are the 840 answers already in examples/emergence-raw-v2.json; the embedding model scores text, it does not generate any",
+  "juez": {
+    "modelo": "sentence-transformers/all-MiniLM-L6-v2",
+    "script": "scripts/embedding_judge_sidecar.py",
+    "hilos_de_calculo": 1,
+    "arranque_s": 17.067,
+    "pares_por_llamada": 1,
+    "llamadas": 840,
+    "calentamiento_descartado": 5
+  },
+  "latencia_por_llamada_ms": {
+    "unidad": "ms per call, one pair per call, round trip over the pipe",
+    "p50": 80.694,
+    "p95": 670.103,
+    "media": 348.601,
+    "maximo": 24289.288,
+    "minimo": 12.28,
+    "n": 840,
+    "repeticion": "one pass over 840 distinct pairs",
+    "un_punto": true,
+    "resolucion": "one pass, so this is a point and not a curve (R195). The p95 of 840 calls rests on the 42 slowest. The machine was shared while it ran: read the latency next to `cpu_de_la_maquina_pct`, as an upper bound under contention"
+  },
+  "llamadas_por_peticion": {
+    "unidad": "trips to the sidecar per forwarded request, --evaluate-quality and tap on",
+    "antes": 3,
+    "despues": 1,
+    "quien_lo_mide": "crates/core/hecate-node/tests/puntuacion_unica.rs: the log of a fake sidecar, 15 trips for 5 requests before the fix and 5 after",
+    "comando": "cargo test -p hecate_node --test puntuacion_unica -- --nocapture"
+  },
+  "coste_del_juez_por_peticion_ms": {
+    "unidad": "ms of judge per forwarded request = calls per request x latency per call",
+    "antes_p50": 242.082,
+    "despues_p50": 80.694,
+    "antes_p95": 2010.31,
+    "despues_p95": 670.103,
+    "que_es": "a product of two measurements, not a measurement of its own"
+  },
+  "utilizacion_durante_la_tanda": {
+    "regla": "R191: the bottleneck is published with the idle resource next to it",
+    "cpu_de_la_maquina_pct": {
+      "medido": true,
+      "unidad": "% of all cores",
+      "media": 69.84,
+      "maximo": 89.54,
+      "muestras": 123
+    },
+    "cpu_del_sidecar": {
+      "medido": true,
+      "unidad": "CPU seconds of the sidecar process / wall seconds = cores busy",
+      "cpu_s": 68.734,
+      "pared_s": 292.828,
+      "nucleos_ocupados": 0.235,
+      "nucleos_de_la_maquina": 16
+    },
+    "gpu_pct": {
+      "medido": true,
+      "unidad": "% GPU utilisation",
+      "media": 0.0,
+      "maximo": 0.0,
+      "muestras": 122
+    },
+    "vram_usada_mib": {
+      "medido": true,
+      "unidad": "MiB",
+      "media": 0.0,
+      "maximo": 0.0,
+      "muestras": 122
+    },
+    "vram_total_mib": 6113.0,
+    "lectura": "the judge runs on one CPU thread; the GPU figure is whatever else the machine was doing, because the sidecar does not use it",
+    "aviso": "another session shares this machine: the CPU of the machine includes its work. The CPU of the sidecar process does not."
+  },
+  "divergencia_entre_jueces": {
+    "que_compara": "the same 840 (answer, reference) pairs scored by the embedding sidecar and by the Jaccard fallback a node uses when the sidecar does not start",
+    "pares": 840,
+    "unidad": "score points in [0, 1]; difference = embeddings - Jaccard",
+    "media_embeddings": 0.4159,
+    "media_jaccard": 0.1064,
+    "diferencia_media": 0.3095,
+    "diferencia_absoluta_media": 0.3107,
+    "diferencia_absoluta_p50": 0.2992,
+    "diferencia_absoluta_p95": 0.5549,
+    "diferencia_absoluta_maxima": 0.9629,
+    "umbral_de_resuelta": 0.7,
+    "resueltas_segun_embeddings": 67,
+    "resueltas_segun_jaccard": 27,
+    "pares_con_veredicto_distinto": 44,
+    "fraccion_con_veredicto_distinto": 0.0524,
+    "por_que_importa": "the score feeds the routing table (`registrar_calidad_con_prompt_y_nota`): two nodes with different judges rank the same peer differently"
+  }
+}
