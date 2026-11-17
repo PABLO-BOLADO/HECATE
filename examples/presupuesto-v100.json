@@ -1,0 +1,73 @@
+{
+ "_about": "R124 y R166: el presupuesto de generacion de la ronda 100, declarado antes de ejecutar y con los tres numeros por bloque. Declarar, ejecutar, devolver: un campo con dos significados es lo que hizo que la ronda 97 publicara 562 sobre 460",
+ "_generated_by": "python scripts/check-presupuesto-v100.py",
+ "ronda": 100,
+ "tickets": [
+  "T61"
+ ],
+ "declaradas": 1040,
+ "ejecutadas": 0,
+ "devueltas": 60,
+ "pendiente_al_cerrar": 980,
+ "bloques": [
+  {
+   "bloque": "A/B del laboratorio · 4 brazos x 140 tareas",
+   "fase": 3,
+   "declaradas": 560,
+   "artefacto": "examples/laboratorio-v100.json",
+   "clave": "tareas_generadas",
+   "ejecutadas": 0,
+   "devueltas": 0,
+   "pendiente": 560,
+   "cumple": false
+  },
+  {
+   "bloque": "concurrencia · 4 niveles x 140 tareas",
+   "fase": 3,
+   "declaradas": 280,
+   "artefacto": "examples/laboratorio-v100.json",
+   "clave": "tareas_generadas_concurrencia",
+   "ejecutadas": 0,
+   "devueltas": 0,
+   "pendiente": 280,
+   "cumple": false
+  },
+  {
+   "bloque": "tokens_por_tarea · dos contratos x 140",
+   "fase": 3,
+   "declaradas": 140,
+   "artefacto": "examples/eficiencia-v100.json",
+   "clave": "tareas_generadas",
+   "ejecutadas": 0,
+   "devueltas": 0,
+   "pendiente": 140,
+   "cumple": false
+  },
+  {
+   "bloque": "versatilidad · el segundo especialista",
+   "fase": 3,
+   "declaradas": 0,
+   "artefacto": "examples/versatilidad-v100.json",
+   "clave": "tareas_generadas",
+   "por_que_cero": "se mide sobre el banco que ya existe: no se generan tareas nuevas (R117)",
+   "ejecutadas": 0,
+   "devueltas": 0,
+   "pendiente": 0,
+   "cumple": true
+  },
+  {
+   "bloque": "margen",
+   "fase": 3,
+   "declaradas": 60,
+   "artefacto": null,
+   "clave": null,
+   "por_que_cero": "se devuelve si no se usa; no se inventa un uso para gastarlo",
+   "devuelta_por": "declarado como margen y devuelto entero: no hay un bloque que lo pida",
+   "ejecutadas": 0,
+   "devueltas": 60,
+   "pendiente": 0,
+   "cumple": true
+  }
+ ],
+ "nota_del_pendiente": "el pendiente de R124 es lo declarado y no ejecutado NI devuelto con un motivo escrito. Un bloque sin artefacto y sin motivo es pendiente, no devuelto: si no, la columna saldria cero por construccion"
+}

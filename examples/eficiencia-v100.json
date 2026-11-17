@@ -1,0 +1,22 @@
+{
+ "_about": "T72: `tokens_por_tarea` tiene 1,8590 de margen y compite con la calidad. No se cablea sin el neto del banco entero (R164)",
+ "_generated_by": "python scripts/eficiencia-v100.py --tokens",
+ "ronda": 100,
+ "tickets": [
+  "T72"
+ ],
+ "generaciones": 0,
+ "medido": false,
+ "estado": "propuesta_con_ADR",
+ "propuesta": {
+  "item": "tokens_por_tarea",
+  "margen_puntos": 1.859,
+  "que_falta": "un contrato de generacion mas corto, medido sobre el **banco entero** de 140 tareas con el juez al lado: bajar tokens puede bajar `calidad_del_banco` y `robustez_en_dificil`, y el neto es lo que decide (R164)",
+  "criterio": "los tokens por tarea bajan y ni `calidad_del_banco` ni `robustez_en_dificil` bajan; si el neto es <= 0 no se cablea",
+  "fecha": "ronda 101",
+  "que_pasa_si_falla": "se publica la bajada de calidad y el item queda como esta, sin cablear (la ronda 95 ya perdio 0,159 por este camino: el formato compra nota y la paga en tokens)",
+  "coste": "12,0 h y 140 generaciones",
+  "comando": "python scripts/eficiencia-v100.py --tokens",
+  "por_que_no_aqui": "necesita el juez sobre 140 tareas dos veces, con el banco sellado: es la forma de trabajo de una ronda, no de un ticket"
+ }
+}

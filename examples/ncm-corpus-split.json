@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 907,
-    "validacion": 101,
+    "train": 918,
+    "validacion": 102,
     "test": 16
   },
   "train": [
@@ -1069,8 +1069,48 @@
       "cubo": 64
     },
     {
+      "ruta": "docs/adr/0244-the-gate-publishes-its-runs.md",
+      "sha256": "a2d6b319afc5cc446464a7291fee933398749060d1b0bc1a367e947036a14cb1",
+      "cubo": 61
+    },
+    {
+      "ruta": "docs/adr/0245-a-saving-is-measured-against-the-frame.md",
+      "sha256": "c91d1347db2386393e80b3b96d682680dad4ebf5d5d6e6c4aace6c5298fc65f5",
+      "cubo": 32
+    },
+    {
+      "ruta": "docs/adr/0246-a-declared-capability-does-not-route.md",
+      "sha256": "f757c15b62d1876edbf9bfc67516ef3bf789ffaacb97dd8c1d98ec20a0cc65f0",
+      "cubo": 34
+    },
+    {
+      "ruta": "docs/adr/0247-a-lot-counts-by-crossings.md",
+      "sha256": "7d1dc6acd17fac0fcf216a76712a809735fe3d41409d8856734a16a9135a4e35",
+      "cubo": 18
+    },
+    {
+      "ruta": "docs/adr/0249-a-bottleneck-carries-its-idle-resource.md",
+      "sha256": "77e44ec69f89fb6931fb477f3a8a4fd0672f1b2d32cfb81e5d49b8a92deca4e3",
+      "cubo": 2
+    },
+    {
+      "ruta": "docs/adr/0250-the-laboratory-declares-its-split.md",
+      "sha256": "bec6dc2d141a3de25c786dae3603929b5fb5ac709b8adf36ba280590352a1f8f",
+      "cubo": 43
+    },
+    {
+      "ruta": "docs/adr/0251-the-audit-publishes-the-orphan-census.md",
+      "sha256": "d3caa3f122381761310e3d2928fe57542d26b127c3b3d6ba8d1b1f4fb1a00f65",
+      "cubo": 71
+    },
+    {
+      "ruta": "docs/adr/0252-the-bottleneck-is-serialisation.md",
+      "sha256": "d65ff1140ef288bbcc4f01e0cf5cf8008ffd1a2522b3697067a10a462504c937",
+      "cubo": 53
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "f4386bcd0e1ce73813f19f1a27bb72a229aa0700994e2400e43519a63baa3649",
+      "sha256": "5b9bd718eb163c775467072f48afe3171853d5160816a0d73b68c47c0981db06",
       "cubo": 0
     },
     {
@@ -2420,7 +2460,7 @@
     },
     {
       "ruta": "docs/operations/auditoria-v100.md",
-      "sha256": "7657a7f3888814f3cd9c94ac04ea8b1f90f2876d3f7971919e555684b81f55da",
+      "sha256": "9197cd948c6330ea00b044d6f54ce24f635885cd6ee6911e575d75459832df66",
       "cubo": 53
     },
     {
@@ -2597,6 +2637,11 @@
       "ruta": "docs/operations/censo-v99.md",
       "sha256": "9787be9f1953d7127aeafb77a46f3be769441b76d6b003a4070698458156ae58",
       "cubo": 59
+    },
+    {
+      "ruta": "docs/operations/cierre-v100.md",
+      "sha256": "261e1d3d40b55539da46cc04365d3849bb3817120fc0512cd0a4b033584907ff",
+      "cubo": 52
     },
     {
       "ruta": "docs/operations/configuracion-del-producto-v91.md",
@@ -3087,6 +3132,11 @@
       "ruta": "docs/operations/fase-20-closures-v99.md",
       "sha256": "60201975e3f61446a6afd54f6cf009a7dfc8f6739f991035c810023c4486f780",
       "cubo": 16
+    },
+    {
+      "ruta": "docs/operations/fase-3-closures-v100-lab.md",
+      "sha256": "5de7deedaf20a1c1e2e3871d17d402d3d2f9e89fb6dea90ba2bb71c987112723",
+      "cubo": 44
     },
     {
       "ruta": "docs/operations/fase-3-closures-v100.md",
@@ -3600,7 +3650,7 @@
     },
     {
       "ruta": "docs/operations/lote1-closures-v100.md",
-      "sha256": "d59085e46592b111b8043e668e4c06d8354c1406655dd2d765a1cdf5b02d0bc0",
+      "sha256": "266542aa2c4a686b85bf5bee25e5f6ca842c13b335befc2481174a987aba2f45",
       "cubo": 73
     },
     {
@@ -3662,6 +3712,11 @@
       "ruta": "docs/operations/parallel-sessions.md",
       "sha256": "ddc23251b879b9dbf5e58e1aee63c71ccc041731fa8d1459afcb648f3bbbdfe0",
       "cubo": 5
+    },
+    {
+      "ruta": "docs/operations/plan-v100.md",
+      "sha256": "ff756d593848942aae5ae4bf03e9b11d562288b0c0753df459779d4206bc308d",
+      "cubo": 22
     },
     {
       "ruta": "docs/operations/politica-activa-v90.md",
@@ -4535,7 +4590,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "009980c7509372a522180e61e7396cc98393af065912531832eb51d31ded53d9",
+      "sha256": "2e88ee649e92a704565338d85f76a36a3011bde14cd40ef0a892827aeed3072e",
       "cubo": 28
     },
     {
@@ -4664,6 +4719,11 @@
       "ruta": "docs/adr/0243-the-book-is-split.md",
       "sha256": "631ec9a49415de459c16425e80300b380ae56cb88c69bf04b33e9134486fb652",
       "cubo": 81
+    },
+    {
+      "ruta": "docs/adr/0248-a-zero-declares-its-class.md",
+      "sha256": "801c817bfb6794542357f959dc7380fc3b27c82f06310e9932821e9cf0c7205e",
+      "cubo": 83
     },
     {
       "ruta": "docs/architecture/cell-health.md",

@@ -1,0 +1,22 @@
+{
+ "_about": "T63 y el criterio de P4: dos celulas en silicios distintos contra la mejor sola. Comparten RAM, bus y planificador, y por eso el agregado puede bajar (R192)",
+ "_generated_by": "python scripts/laboratorio-v100.py --dos-procesos",
+ "ronda": 100,
+ "tickets": [
+  "T63"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "backend": "cuda + cpu",
+ "tokens_s_individual_gpu": 45.652,
+ "tokens_s_individual_cpu": 10.195,
+ "tokens_s_agregado": 15.566,
+ "suma_de_los_individuales": 55.847,
+ "sobrecoste_pct": 72.13,
+ "agregado_sobre_la_mejor_sola": 0.341,
+ "n_celulas": 2,
+ "reparto": "un proceso con las 99 capas en la tarjeta y otro con cero: no comparten VRAM, comparten RAM, bus de memoria y planificador del sistema",
+ "cumple_p4": false,
+ "p4_umbral": 1.05,
+ "si_baja_se_publica": true
+}

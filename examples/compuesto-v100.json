@@ -1,0 +1,22 @@
+{
+ "_about": "T75: el banco compuesto vale 0,0041 y tiene 3,9836 de margen. Un banco nuevo se sella ANTES de medir (R72) y no se construye sabiendo el resultado",
+ "_generated_by": "python scripts/eficiencia-v100.py --compuesto",
+ "ronda": 100,
+ "tickets": [
+  "T75"
+ ],
+ "generaciones": 0,
+ "medido": false,
+ "estado": "propuesta_con_ADR",
+ "propuesta": {
+  "item": "tareas_compuestas_resueltas",
+  "margen_puntos": 3.9836,
+  "que_falta": "un banco compuesto nuevo con >= 3 piezas donde ninguna celula sola resuelva la tarea, sellado **antes** de medir (R72, R116, R117)",
+  "criterio": "el tejido resuelve las tareas compuestas y ninguna celula sola lo hace, con el test binomial publicado y el sello recomputable",
+  "fecha": "rondas 101 a 102",
+  "que_pasa_si_falla": "el item sigue en 0,0041 y su margen de 3,9836 se publica sin cobrar, que es lo que lleva pasando desde la ronda 89",
+  "coste": "40,0 h y un banco nuevo de 244 tareas",
+  "comando": "python scripts/eficiencia-v100.py --compuesto",
+  "por_que_no_aqui": "construir el banco sabiendo el resultado lo invalida: el sello va antes de medir y eso es un trabajo completo, no un anexo"
+ }
+}

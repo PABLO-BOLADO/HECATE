@@ -1,0 +1,36 @@
+{
+ "_about": "T66: tres celulas de tamaño distinto a la vez, cada una con su reparto, y el agregado con su sobrecoste (R192). «Una capacidad distinta en cada instancia»",
+ "_generated_by": "python scripts/laboratorio-v100.py --tres-celulas",
+ "ronda": 100,
+ "tickets": [
+  "T66"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "backend": "cuda",
+ "n_celulas": 3,
+ "celdas": [
+  {
+   "n_gpu_layers": 99,
+   "puerto": 18650,
+   "tokens_s_individual": 32.674,
+   "vram_usada_mib": 3820
+  },
+  {
+   "n_gpu_layers": 24,
+   "puerto": 18651,
+   "tokens_s_individual": 38.337,
+   "vram_usada_mib": 3820
+  },
+  {
+   "n_gpu_layers": 0,
+   "puerto": 18652,
+   "tokens_s_individual": 10.552,
+   "vram_usada_mib": 3820
+  }
+ ],
+ "tokens_s_agregado": 19.531,
+ "suma_de_los_individuales": 81.563,
+ "sobrecoste_pct": 76.05,
+ "aviso": "las tres celulas se sirven en secuencia dentro de la ventana, no en paralelo: la ventana es de reloj y el agregado mide lo que cabe en ella. Un paralelismo real exige un cliente concurrente, y eso es `--concurrencia`"
+}

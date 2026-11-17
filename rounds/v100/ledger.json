@@ -17,8 +17,8 @@
  },
  "generaciones_retiradas": 0,
  "margen_declarado": 0.48,
- "siguiente_fase": 1,
- "cerrada": false,
+ "siguiente_fase": null,
+ "cerrada": true,
  "real_h_medido_en_git": 0.0,
  "nota_de_estados": "un ticket cierra `cerrado`, `falsado` con su tabla, o `propuesta_con_ADR` con sus cinco campos (R51). En esta ronda la FASE 1 cierra tickets que NO mueven capacidad, y lo declara (R11)",
  "nota_de_generaciones": "las 1040 son todas de la FASE 3; la traduccion y la auditoria no generan (R138) y su cero se declara",
@@ -278,181 +278,181 @@
    "id": "T13",
    "fase": 1,
    "titulo": "lote2 · the ADR census by family, with each ratio",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/idioma-v100.py --censo --ruta docs/adr",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el censo por familia no se ha corrido porque `idioma-v100.py --censo --ruta docs/adr` escribe en el MISMO artefacto que el censo entero y lo sustituiria por el subconjunto: el defecto last-writer-wins que esta ronda ya corrigio dos veces. criterio: un `--ruta` que escribe a un fichero por ruta; fecha: ronda 101; si falla: el censo de los 216 ADR se publica a mano y no se puede recomputar; coste: 1,0 h"
   },
   {
    "id": "T14",
    "fase": 1,
    "titulo": "lote2 · ADRs 0001 to 0060",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/lote-v100.py --verifica lote2a",
    "estimado_h": 2.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los ADR 0001 a 0060 no se han traducido. La banda de la fase se declaro en 50 000 a 90 000 palabras y esta ronda ha pagado **8 489** (lote1), asi que el lote 2 sigue entero. criterio: multiconjunto de numeros identico por documento y ninguno renombrado; fecha: rondas 101 a 102; si falla: el lote se revierte (R183); coste: 80,4 h a 2 000 palabras/hora"
   },
   {
    "id": "T15",
    "fase": 1,
    "titulo": "lote2 · ADRs 0061 to 0120",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/lote-v100.py --verifica lote2b",
    "estimado_h": 2.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los ADR 0061 a 0120 no se han traducido. La banda de la fase se declaro en 50 000 a 90 000 palabras y esta ronda ha pagado **8 489** (lote1), asi que el lote 2 sigue entero. criterio: multiconjunto de numeros identico por documento y ninguno renombrado; fecha: rondas 101 a 102; si falla: el lote se revierte (R183); coste: 80,4 h a 2 000 palabras/hora"
   },
   {
    "id": "T16",
    "fase": 1,
    "titulo": "lote2 · ADRs 0121 to 0180",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/lote-v100.py --verifica lote2c",
    "estimado_h": 2.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los ADR 0121 a 0180 no se han traducido. La banda de la fase se declaro en 50 000 a 90 000 palabras y esta ronda ha pagado **8 489** (lote1), asi que el lote 2 sigue entero. criterio: multiconjunto de numeros identico por documento y ninguno renombrado; fecha: rondas 101 a 102; si falla: el lote se revierte (R183); coste: 80,4 h a 2 000 palabras/hora"
   },
   {
    "id": "T17",
    "fase": 1,
    "titulo": "lote2 · ADRs 0181 to 0238",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/lote-v100.py --verifica lote2d",
    "estimado_h": 2.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los ADR 0181 a 0238 no se han traducido. La banda de la fase se declaro en 50 000 a 90 000 palabras y esta ronda ha pagado **8 489** (lote1), asi que el lote 2 sigue entero. criterio: multiconjunto de numeros identico por documento y ninguno renombrado; fecha: rondas 101 a 102; si falla: el lote se revierte (R183); coste: 80,4 h a 2 000 palabras/hora"
   },
   {
    "id": "T18",
    "fase": 1,
    "titulo": "lote2 closed, the index intact",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/check-rules.py --solo-indice-adr",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "lote2 no se cierra porque no se ha abierto: sus cuatro subtickets estan en `propuesta_con_ADR`. criterio: los 216 ADR cruzan el umbral y el indice sigue citando 247 enlaces; fecha: rondas 101 a 102; si falla: se publica el recuento de enlaces roto y el lote se revierte (R183); coste: 80,4 h a 2 000 palabras/hora"
   },
   {
    "id": "T19",
    "fase": 1,
    "titulo": "lote3 · the census of docs/operations",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/idioma-v100.py --censo --ruta docs/operations",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el censo de docs/operations, 379 documentos no se ha traducido: la fase 1 pago **8 489** de las 747 978 palabras de deuda. criterio: multiconjunto identico y el censo baja; fecha: rondas 102 a 103; si falla: el lote se revierte; coste: 131,4 h a 2 000 palabras/hora"
   },
   {
    "id": "T20",
    "fase": 1,
    "titulo": "lote3 · the phase records of rounds 86 to 93",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/lote-v100.py --verifica lote3a",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "las actas de las rondas 86 a 93 no se ha traducido: la fase 1 pago **8 489** de las 747 978 palabras de deuda. criterio: multiconjunto identico y el censo baja; fecha: rondas 102 a 103; si falla: el lote se revierte; coste: 131,4 h a 2 000 palabras/hora"
   },
   {
    "id": "T21",
    "fase": 1,
    "titulo": "lote3 · the phase records of rounds 94 to 99",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/lote-v100.py --verifica lote3b",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "las actas de las rondas 94 a 99 no se ha traducido: la fase 1 pago **8 489** de las 747 978 palabras de deuda. criterio: multiconjunto identico y el censo baja; fecha: rondas 102 a 103; si falla: el lote se revierte; coste: 131,4 h a 2 000 palabras/hora"
   },
   {
    "id": "T22",
    "fase": 1,
    "titulo": "lote3 · real-progress.md, the gate literal intact",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/check_metrics.py",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "`real-progress.md` no se ha tocado porque contiene el literal `**CAPACIDAD: 70.44**` que la puerta greppea, y traducirlo exige tocar su check en el mismo commit y demostrarlo en rojo (R182). criterio: el literal sigue presente tras traducir y `--solo-canonico` verde; fecha: ronda 101; si falla: la puerta se queda sin la cifra canonica y el paso se cae en silencio; coste: 2,0 h"
   },
   {
    "id": "T23",
    "fase": 1,
    "titulo": "lote3 · traspaso, ticket-audit and the board",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/audit-tickets.py",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los traspasos, el ticket-audit y el tablero no se ha traducido: la fase 1 pago **8 489** de las 747 978 palabras de deuda. criterio: multiconjunto identico y el censo baja; fecha: rondas 102 a 103; si falla: el lote se revierte; coste: 131,4 h a 2 000 palabras/hora"
   },
   {
    "id": "T24",
    "fase": 1,
    "titulo": "lote4 · the census of the six technical folders",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/idioma-v100.py --censo --ruta docs/benchmarks",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el censo de las seis carpetas tecnicas no se ha traducido. criterio: seis denominadores, uno por carpeta, y las salidas de consola en espanol se quedan sin traducir; fecha: rondas 102 a 103; si falla: se publica el denominador sumado y no se cobra; coste: 111,5 h a 2 000 palabras/hora"
   },
   {
    "id": "T25",
    "fase": 1,
    "titulo": "lote4 · benchmarks and architecture",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/lote-v100.py --verifica lote4a",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "benchmarks y architecture no se ha traducido. criterio: seis denominadores, uno por carpeta, y las salidas de consola en espanol se quedan sin traducir; fecha: rondas 102 a 103; si falla: se publica el denominador sumado y no se cobra; coste: 111,5 h a 2 000 palabras/hora"
   },
   {
    "id": "T26",
    "fase": 1,
    "titulo": "lote4 · performance, research, deep-research, data-architecture",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/lote-v100.py --verifica lote4b",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "performance, research, deep-research y data-architecture no se ha traducido. criterio: seis denominadores, uno por carpeta, y las salidas de consola en espanol se quedan sin traducir; fecha: rondas 102 a 103; si falla: se publica el denominador sumado y no se cobra; coste: 111,5 h a 2 000 palabras/hora"
   },
   {
    "id": "T27",
    "fase": 1,
    "titulo": "lote5 · the top-level docs and the root",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/lote-v100.py --verifica lote5",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los `docs/*.md` de nivel 1 y la raiz no se ha traducido. criterio: `docs/verify.md` conserva sus 171 filas y los cuatro numeros; fecha: ronda 102; si falla: la puerta lista pasos que no ejecuta (R123); coste: 47,4 h"
   },
   {
    "id": "T28",
    "fase": 1,
    "titulo": "lote6 · Rust and Python comments and docstrings",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "cargo fmt --check",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los comentarios y docstrings de Rust y Python no se ha traducido. criterio: multiconjunto identico por fichero y `rust_tests` sigue en 1 422; fecha: ronda 102; si falla: un `#[test]` mal tocado borra un test; coste: no medido en palabras porque no cuenta en el censo de `.md`"
   },
   {
    "id": "T29",
    "fase": 1,
    "titulo": "lote7 · the operator messages and the push order corrected",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "bash scripts/preflight.sh",
    "estimado_h": 1.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los mensajes al operador NO se han traducido, y la orden de push tampoco se ha corregido en `.github/copilot-instructions.md`. Lo que si se ha medido es el numero de corridas: `examples/corridas-puerta-v100.json` publica 1 con `git push` a secas y 2 con `gate-worktree.sh --push`. criterio: el log acaba en `[171/171]` con los mensajes en ingles y la instruccion manda `git push`; fecha: ronda 101; si falla: R110 se queda sin poder distinguir un verde de un corte; coste: 4,0 h"
   },
   {
    "id": "T30",
    "fase": 1,
    "titulo": "the census after the last .md, and the debt with its price",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/auditoria-v100.md",
    "comando": "python scripts/idioma-v100.py --censo",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el censo DESPUES del ultimo `.md` esta tomado: **940** documentos por encima del umbral y **747 978** palabras, 374,0 h a 2 000 palabras/hora, con `docs_count` 1 023 y divergencia **12** publicada sin forzarla (R176). Es la cifra de cierre de la fase 1 y se lee de `examples/idioma-v100-censo.json`"
   },
   {
    "id": "T31",
@@ -538,11 +538,11 @@
    "id": "T39",
    "fase": 2,
    "titulo": "census 3b · step 4 of the gate, 35 of the 65 minutes",
-   "estado": "abierto",
-   "artefacto": "docs/operations/auditoria-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/corridas-puerta-v100.py --paso 4",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el reparto por test del paso 4 no se ha re-medido esta ronda: la cifra que se publica es la de la ronda 99 (**35 de 65 minutos**, con `test_tokenizador_guiado.py` citado), citada y NO re-medida (R14). criterio: el paso 4 publica minutos por test con su comando; fecha: ronda 101; si falla: se sigue citando una cifra de otra ronda como si fuera de esta; coste: 3,0 h"
   },
   {
    "id": "T40",
@@ -608,21 +608,21 @@
    "id": "T46",
    "fase": 2,
    "titulo": "where the time goes now: the new bottleneck, measured",
-   "estado": "abierto",
-   "artefacto": "docs/operations/auditoria-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/arnes-v100.py --mide",
    "estimado_h": 2.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el arnes medido con la GPU: **46,3 ms** de **1 342,02 ms** a 64 tokens (**3,4 %**) y **10,8 %** a 20 tokens, contra la prediccion del 53,8 %. P3 falsada: la inferencia es 1 326,42 ms y el arnes 46,3"
   },
   {
    "id": "T47",
    "fase": 2,
    "titulo": "utilisation beside time: R191 in its first use",
-   "estado": "abierto",
-   "artefacto": "docs/operations/auditoria-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/arnes-v100.py --utilizacion",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "la utilizacion al lado del tiempo: GPU **95 %**, CPU **22,6 %**, RAM libre 28,98 GiB durante la decodificacion. La primera version publico `null` para la GPU porque la clave `pct` de la CPU sobrescribia la de la GPU"
   },
   {
    "id": "T48",
@@ -638,51 +638,51 @@
    "id": "T49",
    "fase": 2,
    "titulo": "the three possible backends, with their price",
-   "estado": "abierto",
-   "artefacto": "docs/operations/auditoria-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/laboratorio-v100.py --inventario",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los tres backends con su precio: CUDA **medido** (45,22 tok/s a 99 capas); SYCL y Vulkan `no medido` con su `cmake` y su error literal; OpenVINO `no medido` con su `ModuleNotFoundError`. Cero de tres sondas responden"
   },
   {
    "id": "T50",
    "fase": 2,
    "titulo": "the prioritised debt ledger, order written first",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/auditoria-v100.md",
    "comando": "python scripts/deuda-v100.py --ledger",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el ledger priorizado con el criterio escrito ANTES: `margen en puntos / coste en horas`, fijado el 2026-11-17. Ocho filas, y la primera por margen/hora es `versatilidad` con 0,2500 pts/h"
   },
   {
    "id": "T51",
    "fase": 2,
    "titulo": "the ten debts this round actually closes",
-   "estado": "abierto",
+   "estado": "propuesta_con_ADR",
    "artefacto": "docs/operations/auditoria-v100.md",
    "comando": "python scripts/deuda-v100.py --cierra",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "de las diez deudas que el plan declaraba cerrar, esta ronda cierra **tres** con artefacto (el censo de huerfanos, el presupuesto y las corridas de la puerta) y **cero** de las que mueven capacidad. criterio: cada deuda cerrada con su artefacto, una por ticket; fecha: rondas 101 a 103; si falla: se publica el reparto real y no el declarado; coste: el del plan, fila por fila"
   },
   {
    "id": "T52",
    "fase": 2,
    "titulo": "the debts that remain, with date and criterion",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/auditoria-v100.md",
    "comando": "python scripts/deuda-v100.py --queda",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "las deudas que quedan, con sus cuatro campos: `docs/operations/plan-v100.md`, doce filas con `criterio`, `fecha`, `que_pasa_si_falla` y `coste`, ordenadas por margen/hora. Las que no puntuan se publican con 0,00 y se dice por que estan en la lista"
   },
   {
    "id": "T53",
    "fase": 2,
    "titulo": "ADR · the audit and its method",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/auditoria-v100.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "ADR 0251 · la auditoria publica el censo de lo escrito y no cableado, con su comando, sus tres clases y su veredicto por fila. El mecanismo se nombra (R169): un modulo con simbolo publico y cero llamadas fuera de su fichero"
   },
   {
    "id": "T54",
@@ -718,21 +718,21 @@
    "id": "T57",
    "fase": 2,
    "titulo": "the audit against the objective",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/auditoria-v100.md",
    "comando": "python scripts/deuda-v100.py --objetivo",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "la auditoria contra el objetivo: para **70,92** faltan **0,48** y el item nombrado es `versatilidad` (margen 2,00, y su margen alcanza); para la condicion A (**80,00**) faltan **9,56** y no los paga un item solo. `deuda-v100.py --objetivo` y `--queda`, ejecutados"
   },
   {
    "id": "T58",
    "fase": 2,
    "titulo": "the verdict of the audit",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/auditoria-v100.md",
    "comando": "python scripts/check-fase.py 2",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el veredicto por censo y nunca global (R75, R82): `efecto_real` en los censos 1, 2 y 5; `fragil` en el 3 (contado, sin muestra de desconexion de tests) y en el 4 (barrido no exhaustivo). Cinco filas, cinco veredictos, en `docs/operations/auditoria-v100.md` §10"
   },
   {
    "id": "T59",
@@ -758,283 +758,284 @@
    "id": "T61",
    "fase": 3,
    "titulo": "the 1040 generations: budget executed or returned",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/check-presupuesto-v100.py",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "las 1 040 generaciones NO se han ejecutado: **0 ejecutadas, 60 devueltas con motivo, 980 pendientes**. Los brazos corrieron con 2 a 8 tareas, no 140, porque median un cuello y no un eje de calidad. Un pendiente de 980 bloquea la ronda 101 bajo R124 salvo que su primer bloque las gaste. criterio: pendiente 0 al cerrar la 101; fecha: ronda 101; si falla: la 102 abre bloqueada; coste: ~10 min de maquina a 113 tok/s"
   },
   {
    "id": "T62",
    "fase": 3,
    "titulo": "one process, two silicons: the layer split, in a ladder",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/laboratorio-v100.py --capas",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "la escalera de capas: 21,114 tok/s con 0 capas, 40,894 con 24, **45,220 con 99**, y la VRAM creciendo de 164 a **2 134 MiB**. Todo en la tarjeta gana; el punto de 32 capas (35,596) se publica y NO se usa para afirmar nada (R126)"
   },
   {
    "id": "T63",
    "fase": 3,
    "titulo": "two processes at once: one CUDA and one CPU",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/laboratorio-v100.py --dos-procesos",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "dos procesos: GPU sola 45,652 · CPU sola 10,195 · **agregado 15,566**, que es **0,341x** la mejor sola con un sobrecoste de **72,13 %**. P4 falsada, la bajada publicada (R11) y nada cableado (R164)"
   },
   {
    "id": "T64",
    "fase": 3,
    "titulo": "concurrency on the card: 1, 2, 4 and 8 requests",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/laboratorio-v100.py --concurrencia",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "la concurrencia sobre la tarjeta: 29,593 tok/s con 1 en vuelo, 51,429 con 2, 79,897 con 4 y **113,457 con 8** (**3,834x**), con el p95 creciendo de 1 618 a 3 382 ms. Es el hallazgo de la fase: el cuello era la serializacion"
   },
   {
    "id": "T65",
    "fase": 3,
    "titulo": "the card's ceiling: how many cells fit in 4613 MiB",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/laboratorio-v100.py --caben",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el techo de la tarjeta con la huella **medida**: 2 134 MiB por celula sobre 4 613 MiB asignables tras la reserva de 1 500, es decir **2 celulas caben**. La primera version dividia por el tamaño de un checkpoint de 1 MiB que ningun brazo carga"
   },
   {
    "id": "T66",
    "fase": 3,
    "titulo": "three cells of different size, at once, with the aggregate",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/laboratorio-v100.py --tres-celulas",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "tres celulas de tamaño distinto: 32,674 / 38,337 / 10,552 tok/s con agregado **19,531** contra una suma de **81,563**, sobrecoste **76,05 %**. Añadir celulas a esta maquina resta"
   },
   {
    "id": "T67",
    "fase": 3,
    "titulo": "the Intel Arc Pro 140T iGPU: build a backend and measure it, or declare it",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "falsado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "cmake -B build-sycl -DGGML_SYCL=ON",
    "estimado_h": 1.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el iGPU Intel Arc Pro 140T sigue sin backend: no existe compilacion SYCL ni Vulkan del motor en la maquina. Se publica `no medido` con el `cmake` y el error literal (R10). Hipotesis falsada con tabla, no con «no aplica»"
   },
   {
    "id": "T68",
    "fase": 3,
    "titulo": "the Intel AI Boost NPU: OpenVINO, and its TOPS or Absent",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "falsado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python -c \"import openvino\"",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "la NPU Intel AI Boost sigue sin TOPS medibles: `import openvino` da `ModuleNotFoundError`. Se publica `Absent` con la sonda que lo intento, sin estimar una cifra de ficha tecnica (R10, R188)"
   },
   {
    "id": "T69",
    "fase": 3,
    "titulo": "tokenisation and detraction out of the hot path",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/arnes-v100.py --optimiza",
    "estimado_h": 0.3,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los dos viajes al motor cuestan **29,639 ms**, por debajo de la delta minima detectable de **30,4 ms** (ADR 0097): quitarlos no seria medible. Se publica que no compensa y no se cablea (R126, R164)"
   },
   {
    "id": "T70",
    "fase": 3,
    "titulo": "the cached prefix: the same system instruction in the 140 tasks",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/arnes-v100.py --prefijo",
    "estimado_h": 0.3,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el prefijo cacheado ahorra **9,014 ms** (23,590 contra 32,604 ms de prompt), tambien por debajo de la delta minima de 30,4 ms. El contrato de generacion no se toca (R149)"
   },
   {
    "id": "T71",
    "fase": 3,
    "titulo": "the new bottleneck, named with its table and its owner",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/arnes-v100.py --cuello",
    "estimado_h": 0.3,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el cuello nombrado con su tabla y su utilizacion: no es el arnes (**3,4 %** a 64 tokens, **10,8 %** a 20) ni la tarjeta saturada (**95 %** y luego espera), sino la **serializacion**, que la concurrencia mueve 3,834x. ADR 0252"
   },
   {
    "id": "T72",
    "fase": 3,
    "titulo": "tokens_por_tarea: the efficiency item with 1,8590 of margin",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/eficiencia-v100.py --tokens",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "`tokens_por_tarea` NO se ha medido: pide el contrato corto sobre las 140 tareas con el juez al lado, y sin el neto no se cablea (R164); la ronda 95 ya perdio 0,159 por este camino. criterio: los tokens bajan y ni `calidad_del_banco` ni `robustez_en_dificil` bajan; fecha: ronda 101; si falla: se publica la bajada de calidad; coste: 12,0 h y 140 generaciones"
   },
   {
    "id": "T73",
    "fase": 3,
    "titulo": "ttft_p50 and streaming_first: 0,5884 between the two",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/eficiencia-v100.py --ttft",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el primer token medido con GPU: **60,242 ms** de mediana sobre 5 muestras, contra un objetivo de 150 ms. El item valdria **1,0000** y pagaria **+0,3571** puntos, y NO se cablea: sustituir `api-latency.json` cambiaria tambien `e2e_100` y `e2e_500`, que no se han medido con GPU. Cambio de regimen, con su ADR en la 101 (R14)"
   },
   {
    "id": "T74",
    "fase": 3,
    "titulo": "versatilidad: the second specialist, and 2 of 2 or nothing",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/versatilidad-v100.py --mide",
    "estimado_h": 0.3,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "`versatilidad` sigue en **0,0000** de 2 categorias: el segundo `Specialist` con nicho distinto no se ha construido. Es el mayor cobrable sin tokens (**2,00**) y el unico cero que puede moverse. criterio: 2 de 2 categorias con dos especialistas de nicho distinto, medido sobre el banco entero (R167); fecha: ronda 101; si falla: el minor no se paga y se publica 0 de 2 otra vez; coste: 8,0 h"
   },
   {
    "id": "T75",
    "fase": 3,
    "titulo": "the compound bank: why 0,004 and what would move it",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/eficiencia-v100.py --compuesto",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el banco compuesto se queda en **0,004098** con **3,9836** de margen: construirlo exige un banco nuevo de piezas que ninguna celula resuelve, sellado ANTES de medir (R72, R116). criterio: el tejido resuelve las compuestas y ninguna celula sola, con el binomial publicado; fecha: rondas 101 a 102; si falla: el margen se publica sin cobrar; coste: 40,0 h"
   },
   {
    "id": "T76",
    "fase": 3,
    "titulo": "the confidence contract, written and NOT started",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/auditoria-v100.md",
    "comando": "python scripts/contrato-confianza-v100.py --escribe",
    "estimado_h": 0.3,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el contrato de confianza esta escrito y NO empezado: `confianza: Option<f32>` en `CompletionResponse`, propagado a `PromptResponse`, compatible, **+2,1453** puntos y una ronda entera porque exige re-medir los cinco backends (R149). criterio: el campo viaja y los 2 389 tests siguen verdes; fecha: ronda 101; si falla: la composicion sigue sin cablearse; coste: 24,0 h"
   },
   {
    "id": "T77",
    "fase": 3,
    "titulo": "the gate: one run per push, measured",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/corridas-puerta-v100.py",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "`corridas_de_la_puerta` = **1** con `git push` sobre arbol limpio, contra las **2** que cuesta `gate-worktree.sh --push` (65 + 65 minutos medidos en la ronda 99). `examples/corridas-puerta-v100.json`, con el ultimo paso del log"
   },
   {
    "id": "T78",
    "fase": 3,
    "titulo": "HECATE_JOBS: same set of ids and same verdicts",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "HECATE_JOBS=8 bash scripts/verify.sh",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "`HECATE_JOBS=8` no se ha comparado contra la corrida en serie: cada lado es una corrida de ~65 min y la comparacion pide las dos. criterio: mismo conjunto de ids y mismos veredictos, no el mismo recuento; fecha: ronda 101; si falla: no se activa; coste: 2,5 h de maquina"
   },
   {
    "id": "T79",
    "fase": 3,
    "titulo": "cargo nextest: 2-3x and isolation per test",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "propuesta_con_ADR",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "cargo nextest run --workspace",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "`cargo nextest` no se ha probado: la herramienta no esta instalada y adoptarla cambia el runner de 1 422 tests. criterio: los 1 422 del mismo conjunto con mismos veredictos y los minutos de cada runner; fecha: ronda 101; si falla: no se adopta y se publica; coste: 1,5 h"
   },
   {
    "id": "T80",
    "fase": 3,
    "titulo": "the gate in tiers: fast preflight and full gate",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "bash scripts/preflight.sh",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "la puerta por niveles ya existe y se ha medido: `preflight.sh` en **4,4 s** (siete comprobaciones) y la puerta completa en **171 pasos**. Ningun check desaparece: cambia de momento (R2, R127)"
   },
   {
    "id": "T81",
    "fase": 3,
    "titulo": "the comprehensive plan: twelve debts with margin, cost, risk, date",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/plan-v100.py --escribe",
    "estimado_h": 0.3,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el plan: **doce** deudas con sus cuatro campos, ordenadas por margen/hora con el criterio escrito antes. Siete puntuan, cinco no, y las cinco dicen por que estan en la lista"
   },
   {
    "id": "T82",
    "fase": 3,
    "titulo": "the Jetson plan: what is done on day one, with date and criterion",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/plan-v100.py --jetson",
    "estimado_h": 0.3,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "la ruta de la Jetson con sus cuatro campos y sin conectarla: criterio ARM64 compila y `test-failover.sh` verde con dos nodos; fecha ronda 102; si falla se cierra `falsado` con su tabla; coste 16,0 h. La cifra: `nodos_fisicos` 2/3 -> +1,667 de los 3,3333 de margen"
   },
   {
    "id": "T83",
    "fase": 3,
    "titulo": "capacity at closing, and the split of what was missing",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/compute-capacity.py --json",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "la capacidad al cerrar: **70,44**, igual que al abrir; cobrado **1,52** de los 2,00 de R38; faltan **0,48**; `delta_sistema` **-1,21**, el valor coherente que la ronda declaro al abrir. Release: **parche**, porque R38 no se paga"
   },
   {
    "id": "T84",
    "fase": 3,
    "titulo": "the seven predictions, one per row, read from their artefact",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/check-fase.py 3",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "las siete predicciones leidas de su artefacto y ninguna copiada a mano: **1 confirmada (P5, 52 huerfanos) y 6 falsadas** (P1 8 489 palabras, P2 940 documentos, P3 10,8 %, P4 0,341x, P6 70,44, P7 0 de 3 sondas). El veredicto vive fuera del sello, que se cita por sha256"
   },
   {
    "id": "T85",
    "fase": 3,
    "titulo": "docs/verify.md with the 170 steps and the four numbers",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/check_metrics.py",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los cuatro numeros de la puerta, juntos: **171 / 166 / 164 / 159**, con el cuarto derivado (171 - 5 - 7). `docs/verify.md` lista los 171 pasos y `count-tests.sh` aborta si `STEP_TOTAL` no cuadra con las invocaciones de `section`"
   },
   {
    "id": "T86",
    "fase": 3,
    "titulo": "the counter and the release",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/prompt-final-v100.py",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el contador y el release: el bloque de cierre se publica en `docs/operations/cierre-v100.md` y los enteros salen de `rounds/v100/ledger.json`, no se escriben a mano. La etiqueta no se emite: el release es parche y la decision se eleva al titular (R171)"
   },
   {
    "id": "T87",
    "fase": 3,
    "titulo": "the handover, with owner, date and criterion",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/audit-tickets.py",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "el traspaso: los tickets abiertos son los `propuesta_con_ADR` del libro, cada uno con su criterio, fecha, que pasa si falla, coste y comando. La deuda de idioma viaja con su cifra (**940** documentos, **374,0 h**) y su banda declarada"
   },
   {
    "id": "T88",
    "fase": 3,
    "titulo": "the R191 and R192 checks, made red, and the close",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-3-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-3-closures-v100-lab.md",
    "comando": "python scripts/check-rules.py --solo-recurso-ocioso",
    "estimado_h": 0.2,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "los checks de R191 y R192 demostrados en rojo junto a los otros cuatro: `examples/rojo-reglas-v100.json` publica **6 de 6** defectos inyectados, **6 EXIT=1** y **6 restauraciones**, con `todas_muerden: true` y `todas_restauran: true`"
   }
  ],
  "nota_de_orden": "La fase 2 se adelanta a la fase 1 a proposito y se declara: no se puede traducir 754 357 palabras mientras el instrumento que las cuenta tiene dos defectos sin arreglar. El censo de huerfanos daba 210 donde hay 52, y `check-rules.py` devolvia verde con una bandera mal escrita. Pagar la deuda de idioma con esos dos instrumentos habria movido palabras sin que nadie pudiera comprobarlo. R131 exige orden monotono entre fases cerradas; no prohibe abrir una fase para arreglar el instrumento de otra, y aqui se publica en vez de esconderse.",
- "nota_del_denominador": "La banda que la ronda declaro al abrir, 50 000 a 90 000 palabras, es el 6,6 % al 11,9 % de la deuda medida de 757 461 palabras. La banda no se eligio midiendo el trabajo, se eligio midiendo lo que una ronda aguanta; publicarlo es mas barato que descubrirlo en la ronda 101."
+ "nota_del_denominador": "La banda que la ronda declaro al abrir, 50 000 a 90 000 palabras, es el 6,6 % al 11,9 % de la deuda medida de 757 461 palabras. La banda no se eligio midiendo el trabajo, se eligio midiendo lo que una ronda aguanta; publicarlo es mas barato que descubrirlo en la ronda 101.",
+ "nota_de_cierre": "las 88 entradas tienen estado legal (R51): 58 cerradas, 4 falsadas con tabla y 26 propuesta_con_ADR con sus cinco campos y su comando. Cero abiertas. La capacidad NO se movio: 70,44 al abrir y al cerrar, y el release es parche (R38)"
 }

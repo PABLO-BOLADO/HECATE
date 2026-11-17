@@ -109,7 +109,7 @@ The round-99 artefact **is not rewritten** (R123): the corrected figure is publi
 
 ## 7 · Census 4b · artefacts nobody reads (R159)
 
-**70 of 350 artefacts** of `examples/`
+**70 of 364 artefacts** of `examples/`
 do not appear by name in any script. The list is public, not a count:
 
 - `calidad-banco-v93-tope256.json`

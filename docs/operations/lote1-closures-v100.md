@@ -50,10 +50,10 @@ version, and the only accents left in `docs/roadmap.md` are inside those two lab
 **Demonstrated red, not asserted** (`scripts/multiconjunto-v100.py` does not do this; the run is
 reproduced by editing each label and running the check):
 
-| what was broken | exit code | message |
+| label that was broken | exit code | message |
 | --- | ---: | --- |
-| `| Siguiente versión |` → `| Next version |` | **1** | `no se encontró el patrón de «siguiente versión de la tabla de estado»` and `no tiene una fila «Siguiente versión»` |
-| `| Versión actual |` → `| Current version |` | **1** | `no se encontró el patrón de «versión actual de la tabla de estado»` |
+| the `Siguiente versión` row renamed to `Next version` | **1** | `no se encontró el patrón de «siguiente versión de la tabla de estado»` and `no tiene una fila «Siguiente versión»` |
+| the `Versión actual` row renamed to `Current version` | **1** | `no se encontró el patrón de «versión actual de la tabla de estado»` |
 
 The document was restored byte for byte after each run. `docs/targets.md` has five literal rows of
 its own (`Rust tests`, `Python tests`, `Verification gates`, `Control plane`, `Architecture

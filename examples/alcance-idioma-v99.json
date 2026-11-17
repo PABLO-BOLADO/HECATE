@@ -31,17 +31,17 @@
    "existe": true,
    "umbral": 0.0005,
    "secuencias": 18,
-   "versionados": 1029,
-   "abre": 1029,
+   "versionados": 1035,
+   "abre": 1035,
    "por_que": "`_idioma_por_vocabulario()` llama a `_documentos_en_espanol()`, que recorre `git ls-files *.md` entero: la regla NO se limita al baseline (D99-L1)",
-   "por_encima_del_umbral": 942,
+   "por_encima_del_umbral": 940,
    "nuevos_fuera_del_baseline": 0,
    "primeros_nuevos": []
   }
  },
  "documentos_abiertos_por_el_check": {
   "R170": 1,
-  "R178": 1029,
+  "R178": 1035,
   "por_que_dos_y_no_uno": "publicar un solo numero para `el control del idioma` repetiria el defecto que el campo existe para cerrar: los dos checks abren conjuntos distintos (R159, R180.1)"
  },
  "documentos_declarados_traducidos": {
@@ -49,14 +49,14 @@
   "por_que": "R170 trabaja sobre lo que el artefacto declara traducido, y hoy declara un documento de la ronda 96 (D99-L2)"
  },
  "los_dos_denominadores": {
-  "censo_md_versionados": 1029,
-  "metrics_docs_count": 1017,
+  "censo_md_versionados": 1035,
+  "metrics_docs_count": 1023,
   "divergencia": 12,
   "por_que_no_coinciden": "`docs_count` cuenta `docs/**/*.md`; el censo cuenta todo `.md` versionado. Forzar la igualdad seria elegir el denominador despues de ver el numerador (R176)"
  },
  "banderas_unicas": {
-  "unicas": 66,
-  "suelo": 66,
+  "unicas": 72,
+  "suelo": 72,
   "por_que_el_suelo_es_este": "es el recuento de hoy: anadir una regla sube el suelo, perder una lo baja y la puerta lo dice (R182.3)",
   "banderas": [
    "ablacion-nombrada",
@@ -70,6 +70,7 @@
    "cadencia-push",
    "check-en-el-mismo-commit",
    "cifra-unica",
+   "clase-del-cero",
    "cobertura-denominador",
    "commit-fase",
    "composicion-preserva",
@@ -86,8 +87,10 @@
    "corridas-de-la-puerta",
    "coste-con-alcance",
    "cota-inferior",
+   "cruce-del-umbral",
    "cuello-con-tabla",
    "curva-calidad-tokens",
+   "declarado-no-enruta",
    "dos-condiciones",
    "eje-no-invertido",
    "etiqueta-humana",
@@ -102,9 +105,11 @@
    "instrumento-declarado",
    "instrumento-del-producto",
    "item-con-cola",
+   "laboratorio",
    "latencia-rango",
    "margen-con-unidad",
    "meta-con-unidad",
+   "modulos-huerfanos",
    "neto-del-banco",
    "orden-fases",
    "palanca-cableada",
@@ -112,6 +117,7 @@
    "presupuesto-generacion",
    "presupuesto-repartido",
    "puerta-worktree",
+   "recurso-ocioso",
    "reglas-gobiernan",
    "resolucion-eje",
    "ruta-con-fecha",
@@ -135,5 +141,5 @@
   "que_faltaba_y_que_se_publica": "El MECANISMO de R178 ya abria los 1 008; lo que no existia era el CAMPO que lo publica. R180.1 no se cumple por abrir mas documentos, se cumple por declarar cuantos abre cada check. Este artefacto lo declara por primera vez (D99-L1).",
   "lo_que_sigue_faltando": "R170 abre 1, y lo abre de `traduccion-v96.json`: su censo es de la ronda 96 (D99-L2, D99-L3). Eso no lo arregla R180, lo arregla un `traduccion-v99.json`."
  },
- "sello": "26f72f8572182626de01976fb683b7bac50bf4fd69a0271ceaefcedf6b902641"
+ "sello": "c5c203843ca5df5a797a17de65d5e7ef7a2772fed1cb4915667deee681559335"
 }

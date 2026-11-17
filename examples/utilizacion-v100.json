@@ -1,0 +1,22 @@
+{
+ "_about": "R191: un cuello se mide con el recurso ocioso al lado. Esta es la tabla que convierte «candidato» en «cuello»",
+ "_generated_by": "python scripts/arnes-v100.py --utilizacion",
+ "ronda": 100,
+ "tickets": [
+  "T47"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "backend": "cuda",
+ "peticiones": 8,
+ "tokens_s_mediana": 57.469,
+ "duracion_media_ms": 1156.383,
+ "muestras": 9,
+ "gpu_pct_mediana": 95,
+ "gpu_pct_max": 97,
+ "cpu_pct_mediana": 22.6,
+ "ram_libre_gib_mediana": 28.98,
+ "vram_usada_mib_mediana": 2138,
+ "metodo": "GPU: nvidia-smi --query-gpu=utilization.gpu cada 50 ms. CPU: GetSystemTimes entre dos lecturas separadas 1 s. RAM: GlobalMemoryStatusEx. Sin psutil: el paquete no esta instalado y la puerta no instala nada para medir",
+ "lectura": "si la GPU no esta al 90 % o mas mientras decodifica, lo que sobra no es el motor: es el arnes o el planificador. Si esta al 100 % y el agregado no sube, el cuello es la tarjeta"
+}

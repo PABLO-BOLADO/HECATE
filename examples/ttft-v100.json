@@ -1,0 +1,24 @@
+{
+ "_about": "T73: el tiempo al primer token medido con la GPU. La ronda 99 lo dejo medido en CPU y el item vale 0,3571 de margen",
+ "_generated_by": "python scripts/eficiencia-v100.py --ttft",
+ "ronda": 100,
+ "tickets": [
+  "T73"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "backend": "cuda",
+ "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+ "muestras": 5,
+ "ttft_p50_ms": 60.242,
+ "ttft_muestra_menor_ms": 52.139,
+ "ttft_muestra_mayor_ms": 61.312,
+ "objetivo_del_item_ms": 150.0,
+ "estado_del_item_actual": 0.9286,
+ "estado_del_item_si_se_cableara": 1.0,
+ "ganancia_proyectada_puntos": 0.357,
+ "cableado": false,
+ "por_que_no_se_cablea": "mover el item del instrumento de la era CPU al de la era GPU es un CAMBIO DE REGIMEN: `examples/api-latency.json` mide 226,15 ms con el motor de CPU y el item vale 0,9286. Con la GPU mide 61,8 ms y valdria 1,0000, pero sustituir el artefacto entero cambiaria tambien e2e_100 y e2e_500, que NO se han medido con la GPU. R14 exige ADR para el cambio de instrumento y R123 prohibe reescribir el artefacto fechado: se publica la proyeccion y se cablea en la ronda 101",
+ "lo_que_falta_para_cablear": "un `api-latency-v100.json` con los SEIS numeros medidos con la GPU, el ADR del cambio de regimen, y `api-latency.json` marcado `superado_por`",
+ "resolucion": "la delta minima detectable es 30,4 ms (ADR 0097). El ttft medido baja por debajo del objetivo de 210 ms por mas de esa delta, asi que la diferencia es medible"
+}

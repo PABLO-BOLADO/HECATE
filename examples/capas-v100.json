@@ -1,0 +1,72 @@
+{
+ "_about": "T62: el reparto de capas en escalera, con la VRAM al lado. Los dos extremos ya se habian medido; lo que faltaba es donde deja de ganar",
+ "_generated_by": "python scripts/laboratorio-v100.py --capas",
+ "ronda": 100,
+ "tickets": [
+  "T62"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "backend_gpu": "cuda",
+ "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+ "escalera": [
+  {
+   "medido": true,
+   "n_gpu_layers": 0,
+   "tokens_s": 21.114,
+   "peticion_ms": 2367.501,
+   "vram_usada_mib": 164,
+   "muestras": 3
+  },
+  {
+   "medido": true,
+   "n_gpu_layers": 8,
+   "tokens_s": 26.821,
+   "peticion_ms": 1876.402,
+   "vram_usada_mib": 770,
+   "muestras": 3
+  },
+  {
+   "medido": true,
+   "n_gpu_layers": 16,
+   "tokens_s": 34.041,
+   "peticion_ms": 1510.39,
+   "vram_usada_mib": 1150,
+   "muestras": 3
+  },
+  {
+   "medido": true,
+   "n_gpu_layers": 24,
+   "tokens_s": 40.894,
+   "peticion_ms": 1249.406,
+   "vram_usada_mib": 1524,
+   "muestras": 3
+  },
+  {
+   "medido": true,
+   "n_gpu_layers": 32,
+   "tokens_s": 35.596,
+   "peticion_ms": 1407.268,
+   "vram_usada_mib": 1904,
+   "muestras": 3
+  },
+  {
+   "medido": true,
+   "n_gpu_layers": 99,
+   "tokens_s": 45.22,
+   "peticion_ms": 1109.579,
+   "vram_usada_mib": 2134,
+   "muestras": 3
+  }
+ ],
+ "mejor_punto": {
+  "medido": true,
+  "n_gpu_layers": 99,
+  "tokens_s": 45.22,
+  "peticion_ms": 1109.579,
+  "vram_usada_mib": 2134,
+  "muestras": 3
+ },
+ "resolucion": "la diferencia minima detectable en tokens/s no esta publicada para este motor; se publica la escalera entera y el mejor punto, sin afirmar diferencias menores que la dispersion entre muestras (R126)",
+ "lo_que_no_se_mide": "energia ni temperatura; solo tokens/s y VRAM"
+}

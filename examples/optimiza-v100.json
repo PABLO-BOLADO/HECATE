@@ -1,0 +1,19 @@
+{
+ "_about": "T69: tokenizar y detokenizar son dos viajes HTTP al motor por peticion. Se mide lo que cuestan y lo que queda si el cliente deja de pedirlos",
+ "_generated_by": "python scripts/arnes-v100.py --optimiza",
+ "ronda": 100,
+ "tickets": [
+  "T69"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "backend": "cuda",
+ "t_tokenizacion_ms": 16.007,
+ "t_postproceso_ms": 13.632,
+ "coste_de_los_dos_viajes_ms": 29.639,
+ "ahorro_maximo_ms": 29.639,
+ "ahorro_supera_la_delta_minima": false,
+ "delta_minima_ms": 30.4,
+ "peticion_sin_los_viajes_ms": 2124.75,
+ "lo_que_no_se_hace": "no se cablea nada en esta ronda: el ahorro se publica y el cableado se decide con el neto del banco entero (R164)"
+}

@@ -1,0 +1,40 @@
+{
+ "_about": "T46: el arnes medido con la GPU encendida. La ronda 99 midio en CPU y su inferencia era el 90 % de la peticion; con la GPU la inferencia cae por el factor medido y el arnes pasa a ser la mitad",
+ "_generated_by": "python scripts/arnes-v100.py --mide",
+ "ronda": 100,
+ "tickets": [
+  "T46",
+  "T71"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "backend": "cuda",
+ "n_gpu_layers": 99,
+ "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+ "comando": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\Release\\llama-server.exe",
+ "tareas": 6,
+ "tokens_por_respuesta": 64,
+ "capas_ms": {
+  "t_inferencia": 1326.42,
+  "t_tokenizacion": 15.661,
+  "t_postproceso": 15.925,
+  "t_red": 14.762,
+  "t_scheduling": 0.0
+ },
+ "overhead_hecate_ms": 46.348,
+ "peticion_ms": 1342.024,
+ "tokens_s": 48.744,
+ "cuota_del_arnes_pct": 3.4,
+ "a_20_tokens": {
+  "peticion_ms": 384.576,
+  "t_inferencia_ms": 382.878,
+  "tokens_s": 54.683,
+  "cuota_del_arnes_pct": 10.8,
+  "por_que_se_mide_tambien": "la cuota del arnes es una funcion de la longitud de la respuesta: 39,7 ms fijos sobre una inferencia que crece con los tokens. La prediccion de la ronda (53,8 %) se hizo dividiendo una latencia de CPU por un factor de 10,4945; medirla a 20 tokens es la unica forma de compararla con lo que aquella cuenta suponia"
+ },
+ "la_cuota_depende_de": "los tokens generados. Publicar un solo porcentaje sin la longitud a la que se tomo es una cifra con una variable escondida (R163)",
+ "resolucion": "la delta minima detectable es 30.4 ms (ADR 0097). Con la GPU la peticion baja de 300 ms a decenas, asi que el arnes se mueve por encima de esa delta y es medible",
+ "como_se_reparte": "cada capa es una medicion: inferencia es prompt_ms + predicted_ms que declara el servidor, tokenizacion y postproceso son el ida y vuelta de /tokenize y /detokenize, red es un eco TCP local y scheduling es el residuo que el cliente ve por encima del servidor. Ninguna capa se reparte en tercios iguales",
+ "cumple_p3": false,
+ "p3_umbral_pct": 50.0
+}

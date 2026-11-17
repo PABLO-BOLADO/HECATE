@@ -1,0 +1,64 @@
+{
+ "_about": "T64: la concurrencia sobre la tarjeta, con el agregado y el p95 por nivel. `ingress` permite 32 y el motor tiene slots; nadie sabia donde duele (R192, R126)",
+ "_generated_by": "python scripts/laboratorio-v100.py --concurrencia",
+ "ronda": 100,
+ "tickets": [
+  "T64"
+ ],
+ "generaciones": 0,
+ "medido": true,
+ "backend": "cuda",
+ "niveles": [
+  {
+   "nivel": 1,
+   "tokens_s_agregado": 29.593,
+   "p95_ms": 1618.08,
+   "p50_ms": 1618.08,
+   "tokens_totales": 48
+  },
+  {
+   "nivel": 2,
+   "tokens_s_agregado": 51.429,
+   "p95_ms": 1865.893,
+   "p50_ms": 1865.695,
+   "tokens_totales": 96
+  },
+  {
+   "nivel": 4,
+   "tokens_s_agregado": 79.897,
+   "p95_ms": 2401.846,
+   "p50_ms": 2401.646,
+   "tokens_totales": 192
+  },
+  {
+   "nivel": 8,
+   "tokens_s_agregado": 113.457,
+   "p95_ms": 3382.196,
+   "p50_ms": 2507.5,
+   "tokens_totales": 384
+  }
+ ],
+ "agregado_sobre_uno": [
+  {
+   "nivel": 1,
+   "factor": 1.0,
+   "p95_sobre_p50": 1.0
+  },
+  {
+   "nivel": 2,
+   "factor": 1.738,
+   "p95_sobre_p50": 1.0
+  },
+  {
+   "nivel": 4,
+   "factor": 2.7,
+   "p95_sobre_p50": 1.0
+  },
+  {
+   "nivel": 8,
+   "factor": 3.834,
+   "p95_sobre_p50": 1.349
+  }
+ ],
+ "lo_que_se_busca": "el nivel donde el p95 se degrada mas que el agregado: ahi el motor ya no reparte y empieza a encolar"
+}

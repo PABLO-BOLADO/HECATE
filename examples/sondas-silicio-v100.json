@@ -1,0 +1,46 @@
+{
+ "_about": "T67 y T68: las dos piezas de silicio apagadas, con el comando que las encenderia y su error literal. Lo que no se enciende se declara (R10)",
+ "_generated_by": "python scripts/laboratorio-v100.py --sondas",
+ "ronda": 100,
+ "tickets": [
+  "T67",
+  "T68",
+  "T49"
+ ],
+ "generaciones": 0,
+ "medido": false,
+ "sondas": [
+  {
+   "pieza": "igpu",
+   "backend": "sycl",
+   "comando": "cmake -B build-sycl -DGGML_SYCL=ON",
+   "binario_esperado": "C:\\hecate-engines\\llama.cpp\\build-sycl\\bin\\llama-server.exe",
+   "existe": false,
+   "estado": "no medido",
+   "error_literal": "no existe C:\\hecate-engines\\llama.cpp\\build-sycl\\bin\\llama-server.exe: este motor no tiene compilacion SYCL"
+  },
+  {
+   "pieza": "igpu",
+   "backend": "vulkan",
+   "comando": "cmake -B build-vulkan -DGGML_VULKAN=ON",
+   "binario_esperado": "C:\\hecate-engines\\llama.cpp\\build-vulkan\\bin\\llama-server.exe",
+   "existe": false,
+   "estado": "no medido",
+   "error_literal": "no existe C:\\hecate-engines\\llama.cpp\\build-vulkan\\bin\\llama-server.exe: este motor no tiene compilacion VULKAN"
+  },
+  {
+   "pieza": "npu",
+   "backend": "openvino",
+   "comando": "python -c \"import openvino\"",
+   "importable": false,
+   "estado": "no medido",
+   "error_literal": "ModuleNotFoundError: No module named 'openvino'",
+   "npu_tops": null,
+   "por_que_los_tops_siguen_sin_medir": "sin OpenVINO no hay `benchmark_app` ni sonda que lea los TOPS de la NPU Intel AI Boost. Se publica `Absent` con el comando que lo intento, no una cifra estimada"
+  }
+ ],
+ "cuantas_medidas": 0,
+ "cuantas_no": 3,
+ "veredicto": "0 de 3 sondas responden. el laboratorio queda con dos silicios encendidos y dos declarados",
+ "cumple_p7": false
+}

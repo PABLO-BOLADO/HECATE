@@ -1,0 +1,35 @@
+{
+ "_about": "R186: la puerta publica cuantas veces corre. Una prohibicion de `HECATE_FAST` no se puede auditar a posteriori; una declaracion de la corrida si",
+ "_generated_by": "python scripts/corridas-puerta-v100.py",
+ "ronda": 100,
+ "tickets": [
+  "T77"
+ ],
+ "generaciones": 0,
+ "caminos": {
+  "git_push_a_secas": {
+   "corridas": 1,
+   "de_donde_sale": "`git push` con el arbol limpio: el hook `pre-push` corre la puerta una vez y el `push` no la vuelve a correr",
+   "es_el_que_esta_ronda_usa": true
+  },
+  "gate_worktree_con_push": {
+   "corridas": 2,
+   "de_donde_sale": "`bash scripts/gate-worktree.sh --push` corre la puerta en el worktree **y** el hook `pre-push` la vuelve a correr al empujar",
+   "es_el_que_esta_ronda_usa": false
+  }
+ },
+ "camino_usado": "git_push_a_secas",
+ "cuantas_corridas_por_push": 1,
+ "lo_que_costaba_el_otro": "la ronda 99 midio ~65 min medidos: dos corridas por push son ~130 min y una de ellas no anade ninguna comprobacion que la otra no hiciera por la segunda corrida, y no anade ninguna comprobacion que la primera no hiciera",
+ "ultima_corrida_medida": {
+  "existe": true,
+  "ruta": "C:\\Users\\josep\\AppData\\Local\\Temp\\gate8.txt",
+  "ultimo_paso": 10,
+  "total_de_pasos": 171,
+  "llego_al_final": false,
+  "bytes_del_log": 64709,
+  "marcas_vistas": 10
+ },
+ "regla_de_la_puerta": "`EXIT=0` solo cuenta con el log acabando en `[N/N]` (R110). Un log que se corta en el paso 156 no autoriza nada aunque el comando devuelva 0",
+ "lo_que_no_se_mide": "los minutos de una corrida nueva. La puerta tarda ~65 min y esta ronda la corre como mucho dos veces; cronometrarla otra vez por gusto gastaria una hora de la ronda"
+}

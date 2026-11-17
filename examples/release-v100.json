@@ -1,0 +1,37 @@
+{
+ "_about": "R38, R103 y R51: la capacidad al cerrar, los tres deltas con solo uno gobernando, y la decision de release por aritmetica y no por deseo",
+ "_generated_by": "python scripts/release-v100.py",
+ "ronda": 100,
+ "tickets": [
+  "T83"
+ ],
+ "generaciones": 0,
+ "version_al_abrir": "4.3.17",
+ "version_al_cerrar": "4.3.17",
+ "capacidad_al_abrir": 70.44,
+ "capacidad_al_cerrar": 70.44,
+ "base_r38": 68.92,
+ "objetivo_r38": 70.92,
+ "cobrado_sobre_la_base": 1.52,
+ "falta_para_r38": 0.48,
+ "deltas": {
+  "delta_sistema": -1.21,
+  "delta_definicion": 6.91,
+  "delta_total": 5.7,
+  "el_que_gobierna": "delta_sistema",
+  "por_que": "R103: los otros dos se publican para que un cambio de definicion no se disfrace de cambio de sistema"
+ },
+ "item_nombrado": "versatilidad",
+ "margen_del_item_nombrado": 2.0,
+ "el_item_cubre_la_carencia": true,
+ "es_minor": false,
+ "release": "parche",
+ "por_que_ese_release": "R38 pide +2,00 sobre 68.92, es decir 70.92. La capacidad de cierre es 70.44 y cobra 1.52: faltan 0.48 puntos y no hay minor",
+ "reparto_de_lo_que_falto": {
+  "item": "versatilidad",
+  "margen": 2.0,
+  "alcanza": true,
+  "lo_que_hay_que_hacer": "un segundo `Specialist` con nicho distinto (R85), medido sobre el banco entero (R167)"
+ },
+ "lo_que_no_se_hace": "no se mueve el umbral de R38 ni se rebaja la condicion A de 80,00 (R171). Si la capacidad baja, se publica la bajada (R11)"
+}
