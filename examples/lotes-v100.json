@@ -22,6 +22,7 @@
  },
  "total_declarado": 943,
  "total_de_palabras": 757461,
+ "nota_del_denominador": "`por_encima_antes` de cada lote es el tamano del baseline SELLADO al declarar, no el recuento de documentos por encima del umbral: los dos valian 943 al declarar y pueden separarse en cuanto entre en el sello un documento que no este en espanol. El recuento manda desde el censo (examples/idioma-v100-censo.json)",
  "lotes": [
   {
    "id": "lote1",
@@ -43,7 +44,7 @@
     "docs/targets.md"
    ],
    "estado": "cerrado",
-   "por_encima_antes": 942,
+   "por_encima_antes": 943,
    "por_encima_despues": 940,
    "documentos_traducidos": 2,
    "documentos_que_cruzaron": 2,
@@ -90,9 +91,12 @@
     ]
    },
    "censos": {
-    "antes": 942,
+    "antes": 943,
     "despues": 940,
-    "comando": "python scripts/idioma-v100.py --censo"
+    "de_este_lote": 2,
+    "del_acta_cerrada_en_el_commit_anterior": 1,
+    "como_se_comprueba": "python scripts/idioma-v100.py --censo",
+    "nota": "el censo baja 3 y el lote toca 2: la tercera es docs/operations/auditoria-v100.md, cerrada en el commit anterior. Atribuirle las tres al lote seria contar trabajo ajeno"
    }
   },
   {

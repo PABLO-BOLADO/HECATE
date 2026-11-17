@@ -251,6 +251,12 @@ def declara(cual: str | None = None) -> int:
             },
             "total_declarado": sum(int(fila["documentos_declarados"]) for fila in filas),
             "total_de_palabras": sum(int(fila["palabras_declaradas"]) for fila in filas),
+            "nota_del_denominador": (
+                "`por_encima_antes` de cada lote es el tamano del baseline SELLADO al declarar, no "
+                "el recuento de documentos por encima del umbral: los dos valian 943 al declarar y "
+                "pueden separarse en cuanto entre en el sello un documento que no este en espanol. "
+                "El recuento manda desde el censo (examples/idioma-v100-censo.json)"
+            ),
             "lotes": filas,
             "sin_asignar": sin_asignar,
             "cuantos_sin_asignar": len(sin_asignar),

@@ -11,9 +11,15 @@
 | Declared before starting (R181) | **2 documents**, **8 489 words** |
 | Translated | **2 documents**, **8 489 words** |
 | Crossed the threshold (R189) | **2 of 2** |
-| Census before | **942** documents above the threshold |
-| Census after | **940** |
+| Census before | **943** documents above the threshold, **757 461** words, 378,7 h |
+| Census after | **940** documents above the threshold, **747 978** words, 374,0 h |
 | Command | `python scripts/idioma-v100.py --censo` |
+
+**The census falls by three and the batch owns two.** The third document is
+`docs/operations/auditoria-v100.md`, translated in the commit that came before this one. The word
+delta is 9 483 — **8 489 of this batch plus 994 of that audit** — and attributing the three crossings
+to the batch would be counting somebody else's work. Both figures are in
+`examples/lotes-v100.json` under `lotes[lote1].censos`.
 
 `README.md` and `STATUS.md` measured `0,000000` before the batch began: the four documents in the
 rule are four documents the gate reads, not four documents in Spanish. Saying "four" here would
@@ -77,8 +83,9 @@ the figure measured now.
 
 ## What this batch does not do
 
-- It does not touch `lote2` to `lote7`. **941 documents and 748 972 words** of debt remain, and the
-  next batch is `lote2` (216 ADRs, 160 711 words).
+- It does not touch `lote2` to `lote7`. **938 documents and 747 978 words** of debt remain — 940
+  above the threshold minus this batch's two — and the next batch is `lote2` (216 ADRs, 160 711
+  words).
 - It does not move capacity. Capacity is **70,44** before and after: translation buys the repository
   its language, not a point of R38.
 - It does not claim the round's target. R38 needs **70,92**, and this batch adds **0,00**.

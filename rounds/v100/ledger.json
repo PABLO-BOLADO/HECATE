@@ -228,51 +228,51 @@
    "id": "T8",
    "fase": 1,
    "titulo": "lote1 · README.md and its Rule in the same commit",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "falsado",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/check_metrics.py",
    "estimado_h": 2.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "falsado con tabla: `README.md` mide 3 898 palabras y ratio 0,000000 con el instrumento de la ronda 98, y su Rule de `check_metrics.py` es la version ya en ingles. No habia nada que traducir y el ticket se cierra falsando la hipotesis con la medida, no con «no aplica»"
   },
   {
    "id": "T9",
    "fase": 1,
    "titulo": "lote1 · STATUS.md and its Rule",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "falsado",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/check_metrics.py",
    "estimado_h": 2.0,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "falsado con tabla: `STATUS.md` mide 5 075 palabras y ratio 0,000000. El documento dice de si mismo que se revisa en cada release y ya estaba en ingles; el lote declara dos documentos y no cuatro porque la medida lo dice"
   },
   {
    "id": "T10",
    "fase": 1,
    "titulo": "lote1 · docs/targets.md and its Rule",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/check_metrics.py",
    "estimado_h": 1.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "cerrado: §2.3.bis traducida entera, ratio 0,004327 -> 0,000000; las cinco filas literales de §1 (`Rust tests`, `Python tests`, `Verification gates`, `Control plane`, `Architecture decisions`) intactas, y `python scripts/check_metrics.py` sigue en 0"
   },
   {
    "id": "T11",
    "fase": 1,
    "titulo": "lote1 · docs/roadmap.md and its Rule",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/check_metrics.py",
    "estimado_h": 1.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "cerrado: documento traducido entero, ratio 0,027123 -> 0,000000, con las dos filas que la puerta lee (`| Version actual |`, `| Siguiente version |`) sin tocar (R170). Rotas una a una, `check_metrics.py` sale EXIT=1; restaurado byte a byte"
   },
   {
    "id": "T12",
    "fase": 1,
    "titulo": "lote1 closed: words and documents that crossed",
-   "estado": "abierto",
-   "artefacto": "docs/operations/fase-1-closures-v100.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/lote1-closures-v100.md",
    "comando": "python scripts/lote-v100.py --verifica lote1",
    "estimado_h": 0.5,
-   "motivo_del_cierre": null
+   "motivo_del_cierre": "cerrado: 2 documentos declarados, 2 traducidos, 2 cruzaron el umbral; censo 942 -> 940 y 8 489 palabras pagadas, con el multiconjunto de numeros identico (143 distintos, 893 apariciones) por `scripts/multiconjunto-v100.py --lote lote1 --ref HEAD`"
   },
   {
    "id": "T13",

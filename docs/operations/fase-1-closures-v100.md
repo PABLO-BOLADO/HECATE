@@ -63,10 +63,62 @@ than discovering it in round 101.
 | **T5** | cerrado | examples/idioma-v100-censo.json | 1 032 documents, **943 above the threshold**, two denominators published |
 | **T6** | cerrado | examples/idioma-v100-baseline.json | the baseline sealed, `sha256 89f23d79…`, **and demonstrably red** |
 | **T7** | cerrado | examples/lotes-v100.json | seven batches, 943 documents, **757 461 words, zero unassigned** |
+| **T8** | **falsado** | docs/operations/lote1-closures-v100.md | `README.md`: 3 898 words, ratio **0,000000**. There was nothing to translate |
+| **T9** | **falsado** | docs/operations/lote1-closures-v100.md | `STATUS.md`: 5 075 words, ratio **0,000000**. The second of the two no-shows |
+| **T10** | cerrado | docs/operations/lote1-closures-v100.md | `docs/targets.md` §2.3.bis translated, **0,004327 → 0,000000**; §1's five literal rows untouched |
+| **T11** | cerrado | docs/operations/lote1-closures-v100.md | `docs/roadmap.md` translated, **0,027123 → 0,000000**, both gate rows kept and **demonstrated red** |
+| **T12** | cerrado | examples/lotes-v100.json | lote1 closed: 2 of 2 crossed, census **942 → 940**, multiset identical (143 / 893) |
 
-**Twenty-three tickets remain open in this phase**, and they are all translation except T28–T30. They
+**Eighteen tickets remain open in this phase**, and they are all translation except T28–T30. They
 are not closed here and the phase is not closed either: a batch that touches documents and leaves the
 census where it was has reviewed, not translated (R189).
+
+## 4.bis lote1, the first batch that paid
+
+`docs/operations/lote1-closures-v100.md` carries the whole record. The four figures that matter:
+
+| | |
+| --- | ---: |
+| declared before starting (R181) | 2 documents / 8 489 words |
+| translated | 2 / 8 489 |
+| crossed the threshold (R189) | **2 of 2** |
+| census | **943 → 940** documents above the threshold, **757 461 → 747 978** words |
+
+**The census falls by three and the batch owns two.** The third crossing is
+`docs/operations/auditoria-v100.md`, translated in the commit before this one: 8 489 words of this
+batch plus 994 of that audit make the 9 483 the census measures. Both figures live in
+`examples/lotes-v100.json` under `lotes[lote1].censos`.
+
+**A correction to §1 of this record.** Closing the batch found two figures that name the same thing
+and do not come from the same place. `scripts/lote-v100.py --declara` fills `por_encima_antes` with
+the size of the **sealed baseline** — 943 documents — and not with the count above the threshold,
+which the census also publishes as 943. The two agree **by coincidence today**: the moment a document
+joins the seal without being Spanish, the field starts measuring the seal and calling itself a count.
+The declaration now says which of its figures is which, and the census is the authority for both.
+
+And R178 had the mirror-image defect: it recomputes the documents to find new debt but printed the
+census stored in `examples/idioma-v98.json`, which says **942** — a round-98 snapshot. The live
+figure was 943 before this batch and 940 after, and the line the operator reads said 942 either way.
+Both are printed now, labelled.
+
+## 4.ter Four rules of this round that did not govern what they were written for
+
+Closing the first batch exercised R181, R182, R183 and R178 with real data. Four of them failed, and
+none of the four could have been found by reading the rule:
+
+1. **R181, R182 and R183 read `examples/lotes-v99.json`** — the previous round's artefact. After
+   `lote1` closed, R183 published *0 batch(es) closed* and went green: a green with nothing counted
+   inside it, which is the exact defect this round exists to chase. The constant now points at
+   `examples/lotes-v100.json`; the round-99 artefact stays and stops being read (R123).
+2. **R181 then went red, and was right**: the round-100 artefact never published `total_declarado`.
+   `scripts/lote-v100.py` now writes `total_declarado` (943) and `total_de_palabras` (757 461).
+3. **`declara()` erased the evidence of a closure.** It rebuilt every row from the template and
+   dropped `cifras` (the multiset R183 reads) and `censos`. Re-announcing a batch would have deleted
+   the proof that it was ever closed. Both keys are carried over now.
+4. **R178 published a stored census while measuring a live one.** It recomputes the documents to find
+   new debt, but it printed the census saved in `examples/idioma-v98.json`: after translating, the
+   live count was 940 and the line still said 942. Both are printed now, labelled — the round-98
+   snapshot and the figure measured now.
 
 ## 5 · The seal, and the defect its first version had
 
@@ -87,9 +139,9 @@ and the tree is left clean.
 
 ## 6 · What this phase did not do
 
-- It did not translate a single document. The seven batches are declared and the instrument is sealed;
-  the words are still Spanish.
-- It did not touch `README.md` or `STATUS.md`, because they are not above the threshold.
-- It did not open lote1, because translating `docs/targets.md` and `docs/roadmap.md` requires changing
-  the literal patterns in `check_metrics.py` and `sync_metrics.py` **in the same commit** (R182), and a
-  half-translated gate document is worse than an untranslated one.
+- It did not finish the translation: **938 documents and 747 978 words** are still above the
+  threshold. lote1 paid **8 489 of 757 461 words, 1,1 % of the debt**, and saying so is the point.
+- It did not touch `README.md` or `STATUS.md`, because they are not above the threshold: T8 and T9
+  closed **falsado**, with their two measurements.
+- It did not open lote2. **216 ADRs and 160 711 words** are the next batch, and they are the most
+  cited documents in the repository.
