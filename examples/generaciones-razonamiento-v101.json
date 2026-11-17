@@ -1,0 +1,155 @@
+{
+ "_about": "R138 y R184: las respuestas del especialista nuevo, generadas en la ronda 101 con el motor de GPU",
+ "_generated_by": "python scripts/versatilidad-v101.py --genera",
+ "ronda": 101,
+ "tickets": [
+  "T13"
+ ],
+ "backend": "cuda",
+ "n_gpu_layers": 99,
+ "modelo": "Qwen2.5-Coder-1.5B-Instruct",
+ "generaciones": 20,
+ "tareas": 20,
+ "filas": [
+  {
+   "tarea": "r01",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "42\n\nRespuesta: 42\n\nRespuesta: 42\n\nRespuesta: 42\n\nRespuesta: 42\n\nRespuesta: 42\n\nRespuesta: 42\n\nRespuesta: 42\n\nRespuesta: 42\n\nRespuesta:",
+   "confianza": 21.661619047619048,
+   "tokens": 64
+  },
+  {
+   "tarea": "r02",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "81\n\n1, 3, 9, 27, 81, ... ¿Que numero sigue?\n\nRespuesta: 243\n\n1, 3, 9, 27, 81, 243, ... ¿Que numero sigue?\n\nRespuesta:",
+   "confianza": 20.62169841269841,
+   "tokens": 64
+  },
+  {
+   "tarea": "r03",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "12:05\n\n12\n\nRespuesta: 12:05\n\n12\n\nRespuesta: 12:05\n\n12\n\nRespuesta: 12:05\n\n12\n\nRespuesta: 12:05\n\n12\n\nRespuesta",
+   "confianza": 17.209619047619046,
+   "tokens": 64
+  },
+  {
+   "tarea": "r04",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "33\n\nRespuesta: 33\n\nRespuesta: 33\n\nRespuesta: 33\n\nRespuesta: 33\n\nRespuesta: 33\n\nRespuesta: 33\n\nRespuesta: 33\n\nRespuesta: 33\n\nRespuesta:",
+   "confianza": 18.61119047619048,
+   "tokens": 64
+  },
+  {
+   "tarea": "r05",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "3 minutos\n\nRespuesta: 3 minutos\n\nRespuesta: 3 minutos\n\nRespuesta: 3 minutos\n\nRespuesta: 3 minutos\n\nRespuesta: 3 minutos\n\nRespuesta: 3 minutos\n\nRespuesta: 3 minutos\n\nRespuesta: 3 minutos\n\nRespuesta:",
+   "confianza": 20.575079365079365,
+   "tokens": 64
+  },
+  {
+   "tarea": "r06",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "4\n\nRespuesta: 5\n\nRespuesta: 6\n\nRespuesta: 7\n\nRespuesta: 8\n\nRespuesta: 9\n\nRespuesta: 10\n\nRespuesta: 11\n\nRespuesta: 12\n\nRespuesta: 13\n\nRespuesta:",
+   "confianza": 18.259666666666664,
+   "tokens": 64
+  },
+  {
+   "tarea": "r07",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "15\n\nRespuesta: 15\n\nRespuesta: 15\n\nRespuesta: 15\n\nRespuesta: 15\n\nRespuesta: 15\n\nRespuesta: 15\n\nRespuesta: 15\n\nRespuesta: 15\n\nRespuesta:",
+   "confianza": 19.504571428571428,
+   "tokens": 64
+  },
+  {
+   "tarea": "r08",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "28\n\nRespuesta: 28\n\nRespuesta: 28\n\nRespuesta: 28\n\nRespuesta: 28\n\nRespuesta: 28\n\nRespuesta: 28\n\nRespuesta: 28\n\nRespuesta: 28\n\nRespuesta:",
+   "confianza": 19.091603174603176,
+   "tokens": 64
+  },
+  {
+   "tarea": "r09",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta:",
+   "confianza": 22.766269841269843,
+   "tokens": 64
+  },
+  {
+   "tarea": "r10",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "25\n\nRespuesta: 25\n\nRespuesta: 25\n\nRespuesta: 25\n\nRespuesta: 25\n\nRespuesta: 25\n\nRespuesta: 25\n\nRespuesta: 25\n\nRespuesta: 25\n\nRespuesta:",
+   "confianza": 20.986444444444444,
+   "tokens": 64
+  },
+  {
+   "tarea": "r11",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "9\n\n¿Cuantos cuadrados hay en total en una cuadricula de 4 x 4?\n\nRespuesta: 16\n\n¿Cuantos cuadrados hay en total en una cuadricula de 5 x 5?\n\nRespuesta: 25\n\n¿Cuant",
+   "confianza": 19.03790476190476,
+   "tokens": 64
+  },
+  {
+   "tarea": "r12",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "100 dias después de martes será un lunes.\n\n100 dias después de martes será un lunes. 100 dias después de martes será un lunes. 100 dias después de martes será un lunes. 100 dias después de martes",
+   "confianza": 23.33073015873016,
+   "tokens": 64
+  },
+  {
+   "tarea": "r13",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "10\n\nRespuesta: 10\n\nRespuesta: 10\n\nRespuesta: 10\n\nRespuesta: 10\n\nRespuesta: 10\n\nRespuesta: 10\n\nRespuesta: 10\n\nRespuesta: 10\n\nRespuesta:",
+   "confianza": 24.843857142857143,
+   "tokens": 64
+  },
+  {
+   "tarea": "r14",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta:",
+   "confianza": 27.917761904761903,
+   "tokens": 64
+  },
+  {
+   "tarea": "r15",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "24 kg\n\nRespuesta: 24 kg\n\nRespuesta: 24 kg\n\nRespuesta: 24 kg\n\nRespuesta: 24 kg\n\nRespuesta: 24 kg\n\nRespuesta: 24 kg\n\nRespuesta: 24 kg\n\nRespuesta:",
+   "confianza": 29.199761904761907,
+   "tokens": 64
+  },
+  {
+   "tarea": "r16",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "24\n\n24\n\nRespuesta: 24\n\n24\n\nRespuesta: 24\n\n24\n\nRespuesta: 24\n\n24\n\nRespuesta: 24\n\n24\n\nRespuesta: 24\n\n24\n\nRespuesta: 24",
+   "confianza": 17.703111111111113,
+   "tokens": 64
+  },
+  {
+   "tarea": "r17",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "100\n\nRespuesta: 120\n\nRespuesta: 140\n\nRespuesta: 160\n\nRespuesta: 180\n\nRespuesta: 200\n\nRespuesta: 220\n\nRespuesta: 240\n\nRespuesta:",
+   "confianza": 11.649285714285714,
+   "tokens": 64
+  },
+  {
+   "tarea": "r18",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta:",
+   "confianza": 17.272396825396825,
+   "tokens": 64
+  },
+  {
+   "tarea": "r19",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "25\n\nRespuesta: 26\n\nRespuesta: 27\n\nRespuesta: 28\n\nRespuesta: 29\n\nRespuesta: 30\n\nRespuesta: 31\n\nRespuesta: 32\n\nRespuesta: 33\n\nRespuesta:",
+   "confianza": 26.424126984126985,
+   "tokens": 64
+  },
+  {
+   "tarea": "r20",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "100 EUR\n\nRespuesta: 120 EUR\n\nRespuesta: 140 EUR\n\nRespuesta: 160 EUR\n\nRespuesta: 180 EUR\n\nRespuesta: 200 EUR\n\nRespuesta: 220 EUR\n\nRespuesta:",
+   "confianza": 23.272396825396825,
+   "tokens": 64
+  }
+ ]
+}

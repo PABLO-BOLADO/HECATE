@@ -1,0 +1,155 @@
+{
+ "_about": "R138 y R184: las respuestas del especialista nuevo, generadas en la ronda 101 con el motor de GPU",
+ "_generated_by": "python scripts/versatilidad-v101.py --genera",
+ "ronda": 101,
+ "tickets": [
+  "T13"
+ ],
+ "backend": "cuda",
+ "n_gpu_layers": 99,
+ "modelo": "Qwen2.5-Coder-1.5B-Instruct",
+ "generaciones": 20,
+ "tareas": 20,
+ "filas": [
+  {
+   "tarea": "m01",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "30\n\nRespuesta: 35\n\nRespuesta: 40\n\nRespuesta: 45\n\nRespuesta: 50\n\nRespuesta: 55\n\nRespuesta: 60\n\nRespuesta: 65\n\nRespuesta: 70\n\nRespuesta:",
+   "confianza": 23.717031746031747,
+   "tokens": 64
+  },
+  {
+   "tarea": "m02",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta:",
+   "confianza": 27.19530158730159,
+   "tokens": 64
+  },
+  {
+   "tarea": "m03",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "240.00 EUR\n\nRespuesta: 240.00 EUR\n\nRespuesta: 240.00 EUR\n\nRespuesta: 240.00 EUR\n\nRespuesta: 240.00 EUR\n\nRespuesta: 240",
+   "confianza": 21.23231746031746,
+   "tokens": 64
+  },
+  {
+   "tarea": "m04",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "280 EUR\n\nRespuesta: 350 EUR\n\nRespuesta: 560 EUR\n\nRespuesta: 840 EUR\n\nRespuesta: 280 EUR\n\nRespuesta: 350 EUR\n\nRespuesta: 560 EUR\n\nRespuesta:",
+   "confianza": 21.074126984126984,
+   "tokens": 64
+  },
+  {
+   "tarea": "m05",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "10\n\nRespuesta: 12\n\nRespuesta: 14\n\nRespuesta: 16\n\nRespuesta: 18\n\nRespuesta: 20\n\nRespuesta: 22\n\nRespuesta: 24\n\nRespuesta: 26\n\nRespuesta:",
+   "confianza": 23.505063492063492,
+   "tokens": 64
+  },
+  {
+   "tarea": "m06",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta:",
+   "confianza": 22.660619047619047,
+   "tokens": 64
+  },
+  {
+   "tarea": "m07",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta: 80\n\nRespuesta:",
+   "confianza": 20.718873015873015,
+   "tokens": 64
+  },
+  {
+   "tarea": "m08",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "6.5\n\nRespuesta: 6.5\n\nRespuesta: 6.5\n\nRespuesta: 6.5\n\nRespuesta: 6.5\n\nRespuesta: 6.5\n\nRespuesta: 6.5\n\nRespuesta: 6.5\n\nRespuesta:",
+   "confianza": 21.243349206349205,
+   "tokens": 64
+  },
+  {
+   "tarea": "m09",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "16000 EUR\n\nRespuesta: 16000 EUR\n\nRespuesta: 16000 EUR\n\nRespuesta: 16000 EUR\n\nRespuesta: 16000 EUR\n\nRespuesta: 16000 EUR\n\nResp",
+   "confianza": 23.295920634920634,
+   "tokens": 64
+  },
+  {
+   "tarea": "m10",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "282.74\n\nRespuesta: 282.74\n\nRespuesta: 282.74\n\nRespuesta: 282.74\n\nRespuesta: 282.74\n\nRespuesta: 282.74\n\nResp",
+   "confianza": 29.59914285714286,
+   "tokens": 64
+  },
+  {
+   "tarea": "m11",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "110\n\nRespuesta: 110\n\nRespuesta: 110\n\nRespuesta: 110\n\nRespuesta: 110\n\nRespuesta: 110\n\nRespuesta: 110\n\nRespuesta: 110\n\nRespuesta:",
+   "confianza": 23.68468253968254,
+   "tokens": 64
+  },
+  {
+   "tarea": "m12",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "58\n\nRespuesta: 58\n\nRespuesta: 58\n\nRespuesta: 58\n\nRespuesta: 58\n\nRespuesta: 58\n\nRespuesta: 58\n\nRespuesta: 58\n\nRespuesta: 58\n\nRespuesta:",
+   "confianza": 24.893047619047618,
+   "tokens": 64
+  },
+  {
+   "tarea": "m13",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta:",
+   "confianza": 26.58730158730159,
+   "tokens": 64
+  },
+  {
+   "tarea": "m14",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "14,20 EUR\n\nRespuesta: 14,20 EUR\n\nRespuesta: 14,20 EUR\n\nRespuesta: 14,20 EUR\n\nRespuesta: 14,20 EUR\n\nRespuesta: 14,20 EUR\n\nResp",
+   "confianza": 21.71973015873016,
+   "tokens": 64
+  },
+  {
+   "tarea": "m15",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta: 180\n\nRespuesta:",
+   "confianza": 24.14931746031746,
+   "tokens": 64
+  },
+  {
+   "tarea": "m16",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "1200 EUR\n\nRespuesta: 1200 EUR\n\nRespuesta: 1200 EUR\n\nRespuesta: 1200 EUR\n\nRespuesta: 1200 EUR\n\nRespuesta: 1200 EUR\n\nRespuesta: 120",
+   "confianza": 29.458936507936507,
+   "tokens": 64
+  },
+  {
+   "tarea": "m17",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta: 100\n\nRespuesta:",
+   "confianza": 23.635650793650793,
+   "tokens": 64
+  },
+  {
+   "tarea": "m18",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta: 120\n\nRespuesta:",
+   "confianza": 21.23011111111111,
+   "tokens": 64
+  },
+  {
+   "tarea": "m19",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "132.00 EUR.\n\nRespuesta: 132.00 EUR.\n\nRespuesta: 132.00 EUR.\n\nRespuesta: 132.00 EUR.\n\nRespuesta: 132.00 EUR.\n\nRespuesta: 132",
+   "confianza": 24.54057142857143,
+   "tokens": 64
+  },
+  {
+   "tarea": "m20",
+   "celda": "qwen2.5-coder-1.5b",
+   "respuesta": "85 km/h\n\nRespuesta: 85 km/h\n\nRespuesta: 85 km/h\n\nRespuesta: 85 km/h\n\nRespuesta: 85 km/h\n\nRespuesta: 85 km/h\n\nRespuesta: 85 km/h\n\nRespuesta:",
+   "confianza": 20.66990476190476,
+   "tokens": 64
+  }
+ ]
+}

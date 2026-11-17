@@ -460,6 +460,46 @@ de cada peso y la sensibilidad, está en
 Antes de la tabla, esto. El prompt 63 traía una tabla de «estado verificado» y **tres de sus filas no
 se sostienen** al medirlas contra `main`.
 
+## Round 101 · the versatility axis is retired, and the capacity does not move
+
+Round 101's phase 1 measured the one item that could reach R38 without a new bank, and the answer is
+**no**. The tissue loses to a single cell in both categories, and its negative control — exercised
+for the first time since round 87, because with 0 of 2 there was never a signal to shuffle — comes
+out `artefacto`.
+
+| category | best cell | note | tissue, no new cell | tissue, with it | Δ without | Δ with | min. detectable |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `matematicas` | `llama-3.2-3b` | 0,7157 | 0,5190 | 0,3160 | **−0,1967** | **−0,3997** | 0,1995 / 0,1256 |
+| `razonamiento` | `llama-3.2-3b` | 0,5057 | 0,3153 | 0,2995 | **−0,1903** | **−0,2062** | 0,2003 / 0,1335 |
+
+**Capacity 70,44 → 70,44.** The item's margin is 2,00 points and the round collects **zero**. R121
+retires the axis (`entra_en_la_formula: false`) and its 0,02 weight **is not redistributed**
+([ADR 0257](../adr/0257-the-versatility-axis-is-retired-by-its-own-control.md)).
+
+**What moves is the ceiling, and it moves down.** The collectable bound falls from **22,56** to
+**20,56**, which is the number `examples/techos-v101.json` published under
+`techo_cobrable_si_el_control_no_separa` **before this control ran**. The instrument predicted its
+own brake, and the publication keeps both figures so the fall is readable.
+
+Three figures that the measurement corrects, and they are published as corrections:
+
+- **Round 88's deltas did not reach their own resolution.** It published −0,0912 and −0,1265; the
+  minimum detectable delta on this bank is **0,1995** and **0,2003**. The direction held and the
+  magnitude never did.
+- **The judge that runs today is not the one that produced round 88's figures.** Re-scoring round
+  88's own answers gives 0,7446 → **0,7157** for the bar and 0,6533 → **0,5190** for the tissue. The
+  ranking is preserved and the absolute notes are not; that is a change of instrument and it is
+  declared (R14), not silently re-measured.
+- **The bar did not rise.** The trap declared at open was that adding a cell also improves the best
+  cell, so a win could be bought by lifting it. `llama-3.2-3b` stays at **0,7157** and **0,5057**
+  with the pool at seven. The loss is the composition's: a seventh voter with a different answer
+  distribution breaks majorities that six used to reach, and `matematicas` falls 0,5190 → 0,3160.
+
+**What would unblock it** is a bank whose answer–task pairing cannot be shuffled: on the current
+banks the shuffled signal is not zero for any composition, so no amount of cell-building makes this
+axis pay. The brake is in the instrument, not in the product, and that is written down with a date
+in [`fase-1-closures-v101.md`](fase-1-closures-v101.md) §6.
+
 ### 1. El margen sin capturar no es +0,1513: es +0,0509
 
 El prompt resta `oráculo 0,7158 − constante 0,5645 = +0,1513`. Esa resta **mezcla dos jueces**:

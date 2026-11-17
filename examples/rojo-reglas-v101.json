@@ -27,7 +27,7 @@
   },
   {
    "bandera": "--solo-control-degenerado",
-   "artefacto": "eje-versatilidad-v101.json",
+   "artefacto": "versatilidad-v101.json",
    "defecto_inyectado": "senal real = barajada = 0, `control_degenerado` ausente y el margen cobrado",
    "exit_code": 1,
    "muerde": true

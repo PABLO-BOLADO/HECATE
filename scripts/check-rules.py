@@ -9083,7 +9083,7 @@ COMPROBACIONES_TRADUCCION_SIN_REESCRITURA_R183 = (
 #: comando, y la regla lo publica cuando falta: un hueco sin comando no pasa.
 UTILIZACION_V101 = "examples/utilizacion-v100.json"
 CONCURRENCIA_V101 = "examples/concurrencia-v101.json"
-VERSATILIDAD_V101 = "examples/eje-versatilidad-v101.json"
+VERSATILIDAD_V101 = "examples/versatilidad-v101.json"
 PREDICCIONES_V101 = "examples/predicciones-v101.json"
 JUEZ_V101 = "examples/juez-v101.json"
 

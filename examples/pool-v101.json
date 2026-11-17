@@ -1,0 +1,53 @@
+{
+ "_about": "R173: el pool declara de que modelos es, y su techo viaja al lado. Dos cuantizaciones del mismo modelo no son dos celulas",
+ "_generated_by": "python scripts/versatilidad-v101.py --pool",
+ "ronda": 101,
+ "tickets": [
+  "T12"
+ ],
+ "generaciones": 0,
+ "directorio": "C:\\hecate-engines\\models",
+ "celdas": [
+  {
+   "fichero": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+   "modelo": "llama-3.2-3b",
+   "familia": "llama"
+  },
+  {
+   "fichero": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+   "modelo": "smollm2-135m",
+   "familia": "smollm2"
+  },
+  {
+   "fichero": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
+   "modelo": "smollm2-360m",
+   "familia": "smollm2"
+  },
+  {
+   "fichero": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+   "modelo": "qwen2.5-0.5b",
+   "familia": "qwen2.5"
+  },
+  {
+   "fichero": "qwen2.5-3b-instruct-q4_k_m.gguf",
+   "modelo": "qwen2.5-3b",
+   "familia": "qwen2.5"
+  },
+  {
+   "fichero": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+   "modelo": "qwen2.5-coder-0.5b",
+   "familia": "qwen2.5"
+  },
+  {
+   "fichero": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+   "modelo": "qwen2.5-coder-1.5b",
+   "familia": "qwen2.5"
+  }
+ ],
+ "celulas": 7,
+ "modelos": 7,
+ "familias": 3,
+ "cuantizaciones_repetidas": 0,
+ "cumple_r173": true,
+ "techo_del_pool": "siete modelos de tres familias. El techo de calidad lo pone `llama-3.2-3b` hoy; anadir una celula puede subir el techo y por eso la comparacion se hace contra la mejor celula recalculada, nunca contra una cifra fija"
+}

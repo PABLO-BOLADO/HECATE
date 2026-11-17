@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     # R196 · a degenerate control that still collects the axis.
     casos.append(
         _con_defecto(
-            "eje-versatilidad-v101.json",
+            "versatilidad-v101.json",
             "--solo-control-degenerado",
             {
                 "estado": 0.0,

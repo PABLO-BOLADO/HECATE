@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 921,
+    "train": 923,
     "validacion": 102,
     "test": 16
   },
@@ -1107,6 +1107,11 @@
       "ruta": "docs/adr/0252-the-bottleneck-is-serialisation.md",
       "sha256": "d65ff1140ef288bbcc4f01e0cf5cf8008ffd1a2522b3697067a10a462504c937",
       "cubo": 53
+    },
+    {
+      "ruta": "docs/adr/0257-the-versatility-axis-is-retired-by-its-own-control.md",
+      "sha256": "182fd3ad041bd767baeac0c9700c83eb3f2292e2f18476a317d63e898aaf7d57",
+      "cubo": 72
     },
     {
       "ruta": "docs/adr/README.md",
@@ -2919,6 +2924,11 @@
       "cubo": 51
     },
     {
+      "ruta": "docs/operations/fase-1-closures-v101.md",
+      "sha256": "c5e92f10e4788365e07254b287a2f4814b70d457a8afa0abe9289c92c9e5c76f",
+      "cubo": 17
+    },
+    {
       "ruta": "docs/operations/fase-1-closures-v41.md",
       "sha256": "58412dbc6e3a2901ee530af2d3d8e8e83100b112a58e2ea783f37bcbe5a08140",
       "cubo": 32
@@ -4065,7 +4075,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "4ad43fa7a9be8118923a747c5d2d52524580cdb6af24a6882fdcbd50adf24d3e",
+      "sha256": "e484e205dab5491ee2d0045e3874760bbe38a7b1d2db9f91bd01b21c5a6a8464",
       "cubo": 65
     },
     {
@@ -4605,7 +4615,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "b133473760e0877207e02ff4f09ef970a555980c9bed68389541b799b695e24a",
+      "sha256": "5b7c868b6bbfdc55d41d33c8b4254d71121123e43b9da3222c201ca46b7ef09d",
       "cubo": 28
     },
     {

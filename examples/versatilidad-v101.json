@@ -1,0 +1,167 @@
+{
+ "_about": "R106 y R3: el tejido con y sin la celula nueva, en la misma sesion y en el mismo instrumento. El estado del eje es `categorias_ganadas / 2 exigidas`",
+ "_generated_by": "python scripts/versatilidad-v101.py --veredicto",
+ "ronda": 101,
+ "tickets": [
+  "T18",
+  "T23"
+ ],
+ "generaciones": 0,
+ "generaciones_ya_gastadas_en": "examples/generaciones-*-v101.json (40, del ticket T13)",
+ "categorias": {
+  "matematicas": {
+   "sin_la_celula_nueva": {
+    "mejor_celula": "llama-3.2-3b",
+    "nota_mejor_celula": 0.7157,
+    "es_la_nueva": false,
+    "nota_tejido": 0.519,
+    "delta": -0.1967,
+    "gana": false,
+    "resolucion": {
+     "n": 20,
+     "sd": 0.3218,
+     "delta_minima": 0.1995,
+     "formula": "1,96 * sqrt(2 * sd^2 / n)",
+     "por_que": "la resolucion se mide sobre la dispersion observada de la nota del juez en esta corrida; un delta por debajo de este numero no es un delta, y se declara antes de comparar (R126)"
+    },
+    "notas_por_celula": {
+     "llama-3.2-3b": 0.7157,
+     "qwen2.5-0.5b": 0.3862,
+     "qwen2.5-3b": 0.4058,
+     "qwen2.5-coder-0.5b": 0.3328,
+     "smollm2-135m": 0.1872,
+     "smollm2-360m": 0.2772
+    },
+    "celdas": 6,
+    "filas": 120
+   },
+   "con_la_celula_nueva": {
+    "mejor_celula": "llama-3.2-3b",
+    "nota_mejor_celula": 0.7157,
+    "es_la_nueva": false,
+    "nota_tejido": 0.316,
+    "delta": -0.3997,
+    "gana": false,
+    "resolucion": {
+     "n": 20,
+     "sd": 0.2026,
+     "delta_minima": 0.1256,
+     "formula": "1,96 * sqrt(2 * sd^2 / n)",
+     "por_que": "la resolucion se mide sobre la dispersion observada de la nota del juez en esta corrida; un delta por debajo de este numero no es un delta, y se declara antes de comparar (R126)"
+    },
+    "notas_por_celula": {
+     "llama-3.2-3b": 0.7157,
+     "qwen2.5-0.5b": 0.3862,
+     "qwen2.5-3b": 0.4058,
+     "qwen2.5-coder-0.5b": 0.3328,
+     "qwen2.5-coder-1.5b": 0.316,
+     "smollm2-135m": 0.1872,
+     "smollm2-360m": 0.2772
+    },
+    "celdas": 7,
+    "filas": 140
+   },
+   "lo_que_puso_la_celula": {
+    "delta_tejido": -0.203,
+    "el_liston_se_movio": false,
+    "mejor_celula_sin": "llama-3.2-3b",
+    "mejor_celula_con": "llama-3.2-3b",
+    "por_que": "la trampa del §5.1: anadir una celula tambien mejora a la mejor celula, y por eso las dos filas se publican juntas (R3)"
+   }
+  },
+  "razonamiento": {
+   "sin_la_celula_nueva": {
+    "mejor_celula": "llama-3.2-3b",
+    "nota_mejor_celula": 0.5057,
+    "es_la_nueva": false,
+    "nota_tejido": 0.3153,
+    "delta": -0.1903,
+    "gana": false,
+    "resolucion": {
+     "n": 20,
+     "sd": 0.3231,
+     "delta_minima": 0.2003,
+     "formula": "1,96 * sqrt(2 * sd^2 / n)",
+     "por_que": "la resolucion se mide sobre la dispersion observada de la nota del juez en esta corrida; un delta por debajo de este numero no es un delta, y se declara antes de comparar (R126)"
+    },
+    "notas_por_celula": {
+     "llama-3.2-3b": 0.5057,
+     "qwen2.5-0.5b": 0.2247,
+     "qwen2.5-3b": 0.3815,
+     "qwen2.5-coder-0.5b": 0.3288,
+     "smollm2-135m": 0.1972,
+     "smollm2-360m": 0.2303
+    },
+    "celdas": 6,
+    "filas": 120
+   },
+   "con_la_celula_nueva": {
+    "mejor_celula": "llama-3.2-3b",
+    "nota_mejor_celula": 0.5057,
+    "es_la_nueva": false,
+    "nota_tejido": 0.2995,
+    "delta": -0.2062,
+    "gana": false,
+    "resolucion": {
+     "n": 20,
+     "sd": 0.2153,
+     "delta_minima": 0.1335,
+     "formula": "1,96 * sqrt(2 * sd^2 / n)",
+     "por_que": "la resolucion se mide sobre la dispersion observada de la nota del juez en esta corrida; un delta por debajo de este numero no es un delta, y se declara antes de comparar (R126)"
+    },
+    "notas_por_celula": {
+     "llama-3.2-3b": 0.5057,
+     "qwen2.5-0.5b": 0.2247,
+     "qwen2.5-3b": 0.3815,
+     "qwen2.5-coder-0.5b": 0.3288,
+     "qwen2.5-coder-1.5b": 0.32,
+     "smollm2-135m": 0.1972,
+     "smollm2-360m": 0.2303
+    },
+    "celdas": 7,
+    "filas": 140
+   },
+   "lo_que_puso_la_celula": {
+    "delta_tejido": -0.0158,
+    "el_liston_se_movio": false,
+    "mejor_celula_sin": "llama-3.2-3b",
+    "mejor_celula_con": "llama-3.2-3b",
+    "por_que": "la trampa del §5.1: anadir una celula tambien mejora a la mejor celula, y por eso las dos filas se publican juntas (R3)"
+   }
+  }
+ },
+ "ganadas": [],
+ "exigidas": 2,
+ "estado": 0.0,
+ "formula": "categorias_ganadas / 2 exigidas",
+ "que_hizo_ganar": "nada: el tejido no supera a la mejor celula",
+ "control_negativo": {
+  "senal_real": -0.3029,
+  "senal_con_barajado": -0.1904,
+  "caida": -0.1125,
+  "replicas_del_barajado": 50,
+  "que_se_baraja": "la etiqueta de tarea de cada respuesta, en las dos categorias y en las 50 replicas: si la senal sobrevive a perder el emparejamiento, no venia del banco",
+  "distribucion_del_barajado": {
+   "min": -0.2238,
+   "max": -0.1487,
+   "mediana": -0.1904
+  },
+  "desenlace": "artefacto",
+  "por_que_ese_desenlace": "la senal barajada no es menor que la real: barajar no empeora nada",
+  "no_valida_composicion": "barajar la etiqueta NO valida composicion (R106): valida la senal del eje, que es la pregunta de R121"
+ },
+ "control_degenerado": false,
+ "entra_en_la_formula": false,
+ "decision_de_r121": {
+  "decision": "retirado_por_su_control",
+  "entra_en_la_formula": false,
+  "peso": 0.02,
+  "el_peso_no_se_redistribuye": true,
+  "por_que": "R121 literal: si el control no separa, el eje se retira con ADR y su peso no se reparte entre los demas. Un eje retirado que reparte su peso sube la capacidad sin medir nada",
+  "las_dos_predicciones": {
+   "P1_gana_una_categoria": false,
+   "P2_el_control_separa": false,
+   "si_P1_si_y_P2_no": "la ronda cierra plana y su resultado es que el eje no medía lo que decía, que es más valioso que el punto"
+  }
+ }
+}

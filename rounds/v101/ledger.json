@@ -75,13 +75,13 @@
     "T23",
     "T24"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "verificado_con": "python scripts/check-fase.py 1",
    "est_h": 16,
-   "real_h": null,
+   "real_h": 0.0,
    "generaciones": 40,
-   "sha": ""
+   "sha": "pending"
   },
   {
    "id": 2,
@@ -274,7 +274,7 @@
    "id": "T9",
    "fase": 1,
    "titulo": "The ablation, re-measured before anything is added",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -283,7 +283,7 @@
    "id": "T10",
    "fase": 1,
    "titulo": "The starting delta, with its resolution",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -292,7 +292,7 @@
    "id": "T11",
    "fase": 1,
    "titulo": "The specialist, with its niche declared before it is built",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -301,7 +301,7 @@
    "id": "T12",
    "fase": 1,
    "titulo": "The specialist, built and in the pool",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -310,7 +310,7 @@
    "id": "T13",
    "fase": 1,
    "titulo": "Its 40 answers in the two banks -- 40 generations",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -319,7 +319,7 @@
    "id": "T14",
    "fase": 1,
    "titulo": "The tissue, recomposed with the new cell",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -328,7 +328,7 @@
    "id": "T15",
    "fase": 1,
    "titulo": "Who is the best cell now?",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -337,7 +337,7 @@
    "id": "T16",
    "fase": 1,
    "titulo": "The delta per category and the count of categories won",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -346,7 +346,7 @@
    "id": "T17",
    "fase": 1,
    "titulo": "The negative control, exercised for the first time",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -355,7 +355,7 @@
    "id": "T18",
    "fase": 1,
    "titulo": "R121 decides: the axis pays or is retired",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -364,7 +364,7 @@
    "id": "T19",
    "fase": 1,
    "titulo": "The axis ADR, with its table",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -373,7 +373,7 @@
    "id": "T20",
    "fase": 1,
    "titulo": "The R196 check, demonstrated red",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -382,7 +382,7 @@
    "id": "T21",
    "fase": 1,
    "titulo": "real-progress.md with the new figure or with the fall",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -391,7 +391,7 @@
    "id": "T22",
    "fase": 1,
    "titulo": "The name of the mechanism, in the act's row",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -400,7 +400,7 @@
    "id": "T23",
    "fase": 1,
    "titulo": "The partial: if P1 holds and P2 does not, the axis does not pay",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0
@@ -409,7 +409,7 @@
    "id": "T24",
    "fase": 1,
    "titulo": "The phase publishes its own shortfall",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/fase-1-closures-v101.md",
    "comando": "python scripts/check-fase.py 1",
    "estimado_h": 1.0

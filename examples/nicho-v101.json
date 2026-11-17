@@ -1,0 +1,27 @@
+{
+ "_about": "R85 y R176: el nicho del especialista, declarado antes de construirlo y antes de ver una sola respuesta suya",
+ "_generated_by": "python scripts/versatilidad-v101.py --declara-nicho",
+ "ronda": 101,
+ "tickets": [
+  "T11"
+ ],
+ "generaciones": 0,
+ "id": "qwen2.5-coder-1.5b",
+ "fichero": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+ "modelo": "Qwen2.5-Coder-1.5B-Instruct",
+ "familia": "Qwen2.5-Coder",
+ "nicho": "arithmetic written as an expression: the quantities arrive as formulas, not as words",
+ "criterio_de_asignacion": "a task belongs to the niche when its statement contains an operator sign (+ - x /) or a quantity in digits next to a unit, and the answer is a single number",
+ "por_que_no_sube_el_liston": "the niche is chosen by the shape of the statement before any answer is seen, and the cell is 1,5B against the 3B of the bar: if it were the best in a category it would not be able to lift the bar, because the bar is recomputed over the whole pool and it is the same cell that would have to lift it",
+ "declarado_antes_de_medir": true,
+ "las_celdas_que_ya_estan": [
+  "llama-3.2-3b",
+  "qwen2.5-0.5b",
+  "qwen2.5-3b",
+  "qwen2.5-coder-0.5b",
+  "smollm2-135m",
+  "smollm2-360m"
+ ],
+ "en_que_se_distingue": "las seis celdas actuales son modelos generalistas de 0,5B a 3B; esta es un modelo de codigo, y su unico nicho declarado es la aritmetica escrita como expresion. No se declara «mejor en matematicas», que seria elegir el nicho mirando la categoria que se quiere ganar",
+ "que_lo_falsaria": "que su nota en las tareas del nicho no supere a la de `llama-3.2-3b`. En ese caso el nicho esta mal declarado y se publica, no se re-declara despues de verlo"
+}
