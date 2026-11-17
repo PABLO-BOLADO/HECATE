@@ -1389,6 +1389,79 @@ pub fn resolve_skill(prompt: &str) -> Option<SkillTag> {
     classify_skill(prompt)
 }
 
+/// Version of the **text contract between nodes**: `PromptRequest` and `PromptResponse`.
+///
+/// # Why it exists (prompt 102-bis, D4)
+///
+/// The text that travels between nodes is JSON defined in this file, not in
+/// `proto/hecate.proto`, which only describes the tensor plane. It carried no version, and a
+/// field it did not know was dropped in silence: a node of a newer version could send a field
+/// with new semantics to an older node, get `200` back, and neither side could tell.
+///
+/// # The rule
+///
+/// * A request without `protocol_version` is version 1: that is every request written before
+///   the field existed.
+/// * A node serves the versions from 1 up to its own. A **higher** version is refused with `400`
+///   and a body that names both: it may carry semantics this node does not have.
+/// * A field this node does not know, in a request of a version it does speak, is served and
+///   **listed** in the reply under `ignored_fields`. It is not refused: an optional extension
+///   must not take a peer down. It is not silent either.
+/// * A field that changes the meaning of an existing one raises this number.
+pub const VERSION_DEL_PROTOCOLO: u32 = 1;
+
+/// Every field of [`PromptRequest`]. A key of a request that is not here is an unknown field.
+///
+/// A unit test serializes a full request and fails if a field of the struct is missing here.
+pub const CAMPOS_DE_LA_PETICION: [&str; 8] = [
+    "prompt",
+    "model_id",
+    "max_tokens",
+    "hops",
+    "request_id",
+    "referencia",
+    "es_revision",
+    "protocol_version",
+];
+
+/// Why a request was refused before being served, or what it carried that was not understood.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ExamenDeLaPeticion {
+    /// The request can be served. The list holds the fields this node does not know.
+    Servible(Vec<String>),
+    /// The body is not a JSON object.
+    NoEsUnObjeto,
+    /// `protocol_version` is not a version this node speaks. Holds what was asked for.
+    VersionNoHablada(String),
+}
+
+/// Examines the raw body of a request against the contract (D4).
+///
+/// It is a function of the body alone, so that the rule can be tested without a socket.
+#[must_use]
+pub fn examinar_peticion(cuerpo: &serde_json::Value) -> ExamenDeLaPeticion {
+    let Some(objeto) = cuerpo.as_object() else {
+        return ExamenDeLaPeticion::NoEsUnObjeto;
+    };
+    if let Some(version) = objeto.get("protocol_version")
+        && !version.is_null()
+    {
+        let hablada = version
+            .as_u64()
+            .is_some_and(|numero| (1..=u64::from(VERSION_DEL_PROTOCOLO)).contains(&numero));
+        if !hablada {
+            return ExamenDeLaPeticion::VersionNoHablada(version.to_string());
+        }
+    }
+    ExamenDeLaPeticion::Servible(
+        objeto
+            .keys()
+            .filter(|clave| !CAMPOS_DE_LA_PETICION.contains(&clave.as_str()))
+            .cloned()
+            .collect(),
+    )
+}
+
 /// Cuerpo de una petición de continuación.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct PromptRequest {
@@ -1440,6 +1513,12 @@ pub struct PromptRequest {
     /// byte for byte what it was before the field existed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub es_revision: bool,
+    /// The version of the contract the sender speaks. See [`VERSION_DEL_PROTOCOLO`].
+    ///
+    /// Absent means version 1. A node writes its own version in what it forwards, so that the
+    /// peer can refuse what it would otherwise misread.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub protocol_version: Option<u32>,
 }
 
 /// Cuerpo de `POST /v1/cancel`.
@@ -3519,6 +3598,7 @@ impl IngressState {
             prompt: pregunta.to_owned(),
             hops: 1,
             es_revision: true,
+            protocol_version: Some(VERSION_DEL_PROTOCOLO),
             ..PromptRequest::default()
         };
         let (Ok(cuerpo), Ok(endpoint)) = (
@@ -4178,6 +4258,7 @@ impl IngressState {
             hops: request.hops + 1,
             request_id,
             es_revision: request.es_revision,
+            protocol_version: Some(VERSION_DEL_PROTOCOLO),
         };
         let Ok(body) = serde_json::to_string(&payload) else {
             return error_body(500, "no se pudo serializar el reenvío");
@@ -5734,6 +5815,8 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
             // Layer 5, with its rate and its denominator (R199): what it could review, what it
             // fired on, what it sent, and the thresholds it applies with their percentile.
             "review": state.revision.a_json(),
+            // The version of the text contract this node speaks (D4).
+            "protocol_version": VERSION_DEL_PROTOCOLO,
             // La coherencia de R80 medida **en caliente**: `utilizado / disponible`. El numerador
             // son las células que han contribuido y el denominador las que están en la pizarra.
             // `null` cuando no hay cómputo disponible: sin denominador no hay cifra, y un `0,0`
@@ -5900,12 +5983,60 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
 
 /// Atiende `POST /v1/completions`, ya comprobados el método y la ruta.
 async fn completions(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, serde_json::Value) {
-    let parsed: PromptRequest = match serde_json::from_slice(&request.body) {
+    let crudo: serde_json::Value = match serde_json::from_slice(&request.body) {
         Ok(value) => value,
         Err(error) => {
             return (400, error_body(400, &format!("JSON inválido: {error}")).1);
         }
     };
+    // The contract is examined on the raw body, before it is poured into the struct: the struct
+    // would drop what it does not know, and that silence is the defect (D4).
+    let ignorados = match examinar_peticion(&crudo) {
+        ExamenDeLaPeticion::Servible(ignorados) => ignorados,
+        ExamenDeLaPeticion::NoEsUnObjeto => {
+            return (
+                400,
+                error_body(400, "el cuerpo tiene que ser un objeto JSON").1,
+            );
+        }
+        ExamenDeLaPeticion::VersionNoHablada(pedida) => {
+            let (_, mut cuerpo) = error_body(
+                400,
+                &format!(
+                    "protocol_version {pedida} is not spoken by this node, which speaks 1 to \
+                     {VERSION_DEL_PROTOCOLO}: the request may carry semantics it does not have"
+                ),
+            );
+            if let Some(mapa) = cuerpo.as_object_mut() {
+                mapa.insert(
+                    "protocol_version".to_owned(),
+                    serde_json::json!({ "requested": pedida, "supported": VERSION_DEL_PROTOCOLO }),
+                );
+            }
+            return (400, cuerpo);
+        }
+    };
+    let parsed: PromptRequest = match serde_json::from_value(crudo) {
+        Ok(value) => value,
+        Err(error) => {
+            return (400, error_body(400, &format!("JSON inválido: {error}")).1);
+        }
+    };
+    let (status, mut cuerpo) = completar_y_registrar(parsed, state).await;
+    if !ignorados.is_empty()
+        && let Some(mapa) = cuerpo.as_object_mut()
+    {
+        // Served, and said: these fields arrived and this node did not understand them.
+        mapa.insert("ignored_fields".to_owned(), serde_json::json!(ignorados));
+    }
+    (status, cuerpo)
+}
+
+/// Serves a request that passed the contract, registering it as cancellable if it has an id.
+async fn completar_y_registrar(
+    parsed: PromptRequest,
+    state: &Arc<IngressState>,
+) -> (u16, serde_json::Value) {
     // Con `request_id` el trabajo va en su propia tarea para que un par pueda abortarlo. Sin
     // `request_id` se ejecuta en línea, que es lo que era antes y no cuesta un `spawn`.
     let Some(request_id) = parsed.request_id.clone() else {
@@ -7018,6 +7149,54 @@ mod tests {
         assert_eq!(status, 400);
         let (status, _) = state.handle_cancel(b"no es json");
         assert_eq!(status, 400);
+    }
+
+    /// D4: the list of known fields is the struct's fields, and stays so.
+    #[test]
+    fn todo_campo_de_la_peticion_esta_en_la_lista_de_conocidos() {
+        let completa = PromptRequest {
+            prompt: "p".to_owned(),
+            model_id: Some("m".to_owned()),
+            max_tokens: Some(1),
+            hops: 1,
+            request_id: Some("r".to_owned()),
+            referencia: Some("ref".to_owned()),
+            es_revision: true,
+            protocol_version: Some(VERSION_DEL_PROTOCOLO),
+        };
+        let valor = serde_json::to_value(&completa).expect("serializar");
+        let claves: Vec<&String> = valor.as_object().expect("objeto").keys().collect();
+        assert_eq!(claves.len(), CAMPOS_DE_LA_PETICION.len(), "{claves:?}");
+        for clave in claves {
+            assert!(
+                CAMPOS_DE_LA_PETICION.contains(&clave.as_str()),
+                "`{clave}` es un campo de la peticion y no esta en la lista de conocidos"
+            );
+        }
+        assert_eq!(
+            examinar_peticion(&valor),
+            ExamenDeLaPeticion::Servible(Vec::new()),
+            "una peticion completa no tiene campos desconocidos"
+        );
+    }
+
+    #[test]
+    fn el_examen_distingue_version_no_hablada_de_campo_desconocido() {
+        let futura =
+            serde_json::json!({ "prompt": "p", "protocol_version": VERSION_DEL_PROTOCOLO + 1 });
+        assert!(matches!(
+            examinar_peticion(&futura),
+            ExamenDeLaPeticion::VersionNoHablada(_)
+        ));
+        let con_extra = serde_json::json!({ "prompt": "p", "nuevo": 1 });
+        assert_eq!(
+            examinar_peticion(&con_extra),
+            ExamenDeLaPeticion::Servible(vec!["nuevo".to_owned()])
+        );
+        assert_eq!(
+            examinar_peticion(&serde_json::json!([1, 2])),
+            ExamenDeLaPeticion::NoEsUnObjeto
+        );
     }
 
     #[tokio::test]
