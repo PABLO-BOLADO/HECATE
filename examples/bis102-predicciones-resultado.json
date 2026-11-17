@@ -1,0 +1,54 @@
+{
+  "generado_por": "scripts/bis102-cierra.py",
+  "cita_el_sello": {
+    "fichero": "bis102-predicciones.json",
+    "sha256": "3111353d4c2890ff134c7b5eafe41316526a6435c8f84b0b57cbfdc51f6cc8d3"
+  },
+  "generaciones_ejecutadas": 0,
+  "veredictos": [
+    {
+      "id": "P1",
+      "se_cumple": true,
+      "alcance": "the client asks and reads; the engine of today was not started",
+      "medida": "both routes carry the request for probabilities, and the two shapes llama-server publishes are read",
+      "fuente": "examples/bis102-tests.json -> logprob, confianza; examples/bis102-confianza.json -> el_motor_real"
+    },
+    {
+      "id": "P2",
+      "se_cumple": true,
+      "medida": "cargo test --workspace: 1468 passed, 1 failed, 6 ignored; red: ['con_tres_celulas_las_revisiones_no_van_todas_a_la_misma']",
+      "fuente": "examples/bis102-tests.json -> workspace"
+    },
+    {
+      "id": "P3",
+      "se_cumple": true,
+      "medida": "0.9801986813545228 and 0.24659696221351624",
+      "fuente": "examples/bis102-tests.json -> confianza_distinta"
+    },
+    {
+      "id": "P4",
+      "se_cumple": true,
+      "medida": "without log-probabilities the reply publishes null",
+      "fuente": "examples/bis102-tests.json -> confianza_distinta"
+    },
+    {
+      "id": "P5",
+      "se_cumple": true,
+      "medida": "on the binary: 6 reviews for 6 good and 6 bad answers (was 12), and 8 review requests reached the reviewer (was 0). On the bank the thresholds imply 419 of 840 (was 840 of 840)",
+      "fuente": "examples/bis102-tests.json -> orden_de_la_revision, revision_envia; examples/bis102-revision.json"
+    },
+    {
+      "id": "P6",
+      "se_cumple": true,
+      "medido_en": "un_proceso",
+      "medida": "https seed -> 200; peer that answers it speaks TLS -> 200; no authority -> 502 with the reason",
+      "fuente": "examples/bis102-tests.json -> esquema_de_par"
+    },
+    {
+      "id": "P7",
+      "se_cumple": true,
+      "medida": "protocol_version 999 -> 400, naming what was asked and what is spoken",
+      "fuente": "examples/bis102-tests.json -> version"
+    }
+  ]
+}

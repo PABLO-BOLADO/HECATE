@@ -1,0 +1,461 @@
+{
+  "generado_por": "scripts/bis102-cierra.py --corre",
+  "documento": "PROMPT 102-BIS",
+  "generaciones": 0,
+  "base": "9e29d42",
+  "commit": "b9f20e6747c07a6f7fdedad2db2c9def1a0a92d1",
+  "workspace": {
+    "comando": "cargo test --workspace --no-fail-fast",
+    "pasan": 1468,
+    "fallan": 1,
+    "ignorados": 6,
+    "tests_en_rojo": [
+      "con_tres_celulas_las_revisiones_no_van_todas_a_la_misma"
+    ],
+    "no_compila": []
+  },
+  "objetivos": [
+    {
+      "crate": "mesh-worker-net",
+      "objetivo": "logprob",
+      "paquete": 1,
+      "retenido": false,
+      "comando": "cargo test -p mesh-worker-net --test logprob -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "la_ruta_de_chat_pide_logprobs",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "la_ruta_de_continuacion_pide_n_probs",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "pedir_probabilidades_no_toca_la_instruccion_de_sistema",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        }
+      ]
+    },
+    {
+      "crate": "mesh-worker-net",
+      "objetivo": "confianza",
+      "paquete": 1,
+      "retenido": false,
+      "comando": "cargo test -p mesh-worker-net --test confianza -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "el_dialecto_de_chat_trae_la_confianza",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "la_continuacion_lee_las_dos_formas_del_servidor",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "la_formula_es_la_media_geometrica_de_las_probabilidades",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "sin_logprobs_el_dialecto_de_chat_da_none",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "sin_senal_no_hay_confianza_y_no_se_inventa",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "un_token_elegido_fuera_de_los_candidatos_deja_la_confianza_en_none",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "una_respuesta_serializada_antes_del_campo_se_sigue_leyendo",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "confianza_distinta",
+      "paquete": 1,
+      "retenido": false,
+      "comando": "cargo test -p hecate_node --test confianza_distinta -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "dos_respuestas_distintas_publican_confianzas_distintas",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis102: confidence of the sure answer Some(0.9801986813545228), of the doubtful one Some(0.24659696221351624)"
+          ]
+        },
+        {
+          "test": "sin_logprobs_la_confianza_es_null_y_nunca_un_medio",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis102: confidence without log-probabilities: null"
+          ]
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "orden_de_la_revision",
+      "paquete": 2,
+      "retenido": false,
+      "comando": "cargo test -p hecate_node --test orden_de_la_revision -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "la_revision_dispara_en_las_respuestas_malas_y_solo_en_ellas",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis102: 6 reviews for 6 good answers (score >= 1) and 6 bad ones (score <= 0)"
+          ]
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "revision_envia",
+      "paquete": 2,
+      "retenido": false,
+      "comando": "cargo test -p hecate_node --test revision_envia -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "cada_revision_que_dispara_llega_al_revisor",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis102: the peer received 8 forwards and 8 review requests; the node publishes {\"answered\":8,\"by_cell\":{\"celula-b\":8},\"failed\":0,\"fire_rate\":1.0,\"fired\":8,\"no_signal\":0,\"opportunities\":8,\"percentile\":50,\"sent\":8,\"threshold_confidence\":0.718241,\"threshold_score\":0.389823}"
+          ]
+        },
+        {
+          "test": "sin_pares_no_hay_oportunidad_y_no_se_envia_nada",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "umbral",
+      "paquete": 2,
+      "retenido": false,
+      "comando": "cargo test -p hecate_node --test umbral -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "los_umbrales_que_el_nodo_publica_son_los_percentiles_medidos",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis102: threshold_score = 0.389823; P50 of the bank's nota = 0.389823; the old 0.7 sits at P92.0",
+            "bis102: threshold_confidence = 0.718241; P50 of the bank's confianza = 0.718241; the old 0.7 sits at P46.5"
+          ]
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "tasa_de_revision",
+      "paquete": 2,
+      "retenido": true,
+      "comando": "cargo test -p hecate_node --test tasa_de_revision -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "una_respuesta_que_el_juez_aprueba_no_pide_revision",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis: review fire rate 0/10 on answers whose own quality_score was >= 1 (threshold 0.7)"
+          ]
+        },
+        {
+          "test": "una_revision_contada_es_una_revision_enviada",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis: 10 reviews counted for 10 answers; the only peer received 20 requests, 10 of them the forwards: 10 review requests on the wire"
+          ]
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "puntuacion_unica",
+      "paquete": 2,
+      "retenido": true,
+      "comando": "cargo test -p hecate_node --test puntuacion_unica -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "con_nota_y_tap_encendidos_cada_peticion_viaja_una_vez_al_juez",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis: 5 trips to the judge for 5 forwarded requests (--evaluate-quality and tap on)"
+          ]
+        },
+        {
+          "test": "ninguna_combinacion_de_banderas_cuesta_mas_de_un_viaje",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis: unica-ninguna: 3 trips for 3 forwarded requests",
+            "bis: unica-nota: 3 trips for 3 forwarded requests",
+            "bis: unica-solo-tap: 3 trips for 3 forwarded requests"
+          ]
+        },
+        {
+          "test": "una_respuesta_local_puntuada_viaja_una_vez",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "revisor",
+      "paquete": 2,
+      "retenido": true,
+      "comando": "cargo test -p hecate_node --test revisor -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "con_tres_celulas_las_revisiones_no_van_todas_a_la_misma",
+          "verde": false,
+          "linea": "DEFECT REPRODUCED (2 of 2): with three cells, 100 % of the reviews went to one: [(\"celula-b\", 36)]",
+          "lineas_bis": [
+            "bis: local quality lookup by model id `modelo-a` could hit 0 of 30 times (the map is keyed by [\"celula-b\", \"celula-c\", \"celula-d\"]); 30 reviews requested for 30 local answers",
+            "bis: reviews by cell [(\"celula-b\", 36)]"
+          ]
+        },
+        {
+          "test": "un_nodo_sin_pares_no_finge_una_revision",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "esquema_de_par",
+      "paquete": 3,
+      "retenido": false,
+      "comando": "cargo test -p hecate_node --test esquema_de_par -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "sin_autoridad_el_par_con_tls_se_rechaza_con_su_motivo",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis102: forward to an https peer without --peer-ca -> 502: {\"error\":{\"message\":\"no se pudo reenviar a par-tls: configuración del motor: the peer 127.0.0.1:21602 serves TLS and this node has no authority to verify it: start it with --peer-ca <pem> (the CA that signs the peers' certificates)\",\"status\":502},\"forwarded\":true,\"latency_ms\":0.4371,\"routing_note\":\"el router eligió el experto remoto de par-tls (1.0 ms estimados de red); sin skill resuelta\"}"
+          ]
+        },
+        {
+          "test": "un_par_declarado_con_https_se_alcanza",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis102: forward to an https peer -> 200, served by \"par-tls\""
+          ]
+        },
+        {
+          "test": "un_par_que_contesta_que_habla_tls_se_alcanza_por_https",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis102: forward to a peer that turned out to speak TLS -> 200: {\"backend\":\"mock\",\"confianza\":null,\"estimated_latency_ms\":0.0,\"expert\":\"par-tls@modelo-tls\",\"forwarded\":true,\"latency_ms\":34.600899999999996,\"mode\":\"Standalone\",\"model_id\":\"modelo-tls\",\"routing_note\":\"el router eligió el experto remoto de par-tls (1.0 ms estimados de red); sin skill resuelta\",\"served_by\":\"par-tls\",\"served_by_local\":true,\"text\":\"t0 t1 t2 t3 t4 t5 t6\",\"tokens\":7}"
+          ]
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "version",
+      "paquete": 4,
+      "retenido": true,
+      "comando": "cargo test -p hecate_node --test version -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "las_versiones_que_el_nodo_habla_se_sirven_y_las_demas_se_rechazan_con_su_motivo",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "lo_que_un_nodo_reenvia_lleva_su_version",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "un_campo_desconocido_en_una_version_conocida_se_sirve_y_se_declara",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "un_campo_desconocido_no_se_acepta_en_silencio",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis: a request with `protocol_version: 999` and an unknown field got 400; the reply mentions either of them: true"
+          ]
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "hedge_ids",
+      "paquete": 5,
+      "retenido": true,
+      "comando": "cargo test -p hecate_node --test hedge_ids -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "dos_origenes_recien_arrancados_no_mandan_los_mismos_ids",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis: origin a sent {\"hedge-86df7875508bae55-1-0\", \"hedge-86df7875508bae55-1-1\"}, origin b sent {\"hedge-86decae950ad4885-1-0\", \"hedge-86decae950ad4885-1-1\"}; 0 ids in common; 26 bytes per id"
+          ]
+        },
+        {
+          "test": "dos_peticiones_en_vuelo_con_el_mismo_id_siguen_siendo_dos_cancelables",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis: two requests in the engine with id `hedge-1-0`; the peer tracked 2 as cancellable; first cancel -> {\"cancelled\":true,\"request_id\":\"hedge-1-0\"}, second cancel -> {\"cancelled\":false,\"request_id\":\"hedge-1-0\"}; the two requests ended [Some(499), Some(499)]"
+          ]
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "fallback_jaccard",
+      "paquete": 5,
+      "retenido": true,
+      "comando": "cargo test -p hecate_node --test fallback_jaccard -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "sin_venv_el_juez_cae_a_jaccard_y_health_tiene_que_decirlo",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis: quality_score 0.27272728085517883 with the sidecar absent; Jaccard of the pair 0.27272728085517883; the embedding judge gave it 0.795538"
+          ]
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "juez_colgado",
+      "paquete": 5,
+      "retenido": true,
+      "comando": "cargo test -p hecate_node --test juez_colgado -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "una_peticion_puntuada_vuelve_aunque_el_sidecar_enmudezca",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis: scored request came back in 30054 ms (read deadline 1500 ms)"
+          ]
+        }
+      ]
+    },
+    {
+      "crate": "hecate_node",
+      "objetivo": "health_colgado",
+      "paquete": 5,
+      "retenido": true,
+      "comando": "cargo test -p hecate_node --test health_colgado -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "health_contesta_mientras_el_juez_esta_colgado",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis: /health answered 200 in 1 ms with 18 scored requests stuck"
+          ]
+        }
+      ]
+    },
+    {
+      "crate": "mesh_quality",
+      "objetivo": "sidecar_mudo",
+      "paquete": 5,
+      "retenido": true,
+      "comando": "cargo test -p mesh_quality --test sidecar_mudo -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "el_mismo_falso_cuando_contesta_sirve_la_nota",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        },
+        {
+          "test": "un_sidecar_mudo_no_cuelga_la_puntuacion_y_la_caida_se_cuenta",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": [
+            "bis: mute sidecar released after 30052 ms"
+          ]
+        }
+      ]
+    },
+    {
+      "crate": "mesh_quality",
+      "objetivo": "juez_divergente",
+      "paquete": 5,
+      "retenido": true,
+      "comando": "cargo test -p mesh_quality --test juez_divergente -- --nocapture --test-threads=1",
+      "compila": true,
+      "tests": [
+        {
+          "test": "el_jaccard_de_reserva_vale_lo_que_el_guion_supone",
+          "verde": true,
+          "linea": null,
+          "lineas_bis": []
+        }
+      ]
+    }
+  ]
+}

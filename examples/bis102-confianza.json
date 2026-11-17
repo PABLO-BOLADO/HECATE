@@ -1,0 +1,114 @@
+{
+  "generado_por": "scripts/bis102-cierra.py",
+  "documento": "PROMPT 102-BIS · T6 and T13",
+  "generaciones": 0,
+  "campo": {
+    "nombre": "confianza",
+    "tipo": "Option<f32>; JSON number or null",
+    "donde": [
+      "mesh_worker_net::CompletionResponse",
+      "hecate-node PromptResponse (the reply of /v1/completions)"
+    ],
+    "formula": "exp(mean over the generated tokens of ln p(token))",
+    "unidad": "dimensionless, in (0, 1]: the geometric mean of the token probabilities",
+    "sin_senal": "null. Never CONFIANZA_DESCONOCIDA (0.5)",
+    "peticion_al_motor": {
+      "/v1/chat/completions": {
+        "logprobs": true,
+        "top_logprobs": 1
+      },
+      "/completion": {
+        "n_probs": 1
+      }
+    },
+    "instruccion_de_sistema": {
+      "bytes": 34,
+      "sha256": "ee21afed72064547c4176a394e250bdda94c4da2655eac173a3b031fab9670e2",
+      "tocada": false
+    }
+  },
+  "de_extremo_a_extremo": {
+    "que_se_midio": "the real hecate-node binary with --backend llama_cpp against a fake llama-server that attaches log-probabilities by prompt",
+    "backend": "llama_cpp adapter against a test double: no engine process, no model, no GPU",
+    "respuesta_segura": {
+      "logprobs": [
+        -0.01,
+        -0.02,
+        -0.03
+      ],
+      "confianza": 0.9801986813545228
+    },
+    "respuesta_dudosa": {
+      "logprobs": [
+        -1.2,
+        -0.9,
+        -2.1
+      ],
+      "confianza": 0.24659696221351624
+    },
+    "sin_logprobs": "null",
+    "comando": "cargo test -p hecate_node --test confianza_distinta -- --nocapture"
+  },
+  "el_motor_real": {
+    "encendido_en_este_prompt": false,
+    "por_que": "zero generations are declared, and two engine processes on this machine run at 0.341x (round 100)",
+    "n_gpu_layers": {
+      "medido": false,
+      "por_que": "no engine was started"
+    },
+    "sha256_del_gguf": {
+      "medido": false,
+      "por_que": "no model was loaded"
+    },
+    "version_de_llama_cpp": {
+      "medido": false,
+      "por_que": "LLAMA_DIR is not set in this session",
+      "comando": "\"$LLAMA_DIR/build-gpu/bin/Release/llama-server.exe\" --version"
+    },
+    "evidencia_de_que_devuelve_logprobs": {
+      "que_es": "examples/emergence-raw-v2.json: 840 answers of six models that scripts/measure-emergence.py obtained from llama-server in round 79 with the same two fields this adapter now sends (`logprobs: true`, `top_logprobs: 1`) on the same route, and stored as exp(mean logprob)",
+      "filas": 840,
+      "confianza_por_celda": {
+        "llama-3.2-3b": {
+          "n": 140,
+          "minimo": 0.478751,
+          "maximo": 0.996972,
+          "valores_distintos": 140
+        },
+        "qwen2.5-0.5b": {
+          "n": 140,
+          "minimo": 0.32813,
+          "maximo": 0.992795,
+          "valores_distintos": 140
+        },
+        "qwen2.5-3b": {
+          "n": 140,
+          "minimo": 0.417549,
+          "maximo": 0.999792,
+          "valores_distintos": 140
+        },
+        "qwen2.5-coder-0.5b": {
+          "n": 140,
+          "minimo": 0.21194,
+          "maximo": 0.984668,
+          "valores_distintos": 140
+        },
+        "smollm2-135m": {
+          "n": 140,
+          "minimo": 0.22759,
+          "maximo": 0.893441,
+          "valores_distintos": 140
+        },
+        "smollm2-360m": {
+          "n": 140,
+          "minimo": 0.201798,
+          "maximo": 0.876,
+          "valores_distintos": 140
+        }
+      },
+      "limite": "it is the server of round 79, not necessarily the binary installed today",
+      "comando_que_lo_cerraria": "with one engine up: POST /v1/completions to a node with --backend llama_cpp and read `confianza`"
+    }
+  },
+  "otros_motores": "the OpenAI-dialect adapters (vllm, mlc) and the mock publish null: they are not asked for probabilities"
+}
