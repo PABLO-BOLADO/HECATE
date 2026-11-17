@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=176
+STEP_TOTAL=181
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -2016,6 +2016,42 @@ if ! regla_con_hueco test-del-cuelgue \
   "todo defecto con puede_colgar publica test_que_lo_reproduce y rojo_demostrado" \
   "R198 declarada con su comando: python scripts/check-rules.py --solo-test-del-cuelgue"; then
   die "un defecto que puede colgar un nodo se cierra sin test que reproduzca el cuelgue"
+fi
+
+# ------------------------------------------------------------ R199 a R203 · ronda 102
+section "una capa que se dispara siempre declara su tasa (R199)"
+if ! regla_con_hueco tasa-de-disparo \
+  "cada lectura con disparos, oportunidades y su tasa recalculada, y un 100 % con contraste" \
+  "R199 declarada con su comando: python scripts/check-rules.py --solo-tasa-de-disparo"; then
+  die "una capa se dispara siempre y no publica la tasa que su criterio implicaria"
+fi
+
+section "un umbral se justifica contra su distribucion (R200)"
+if ! regla_con_hueco umbral-contra-su-distribucion \
+  "el percentil de la nota y su clase derivada, con las celdas mal calibradas nombradas" \
+  "R200 declarada con su comando: python scripts/check-rules.py --solo-umbral-contra-su-distribucion"; then
+  die "el umbral no se justifica contra la distribucion que lo recibe"
+fi
+
+section "un AUC publica intervalo, tasa positiva y umbral previo (R201)"
+if ! regla_con_hueco auc-con-intervalo \
+  "todo artefacto con `auc` lleva intervalo, tasa positiva del banco y umbral declarado antes" \
+  "R201 declarada con su comando: python scripts/check-rules.py --solo-auc-con-intervalo"; then
+  die "hay un AUC sin intervalo, o sin tasa positiva, o sin umbral previo"
+fi
+
+section "una rama con tests rojos se integra con ticket y dueno (R202)"
+if ! regla_con_hueco integracion-de-tests \
+  "tests_integrados, tests_retenidos y cada retenido con su ticket y su dueno" \
+  "R202 declarada con su comando: python scripts/check-rules.py --solo-integracion-de-tests"; then
+  die "hay un test retenido sin ticket o sin dueno: se pierde"
+fi
+
+section "un eje retirado por su control no vuelve gratis (R203)"
+if ! regla_con_hueco eje-retirado \
+  "el eje retirado no se cobra, su ADR lo nombra y reabrirlo exige un banco nuevo" \
+  "R203 declarada con su comando: python scripts/check-rules.py --solo-eje-retirado"; then
+  die "un eje retirado por su control se esta cobrando o se reabre con el mismo banco"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

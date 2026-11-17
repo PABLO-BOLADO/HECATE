@@ -1,0 +1,72 @@
+{
+ "_about": "T46, R198 y R110: las cinco reglas de la ronda 102 rotas a proposito, una por una, para demostrar que muerden. Un check que no se ha visto fallar no se sabe si comprueba",
+ "_generated_by": "python scripts/rojo-reglas-v102.py   (ver --verifica)",
+ "ronda": 102,
+ "tickets": [
+  "T45",
+  "T46"
+ ],
+ "generaciones": 0,
+ "reglas": [
+  "R199",
+  "R200",
+  "R201",
+  "R202",
+  "R203"
+ ],
+ "todas_muerden": true,
+ "rojos_demostrados": 7,
+ "pruebas_totales": 7,
+ "pruebas": [
+  {
+   "prueba": "R199 sin `tasa_de_disparo`",
+   "rojo": true,
+   "detalle": "quitar tasa_de_disparo: EXIT=1"
+  },
+  {
+   "prueba": "R199 con la tasa mal calculada",
+   "rojo": true,
+   "detalle": "declarar 0,123 donde el cociente da 1,0: EXIT=1"
+  },
+  {
+   "prueba": "R200 con la clase que no cuadra",
+   "rojo": true,
+   "detalle": "percentil 95 con clase `calibrado`: EXIT=1"
+  },
+  {
+   "prueba": "R200 escondiendo la celda mala",
+   "rojo": true,
+   "detalle": "borrar `mal_calibradas`: EXIT=1"
+  },
+  {
+   "prueba": "R201 con un AUC desnudo",
+   "rojo": true,
+   "detalle": "anadir un `auc` sin sus tres campos: EXIT=1"
+  },
+  {
+   "prueba": "R202 sin el campo `tests_retenidos`",
+   "rojo": true,
+   "detalle": "EXIT=1"
+  },
+  {
+   "prueba": "R203 con el eje retirado y cobrado",
+   "rojo": true,
+   "detalle": "poner `entra_en_la_formula: true` en un eje retirado: EXIT=1"
+  }
+ ],
+ "censo_de_banderas": {
+  "banderas_unicas": 82,
+  "pasos_de_la_puerta": 181,
+  "pasos_declarados_por_la_puerta": 181,
+  "por_que_se_cuentan": "una bandera duplicada deja una regla sin ejecutar, y una regla sin bandera no corre nunca: las dos cifras se cuentan del fichero, no se declaran",
+  "por_que_coinciden": "el contador de pasos admite `section` indentada y ademas se contrasta con `metrics.json`: cinco pasos viven dentro de un `if` y una version anterior de este censo daba 176 donde la puerta dice 181"
+ },
+ "los_cuatro_numeros": {
+  "pasos": 181,
+  "sin_rust": 176,
+  "sin_python": 174,
+  "sin_los_dos": 169,
+  "por_que_el_cuarto_se_deriva": "181 - 5 - 7 = 169 lo calcula `verify.sh` en la linea 199-204; escribirlo a mano es la cifra inventada que R110 persigue"
+ },
+ "que_no_demuestra": "que la regla sea la correcta: demuestra que el codigo del check se ejecuta y devuelve rojo cuando el artefacto incumple lo que la regla dice. La regla en si la juzga su ADR"
+}

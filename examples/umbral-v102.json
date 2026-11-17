@@ -1,0 +1,552 @@
+{
+ "_about": "T31 a T41 y R199/R200: la capa 5 dispara en todas las respuestas y no envia ninguna. Las cinco cifras que ningun documento del proyecto tenia, con su denominador",
+ "_generated_by": "python scripts/umbral-v102.py --escribe",
+ "ronda": 102,
+ "tickets": [
+  "T31",
+  "T32",
+  "T33",
+  "T34",
+  "T35",
+  "T36",
+  "T37",
+  "T38",
+  "T39",
+  "T40",
+  "T41"
+ ],
+ "generaciones": 0,
+ "por_que_cero_generaciones": "las 840 respuestas y su `confianza` existen desde la ronda 79; se re-puntuan, no se genera",
+ "fuente": "examples/emergence-raw-v2.json (840 filas, 6 celdas x 140 tareas)",
+ "constantes_leidas_del_fuente": {
+  "CONFIANZA_DESCONOCIDA": 0.5,
+  "donde_desconocida": "crates\\core\\mesh-worker-net\\src\\cellbus.rs:59",
+  "UMBRAL_REVISION": 0.7,
+  "donde_umbral": "crates\\core\\hecate-node\\src\\cableado.rs:40",
+  "linea_de_revisar_capa5": 3255,
+  "linea_de_puntuar_con_juez": 0,
+  "la_revision_corre_antes_de_puntuar": false,
+  "por_que_dispara_siempre": "0.5 < 0.7 es cierto para toda respuesta: la revision compara una constante que no es una nota contra el umbral de una nota"
+ },
+ "oportunidades": {
+  "valor": 840,
+  "de": 840,
+  "definicion": "una fila (tarea, celda) para la que otra celda contesto la misma tarea",
+  "por_que_son_todas": "el volcado es 6 celdas por 140 tareas: toda respuesta tiene cinco pares por construccion. En el binario el denominador se mide, no se supone",
+  "nota": "cada tasa viaja con su denominador: son recuentos sobre 840 respuestas, no estimaciones, y por eso el minimo detectable es una respuesta y no se publican porcentajes redondeados"
+ },
+ "tasa_de_disparo": {
+  "unidad": "revisiones disparadas / oportunidades",
+  "umbral": 0.7,
+  "hoy": {
+   "disparos": 840,
+   "oportunidades": 840,
+   "tasa_de_disparo": 1.0,
+   "sin_revisar": 0,
+   "cobertura": 0.0,
+   "no_resueltas_sin_revisar": 0,
+   "riesgo_de_lo_no_revisado": null,
+   "por_que_no_hay_riesgo": "nothing is left unreviewed",
+   "revisiones_sobre_no_resueltas": 635,
+   "precision": 0.756,
+   "alcance_sobre_no_resueltas": 1.0
+  },
+  "con_la_nota_del_juez_vivo": {
+   "disparos": 635,
+   "oportunidades": 840,
+   "tasa_de_disparo": 0.756,
+   "sin_revisar": 205,
+   "cobertura": 0.244,
+   "no_resueltas_sin_revisar": 0,
+   "riesgo_de_lo_no_revisado": 0.0,
+   "por_que_no_hay_riesgo": null,
+   "revisiones_sobre_no_resueltas": 635,
+   "precision": 1.0,
+   "alcance_sobre_no_resueltas": 1.0
+  },
+  "con_la_confianza_de_logprob": {
+   "disparos": 391,
+   "oportunidades": 840,
+   "tasa_de_disparo": 0.4655,
+   "sin_revisar": 449,
+   "cobertura": 0.5345,
+   "no_resueltas_sin_revisar": 279,
+   "riesgo_de_lo_no_revisado": 0.6214,
+   "por_que_no_hay_riesgo": null,
+   "revisiones_sobre_no_resueltas": 356,
+   "precision": 0.9105,
+   "alcance_sobre_no_resueltas": 0.5606
+  }
+ },
+ "desperdicio": {
+  "unidad": "fraccion de las revisiones de hoy",
+  "formula": "(disparos_hoy - disparos_con_logprob) / disparos_hoy",
+  "valor": 0.5345,
+  "revisiones_de_mas": 449,
+  "si_solo_se_moviera_el_orden": {
+   "formula": "(disparos_hoy - disparos_con_la_nota) / disparos_hoy",
+   "valor": 0.244,
+   "revisiones_de_menos": 205,
+   "lectura": "mover la revision despues de puntuar, y nada mas, ahorra esto: la nota del juez vivo esta por debajo de 0,7 en casi todas las respuestas"
+  }
+ },
+ "percentil_del_umbral": {
+  "umbral": 0.7,
+  "percentil_de_la_nota": 75.6,
+  "media_de_la_nota": 0.438,
+  "mediana_de_la_nota": 0.4333,
+  "lectura": "el umbral ocupa un percentil muy distinto segun la celda que lo recibe, y esa es la diferencia que ordena la ronda: un absoluto no puede servir a un pool heterogeneo",
+  "clase_r200": "calibrado",
+  "por_celda": {
+   "celdas": {
+    "llama-3.2-3b": {
+     "n": 140,
+     "percentil_de_la_nota": 60.0,
+     "media_de_la_nota": 0.5849,
+     "clase_r200": "calibrado"
+    },
+    "qwen2.5-0.5b": {
+     "n": 140,
+     "percentil_de_la_nota": 74.29,
+     "media_de_la_nota": 0.4413,
+     "clase_r200": "calibrado"
+    },
+    "qwen2.5-3b": {
+     "n": 140,
+     "percentil_de_la_nota": 68.57,
+     "media_de_la_nota": 0.487,
+     "clase_r200": "calibrado"
+    },
+    "qwen2.5-coder-0.5b": {
+     "n": 140,
+     "percentil_de_la_nota": 76.43,
+     "media_de_la_nota": 0.4131,
+     "clase_r200": "calibrado"
+    },
+    "smollm2-135m": {
+     "n": 140,
+     "percentil_de_la_nota": 94.29,
+     "media_de_la_nota": 0.3128,
+     "clase_r200": "mal_calibrado"
+    },
+    "smollm2-360m": {
+     "n": 140,
+     "percentil_de_la_nota": 80.0,
+     "media_de_la_nota": 0.3886,
+     "clase_r200": "calibrado"
+    }
+   },
+   "mal_calibradas": [
+    "smollm2-135m"
+   ],
+   "extremo": {
+    "maximo": [
+     "smollm2-135m",
+     {
+      "n": 140,
+      "percentil_de_la_nota": 94.29,
+      "media_de_la_nota": 0.3128,
+      "clase_r200": "mal_calibrado"
+     }
+    ],
+    "minimo": [
+     "llama-3.2-3b",
+     {
+      "n": 140,
+      "percentil_de_la_nota": 60.0,
+      "media_de_la_nota": 0.5849,
+      "clase_r200": "calibrado"
+     }
+    ]
+   },
+   "lectura": "el mismo 0,7 ocupa el percentil 94,29 en la celda pequeña y el 60,00 en la grande: un umbral absoluto no puede estar bien para las dos, y por eso tiene que ser un percentil de la nota y no una constante (R200)"
+  }
+ },
+ "curva_con_la_nota_del_juez": {
+  "columna": "nota",
+  "unidad_de_la_columna": "nota 0-1",
+  "puntos": [
+   {
+    "disparos": 450,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.5357,
+    "sin_revisar": 390,
+    "cobertura": 0.4643,
+    "no_resueltas_sin_revisar": 185,
+    "riesgo_de_lo_no_revisado": 0.4744,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 450,
+    "precision": 1.0,
+    "alcance_sobre_no_resueltas": 0.7087,
+    "umbral": 0.5,
+    "percentil_de_la_nota": 53.57,
+    "revisiones_ahorradas": 390
+   },
+   {
+    "disparos": 501,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.5964,
+    "sin_revisar": 339,
+    "cobertura": 0.4036,
+    "no_resueltas_sin_revisar": 134,
+    "riesgo_de_lo_no_revisado": 0.3953,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 501,
+    "precision": 1.0,
+    "alcance_sobre_no_resueltas": 0.789,
+    "umbral": 0.55,
+    "percentil_de_la_nota": 59.64,
+    "revisiones_ahorradas": 339
+   },
+   {
+    "disparos": 528,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.6286,
+    "sin_revisar": 312,
+    "cobertura": 0.3714,
+    "no_resueltas_sin_revisar": 107,
+    "riesgo_de_lo_no_revisado": 0.3429,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 528,
+    "precision": 1.0,
+    "alcance_sobre_no_resueltas": 0.8315,
+    "umbral": 0.6,
+    "percentil_de_la_nota": 62.86,
+    "revisiones_ahorradas": 312
+   },
+   {
+    "disparos": 614,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.731,
+    "sin_revisar": 226,
+    "cobertura": 0.269,
+    "no_resueltas_sin_revisar": 21,
+    "riesgo_de_lo_no_revisado": 0.0929,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 614,
+    "precision": 1.0,
+    "alcance_sobre_no_resueltas": 0.9669,
+    "umbral": 0.65,
+    "percentil_de_la_nota": 73.1,
+    "revisiones_ahorradas": 226
+   },
+   {
+    "disparos": 635,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.756,
+    "sin_revisar": 205,
+    "cobertura": 0.244,
+    "no_resueltas_sin_revisar": 0,
+    "riesgo_de_lo_no_revisado": 0.0,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 635,
+    "precision": 1.0,
+    "alcance_sobre_no_resueltas": 1.0,
+    "umbral": 0.7,
+    "percentil_de_la_nota": 75.6,
+    "revisiones_ahorradas": 205
+   },
+   {
+    "disparos": 654,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.7786,
+    "sin_revisar": 186,
+    "cobertura": 0.2214,
+    "no_resueltas_sin_revisar": 0,
+    "riesgo_de_lo_no_revisado": 0.0,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 635,
+    "precision": 0.9709,
+    "alcance_sobre_no_resueltas": 1.0,
+    "umbral": 0.75,
+    "percentil_de_la_nota": 77.86,
+    "revisiones_ahorradas": 186
+   },
+   {
+    "disparos": 774,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.9214,
+    "sin_revisar": 66,
+    "cobertura": 0.0786,
+    "no_resueltas_sin_revisar": 0,
+    "riesgo_de_lo_no_revisado": 0.0,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 635,
+    "precision": 0.8204,
+    "alcance_sobre_no_resueltas": 1.0,
+    "umbral": 0.8,
+    "percentil_de_la_nota": 92.14,
+    "revisiones_ahorradas": 66
+   },
+   {
+    "disparos": 814,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.969,
+    "sin_revisar": 26,
+    "cobertura": 0.031,
+    "no_resueltas_sin_revisar": 0,
+    "riesgo_de_lo_no_revisado": 0.0,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 635,
+    "precision": 0.7801,
+    "alcance_sobre_no_resueltas": 1.0,
+    "umbral": 0.85,
+    "percentil_de_la_nota": 96.9,
+    "revisiones_ahorradas": 26
+   },
+   {
+    "disparos": 815,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.9702,
+    "sin_revisar": 25,
+    "cobertura": 0.0298,
+    "no_resueltas_sin_revisar": 0,
+    "riesgo_de_lo_no_revisado": 0.0,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 635,
+    "precision": 0.7791,
+    "alcance_sobre_no_resueltas": 1.0,
+    "umbral": 0.9,
+    "percentil_de_la_nota": 97.02,
+    "revisiones_ahorradas": 25
+   },
+   {
+    "disparos": 829,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.9869,
+    "sin_revisar": 11,
+    "cobertura": 0.0131,
+    "no_resueltas_sin_revisar": 0,
+    "riesgo_de_lo_no_revisado": 0.0,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 635,
+    "precision": 0.766,
+    "alcance_sobre_no_resueltas": 1.0,
+    "umbral": 0.95,
+    "percentil_de_la_nota": 98.69,
+    "revisiones_ahorradas": 11
+   }
+  ],
+  "punto_de_giro": {
+   "umbral": 0.75,
+   "riesgo": 0.0,
+   "riesgo_anterior": 0.0,
+   "cobertura": 0.2214,
+   "percentil_de_la_nota": 77.86,
+   "regla": "primer punto cuyo riesgo es al menos el doble del anterior mientras la cobertura crece menos de una decima; la regla se declaro antes de leer la curva"
+  }
+ },
+ "curva_con_la_confianza": {
+  "columna": "confianza",
+  "unidad_de_la_columna": "exp(media logprob)",
+  "puntos": [
+   {
+    "disparos": 120,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.1429,
+    "sin_revisar": 720,
+    "cobertura": 0.8571,
+    "no_resueltas_sin_revisar": 519,
+    "riesgo_de_lo_no_revisado": 0.7208,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 116,
+    "precision": 0.9667,
+    "alcance_sobre_no_resueltas": 0.1827,
+    "umbral": 0.5,
+    "percentil_de_la_nota": 53.57,
+    "revisiones_ahorradas": 720
+   },
+   {
+    "disparos": 187,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.2226,
+    "sin_revisar": 653,
+    "cobertura": 0.7774,
+    "no_resueltas_sin_revisar": 453,
+    "riesgo_de_lo_no_revisado": 0.6937,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 182,
+    "precision": 0.9733,
+    "alcance_sobre_no_resueltas": 0.2866,
+    "umbral": 0.55,
+    "percentil_de_la_nota": 59.64,
+    "revisiones_ahorradas": 653
+   },
+   {
+    "disparos": 247,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.294,
+    "sin_revisar": 593,
+    "cobertura": 0.706,
+    "no_resueltas_sin_revisar": 399,
+    "riesgo_de_lo_no_revisado": 0.6728,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 236,
+    "precision": 0.9555,
+    "alcance_sobre_no_resueltas": 0.3717,
+    "umbral": 0.6,
+    "percentil_de_la_nota": 62.86,
+    "revisiones_ahorradas": 593
+   },
+   {
+    "disparos": 311,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.3702,
+    "sin_revisar": 529,
+    "cobertura": 0.6298,
+    "no_resueltas_sin_revisar": 344,
+    "riesgo_de_lo_no_revisado": 0.6503,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 291,
+    "precision": 0.9357,
+    "alcance_sobre_no_resueltas": 0.4583,
+    "umbral": 0.65,
+    "percentil_de_la_nota": 73.1,
+    "revisiones_ahorradas": 529
+   },
+   {
+    "disparos": 391,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.4655,
+    "sin_revisar": 449,
+    "cobertura": 0.5345,
+    "no_resueltas_sin_revisar": 279,
+    "riesgo_de_lo_no_revisado": 0.6214,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 356,
+    "precision": 0.9105,
+    "alcance_sobre_no_resueltas": 0.5606,
+    "umbral": 0.7,
+    "percentil_de_la_nota": 75.6,
+    "revisiones_ahorradas": 449
+   },
+   {
+    "disparos": 466,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.5548,
+    "sin_revisar": 374,
+    "cobertura": 0.4452,
+    "no_resueltas_sin_revisar": 216,
+    "riesgo_de_lo_no_revisado": 0.5775,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 419,
+    "precision": 0.8991,
+    "alcance_sobre_no_resueltas": 0.6598,
+    "umbral": 0.75,
+    "percentil_de_la_nota": 77.86,
+    "revisiones_ahorradas": 374
+   },
+   {
+    "disparos": 544,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.6476,
+    "sin_revisar": 296,
+    "cobertura": 0.3524,
+    "no_resueltas_sin_revisar": 154,
+    "riesgo_de_lo_no_revisado": 0.5203,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 481,
+    "precision": 0.8842,
+    "alcance_sobre_no_resueltas": 0.7575,
+    "umbral": 0.8,
+    "percentil_de_la_nota": 92.14,
+    "revisiones_ahorradas": 296
+   },
+   {
+    "disparos": 629,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.7488,
+    "sin_revisar": 211,
+    "cobertura": 0.2512,
+    "no_resueltas_sin_revisar": 95,
+    "riesgo_de_lo_no_revisado": 0.4502,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 540,
+    "precision": 0.8585,
+    "alcance_sobre_no_resueltas": 0.8504,
+    "umbral": 0.85,
+    "percentil_de_la_nota": 96.9,
+    "revisiones_ahorradas": 211
+   },
+   {
+    "disparos": 700,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.8333,
+    "sin_revisar": 140,
+    "cobertura": 0.1667,
+    "no_resueltas_sin_revisar": 50,
+    "riesgo_de_lo_no_revisado": 0.3571,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 585,
+    "precision": 0.8357,
+    "alcance_sobre_no_resueltas": 0.9213,
+    "umbral": 0.9,
+    "percentil_de_la_nota": 97.02,
+    "revisiones_ahorradas": 140
+   },
+   {
+    "disparos": 777,
+    "oportunidades": 840,
+    "tasa_de_disparo": 0.925,
+    "sin_revisar": 63,
+    "cobertura": 0.075,
+    "no_resueltas_sin_revisar": 15,
+    "riesgo_de_lo_no_revisado": 0.2381,
+    "por_que_no_hay_riesgo": null,
+    "revisiones_sobre_no_resueltas": 620,
+    "precision": 0.7979,
+    "alcance_sobre_no_resueltas": 0.9764,
+    "umbral": 0.95,
+    "percentil_de_la_nota": 98.69,
+    "revisiones_ahorradas": 63
+   }
+  ],
+  "punto_de_giro": {
+   "umbral": null,
+   "regla": "ningun punto de la rejilla dobla su riesgo con la cobertura casi plana"
+  }
+ },
+ "envia": {
+  "disparos": 840,
+  "peticiones_enviadas_al_par": 0,
+  "por_que_cero": "`revisar_capa5` llama a `pedir_revision`, y la peticion que construye no llega a ningun par: el bus no tiene el envio cableado en `ingress` (R83)",
+  "ticket_que_lo_cierra": "BIS-08 (codebis-101), dueño el 102-BIS",
+  "no_es_un_router": "no se elige revisor por historial: la eleccion actual es la primera clave del mapa, que es orden alfabetico, y su defecto es el BIS-03"
+ },
+ "coste": {
+  "unidad": "bytes por peticion de revision",
+  "repeteciones": 200,
+  "bytes_mediana": 192.0,
+  "bytes_p95": 488,
+  "bytes_total_si_se_revisara_todo": 206283,
+  "cpu_ms_para_construirlas": 399.782,
+  "cpu_por_peticion_us": 2.38,
+  "coste_en_el_par": "no medido: lo paga el otro nodo. Se mediria con `python scripts/laboratorio-v100.py --dos-procesos --tareas 140`, que da 0,341x sobre un nodo y no es un segundo nodo (R10)",
+  "por_que_no_hay_null": "la CPU es un recurso presente y se publica como numero; `null` queda prohibido para un recurso que esta trabajando (R194)"
+ },
+ "divergencias_con_el_prompt": [
+  {
+   "que_dice_el_prompt": "tasa leyendo la nota del nodo = 773 (0,920)",
+   "que_mide_esta_ronda": 635,
+   "clase": "concepto",
+   "por_que": "el 773 del enunciado usa la columna `embeddings`, que es el coseno del juez RETIRADO (all-MiniLM-L6-v2). Aqui se mide con el juez VIVO, que puntua 635 por debajo del umbral. El instrumento retirado era mas duro: disparaba 138 revisiones mas",
+   "cual_gobierna": "la medida con el juez vivo, porque el retirado no vuelve (R11)"
+  },
+  {
+   "que_dice_el_prompt": "desperdicio 53,5 %",
+   "que_mide_esta_ronda": 53.45,
+   "clase": "conteo",
+   "por_que": "coincide: 449 de 840 son las revisiones que el umbral no justifica, y el porcentaje sale de la misma cuenta",
+   "cual_gobierna": "las dos, porque son la misma cifra"
+  },
+  {
+   "que_dice_el_prompt": "el umbral esta por encima del percentil 92 de las notas",
+   "que_mide_esta_ronda": 75.6,
+   "clase": "concepto",
+   "por_que": "el 92 no es el percentil del conjunto: sobre las 840 filas el umbral ocupa el 75.6, y el 94,29 solo aparece en `smollm2-135m`. El enunciado generalizo el percentil de la celda mas pequena al banco entero",
+   "cual_gobierna": "la tabla por celda, porque el umbral lo recibe la celda que contesto y no el promedio del pool (R200 habla de `la distribucion que lo recibe`)"
+  }
+ ],
+ "lo_que_no_dice": "cuanto cuesta la revision en el par: lo paga el otro nodo, y dos procesos en esta maquina no son dos nodos (R10). Se publica `no medido` con el comando que lo mediria",
+ "no_mueve": "el umbral: `UMBRAL_REVISION` vive en `cableado.rs`, que es del 102-BIS. Esta ronda publica la curva y se la pasa con sus cuatro campos (R150)"
+}

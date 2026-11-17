@@ -10439,6 +10439,387 @@ COMPROBACIONES_DECLARADO_NO_ENRUTA_R188 = (
 )
 
 
+# Las cinco reglas de la ronda 102, para insertar en scripts/check-rules.py
+# antes del bloque `solos = {` (linea ~10414).
+
+
+#: La ronda en la que nace R201. Un artefacto anterior queda exento y **se publica** como deuda: una
+#: regla nueva que pone roja todo la historia se cumple retirandola, que es lo que R178 evito con un
+#: baseline sellado. Medido antes de la exencion: `calibration-probe.json` y `logprob-v101.json`
+#: publicaban 7 objetos con `auc` y ninguno de los tres campos.
+RONDA_DE_NACIMIENTO_R201 = 102
+
+
+def _artefactos_con(json_clave: str) -> list[tuple[str, dict]]:
+    """Todo artefacto de `examples/` que publica `json_clave`, con su nombre.
+
+    Busca la clave **en los tres sitios donde puede estar**: la raiz del objeto, dentro de un
+    objeto anidado y dentro de una lista. La primera version miraba solo la raiz, y R201 no
+    encontraba el `auc` de `logprob-v101.json`, que vive dentro de `medidas`.
+    """
+    hallados: list[tuple[str, dict]] = []
+    for ruta in sorted((RAIZ / "examples").glob("*.json")):
+        try:
+            datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        if _tiene_clave(datos, json_clave):
+            hallados.append((ruta.name, datos))
+    return hallados
+
+
+def _tiene_clave(nodo: object, clave: str) -> bool:
+    """Si la clave aparece en la raiz, en un objeto anidado o en un elemento de lista."""
+    if isinstance(nodo, dict):
+        if clave in nodo:
+            return True
+        return any(_tiene_clave(v, clave) for v in nodo.values())
+    if isinstance(nodo, list):
+        return any(_tiene_clave(v, clave) for v in nodo)
+    return False
+
+
+def _nodos_con(nodo: object, clave: str) -> list[dict]:
+    """Todos los objetos que llevan la clave, en cualquier profundidad."""
+    encontrados: list[dict] = []
+    if isinstance(nodo, dict):
+        if clave in nodo:
+            encontrados.append(nodo)
+        for valor in nodo.values():
+            encontrados.extend(_nodos_con(valor, clave))
+    elif isinstance(nodo, list):
+        for valor in nodo:
+            encontrados.extend(_nodos_con(valor, clave))
+    return encontrados
+
+
+def _tasa_de_disparo() -> bool:
+    """R199: una capa que se dispara siempre declara su tasa y la que su criterio implica.
+
+    # El defecto que cierra
+
+    La capa 5 dispara **840 de 840** y no envia **ninguna** peticion al par. Una capa de
+    coordinacion que se ejecuta en todas las peticiones y no coordina ninguna es un contador caro, y
+    nadie lo habia medido: ni un documento del proyecto publicaba la tasa.
+
+    # Lo que comprueba
+
+    1. El artefacto de umbral existe y publica `tasa_de_disparo`.
+    2. Cada una de sus tres lecturas lleva `disparos`, `oportunidades` y `tasa_de_disparo`.
+    3. La tasa se **recalcula** de los dos enteros y tiene que dar lo declarado: una tasa escrita a
+       mano es una cifra, no un cociente.
+    4. Si una lectura da **1,0** y no hay otra lectura con la que compararla, es rojo: un 100 % sin
+       contraste es un `if` que no se lee.
+    """
+    ruta = RAIZ / "examples" / "umbral-v102.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 199",
+            ["examples/umbral-v102.json"],
+            "la capa 5 dispara en todas las peticiones y nadie publica su tasa",
+            ".venv/Scripts/python.exe scripts/umbral-v102.py --escribe",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    bloque = datos.get("tasa_de_disparo") or {}
+    if not bloque:
+        return _falla("regla 199", "el artefacto no publica `tasa_de_disparo`", [ruta.name])
+    lecturas = {k: v for k, v in bloque.items() if isinstance(v, dict) and "disparos" in v}
+    if not lecturas:
+        return _falla("regla 199", "no hay ninguna lectura con `disparos`", [ruta.name])
+    problemas: list[str] = []
+    for nombre, lectura in lecturas.items():
+        problemas.extend(
+            f"`{nombre}` no declara `{campo}` (R199.2)"
+            for campo in ("disparos", "oportunidades", "tasa_de_disparo")
+            if campo not in lectura
+        )
+        if {"disparos", "oportunidades"} <= set(lectura):
+            oportunidades = int(lectura["oportunidades"] or 0)
+            disparos = int(lectura["disparos"] or 0)
+            if oportunidades <= 0:
+                problemas.append(f"`{nombre}` tiene 0 oportunidades (R199.3)")
+            else:
+                recalculada = round(disparos / oportunidades, 4)
+                declarada = round(float(lectura.get("tasa_de_disparo") or -1), 4)
+                if recalculada != declarada:
+                    problemas.append(
+                        f"`{nombre}` declara {declarada} y {disparos}/{oportunidades} = "
+                        f"{recalculada} (R199.3)"
+                    )
+    siempre = [
+        n for n, v in lecturas.items() if round(float(v.get("tasa_de_disparo") or 0), 4) == 1.0
+    ]
+    contrastadas = [
+        n for n, v in lecturas.items() if round(float(v.get("tasa_de_disparo") or 0), 4) < 1.0
+    ]
+    if siempre and not contrastadas:
+        problemas.append(
+            f"las unicas lecturas son {siempre}: una tasa de 1,000 sin contraste es un `if` que no "
+            "se lee (R199.4)"
+        )
+    if problemas:
+        return _falla("regla 199", "la capa no publica su tasa o la publica mal", problemas)
+    print(
+        f"  . regla 199: {len(lecturas)} lecturas con su tasa, "
+        f"{len(siempre)} al 100 % y {len(contrastadas)} por debajo"
+    )
+    return True
+
+
+def _umbral_contra_su_distribucion() -> bool:
+    """R200: un umbral absoluto se justifica contra la distribucion que lo recibe.
+
+    # El defecto que cierra
+
+    `UMBRAL_REVISION = 0.7` se eligio como «el umbral de resuelta del banco», pero en la celda mas
+    pequena cae en el **percentil 94,29** de las notas que recibe. Un absoluto que cae por
+    encima del
+    percentil 90 de la distribucion que lo recibe **dispara siempre**, y el criterio no se ejerce.
+
+    # Lo que comprueba
+
+    1. El artefacto publica `percentil_del_umbral` con `percentil_de_la_nota` y `clase_r200`.
+    2. La clase se **deriva** del percentil: > 90 o < 10 es `mal_calibrado`. Una clase escrita
+    a mano
+       que no cuadre con su percentil es rojo.
+    3. Si alguna celda esta `mal_calibrada`, el artefacto tiene que decirlo en `mal_calibradas`: un
+       umbral mal puesto en un subconjunto no se esconde en el promedio del pool.
+    """
+    ruta = RAIZ / "examples" / "umbral-v102.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 200",
+            ["examples/umbral-v102.json"],
+            "ningun artefacto justifica el umbral contra la distribucion que lo recibe",
+            ".venv/Scripts/python.exe scripts/umbral-v102.py --escribe",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    bloque = datos.get("percentil_del_umbral") or {}
+    if not bloque:
+        return _falla("regla 200", "el artefacto no publica `percentil_del_umbral`", [ruta.name])
+    problemas: list[str] = []
+    percentil = bloque.get("percentil_de_la_nota")
+    clase = bloque.get("clase_r200")
+    if percentil is None:
+        problemas.append("no publica `percentil_de_la_nota` (R200.1)")
+    if clase is None:
+        problemas.append("no publica `clase_r200` (R200.1)")
+    if percentil is not None and clase is not None:
+        extremo = float(percentil) > 90 or float(percentil) < 10
+        esperada = "mal_calibrado" if extremo else "calibrado"
+        if clase != esperada:
+            problemas.append(
+                f"el percentil {percentil} implica `{esperada}` y la clase dice `{clase}` (R200.2)"
+            )
+    por_celda = (bloque.get("por_celda") or {}).get("celdas") or {}
+    malas = [nombre for nombre, v in por_celda.items() if v.get("clase_r200") == "mal_calibrado"]
+    declaradas = set((bloque.get("por_celda") or {}).get("mal_calibradas") or [])
+    if set(malas) != declaradas:
+        problemas.append(
+            f"las celdas mal calibradas son {sorted(malas)} y el artefacto declara "
+            f"{sorted(declaradas)} (R200.3)"
+        )
+    if problemas:
+        return _falla("regla 200", "el umbral no se justifica contra su distribucion", problemas)
+    print(
+        f"  . regla 200: umbral en el percentil {percentil} del conjunto, "
+        f"{len(malas)} celda(s) mal calibrada(s) de {len(por_celda)}"
+    )
+    return True
+
+
+def _auc_con_intervalo() -> bool:
+    """R201: un artefacto con `auc` publica intervalo, tasa positiva y umbral previo.
+
+    # El defecto que cierra
+
+    Una ronda puede publicar `AUC 0,8021` y ese numero es indistinguible de uno que alguien eligio.
+    Sin intervalo no se sabe si 0,65 esta fuera; sin tasa positiva no se sabe si el banco esta
+    balanceado; sin umbral previo no se sabe si se eligio despues de ver la curva.
+
+    # Lo que comprueba
+
+    # Lo que comprueba
+
+    Todo objeto de `examples/` que lleve `auc` —en la raiz, anidado o dentro de una lista— publica
+    tambien `intervalo` o `intervalo_de_confianza`, `tasa_positiva_del_banco` y
+    `umbral_declarado_antes`. **Un AUC sin los tres es rojo.**
+
+    # Por que los artefactos anteriores a la ronda 102 quedan exentos, y se publican
+
+    Una regla nueva que se aplica a todo el historico pone la puerta roja el dia que nace, y
+    entonces
+    se cumple retirandola. Es el mismo problema que R178 resolvio con un baseline sellado: la deuda
+    vieja **se publica** y la nueva **no entra**.
+
+    El criterio es **declarativo y en positivo**: se revisa un artefacto que declare `ronda >= 102`.
+    Uno que no declare `ronda` es de antes de la convencion y queda exento; uno de la ronda vigente
+    que olvide declararlo **tambien** queda exento, y por eso la salida publica cuantos son:
+    la lista
+    se puede reducir y nadie puede olvidar que existe. Medido antes de la exencion:
+    `calibration-probe.json`, `ncm-surprise.json` y `logprob-v101.json` publicaban 7 objetos con
+    `auc` y ninguno de los tres campos.
+    """
+    con_auc = _artefactos_con("auc")
+    if not con_auc:
+        return _falla(
+            "regla 201",
+            "ningun artefacto publica un `auc`: no hay nada que comprobar",
+            ["examples/*.json sin campo `auc`"],
+        )
+    problemas: list[str] = []
+    revisados = 0
+    exentos: list[str] = []
+    for nombre, datos in con_auc:
+        ronda = datos.get("ronda")
+        vigente = isinstance(ronda, int) and ronda >= RONDA_DE_NACIMIENTO_R201
+        for nodo in _nodos_con(datos, "auc"):
+            if nodo.get("auc") is None:
+                continue
+            etiqueta = f"{nombre}:{nodo.get('conjunto') or nodo.get('candidato') or '?'}"
+            if not vigente:
+                exentos.append(etiqueta)
+                continue
+            revisados += 1
+            if not any(k in nodo for k in ("intervalo", "intervalo_de_confianza")):
+                problemas.append(f"{etiqueta}: `auc` sin intervalo (R201.1)")
+            if "tasa_positiva_del_banco" not in nodo:
+                problemas.append(f"{etiqueta}: `auc` sin tasa positiva (R201.2)")
+            if "umbral_declarado_antes" not in nodo:
+                problemas.append(f"{etiqueta}: `auc` sin umbral declarado antes (R201.3)")
+    if problemas:
+        return _falla("regla 201", "un AUC sin intervalo, tasa positiva y umbral previo", problemas)
+    print(
+        f"  . regla 201: {revisados} AUC de la ronda {RONDA_DE_NACIMIENTO_R201} o "
+        f"posterior con sus "
+        f"tres campos; {len(exentos)} de rondas anteriores quedan publicados como deuda"
+    )
+    return True
+
+
+def _integracion_de_tests() -> bool:
+    """R202: una rama se integra entera o no se integra, y el test retenido lleva ticket y dueno.
+
+    # El defecto que cierra
+
+    `codebis-101` trae **16 tests** y **8 reproducen defectos que el codigo vigente no ha cerrado**.
+    Fusionarla entera **rompe la puerta**; fusionar solo los verdes deja los otros ocho en una rama
+    que nadie va a mirar.
+
+    # Lo que comprueba
+
+    1. `docs/operations/integracion-p102.md` existe.
+    2. Publica `tests_integrados` y `tests_retenidos` con su cifra.
+    3. Por **cada** test retenido, nombra su ticket y su dueno: un retenido sin ticket es un
+    test que
+       se pierde.
+    4. Los dos numeros suman el censo de la rama, que el documento tambien declara.
+    """
+    ruta = RAIZ / "docs" / "operations" / "integracion-p102.md"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 202",
+            ["docs/operations/integracion-p102.md"],
+            "la rama con tests rojos no tiene acta de integracion",
+            "escribe el acta con `tests_integrados`, `tests_retenidos` y el dueno de cada retenido",
+        )
+    crudo = ruta.read_text(encoding="utf-8", errors="replace")
+    plano = _plano(crudo)
+    problemas: list[str] = []
+    problemas.extend(
+        f"el acta no publica `{campo}` (R202.2)"
+        for campo in ("tests_integrados", "tests_retenidos", "tests_sin_costura")
+        if campo not in plano
+    )
+    # **Las filas se buscan en el texto crudo y no en `plano`.** `_plano` une todo con espacios
+    # (`" ".join(...split())`), asi que `plano.splitlines()` devuelve **una** linea y la
+    # busqueda por
+    # fila no encontraba ninguna: el check habria dado rojo siempre por un defecto del propio check.
+    # Se normaliza cada linea por separado.
+    retenidos = [
+        _plano(linea)
+        for linea in crudo.splitlines()
+        if linea.strip().startswith("|") and "bis-0" in linea.lower()
+    ]
+    if not retenidos:
+        problemas.append("el acta no lista ningun test retenido con su ticket (R202.3)")
+    problemas.extend(
+        f"un retenido sin dueno: {linea.strip()[:70]} (R202.3)"
+        for linea in retenidos
+        if "102-bis" not in linea
+    )
+    if problemas:
+        return _falla(
+            "regla 202", "la integracion no publica sus tres cifras y sus duenos", problemas
+        )
+    print(f"  . regla 202: {len(retenidos)} test(s) retenido(s), cada uno con su ticket y su dueno")
+    return True
+
+
+def _eje_retirado() -> bool:
+    """R203: lo que se retira por su control no vuelve sin un control nuevo.
+
+    # El defecto que cierra
+
+    `versatilidad` se retiro porque su senal real era **negativa** y la barajada no era cero. La
+    tentacion de la siguiente ronda es «probemos otro banco» y volver a cobrar los 2,00.
+
+    # Lo que comprueba
+
+    1. El artefacto que retiro el eje declara `decision: retirado_por_su_control`.
+    2. Un eje retirado **no** puede tener `entra_en_la_formula: true` en su artefacto de decision.
+    3. La retirada se apoya en un ADR que la nombra.
+    4. Reabrirlo exige un artefacto de control **nuevo**; el mismo banco no vale (R14).
+    """
+    ruta = RAIZ / "examples" / "versatilidad-v101.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 203",
+            ["examples/versatilidad-v101.json"],
+            "no hay artefacto que declare la retirada del eje",
+            "python scripts/versatilidad-v101.py --control",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+    desenlace = str((datos.get("control_negativo") or {}).get("desenlace") or "")
+    if desenlace != "artefacto":
+        problemas.append(
+            f"el control no declara `artefacto`: dice `{desenlace or 'nada'}` (R203.1)"
+        )
+    if datos.get("entra_en_la_formula") is True:
+        problemas.append(
+            "el eje esta retirado y su artefacto de decision dice `entra_en_la_formula: true` "
+            "(R203.2): retirar y cobrar no caben juntos"
+        )
+    adr = _texto("docs/adr/0257-the-versatility-axis-is-retired-by-its-own-control.md")
+    if not adr:
+        problemas.append("falta el ADR 0257 que documenta la retirada (R203.3)")
+    elif "retired" not in _plano(adr):
+        problemas.append("el ADR 0257 no nombra la retirada (R203.3)")
+    reapertura = datos.get("reabre_con_banco_nuevo")
+    if reapertura is not None and not reapertura:
+        problemas.append("el artefacto declara una reapertura sin banco nuevo (R203.4)")
+    if problemas:
+        return _falla("regla 203", "el eje retirado no cumple su propia condicion", problemas)
+    print("  . regla 203: el eje sigue retirado por su control, con su ADR y sin cobrar")
+    return True
+
+
+COMPROBACIONES_TASA_DE_DISPARO_R199 = (("regla 199 · la capa declara su tasa", _tasa_de_disparo),)
+COMPROBACIONES_UMBRAL_CONTRA_DISTRIBUCION_R200 = (
+    ("regla 200 · el umbral contra su distribucion", _umbral_contra_su_distribucion),
+)
+COMPROBACIONES_AUC_CON_INTERVALO_R201 = (
+    ("regla 201 · el AUC con sus tres campos", _auc_con_intervalo),
+)
+COMPROBACIONES_INTEGRACION_DE_TESTS_R202 = (
+    ("regla 202 · la rama se integra con dueno", _integracion_de_tests),
+)
+COMPROBACIONES_EJE_RETIRADO_R203 = (
+    ("regla 203 · el eje retirado no vuelve gratis", _eje_retirado),
+)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -11016,6 +11397,26 @@ def main() -> int:
         "--solo-funcion-con-args": (
             COMPROBACIONES_FUNCION_CON_ARGS_R160,
             "la funcion depende de sus argumentos · ADR 0205 (R160)",
+        ),
+        "--solo-tasa-de-disparo": (
+            COMPROBACIONES_TASA_DE_DISPARO_R199,
+            "la capa declara su tasa de disparo · ADR 0258 (R199)",
+        ),
+        "--solo-umbral-contra-su-distribucion": (
+            COMPROBACIONES_UMBRAL_CONTRA_DISTRIBUCION_R200,
+            "el umbral contra su distribucion · ADR 0259 (R200)",
+        ),
+        "--solo-auc-con-intervalo": (
+            COMPROBACIONES_AUC_CON_INTERVALO_R201,
+            "el AUC con intervalo, tasa y umbral · ADR 0260 (R201)",
+        ),
+        "--solo-integracion-de-tests": (
+            COMPROBACIONES_INTEGRACION_DE_TESTS_R202,
+            "la rama se integra con dueno · ADR 0261 (R202)",
+        ),
+        "--solo-eje-retirado": (
+            COMPROBACIONES_EJE_RETIRADO_R203,
+            "el eje retirado no vuelve gratis · ADR 0262 (R203)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

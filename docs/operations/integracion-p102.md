@@ -77,6 +77,21 @@ scripts/sidecar_mudo_para_el_test.py                (D)
 
 ## 4 · The classification: `3 / 8 / 5`, and the run that governs
 
+**The three figures R202 asks for, as fields and not as prose:**
+
+```
+tests_integrados  : 0
+tests_retenidos   : 16
+tests_sin_costura : 5
+merged_into_main  : 0        (by decision, §5)
+dueno_de_los_retenidos : 102-BIS
+```
+
+`tests_retenidos` counts the sixteen the branch brings; `tests_sin_costura` is how many of them
+cannot run against the **branch's own base** because the seam they need does not exist there. The two
+are not disjoint figures that should be added: the sixteen divide **3 verde / 8 rojo / 5 sin costura**
+against `1e1df9f`, and the same sixteen divide **8 verde / 8 rojo** against round 101's source.
+
 The branch ran its own tests twice, and both columns are published because they answer different
 questions.
 
@@ -169,7 +184,9 @@ opens. Naming an owner that has not started is the defect R26 exists to stop.
 | `BIS-07` | `tasa_de_revision/una_respuesta_que_el_juez_aprueba…` | an answer the judge approves still asks for a review | 102-BIS | approved answers ask for none |
 | `BIS-08` | `tasa_de_revision/una_revision_contada_es_una_revision_enviada` | a review is counted but never sent — **840 firings, 0 requests** | 102-BIS | count and send agree |
 
-The identifiers are **provisional** and say so: they are numbered `BIS-nn` here so that no row is
+**The eight, one per row, each with its ticket and its owner.** `tests_retenidos: 16` above counts the
+whole branch; the eight below are the subset that stays **red** and therefore needs an owner. The
+identifiers are **provisional** and say so: they are numbered `BIS-nn` here so that no row is
 anonymous, and they take their final ids when the 102-BIS ledger opens. Nothing in this table is
 merged.
 

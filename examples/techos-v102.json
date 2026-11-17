@@ -1,0 +1,107 @@
+{
+ "_about": "T48, T51 y T54 y R190: el techo republicado con el eje retirado, las tres clases de cero, y el desacuerdo entre lo que la formula lee y lo que el ADR decidio",
+ "_generated_by": "python scripts/techos-v102.py --escribe",
+ "ronda": 102,
+ "tickets": [
+  "T48",
+  "T51",
+  "T54"
+ ],
+ "generaciones": 0,
+ "capacidad": 70.44,
+ "techo_total": 29.56,
+ "no_cobrables": [
+  {
+   "clave": "cobertura_coste",
+   "puntos": 4.0,
+   "clase": "por_construccion",
+   "por_que": "su numerador no existe en ninguna categoria: no hay nada que cobrar"
+  },
+  {
+   "clave": "coherencia",
+   "puntos": 3.0,
+   "clase": "retirado_por_su_control",
+   "por_que": "ADR 0149: el control dijo que el eje separa al reves"
+  },
+  {
+   "clave": "versatilidad",
+   "puntos": 2.0,
+   "clase": "retirado_por_su_control",
+   "por_que": "ADR 0257: senal real -0,3029 contra barajada -0,1904"
+  }
+ ],
+ "no_cobrable_puntos": 9.0,
+ "techo_cobrable": 20.56,
+ "aritmetica_del_techo": "29.56 - 9.0 = 20.56: el techo total menos los tres bloques no cobrables, cada uno con su clase",
+ "de_software": 89.6674,
+ "de_hardware": 73.7733,
+ "tres_clases_de_cero": {
+  "ceros": [
+   {
+    "clave": "cobertura_coste",
+    "estado": 0.0,
+    "margen": 4.0,
+    "clase": "por_construccion",
+    "por_que": "su numerador no existe en ninguna categoria: no hay nada que cobrar",
+    "donde": "items"
+   },
+   {
+    "clave": "coherencia",
+    "estado": 0.0,
+    "margen": 3.0,
+    "clase": "retirado_por_su_control",
+    "por_que": "ADR 0149: el control dijo que el eje separa al reves",
+    "donde": "items"
+   },
+   {
+    "clave": "versatilidad",
+    "estado": 0.0,
+    "margen": 2.0,
+    "clase": "retirado_por_su_control",
+    "por_que": "ADR 0257: senal real -0,3029 contra barajada -0,1904",
+    "donde": "items",
+    "tambien_en": {
+     "donde": "ejes",
+     "peso": 0.02,
+     "entra_en_la_formula": true
+    }
+   }
+  ],
+  "cuenta_por_clase": {
+   "por_construccion": 1,
+   "retirado_por_su_control": 2
+  },
+  "sin_clase": 0
+ },
+ "el_desacuerdo_del_eje_retirado": {
+  "que_dice_la_decision": {
+   "artefacto": "versatilidad-v101.json",
+   "entra_en_la_formula": false,
+   "fuente": "ADR 0257 (ronda 101)"
+  },
+  "que_lee_la_formula": {
+   "artefacto": "eje-versatilidad-v87.json (literal en compute-capacity.py)",
+   "entra_en_la_formula": true,
+   "superados": []
+  },
+  "por_que_no_se_mueve_la_capacidad": "el estado del eje es 0,0: 0,0 x 0,02 = 0 con `true` y con `false`. Lo que se mueve es el TECHO cobrable, y por eso el defecto paso una ronda sin verse",
+  "el_techo_con_las_dos_lecturas": {
+   "si_se_lee_la_decision": 20.56,
+   "si_se_lee_el_literal_de_la_formula": 22.56,
+   "cual_gobierna": "la decision, porque un eje retirado no se reparte (R121)"
+  },
+  "quien_lo_arregla": "T47 y T48 lo publican; cablear el registro para que la formula abra el artefacto de decision es un cambio de `compute-capacity.py` y va en el commit de la fase 4"
+ },
+ "coherencia": {
+  "artefacto": "eje-coherencia-v87.json",
+  "entra_en_la_formula": false,
+  "por_que": "ADR 0149 la retiro por su control y su 3,00 no vuelve"
+ },
+ "capacidad_solo_tejido": {
+  "se_cobra": false,
+  "margen": 3.0,
+  "por_que_no_se_cobra": "la confianza tiene senal (AUC 0,8021) y le falta el cable; el contrato lo escribe el 102-BIS porque vive en `crates/` (R174)",
+  "dueno": "102-BIS"
+ },
+ "lo_que_no_hace": "no cambia la formula ni el registro de ejes: publica el desacuerdo y lo nombra. Un artefacto que arregla lo que mide deja de medirlo"
+}

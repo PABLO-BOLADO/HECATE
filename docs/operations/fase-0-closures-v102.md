@@ -56,6 +56,8 @@ ran, so the three are published one by one, including the one that failed.
 | 1 | round 100 + round 101, **19 commits** | `[176/176]` | **green** | `6ee57a6..9e29d42  main -> main` |
 | 2 | this round's `c8bd5f4` and `06ea194` | died at **step 158** | **rejected** | `R178 publica 1062 documentos abiertos y el arbol tiene 1063` |
 | 3 | the census fix, `6f19c07` | `[176/176]` | **green** | `9e29d42..6f19c07  main -> main` |
+| 4 | phase 0's act, `1298027` | died at **step 105** | **rejected** | `R127 … el documento de cadencia` — see §3.3 |
+| 5 | the R127 repair, `a17c120` | `[176/176]` | **green** | `6f19c07..a17c120  main -> main` |
 
 The three lines that make the green ones readable:
 

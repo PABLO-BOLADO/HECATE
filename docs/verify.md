@@ -58,9 +58,9 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 
 **176 pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **176 / 171 / 169 / 164**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **181 / 176 / 174 / 169**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `176 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `181 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -242,6 +242,11 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 174 | **Un control degenerado no cobra el eje** (Regla 196). | `python scripts/check-rules.py --solo-control-degenerado` exige que un eje con `senal_real` y `senal_con_barajado` **ambas cero** declare `control_degenerado: true` y que su margen **no cuente en el techo cobrable** mientras el control no se ejercite. El defecto que cierra: `eje-versatilidad-v87.json` publica `senal_real: 0.0`, `senal_con_barajado: 0.0`, `caida: 0.0` y `entra_en_la_formula: true`; con señal cero el control **no distingue nada** porque no hay nada que barajar, así que R121 no puede ni evaluarlo. Un control que existe y no gobierna no es un control. |
 | 175 | **El cociente declara las condiciones de sus dos términos** (Regla 197). | `python scripts/check-rules.py --solo-cociente-de-condiciones` exige que toda predicción derivada de un cociente publique **el modelo, la longitud de la respuesta y el back-end de cada término**; si los tres no coinciden, se publica como `orden_de_magnitud` y su falsación no cuenta como falsación del mecanismo. El defecto que cierra: la ronda 100 abrió con «el arnés pasará del 10 % al 53,8 %» y midió **10,8 %**; el 53,8 % salía de `324,00 ms / 10,4945`, donde el dividendo era el `t_inferencia` de la era CPU para ~20 tokens y el divisor se midió en **otro modelo**. Un cociente de dos medidas tomadas en condiciones distintas no predice una tercera. |
 | 176 | **Un defecto que cuelga se cierra con el test que lo reproduce** (Regla 198). | `python scripts/check-rules.py --solo-test-del-cuelgue` exige que todo defecto marcado `puede_colgar` en `examples/juez-v101.json` publique `test_que_lo_reproduce` y `rojo_demostrado: true`. El defecto que cierra: `embedding_judge_rpc.rs` hace E/S bloqueante bajo un `std::sync::Mutex` y `read_exact` **sin plazo**, y `spawn_blocking` aparece **0 veces** en `ingress.rs`; un sidecar colgado retiene el candado y el nodo deja de contestar, `/health` incluido. Ninguna ronda lo cerró porque ninguno de sus tests se cuelga: pasan todos con un sidecar sano. |
+| 177 | **Una capa que se dispara siempre declara su tasa** (Regla 199). | `python scripts/check-rules.py --solo-tasa-de-disparo` exige que cada lectura de la capa 5 publique `disparos`, `oportunidades` y su `tasa_de_disparo` **recalculada**, y que un 100 % vaya con al menos otra lectura con la que contrastarlo. El defecto que cierra: la capa 5 dispara **840 de 840** y no envía **ninguna** petición al par, y ninguna ronda lo había medido. Una tasa escrita a mano es una cifra; un cociente entre dos enteros es un control. |
+| 178 | **Un umbral se justifica contra su distribución** (Regla 200). | `python scripts/check-rules.py --solo-umbral-contra-su-distribucion` exige el percentil que el umbral ocupa en la nota que lo recibe, su clase **derivada** —`mal_calibrado` por encima del 90 o por debajo del 10— y las celdas mal calibradas **nombradas**. El defecto que cierra: `UMBRAL_REVISION = 0.7` cae en el percentil **94,29** de `smollm2-135m` y en el **60,00** de `llama-3.2-3b`, así que un absoluto está mal puesto en una celda y bien en otra; el promedio del pool (75,60) esconde las dos cosas. |
+| 179 | **Un AUC publica intervalo, tasa positiva y umbral previo** (Regla 201). | `python scripts/check-rules.py --solo-auc-con-intervalo` exige que todo objeto con `auc` —en la raíz, anidado o dentro de una lista— lleve también `intervalo`, `tasa_positiva_del_banco` y `umbral_declarado_antes`. El defecto que cierra: una ronda puede publicar `AUC 0,8021` y ese número es indistinguible de uno que alguien eligió; sin intervalo no se sabe si 0,65 está fuera, y sin umbral previo no se sabe si se eligió después de ver la curva. |
+| 180 | **Una rama se integra con ticket y dueño** (Regla 202). | `python scripts/check-rules.py --solo-integracion-de-tests` exige que el acta de integración publique `tests_integrados`, `tests_retenidos` y `tests_sin_costura`, y que **cada test retenido** lleve su ticket y su dueño. El defecto que cierra: `codebis-101` trae **16 tests** y **8 reproducen defectos que el código vigente no ha cerrado**; fusionarla entera rompe la puerta, y fusionar solo los verdes deja los otros ocho en una rama que nadie va a mirar. |
+| 181 | **Un eje retirado no vuelve gratis** (Regla 203). | `python scripts/check-rules.py --solo-eje-retirado` exige que el eje retirado declare `desenlace: artefacto`, que **no** se esté cobrando, que su ADR lo nombre y que reabrirlo exija un banco nuevo. El defecto que cierra: `versatilidad` se retiró porque su señal real era **negativa** y la barajada no era cero, y la tentación de la ronda siguiente es «probemos otro banco» y volver a cobrar los 2,00. Reabrir con el mismo banco es re-medir una falsación (R14). |
 
 Los pasos **158–161** son las cuatro reglas de la ronda 99, y las cuatro se demuestran en rojo a la vez
 con `python scripts/rojo-reglas-v99.py`: rompe el artefacto, exige el rojo, restaura y exige la vuelta a
@@ -410,8 +415,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **171**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **169**. Con los dos a `1`, quedan **164** (176 − 5 − 7, derivado por `verify.sh`). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **176**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **174**. Con los dos a `1`, quedan **169** (181 − 5 − 7, derivado por `verify.sh`). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:
