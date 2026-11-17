@@ -8577,16 +8577,21 @@ def _idioma_por_vocabulario() -> bool:
         return _falla("regla 178", "el idioma no se mide por lo que se escribe", problemas)
     censo = datos.get("censo") or {}
     deuda = datos.get("deuda") or {}
+    # **Las dos cifras viajan con su etiqueta.** La primera es el censo de la ronda 98 tal y como se
+    # publico; la segunda se recalcula ahora. Publicar solo la guardada hacia que traducir no
+    # moviera el numero que lee el operador: al cerrar `lote1` de la ronda 100 el censo vivo bajo a
+    # 940 y esta linea seguia diciendo 942, porque leia la foto y no la medida (R123).
+    encima_ahora = sum(1 for ratio in reales.values() if ratio > umbral) if reales else 0
     print(
-        f"  . regla 178: {censo.get('md_versionados_medidos')} documentos medidos, "
-        f"{censo.get('documentos_por_encima_del_umbral')} por encima del umbral {umbral} "
+        f"  . regla 178: censo de la ronda 98 — {censo.get('md_versionados_medidos')} documentos "
+        f"medidos, {censo.get('documentos_por_encima_del_umbral')} por encima del umbral {umbral} "
         f"({deuda.get('horas_a_2000_palabras_hora')} h de deuda publicada), "
         f"{censo.get('documentos_sin_tildes')} sin una sola tilde, y la autoprueba en rojo"
     )
     if reales:
         print(
-            f"    nota: {len(reales)} documentos recalculados ahora, "
-            f"{len(nuevos)} nuevos en espanol"
+            f"    nota: {len(reales)} documentos recalculados ahora, {encima_ahora} por encima del "
+            f"umbral, {len(nuevos)} nuevos en espanol"
         )
     return True
 
@@ -8744,7 +8749,13 @@ COMPROBACIONES_COBERTURA_DENOMINADOR_R179 = (
 ALCANCE_IDIOMA = "examples/alcance-idioma-v99.json"
 
 #: Los siete lotes de traduccion de la ronda.
-LOTES = "examples/lotes-v99.json"
+#:
+#: Apuntaba a `lotes-v99.json`, el artefacto de la ronda **anterior**, y por eso R181, R182 y R183
+#: gobernaban un fichero que esta ronda no escribe: al cerrar `lote1` de la ronda 100, R183 publico
+#: *0 lote(s) cerrado(s)* y salio en verde. Un verde con cero dentro es el defecto que esta ronda
+#: entera persigue, y lo tenian tres de sus propias reglas. El artefacto de la 99 se queda donde
+#: esta (R123): lo que cambia es cual se lee.
+LOTES = "examples/lotes-v100.json"
 
 #: El suelo de banderas unicas que R182.3 protege. Se **lee** del artefacto, no se escribe aqui.
 SUELO_DEFAULT = 0
@@ -8877,7 +8888,7 @@ def _tamano_del_lote() -> bool:
             "regla 181",
             [LOTES],
             "los lotes de la ronda no estan declarados",
-            ".venv/Scripts/python.exe scripts/lote-v99.py --declara lote1",
+            ".venv/Scripts/python.exe scripts/lote-v100.py --declara lote1",
         )
     datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
     lotes = datos.get("lotes") or []
@@ -8949,7 +8960,7 @@ def _check_en_el_mismo_commit() -> bool:
             "regla 182",
             [LOTES],
             "los lotes de la ronda no estan declarados",
-            ".venv/Scripts/python.exe scripts/lote-v99.py --declara lote1",
+            ".venv/Scripts/python.exe scripts/lote-v100.py --declara lote1",
         )
     datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
     problemas: list[str] = []
@@ -9018,7 +9029,7 @@ def _traduccion_sin_reescritura() -> bool:
             "regla 183",
             [LOTES],
             "los lotes de la ronda no estan declarados",
-            ".venv/Scripts/python.exe scripts/lote-v99.py --declara lote1",
+            ".venv/Scripts/python.exe scripts/lote-v100.py --declara lote1",
         )
     datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
     problemas: list[str] = []

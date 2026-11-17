@@ -20,6 +20,8 @@
   "documentos_por_encima": 943,
   "palabras_por_encima": 757461
  },
+ "total_declarado": 943,
+ "total_de_palabras": 757461,
  "lotes": [
   {
    "id": "lote1",
@@ -40,12 +42,58 @@
     "docs/roadmap.md",
     "docs/targets.md"
    ],
-   "estado": "declarado",
-   "por_encima_antes": 943,
-   "por_encima_despues": 943,
-   "documentos_traducidos": 0,
-   "documentos_que_cruzaron": 0,
-   "palabras_traducidas": 0
+   "estado": "cerrado",
+   "por_encima_antes": 942,
+   "por_encima_despues": 940,
+   "documentos_traducidos": 2,
+   "documentos_que_cruzaron": 2,
+   "palabras_traducidas": 8489,
+   "cifras": {
+    "referencia": "HEAD",
+    "original": {
+     "numeros_distintos": 143,
+     "apariciones": 893
+    },
+    "traducido": {
+     "numeros_distintos": 143,
+     "apariciones": 893
+    },
+    "multiconjunto_identico": true,
+    "solo_en_el_original": {},
+    "solo_en_el_traducido": {},
+    "comando": "python scripts/multiconjunto-v100.py --lote <lote> --ref HEAD",
+    "documentos": [
+     {
+      "ruta": "docs/roadmap.md",
+      "original": {
+       "numeros_distintos": 53,
+       "apariciones": 294
+      },
+      "traducido": {
+       "numeros_distintos": 53,
+       "apariciones": 294
+      },
+      "identico": true
+     },
+     {
+      "ruta": "docs/targets.md",
+      "original": {
+       "numeros_distintos": 123,
+       "apariciones": 599
+      },
+      "traducido": {
+       "numeros_distintos": 123,
+       "apariciones": 599
+      },
+      "identico": true
+     }
+    ]
+   },
+   "censos": {
+    "antes": 942,
+    "despues": 940,
+    "comando": "python scripts/idioma-v100.py --censo"
+   }
   },
   {
    "id": "lote2",

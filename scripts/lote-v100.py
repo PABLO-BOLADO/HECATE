@@ -220,6 +220,13 @@ def declara(cual: str | None = None) -> int:
             "documentos_que_cruzaron": int(previo.get("documentos_que_cruzaron", 0)),
             "palabras_traducidas": int(previo.get("palabras_traducidas", 0)),
         }
+        # **A redeclaration must not erase evidence.** A first version rebuilt the row from the
+        # template and dropped `cifras` (the multiset R183 reads) and `censos` (the before/after the
+        # batch publishes when it closes): announcing a batch again would have deleted the proof
+        # that it was ever closed, and the rule reading it would have reported nothing to check.
+        for clave in ("cifras", "censos", "checks_tocados", "cerrado_en"):
+            if clave in previo:
+                fila[clave] = previo[clave]
         filas.append(fila)
 
     if not cual or cual == "todos":
@@ -242,6 +249,8 @@ def declara(cual: str | None = None) -> int:
                 "documentos_por_encima": total_por_encima,
                 "palabras_por_encima": sum(por_encima.values()),
             },
+            "total_declarado": sum(int(fila["documentos_declarados"]) for fila in filas),
+            "total_de_palabras": sum(int(fila["palabras_declaradas"]) for fila in filas),
             "lotes": filas,
             "sin_asignar": sin_asignar,
             "cuantos_sin_asignar": len(sin_asignar),

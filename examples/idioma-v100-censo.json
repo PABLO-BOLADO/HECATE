@@ -37,16 +37,16 @@
  "umbral": 0.0005,
  "resolucion": "una secuencia en 2 000 palabras; por debajo de eso el instrumento no distingue un documento en espanol de uno en ingles (R126)",
  "censo": {
-  "md_versionados_medidos": 1032,
-  "documentos_sin_secuencias": 88,
-  "documentos_por_encima_del_umbral": 943,
-  "documentos_sin_tildes": 95,
-  "palabras_totales": 843266,
-  "palabras_por_encima_del_umbral": 757461
+  "md_versionados_medidos": 1034,
+  "documentos_sin_secuencias": 93,
+  "documentos_por_encima_del_umbral": 940,
+  "documentos_sin_tildes": 98,
+  "palabras_totales": 844738,
+  "palabras_por_encima_del_umbral": 747978
  },
  "dos_denominadores": {
-  "censo_md_versionados": 1032,
-  "metrics_docs_count": 1020,
+  "censo_md_versionados": 1034,
+  "metrics_docs_count": 1022,
   "divergencia": 12,
   "por_que_no_coinciden": "`docs_count` cuenta `docs/**/*.md`; el censo cuenta todo `.md` versionado, `rounds/`, `paper/` y el resto incluidos. Forzar la igualdad seria elegir el denominador despues de ver el numerador (R176)"
  },
@@ -2742,11 +2742,6 @@
     "ratio": 0.013453
    },
    {
-    "ruta": "docs/operations/auditoria-v100.md",
-    "palabras": 994,
-    "ratio": 0.013078
-   },
-   {
     "ruta": "docs/operations/backlog-classified.md",
     "palabras": 844,
     "ratio": 0.03673
@@ -4717,11 +4712,6 @@
     "ratio": 0.022906
    },
    {
-    "ruta": "docs/roadmap.md",
-    "palabras": 2249,
-    "ratio": 0.027123
-   },
-   {
     "ruta": "docs/routing.md",
     "palabras": 692,
     "ratio": 0.028902
@@ -4735,11 +4725,6 @@
     "ruta": "docs/swarm-routing.md",
     "palabras": 807,
     "ratio": 0.018587
-   },
-   {
-    "ruta": "docs/targets.md",
-    "palabras": 6240,
-    "ratio": 0.004327
    },
    {
     "ruta": "docs/telomerase.md",
@@ -4772,8 +4757,8 @@
     "ratio": 0.022302
    }
   ],
-  "cuantos": 943,
-  "sellado": "9bcc9d1ed7425429512ff83b802c69ee8a34aaab9cb69dd0afbef6b19e1e74d0",
+  "cuantos": 940,
+  "sellado": "08be4ce7c35328f815a98b86690d0a87596ba9c14629894f012ab66bb6ce3412",
   "serializacion": "sha256(json.dumps(cuerpo, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest()",
   "no_puede_crecer": true
  },
@@ -4788,9 +4773,9 @@
   "por_que_existe": "espanol escrito sin una sola tilde: es el caso que R170 deja pasar en verde, y R178 tiene que ponerlo rojo leyendo lo que se escribe (R178.3)"
  },
  "deuda": {
-  "documentos": 943,
-  "palabras": 757461,
-  "horas_a_2000_palabras_hora": 378.7,
+  "documentos": 940,
+  "palabras": 747978,
+  "horas_a_2000_palabras_hora": 374.0,
   "que_se_hace": "siete lotes declarados antes de traducir la primera palabra (T7)"
  }
 }

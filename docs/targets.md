@@ -90,95 +90,95 @@ see §2.10 for the consequence that has.
 **Reopening condition:** an external reference to correlate against, or a second judge whose
 disagreement with the first can be measured.
 
-### 2.3.bis La métrica de calidad de la NCM: `top1_sin_espacio` — **cerrada en `v3.6.1`, con veredicto negativo**
+### 2.3.bis The NCM quality metric: `top1_sin_espacio` — **closed in `v3.6.1`, with a negative verdict**
 
-Añadido en la `v3.5.2`. La pregunta «¿recupera la NCM el texto?» dejó de ser un adjetivo cuando
-[`audit/ncm-vs-spec.md`](audit/ncm-vs-spec.md) midió que con tramas de bytes el objetivo **no se
-repite** y por tanto no se puede aprender. Con subpalabras el códec deja de perder (decodificar es
-una búsqueda en tabla), así que la métrica pasa a ser la precisión de la cabeza — y ahí hay una
-trampa: **el 35,44 % de los tokens del corpus son el espacio**, así que un predictor constante de
-espacios saca 34,81 % de top-1 sin aprender nada.
+Added in `v3.5.2`. The question «does the NCM recover the text?» stopped being an adjective when
+[`audit/ncm-vs-spec.md`](audit/ncm-vs-spec.md) measured that with byte frames the target **does not
+repeat** and therefore cannot be learned. With subwords the codec stops losing information (decoding
+is a table lookup), so the metric becomes the accuracy of the head — and there is a trap: **35,44 %
+of the tokens in the corpus are the space**, so a constant space predictor scores 34,81 % top-1
+without learning anything.
 
-**La métrica que se publica es `top1_sin_espacio`**, el top-1 restringido a las posiciones cuyo
-objetivo no es un espacio. Medido en la `v3.5.2`:
+**The metric that is published is `top1_sin_espacio`**, top-1 restricted to the positions whose
+target is not a space. Measured in `v3.5.2`:
 
-| Métrica | Valor |
+| Metric | Value |
 | --- | --- |
-| Top-1 bruto | 38,48 % |
-| Predicción constante de espacio | 34,81 % |
-| **Top-1 sin espacio** | **10,49 %** |
-| Línea base unigram sin espacio | 6,27 % |
-| Bytes recuperados (22 documentos) | 18,60 % |
+| Raw top-1 | 38,48 % |
+| Constant space prediction | 34,81 % |
+| **Top-1 without space** | **10,49 %** |
+| Unigram baseline without space | 6,27 % |
+| Bytes recovered (22 documents) | 18,60 % |
 
-**Lo que aquello no decía.** El fragmento transformer estaba **congelado e inicializado por
-semilla**: sólo aprendían el *embedding* de entrada y la cabeza. El 10,49 % medía qué saca un
-clasificador lineal de una transformación **aleatoria**, no lo que saca la NCM entrenada. Ver
+**What that did not say.** The transformer fragment was **frozen and seeded**: only the input
+*embedding* and the head were learning. The 10,49 % measured what a linear classifier gets out of a
+**random** transformation, not what the trained NCM gets out. See
 [ADR 0024](adr/0024-ncm-vs-llm.md).
 
-**Cerrado el 2026-10-30 (prompt 45).** Se descongeló y entrenó el fragmento con objetivo causal.
-Medido con el mismo instrumento sobre el mismo texto:
+**Closed on 2026-10-30 (prompt 45).** The fragment was unfrozen and trained with a causal objective.
+Measured with the same instrument over the same text:
 
-| | Congelado | Entrenado 32 dim | Entrenado 64 dim |
+| | Frozen | Trained 32 dim | Trained 64 dim |
 | --- | --- | --- | --- |
 | **`top1_sin_espacio`** | **10,70 %** | 8,89 % | 10,10 % |
-| Pérdida en validación | **3,730** | 3,964 | 3,852 |
+| Validation loss | **3,730** | 3,964 | 3,852 |
 
-**Entrenar el transformer empeora la predicción**: el fragmento tiene capacidad para memorizar el
-train y poca para generalizar, y la pérdida de validación empieza a subir en la época 8 mientras la
-de train sigue bajando. El control de 64 dimensiones confirma el diagnóstico (más capacidad mejora
-de forma monótona, pero tampoco alcanza). Detalle y curvas en
+**Training the transformer makes the prediction worse**: the fragment has the capacity to memorise
+the train split and little to generalise, and validation loss starts rising at epoch 8 while train
+loss keeps falling. The 64-dimension control confirms the diagnosis (more capacity improves it
+monotonically, but it still does not reach the bar). Detail and curves in
 [`benchmarks/ncm-transformer-training.md`](benchmarks/ncm-transformer-training.md).
 
-**cerrado del todo el 2026-10-30 (prompt 46), con veredicto negativo.** Aquel 10,70 % se midió con
-un reparto que se recalculaba en vivo y que cambiaba al escribir documentación. Fijado por hash de la
-**ruta** del documento ([`research/09-corpus-split.md`](research/09-corpus-split.md)), la referencia
-pasa a ser **10,19 %**. Sobre ese manifiesto fijo se probaron las dos palancas que quedaban:
+**Closed for good on 2026-10-30 (prompt 46), with a negative verdict.** That 10,70 % was measured
+with a split that was recomputed live and that changed when documentation was written. Pinned by the
+hash of the document's **path** ([`research/09-corpus-split.md`](research/09-corpus-split.md)), the
+reference becomes **10,19 %**. On that fixed manifest the two remaining levers were tried:
 
-| Corrida | Qué cambia | `top1_sin_espacio` | Δ vs congelado |
+| Run | What changes | `top1_sin_espacio` | Δ vs frozen |
 | --- | --- | --- | --- |
-| **A** congelado, 32 dim, 4 bloques | — | **10,19 %** | — |
-| **B** entrenado, igual arquitectura | sólo `requires_grad` | 9,32 % | −0,87 |
-| **C** entrenado, 20 dim, 1 bloque, dropout + wd | **arquitectura** | 9,44 % | −0,75 |
-| **D** C + 3 MB de corpus externo | **corpus** | **3,72 %** | **−6,47** |
+| **A** frozen, 32 dim, 4 blocks | — | **10,19 %** | — |
+| **B** trained, same architecture | only `requires_grad` | 9,32 % | −0,87 |
+| **C** trained, 20 dim, 1 block, dropout + wd | **architecture** | 9,44 % | −0,75 |
+| **D** C + 3 MB of external corpus | **corpus** | **3,72 %** | **−6,47** |
 
-**Ninguna celda se acerca al umbral del 15 %, y el mejor número lo da el fragmento aleatorio.**
-Entrenar el fragmento **empeora** —y con el reparto fijo el efecto es mayor que en el prompt 45: la
-brecha train-validación sube a **+9,85 puntos**—, recortar arquitectura cuesta tres cuartos de punto
-—la regularización reduce la brecha a **+3,23** y aun así el modelo empeora—, y ampliar el corpus con
-Wikipedia y código **hunde** la predicción en los documentos del repositorio a un tercio: el modelo
-aprende a predecir otro dominio y se **estaciona** ahí durante 30 épocas, con la mejor brecha de la
-matriz (+1,64) y la peor precisión. Detalle en
-[`benchmarks/ncm-transformer-small.md`](benchmarks/ncm-transformer-small.md) y
+**No cell comes near the 15 % threshold, and the best number comes from the random fragment.**
+Training the fragment makes it **worse** —and with the fixed split the effect is bigger than in
+prompt 45: the train-validation gap rises to **+9,85 points**—, trimming the architecture costs
+three quarters of a point —regularisation brings the gap down to **+3,23** and the model still gets
+worse—, and widening the corpus with Wikipedia and code **sinks** the prediction on the repository's
+own documents to a third: the model learns to predict another domain and **parks** there for 30
+epochs, with the best gap in the matrix (+1,64) and the worst accuracy. Detail in
+[`benchmarks/ncm-transformer-small.md`](benchmarks/ncm-transformer-small.md) and
 [`benchmarks/ncm-transformer-eval-v2.md`](benchmarks/ncm-transformer-eval-v2.md).
 
-**Veredicto:** la NCM **no es viable como generador de lenguaje** dentro de su diseño actual, y no
-queda palanca sin medir. Se reclasifica como **compresor de bytes y predictor local de bajo coste**;
-HECATE es un orquestador de LLMs. Decisión, alternativas descartadas y condiciones de reapertura en
-[ADR 0025](adr/0025-ncm-final-decision.md). Las fases B y C del prompt 45 (cabeza de borrador y
-MHA2MLA) quedan **canceladas**: existían para acelerar un modelo que predice.
+**Verdict:** the NCM **is not viable as a language generator** within its current design, and no
+lever is left unmeasured. It is reclassified as a **byte compressor and a cheap local predictor**;
+HECATE is an orchestrator of LLMs. The decision, the discarded alternatives and the reopening
+conditions are in [ADR 0025](adr/0025-ncm-final-decision.md). Phases B and C of prompt 45 (draft
+head and MHA2MLA) are **cancelled**: they existed to speed up a model that predicts.
 
-#### 2.3.bis compresor, abierta y medida: la NCM también pierde aquí
+#### 2.3.bis compressor, open and measured: the NCM loses here too
 
-La reclasificación del párrafo anterior descansaba en que la NCM **sí comprime**. Eso no se había
-medido contra un compresor de propósito general, y medido sale mal:
+The reclassification in the previous paragraph rested on the NCM **being able to compress**. That
+had not been measured against a general-purpose compressor, and measured it comes out badly:
 
-| compresor | ratio | comprimir | descomprimir | pérdida |
+| compressor | ratio | compress | decompress | loss |
 | --- | --- | --- | --- | --- |
-| NCM subpalabras, 12 bits | **1,488** | 154,2 ms | 103,5 ms | 0 B |
+| NCM subwords, 12 bits | **1,488** | 154,2 ms | 103,5 ms | 0 B |
 | `zstd -19` | **2,324** | 12,6 ms | 0,2 ms | 0 B |
 | `gzip -9` | **2,271** | 1,8 ms | 0,3 ms | 0 B |
 
-Diez documentos de `docs/`, con el tokenizador entrenado con **125 documentos distintos** de los
-medidos para no publicar un ratio inflado por fuga de datos. La NCM comprime un **36 % menos** que
-`zstd`, es **12× más lenta** comprimiendo y **500× más lenta** descomprimiendo, y necesita un
-artefacto de vocabulario de **175 852 bytes** para comprimir **84 429**. Detalle en
+Ten documents from `docs/`, with the tokenizer trained on **125 documents different** from the ones
+measured so as not to publish a ratio inflated by data leakage. The NCM compresses **36 % less**
+than `zstd`, is **12× slower** compressing and **500× slower** decompressing, and needs a
+vocabulary artefact of **175 852 bytes** to compress **84 429**. Detail in
 [`benchmarks/ncm-vs-zstd.md`](benchmarks/ncm-vs-zstd.md).
 
-**La laguna cambia de nombre, no se cierra:** el compresor de bytes que justificaba la NCM como
-segunda función **tampoco es competitivo**. No se ha tocado el diseño —la regla de prioridad de la
-ronda lo prohíbe y cambiar el códec para que gane sería responder a una medida con otra medida—, así
-que lo que queda abierto es decidir qué se hace con una pieza que no gana en ninguna de sus dos
-funciones. Eso necesita su propio ADR y no se decide midiendo.
+**The gap changes its name; it does not close:** the byte compressor that justified the NCM as a
+second function **is not competitive either**. The design has not been touched —the round's
+priority rule forbids it, and changing the codec so that it wins would be answering one measurement
+with another—, so what stays open is deciding what to do with a piece that wins in neither of its
+two functions. That needs its own ADR and is not decided by measuring.
 
 ### 2.4 `speculative.rs` is a simulation with no caller in the router — **closed in part in `v3.2.0`**
 
