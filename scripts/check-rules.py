@@ -9715,6 +9715,358 @@ COMPROBACIONES_VERIFICACION_CELULAS = (
 )
 
 
+def _cruce_del_umbral() -> bool:
+    """R189: un lote se cuenta por documentos que **cruzaron** el umbral, no por documentos tocados.
+
+    # El defecto que cierra
+
+    Traducir un documento y volverlo a medir con el mismo ratio es posible: basta con dejar los
+    terminos en espanol. La ronda 99 declaro siete lotes y publico cero traducidos, y el censo
+    siguio
+    diciendo 942 documentos por encima del umbral. **Un lote que no cambia el censo no se ha
+    traducido, se ha revisado.**
+
+    # Lo que se comprueba
+
+    1. El artefacto existe y trae `lotes`.
+    2. Todo lote `cerrado` publica `por_encima_antes`, `por_encima_despues` y
+    `documentos_que_cruzaron`.
+    3. `documentos_que_cruzaron` no puede pasar de `documentos_traducidos`: no se puede cruzar mas
+       de lo que se toco.
+    4. `por_encima_despues` tiene que ser menor que `por_encima_antes` en un lote cerrado con
+       `documentos_que_cruzaron > 0`: si no bajo, el censo no se movio.
+    """
+    ruta = RAIZ / "examples" / "lotes-v100.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 189",
+            ["examples/lotes-v100.json"],
+            "ningun lote publica cuantos documentos cruzaron el umbral",
+            ".venv/Scripts/python.exe scripts/lote-v100.py --declara todos",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    lotes = datos.get("lotes") or []
+    problemas: list[str] = []
+    if not lotes:
+        problemas.append("el artefacto no declara ningun lote")
+    for lote in lotes:
+        nombre = str(lote.get("id") or lote.get("lote") or "?")
+        problemas.extend(
+            f"{nombre}: no publica `{campo}` (R189.2)"
+            for campo in ("por_encima_antes", "por_encima_despues", "documentos_que_cruzaron")
+            if campo not in lote
+        )
+        if lote.get("estado") != "cerrado":
+            continue
+        cruzaron = int(lote.get("documentos_que_cruzaron") or 0)
+        traducidos = int(lote.get("documentos_traducidos") or 0)
+        if cruzaron > traducidos:
+            problemas.append(
+                f"{nombre}: cruzan {cruzaron} y se tradujeron {traducidos}: no se puede cruzar mas "
+                "de lo que se toco (R189.3)"
+            )
+        antes = lote.get("por_encima_antes")
+        despues = lote.get("por_encima_despues")
+        if (
+            cruzaron > 0
+            and isinstance(antes, int)
+            and isinstance(despues, int)
+            and despues >= antes
+        ):
+            problemas.append(
+                f"{nombre}: cerrado con {cruzaron} cruces y el censo no bajo ({antes} -> "
+                f"{despues}): un lote que no mueve el censo es una revision (R189.4)"
+            )
+    if problemas:
+        return _falla("regla 189", "un lote no se cuenta por documentos que cruzaron", problemas)
+    print(f"  . regla 189: {len(lotes)} lotes con sus tres cifras y el cruce declarado")
+    return True
+
+
+COMPROBACIONES_CRUCE_DEL_UMBRAL_R189 = (
+    ("regla 189 · el lote se cuenta por documentos que cruzaron", _cruce_del_umbral),
+)
+
+
+def _clase_del_cero() -> bool:
+    """R190: todo cero declara su clase, y los dos no cobrables no entran en un techo alcanzable.
+
+    # El defecto que cierra
+
+    El tablero publica **tres ceros** con el mismo aspecto y tres significados distintos:
+    `cobertura_coste` (4,00 de margen que no existe), `coherencia` (3,00 retirados por su control) y
+    `versatilidad` (2,00 que si se pueden cobrar). Sumarlos da 7,00 de techo falso y enmascara el
+    unico que se puede mover.
+
+    # Lo que se comprueba
+
+    1. El artefacto trae `ceros` con una entrada por item en estado cero.
+    2. Cada cero publica `clase_del_cero` en {por_construccion, retirado_por_su_control,
+    medido_y_cero}.
+    3. El techo alcanzable que se publique **excluye** los dos primeros, y el excluido se nombra.
+    """
+    ruta = RAIZ / "examples" / "ceros-v100.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 190",
+            ["examples/ceros-v100.json"],
+            "ningun artefacto declara la clase de cada cero",
+            ".venv/Scripts/python.exe scripts/auditoria-v100.py --ceros",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    ceros = datos.get("ceros") or []
+    validas = {"por_construccion", "retirado_por_su_control", "medido_y_cero"}
+    problemas: list[str] = []
+    if not ceros:
+        problemas.append("el artefacto no declara ningun cero")
+    for cero in ceros:
+        nombre = str(cero.get("item") or cero.get("clave") or "?")
+        clase = cero.get("clase_del_cero")
+        if clase not in validas:
+            problemas.append(
+                f"{nombre}: `clase_del_cero` = {clase!r}, no es una de las tres (R190.2)"
+            )
+    alcanzable = datos.get("techo_alcanzable")
+    if alcanzable is not None:
+        no_cobrables = [
+            str(c.get("item") or c.get("clave"))
+            for c in ceros
+            if c.get("clase_del_cero") in {"por_construccion", "retirado_por_su_control"}
+        ]
+        nombrados = {str(x) for x in (datos.get("excluidos_del_techo") or [])}
+        faltan = [n for n in no_cobrables if n not in nombrados]
+        if faltan:
+            problemas.append(
+                "el techo alcanzable no nombra los ceros no cobrables que excluye: "
+                + ", ".join(faltan)
+                + " (R190.3)"
+            )
+    if problemas:
+        return _falla("regla 190", "un cero no declara su clase", problemas)
+    print(f"  . regla 190: {len(ceros)} ceros con su clase declarada")
+    return True
+
+
+COMPROBACIONES_CLASE_DEL_CERO_R190 = (("regla 190 · un cero declara su clase", _clase_del_cero),)
+
+
+def _recurso_ocioso() -> bool:
+    """R191: un cuello se mide con el recurso ocioso al lado, o se llama «candidato».
+
+    # El defecto que cierra
+
+    Doce rondas llamaron cuello a cosas cuya utilizacion nunca se midio. Con GPU, el arnes puede ser
+    el cuello **o** puede ser que la GPU este ociosa entre peticiones; las dos cosas se ven igual en
+    un cronometro y se tratan distinto.
+
+    # Lo que se comprueba
+
+    1. Si el artefacto nombra un `cuello`, publica `utilizacion` con GPU, CPU y RAM, y su metodo.
+    2. Si no la publica, el campo tiene que llamarse `candidato` y no `cuello`.
+    """
+    ruta = RAIZ / "examples" / "arnes-v100.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 191",
+            ["examples/arnes-v100.json"],
+            "el cuello no se ha medido con la utilizacion al lado",
+            ".venv/Scripts/python.exe scripts/arnes-v100.py --utilizacion",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    problemas: list[str] = []
+    cuello = datos.get("cuello")
+    if cuello:
+        utilizacion = datos.get("utilizacion") or {}
+        faltan = [c for c in ("gpu_pct", "cpu_pct", "ram_pct", "metodo") if c not in utilizacion]
+        if faltan:
+            problemas.append(
+                "se nombra `cuello` sin el cuadro de utilizacion: faltan "
+                + ", ".join(faltan)
+                + " (R191.1). Sin ese cuadro se llama `candidato`"
+            )
+    elif not datos.get("candidato"):
+        problemas.append("el artefacto no nombra ni `cuello` ni `candidato` (R191.2)")
+    if problemas:
+        return _falla("regla 191", "un cuello sin la utilizacion al lado", problemas)
+    estado = "cuello con utilizacion" if cuello else "candidato declarado"
+    print(f"  . regla 191: {estado}")
+    return True
+
+
+COMPROBACIONES_RECURSO_OCIOSO_R191 = (
+    ("regla 191 · un cuello se mide con el recurso ocioso al lado", _recurso_ocioso),
+)
+
+
+def _laboratorio() -> bool:
+    """R192: el laboratorio declara el reparto y el sobrecoste de paralelizar.
+
+    # El defecto que cierra
+
+    «Correr modelos en paralelo» puede **bajar** el agregado: dos procesos compitiendo por la misma
+    VRAM y el mismo bus se reparten un recurso que ya estaba saturado. Publicar el agregado sin el
+    individual esconde justo eso.
+
+    # Lo que se comprueba
+
+    Cada experimento de paralelismo publica, por brazo, `tokens_s_individual`, `tokens_s_agregado`,
+    `n_celulas`, `reparto` y `sobrecoste_pct`. Y si el agregado baja, tiene que estar publicado.
+    """
+    ruta = RAIZ / "examples" / "laboratorio-v100.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 192",
+            ["examples/laboratorio-v100.json"],
+            "ningun experimento de paralelismo declara su reparto",
+            ".venv/Scripts/python.exe scripts/laboratorio-v100.py --dos-procesos",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    brazos = datos.get("brazos") or []
+    problemas: list[str] = []
+    if not brazos:
+        problemas.append("el artefacto no declara ningun brazo")
+    for brazo in brazos:
+        nombre = str(brazo.get("brazo") or "?")
+        problemas.extend(
+            f"{nombre}: no publica `{campo}` (R192.1)"
+            for campo in (
+                "tokens_s_individual",
+                "tokens_s_agregado",
+                "n_celulas",
+                "reparto",
+                "sobrecoste_pct",
+            )
+            if campo not in brazo
+        )
+    if problemas:
+        return _falla("regla 192", "el laboratorio no declara su reparto", problemas)
+    print(f"  . regla 192: {len(brazos)} brazos con individual, agregado, reparto y sobrecoste")
+    return True
+
+
+COMPROBACIONES_LABORATORIO_R192 = (
+    ("regla 192 · el laboratorio declara reparto y sobrecoste", _laboratorio),
+)
+
+
+def _modulos_huerfanos() -> bool:
+    """R193: la auditoria publica el censo de lo escrito y no cableado, con su comando.
+
+    # El defecto que cierra
+
+    La ronda 92 gano +4,77 puntos cableando una linea que ya existia. Desde entonces nadie volvio a
+    preguntar cuantos modulos mas estan asi. `kv_cache::quantize` existe con tests y cero llamadas;
+    `npu_tops` tiene escritor y cero sondas; `host_guard` tiene umbrales y cero limites impuestos.
+
+    # Lo que se comprueba
+
+    1. El artefacto publica `modulos_huerfanos`, **aunque sea cero**.
+    2. Cada modulo lleva ruta, simbolo publico, numero de llamadas fuera del modulo y veredicto.
+    3. El veredicto es `cablear`, `retirar_con_ADR` o `declarar_API`.
+    """
+    # **Aviso: el nombre de la bandera NO es el que pide el prompt.** PROMPT 100 §4.2 la llama
+    # `--solo-huerfanos`, y esa bandera ya existe desde la ronda 26 para R29 (tickets sin orden de
+    # shell). Dos reglas distintas con el mismo nombre de bandera significa que una de las dos no se
+    # ejecuta nunca, asi que R193 usa `--solo-modulos-huerfanos`. Se comprobo ejecutando las dos:
+    # `--solo-huerfanos` responde con el inventario de tickets, no con este censo.
+    ruta = RAIZ / "examples" / "huerfanos-v100.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 193",
+            ["examples/huerfanos-v100.json"],
+            "nadie ha censado lo escrito y no cableado",
+            ".venv/Scripts/python.exe scripts/auditoria-v100.py --huerfanos",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    if "modulos_huerfanos" not in datos:
+        return _falla(
+            "regla 193",
+            "el artefacto no publica `modulos_huerfanos`",
+            ["el numero se publica aunque sea cero (R193.1)"],
+        )
+    modulos = datos.get("modulos_huerfanos") or []
+    validos = {"cablear", "retirar_con_ADR", "declarar_API"}
+    problemas: list[str] = []
+    for modulo in modulos:
+        nombre = str(modulo.get("ruta") or "?")
+        problemas.extend(
+            f"{nombre}: no publica `{campo}` (R193.2)"
+            for campo in ("ruta", "simbolo", "llamadas_fuera", "veredicto")
+            if campo not in modulo
+        )
+        if modulo.get("veredicto") not in validos and "veredicto" in modulo:
+            problemas.append(
+                f"{nombre}: veredicto {modulo.get('veredicto')!r} no es uno de los tres"
+            )
+    if problemas:
+        return _falla("regla 193", "el censo de huerfanos esta incompleto", problemas)
+    print(f"  . regla 193: {len(modulos)} modulos huerfanos publicados con su veredicto")
+    return True
+
+
+COMPROBACIONES_MODULOS_HUERFANOS_R193 = (
+    ("regla 193 · el censo de lo escrito y no cableado", _modulos_huerfanos),
+)
+
+
+def _capacidad_declarada_no_enruta() -> bool:
+    """R188 restaurada: una capacidad `Declared` no enruta sin confirmar.
+
+    # Por que esta funcion vuelve a existir
+
+    La regla se escribio en la ronda 99 y su check **se perdio en un `git checkout -- .`** durante
+    el
+    cierre de esa ronda: el acta de la fase 16 y el artefacto `rojo-reglas-v99-silicio.json` la dan
+    por
+    presente y el arbol no la tenia. El defecto se detecto al abrir la ronda 100 y se publica en su
+    acta. La regla se restaura aqui, y con ella el artefacto de la 99 vuelve a ser cierto.
+    """
+    ruta = RAIZ / "examples" / "backend-declarado-v99.json"
+    if not ruta.is_file():
+        return _rama_ausente(
+            "regla 188",
+            ["examples/backend-declarado-v99.json"],
+            "ningun artefacto publica que un campo declarado no enruta",
+            ".venv/Scripts/python.exe scripts/backend-v99.py --escribe",
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    bloque = datos.get("r188_declarado_no_enruta")
+    if not isinstance(bloque, dict):
+        return _falla(
+            "regla 188",
+            "el artefacto no declara que un campo `Declared` no enruta",
+            ["falta `r188_declarado_no_enruta` (R188.1)"],
+        )
+    problemas: list[str] = []
+    problemas.extend(
+        f"`r188_declarado_no_enruta` no declara `{campo}` (R188.1)"
+        for campo in ("regla", "donde_vive", "la_linea_que_lo_hace", "que_hace_la_excepcion")
+        if not str(bloque.get(campo) or "").strip()
+    )
+    for sitio, nodo in (("r188_declarado_no_enruta", bloque), ("la raiz", datos)):
+        if nodo.get("enruta_un_campo_declarado") is True:
+            problemas.append(
+                f"{sitio} declara `enruta_un_campo_declarado: true`: un campo `Declared` no puede "
+                "producir una decision de aceleracion (R188.2)"
+            )
+    selector = RAIZ / "crates/core/mesh-orchestrator/src/backend_selector.rs"
+    if not selector.is_file():
+        problemas.append("no existe backend_selector.rs: la regla no tiene donde gobernar")
+    elif "is_trustworthy()" not in selector.read_text(encoding="utf-8"):
+        problemas.append(
+            "`backend_selector.rs` no llama a `is_trustworthy()`: R188 se publica y no se ejecuta"
+        )
+    if problemas:
+        return _falla("regla 188", "una capacidad declarada enruta sin confirmar", problemas)
+    print("  . regla 188: la guarda `is_trustworthy()` gobierna la eleccion de motor")
+    return True
+
+
+COMPROBACIONES_DECLARADO_NO_ENRUTA_R188 = (
+    ("regla 188 · una capacidad declarada no enruta", _capacidad_declarada_no_enruta),
+)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -10237,6 +10589,30 @@ def main() -> int:
             COMPROBACIONES_BYTES_DE_LA_TRAMA_R187,
             "el ahorro se mide contra la trama · ADR 0245 (R187)",
         ),
+        "--solo-declarado-no-enruta": (
+            COMPROBACIONES_DECLARADO_NO_ENRUTA_R188,
+            "una capacidad declarada no enruta · ADR 0246 (R188)",
+        ),
+        "--solo-cruce-del-umbral": (
+            COMPROBACIONES_CRUCE_DEL_UMBRAL_R189,
+            "el lote se cuenta por documentos que cruzaron · ADR 0247 (R189)",
+        ),
+        "--solo-clase-del-cero": (
+            COMPROBACIONES_CLASE_DEL_CERO_R190,
+            "un cero declara su clase · ADR 0248 (R190)",
+        ),
+        "--solo-recurso-ocioso": (
+            COMPROBACIONES_RECURSO_OCIOSO_R191,
+            "el cuello con su utilizacion al lado · ADR 0249 (R191)",
+        ),
+        "--solo-laboratorio": (
+            COMPROBACIONES_LABORATORIO_R192,
+            "el laboratorio declara reparto y sobrecoste · ADR 0250 (R192)",
+        ),
+        "--solo-modulos-huerfanos": (
+            COMPROBACIONES_MODULOS_HUERFANOS_R193,
+            "el censo de lo escrito y no cableado · ADR 0251 (R193)",
+        ),
         "--solo-activacion-condicional": (
             COMPROBACIONES_ACTIVACION_CONDICIONAL_R175,
             "una celula que no aporta no se dispara · ADR 0230 (R175)",
@@ -10260,6 +10636,23 @@ def main() -> int:
     elif elegido:
         comprobaciones, cabecera = solos[elegido]
     else:
+        # **Un `--solo-*` que no case con nada no puede devolver verde.** El bug que esto cierra:
+        # `--solo-flag-que-no-existe` caia en esta rama, ejecutaba el conjunto completo y salia con
+        # `EXIT=0`. Un control que se llama mal y contesta verde es peor que uno que no existe,
+        # porque nadie vuelve a mirarlo. Si el argumento empieza por `--solo-` y no case, es rojo.
+        pedidos = [a for a in sys.argv[1:] if a.startswith("--solo-")]
+        if pedidos:
+            conocidas = sorted(solos)
+            _falla(
+                "argumento",
+                f"bandera desconocida: {', '.join(pedidos)}",
+                [
+                    f"hay {len(conocidas)} banderas `--solo-*` y ninguna casa",
+                    "un flag mal escrito devolvia verde: se cierra aqui",
+                    "ejemplos validos: " + ", ".join(conocidas[:6]),
+                ],
+            )
+            return 1
         comprobaciones = COMPROBACIONES
         cabecera = "reglas no negociables · ADR 0040"
     print(cabecera)

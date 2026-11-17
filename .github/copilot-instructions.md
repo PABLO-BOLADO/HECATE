@@ -24,11 +24,17 @@
 
 ## La puerta, y cómo se paga
 
-**`bash scripts/verify.sh`**, **165 pasos**, local (160 con `SKIP_RUST=1`, 158 con `SKIP_PYTHON=1`,
-153 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es
+**`bash scripts/verify.sh`**, **171 pasos**, local (166 con `SKIP_RUST=1`, 164 con `SKIP_PYTHON=1`,
+159 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es
 una cifra inventada en la salida que lee el operador. **El cuarto se deriva**
-(`165 − 5 − 7 = 153`) y `count-tests.sh` aborta si `STEP_TOTAL` no cuadra con las invocaciones de
+(`171 − 5 − 7 = 159`) y `count-tests.sh` aborta si `STEP_TOTAL` no cuadra con las invocaciones de
 `section`, así que la resta ya no se escribe a mano en ningún sitio que la puerta lea.
+
+**La ronda 100 añadió seis pasos y no cinco.** El plan decía «R189 a R193, cinco reglas, 165 → 170»;
+el árbol necesitaba seis, porque el paso de **R188 tampoco existía**: su check se perdió en un
+`git checkout -- .` al cerrar la ronda 99 y el acta de la fase 16 lo daba por presente. 165 + 6 =
+**171**, y el 170 prometido se publica como no alcanzado en vez de recortar un paso para encajar
+con el papel.
 
 Desde la ronda 88 el proceso cambia de **cadencia**, no de contenido (R127,
 [ADR 0158](../docs/adr/0158-push-cadence.md)):
@@ -81,7 +87,7 @@ se salta es siempre el que hacía falta.
 | [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
 | [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la cifra canónica, con fuente por fila |
 | [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las reglas, con su porqué y su comando |
-| [`docs/verify.md`](../docs/verify.md) | los 165 pasos y qué comprueba cada uno |
+| [`docs/verify.md`](../docs/verify.md) | los 171 pasos y qué comprueba cada uno |
 | [`docs/operations/resolucion-ejes-v88.md`](../docs/operations/resolucion-ejes-v88.md) | **cuánto mueve un paso de cada eje** y por qué Σ = 1,79 < 2,00 |
 | [`docs/benchmarks/manifestacion-v88.md`](../docs/benchmarks/manifestacion-v88.md) | los cuatro ejes con nivel, cuello y resolución |
 

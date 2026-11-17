@@ -1,0 +1,3868 @@
+{
+ "_about": "R193: lo escrito y no cableado. Tres clases y no una, porque «cero llamadas fuera» metia en el mismo saco al codigo muerto y a la constante que solo usa su fichero",
+ "_generated_by": "python scripts/auditoria-v100.py --huerfanos",
+ "ronda": 100,
+ "tickets": [
+  "T35",
+  "T36"
+ ],
+ "generaciones": 0,
+ "como_se_cuenta": "se busca la declaracion publica en Rust y `def X(` en Python, y se cuentan los usos DENTRO del fichero (menos la declaracion) y FUERA. Cero en los dos = `huerfano`. Cero fuera y alguno dentro = `solo_local`",
+ "ficheros_examinados": 180,
+ "simbolos_publicos_en_el_arbol": 427,
+ "modulos_huerfanos": [
+  {
+   "ruta": "crates/core/mesh-discovery/src/gossip.rs",
+   "simbolo": "sign_with",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "new_for_profile",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "to_profile",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-net-emulator/src/lib.rs",
+   "simbolo": "con_modo",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-net-emulator/src/lib.rs",
+   "simbolo": "tramos_afectados",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/host_guard.rs",
+   "simbolo": "with_memory_pause_threshold",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/host_guard.rs",
+   "simbolo": "with_process_cpu_threshold",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+   "simbolo": "with_data_plane_locator",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+   "simbolo": "with_min_layers",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+   "simbolo": "worker_state",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/supervisor.rs",
+   "simbolo": "inner_mut",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/supervisor.rs",
+   "simbolo": "worker_mut",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/swarm.rs",
+   "simbolo": "with_merge_interval",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/host.rs",
+   "simbolo": "with_baseline",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/expert_catalog.rs",
+   "simbolo": "with_bytes_residentes",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/expert_catalog.rs",
+   "simbolo": "with_latencia_base_ms",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/expert_profile.rs",
+   "simbolo": "como_primer_respondedor",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/expert_profile.rs",
+   "simbolo": "como_respaldo",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/expert_profile.rs",
+   "simbolo": "es_primer_respondedor",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "partitions_of",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "total_load",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/selector.rs",
+   "simbolo": "MEMORY_HEADROOM",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/swarm.rs",
+   "simbolo": "node_for_layer",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "con_mtu",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/cellbus.rs",
+   "simbolo": "con_hipotesis",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/frame.rs",
+   "simbolo": "decode_with",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/lib.rs",
+   "simbolo": "puerto_centinela",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/quic.rs",
+   "simbolo": "open_connections",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/worker.rs",
+   "simbolo": "with_d_model",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/worker.rs",
+   "simbolo": "with_kv_cache_type",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/worker.rs",
+   "simbolo": "with_routing",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/model_zoo/selector.py",
+   "simbolo": "module_memory_mb",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/model_zoo/selector.py",
+   "simbolo": "synchronize_device",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_entropy/category.py",
+   "simbolo": "estimar_frecuencias",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_entropy/category.py",
+   "simbolo": "mezclar_con_categoria",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_entropy/residual.py",
+   "simbolo": "ids_sin_residuo",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_entropy/residual.py",
+   "simbolo": "residuo_rango",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/corpus.py",
+   "simbolo": "congelar_test",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/corpus.py",
+   "simbolo": "documentos_de",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/corpus.py",
+   "simbolo": "guardar_manifiesto",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/recuperacion.py",
+   "simbolo": "a_texto",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/recuperacion.py",
+   "simbolo": "porcentaje_bytes_sin",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/recuperacion.py",
+   "simbolo": "tabla_bytes",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/subword_ncm.py",
+   "simbolo": "lote_misma_posicion",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/subword_ncm.py",
+   "simbolo": "lote_siguiente",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/runtime/consulta_adaptativa.py",
+   "simbolo": "celdas_a_consultar",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/runtime/graded_judge.py",
+   "simbolo": "graduar_banco",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/runtime/router_slm.py",
+   "simbolo": "plan_de_reparto",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/runtime/verificador_matematicas.py",
+   "simbolo": "verifica_matematicas",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/runtime/verificador_razonamiento.py",
+   "simbolo": "verifica_razonamiento",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/telomerase/apply.py",
+   "simbolo": "fold_into_base",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "python/hecate/telomerase/merge.py",
+   "simbolo": "extract_all",
+   "usos_dentro_del_fichero": 0,
+   "llamadas_fuera": 0,
+   "clase": "huerfano",
+   "veredicto": "retirar_con_ADR",
+   "por_que_ese_veredicto": "no se usa en ningun sitio: se retira con ADR"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/cableado.rs",
+   "simbolo": "InformeBus",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/cableado.rs",
+   "simbolo": "capa_que_falta",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/cableado.rs",
+   "simbolo": "capas_declaradas",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/cableado.rs",
+   "simbolo": "capas_ejecutadas",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/cableado.rs",
+   "simbolo": "por_capa",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "CANCEL_PATH",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "CancelRequest",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "DEFAULT_MAX_TOKENS",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "DISCOVERY_POLL",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "DISCOVERY_WAIT_MAX",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "GossipAbsorb",
+   "usos_dentro_del_fichero": 16,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "HEALTH_PATH",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "INSTRUCCION_SISTEMA_SHA256",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "IngressError",
+   "usos_dentro_del_fichero": 21,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "LOCAL_EXPERT_LATENCY_MS",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "MAX_BODY_BYTES",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "MAX_CONCURRENT_REQUESTS",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "MAX_FORWARD_HOPS",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "MAX_GOSSIP_HOPS",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "MAX_PROMPTS_RECORDADOS",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "METRICS_AGGREGATE_PATH",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "METRICS_PATH",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "MUESTRAS_DE_LATENCIA",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "MetricasDeServicio",
+   "usos_dentro_del_fichero": 8,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "PEER_DEMOTION_COOLDOWN",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "PEER_METRICS_TIMEOUT",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "PEER_QUERY_MIN_BUDGET",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "PeerReliability",
+   "usos_dentro_del_fichero": 17,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "PromptRequest",
+   "usos_dentro_del_fichero": 29,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "PromptResponse",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "RANGO_CALIDAD_RELATIVA",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "SEMILLA_MUESTREO",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "absorb_gossip",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "absorb_gossip_messages",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "aceptables_sobre",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "calidad_ajustada_con_lambda",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "calidad_ajustada_por_salud",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "calidad_de",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "calidad_muestreada_de",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "calidad_para_el_registro",
+   "usos_dentro_del_fichero": 12,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "calidad_relativa_de",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "calidades_relativas",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "cancel",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "celulas_aceptables",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "collects_all",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "con_espera",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "declared_skills",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "discovery_rescued",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "discovery_waits",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "fallos_de",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "has_backend",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "hedges_cancelled",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "in_flight_len",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "metricas_agregadas",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "metricas_propias",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "own_announcement",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "peer_queries_answered",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "peer_queries_relayed",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "peer_queries_sent",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "peers_degraded",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "peers_metrics_unreachable",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "peers_rejected",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "percentil_ms",
+   "usos_dentro_del_fichero": 8,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "pinned_nodes",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "posterior_de",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "registrar_calidad",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "registrar_calidad_con_prompt",
+   "usos_dentro_del_fichero": 25,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "registrar_calidad_con_prompt_y_nota",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "remote_cancels_sent",
+   "usos_dentro_del_fichero": 8,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "resolve_skill",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "salud_de_celula",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "telomerase_contributors",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "topologia_del_tejido",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/ingress.rs",
+   "simbolo": "umbral_conformal",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/hecate-node/src/main.rs",
+   "simbolo": "DEFAULT_GOSSIP_FANOUT",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/gossip.rs",
+   "simbolo": "GossipKind",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/gossip.rs",
+   "simbolo": "is_complete",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "DEFAULT_TTL",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "DiscoveryError",
+   "usos_dentro_del_fichero": 42,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "SERVICE_TYPE",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "age",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "announcement_properties",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "prune",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "prune_at",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "service_name",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "with_requires_auth",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/lib.rs",
+   "simbolo": "with_requires_auth",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/signing.rs",
+   "simbolo": "PUBLIC_KEY_HEX_LEN",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/signing.rs",
+   "simbolo": "SEED_HEX_LEN",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/signing.rs",
+   "simbolo": "SIGNATURE_HEX_LEN",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/signing.rs",
+   "simbolo": "decode_hex",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/signing.rs",
+   "simbolo": "encode_hex",
+   "usos_dentro_del_fichero": 10,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/signing.rs",
+   "simbolo": "from_seed",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/signing.rs",
+   "simbolo": "pinned_key",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-discovery/src/signing.rs",
+   "simbolo": "public_key_hex",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-net-emulator/src/lib.rs",
+   "simbolo": "NetemStats",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-net-emulator/src/lib.rs",
+   "simbolo": "NetemUdpProxy",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-net-emulator/src/lib.rs",
+   "simbolo": "SANO",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-net-emulator/src/lib.rs",
+   "simbolo": "StatsSnapshot",
+   "usos_dentro_del_fichero": 8,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-net-emulator/src/lib.rs",
+   "simbolo": "TAMANO_BUFE",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-net-emulator/src/lib.rs",
+   "simbolo": "con_perdida",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-net-emulator/src/lib.rs",
+   "simbolo": "con_retardo",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/backend_selector.rs",
+   "simbolo": "NPU_FIELD",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/cell_failover.rs",
+   "simbolo": "encontrar_alternativa",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/cell_health.rs",
+   "simbolo": "margen_de_cpu",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/host_guard.rs",
+   "simbolo": "paused_reason",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/host_guard.rs",
+   "simbolo": "should_throttle",
+   "usos_dentro_del_fichero": 13,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/jev.rs",
+   "simbolo": "MAX_RESPONSE_BYTES",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/jev.rs",
+   "simbolo": "decide_growth",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/jev.rs",
+   "simbolo": "decide_route",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/jev.rs",
+   "simbolo": "disabled",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/jev.rs",
+   "simbolo": "disabled",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/jev.rs",
+   "simbolo": "is_enabled",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/jev.rs",
+   "simbolo": "is_fallback",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/jev.rs",
+   "simbolo": "pipeline_latency_ms",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/jev.rs",
+   "simbolo": "with_down",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/jev.rs",
+   "simbolo": "with_endpoint",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+   "simbolo": "ClusterEvent",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+   "simbolo": "ClusterStatus",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+   "simbolo": "DEFAULT_BASE_PORT",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+   "simbolo": "DataPlaneLocator",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+   "simbolo": "health_interval",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+   "simbolo": "monitor_once",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+   "simbolo": "node_states",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/lib.rs",
+   "simbolo": "stop_node",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/mode_controller.rs",
+   "simbolo": "healthy_peers",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/mode_controller.rs",
+   "simbolo": "is_healthy",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/mode_controller.rs",
+   "simbolo": "observe",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/mode_controller.rs",
+   "simbolo": "with_policy",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/speculative.rs",
+   "simbolo": "accepts",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/speculative.rs",
+   "simbolo": "next_u64",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/speculative.rs",
+   "simbolo": "next_unit",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/supervisor.rs",
+   "simbolo": "ticks",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/swarm.rs",
+   "simbolo": "mark_alive",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/swarm.rs",
+   "simbolo": "route_model",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/tissue_topology.rs",
+   "simbolo": "sin_cobertura",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-orchestrator/src/tissue_topology.rs",
+   "simbolo": "skills_conocidas",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/bench.rs",
+   "simbolo": "DISK_BYTES",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/bench.rs",
+   "simbolo": "NETWORK_SAMPLES",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/bench.rs",
+   "simbolo": "SSD_READ_THRESHOLD_MBPS",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/capability.rs",
+   "simbolo": "feature_vector",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/capability.rs",
+   "simbolo": "max_footprint_gb",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/detect.rs",
+   "simbolo": "minimal",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/detect_hal.rs",
+   "simbolo": "DISCRETE_VRAM_THRESHOLD_GB",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/detect_hal.rs",
+   "simbolo": "classify",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/detect_hal.rs",
+   "simbolo": "from_profile",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/hal.rs",
+   "simbolo": "effective_speedup",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/hal.rs",
+   "simbolo": "has_exclusive_memory",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/hal.rs",
+   "simbolo": "has_matrix_units",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/hal.rs",
+   "simbolo": "relative_speedup",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/host.rs",
+   "simbolo": "capture",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/host.rs",
+   "simbolo": "from_gflops",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/host.rs",
+   "simbolo": "measure_latency_of",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/host.rs",
+   "simbolo": "sample_contention",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/latency_predictor.rs",
+   "simbolo": "ASSUMED_LAYERS",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/latency_predictor.rs",
+   "simbolo": "LatencyPrediction",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/latency_predictor.rs",
+   "simbolo": "PredictorValidation",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/latency_predictor.rs",
+   "simbolo": "REFERENCE_TOKENS_PER_SECOND",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/latency_predictor.rs",
+   "simbolo": "relative_error",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/latency_predictor.rs",
+   "simbolo": "shape_for",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/latency_predictor.rs",
+   "simbolo": "simulated_reference",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/latency_predictor.rs",
+   "simbolo": "within",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/operator_split.rs",
+   "simbolo": "OperatorSplit",
+   "usos_dentro_del_fichero": 11,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/operator_split.rs",
+   "simbolo": "SplitDecision",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/operator_split.rs",
+   "simbolo": "TRANSFER_MS_PER_GB",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/operator_split.rs",
+   "simbolo": "accelerated_count",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/operator_split.rs",
+   "simbolo": "accelerator_of",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/operator_split.rs",
+   "simbolo": "all_accelerated",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/operator_split.rs",
+   "simbolo": "all_cpu",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/operator_split.rs",
+   "simbolo": "crossings",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/operator_split.rs",
+   "simbolo": "gain",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/profile.rs",
+   "simbolo": "with_thresholds",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/silicon_blocks.rs",
+   "simbolo": "BYTES_PER_ELEMENT",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-profiler/src/silicon_blocks.rs",
+   "simbolo": "OperatorCost",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-proto/src/interfaces.rs",
+   "simbolo": "clases_ausentes",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-proto/src/interfaces.rs",
+   "simbolo": "clases_presentes",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-proto/src/interfaces.rs",
+   "simbolo": "es_medida",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-proto/src/lib.rs",
+   "simbolo": "ActivationError",
+   "usos_dentro_del_fichero": 17,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-proto/src/lib.rs",
+   "simbolo": "to_matrix",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/benchmark_quality.rs",
+   "simbolo": "DesgloseCategoria",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/benchmark_quality.rs",
+   "simbolo": "InformeSeleccion",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/benchmark_quality.rs",
+   "simbolo": "MIN_PALABRAS_CREATIVAS",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/benchmark_quality.rs",
+   "simbolo": "comparar_seleccion",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/benchmark_quality.rs",
+   "simbolo": "desglose_por_categoria",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/benchmark_quality.rs",
+   "simbolo": "el_juez_gana",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/benchmark_quality.rs",
+   "simbolo": "puntuacion_creativa",
+   "usos_dentro_del_fichero": 8,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/benchmark_quality.rs",
+   "simbolo": "puntuacion_depuracion",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/benchmark_quality.rs",
+   "simbolo": "puntuacion_herramienta",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/benchmark_quality.rs",
+   "simbolo": "tarea_por_id",
+   "usos_dentro_del_fichero": 11,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/embedding_judge_rpc.rs",
+   "simbolo": "EstadoDelSidecar",
+   "usos_dentro_del_fichero": 16,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/embedding_judge_rpc.rs",
+   "simbolo": "MAX_PARES_POR_PETICION",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/embedding_judge_rpc.rs",
+   "simbolo": "con_sidecar",
+   "usos_dentro_del_fichero": 8,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/embedding_judge_rpc.rs",
+   "simbolo": "puntuar_con_referencia",
+   "usos_dentro_del_fichero": 8,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/embedding_judge_rpc.rs",
+   "simbolo": "puntuar_lote",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/embedding_judge_rpc.rs",
+   "simbolo": "sin_sidecar",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/reference.rs",
+   "simbolo": "con_referencia",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-quality/src/reference.rs",
+   "simbolo": "es_creativa",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/bayesian_peer.rs",
+   "simbolo": "con_lambda",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/bayesian_peer.rs",
+   "simbolo": "con_priores",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/bayesian_peer.rs",
+   "simbolo": "ordenados_por_calidad",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/bayesian_peer.rs",
+   "simbolo": "ordenados_por_latencia",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/bayesian_peer.rs",
+   "simbolo": "upper_bound",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/cost.rs",
+   "simbolo": "with_prompt_tokens",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/expert_catalog.rs",
+   "simbolo": "by_skill",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/expert_router.rs",
+   "simbolo": "local_latency_ms",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/expert_router.rs",
+   "simbolo": "local_preference_ms",
+   "usos_dentro_del_fichero": 8,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/expert_router.rs",
+   "simbolo": "with_load_penalty",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/fallback_policy.rs",
+   "simbolo": "de_referencia",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/fallback_policy.rs",
+   "simbolo": "desvio_para",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/fallback_policy.rs",
+   "simbolo": "es_de_referencia",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/fallback_policy.rs",
+   "simbolo": "registrar_puntuaciones",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/isotonic.rs",
+   "simbolo": "desde_tramos",
+   "usos_dentro_del_fichero": 8,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/route.rs",
+   "simbolo": "from_route",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/session_hash.rs",
+   "simbolo": "node_for",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/state.rs",
+   "simbolo": "serves",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/swarm_route.rs",
+   "simbolo": "nodes_for_model",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-router/src/swarm_route.rs",
+   "simbolo": "serves_model",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/capacity.rs",
+   "simbolo": "with_address",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/halda.rs",
+   "simbolo": "BYTES_PER_PARAM",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/halda.rs",
+   "simbolo": "ms_per_layer_with",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/halda.rs",
+   "simbolo": "slice_of",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/halda.rs",
+   "simbolo": "with_jitter",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/halda.rs",
+   "simbolo": "with_max_latency",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/model_zoo.rs",
+   "simbolo": "is_aggressive",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/moe.rs",
+   "simbolo": "full_footprint_bytes",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/moe.rs",
+   "simbolo": "hosts",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/moe.rs",
+   "simbolo": "is_active",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/moe.rs",
+   "simbolo": "node_capacity_bytes",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/moe_sharding.rs",
+   "simbolo": "is_traffic_free",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/moe_sharding.rs",
+   "simbolo": "verdict",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "ATTENTION_SHARE",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "CUT_ENERGY_J",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "J_PER_FLOP",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "SPILL_MS_PER_LAYER",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "STABILITY_MARGIN",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "is_fine",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "is_whole_layer",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "llama_7b",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "unit_count",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "with_granularity",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "with_hop_ms",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/partition.rs",
+   "simbolo": "with_request_rate",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/plan.rs",
+   "simbolo": "owner_of",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/profile.rs",
+   "simbolo": "EXTENSION_W_LATENCY",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/profile.rs",
+   "simbolo": "EXTENSION_W_NPU",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/profile.rs",
+   "simbolo": "EXTENSION_W_RAM",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/profile.rs",
+   "simbolo": "EXTENSION_W_VRAM",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/profile.rs",
+   "simbolo": "can_extend_depth",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/profile.rs",
+   "simbolo": "from_capacity",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/profile.rs",
+   "simbolo": "returns_approximations",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/profile.rs",
+   "simbolo": "with_harness_policy",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/selector.rs",
+   "simbolo": "with_objective",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/selector.rs",
+   "simbolo": "with_tokens",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/swarm.rs",
+   "simbolo": "node_layers",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/swarm.rs",
+   "simbolo": "replicas_of",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-scheduler/src/weights.rs",
+   "simbolo": "as_map",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/backend/http.rs",
+   "simbolo": "HttpResponse",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/backend/mock.rs",
+   "simbolo": "failing",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "BtConnector",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "BtListener",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "CABECERA_ATT_BYTES",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "CABECERA_SEGMENTO_BT_BYTES",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "MTU_ATT_MAXIMO",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "MTU_ATT_POR_OMISION",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "MtuNegociado",
+   "usos_dentro_del_fichero": 27,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "att_mtu",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "bind_con_mtu",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "carga_util",
+   "usos_dentro_del_fichero": 12,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/bluetooth.rs",
+   "simbolo": "segmentos_para",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/cellbus.rs",
+   "simbolo": "OBJETIVO_CONSENSO_MS",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/cellbus.rs",
+   "simbolo": "OBJETIVO_ESTADO_MS",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/cellbus.rs",
+   "simbolo": "OBJETIVO_HIPOTESIS_MS",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/cellbus.rs",
+   "simbolo": "OBJETIVO_KV_MS",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/cellbus.rs",
+   "simbolo": "OBJETIVO_REVISION_MS",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/cellbus.rs",
+   "simbolo": "computo_disponible",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/cellbus.rs",
+   "simbolo": "computo_utilizado",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/cellbus.rs",
+   "simbolo": "objetivo_ms",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/cellbus.rs",
+   "simbolo": "regimen",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/frame.rs",
+   "simbolo": "COMPACT_HEADER_BYTES",
+   "usos_dentro_del_fichero": 12,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/frame.rs",
+   "simbolo": "COMPACT_VERSION",
+   "usos_dentro_del_fichero": 8,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/frame.rs",
+   "simbolo": "decode_compact",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/frame.rs",
+   "simbolo": "encode_compact",
+   "usos_dentro_del_fichero": 13,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/interfaces_detect.rs",
+   "simbolo": "InterfazCruda",
+   "usos_dentro_del_fichero": 8,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/interfaces_detect.rs",
+   "simbolo": "enumerar",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/interfaces_detect.rs",
+   "simbolo": "medir_loopback",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/interfaces_detect.rs",
+   "simbolo": "nombres_de_adaptador",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/interfaces_detect.rs",
+   "simbolo": "perfil_de",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/kv_cache.rs",
+   "simbolo": "QuantizedBlock",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/kv_cache_type.rs",
+   "simbolo": "bytes_por_elemento",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/kv_cache_type.rs",
+   "simbolo": "contexto_efectivo",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/kv_cache_type.rs",
+   "simbolo": "factor_de_contexto",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/lib.rs",
+   "simbolo": "HUECOS",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/lib.rs",
+   "simbolo": "PUERTOS_POR_PROCESO",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/lib.rs",
+   "simbolo": "PUERTO_BASE",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/movil.rs",
+   "simbolo": "MTU_MOVIL_BYTES",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/movil.rs",
+   "simbolo": "MovilConnector",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/movil.rs",
+   "simbolo": "MovilListener",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/ncm_federated.rs",
+   "simbolo": "FederatedDecoder",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/ncm_federated.rs",
+   "simbolo": "FederatedEncoder",
+   "usos_dentro_del_fichero": 14,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/ncm_federated.rs",
+   "simbolo": "FederatedError",
+   "usos_dentro_del_fichero": 31,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/ncm_federated.rs",
+   "simbolo": "FederatedPayload",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/ncm_federated.rs",
+   "simbolo": "MAX_POSICIONES",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/ncm_federated.rs",
+   "simbolo": "VERSION_NCM_FEDERADA",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/ncm_federated.rs",
+   "simbolo": "bytes_en_el_cable",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/ncm_federated.rs",
+   "simbolo": "escribir_varint",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/ncm_federated.rs",
+   "simbolo": "leer_varint",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/quic.rs",
+   "simbolo": "server_name",
+   "usos_dentro_del_fichero": 7,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/transport.rs",
+   "simbolo": "FRAME_HEADER_BYTES",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/transport.rs",
+   "simbolo": "FrameStreamEngine",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/transport.rs",
+   "simbolo": "from_stream",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/transport.rs",
+   "simbolo": "speedup_over_tcp",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/transport_quic.rs",
+   "simbolo": "JITTER_THRESHOLD_MS",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/transport_quic.rs",
+   "simbolo": "LOSS_FOR_FEC",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/transport_quic.rs",
+   "simbolo": "LOSS_THRESHOLD",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/transport_quic.rs",
+   "simbolo": "QuicConfig",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/transport_quic.rs",
+   "simbolo": "TransportRecommendation",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/transport_quic.rs",
+   "simbolo": "is_optimal",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/transport_quic.rs",
+   "simbolo": "recommend",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/udp.rs",
+   "simbolo": "CABECERA",
+   "usos_dentro_del_fichero": 14,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/udp.rs",
+   "simbolo": "IDLE_PEER",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/udp.rs",
+   "simbolo": "INITIAL_TIMEOUT",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/udp.rs",
+   "simbolo": "MAX_FRAGMENTOS",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/udp.rs",
+   "simbolo": "MAX_MENSAJE_BYTES",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/udp.rs",
+   "simbolo": "MAX_TIMEOUT",
+   "usos_dentro_del_fichero": 9,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/udp.rs",
+   "simbolo": "RECV_TIMEOUT",
+   "usos_dentro_del_fichero": 10,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/udp.rs",
+   "simbolo": "StatsUdp",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/udp.rs",
+   "simbolo": "TIMEOUT_MULTIPLIER",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/udp.rs",
+   "simbolo": "plazo_de_intento",
+   "usos_dentro_del_fichero": 10,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/wifi.rs",
+   "simbolo": "MTU_WIFI_BYTES",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/wifi.rs",
+   "simbolo": "WifiConnector",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/wifi.rs",
+   "simbolo": "WifiListener",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "crates/core/mesh-worker-net/src/wifi.rs",
+   "simbolo": "faltantes",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/dataplane/server.py",
+   "simbolo": "build_parser",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/dataplane/server.py",
+   "simbolo": "build_server",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/dataplane/server.py",
+   "simbolo": "settings_from_args",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/dataplane/service.py",
+   "simbolo": "decode_activations",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/model_zoo/quantization.py",
+   "simbolo": "pack_int4",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/model_zoo/quantization.py",
+   "simbolo": "pack_ternary",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/ncm_entropy/category.py",
+   "simbolo": "categoria_de",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/corpus.py",
+   "simbolo": "cargar_manifiesto",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/corpus.py",
+   "simbolo": "construir_manifiesto",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/corpus.py",
+   "simbolo": "cubo_de",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/corpus.py",
+   "simbolo": "editados",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/corpus.py",
+   "simbolo": "leer_test_congelado",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/corpus.py",
+   "simbolo": "particion_de",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/corpus.py",
+   "simbolo": "particion_de_cubo",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/corpus.py",
+   "simbolo": "rutas_documentos",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/predictor_ncm.py",
+   "simbolo": "cargar_fragmento",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/ncm_tokenizer/recuperacion.py",
+   "simbolo": "porcentaje_bytes",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/agregacion.py",
+   "simbolo": "consenso_numerico",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/agregacion.py",
+   "simbolo": "consenso_textual",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/agregacion.py",
+   "simbolo": "fusion_conclusion",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/agregacion.py",
+   "simbolo": "preservacion_con_marcador",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/agregacion.py",
+   "simbolo": "preservacion_sin_descarte",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/agregacion.py",
+   "simbolo": "sintesis_por_tipo",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/agregacion.py",
+   "simbolo": "ultima_cifra",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/agregacion.py",
+   "simbolo": "union_corroborada",
+   "usos_dentro_del_fichero": 5,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/consulta_adaptativa.py",
+   "simbolo": "consultar_otra",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/consulta_adaptativa.py",
+   "simbolo": "tamano_de_consulta",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/context_compressor.py",
+   "simbolo": "contar_tokens",
+   "usos_dentro_del_fichero": 3,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/context_compressor.py",
+   "simbolo": "partir_en_pasajes",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/router_slm.py",
+   "simbolo": "componer_mensaje",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/task_judge_components/correccion.py",
+   "simbolo": "plano_con_signos",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/task_judge_components/correccion.py",
+   "simbolo": "referencia_es_numero",
+   "usos_dentro_del_fichero": 2,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/verificador.py",
+   "simbolo": "aserciones",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/verificador.py",
+   "simbolo": "valor_final",
+   "usos_dentro_del_fichero": 4,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/verificador.py",
+   "simbolo": "verifica_interno",
+   "usos_dentro_del_fichero": 6,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/verificador_matematicas.py",
+   "simbolo": "con_cifras",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/verificador_matematicas.py",
+   "simbolo": "igualdades_falsas",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/verificador_matematicas.py",
+   "simbolo": "porcentajes_imposibles",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/verificador_matematicas.py",
+   "simbolo": "repartos_incoherentes",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/verificador_razonamiento.py",
+   "simbolo": "es_circular",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/runtime/verificador_razonamiento.py",
+   "simbolo": "se_contradice",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/telomerase/merge.py",
+   "simbolo": "merge_deltas",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  },
+  {
+   "ruta": "python/hecate/telomerase/merge.py",
+   "simbolo": "merge_with_report",
+   "usos_dentro_del_fichero": 1,
+   "llamadas_fuera": 0,
+   "clase": "solo_local",
+   "veredicto": "declarar_API",
+   "por_que_ese_veredicto": "solo se usa donde se declara: o se cablea o se declara API, y decirlo es el trabajo"
+  }
+ ],
+ "cuantos_huerfanos": 52,
+ "cuantos_solo_local": 375,
+ "cuantos": 52,
+ "el_numero_se_publica_aunque_sea_cero": true,
+ "lo_que_este_censo_no_ve": "una llamada por reflexion, por `macro_rules!` o por el nombre en una cadena no se detecta: el censo mira identificadores en el texto, no el enlazador",
+ "los_tres_candidatos_que_el_prompt_nombra": {
+  "kv_cache::quantize": "se comprueba en su fichero; el censo lo vera si no se llama",
+  "npu_tops": "el escritor es `with_declared_npu`, con llamadas fuera",
+  "host_guard": "sus umbrales se leen; su limite no se impone"
+ }
+}

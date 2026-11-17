@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=165
+STEP_TOTAL=171
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -136,6 +136,18 @@ STEP_TOTAL=165
 #
 # Ronda 98: dos pasos nuevos (R176 en la fase 1, R175 en la fase 2), los dos incondicionales, y las
 # cuatro constantes pasan a **154/149/147/142**.
+#
+# **Ronda 100: seis pasos, no cinco, y por eso la puerta pasa a 171 y no a 170.** El plan de la
+# ronda decia «cinco reglas nuevas, cinco pasos nuevos, 165 -> 170». El arbol dijo otra cosa: de las
+# seis reglas que la ronda escribe (R188 a R193), **R188 no tenia paso en la puerta**. Su check se
+# perdio en un `git checkout -- .` al cerrar la ronda 99, el acta de la fase 16 y el artefacto
+# `rojo-reglas-v99-silicio.json` la daban por presente, y `verify.sh` no la invocaba. Se restaura su
+# check **y** su paso. Asi que el total honesto es 165 + 6 = **171**, y el 170 prometido no se
+# alcanza porque la promesa contaba cinco reglas donde el arbol necesitaba seis pasos. Se publica la
+# diferencia en vez de cuadrar el numero con la promesa: restarle un paso a la puerta para que
+# encaje con el papel es el defecto que R110 existe para cazar.
+#
+# Cuatro numeros, y el cuarto se deriva: **171/166/164/159**.
 #
 # Las tres parciales de la ronda 88 estan **medidas**, no restadas: `SKIP_PYTHON=1` se corrio y dio
 # 98, y los dos SKIP dieron 93. Las de la ronda 87 (93/91/80) no cuadraban con ninguna corrida
@@ -176,7 +188,7 @@ STEP_TOTAL=165
 STEPS_DE_RUST=5
 STEPS_DE_PYTHON=7
 # El total **documentado**, congelado antes de que los SKIP lo recorten. `docs/verify.md` lista los
-# 154 pasos del modo completo, así que su tabla se compara con este número y no con el recortado.
+# 171 pasos del modo completo, así que su tabla se compara con este número y no con el recortado.
 STEP_TOTAL_DOCUMENTADO=$STEP_TOTAL
 if [[ "$SKIP_RUST" == "1" ]]; then
   STEP_TOTAL=$((STEP_TOTAL - STEPS_DE_RUST))
@@ -1920,6 +1932,48 @@ if ! regla_con_hueco bytes-de-la-trama \
   "el ahorro publica los bytes de la trama entera y los ahorrados, el ahorro cabe en la trama, y el porcentaje se recalcula desde los dos enteros" \
   "R187 declarada con su comando: python scripts/check-rules.py --solo-bytes-de-la-trama"; then
   die "un ahorro se mide contra la parte que se quiso mirar y no contra la trama"
+fi
+
+section "una capacidad declarada no enruta (R188)"
+if ! regla_con_hueco declarado-no-enruta \
+  "un campo con nivel `Declared` no produce una decision de aceleracion y la guarda esta en el camino" \
+  "R188 declarada con su comando: python scripts/check-rules.py --solo-declarado-no-enruta"; then
+  die "una capacidad declarada esta enrutando, o la guarda de backend_selector.rs desaparecio"
+fi
+
+section "el lote se cuenta por documentos que cruzaron el umbral (R189)"
+if ! regla_con_hueco cruce-del-umbral \
+  "cada lote publica por_encima_antes, por_encima_despues y documentos_que_cruzaron, y un lote cerrado baja el censo" \
+  "R189 declarada con su comando: python scripts/check-rules.py --solo-cruce-del-umbral"; then
+  die "un lote se cuenta por documentos tocados y no por documentos que cruzaron el umbral"
+fi
+
+section "todo cero declara su clase (R190)"
+if ! regla_con_hueco clase-del-cero \
+  "cada item en estado cero declara por_construccion, retirado_por_su_control o medido_y_cero, y el techo alcanzable nombra lo que excluye" \
+  "R190 declarada con su comando: python scripts/check-rules.py --solo-clase-del-cero"; then
+  die "hay ceros sin clase, o un techo alcanzable que no dice que margen deja fuera"
+fi
+
+section "un cuello se mide con el recurso ocioso al lado (R191)"
+if ! regla_con_hueco recurso-ocioso \
+  "si se nombra `cuello` viaja la utilizacion de GPU, CPU y RAM con su metodo; si no, se llama `candidato`" \
+  "R191 declarada con su comando: python scripts/check-rules.py --solo-recurso-ocioso"; then
+  die "se llama cuello a algo cuya utilizacion no se ha medido"
+fi
+
+section "el laboratorio declara reparto y sobrecoste (R192)"
+if ! regla_con_hueco laboratorio \
+  "cada brazo publica tokens_s_individual, tokens_s_agregado, n_celulas, reparto y sobrecoste_pct" \
+  "R192 declarada con su comando: python scripts/check-rules.py --solo-laboratorio"; then
+  die "un experimento de paralelismo publica el agregado sin el individual ni el reparto"
+fi
+
+section "el censo de lo escrito y no cableado (R193)"
+if ! regla_con_hueco modulos-huerfanos \
+  "el censo se publica aunque sea cero, cada modulo lleva ruta, simbolo, llamadas fuera y un veredicto de los tres" \
+  "R193 declarada con su comando: python scripts/check-rules.py --solo-modulos-huerfanos"; then
+  die "nadie ha censado lo escrito y no cableado, o el censo no declara veredicto"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

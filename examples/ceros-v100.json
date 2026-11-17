@@ -1,0 +1,55 @@
+{
+ "_about": "La clase de cada cero (R190). Un cero por construccion, uno retirado por su control y uno medido y cero se parecen en una tabla y no son el mismo hecho",
+ "_generated_by": "python scripts/auditoria-v100.py --ceros",
+ "ronda": 100,
+ "tickets": [
+  "T33"
+ ],
+ "generaciones": 0,
+ "capacidad": 70.44,
+ "ceros": [
+  {
+   "item": "cobertura_coste",
+   "peso": 0.04,
+   "estado": 0.0,
+   "margen_puntos": 4.0,
+   "clase_del_cero": "por_construccion",
+   "por_que": "por_construccion: ninguna categoria del banco paga ya el coste de componer, asi que su numerador es cero y subirlo exige un banco nuevo, no un cambio de codigo",
+   "cobrable": false
+  },
+  {
+   "item": "coherencia",
+   "peso": 0.03,
+   "estado": 0.0,
+   "margen_puntos": 3.0,
+   "clase_del_cero": "retirado_por_su_control",
+   "por_que": "retirado_por_su_control: el eje no distingue su senal del azar (ADR 0149) y R121 dice que su peso no se redistribuye",
+   "cobrable": false
+  },
+  {
+   "item": "versatilidad",
+   "peso": 0.02,
+   "estado": 0.0,
+   "margen_puntos": 2.0,
+   "clase_del_cero": "medido_y_cero",
+   "por_que": "medido_y_cero: 0 de 2 categorias en siete rondas con un especialista. Es el unico que se puede cobrar, con un segundo `Specialist` con nicho distinto (R85)",
+   "cobrable": true
+  }
+ ],
+ "cuantos_ceros": 3,
+ "no_cobrables": [
+  "cobertura_coste",
+  "coherencia"
+ ],
+ "cobrables": [
+  "versatilidad"
+ ],
+ "techo_total": 29.56,
+ "excluidos_del_techo": [
+  "cobertura_coste",
+  "coherencia"
+ ],
+ "margen_excluido": 7.0,
+ "techo_alcanzable": 22.56,
+ "lectura": "de los 29.56 puntos de techo bruto, 7.0 no existen: cobertura_coste, coherencia. El techo alcanzable es 22.56, y de los tres ceros solo versatilidad se puede mover"
+}

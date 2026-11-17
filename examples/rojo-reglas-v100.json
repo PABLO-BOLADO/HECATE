@@ -1,0 +1,84 @@
+{
+ "_about": "R51 y R182: una regla se cierra habiendo visto su rojo. Seis reglas, seis defectos inyectados y restaurados, con el codigo de salida de cada uno",
+ "_generated_by": "python scripts/rojo-reglas-v100.py --demuestra",
+ "ronda": 100,
+ "tickets": [
+  "T54",
+  "T55"
+ ],
+ "generaciones": 0,
+ "como_se_demuestra": "se guarda el artefacto, se le inyecta UN defecto, se ejecuta el check y se exige codigo 1; se restaura byte a byte y se exige que vuelva a su veredicto anterior",
+ "que_esto_no_prueba": "que las reglas cubran los defectos que no se me ocurrieron. Un rojo demostrado prueba que el check mira algo; no prueba que lo mire todo",
+ "filas": [
+  {
+   "regla": "R188",
+   "flag": "--solo-declarado-no-enruta",
+   "artefacto": "examples/backend-declarado-v99.json",
+   "defecto_inyectado": "la raiz declara `enruta_un_campo_declarado: true`",
+   "rojo_con_codigo": 1,
+   "rojo_demostrado": true,
+   "mensaje_rojo": "x regla 188: una capacidad declarada enruta sin confirmar",
+   "vuelve_a_su_veredicto": true,
+   "mensaje_tras_restaurar": ". regla 188: la guarda `is_trustworthy()` gobierna la eleccion de motor"
+  },
+  {
+   "regla": "R189",
+   "flag": "--solo-cruce-del-umbral",
+   "artefacto": "examples/lotes-v100.json",
+   "defecto_inyectado": "un lote cerrado cruza mas documentos de los que tradujo",
+   "rojo_con_codigo": 1,
+   "rojo_demostrado": true,
+   "mensaje_rojo": "x regla 189: un lote no se cuenta por documentos que cruzaron",
+   "vuelve_a_su_veredicto": true,
+   "mensaje_tras_restaurar": ". regla 189: hueco declarado -> ningun lote publica cuantos documentos cruzaron el umbral"
+  },
+  {
+   "regla": "R190",
+   "flag": "--solo-clase-del-cero",
+   "artefacto": "examples/ceros-v100.json",
+   "defecto_inyectado": "un cero declara una clase que no es una de las tres",
+   "rojo_con_codigo": 1,
+   "rojo_demostrado": true,
+   "mensaje_rojo": "x regla 190: un cero no declara su clase",
+   "vuelve_a_su_veredicto": true,
+   "mensaje_tras_restaurar": ". regla 190: 3 ceros con su clase declarada"
+  },
+  {
+   "regla": "R191",
+   "flag": "--solo-recurso-ocioso",
+   "artefacto": "examples/arnes-v100.json",
+   "defecto_inyectado": "se nombra `cuello` sin el cuadro de utilizacion",
+   "rojo_con_codigo": 1,
+   "rojo_demostrado": true,
+   "mensaje_rojo": "x regla 191: un cuello sin la utilizacion al lado",
+   "vuelve_a_su_veredicto": true,
+   "mensaje_tras_restaurar": ". regla 191: hueco declarado -> el cuello no se ha medido con la utilizacion al lado"
+  },
+  {
+   "regla": "R192",
+   "flag": "--solo-laboratorio",
+   "artefacto": "examples/laboratorio-v100.json",
+   "defecto_inyectado": "un brazo publica el agregado y se calla el individual",
+   "rojo_con_codigo": 1,
+   "rojo_demostrado": true,
+   "mensaje_rojo": "x regla 192: el laboratorio no declara su reparto",
+   "vuelve_a_su_veredicto": true,
+   "mensaje_tras_restaurar": ". regla 192: hueco declarado -> ningun experimento de paralelismo declara su reparto"
+  },
+  {
+   "regla": "R193",
+   "flag": "--solo-modulos-huerfanos",
+   "artefacto": "examples/huerfanos-v100.json",
+   "defecto_inyectado": "un modulo lleva un veredicto fuera de los tres permitidos",
+   "rojo_con_codigo": 1,
+   "rojo_demostrado": true,
+   "mensaje_rojo": "x regla 193: el censo de huerfanos esta incompleto",
+   "vuelve_a_su_veredicto": true,
+   "mensaje_tras_restaurar": ". regla 193: 427 modulos huerfanos publicados con su veredicto"
+  }
+ ],
+ "cuantas": 6,
+ "cuantas_muerden": 6,
+ "todas_muerden": true,
+ "todas_restauran": true
+}
