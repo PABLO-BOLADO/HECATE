@@ -163,14 +163,14 @@ that the log's last numbered line carried:
 | 4 | `75d7cf2` | `[181/181]` | **rejected at the prose check** | the table grew to 181 rows and the sentence three lines above still said 176 |
 | 5 | `d915930` | `[181/181]` | green | the five rules, the acts and the release in one tree |
 | 6 | `1cded66` | `[169/169]` | green, **both planes narrowed** | the push touched one `.md`, so the hook declared `SKIP_RUST=1` and `SKIP_PYTHON=1` and ran the fourth number: the skip is written in the log, not hidden |
-| 7 | the release commit | `[181/181]` | green | `Cargo.toml` changes, so both planes run in full |
+| 7 | `6d05721` (the release) | `[174/174]` | green, **data plane narrowed** | `Cargo.toml` changed, so the control plane ran in full; the push touched no `python/`, no `tests/python/`, no `scripts/*.py`, so `SKIP_PYTHON=1` and the third number was in force |
 
-**Two numbers in one round, and the reason is the hook, not a shortcut.** Runs 1 to 5 and 7 carry
-`[181/181]`; run 6 carries `[169/169]` because the hook narrows the gate to the planes the push
-actually touches and **says so in the log** -- `▶ el push no toca el plano de datos: se omite`. A
-documentation-only push that ran 181 steps would have spent 35 minutes of pytest re-verifying code it
-cannot have broken; a push that skipped a plane **without declaring it** is the defect R110 exists to
-catch. Both facts are in the log, so the operator can see which of the four numbers was in force.
+**Three of the four numbers were in force in one round, and every one of them is in its log.** Runs 4
+and 5 carry `[181/181]`; run 6 carries `[169/169]` because a one-document push narrowed both planes;
+run 7 carries `[174/174]` because a release bump touches `Cargo.toml` but no Python. **The first
+version of this table said `[181/181]` for run 7 and it was wrong** -- written from what the release
+was expected to do rather than from the log, which is the defect this round keeps finding one level
+up. It is corrected here with the log's own last numbered line.
 
 **No run carried `HECATE_FAST`.** The push goes through the hook, so the number of runs per push is
 **one**: `git push` with a clean tree, not `gate-worktree.sh --push`, which the header of that script
