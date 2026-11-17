@@ -1,0 +1,106 @@
+{
+ "_about": "T15 y R126: los 0,08 de peso que aun leen un juez retirado, re-medidos con el juez vivo sobre el mismo banco de 140 tareas, con su resolucion antes del veredicto",
+ "_generated_by": "python scripts/retirados-v102.py --escribe",
+ "ronda": 102,
+ "tickets": [
+  "T15"
+ ],
+ "generaciones": 0,
+ "por_que_cero_generaciones": "`examples/emergence-raw-v2.json` ya guarda las respuestas de las tres celdas sobre las 140 tareas; se re-puntua, no se genera",
+ "banco": {
+  "tareas": 140,
+  "celdas": [
+   "qwen2.5-3b",
+   "qwen2.5-0.5b",
+   "smollm2-135m"
+  ],
+  "origen": "examples/emergence-raw-v2.json",
+  "misma_corrida_que_la_ronda_72": false,
+  "que_cambia": "el juez (retirado -> TaskJudge) y la corrida de generacion, a la vez"
+ },
+ "juez": {
+  "nombre": "mesh_quality::TaskJudge (tres componentes, ADR 0113)",
+  "retirado": "all-MiniLM-L6-v2, un solo componente (R84/R96)",
+  "umbral_de_resuelta": 0.7
+ },
+ "items_en_alcance": {
+  "calibracion": 0.04,
+  "robustez_en_dificil": 0.04,
+  "peso_total": 0.08,
+  "fuera_de_alcance": "`acierto_del_banco` (0,02) y `cobertura_de_categorias` (0,02) tambien leen el juez retirado y son otro ticket; aqui solo se miden, no se reclaman"
+ },
+ "definiciones": {
+  "nota_como_confianza": "la nota del juez es la confianza declarada: es la de la ronda 72",
+  "confianza_declarada": "`exp(media logprob)` del motor, que es lo que la calibracion deberia medir"
+ },
+ "completo": {
+  "componentes": {
+   "acierto": 0.5813,
+   "calibracion": 0.6483,
+   "cobertura": 0.8571,
+   "robustez": 0.5441
+  },
+  "I": 0.6424,
+  "calibracion_con_la_confianza_del_motor": 0.6639
+ },
+ "mitades": {
+  "fit": {
+   "tareas": 70,
+   "componentes": {
+    "acierto": 0.5965,
+    "calibracion": 0.6893,
+    "cobertura": 0.8571,
+    "robustez": 0.5456
+   }
+  },
+  "holdout": {
+   "tareas": 70,
+   "componentes": {
+    "acierto": 0.5661,
+    "calibracion": 0.6072,
+    "cobertura": 0.7143,
+    "robustez": 0.5355
+   }
+  },
+  "por_que": "las dos mitades se publican para que nadie haya podido elegir la que se lee; la cifra que cuenta es la del conjunto, que es la comparable con la ronda 72"
+ },
+ "resolucion": {
+  "calibracion": {
+   "bajo": 0.6192,
+   "alto": 0.6783,
+   "resolucion": 0.0591
+  },
+  "robustez": {
+   "bajo": 0.4712,
+   "alto": 0.6098,
+   "resolucion": 0.1386
+  }
+ },
+ "veredicto": {
+  "calibracion": {
+   "publicado_v72": 0.6701,
+   "medido": 0.6483,
+   "diferencia": -0.0218,
+   "cae_dentro_del_intervalo": true,
+   "desenlace": "no_separable",
+   "por_que": "un valor publicado dentro del intervalo no se separa de lo medido; se publica `no_separable`, que es un veredicto y no un fallo"
+  },
+  "robustez": {
+   "publicado_v72": 0.5255,
+   "medido": 0.5441,
+   "diferencia": 0.0186,
+   "cae_dentro_del_intervalo": true,
+   "desenlace": "no_separable",
+   "por_que": "un valor publicado dentro del intervalo no se separa de lo medido; se publica `no_separable`, que es un veredicto y no un fallo"
+  }
+ },
+ "defecto_encontrado": {
+  "fichero": "scripts/measure-intelligence.py",
+  "linea": 236,
+  "documenta": "cada tarea la contesta la primera celula que la resuelve",
+  "calcula": "`mejor_nota[i] = max(...)` sobre todas las celdas",
+  "efecto": "coinciden en `resueltas` y discrepan en `acierto`, `calibracion` y `robustez`; aqui se reproduce el codigo, porque el codigo produjo 0,6701 y 0,5255"
+ },
+ "lo_que_no_dice": "cuanto de la diferencia es el juez y cuanto la corrida de generacion: las respuestas de la ronda 72 nunca se guardaron, solo sus agregados",
+ "no_mueve": "la capacidad: los dos items siguen leyendo el juez retirado hasta que un ADR decida que este artefacto lo sustituye"
+}
