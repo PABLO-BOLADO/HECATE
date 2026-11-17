@@ -75,7 +75,6 @@ the defect R159 punishes, applied to the book of works.
 | **Fase 18** | 8 | the second engine the silicon can execute | 8 | | | |
 | **Fase 19** | 10 | the ceilings, recomputed: software, hardware, and the gap | 10 | | | |
 | **Fase 20** | 8 | the census, the release, and the falsification table | 8 | | | |
-
 **Phase 11's `real_h` does not contain its own cost, and that is written down rather than guessed:**
 installing CUDA Toolkit, VS BuildTools and CMake, and compiling `llama.cpp`, produce **no commits**, so
 git's clock measures 0.16 h. The wall time is not in the instrument. Publishing the clock and naming

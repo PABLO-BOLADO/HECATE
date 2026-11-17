@@ -1,0 +1,29 @@
+{
+ "_about": "El tamano real de una trama `forward`, parte por parte, y el ahorro medido contra la trama entera (R187). Construido con los stubs del proyecto, no estimado",
+ "_generated_by": "python scripts/trama-v99.py --json",
+ "ronda": 99,
+ "fase": 16,
+ "ticket": "T138",
+ "generaciones": 0,
+ "configuracion_declarada_antes_de_medir": {
+  "d_model": 64,
+  "tokens": 1,
+  "por_que_esa": "es la `d_model` del transformador del NCM y una peticion de un token: la trama mas pequena que el producto puede enviar. Con mas tokens o mas `d_model` el payload domina aun mas"
+ },
+ "bytes_de_la_trama": 278,
+ "bytes_de_la_cabecera": 19,
+ "bytes_del_payload": 259,
+ "bytes_ahorrados": 3,
+ "porcentaje": 1.0791,
+ "porcentaje_de_la_cabecera": 15.7895,
+ "la_cabecera_es_el_porcentaje_de_la_trama": 6.8345,
+ "el_payload_es_el_porcentaje_de_la_trama": 93.1655,
+ "cabecera_compacta_bytes": 16,
+ "de_donde_sale_la_cabecera_compacta": "`COMPACT_HEADER_BYTES` de `crates/core/mesh-worker-net/src/frame.rs`",
+ "las_dos_frases_y_cual_gobierna": {
+  "frase_que_se_publicaba": "la cabecera baja un 15.8 %",
+  "frase_que_gobierna": "la trama baja un 1.08 %",
+  "por_que_gobierna_la_segunda": "el coste de red se paga por trama, no por cabecera. Un ahorro del 15.8 % sobre el 6.8 % de la trama es 1.08 % de lo que se paga"
+ },
+ "lo_que_esto_no_mide": "no mide el ahorro de comprimir el **payload**: las activaciones `float32` no se comprimen en este codec, y esa es la parte que domina la trama"
+}

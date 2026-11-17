@@ -1,0 +1,87 @@
+{
+ "_about": "Las cinco reglas nuevas, rotas a proposito y restauradas byte a byte. Un check que no se ha visto fallar no se sabe si comprueba",
+ "_generated_by": "python scripts/rojo-reglas-v99-silicio.py --json",
+ "ronda": 99,
+ "fase": 16,
+ "ticket": "T140",
+ "generaciones": 0,
+ "reglas": [
+  "R184",
+  "R185",
+  "R186",
+  "R187",
+  "R188"
+ ],
+ "cuantas_muerden": 5,
+ "de_cuantas": 5,
+ "todas_muerden": true,
+ "el_sha_prueba_la_restauracion": "se guardan los bytes, se rompe el fichero, se restaura y se exige el mismo sha256. Sin ese paso la prueba seria teatro",
+ "pruebas": [
+  {
+   "regla": "R184",
+   "bandera": "backend-declarado",
+   "fichero": "examples/velocidad-v99.json",
+   "defecto": "se le quita `backend` al artefacto de velocidad",
+   "verde_antes": true,
+   "rojo_con_el_defecto": true,
+   "restaurado_byte_a_byte": true,
+   "verde_despues": true,
+   "sha_antes": "85a7179fe0ed99e9ac0b760b8927e0f425ce22d0e78f6afea3237ff43ac66913",
+   "sha_despues": "85a7179fe0ed99e9ac0b760b8927e0f425ce22d0e78f6afea3237ff43ac66913",
+   "muerde": true
+  },
+  {
+   "regla": "R185",
+   "bandera": "veredicto-con-instrumento",
+   "fichero": "examples/velocidad-v99.json",
+   "defecto": "se pone `generaciones: 0` y el veredicto dice «en el binario»",
+   "verde_antes": true,
+   "rojo_con_el_defecto": true,
+   "restaurado_byte_a_byte": true,
+   "verde_despues": true,
+   "sha_antes": "85a7179fe0ed99e9ac0b760b8927e0f425ce22d0e78f6afea3237ff43ac66913",
+   "sha_despues": "85a7179fe0ed99e9ac0b760b8927e0f425ce22d0e78f6afea3237ff43ac66913",
+   "muerde": true
+  },
+  {
+   "regla": "R186",
+   "bandera": "corridas-de-la-puerta",
+   "fichero": "examples/corridas-puerta-v99.json",
+   "defecto": "se le quita `corridas_de_la_puerta` al cierre",
+   "verde_antes": true,
+   "rojo_con_el_defecto": true,
+   "restaurado_byte_a_byte": true,
+   "verde_despues": true,
+   "sha_antes": "3c5fbed9e73beb22b5e2712171bdd89413d8c85e7ec6ff78c9447de6132bb764",
+   "sha_despues": "3c5fbed9e73beb22b5e2712171bdd89413d8c85e7ec6ff78c9447de6132bb764",
+   "muerde": true
+  },
+  {
+   "regla": "R187",
+   "bandera": "bytes-de-la-trama",
+   "fichero": "examples/trama-v99.json",
+   "defecto": "se le quita `bytes_de_la_trama` al artefacto",
+   "verde_antes": true,
+   "rojo_con_el_defecto": true,
+   "restaurado_byte_a_byte": true,
+   "verde_despues": true,
+   "sha_antes": "8970993da29ac3e15e421f0637be76e28102cb130196836755daab697bb24c8f",
+   "sha_despues": "8970993da29ac3e15e421f0637be76e28102cb130196836755daab697bb24c8f",
+   "muerde": true
+  },
+  {
+   "regla": "R188",
+   "bandera": "declarado-no-enruta",
+   "fichero": "examples/backend-declarado-v99.json",
+   "defecto": "se declara que un campo `Declared` elige motor, sin marcarlo como excepcion",
+   "verde_antes": true,
+   "rojo_con_el_defecto": true,
+   "restaurado_byte_a_byte": true,
+   "verde_despues": true,
+   "sha_antes": "f346f6d3eefb038388da3a5bc59dd342d141171a24960af50ce40a3103db34fc",
+   "sha_despues": "f346f6d3eefb038388da3a5bc59dd342d141171a24960af50ce40a3103db34fc",
+   "muerde": true
+  }
+ ],
+ "veredicto": "5 de 5 muerden"
+}

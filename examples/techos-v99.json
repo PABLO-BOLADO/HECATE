@@ -1,0 +1,284 @@
+{
+ "_about": "Los techos de la ronda: el de software, el de hardware y la brecha, con la clasificacion de margenes declarada ANTES de sumar. La vara es la de la ronda 95 (`techo = 100 - capacidad`), no una nueva.",
+ "_generated_by": "python scripts/techos-v99.py --escribe",
+ "ronda": 99,
+ "fase": 19,
+ "tickets": [
+  "T159",
+  "T160",
+  "T161",
+  "T162",
+  "T163",
+  "T164",
+  "T165",
+  "T166",
+  "T167",
+  "T168"
+ ],
+ "generaciones": 0,
+ "por_que_cero_generaciones": "se lee la formula viva y sus artefactos; no se genera ni un token (R138)",
+ "la_vara": {
+  "techo": "100 - capacidad",
+  "de_donde_sale": "examples/techo-v95.json · ronda 95, conservada y no reinventada",
+  "se_declara_antes": "la clasificacion de los tres bloques esta en las constantes del generador, escritas antes de leer los margenes (R176)"
+ },
+ "los_techos": {
+  "capacidad": 70.44,
+  "techo_total": 29.56,
+  "margen_no_cobrable": {
+   "cobertura_coste": {
+    "margen": 4.0,
+    "por_que": "su numerador es cero por construccion: el coste de componer ya no se paga en ninguna categoria del banco, y subirlo exige un banco nuevo, no un cambio de codigo"
+   },
+   "coherencia": {
+    "margen": 3.0,
+    "por_que": "retirada por su propio control negativo en la ronda 87: el eje no distingue su senal del azar (ADR 0149), asi que aporta cero y su peso no se redistribuye (R121)"
+   }
+  },
+  "suma_no_cobrable": 7.0,
+  "margen_que_exige_hardware": {
+   "nodos_fisicos": {
+    "margen": 3.3333,
+    "por_que": "pide nodos de verdad: este equipo es uno solo, el laboratorio Docker no se ejecuta y no hay una segunda maquina (R10, hardware bloqueado al 0 %)"
+   }
+  },
+  "suma_hardware": 3.3333,
+  "margen_que_exige_software": {
+   "tareas_compuestas_resueltas": {
+    "margen": 3.9836,
+    "mecanismo": "un banco compuesto con piezas que ninguna celula resuelve"
+   },
+   "capacidad_solo_tejido": {
+    "margen": 3.0,
+    "mecanismo": "el campo `confianza` en el contrato de generacion (T163)"
+   },
+   "calidad_del_banco": {
+    "margen": 1.9672,
+    "mecanismo": "el juez y la calibracion, medidos sobre el banco entero"
+   },
+   "robustez_en_dificil": {
+    "margen": 1.898,
+    "mecanismo": "el subconjunto dificil del banco"
+   },
+   "tokens_por_tarea": {
+    "margen": 1.859,
+    "mecanismo": "verbosidad del contrato de generacion"
+   },
+   "calibracion": {
+    "margen": 1.3196,
+    "mecanismo": "reparto de la calibracion en el juez"
+   },
+   "acierto_del_banco": {
+    "margen": 1.3,
+    "mecanismo": "acierto del banco canonico"
+   },
+   "supervivencia_al_fallo": {
+    "margen": 0.8333,
+    "mecanismo": "degradacion controlada bajo fallo de nodo"
+   },
+   "ttft_p50": {
+    "margen": 0.3571,
+    "mecanismo": "tiempo al primer token"
+   },
+   "cobertura_de_categorias": {
+    "margen": 0.2858,
+    "mecanismo": "categorias cubiertas por el banco"
+   },
+   "streaming_first": {
+    "margen": 0.2313,
+    "mecanismo": "primer token en streaming"
+   },
+   "estabilidad_de_la_politica": {
+    "margen": 0.1925,
+    "mecanismo": "estabilidad de la politica de despacho"
+   }
+  },
+  "suma_software": 17.2274,
+  "suma_de_los_tres_bloques": 27.5607,
+  "lo_que_la_clasificacion_no_cubre": 1.9993,
+  "el_que_no_cubre_por_que": "los 25 items de la formula no son los unicos margenes: los que ya estan en 1,0000 tienen margen cero, y la resta que sobra son los items sin clasificar de este artefacto. Se publica en vez de repartirla a ojo"
+ },
+ "techo_de_software": {
+  "que_es": "la capacidad si cada item que se puede mover con trabajo de software saturase. **No es un maximo simultaneo** (R126): los items compiten entre si",
+  "capacidad": 70.44,
+  "margen_que_suma": 17.2274,
+  "techo": 87.6674,
+  "cruza_r38": true,
+  "cruza_la_condicion_a": true,
+  "los_items": {
+   "tareas_compuestas_resueltas": {
+    "margen": 3.9836,
+    "mecanismo": "un banco compuesto con piezas que ninguna celula resuelve"
+   },
+   "capacidad_solo_tejido": {
+    "margen": 3.0,
+    "mecanismo": "el campo `confianza` en el contrato de generacion (T163)"
+   },
+   "calidad_del_banco": {
+    "margen": 1.9672,
+    "mecanismo": "el juez y la calibracion, medidos sobre el banco entero"
+   },
+   "robustez_en_dificil": {
+    "margen": 1.898,
+    "mecanismo": "el subconjunto dificil del banco"
+   },
+   "tokens_por_tarea": {
+    "margen": 1.859,
+    "mecanismo": "verbosidad del contrato de generacion"
+   },
+   "calibracion": {
+    "margen": 1.3196,
+    "mecanismo": "reparto de la calibracion en el juez"
+   },
+   "acierto_del_banco": {
+    "margen": 1.3,
+    "mecanismo": "acierto del banco canonico"
+   },
+   "supervivencia_al_fallo": {
+    "margen": 0.8333,
+    "mecanismo": "degradacion controlada bajo fallo de nodo"
+   },
+   "ttft_p50": {
+    "margen": 0.3571,
+    "mecanismo": "tiempo al primer token"
+   },
+   "cobertura_de_categorias": {
+    "margen": 0.2858,
+    "mecanismo": "categorias cubiertas por el banco"
+   },
+   "streaming_first": {
+    "margen": 0.2313,
+    "mecanismo": "primer token en streaming"
+   },
+   "estabilidad_de_la_politica": {
+    "margen": 0.1925,
+    "mecanismo": "estabilidad de la politica de despacho"
+   }
+  },
+  "la_velocidad_ya_esta_dentro": "`throughput` esta en 1,0000 desde que la GPU entro en la formula: su margen es cero y no suma aqui. El techo de esta ronda **no** incluye velocidad porque ya se cobro"
+ },
+ "techo_de_hardware": {
+  "que_es": "la capacidad si ademas se comprara o encendiera la maquina que falta. Con la tarjeta ya en uso, el unico item que pide hardware es el de nodos fisicos",
+  "capacidad": 70.44,
+  "margen_que_suma": 3.3333,
+  "techo": 73.7733,
+  "los_items": {
+   "nodos_fisicos": {
+    "margen": 3.3333,
+    "por_que": "pide nodos de verdad: este equipo es uno solo, el laboratorio Docker no se ejecuta y no hay una segunda maquina (R10, hardware bloqueado al 0 %)"
+   }
+  },
+  "lo_que_la_tarjeta_ya_pago": "`throughput` de 0,4136 a 1,0000: +1,1728 puntos que ya estan en la capacidad de partida de este techo, no en su suma"
+ },
+ "la_brecha": {
+  "que_es": "lo que separa el techo de software del de hardware",
+  "techo_de_software": 87.6674,
+  "techo_de_hardware": 73.7733,
+  "brecha": 13.8941,
+  "lectura": "el techo de software esta **por encima** del de hardware, y eso no es una buena noticia: significa que el trabajo pendiente no es comprar maquina, es pagar items que ya se pueden pagar. La maquina que falta solo anade el item de nodos fisicos",
+  "lo_que_la_brecha_no_dice": "no dice que el techo de software sea alcanzable: es una suma de margenes, y varios de esos items se pagan con los mismos tokens"
+ },
+ "techo_de_la_composicion": {
+  "que_es": "hasta donde llega la composicion con el contrato de generacion vigente",
+  "capacidad_de_partida": 70.44,
+  "mejor_cableable": {
+   "regla": "corroborada+marcador",
+   "capacidad": 71.2192,
+   "destruidos": 7,
+   "se_puede_cablear": false,
+   "por_que_no": "destruye aciertos que las celulas ya tenian (R172)"
+  },
+  "techo_sin_cablear_nada": 70.44,
+  "techo_si_se_cableara_la_mejor": 72.5853,
+  "la_que_preserva": {
+   "regla": "confianza+marcador",
+   "capacidad": 72.5853,
+   "necesita": "el campo `confianza` en el contrato (T163)"
+  },
+  "lectura": "la mejor cableable es `corroborada+marcador` con 71.2192, y **no se puede cablear** porque destruye 7 aciertos. La que preserva todos llega a 72.5853 y no viaja en el contrato"
+ },
+ "el_contrato_que_falta": {
+  "que_es": "el cambio de contrato que desbloquea la unica estrategia que preserva todo",
+  "el_cambio": {
+   "campo": "confianza: Option<f32>",
+   "donde": "CompletionResponse, propagado por PromptResponse",
+   "compatibilidad": "opcional, asi que un cliente viejo sigue leyendo el contrato viejo"
+  },
+  "lo_que_daria": 72.5853,
+  "lo_que_falta_hoy": 2.1453,
+  "por_que_no_es_un_router": "la confianza la declara la celula sobre **esta** respuesta y varia por tarea (0,8445 - 0,9995). No es un historial de aciertos: elegir por historial es lo que R7 y R175.4 prohiben, y `PeerReliability::calidades()` es el candidato descartado",
+  "el_otro_candidato_descartado": "`evaluator.score()`: la nota del juez es lo que se mide. Seleccionar con ella es el oraculo que la ronda 81 pago con 6/0 y p = 0,031",
+  "precio": {
+   "trabajo": "medir los cinco backends y rehacer el contrato de generacion",
+   "no_es_un_ticket": "es una ronda, y se declara asi en vez de empezarla a mitad",
+   "comando": ".venv/Scripts/python.exe scripts/compute-capacity.py --json"
+  }
+ },
+ "condicion_a": {
+  "condicion": "ADR 0061 · condicion A",
+  "umbral": 80.0,
+  "no_se_rebaja": "el umbral sigue en 80,00 y esta ronda no lo toca: la decision de compra la eleva el titular (R171), no el agente",
+  "capacidad_hoy": 70.44,
+  "distancia": 9.56,
+  "distancia_en_puntos_de_la_formula": 9.56,
+  "el_techo_de_software_la_cruza": true,
+  "lectura": "faltan 9.56 puntos para la condicion A, y el techo de software la cruza: no hace falta comprar nada para llegar, hace falta pagar items"
+ },
+ "r38": {
+  "base": 68.92,
+  "objetivo": 70.92,
+  "capacidad": 70.44,
+  "falta": 0.48,
+  "lo_que_la_ronda_puso": 1.52,
+  "delta_de_sistema_de_la_ronda": 1.17,
+  "lo_que_falto_y_por_que": "el silicio puso 1,1728 de los 1,65 que faltaban al abrir, y la composicion puso cero porque la unica estrategia cableable es regresiva (R172) y la unica que preserva no viaja en el contrato",
+  "no_es_un_minor": true,
+  "por_que_no": "R38 pide +2,00 sobre la base y la ronda puso +1,52 (68,92 -> 70,44). El minor no se emite y el release es parche (ADR de la fase 20)"
+ },
+ "comparativa_con_la_ronda_98": {
+  "que_es": "los cuatro caminos de la ronda 98 contra los de esta, con su delta",
+  "filas": [
+   {
+    "camino": "capacidad de partida",
+    "ronda_98": 69.27,
+    "ronda_99": 70.44,
+    "delta": 1.17
+   },
+   {
+    "camino": "mejor base cableable",
+    "ronda_98": 70.0492,
+    "ronda_99": 71.2192,
+    "delta": 1.17
+   },
+   {
+    "camino": "techo de software",
+    "ronda_98": 71.5603,
+    "ronda_99": 87.6674,
+    "delta": 16.1071
+   },
+   {
+    "camino": "techo de hardware",
+    "ronda_98": 72.6033,
+    "ronda_99": 73.7733,
+    "delta": 1.17
+   }
+  ],
+  "la_vara_de_la_ronda_98": "los cuatro numeros los publico la ronda 98 y **no se reescriben** (R123): se citan y se comparan",
+  "el_delta_del_techo_de_software_no_es_un_avance": {
+   "delta_publicado": 16.1071,
+   "lo_que_seria_comparable": 72.7303,
+   "por_que": "el techo de la ronda 98 se sumo con otra clasificacion de margenes. El de esta ronda mete `capacidad_solo_tejido` (3,00) y `tareas_compuestas_resueltas` (3,98) dentro del bloque de software. Casi todo el delta es la vara, no el trabajo, y **presentarlo como avance seria el defecto de la ronda 78**",
+   "lo_que_si_es_comparable": "el techo de hardware: su delta es +1,17 y es exactamente el silicio, porque `throughput` paso a 1,0000 y `nodos_fisicos` no se movio"
+  },
+  "margen_alcanzable_de_la_ronda_95": 20.4002,
+  "lectura": "tres de los cuatro caminos suben por el silicio (+1,17 cada uno). El cuarto sube 16,1 y **no se cuenta como avance**: es un cambio de clasificacion, y se declara"
+ },
+ "veredicto": "fragil",
+ "veredicto_motivo": "fragil y no artefacto: el techo de software cruza R38 y la condicion A, asi que el trabajo pendiente es pagable sin comprar maquina. Lo que no se puede medir es **cuanto de esa suma es simultaneo**: los items compiten por los mismos tokens y la formula no lo modela",
+ "lo_que_no_se_puede_medir": "la simultaneidad de los margenes. Cada item se mide con el resto quieto, y subir uno suele costar tokens o calidad en otro. El techo es una cota superior, no un plan",
+ "lo_que_esta_fase_no_hace": [
+  "no mueve ningun umbral: R38 sigue en 70,92 y la condicion A en 80,00",
+  "no reescribe los cuatro caminos de la ronda 98: los cita y los compara (R123)",
+  "no promete el techo: publica la cota y declara que no es un maximo simultaneo (R126)"
+ ]
+}

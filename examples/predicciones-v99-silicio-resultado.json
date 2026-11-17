@@ -1,0 +1,102 @@
+{
+    "_about": "El resultado de las siete predicciones selladas el 2026-11-16, abiertas al cerrar la ronda. Vive FUERA del fichero sellado: si el veredicto estuviera dentro, el sello dejaria de sellar (R72)",
+    "_generated_by": "leido de los artefactos de la ronda; el sello se verifica con python scripts/predicciones-v99-silicio.py --verifica",
+    "ronda": 99,
+    "ticket": "T169",
+    "sello_que_cita": {
+        "fichero": "examples/predicciones-v99-silicio.json",
+        "sha256_del_cuerpo": "64aad55e130c046e95fa495160929ce22949ebd0b4f8f96a067e963b6d38fa0a",
+        "verificado": true,
+        "comando": "python scripts/predicciones-v99-silicio.py --verifica"
+    },
+    "generaciones": 3200,
+    "no_se_abrio_antes": "el sello se escribio antes de la primera generacion y no se toco en toda la ronda",
+    "predicciones": [
+        {
+            "id": "P1",
+            "que": "el binario compilado con CUDA ve la tarjeta",
+            "veredicto": "confirmada",
+            "salida_literal": "Available devices:\n  CUDA0: NVIDIA RTX PRO 500 Blackwell Generation Laptop GPU (6085 MiB, 5050 MiB free)",
+            "donde_se_lee": "examples/motor-v99.json · dispositivos, y el binario de build-gpu",
+            "comando": "build-gpu/bin/Release/llama-server.exe --list-devices",
+            "nota": "el binario de build-gpu arranca el servidor con este flag en esta build, asi que la salida se capturo redirigiendo y matando el proceso por tiempo"
+        },
+        {
+            "id": "P2",
+            "que": "el factor de aceleracion sobre las mismas tareas",
+            "veredicto": "confirmada",
+            "medido": 10.4945,
+            "umbral": 2.4176,
+            "donde_se_lee": "examples/velocidad-v99.json · factor",
+            "comando": "python scripts/velocidad-v99.py --factor",
+            "nota": "5 corridas alternadas A B A B A; CPU 18,2267 tok/s, CUDA 192,4766 tok/s agregados"
+        },
+        {
+            "id": "P3",
+            "que": "lo que la GPU paga exactamente",
+            "veredicto": "confirmada",
+            "subida_de_capacidad": 1.17,
+            "techo_declarado": 1.2,
+            "latencia_p50_conservada": 1.0,
+            "donde_se_lee": "examples/velocidad-v99.json · lo_que_no_movio",
+            "nota": "la capacidad subio 1,17 y no mas: ningun otro item se movio sin declararlo"
+        },
+        {
+            "id": "P4",
+            "que": "la composicion cableada, medida contra su ablacion",
+            "veredicto": "falsada",
+            "por_que": "la prediccion pedia `preserva_los_aciertos >= 15/22` y cablear la composicion. Lo medido es 15 de 22 victorias y una preservacion de 0,3636: la composicion SI compone y NO se puede cablear (R172), asi que la segunda mitad de la prediccion no se cumple",
+            "victorias_sobre_22": 15,
+            "preserva_los_aciertos": 0.3636,
+            "destruidos": 7,
+            "neto": 0.7792,
+            "donde_se_lee": "examples/composicion-v99.json",
+            "comando": "python scripts/composicion-v99.py --preserva",
+            "lo_que_esto_ensena": "la prediccion se escribio dando por hecho que una composicion que gana se cablea. R172 lo prohibe desde la ronda 98 y el sello no lo incorporaba"
+        },
+        {
+            "id": "P5",
+            "que": "las cinco reglas nuevas muerden",
+            "veredicto": "confirmada",
+            "muerden": 5,
+            "de": 5,
+            "donde_se_lee": "examples/rojo-reglas-v99-silicio.json",
+            "comando": "python scripts/rojo-reglas-v99-silicio.py",
+            "nota": "cada una verde -> rojo -> verde, con el fichero restaurado y su sha256 comparado. R188 no mordio al primer intento y se corrigio la regla, no la prueba"
+        },
+        {
+            "id": "P6",
+            "que": "la NPU",
+            "veredicto": "confirmada",
+            "por_que": "el criterio admitia las dos ramas: medida con unidad y fuente, o `medido: false` con el motivo y la lista de intentos. Se cumple la segunda",
+            "medido": false,
+            "source": "Declared",
+            "tops": null,
+            "intentos": 4,
+            "donde_se_lee": "examples/silicio-v99.json · npu",
+            "nota": "el dispositivo existe (`Intel(R) AI Boost`, por dos sondas) y ninguna herramienta de esta maquina publica TOPS"
+        },
+        {
+            "id": "P7",
+            "que": "el escritorio sobrevive al presupuesto de dispositivo",
+            "veredicto": "falsada",
+            "por_que": "la RAM libre quedo en 27,53 GB contra una reserva de 32,0 GB, y ya estaba por debajo ANTES de encender el motor (28,39 GB libres, 35,10 GB en uso). La reserva se declaro contra la RAM total, no contra lo que deja libre una maquina en uso",
+            "ram_libre_gb": 27.53,
+            "ram_reservada_gb": 32.0,
+            "vram_libre_mib": 5369,
+            "vram_reservada_mib": 1500,
+            "el_escritorio_respondio": true,
+            "estiron_de_latencia_pct": 18.68,
+            "umbral_declarado_pct": 50.0,
+            "donde_se_lee": "examples/presupuesto-dispositivo-v99.json · p7",
+            "comando": "python scripts/dispositivo-v99.py --veredicto",
+            "lo_que_esto_ensena": "la celula no rompio la reserva: la encontro rota. La reserva se mantiene y el veredicto tambien"
+        }
+    ],
+    "el_recuento": {
+        "confirmadas": 5,
+        "falsadas": 2,
+        "total": 7
+    },
+    "lectura": "cinco de siete. Las dos falsadas son las dos que prometian progreso —la composicion cableada y el escritorio intacto— y las dos se publican con su medicion en vez de reescribirse. Una prediccion que se cumple siempre no es una prediccion: es una descripcion"
+}

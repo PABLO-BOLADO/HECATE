@@ -1,0 +1,221 @@
+{
+ "_about": "Que backend puede ejecutar esta maquina, que cuesta cambiarlo, cuanto de ese coste se aplica y cuantas celulas aportan. Medido, no supuesto: lo que no tiene sonda se publica `no_instalado` con su comando (R15).",
+ "_generated_by": "python scripts/backend-v99.py --escribe",
+ "ronda": 99,
+ "fase": 18,
+ "tickets": [
+  "T151",
+  "T152",
+  "T153",
+  "T154",
+  "T155",
+  "T156",
+  "T157",
+  "T158"
+ ],
+ "generaciones": 0,
+ "por_que_cero_generaciones": "se miden sondas del sistema y arranques del motor, no respuestas de modelo (R138)",
+ "puede_ejecutar": {
+  "que_es": "que backend puede ejecutar ESTA maquina, sonda por sonda, con la salida literal. Un backend del que no hay sonda se publica `no_instalado`, no «no soportado»",
+  "por_backend": {
+   "cuda": {
+    "sonda": "build-gpu/bin/Release/llama-server.exe --list-devices",
+    "que_decide": "el binario compilado con GGML_CUDA nombra CUDA0 y su VRAM",
+    "ejecutable_en_disco": true,
+    "estado": "medido",
+    "salida": "Available devices:\n  (none)",
+    "de_donde_se_lee": "examples/motor-v99.json · dispositivos.salida_literal",
+    "factor_medido_contra_cpu": 10.4945,
+    "puede_ejecutar": true,
+    "por_que_no_se_relanza": "`llama-server --list-devices` arranca el servidor y no devuelve el control en esta build: se cita la medida de la ronda"
+   },
+   "cpu": {
+    "sonda": "build/bin/llama-server.exe --list-devices",
+    "que_decide": "el binario sin backend de aceleracion arranca y responde",
+    "ejecutable_en_disco": true,
+    "estado": "medido",
+    "salida": "el motor sin backend de aceleracion es el que midio el brazo A",
+    "de_donde_se_lee": "examples/velocidad-v99.json · cpu",
+    "puede_ejecutar": true
+   },
+   "rocm": {
+    "sonda": "hipcc --version",
+    "que_decide": "no hay toolchain HIP en esta maquina (GPU NVIDIA)",
+    "ejecutable_en_disco": false,
+    "codigo": null,
+    "salida": null,
+    "puede_ejecutar": false,
+    "estado": "no_instalado"
+   },
+   "sycl": {
+    "sonda": "icx --version",
+    "que_decide": "no hay compilador oneAPI en esta maquina",
+    "ejecutable_en_disco": false,
+    "codigo": null,
+    "salida": null,
+    "puede_ejecutar": false,
+    "estado": "no_instalado"
+   },
+   "vulkan": {
+    "sonda": "vulkaninfo --summary",
+    "que_decide": "no hay cargador de Vulkan en esta maquina",
+    "ejecutable_en_disco": true,
+    "codigo": 0,
+    "salida": "==========\nVULKANINFO\n==========\n\nVulkan Instance Version: 1.4.357\n\n\nInstance Extensions: count = 20\n-------------------------------\nVK_EXT_debug_report                    : extension revision 10\nVK_EXT_debug_utils                     : extension revision 2\nVK_EXT_direct_mode_display             : extension revision 1\nVK_EXT_surface_maintenance1            : extension revision 1\nVK_EXT_swapchain_c",
+    "puede_ejecutar": true,
+    "estado": "medido",
+    "por_que_no_utilizable": null
+   },
+   "metal": {
+    "sonda": "sw_vers",
+    "que_decide": "Metal es de macOS y esta maquina es Windows",
+    "ejecutable_en_disco": false,
+    "codigo": null,
+    "salida": null,
+    "puede_ejecutar": false,
+    "estado": "no_instalado"
+   },
+   "npu": {
+    "sonda": "Get-PnpDevice -Class ComputeAccelerator",
+    "que_decide": "la NPU se detecta, pero ningun backend del arbol la ejecuta",
+    "ejecutable_en_disco": false,
+    "codigo": null,
+    "salida": null,
+    "puede_ejecutar": false,
+    "estado": "no_instalado"
+   },
+   "vllm": {
+    "sonda": "importlib.util.find_spec('vllm')",
+    "que_decide": "vLLM no esta instalado, y su umbral de 12 GB de VRAM no se alcanza",
+    "ejecutable_en_disco": false,
+    "codigo": null,
+    "salida": null,
+    "puede_ejecutar": false,
+    "estado": "no_instalado"
+   }
+  },
+  "pueden_ejecutar": [
+   "cuda",
+   "cpu",
+   "vulkan"
+  ],
+  "no_instalados": [
+   "rocm",
+   "sycl",
+   "metal",
+   "npu",
+   "vllm"
+  ],
+  "en_el_producto": {
+   "cuda": true,
+   "cpu": true,
+   "rocm": true,
+   "sycl": true,
+   "vulkan": true,
+   "metal": true,
+   "npu": true,
+   "vllm": true
+  },
+  "lo_que_no_dice": "no dice que backend rinde mas: eso es `examples/velocidad-v99.json`, que mide CPU y CUDA sobre las mismas muestras e informa el factor"
+ },
+ "coste_del_cambio": {
+  "que_es": "lo que cuesta pasar de CPU a GPU y volver, en segundos de reloj",
+  "por_que_importa": "un cambio de backend que cuesta mas que la tanda que va a servir es un cambio que no se puede hacer por peticion. Se mide antes de proponerlo",
+  "limite_declarado_s": 150.0,
+  "sondeo": "GET http://127.0.0.1:18099/health en proceso, cada 250 ms",
+  "arranques_s": [
+   1.055,
+   1.047
+  ],
+  "medido": true,
+  "mediana_s": 1.055,
+  "rango_s": 0.008
+ },
+ "alcance_del_coste": {
+  "numerador": 1,
+  "denominador": 1,
+  "que_es": "el cambio se hace una vez por tanda, no una vez por peticion",
+  "coste_del_cambio_s": 1.055,
+  "tokens_que_caben_en_el_cambio": 201.3,
+  "lectura": "cambiar de backend cuesta 1.055 s, que a 190.8 tok/s son 201 tokens. Amortizarlo exige una tanda mayor que eso, y por eso el cambio se decide por fase y no por peticion",
+  "aplica_a": "el arranque del motor, que ocurre una vez por tanda de la fase",
+  "no_aplica_a": "cada peticion: ahi el backend ya esta elegido",
+  "comando": "python scripts/backend-v99.py --coste"
+ },
+ "aporte_de_las_celulas": {
+  "que_es": "R175: una celula que no aporta no se dispara. Aqui se mide cuantas caben en el presupuesto de dispositivo, que es la mitad del problema que esta fase puede medir",
+  "vram_asignable_mib": 4613,
+  "reserva_del_sistema_mib": 1500,
+  "cabe_por_modelo": [
+   {
+    "modelo": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "mb": 1925.8,
+    "caben_a_la_vez": 2
+   },
+   {
+    "modelo": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "mb": 468.6,
+    "caben_a_la_vez": 9
+   },
+   {
+    "modelo": "qwen2.5-3b-instruct-q4_k_m.gguf",
+    "mb": 2007.4,
+    "caben_a_la_vez": 2
+   },
+   {
+    "modelo": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+    "mb": 468.6,
+    "caben_a_la_vez": 9
+   },
+   {
+    "modelo": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "mb": 1065.6,
+    "caben_a_la_vez": 4
+   },
+   {
+    "modelo": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+    "mb": 100.6,
+    "caben_a_la_vez": 45
+   },
+   {
+    "modelo": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
+    "mb": 258.1,
+    "caben_a_la_vez": 17
+   }
+  ],
+  "la_atribucion_ya_medida": {
+   "de_donde_se_lee": "examples/composicion-v99.json · el_aporte_de_las_celulas",
+   "por_que_se_cita": "medir `supervivientes / consultadas` otra vez seria repetir una medicion que ya existe (R14), y medir igualdad de texto mide lenguaje, no aporte",
+   "el_metodo_que_menos_aporta": "fusion_conclusion",
+   "su_ratio_de_aporte": 0.2119,
+   "su_lectura": "`fusion_conclusion` dispara 420 y aportan 89: el metodo que mas compone es el que menos usa"
+  },
+  "alcance_declarado": "el presupuesto de VRAM de esta maquina y los modelos que hay en disco. Mide **capacidad de despacho**, no correccion ni aporte (R176)"
+ },
+ "vllm": {
+  "que_es": "vLLM no esta instalado, y el perfil declara la VRAM que hay: la rama existe",
+  "instalado": false,
+  "sonda": "importlib.util.find_spec('vllm') en el interprete del proyecto",
+  "salida": null,
+  "vram_gb": 5.97,
+  "umbral_de_vllm_gb": 12.0,
+  "llegaria_a_vllm": false,
+  "por_que_no_llega": "5.97 GB de VRAM contra un umbral de 12,0 GB: la rama de vLLM no se alcanza en esta maquina por capacidad, no por instalacion",
+  "el_perfil_no_puede_decir_que_si": "`select_backend` solo devuelve Vllm si `gpu_vram_gb >= 12.0`, y ese campo lo mide `nvidia-smi`, no lo declara el operador",
+  "selector_publicado": false
+ },
+ "r188_declarado_no_enruta": {
+  "regla": "una capacidad `Declared` no enruta: solo `Measured` y `Detected` deciden el motor",
+  "donde_vive": "crates/core/mesh-orchestrator/src/backend_selector.rs",
+  "la_linea_que_lo_hace": "npu_source.is_trustworthy()",
+  "que_hace_la_excepcion": "la rama Mlc sigue alcanzable, pero exige que alguien promueva el campo con `set_source(NPU_FIELD, FieldSource::Detected)`. El acto queda auditado",
+  "estado_en_esta_maquina": "la NPU esta `Declared` (sin TOPS medibles), asi que el nodo cae a llama.cpp y el motivo lo dice con el nombre del campo y el de su origen",
+  "de_que_artefacto_lo_lee_el_control": "examples/backend-declarado-v99.json"
+ },
+ "veredicto": "3 backends ejecutables y medidos (cuda, cpu, vulkan), 5 sin sonda (rocm, sycl, metal, npu, vllm), y vLLM no alcanzable por capacidad: el «segundo motor» de esta ronda es CUDA, y el factor medido esta en examples/velocidad-v99.json",
+ "lo_que_esta_fase_no_hace": [
+  "no instala ROCm, SYCL ni Metal: no hay toolchain para ellos, y Vulkan se publica esta maquina, y simularlo violaria R10",
+  "no cablea un router: publica lo que el silicio puede ejecutar, estatico",
+  "no mide vLLM: no esta instalado y su umbral de 12 GB no se alcanza con 5,97 GB"
+ ]
+}
