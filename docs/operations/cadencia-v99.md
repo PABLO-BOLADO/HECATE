@@ -70,11 +70,11 @@ the defect R159 punishes, applied to the book of works.
 | **Fase 13** | 8 | the speedup on the same tasks, A/B interleaved, and the falsification table | 8 | 0.14 | `35583df` | |
 | **Fase 14** | 8 | the device budget, and the desktop that survives it | 8 | 3.00 | `4a0202f` | |
 | **Fase 15** | 8 | the composition: five strategies, three conditions, and none wired | 8 | 1.31 | `2fa1851` | |
-| **Fase 16** | 8 | R184 to R188, each red before green | 8 | | | |
-| **Fase 17** | 8 | the NPU: detected, not measurable, and published as such | 8 | | | |
-| **Fase 18** | 8 | the second engine the silicon can execute | 8 | | | |
-| **Fase 19** | 10 | the ceilings, recomputed: software, hardware, and the gap | 10 | | | |
-| **Fase 20** | 8 | the census, the release, and the falsification table | 8 | | | |
+| **Fase 16** | 8 | R184 to R188, each red before green | 8 | 0.23 | `2d44ebf` | |
+| **Fase 17** | 8 | the NPU: detected, not measurable, and published as such | 8 | 0.23 | `2d44ebf` | |
+| **Fase 18** | 8 | the second engine the silicon can execute | 8 | 0.23 | `2d44ebf` | |
+| **Fase 19** | 10 | the ceilings, recomputed: software, hardware, and the gap | 10 | 0.23 | `2d44ebf` | |
+| **Fase 20** | 8 | the census, the release, and the falsification table | 8 | 0.23 | `2d44ebf` | |
 **Phase 11's `real_h` does not contain its own cost, and that is written down rather than guessed:**
 installing CUDA Toolkit, VS BuildTools and CMake, and compiling `llama.cpp`, produce **no commits**, so
 git's clock measures 0.16 h. The wall time is not in the instrument. Publishing the clock and naming

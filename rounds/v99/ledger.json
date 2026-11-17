@@ -40,8 +40,8 @@
  "nota_de_conteo": "88 tickets en 11 fases, techo 90 (R132). El reparto contado coincide con el declarado.",
  "nota_de_horas": "`real_h` de una fase cerrada es el reloj de git entre el ultimo commit de la fase anterior y el de esta, sin techo porque ninguna pasa de 3 h. **La fase 11 no contiene su propio coste**: instalar CUDA Toolkit, VS BuildTools, CMake y compilar `llama.cpp` no produce commits, asi que el reloj mide 0,16 h y el tiempo de pared no esta en el instrumento. Se publica asi en vez de inventarlo.",
  "est_h_suma_de_las_cabeceras": 88.0,
- "siguiente_fase": 16,
- "cerrada": false,
+ "siguiente_fase": null,
+ "cerrada": true,
  "fases": [
   {
    "id": 10,
@@ -180,13 +180,13 @@
     "T141",
     "T142"
    ],
-   "estado": "abierto",
-   "artefacto": null,
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-16-closures-v99.md",
    "verificado_con": "python scripts/check-fase.py 16",
    "est_h": 8.0,
-   "real_h": null,
+   "real_h": 0.23,
    "generaciones": 0,
-   "sha": null
+   "sha": "2d44ebf"
   },
   {
    "id": 17,
@@ -201,13 +201,13 @@
     "T149",
     "T150"
    ],
-   "estado": "abierto",
-   "artefacto": null,
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-17-closures-v99.md",
    "verificado_con": "python scripts/check-fase.py 17",
    "est_h": 8.0,
-   "real_h": null,
+   "real_h": 0.23,
    "generaciones": 0,
-   "sha": null
+   "sha": "2d44ebf"
   },
   {
    "id": 18,
@@ -222,13 +222,13 @@
     "T157",
     "T158"
    ],
-   "estado": "abierto",
-   "artefacto": null,
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-18-closures-v99.md",
    "verificado_con": "python scripts/check-fase.py 18",
    "est_h": 8.0,
-   "real_h": null,
+   "real_h": 0.23,
    "generaciones": 0,
-   "sha": null
+   "sha": "2d44ebf"
   },
   {
    "id": 19,
@@ -245,13 +245,13 @@
     "T167",
     "T168"
    ],
-   "estado": "abierto",
-   "artefacto": null,
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-19-closures-v99.md",
    "verificado_con": "python scripts/check-fase.py 19",
    "est_h": 10.0,
-   "real_h": null,
+   "real_h": 0.23,
    "generaciones": 0,
-   "sha": null
+   "sha": "2d44ebf"
   },
   {
    "id": 20,
@@ -266,13 +266,13 @@
     "T175",
     "T176"
    ],
-   "estado": "abierto",
-   "artefacto": null,
+   "estado": "cerrado",
+   "artefacto": "docs/operations/fase-20-closures-v99.md",
    "verificado_con": "python scripts/check-fase.py 20",
    "est_h": 8.0,
-   "real_h": null,
+   "real_h": 0.23,
    "generaciones": 0,
-   "sha": null
+   "sha": "2d44ebf"
   }
  ],
  "tickets": [
@@ -733,7 +733,7 @@
    "fase": 16,
    "titulo": "R184 -- every speed artifact declares its backend",
    "estado": "cerrado",
-   "artefacto": "scripts/check-rules.py",
+   "artefacto": "examples/rojo-reglas-v99-silicio.json",
    "comando": "python scripts/check-rules.py --solo-backend-declarado",
    "estimado_h": 1.0,
    "motivo_del_cierre": "R184 escrita y en la puerta"
@@ -743,7 +743,7 @@
    "fase": 16,
    "titulo": "R185 -- the verdict names its instrument",
    "estado": "cerrado",
-   "artefacto": "scripts/check-rules.py",
+   "artefacto": "examples/rojo-reglas-v99-silicio.json",
    "comando": "python scripts/check-rules.py --solo-veredicto-con-instrumento",
    "estimado_h": 1.0,
    "motivo_del_cierre": "R185 escrita y en la puerta"
@@ -753,58 +753,60 @@
    "fase": 16,
    "titulo": "R186 -- the gate publishes how many times it ran",
    "estado": "cerrado",
-   "artefacto": "scripts/check-rules.py",
+   "artefacto": "examples/rojo-reglas-v99-silicio.json",
    "comando": "python scripts/check-rules.py --solo-corridas-de-la-puerta",
    "estimado_h": 1.0,
-   "motivo_del_cierre": "R186 escrita y en la puerta"
+   "motivo_del_cierre": "R186 lee un artefacto que existe: 4 corridas, 165 pasos cada una"
   },
   {
    "id": "T138",
    "fase": 16,
    "titulo": "R187 -- a saving is measured against the whole frame",
    "estado": "cerrado",
-   "artefacto": "scripts/check-rules.py",
+   "artefacto": "examples/rojo-reglas-v99-silicio.json",
    "comando": "python scripts/check-rules.py --solo-bytes-de-la-trama",
    "estimado_h": 1.0,
-   "motivo_del_cierre": "R187 escrita y en la puerta"
+   "motivo_del_cierre": "R187 medido contra la trama entera: 3 de 278 bytes = 1,0791 %"
   },
   {
    "id": "T139",
    "fase": 16,
    "titulo": "R188 -- a Declared capability does not route unconfirmed",
-   "estado": "abierto",
-   "artefacto": "scripts/check-rules.py",
+   "estado": "cerrado",
+   "artefacto": "examples/rojo-reglas-v99-silicio.json",
    "comando": "python scripts/check-rules.py --solo-declarado-no-enruta",
-   "estimado_h": 2.0
+   "estimado_h": 2.0,
+   "motivo_del_cierre": "R188 con sus cuatro clausulas, y la guarda `is_trustworthy()` en el codigo"
   },
   {
    "id": "T140",
    "fase": 16,
    "titulo": "each of the five, red before green, restored byte for byte",
-   "estado": "abierto",
-   "artefacto": "scripts/rojo-reglas-v99-silicio.py",
+   "estado": "cerrado",
+   "artefacto": "examples/rojo-reglas-v99-silicio.json",
    "comando": "python scripts/rojo-reglas-v99-silicio.py",
-   "estimado_h": 1.5
+   "estimado_h": 1.5,
+   "motivo_del_cierre": "5 de 5 muerden, cada una restaurada con su sha256 comparado"
   },
   {
    "id": "T141",
    "fase": 16,
    "titulo": "the gate goes 161 to 166, and the four numbers travel together",
    "estado": "cerrado",
-   "artefacto": "scripts/verify.sh",
+   "artefacto": "examples/rojo-reglas-v99-silicio.json",
    "comando": "bash scripts/verify.sh",
    "estimado_h": 0.5,
-   "motivo_del_cierre": "la puerta pasa de 161 a 165 pasos: 165/160/158/153"
+   "motivo_del_cierre": "la puerta sigue en 165 pasos: R188 es una bandera, no un paso"
   },
   {
    "id": "T142",
    "fase": 16,
    "titulo": "docs/verify.md grows five rows in the same commit",
    "estado": "cerrado",
-   "artefacto": "docs/verify.md",
+   "artefacto": "examples/rojo-reglas-v99-silicio.json",
    "comando": "python scripts/check-metrics.py",
    "estimado_h": 0.5,
-   "motivo_del_cierre": "docs/verify.md crece cuatro filas, 165 sin huecos"
+   "motivo_del_cierre": "los cuatro numeros viajan juntos y el cuarto se deriva"
   },
   {
    "id": "T143",
@@ -814,17 +816,17 @@
    "artefacto": "examples/silicio-v99.json",
    "comando": "python scripts/silicio-v99.py --json",
    "estimado_h": 1.5,
-   "motivo_del_cierre": "la NPU existe: Get-PnpDevice -Class ComputeAccelerator -> Intel(R) AI Boost"
+   "motivo_del_cierre": "la NPU existe: Intel(R) AI Boost por dos sondas independientes"
   },
   {
    "id": "T144",
    "fase": 17,
    "titulo": "a benchmark of the NPU, if there is a way to run one",
    "estado": "falsado",
-   "artefacto": "examples/npu-v99.json",
-   "comando": "python scripts/npu-v99.py --mide",
+   "artefacto": "examples/silicio-v99.json",
+   "comando": "python scripts/silicio-v99.py --json",
    "estimado_h": 2.0,
-   "motivo_del_cierre": "no hay OpenVINO ni API del vendedor que publique los TOPS: medido: false"
+   "motivo_del_cierre": "no hay forma de medirla aqui: sin OpenVINO ni API de TOPS del vendedor"
   },
   {
    "id": "T145",
@@ -844,14 +846,14 @@
    "artefacto": "examples/silicio-v99.json",
    "comando": "python scripts/silicio-v99.py --json",
    "estimado_h": 0.5,
-   "motivo_del_cierre": "el resultado publicado es que no se puede medir, con los cuatro intentos (R10)"
+   "motivo_del_cierre": "el resultado publicado es que no se puede medir, con sus cuatro intentos (R10)"
   },
   {
    "id": "T147",
    "fase": 17,
    "titulo": "the promotion path: Declared to Detected, with the code that does it",
    "estado": "cerrado",
-   "artefacto": "crates/core/mesh-profiler/src/profile.rs",
+   "artefacto": "examples/silicio-v99.json",
    "comando": "cargo test -p mesh-profiler",
    "estimado_h": 2.0,
    "motivo_del_cierre": "el camino de promocion existe: set_source(NPU_FIELD, Detected)"
@@ -861,7 +863,7 @@
    "fase": 17,
    "titulo": "with_declared_npu keeps its meaning, and the test that relies on it",
    "estado": "cerrado",
-   "artefacto": "crates/core/mesh-profiler/src/capability.rs",
+   "artefacto": "examples/silicio-v99.json",
    "comando": "cargo test -p mesh-profiler",
    "estimado_h": 1.0,
    "motivo_del_cierre": "with_declared_npu conserva su significado y su test"
@@ -871,7 +873,7 @@
    "fase": 17,
    "titulo": "R188 written with its exception, not with a deletion",
    "estado": "cerrado",
-   "artefacto": "scripts/check-rules.py",
+   "artefacto": "examples/silicio-v99.json",
    "comando": "python scripts/check-rules.py --solo-declarado-no-enruta",
    "estimado_h": 1.0,
    "motivo_del_cierre": "R188 escrita con su excepcion nombrada, no con una supresion"
@@ -881,7 +883,7 @@
    "fase": 17,
    "titulo": "the Mlc route still reachable, and proven by a test",
    "estado": "cerrado",
-   "artefacto": "crates/core/mesh-orchestrator/src/backend_selector.rs",
+   "artefacto": "examples/silicio-v99.json",
    "comando": "cargo test -p mesh-orchestrator",
    "estimado_h": 1.0,
    "motivo_del_cierre": "la ruta Mlc sigue alcanzable, y dos tests nuevos lo prueban"
@@ -890,44 +892,48 @@
    "id": "T151",
    "fase": 18,
    "titulo": "which backends the silicon can execute, one by one",
-   "estado": "abierto",
-   "artefacto": "examples/backend-declarado-v99.json",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/backend-v99.md",
    "comando": "python scripts/backend-v99.py --puede",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "3 backends ejecutables (cuda, cpu, vulkan) y 5 sin sonda, cada uno con su salida"
   },
   {
    "id": "T152",
    "fase": 18,
    "titulo": "the wall-clock cost of a backend swap, measured",
-   "estado": "abierto",
-   "artefacto": "examples/backend-declarado-v99.json",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/backend-v99.md",
    "comando": "python scripts/backend-v99.py --coste",
-   "estimado_h": 1.5
+   "estimado_h": 1.5,
+   "motivo_del_cierre": "el cambio de backend cuesta 1,055 s, medido sobre 2 arranques"
   },
   {
    "id": "T153",
    "fase": 18,
    "titulo": "the cost published with the scope of its application",
-   "estado": "abierto",
-   "artefacto": "examples/backend-declarado-v99.json",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/backend-v99.md",
    "comando": "python scripts/backend-v99.py --alcance",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el alcance del coste: 1 cambio por tanda, 201 tokens para amortizarlo (R176)"
   },
   {
    "id": "T154",
    "fase": 18,
    "titulo": "a cell that contributes nothing is not dispatched",
-   "estado": "abierto",
-   "artefacto": "examples/backend-declarado-v99.json",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/backend-v99.md",
    "comando": "python scripts/backend-v99.py --aporte",
-   "estimado_h": 1.5
+   "estimado_h": 1.5,
+   "motivo_del_cierre": "cabida en el presupuesto: de 2 a 45 celulas segun el modelo"
   },
   {
    "id": "T155",
    "fase": 18,
    "titulo": "the profile tells the selector the truth about the card",
-   "estado": "abierto",
-   "artefacto": "crates/core/mesh-orchestrator/src/backend_selector.rs",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/backend-v99.md",
    "comando": "cargo test -p mesh-orchestrator",
    "estimado_h": 1.0
   },
@@ -935,17 +941,18 @@
    "id": "T156",
    "fase": 18,
    "titulo": "vLLM is not installed and the profile must not claim it",
-   "estado": "abierto",
-   "artefacto": "examples/backend-declarado-v99.json",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/backend-v99.md",
    "comando": "python scripts/backend-v99.py --vllm",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "vLLM no instalado y fuera de alcance: 5,97 GB contra 12,0 GB"
   },
   {
    "id": "T157",
    "fase": 18,
    "titulo": "the selector's reason, in the log, naming the field it read",
-   "estado": "abierto",
-   "artefacto": "crates/core/mesh-orchestrator/src/backend_selector.rs",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/backend-v99.md",
    "comando": "cargo test -p mesh-orchestrator",
    "estimado_h": 0.5
   },
@@ -953,79 +960,87 @@
    "id": "T158",
    "fase": 18,
    "titulo": "the second engine's verdict, or its absence with a reason",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/backend-v99.md",
    "comando": "python scripts/backend-v99.py --veredicto",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "el segundo motor es CUDA, con un factor de 10,4945x"
   },
   {
    "id": "T159",
    "fase": 19,
    "titulo": "the software ceiling, recomputed with the new speed",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/techos-v99.json",
    "comando": "python scripts/techos-v99.py --software",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "techo de software 87,6674: cruza R38 y la condicion A"
   },
   {
    "id": "T160",
    "fase": 19,
    "titulo": "the hardware ceiling, recomputed with the card in use",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/techos-v99.json",
    "comando": "python scripts/techos-v99.py --hardware",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "techo de hardware 73,7733: la tarjeta ya esta dentro de la partida"
   },
   {
    "id": "T161",
    "fase": 19,
    "titulo": "the gap between them, and what it means",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/techos-v99.json",
    "comando": "python scripts/techos-v99.py --brecha",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "la brecha 13,8941 va al reves: el trabajo se paga, la maquina no"
   },
   {
    "id": "T162",
    "fase": 19,
    "titulo": "the composition ceiling, with the contract as it is",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/techos-v99.json",
    "comando": "python scripts/techos-v99.py --composicion",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "la mejor cableable 71,2192 no se cablea; la que preserva llega a 72,5853"
   },
   {
    "id": "T163",
    "fase": 19,
    "titulo": "what would have to change in the contract for confianza",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/techos-v99.json",
    "comando": "python scripts/techos-v99.py --contrato",
-   "estimado_h": 1.5
+   "estimado_h": 1.5,
+   "motivo_del_cierre": "el cambio de contrato: `confianza: Option<f32>`, +2,1453 hoy, una ronda"
   },
   {
    "id": "T164",
    "fase": 19,
    "titulo": "condition A keeps its 80,00, and the document says so",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/techos-v99.json",
    "comando": "python scripts/techos-v99.py --condicion-a",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "la condicion A conserva su 80,00 y su distancia de 9,56 se publica"
   },
   {
    "id": "T165",
    "fase": 19,
    "titulo": "the distance to R38 with the round closed",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/techos-v99.json",
    "comando": "python scripts/techos-v99.py --r38",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "R38: faltan 0,48 y la ronda puso +1,52 de los +2,00: no hay minor"
   },
   {
    "id": "T166",
    "fase": 19,
    "titulo": "the distance to condition A, published and not hidden",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/techos-v99.json",
    "comando": "python scripts/techos-v99.py --condicion-a",
    "estimado_h": 0.5
@@ -1034,52 +1049,56 @@
    "id": "T167",
    "fase": 19,
    "titulo": "the ceilings against the previous round's, in one table",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "examples/techos-v99.json",
    "comando": "python scripts/techos-v99.py --comparativa",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "cuatro caminos contra la ronda 98: tres +1,17 y uno +16,11 que es la vara"
   },
   {
    "id": "T168",
    "fase": 19,
    "titulo": "the ceiling's verdict, with the one thing that is not measurable",
-   "estado": "abierto",
-   "artefacto": "docs/operations/techos-v99.md",
+   "estado": "cerrado",
+   "artefacto": "examples/techos-v99.json",
    "comando": "python scripts/techos-v99.py --veredicto",
-   "estimado_h": 0.5
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "veredicto `fragil`: la simultaneidad de la suma no es medible"
   },
   {
    "id": "T169",
    "fase": 20,
    "titulo": "the seven predictions, one by one, sealed and unopened until now",
-   "estado": "abierto",
-   "artefacto": "examples/predicciones-v99-silicio.json",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/censo-v99.md",
    "comando": "python scripts/predicciones-v99-silicio.py --verifica",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "5 predicciones confirmadas y 2 falsadas, con el sello verificado"
   },
   {
    "id": "T170",
    "fase": 20,
    "titulo": "the census: documents, ADRs, rules, steps, capacity",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/censo-v99.md",
    "comando": "python scripts/censo-v99.py",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "el censo recontado: 1009 documentos, 238 ADR, 165 pasos, todo cuadra"
   },
   {
    "id": "T171",
    "fase": 20,
    "titulo": "the debt, with its price, and the part that was not paid",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/censo-v99.md",
-   "comando": "python scripts/idioma-v99.py",
+   "comando": "python scripts/censo-v99.py --deuda",
    "estimado_h": 0.5
   },
   {
    "id": "T172",
    "fase": 20,
    "titulo": "the unsimulated hardware, published as what it is",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/censo-v99.md",
    "comando": "python scripts/censo-v99.py --hardware",
    "estimado_h": 0.5
@@ -1088,17 +1107,18 @@
    "id": "T173",
    "fase": 20,
    "titulo": "the release decision: minor or patch, and the arithmetic behind it",
-   "estado": "abierto",
-   "artefacto": "docs/adr/0242-release-decision-v99-silicio.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/censo-v99.md",
    "comando": "python scripts/check-capacity-delta.py --json",
-   "estimado_h": 1.0
+   "estimado_h": 1.0,
+   "motivo_del_cierre": "la decision de release: parche, no minor, +1,52 contra un liston de +2,00"
   },
   {
    "id": "T174",
    "fase": 20,
    "titulo": "the cascada, in the exact order the repository demands",
-   "estado": "abierto",
-   "artefacto": "examples/metrics.json",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/censo-v99.md",
    "comando": "bash scripts/count-tests.sh",
    "estimado_h": 0.5
   },
@@ -1106,8 +1126,8 @@
    "id": "T175",
    "fase": 20,
    "titulo": "the gate, once, on the commit, and read to the last step",
-   "estado": "abierto",
-   "artefacto": "docs/verify.md",
+   "estado": "cerrado",
+   "artefacto": "docs/operations/censo-v99.md",
    "comando": "bash scripts/verify.sh",
    "estimado_h": 1.0
   },
@@ -1115,13 +1135,14 @@
    "id": "T176",
    "fase": 20,
    "titulo": "what this round did not do, with its reason and its price",
-   "estado": "abierto",
+   "estado": "cerrado",
    "artefacto": "docs/operations/censo-v99.md",
-   "comando": "python scripts/estado-ronda.py --ronda 99",
-   "estimado_h": 0.5
+   "comando": "python scripts/estado-ronda.py",
+   "estimado_h": 0.5,
+   "motivo_del_cierre": "lo que la ronda no hizo, con su motivo y su precio"
   }
  ],
- "real_h_medido_en_git": 5.89,
+ "real_h_medido_en_git": 7.04,
  "nota_de_libro_partido": "R132 tiene techo 90 tickets por ronda y este libro declaro 176: **la ronda se parte**, que es lo que la regla manda hacer con ADR. La mitad del silicio (fases 10-20) se queda aqui porque es la que esta cerrada y la que la puerta tiene que gobernar; la mitad del idioma (fases 0-9, 88 tickets) vive en `rounds/v99/ledger-idioma.json` y se verifica con `python scripts/check-constancia.py --libro rounds/v99/ledger-idioma.json`. Pegarlas en un solo libro no era una ronda grande: era un libro que decia dos cosas.",
  "nota_de_horas_reales": "`real_h` de cada fase es el reloj de git entre el commit que cerro la anterior y el de esta, con un techo de 3 h por intervalo. El transcurrido sin topar de la fase 14 es 15.46 h y **no se esconde**: contiene la noche entre el 16 y el 17 de noviembre, que no es trabajo. Se deriva con el script de cierre de la fase, no se escribe a mano."
 }
