@@ -29,8 +29,8 @@ publishing it is worth more than a decimal.
 | **T21** | cerrado | `examples/retirados-v102.json` | `robustez_en_dificil` with the same judge and split |
 | **T22** | cerrado | `examples/retirados-v102.json` | the sum, with its sign, published whatever it is |
 | **T23** | cerrado | `docs/adr/0261-the-two-retired-judge-items-reproduce-under-the-live-judge.md` | the decision: **not rewired**, with a date and a criterion |
-| **T24** | cerrado | `examples/metrics.json` | the formula, unchanged: 70,44 |
-| **T25** | cerrado | `docs/operations/real-progress.md` | one canonical capacity, and no fall published |
+| **T24** | cerrado | `docs/adr/0261-the-two-retired-judge-items-reproduce-under-the-live-judge.md` | the formula, unchanged: 70,44 |
+| **T25** | cerrado | `examples/release-v102.json` | one canonical capacity, and no fall published |
 | **T26** | cerrado | `docs/adr/0261-the-two-retired-judge-items-reproduce-under-the-live-judge.md` | the ADR with the mechanism in the title and its table |
 | **T27** | cerrado | `examples/retirados-v102.json` | the artefact carries no `auc`, so R201 has nothing to demand of it |
 | **T28** | cerrado | `scripts/check-rules.py` | the red of R201, demonstrated — see §5 on the reordering |

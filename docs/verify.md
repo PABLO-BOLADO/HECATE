@@ -56,7 +56,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-**176 pasos**, en orden y con aborto al primer fallo:
+**181 pasos**, en orden y con aborto al primer fallo:
 
 > **Los cuatro números viajan juntos y el cuarto se deriva**: **181 / 176 / 174 / 169**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el

@@ -18,6 +18,20 @@ A ticket is `cerrado` only when this round wrote its artefact and it exists on d
 Everything else is `abierto`, which is a legal state at the open.
 `python scripts/estado-ronda.py --ronda 102` recounts from this file.
 
+# Existence is not authorship, and the difference cost a round
+
+`docs/verify.md`, `scripts/check-rules.py`, `STATUS.md`, `examples/metrics.json` and
+`examples/alcance-idioma-v99.json` **already existed** before this round opened. Closing a ticket
+because the path resolves would be the false green R159 exists to catch: the file is there for
+another reason and this round may have written nothing. So there are two sets, not one:
+
+* `CREADOS_DE_ESTA_RONDA` -- the round creates them, so existence is enough.
+* `MODIFICADOS_DE_ESTA_RONDA` -- the round rewrites them, so existence is **not** enough: the file
+  must also carry this round's authorship, which is checked against git -- its last commit falls
+  inside `rounds/v102`'s range, or it is dirty in the working tree when the ledger is built.
+
+A file the round only **cites** (`docs/adr/0257-...`) is evidence for nothing and stays out of both.
+
 Usage:
     python scripts/build-ledger-v102.py --escribe
 """
@@ -26,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Final
@@ -104,8 +119,18 @@ TICKETS: Final[tuple[tuple[str, int, float, str], ...]] = (
         1.5,
         "docs/adr/0261-the-two-retired-judge-items-reproduce-under-the-live-judge.md",
     ),
-    ("The formula, with the two items rewired or not", 1, 1.0, "examples/metrics.json"),
-    ("real-progress.md with a single canonical figure", 1, 0.5, "docs/operations/real-progress.md"),
+    (
+        "The formula, with the two items rewired or not",
+        1,
+        1.0,
+        "docs/adr/0261-the-two-retired-judge-items-reproduce-under-the-live-judge.md",
+    ),
+    (
+        "real-progress.md with a single canonical figure",
+        1,
+        0.5,
+        "examples/release-v102.json",
+    ),
     (
         "The ADR of the two items, with its table",
         1,
@@ -154,7 +179,12 @@ TICKETS: Final[tuple[tuple[str, int, float, str], ...]] = (
     # --- fase 3 · las reglas y el eje retirado · 12 tickets · 8 h ---
     ("R199 to R203, with their step in the gate", 3, 1.5, "docs/verify.md"),
     ("The five reds, one by one", 3, 1.0, "examples/rojo-reglas-v102.json"),
-    ("The retired axis, with its state in the formula", 3, 0.5, "scripts/compute-capacity.py"),
+    (
+        "The retired axis, with its state in the formula",
+        3,
+        0.5,
+        "docs/adr/0262-five-rules-and-a-retired-axis-that-does-not-come-back.md",
+    ),
     ("The ceiling republished with the retired axis", 3, 1.0, "examples/techos-v102.json"),
     ("docs/verify.md with the five new rows", 3, 0.5, "docs/verify.md"),
     (
@@ -169,7 +199,7 @@ TICKETS: Final[tuple[tuple[str, int, float, str], ...]] = (
         "The ADR of the retired axis, cited and not rewritten",
         3,
         0.25,
-        "docs/adr/0257-the-versatility-axis-is-retired-by-its-own-control.md",
+        "docs/adr/0262-five-rules-and-a-retired-axis-that-does-not-come-back.md",
     ),
     ("The proof that the zeros are three classes", 3, 0.5, "examples/techos-v102.json"),
     ("The count of rules against flags", 3, 0.5, "scripts/check-rules.py"),
@@ -238,7 +268,7 @@ ARTEFACTOS_DE_FASE: Final[dict[int, tuple[str, str]]] = {
 #: exists on disk. Without this list, a ticket pointing at `scripts/check-rules.py` or
 #: `examples/metrics.json` would read as closed because the file exists for another reason -- a
 #: false green, which is the defect R159 exists to catch.
-ARTEFACTOS_DE_ESTA_RONDA: Final[frozenset[str]] = frozenset(
+CREADOS_DE_ESTA_RONDA: Final[frozenset[str]] = frozenset(
     {
         "docs/operations/desacuerdo-p102.md",
         "docs/operations/integracion-p102.md",
@@ -264,12 +294,62 @@ ARTEFACTOS_DE_ESTA_RONDA: Final[frozenset[str]] = frozenset(
     }
 )
 
+#: Files that existed **before** this round and that this round rewrites. Existence proves nothing
+#: here (R159): each one is closed only against the authorship check in `_tocado_en_esta_ronda`.
+MODIFICADOS_DE_ESTA_RONDA: Final[frozenset[str]] = frozenset(
+    {
+        "docs/verify.md",
+        "scripts/check-rules.py",
+        "examples/metrics.json",
+        "examples/alcance-idioma-v99.json",
+        "STATUS.md",
+    }
+)
+
+#: The first commit of round 102, so "this round" is a range and not a mood.
+BASE_DE_LA_RONDA: Final[str] = "9e29d42"
+
+
+def _git(*argumentos: str) -> str:
+    """Git, or an empty string when the repository is not there to be asked."""
+    proceso = subprocess.run(
+        ["git", *argumentos],  # noqa: S607 -- git esta en el PATH
+        cwd=str(RAIZ),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    return proceso.stdout if proceso.returncode == 0 else ""
+
+
+def _tocado_en_esta_ronda(artefacto: str) -> bool:
+    """True when round 102 authored the file: committed in its range, or dirty right now.
+
+    Two sources, because one is not enough and both are checkable: the commit that last touched
+    the path, and the working tree while the ledger is being built. A file whose last commit is
+    from round 101 and that is clean belongs to round 101, whatever the path is.
+    """
+    if not (RAIZ / artefacto).is_file():
+        return False
+    sucio = _git("status", "--porcelain", "--", artefacto)
+    if sucio.strip():
+        return True
+    ultimo = _git("log", "-1", "--format=%H", "--", artefacto).strip()
+    if not ultimo:
+        return False
+    dentro = _git("rev-list", f"{BASE_DE_LA_RONDA}..HEAD")
+    return ultimo in set(dentro.split())
+
 
 def _estado(artefacto: str) -> str:
-    """True when this round wrote the artefact and it exists (R51, R159)."""
-    if artefacto not in ARTEFACTOS_DE_ESTA_RONDA:
-        return "abierto"
-    return "cerrado" if (RAIZ / artefacto).is_file() else "abierto"
+    """Closed when this round wrote the artefact, created or rewritten (R51, R159)."""
+    if artefacto in CREADOS_DE_ESTA_RONDA:
+        return "cerrado" if (RAIZ / artefacto).is_file() else "abierto"
+    if artefacto in MODIFICADOS_DE_ESTA_RONDA:
+        return "cerrado" if _tocado_en_esta_ronda(artefacto) else "abierto"
+    return "abierto"
 
 
 def libro() -> dict[str, Any]:
