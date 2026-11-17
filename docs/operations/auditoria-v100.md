@@ -109,7 +109,7 @@ The round-99 artefact **is not rewritten** (R123): the corrected figure is publi
 
 ## 7 · Census 4b · artefacts nobody reads (R159)
 
-**70 of 344 artefacts** of `examples/`
+**70 of 350 artefacts** of `examples/`
 do not appear by name in any script. The list is public, not a count:
 
 - `calidad-banco-v93-tope256.json`
@@ -149,17 +149,24 @@ An alphabetical order of debts is the most expensive way of paying none of them.
 
 | debt | margin | cost (h) | margin/h | item |
 | --- | ---: | ---: | ---: | --- |
-| the confidence contract | **+2,1453** | 24,0 | 0,0894 | `capacidad_solo_tejido` |
+| the confidence contract | **+3,0000** | 24,0 | 0,1250 | `capacidad_solo_tejido` |
 | `versatilidad`, second specialist | **+2,0000** | 8,0 | 0,2500 | `versatilidad` |
 | the physical nodes (Jetson) | **+3,3333** | 16,0 | 0,2083 | `nodos_fisicos` |
 | `tokens_por_tarea` | **+1,8590** | 12,0 | 0,1549 | `tokens_por_tarea` |
 | the compound bank | **+3,9836** | 40,0 | 0,0996 | `tareas_compuestas_resueltas` |
-| `ttft_p50` + `streaming_first` | **+0,5884** | 6,0 | 0,0981 | both |
+| `ttft_p50` (and `streaming_first` apart) | **+0,3571** | 6,0 | 0,0595 | `ttft_p50` |
 | the coverage and cost bank | **+4,0000** | 60,0 | 0,0667 | `cobertura_coste` |
 | the harness (does not score) | **0,0000** | 8,0 | 0,0000 | none |
 
 **The harness scores zero and is at the top of the day-one list anyway**, because it is what
 the multi-node deployment will need and it does not compete for tokens with any item.
+
+> **Two figures here were wrong in the first version, and the debt table caught them.**
+> `capacidad_solo_tejido` was published at **2,1453** — the measured gain of the
+> composition *strategy*, not the item's margin, which is **3,0000**. And `ttft_p50` was
+> published at 0,5884, the sum of two items, under a row that prices only one.
+> Two numbers for one concept is the defect R123 names, and it was found by
+> `scripts/deuda-v100.py` reading the live formula while this document read its prose.
 
 ## 10 · What the audit found, in one line
 
