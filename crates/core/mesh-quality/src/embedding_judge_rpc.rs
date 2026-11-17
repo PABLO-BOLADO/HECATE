@@ -628,6 +628,33 @@ impl QualityEvaluator for EmbeddingJudgeClient {
             None => self.reserva.score(prompt, response),
         }
     }
+
+    /// The state of the sidecar **without starting it**, and the two counters.
+    ///
+    /// [`Self::estado`] starts a lazy sidecar on purpose; this must not, because `/health` calls
+    /// it and a health check that loads a model would turn every probe into seconds of work. A
+    /// client whose start is still pending reports `sin_intentar`, which is the truth.
+    fn informe(&self) -> Option<crate::quality::InformeDelJuez> {
+        let pendiente = self
+            .pendiente
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .is_some();
+        let estado = if pendiente {
+            "sin_intentar"
+        } else {
+            self.estado
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .etiqueta()
+        };
+        Some(crate::quality::InformeDelJuez {
+            juez: "embeddings",
+            estado,
+            servidas: self.servidas(),
+            caidas: self.caidas(),
+        })
+    }
 }
 
 #[cfg(test)]

@@ -1521,6 +1521,18 @@ pub struct PromptRequest {
     pub protocol_version: Option<u32>,
 }
 
+/// The cancellable requests of a node: every handle registered under an id, each with the
+/// ticket of the registration that put it there.
+///
+/// # Why a list per id (prompt 102-bis)
+///
+/// It used to be one handle per id. Two requests in flight with the same id —two origins whose
+/// counters coincide, or a client that reuses an id— made the second `insert` overwrite the
+/// first handle: one cancellation aborted one request, and the other could no longer be
+/// cancelled by anybody. Round 101 made the ids of honest origins distinct; this makes a
+/// repeated id harmless on the node that receives it, whoever sends it.
+type EnVuelo = BTreeMap<String, Vec<(u64, tokio::task::AbortHandle)>>;
+
 /// Cuerpo de `POST /v1/cancel`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CancelRequest {
@@ -1639,7 +1651,7 @@ pub struct IngressState {
     /// `Mutex` y no el de Tokio porque se tiene el candado durante dos operaciones síncronas
     /// (insertar y quitar) y nunca durante un `await`: usar el de Tokio aquí sólo añadiría una
     /// espera que no protege nada.
-    in_flight: Arc<std::sync::Mutex<BTreeMap<String, tokio::task::AbortHandle>>>,
+    in_flight: Arc<std::sync::Mutex<EnVuelo>>,
     /// Peticiones de cancelación aceptadas por el par, contadas al enviarlas.
     remote_cancels_sent: Arc<std::sync::atomic::AtomicU64>,
     /// Cuánto se espera a que el gossip traiga al experto que falta.
@@ -3022,50 +3034,76 @@ impl IngressState {
     /// Peticiones registradas ahora mismo como cancelables.
     #[must_use]
     pub fn in_flight_len(&self) -> usize {
-        self.in_flight.lock().map_or(0, |guard| guard.len())
+        self.in_flight
+            .lock()
+            .map_or(0, |guard| guard.values().map(Vec::len).sum())
     }
 
     /// Registra una petición en vuelo para poder cancelarla después.
-    fn register_in_flight(&self, request_id: &str, handle: tokio::task::AbortHandle) {
+    ///
+    /// Returns the ticket of this registration: [`Self::forget_in_flight`] needs it to remove
+    /// **this** request and not another one that happens to share its id.
+    fn register_in_flight(&self, request_id: &str, handle: tokio::task::AbortHandle) -> u64 {
+        static SIGUIENTE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        let resguardo = SIGUIENTE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         // Si el candado está envenenado se pierde la capacidad de cancelar esa petición, no la
         // petición: se sigue sirviendo y sólo se pierde la limpieza. Tirar el ingress por esto
         // sería peor que el problema.
         if let Ok(mut guard) = self.in_flight.lock() {
-            guard.insert(request_id.to_owned(), handle);
+            guard
+                .entry(request_id.to_owned())
+                .or_default()
+                .push((resguardo, handle));
+        }
+        resguardo
+    }
+
+    /// Quita **esta** petición del registro (terminó o la cancelaron), y sólo ésta.
+    fn forget_in_flight(&self, request_id: &str, resguardo: u64) {
+        if let Ok(mut guard) = self.in_flight.lock()
+            && let Some(registradas) = guard.get_mut(request_id)
+        {
+            registradas.retain(|(propio, _)| *propio != resguardo);
+            if registradas.is_empty() {
+                guard.remove(request_id);
+            }
         }
     }
 
-    /// Quita una petición del registro (terminó o la cancelaron).
-    fn forget_in_flight(&self, request_id: &str) {
-        if let Ok(mut guard) = self.in_flight.lock() {
-            guard.remove(request_id);
-        }
-    }
-
-    /// Aborta la petición indicada. Devuelve `true` si estaba en vuelo.
+    /// Aborta **todas** las peticiones en vuelo con ese identificador. Devuelve `true` si había
+    /// alguna.
     ///
     /// Abortar la tarea cancela el futuro en su siguiente punto de suspensión, lo que cierra su
     /// conexión y libera su sitio en el semáforo. **Lo que no garantiza es detener el cómputo del
     /// motor**: si la petición está esperando una respuesta HTTP de `llama.cpp`, ese proceso siguió
     /// trabajando y abortar aquí sólo deja de escuchar. Con un motor en proceso (el `mock`) sí se
     /// detiene de verdad. La diferencia está declarada en la documentación del módulo.
+    ///
+    /// With a repeated id every request under it is aborted: a cancellation names an id, and
+    /// leaving one of them running and uncancellable was the defect.
     pub fn cancel(&self, request_id: &str) -> bool {
-        let handle = self
+        let registradas = self
             .in_flight
             .lock()
             .ok()
-            .and_then(|mut guard| guard.remove(request_id));
-        if let Some(handle) = handle {
-            handle.abort();
-            debug!(request_id, "petición cancelada por indicación de un par");
-            true
-        } else {
+            .and_then(|mut guard| guard.remove(request_id))
+            .unwrap_or_default();
+        if registradas.is_empty() {
             debug!(
                 request_id,
                 "cancelación para una petición que ya no está en vuelo"
             );
-            false
+            return false;
         }
+        for (_, handle) in &registradas {
+            handle.abort();
+        }
+        debug!(
+            request_id,
+            abortadas = registradas.len(),
+            "petición cancelada por indicación de un par"
+        );
+        true
     }
 
     /// Procesa `POST /v1/cancel`.
@@ -5815,6 +5853,16 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
             // Layer 5, with its rate and its denominator (R199): what it could review, what it
             // fired on, what it sent, and the thresholds it applies with their percentile.
             "review": state.revision.a_json(),
+            // Which judge is really scoring. A node whose sidecar did not start scores with
+            // Jaccard, another judge, and that score feeds the routing: it has to be readable
+            // here, not only in a counter nobody publishes. `null` for a judge that cannot fall
+            // back.
+            "judge": state.evaluator.informe().map(|informe| serde_json::json!({
+                "name": informe.juez,
+                "state": informe.estado,
+                "served": informe.servidas,
+                "fallbacks": informe.caidas,
+            })),
             // The version of the text contract this node speaks (D4).
             "protocol_version": VERSION_DEL_PROTOCOLO,
             // La coherencia de R80 medida **en caliente**: `utilizado / disponible`. El numerador
@@ -6044,9 +6092,9 @@ async fn completar_y_registrar(
     };
     let task_state = Arc::clone(state);
     let handle = tokio::spawn(async move { task_state.complete(parsed).await });
-    state.register_in_flight(&request_id, handle.abort_handle());
+    let resguardo = state.register_in_flight(&request_id, handle.abort_handle());
     let outcome = handle.await;
-    state.forget_in_flight(&request_id);
+    state.forget_in_flight(&request_id, resguardo);
     match outcome {
         Ok(pair) => pair,
         Err(error) if error.is_cancelled() => (

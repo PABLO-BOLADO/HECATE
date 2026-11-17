@@ -55,6 +55,32 @@
 pub trait QualityEvaluator: Send + Sync + std::fmt::Debug {
     /// Puntúa `response` como contestación a `prompt`.
     fn score(&self, prompt: &str, response: &str) -> f32;
+
+    /// What this judge can say about **which judge is really scoring**, for an operator.
+    ///
+    /// `None` for a judge that is always itself. A judge that can fall back to another one
+    /// —the embedding client falls back to Jaccard when its sidecar is absent— returns its state
+    /// and its counters, so that the node can publish them: two nodes that score the same answer
+    /// with different judges must be told apart by something an operator can read.
+    ///
+    /// It must not start anything and must not block: it is called from `/health`.
+    fn informe(&self) -> Option<InformeDelJuez> {
+        None
+    }
+}
+
+/// The state of a judge that can fall back, as [`QualityEvaluator::informe`] reports it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct InformeDelJuez {
+    /// Stable name of the judge the node was configured with.
+    pub juez: &'static str,
+    /// Stable label of its state. For the embedding judge: `sin_intentar`, `disponible`,
+    /// `no_arranco` or `caido`.
+    pub estado: &'static str,
+    /// Scores given by the configured judge.
+    pub servidas: u64,
+    /// Scores that fell back to the reserve judge.
+    pub caidas: u64,
 }
 
 /// Cuánto pesa la longitud en la puntuación del [`MockEvaluator`].
