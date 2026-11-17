@@ -31,7 +31,9 @@ use std::time::Duration;
 
 use bis_comun::{Nodo, ServidorFalso, arrancar, completar, salud, servidor_falso_que_contesta};
 
-const PLAZO: Duration = Duration::from_secs(20);
+/// Longer than the node's own judge deadline (30 s): the first score starts the embedding
+/// sidecar, and with the whole workspace running that start has taken more than 20 s.
+const PLAZO: Duration = Duration::from_secs(90);
 /// `cableado::UMBRAL_REVISION`.
 const UMBRAL_REVISION: f64 = 0.7;
 /// Forwarded answers per test.

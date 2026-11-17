@@ -58,6 +58,38 @@ pub const UMBRAL_REVISION_NOTA: f64 = 0.389_823;
 /// [`PERCENTIL_DE_REVISION`]th percentile on the bank. Dimensionless, in `(0, 1]`.
 pub const UMBRAL_REVISION_CONFIANZA: f64 = 0.718_241;
 
+/// Two reviewer candidates whose historical quality differs by no more than this are **tied**.
+///
+/// The quality of a peer is a mean of judge scores in `[0, 1]`. One hundredth is below what the
+/// judge resolves between two answers, so a difference that small is not a reason to send every
+/// review to the same cell.
+pub const EMPATE_DE_REVISOR: f32 = 0.01;
+
+/// The place, among `empatadas` tied candidates, that the request `identidad` rotates to.
+///
+/// # Why a hash and not a counter or a history
+///
+/// With three cells of equal skill and quality the choice fell on the first by name, always: 36 of
+/// 36 reviews went to one cell. The tie is broken by the **request**, not by what the node
+/// remembers: the first eight bytes of the SHA-256 of the request's identity, as a big-endian
+/// integer, modulo the number of tied candidates. The same request always rotates to the same
+/// place —it is reproducible, not random— and nothing is learnt from past answers, so this is not
+/// a router: it only decides among candidates the declared order already left equal.
+///
+/// Returns `None` when there is nobody to choose from.
+#[must_use]
+pub fn rotacion_de_revisor(identidad: &str, empatadas: usize) -> Option<usize> {
+    use sha2::{Digest, Sha256};
+    if empatadas == 0 {
+        return None;
+    }
+    let huella = Sha256::digest(identidad.as_bytes());
+    let mut cabeza = [0_u8; 8];
+    cabeza.copy_from_slice(&huella[..8]);
+    let cuantas = u64::try_from(empatadas).ok()?;
+    usize::try_from(u64::from_be_bytes(cabeza) % cuantas).ok()
+}
+
 /// Las cinco capas, contadas.
 ///
 /// Se publica en `/health` bajo `tissue.bus`. Un operador que vea `state_sync: 0` después de una

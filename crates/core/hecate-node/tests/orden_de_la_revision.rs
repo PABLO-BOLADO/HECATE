@@ -23,7 +23,9 @@ use std::time::Duration;
 
 use bis_comun::{arrancar, completar, salud, servidor_falso_que_contesta};
 
-const PLAZO: Duration = Duration::from_secs(20);
+/// Longer than the node's own judge deadline (30 s): the first score starts the embedding
+/// sidecar, and with the whole workspace running that start has taken more than 20 s.
+const PLAZO: Duration = Duration::from_secs(90);
 /// Answers forwarded to each of the two peers.
 const POR_PAR: usize = 6;
 const TAREA: &str = "r20";

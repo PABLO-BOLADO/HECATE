@@ -3531,6 +3531,9 @@ impl IngressState {
     async fn complete_con_notas(&self, request: PromptRequest) -> (u16, serde_json::Value) {
         let prompt = request.prompt.clone();
         let es_revision = request.es_revision;
+        // What identifies this request when a tie between reviewers has to be broken: the id the
+        // client gave it, or its prompt when it gave none.
+        let identidad = request.request_id.clone().unwrap_or_else(|| prompt.clone());
         let (status, value) = self.complete_sin_puntuar(request).await;
         // The answer is scored **first**. Layer 5 used to run before this line: it read a
         // `quality_score` that did not exist yet, fell to the constant 0.5, and fired on every
@@ -3542,7 +3545,7 @@ impl IngressState {
         // omisión —eso sería una política nueva— pero la petición viaja y queda contada en
         // `/health`. Una petición que ya es una revisión no pide otra.
         if !es_revision {
-            self.revisar_capa5(&prompt, status, &value);
+            self.revisar_capa5(&identidad, &prompt, status, &value);
         }
         (status, value)
     }
@@ -3605,7 +3608,7 @@ impl IngressState {
     /// client that waits for the answer does not pay for the review. The reviewer's reply does
     /// not change the answer —applying it is a policy this layer does not have— but the request
     /// travels, and `/health.tissue.review` says how many were sent and how many were answered.
-    fn revisar_capa5(&self, prompt: &str, status: u16, value: &serde_json::Value) {
+    fn revisar_capa5(&self, identidad: &str, prompt: &str, status: u16, value: &serde_json::Value) {
         if status >= 400 {
             return;
         }
@@ -3616,7 +3619,7 @@ impl IngressState {
         };
         // El revisor se elige por **skill declarada**, no por el alfabeto (T31 de la ronda 101).
         // Si no hay ninguna otra célula, no hay a quién preguntar: no es una oportunidad.
-        let Some(revisor) = self.elegir_revisor() else {
+        let Some(revisor) = self.elegir_revisor(identidad) else {
             return;
         };
         LibroDeRevision::sumar(&self.revision.oportunidades);
@@ -3698,8 +3701,14 @@ impl IngressState {
     ///
     /// Se publica para que el test pueda comprobar la **distribución** y no solo que hay revisor:
     /// con tres células, una elección alfabética da el 100 % a una y esta tiene que dar más de una.
+    ///
+    /// The candidates that share the first place —same declared skill, quality within
+    /// [`crate::cableado::EMPATE_DE_REVISOR`] of the best— are tied, and the tie is broken by
+    /// `identidad`, the identity of the request, through
+    /// [`crate::cableado::rotacion_de_revisor`]. The order used to end in the name of the cell, so
+    /// three equal cells sent every review to the first by alphabet.
     #[must_use]
-    fn elegir_revisor(&self) -> Option<String> {
+    fn elegir_revisor(&self, identidad: &str) -> Option<String> {
         let calidades = self.reliability.calidades();
         let candidatas: Vec<(String, f32)> = calidades
             .iter()
@@ -3731,7 +3740,17 @@ impl IngressState {
                 .then_with(|| b.1.total_cmp(&a.1))
                 .then_with(|| a.0.cmp(&b.0))
         });
-        ordenadas.first().map(|(celula, _)| celula.clone())
+        let (primera, mejor) = ordenadas.first().map(|(celula, nota)| (celula, *nota))?;
+        let empatadas: Vec<&String> = ordenadas
+            .iter()
+            .filter(|(celula, nota)| {
+                comparte(celula) == comparte(primera)
+                    && (mejor - nota).abs() <= crate::cableado::EMPATE_DE_REVISOR
+            })
+            .map(|(celula, _)| celula)
+            .collect();
+        let turno = crate::cableado::rotacion_de_revisor(identidad, empatadas.len())?;
+        empatadas.get(turno).map(|celula| (*celula).clone())
     }
 
     /// Añade `quality_score` a una respuesta correcta, si la puntuación está encendida.
@@ -6536,21 +6555,66 @@ mod tests {
             .reliability
             .registrar_calidad_con_prompt_y_nota("zzz-par", "p", nota(0.40));
 
-        let elegido = state.elegir_revisor().expect("hay tres candidatas");
+        let elegido = state
+            .elegir_revisor("peticion")
+            .expect("hay tres candidatas");
         assert_eq!(
             elegido, "mzz-par",
             "el revisor tiene que ser el de mayor calidad, no el primero por alfabeto: se eligio \
              `{elegido}`"
         );
 
-        // Y la distribución sobre las tres no puede estar toda en una: si se preguntara a las tres
-        // por un empate de calidad, el reparto tiene que abrirse.
-        let elegidos: std::collections::BTreeSet<String> =
-            (0..3).filter_map(|_| state.elegir_revisor()).collect();
-        assert!(
-            !elegidos.is_empty(),
-            "el reparto de revisiones esta vacio: nadie revisa"
+        // Without a tie the request does not matter: the best cell reviews whatever is asked.
+        let elegidos: std::collections::BTreeSet<String> = (0..12)
+            .filter_map(|indice| state.elegir_revisor(&format!("peticion-{indice}")))
+            .collect();
+        assert_eq!(
+            elegidos.into_iter().collect::<Vec<_>>(),
+            vec!["mzz-par".to_owned()],
+            "sin empate, la peticion no cambia quien revisa"
         );
+    }
+
+    #[test]
+    fn un_empate_de_revisores_se_reparte_por_la_peticion_y_se_repite_igual() {
+        // D6. Three cells of the same quality and no declared skill: the old order ended in the
+        // name, so all the reviews went to `par-a`. Twelve requests have to open the distribution,
+        // none above 0.60, and the same twelve have to give the same distribution again.
+        let state = state_with(None, NodeRegistry::default());
+        let nota = |valor: f32| mesh_router::Nota::de_referencia(valor);
+        for clave in ["par-a", "par-b", "par-c"] {
+            state
+                .reliability
+                .registrar_calidad_con_prompt_y_nota(clave, "p", nota(0.5));
+        }
+        let reparto = || -> BTreeMap<String, u32> {
+            let mut cuentas = BTreeMap::new();
+            for indice in 0..12 {
+                let elegido = state
+                    .elegir_revisor(&format!("revision-{indice}"))
+                    .expect("hay tres candidatas");
+                *cuentas.entry(elegido).or_insert(0) += 1;
+            }
+            cuentas
+        };
+        let primero = reparto();
+        println!("bis-103: reparto de 12 revisiones entre tres empatadas: {primero:?}");
+        assert_eq!(
+            primero,
+            reparto(),
+            "la misma peticion elige al mismo revisor"
+        );
+        assert!(primero.len() > 1, "todas a la misma: {primero:?}");
+        let maxima = primero.values().copied().max().unwrap_or(0);
+        assert!(
+            f64::from(maxima) / 12.0 <= 0.60,
+            "una celula se lleva mas de 0,60 de las revisiones: {primero:?}"
+        );
+        // A cell clearly below the tie does not enter the rotation.
+        state
+            .reliability
+            .registrar_calidad_con_prompt_y_nota("par-peor", "p", nota(0.1));
+        assert!(!reparto().contains_key("par-peor"));
     }
 
     #[test]
@@ -6579,7 +6643,7 @@ mod tests {
             .unwrap_or_else(PoisonError::into_inner)
             .insert("par-otra-skill".to_owned(), SkillTag::new("code"));
 
-        let elegido = state.elegir_revisor().expect("hay candidatas");
+        let elegido = state.elegir_revisor("peticion").expect("hay candidatas");
         assert_eq!(
             elegido, "par-misma-skill",
             "la skill declarada manda sobre la calidad historica: se eligio `{elegido}`"
