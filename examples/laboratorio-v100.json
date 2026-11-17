@@ -1,0 +1,132 @@
+{
+ "_about": "R192: los cuatro brazos del laboratorio, declarados antes de encender ninguno, con las cinco cifras que cada uno debe y un control negativo que puede perder",
+ "_generated_by": "python scripts/laboratorio-v100.py --declara",
+ "ronda": 100,
+ "tickets": [
+  "T59",
+  "T60"
+ ],
+ "generaciones": 0,
+ "por_que_antes_de_encender": "un brazo que se define despues de ver el agregado se define para que gane. El control negativo se declara aqui precisamente porque se espera que pierda",
+ "brazos": [
+  {
+   "brazo": "A · una celula en la GPU",
+   "n_celulas": 1,
+   "donde": [
+    "gpu"
+   ],
+   "motor": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\Release\\llama-server.exe",
+   "reparto": "todo el modelo en la tarjeta, `n_gpu_layers` = todas las capas",
+   "que_prueba": "la referencia: el agregado de un solo proceso es el techo del sistema",
+   "sobrecoste_esperado_pct": 0.0,
+   "tokens_s_individual": null,
+   "tokens_s_agregado": null,
+   "sobrecoste_pct": null,
+   "medido": false,
+   "que_falta": "encender los dos motores y contar tokens durante una ventana fija; `python scripts/laboratorio-v100.py --mide` (T49)"
+  },
+  {
+   "brazo": "B · una celula en la CPU",
+   "n_celulas": 1,
+   "donde": [
+    "cpu"
+   ],
+   "motor": "C:\\hecate-engines\\llama.cpp\\build\\bin\\llama-server.exe",
+   "reparto": "cero capas en la tarjeta; el modelo entero en RAM",
+   "que_prueba": "que el brazo A mide la GPU y no la suerte: si B y A dan lo mismo, lo que se mide es el proceso y no el silicio",
+   "sobrecoste_esperado_pct": 0.0,
+   "tokens_s_individual": null,
+   "tokens_s_agregado": null,
+   "sobrecoste_pct": null,
+   "medido": false,
+   "que_falta": "encender los dos motores y contar tokens durante una ventana fija; `python scripts/laboratorio-v100.py --mide` (T49)"
+  },
+  {
+   "brazo": "C · dos celulas, GPU y CPU a la vez",
+   "n_celulas": 2,
+   "donde": [
+    "gpu",
+    "cpu"
+   ],
+   "motor": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\Release\\llama-server.exe + C:\\hecate-engines\\llama.cpp\\build\\bin\\llama-server.exe",
+   "reparto": "un proceso por pieza de silicio, sin compartir VRAM",
+   "que_prueba": "si dos celulas en silicios distintos superan a la mejor sola. Comparten RAM, bus y planificador, y por eso el agregado puede BAJAR",
+   "sobrecoste_esperado_pct": null,
+   "por_que_el_sobrecoste_no_se_estima": "estimarlo seria publicar una prediccion como si fuera una medida. Se mide o se declara que no se midio",
+   "tokens_s_individual": null,
+   "tokens_s_agregado": null,
+   "sobrecoste_pct": null,
+   "medido": false,
+   "que_falta": "encender los dos motores y contar tokens durante una ventana fija; `python scripts/laboratorio-v100.py --mide` (T49)"
+  },
+  {
+   "brazo": "D · dos celulas en la misma GPU",
+   "n_celulas": 2,
+   "donde": [
+    "gpu",
+    "gpu"
+   ],
+   "motor": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\Release\\llama-server.exe x2",
+   "reparto": "dos procesos repartiendose 6 GB de VRAM y el mismo bus",
+   "que_prueba": "**el control negativo del laboratorio**: es el brazo con mas papeletas de empeorar el agregado, y si mejora, el cuello no era la tarjeta",
+   "sobrecoste_esperado_pct": null,
+   "control_negativo": true,
+   "tokens_s_individual": null,
+   "tokens_s_agregado": null,
+   "sobrecoste_pct": null,
+   "medido": false,
+   "que_falta": "encender los dos motores y contar tokens durante una ventana fija; `python scripts/laboratorio-v100.py --mide` (T49)"
+  }
+ ],
+ "cuantos": 4,
+ "control_negativo": "D · dos celulas en la misma GPU",
+ "el_experimento_que_decide": "C contra A: si dos celulas en silicios distintos no superan a la mejor sola, el paralelismo no compra agregado en esta maquina y se publica sin adornos",
+ "lo_que_esto_no_mide": "energia, temperatura ni vatios por token. El laboratorio mide tokens por segundo y su sobrecoste, nada mas",
+ "inventario": [
+  {
+   "pieza": "cpu",
+   "presente": true,
+   "puede_ejecutar_hoy": true,
+   "binario": {
+    "ruta": "C:\\hecate-engines\\llama.cpp\\build\\bin\\llama-server.exe",
+    "existe": true,
+    "tamano_bytes": 19430688,
+    "como_se_comprueba": "existencia del fichero; `--list-devices` arranca el servidor en esta compilacion y se queda colgado, asi que no se usa como sonda"
+   },
+   "estado": "medido",
+   "comando": "C:\\hecate-engines\\llama.cpp\\build\\bin\\llama-server.exe"
+  },
+  {
+   "pieza": "gpu",
+   "presente": true,
+   "puede_ejecutar_hoy": true,
+   "binario": {
+    "ruta": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\Release\\llama-server.exe",
+    "existe": true,
+    "tamano_bytes": 10752,
+    "como_se_comprueba": "existencia del fichero; `--list-devices` arranca el servidor en esta compilacion y se queda colgado, asi que no se usa como sonda"
+   },
+   "runtime_cuda_presente": true,
+   "runtime_cuda": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.5\\bin\\x64",
+   "estado": "medido",
+   "comando": "C:\\hecate-engines\\llama.cpp\\build-gpu\\bin\\Release\\llama-server.exe",
+   "aviso": "sin el runtime de CUDA en el PATH el motor muere con -1073741515 sin decir por que"
+  },
+  {
+   "pieza": "igpu",
+   "presente": true,
+   "puede_ejecutar_hoy": false,
+   "estado": "Absent",
+   "comando": "cmake -B build-sycl -DGGML_SYCL=ON",
+   "por_que_no_esta_medido": "no hay compilacion SYCL ni Vulkan de este motor en la maquina. El inventario lo declara Absent con el comando que lo intentaria; no se simula un backend (R10)"
+  },
+  {
+   "pieza": "npu",
+   "presente": true,
+   "puede_ejecutar_hoy": false,
+   "estado": "Absent",
+   "comando": "python -c \"import openvino\"",
+   "por_que_no_esta_medido": "OpenVINO no esta instalado y la NPU Intel AI Boost no expone sus TOPS por una ruta que este repositorio sepa leer. `Absent` con su comando, no una cifra estimada"
+  }
+ ]
+}
