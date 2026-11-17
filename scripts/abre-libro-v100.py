@@ -32,7 +32,7 @@ FASES = {
             (
                 "T1",
                 "the thirteen figures, reproduced one by one",
-                "python scripts/check-metrics.py",
+                "python scripts/check_metrics.py",
                 1.0,
             ),
             (
