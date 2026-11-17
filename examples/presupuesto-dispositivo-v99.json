@@ -1,0 +1,202 @@
+{
+ "_que_es": "El presupuesto de dispositivo de la fase 14: lo que el sistema se reserva antes de que una celula reciba nada, y lo asignable que queda. Las cifras de partida son las que la fase 11 ya midio en examples/silicio-v99.json; aqui no se re-mide nada (R14).",
+ "_generated_by": "python scripts/dispositivo-v99.py --presupuesto",
+ "ronda": 99,
+ "fase": 14,
+ "tickets": [
+  "T119"
+ ],
+ "presupuesto_de_dispositivo": {
+  "total_del_equipo": {
+   "vram_mib": 6113,
+   "ram_gb": 63.49,
+   "hilos_fisicos": 16,
+   "hilos_logicos": 16,
+   "smt": false,
+   "source": "Measured",
+   "medido_en": "examples/silicio-v99.json, fase 11"
+  },
+  "reservado_al_sistema": {
+   "vram_mib": 1500,
+   "ram_gb": 32.0,
+   "hilos": 4,
+   "por_que": "el escritorio, el navegador de este agente y el propio compilador compiten por los mismos recursos. Una celula que deja la maquina inservible no es latente: es un cierre a la fuerza.",
+   "source": "Declared"
+  },
+  "asignable_a_las_celulas": {
+   "vram_mib": 4613,
+   "ram_gb": 31.49,
+   "hilos": 12,
+   "la_resta_ejecutada": "6113 - 1500 = 4613 MiB · 63.49 - 32.0 = 31.49 GB · 16 - 4 = 12 hilos"
+  },
+  "lo_impone_algun_codigo": false,
+  "por_que_no_lo_impone": "`host_guard.rs` decide Continue/Downgrade/Pause con umbrales 0,70/0,80/0,85 sobre un `current_load` que le pasa quien llama, y su propio docstring registra que no impone limites del sistema operativo (cgroups, Job Objects, nice). El presupuesto se **mide**, no se garantiza."
+ },
+ "fecha": "2026-11-16",
+ "antes": {
+  "ram": {
+   "medido": true,
+   "total_gb": 63.49,
+   "libre_gb": 28.39,
+   "en_uso_gb": 35.1,
+   "carga": 0.5528,
+   "source": "Measured"
+  },
+  "cpu": {
+   "medido": true,
+   "carga": 0.4678,
+   "source": "Measured"
+  },
+  "vram": {
+   "medido": true,
+   "total_mib": 6113,
+   "usado_mib": 0,
+   "libre_mib": 5876,
+   "carga": 0.0,
+   "source": "Measured"
+  },
+  "trabajo_fijo": {
+   "muestras": 5,
+   "mediana_ms": 15.58,
+   "minimo_ms": 15.35,
+   "maximo_ms": 15.82,
+   "rango_pct": 3.09
+  }
+ },
+ "durante": {
+  "ram": {
+   "medido": true,
+   "total_gb": 63.49,
+   "libre_gb": 27.53,
+   "en_uso_gb": 35.96,
+   "carga": 0.5664,
+   "source": "Measured"
+  },
+  "cpu": {
+   "medido": true,
+   "carga": 0.5543,
+   "source": "Measured"
+  },
+  "vram": {
+   "medido": true,
+   "total_mib": 6113,
+   "usado_mib": 508,
+   "libre_mib": 5369,
+   "carga": 0.0831,
+   "source": "Measured"
+  },
+  "trabajo_fijo": {
+   "muestras": 3,
+   "mediana_ms": 18.49,
+   "minimo_ms": 18.4,
+   "maximo_ms": 19.5,
+   "rango_pct": 5.94
+  }
+ },
+ "despues": {
+  "ram": {
+   "medido": true,
+   "total_gb": 63.49,
+   "libre_gb": 28.81,
+   "en_uso_gb": 34.68,
+   "carga": 0.5462,
+   "source": "Measured"
+  },
+  "cpu": {
+   "medido": true,
+   "carga": 0.2938,
+   "source": "Measured"
+  },
+  "vram": {
+   "medido": true,
+   "total_mib": 6113,
+   "usado_mib": 0,
+   "libre_mib": 5876,
+   "carga": 0.0,
+   "source": "Measured"
+  }
+ },
+ "saturacion": {
+  "peticiones": 48,
+  "contestadas": 48,
+  "tokens": 2304,
+  "segundos": 12.573,
+  "tokens_por_s": 183.25
+ },
+ "hilos": {
+  "fisicos": 16,
+  "al_engine": 12,
+  "al_operador": 4,
+  "por_que": "el engine recibe los fisicos menos la reserva. Los logicos no se usan: `hal.rs` dice que son nucleos fisicos, y el 255H no tiene SMT, asi que aqui coinciden."
+ },
+ "guardia": {
+  "umbrales_declarados": {
+   "cpu_downgrade": 0.7,
+   "memoria_downgrade": 0.8,
+   "cpu_pausa": 0.85,
+   "memoria_pausa": 0.9,
+   "cpu_del_proceso": 0.6,
+   "histéresis": 0.1
+  },
+  "cpu_medida_bajo_carga": 0.5543,
+  "ram_medida_bajo_carga": 0.5664,
+  "que_haria_el_guardia": "Continue"
+ },
+ "p7": {
+  "criterio": "la RAM libre no baja de la reserva, la VRAM libre no baja de la reserva, y el trabajo fijo no se estira mas del 50.0 % de su mediana en reposo",
+  "ram_libre_gb": 27.53,
+  "ram_reservada_gb": 32.0,
+  "ram_cumple": false,
+  "vram_libre_mib": 5369,
+  "vram_reservada_mib": 1500,
+  "vram_cumple": true,
+  "trabajo_fijo_en_reposo_ms": 15.58,
+  "trabajo_fijo_bajo_carga_ms": 18.49,
+  "resolucion_ms": 0.47,
+  "estiron_ms": 2.91,
+  "estiron_pct": 18.68,
+  "umbral_del_escritorio_pct": 50.0,
+  "por_que_ese_umbral": "es politica, no medicion. Un escritorio que pierde mas de la mitad de su latencia de planificacion no esta respondiendo; por debajo, es carga de fondo. El porcentaje medido se publica al lado para que se pueda discutir el umbral.",
+  "el_estiron_es_medible": true,
+  "escritorio_cumple": true,
+  "veredicto": "no_cumple",
+  "motivos": [
+   "la RAM libre bajo de la reserva: 27.53 GB < 32.0 GB"
+  ],
+  "lo_que_este_proxy_no_mide": "un hilo haciendo operaciones enteras no es un escritorio. No mide el navegador, ni el compositor grafico, ni la latencia de disco, ni la del teclado. Mide **latencia de planificacion** de una tarea de CPU, que es la unica parte de «la maquina sigue respondiendo» que se puede cronometrar sin una persona delante (R125)."
+ },
+ "descomposicion": {
+  "_que_es": "El coste de la celula, separado del estado basal del equipo. **No sustituye al veredicto de P7**: lo diagnostica.",
+  "ram": {
+   "en_uso_antes_gb": 35.1,
+   "en_uso_durante_gb": 35.96,
+   "coste_de_la_celula_gb": 0.86,
+   "reserva_gb": 32.0,
+   "libre_antes_gb": 28.39,
+   "veredicto_del_estricto": false,
+   "por_que_falla": "la reserva de 32 GB se declaro contra la RAM total del equipo, y este equipo ya tenia 35,1 GB en uso antes de encender nada: el escritorio del operador, el editor y el navegador del agente. **La celula no rompio la reserva; la encontro rota.**"
+  },
+  "vram": {
+   "usado_antes_mib": 0,
+   "usado_durante_mib": 508,
+   "coste_de_la_celula_mib": 508,
+   "reserva_mib": 1500,
+   "libre_durante_mib": 5369,
+   "veredicto_del_estricto": true
+  },
+  "cpu": {
+   "carga_antes": 0.4678,
+   "carga_durante": 0.5543,
+   "coste_de_la_celula": 0.0865,
+   "umbral_de_pausa": 0.85,
+   "veredicto": "la carga se quedo por debajo del umbral de pausa del guardia"
+  },
+  "la_lectura_marginal": {
+   "criterio": "la celula no sube la RAM en uso mas de lo que declara su reserva, ni la VRAM mas alla del presupuesto asignable",
+   "ram_cumple": true,
+   "vram_cumple": true,
+   "veredicto": "cumple",
+   "lo_que_esta_lectura_no_dice": "no dice que la maquina tenga margen. Dice que el coste de ESTA celula cupo en su presupuesto. Un equipo que ya esta al 55 % de RAM no tiene margen para tres."
+  }
+ }
+}
