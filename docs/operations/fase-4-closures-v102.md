@@ -147,9 +147,7 @@ at", not a state.
 **The state of the 68 is recounted after this fix**, and `python scripts/estado-ronda.py --ronda 102`
 is the command that says so. What the fix does **not** do is move a ticket from red to green: it makes
 the ledger able to say both.
-'
 
-Add-Content -Path "$env:TEMP\fase-4-closures-v102.md" -Encoding utf8 -Value @'
 ## 8 · How many times the gate ran (R186), and where that number lives
 
 **Five times, one per push, and two of them rejected.** The full list, with the commit and the count
@@ -191,3 +189,27 @@ single instant, and the number of gate runs is **one per push** as R186 requires
 attempt, or leaving the four gate numbers of a 181-step run in a document that still promised 176.
 Both are written down: the failed runs are in §8 with the step they died on, and the prose was fixed
 in `037d046` rather than the table being trimmed to match it.
+
+## 10 · A defect the gate does not look for, caught by the tag
+
+**The closing commit published this act with three lines of PowerShell inside it.** Appending §8
+through a shell heredoc leaked the heredoc's own delimiters into the document:
+
+```text
+'
+Add-Content -Path "$env:TEMP\fase-4-closures-v102.md" -Encoding utf8 -Value @'
+```
+
+**No gate step looks for that.** R178 measures the language by function words and the fragments are
+not Spanish; `check_metrics.py` reads numbers; `leer_acta` only parses rows beginning with a bold
+ticket. Eleven steps could have seen it and none was written to.
+
+**`tag-release.sh` found it**, and by accident: it refuses to tag when `git status --porcelain` is
+not empty, and the tree was dirty because the leak was **still uncommitted in the working copy** when
+the push went out. The check was written for a different reason -- a tag must point at exactly what
+the gate verified -- and it caught a document defect on the way.
+
+**What that says about the round:** the tag's clean-tree guard is doing work that a document linter
+should be doing, and the guard is the reason the leak is fixed rather than shipped. It is written
+here instead of quietly amended, because a document that talks about honesty while carrying shell
+fragments is the exact failure this round keeps finding one level up.
