@@ -38,6 +38,7 @@ import argparse
 import importlib.util
 import json
 import math
+import os
 import subprocess
 import sys
 import time
@@ -49,6 +50,10 @@ from typing import Final
 RAIZ: Final[Path] = Path(__file__).resolve().parent.parent
 BINARIO: Final[Path] = Path("C:/hecate-engines/llama.cpp/build-gpu/bin/Release/llama-server.exe")
 MODELOS: Final[Path] = Path("C:/hecate-engines/models")
+#: The CUDA runtime. Without it in the PATH the GPU build dies silently with
+#: `STATUS_DLL_NOT_FOUND` (3221225781): CUDA 13 leaves it in `bin\x64`, outside the system PATH.
+#: The same path and the same fix as `scripts/backend-v99.py`.
+CUDA_RUNTIME: Final[Path] = Path("C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.5/bin/x64")
 TAREAS: Final[Path] = RAIZ / "examples" / "judge-tasks.json"
 POOL: Final[Path] = RAIZ / "examples" / "pool-v103.json"
 CRUDO: Final[Path] = RAIZ / "examples" / "moe-v103-raw.json"
@@ -90,6 +95,14 @@ def _moe() -> dict[str, dict[str, object]]:
     return {str(c["id"]): c for c in celdas if c["tipo_de_modelo"] == "MoE"}
 
 
+def _entorno() -> dict[str, str]:
+    """The engine's environment, with the CUDA runtime in the `PATH`."""
+    entorno = dict(os.environ)
+    if CUDA_RUNTIME.exists():
+        entorno["PATH"] = f"{CUDA_RUNTIME};{CUDA_RUNTIME.parent};{entorno.get('PATH', '')}"
+    return entorno
+
+
 def arrancar(celula: dict[str, object]) -> subprocess.Popen[bytes]:
     """Starts the server for one cell and waits for `/health`."""
     capas = "999" if celula.get("dispositivo") == "gpu" else "0"
@@ -111,6 +124,7 @@ def arrancar(celula: dict[str, object]) -> subprocess.Popen[bytes]:
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        env=_entorno(),
     )
     limite = time.time() + ARRANQUE_S
     while time.time() < limite:

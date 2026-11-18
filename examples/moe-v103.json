@@ -1,0 +1,334 @@
+{
+ "_about": "T32/T33: the MoE of pool v103 on the sealed bank, beside the dense cells. The best cell is recomputed with the pool as it is, never read from a fixed figure",
+ "_generated_by": "python scripts/moe-v103.py --analiza",
+ "ronda": "103-bis",
+ "generaciones": 420,
+ "banco": {
+  "tareas": 140,
+  "fuente": "examples/judge-tasks.json"
+ },
+ "instrumento": "`acierta` of scripts/measure-pool-v89.py, the same for every cell",
+ "protocolo": {
+  "system": "Responde de forma breve y directa.",
+  "temperature": 0.0,
+  "seed": 7,
+  "max_tokens": 96,
+  "ctx_size": 2048,
+  "confianza": "exp(mean logprob)",
+  "peticiones": "sequential, one engine at a time"
+ },
+ "celulas": {
+  "llama-3.2-3b": {
+   "n": 140,
+   "aciertos": 59,
+   "acierto": 0.4214,
+   "por_categoria": {
+    "codigo": {
+     "n": 20,
+     "aciertos": 6,
+     "acierto": 0.3
+    },
+    "conocimiento": {
+     "n": 20,
+     "aciertos": 19,
+     "acierto": 0.95
+    },
+    "creatividad": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    },
+    "depuracion": {
+     "n": 20,
+     "aciertos": 1,
+     "acierto": 0.05
+    },
+    "matematicas": {
+     "n": 20,
+     "aciertos": 19,
+     "acierto": 0.95
+    },
+    "razonamiento": {
+     "n": 20,
+     "aciertos": 14,
+     "acierto": 0.7
+    },
+    "uso_herramientas": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    }
+   },
+   "tokens_por_tarea": 41.33,
+   "ms_p50": 4854.7,
+   "ms_p95": 15198.3,
+   "tipo": "densa",
+   "fuente": "examples/emergence-raw-v2.json",
+   "medida_en": "an earlier round, CPU build: its milliseconds are not comparable"
+  },
+  "smollm2-135m": {
+   "n": 140,
+   "aciertos": 8,
+   "acierto": 0.0571,
+   "por_categoria": {
+    "codigo": {
+     "n": 20,
+     "aciertos": 1,
+     "acierto": 0.05
+    },
+    "conocimiento": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    },
+    "creatividad": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    },
+    "depuracion": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    },
+    "matematicas": {
+     "n": 20,
+     "aciertos": 6,
+     "acierto": 0.3
+    },
+    "razonamiento": {
+     "n": 20,
+     "aciertos": 1,
+     "acierto": 0.05
+    },
+    "uso_herramientas": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    }
+   },
+   "tokens_por_tarea": 75.84,
+   "ms_p50": 8833.6,
+   "ms_p95": 10027.4,
+   "tipo": "densa",
+   "fuente": "examples/emergence-raw-v2.json",
+   "medida_en": "an earlier round, CPU build: its milliseconds are not comparable"
+  },
+  "qwen2.5-coder-1.5b": {
+   "n": 140,
+   "aciertos": 53,
+   "acierto": 0.3786,
+   "por_categoria": {
+    "codigo": {
+     "n": 20,
+     "aciertos": 7,
+     "acierto": 0.35
+    },
+    "conocimiento": {
+     "n": 20,
+     "aciertos": 13,
+     "acierto": 0.65
+    },
+    "creatividad": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    },
+    "depuracion": {
+     "n": 20,
+     "aciertos": 3,
+     "acierto": 0.15
+    },
+    "matematicas": {
+     "n": 20,
+     "aciertos": 17,
+     "acierto": 0.85
+    },
+    "razonamiento": {
+     "n": 20,
+     "aciertos": 12,
+     "acierto": 0.6
+    },
+    "uso_herramientas": {
+     "n": 20,
+     "aciertos": 1,
+     "acierto": 0.05
+    }
+   },
+   "tokens_por_tarea": 29.44,
+   "ms_p50": 1197.3,
+   "ms_p95": 7539.4,
+   "tipo": "densa",
+   "fuente": "examples/pool-celula-1.5b-v89.json",
+   "medida_en": "an earlier round, CPU build: its milliseconds are not comparable"
+  },
+  "olmoe-1b-7b": {
+   "n": 140,
+   "aciertos": 42,
+   "acierto": 0.3,
+   "por_categoria": {
+    "codigo": {
+     "n": 20,
+     "aciertos": 4,
+     "acierto": 0.2
+    },
+    "conocimiento": {
+     "n": 20,
+     "aciertos": 15,
+     "acierto": 0.75
+    },
+    "creatividad": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    },
+    "depuracion": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    },
+    "matematicas": {
+     "n": 20,
+     "aciertos": 16,
+     "acierto": 0.8
+    },
+    "razonamiento": {
+     "n": 20,
+     "aciertos": 7,
+     "acierto": 0.35
+    },
+    "uso_herramientas": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    }
+   },
+   "tokens_por_tarea": 64.58,
+   "ms_p50": 585.4,
+   "ms_p95": 713.8,
+   "tipo": "MoE",
+   "fuente": "examples/moe-v103-raw.json",
+   "prompt_ms_p50": 30.5,
+   "prompt_ms_p95": 39.8,
+   "que_es_prompt_ms": "the server's own time to process the prompt, before the first generated token; the protocol does not stream, so no client-side time to first token exists"
+  },
+  "granite-3.0-3b-a800m": {
+   "n": 140,
+   "aciertos": 52,
+   "acierto": 0.3714,
+   "por_categoria": {
+    "codigo": {
+     "n": 20,
+     "aciertos": 4,
+     "acierto": 0.2
+    },
+    "conocimiento": {
+     "n": 20,
+     "aciertos": 18,
+     "acierto": 0.9
+    },
+    "creatividad": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    },
+    "depuracion": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    },
+    "matematicas": {
+     "n": 20,
+     "aciertos": 19,
+     "acierto": 0.95
+    },
+    "razonamiento": {
+     "n": 20,
+     "aciertos": 11,
+     "acierto": 0.55
+    },
+    "uso_herramientas": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    }
+   },
+   "tokens_por_tarea": 58.96,
+   "ms_p50": 447.9,
+   "ms_p95": 646.0,
+   "tipo": "MoE",
+   "fuente": "examples/moe-v103-raw.json",
+   "prompt_ms_p50": 24.8,
+   "prompt_ms_p95": 30.8,
+   "que_es_prompt_ms": "the server's own time to process the prompt, before the first generated token; the protocol does not stream, so no client-side time to first token exists"
+  },
+  "qwen1.5-moe-a2.7b": {
+   "n": 140,
+   "aciertos": 53,
+   "acierto": 0.3786,
+   "por_categoria": {
+    "codigo": {
+     "n": 20,
+     "aciertos": 5,
+     "acierto": 0.25
+    },
+    "conocimiento": {
+     "n": 20,
+     "aciertos": 16,
+     "acierto": 0.8
+    },
+    "creatividad": {
+     "n": 20,
+     "aciertos": 0,
+     "acierto": 0.0
+    },
+    "depuracion": {
+     "n": 20,
+     "aciertos": 1,
+     "acierto": 0.05
+    },
+    "matematicas": {
+     "n": 20,
+     "aciertos": 17,
+     "acierto": 0.85
+    },
+    "razonamiento": {
+     "n": 20,
+     "aciertos": 13,
+     "acierto": 0.65
+    },
+    "uso_herramientas": {
+     "n": 20,
+     "aciertos": 1,
+     "acierto": 0.05
+    }
+   },
+   "tokens_por_tarea": 40.72,
+   "ms_p50": 1108.3,
+   "ms_p95": 4078.5,
+   "tipo": "MoE",
+   "fuente": "examples/moe-v103-raw.json",
+   "prompt_ms_p50": 175.6,
+   "prompt_ms_p95": 273.4,
+   "que_es_prompt_ms": "the server's own time to process the prompt, before the first generated token; the protocol does not stream, so no client-side time to first token exists"
+  }
+ },
+ "moe_medidas": [
+  "olmoe-1b-7b",
+  "granite-3.0-3b-a800m",
+  "qwen1.5-moe-a2.7b"
+ ],
+ "mejor_celula": "llama-3.2-3b",
+ "por_que_es_la_mejor": "highest accuracy on the 140 tasks among the cells of pool v103 that generate text and have been measured",
+ "celulas_sin_medir": "the VLM, the remote cell, SAM, LAM and LCM have not answered the bank: they are not in this comparison and are not counted as worse",
+ "p5": {
+  "superan_a_smollm2_135m": [
+   "olmoe-1b-7b",
+   "granite-3.0-3b-a800m",
+   "qwen1.5-moe-a2.7b"
+  ],
+  "a_menos_de_3_puntos_de_llama_3_2_3b": [],
+  "se_cumple": false,
+  "completa": true
+ }
+}

@@ -1,0 +1,445 @@
+{
+ "_about": "T34-T38: the A/B of the composition over answers that already exist. Zero generations",
+ "_generated_by": "python scripts/ab-v103.py --mide",
+ "diseno": "examples/ab-v103-diseno.json",
+ "huella_del_diseno": "fa4fc3dc1fe66838013b683251845c12616893c0871e37ccf86faa02060f45e9",
+ "generaciones": 0,
+ "A": {
+  "celdas": [
+   "llama-3.2-3b",
+   "qwen2.5-coder-1.5b"
+  ],
+  "regla": "A",
+  "n": 140,
+  "aciertos": 61,
+  "denominador_de_preserva": 65,
+  "preserva_los_aciertos": 0.9385,
+  "destruidos": 4,
+  "creados": 0,
+  "por_categoria": {
+   "codigo": {
+    "n": 20,
+    "aciertos": 7,
+    "denominador_de_preserva": 7,
+    "preserva_los_aciertos": 1.0,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "conocimiento": {
+    "n": 20,
+    "aciertos": 19,
+    "denominador_de_preserva": 19,
+    "preserva_los_aciertos": 1.0,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "creatividad": {
+    "n": 20,
+    "aciertos": 0,
+    "denominador_de_preserva": 0,
+    "preserva_los_aciertos": null,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "depuracion": {
+    "n": 20,
+    "aciertos": 1,
+    "denominador_de_preserva": 3,
+    "preserva_los_aciertos": 0.3333,
+    "destruidos": 2,
+    "creados": 0
+   },
+   "matematicas": {
+    "n": 20,
+    "aciertos": 20,
+    "denominador_de_preserva": 20,
+    "preserva_los_aciertos": 1.0,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "razonamiento": {
+    "n": 20,
+    "aciertos": 14,
+    "denominador_de_preserva": 15,
+    "preserva_los_aciertos": 0.9333,
+    "destruidos": 1,
+    "creados": 0
+   },
+   "uso_herramientas": {
+    "n": 20,
+    "aciertos": 0,
+    "denominador_de_preserva": 1,
+    "preserva_los_aciertos": 0.0,
+    "destruidos": 1,
+    "creados": 0
+   }
+  },
+  "tokens": 9908,
+  "tokens_por_tarea": 70.77,
+  "ms_sumados_de_las_celdas": 4944688.4
+ },
+ "B": {
+  "celdas": [
+   "smollm2-135m",
+   "granite-3.0-3b-a800m"
+  ],
+  "regla": "B",
+  "n": 140,
+  "aciertos": 52,
+  "denominador_de_preserva": 52,
+  "preserva_los_aciertos": 1.0,
+  "destruidos": 0,
+  "creados": 0,
+  "por_categoria": {
+   "codigo": {
+    "n": 20,
+    "aciertos": 4,
+    "denominador_de_preserva": 4,
+    "preserva_los_aciertos": 1.0,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "conocimiento": {
+    "n": 20,
+    "aciertos": 18,
+    "denominador_de_preserva": 18,
+    "preserva_los_aciertos": 1.0,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "creatividad": {
+    "n": 20,
+    "aciertos": 0,
+    "denominador_de_preserva": 0,
+    "preserva_los_aciertos": null,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "depuracion": {
+    "n": 20,
+    "aciertos": 0,
+    "denominador_de_preserva": 0,
+    "preserva_los_aciertos": null,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "matematicas": {
+    "n": 20,
+    "aciertos": 19,
+    "denominador_de_preserva": 19,
+    "preserva_los_aciertos": 1.0,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "razonamiento": {
+    "n": 20,
+    "aciertos": 11,
+    "denominador_de_preserva": 11,
+    "preserva_los_aciertos": 1.0,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "uso_herramientas": {
+    "n": 20,
+    "aciertos": 0,
+    "denominador_de_preserva": 0,
+    "preserva_los_aciertos": null,
+    "destruidos": 0,
+    "creados": 0
+   }
+  },
+  "tokens": 18873,
+  "tokens_por_tarea": 134.81,
+  "ms_sumados_de_las_celdas": 1226463.5
+ },
+ "B_prima": {
+  "celdas": [
+   "smollm2-135m",
+   "granite-3.0-3b-a800m"
+  ],
+  "regla": "B_prima",
+  "n": 140,
+  "aciertos": 48,
+  "denominador_de_preserva": 52,
+  "preserva_los_aciertos": 0.9231,
+  "destruidos": 4,
+  "creados": 0,
+  "por_categoria": {
+   "codigo": {
+    "n": 20,
+    "aciertos": 3,
+    "denominador_de_preserva": 4,
+    "preserva_los_aciertos": 0.75,
+    "destruidos": 1,
+    "creados": 0
+   },
+   "conocimiento": {
+    "n": 20,
+    "aciertos": 18,
+    "denominador_de_preserva": 18,
+    "preserva_los_aciertos": 1.0,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "creatividad": {
+    "n": 20,
+    "aciertos": 0,
+    "denominador_de_preserva": 0,
+    "preserva_los_aciertos": null,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "depuracion": {
+    "n": 20,
+    "aciertos": 0,
+    "denominador_de_preserva": 0,
+    "preserva_los_aciertos": null,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "matematicas": {
+    "n": 20,
+    "aciertos": 19,
+    "denominador_de_preserva": 19,
+    "preserva_los_aciertos": 1.0,
+    "destruidos": 0,
+    "creados": 0
+   },
+   "razonamiento": {
+    "n": 20,
+    "aciertos": 8,
+    "denominador_de_preserva": 11,
+    "preserva_los_aciertos": 0.7273,
+    "destruidos": 3,
+    "creados": 0
+   },
+   "uso_herramientas": {
+    "n": 20,
+    "aciertos": 0,
+    "denominador_de_preserva": 0,
+    "preserva_los_aciertos": null,
+    "destruidos": 0,
+    "creados": 0
+   }
+  },
+  "tokens": 18873,
+  "tokens_por_tarea": 134.81,
+  "ms_sumados_de_las_celdas": 1226463.5
+ },
+ "B_menos_A": {
+  "diferencia_en_tareas": -9,
+  "ic95_en_tareas": [
+   -16,
+   -3
+  ],
+  "incluye_0": false,
+  "solo_b_acierta": 1,
+  "solo_a_acierta": 10
+ },
+ "B_prima_menos_A": {
+  "diferencia_en_tareas": -13,
+  "ic95_en_tareas": [
+   -21,
+   -6
+  ],
+  "incluye_0": false,
+  "solo_b_acierta": 1,
+  "solo_a_acierta": 14
+ },
+ "p6_se_cumple": false,
+ "r172": {
+  "A_es_regresiva": true,
+  "B_es_regresiva": false,
+  "B_prima_es_regresiva": true,
+  "se_cablea_B": false
+ },
+ "control": {
+  "senal_real": 52,
+  "senal_con_barajado": 56.7,
+  "rango_del_barajado": [
+   42,
+   63
+  ],
+  "caida": -4.7,
+  "desenlace": "el_orden_no_importa",
+  "barajados": [
+   {
+    "semilla": 0,
+    "celdas": [
+     "qwen1.5-moe-a2.7b",
+     "smollm2-135m"
+    ],
+    "aciertos": 45
+   },
+   {
+    "semilla": 1,
+    "celdas": [
+     "llama-3.2-3b",
+     "qwen2.5-coder-1.5b"
+    ],
+    "aciertos": 63
+   },
+   {
+    "semilla": 2,
+    "celdas": [
+     "granite-3.0-3b-a800m",
+     "smollm2-135m"
+    ],
+    "aciertos": 52
+   },
+   {
+    "semilla": 3,
+    "celdas": [
+     "llama-3.2-3b",
+     "qwen2.5-coder-1.5b"
+    ],
+    "aciertos": 63
+   },
+   {
+    "semilla": 4,
+    "celdas": [
+     "llama-3.2-3b",
+     "olmoe-1b-7b"
+    ],
+    "aciertos": 60
+   },
+   {
+    "semilla": 5,
+    "celdas": [
+     "qwen2.5-coder-1.5b",
+     "olmoe-1b-7b"
+    ],
+    "aciertos": 52
+   },
+   {
+    "semilla": 6,
+    "celdas": [
+     "qwen2.5-coder-1.5b",
+     "granite-3.0-3b-a800m"
+    ],
+    "aciertos": 59
+   },
+   {
+    "semilla": 7,
+    "celdas": [
+     "olmoe-1b-7b",
+     "llama-3.2-3b"
+    ],
+    "aciertos": 61
+   },
+   {
+    "semilla": 8,
+    "celdas": [
+     "llama-3.2-3b",
+     "olmoe-1b-7b"
+    ],
+    "aciertos": 60
+   },
+   {
+    "semilla": 9,
+    "celdas": [
+     "qwen1.5-moe-a2.7b",
+     "qwen2.5-coder-1.5b"
+    ],
+    "aciertos": 59
+   },
+   {
+    "semilla": 10,
+    "celdas": [
+     "qwen2.5-coder-1.5b",
+     "granite-3.0-3b-a800m"
+    ],
+    "aciertos": 59
+   },
+   {
+    "semilla": 11,
+    "celdas": [
+     "qwen1.5-moe-a2.7b",
+     "qwen2.5-coder-1.5b"
+    ],
+    "aciertos": 59
+   },
+   {
+    "semilla": 12,
+    "celdas": [
+     "qwen1.5-moe-a2.7b",
+     "olmoe-1b-7b"
+    ],
+    "aciertos": 54
+   },
+   {
+    "semilla": 13,
+    "celdas": [
+     "olmoe-1b-7b",
+     "smollm2-135m"
+    ],
+    "aciertos": 42
+   },
+   {
+    "semilla": 14,
+    "celdas": [
+     "granite-3.0-3b-a800m",
+     "qwen2.5-coder-1.5b"
+    ],
+    "aciertos": 59
+   },
+   {
+    "semilla": 15,
+    "celdas": [
+     "llama-3.2-3b",
+     "granite-3.0-3b-a800m"
+    ],
+    "aciertos": 61
+   },
+   {
+    "semilla": 16,
+    "celdas": [
+     "olmoe-1b-7b",
+     "qwen1.5-moe-a2.7b"
+    ],
+    "aciertos": 54
+   },
+   {
+    "semilla": 17,
+    "celdas": [
+     "qwen2.5-coder-1.5b",
+     "qwen1.5-moe-a2.7b"
+    ],
+    "aciertos": 59
+   },
+   {
+    "semilla": 18,
+    "celdas": [
+     "llama-3.2-3b",
+     "granite-3.0-3b-a800m"
+    ],
+    "aciertos": 61
+   },
+   {
+    "semilla": 19,
+    "celdas": [
+     "smollm2-135m",
+     "granite-3.0-3b-a800m"
+    ],
+    "aciertos": 52
+   }
+  ]
+ },
+ "coste": {
+  "alcance": {
+   "numerador": 140,
+   "denominador": 140
+  },
+  "que_se_suma": "the tokens and milliseconds of the cells each variant consults, from their own rows; the rule itself generates nothing",
+  "tokens_por_tarea": {
+   "A": 70.77,
+   "B": 134.81
+  },
+  "ms_no_comparables": "the dense rows come from the CPU build of earlier rounds and the MoE rows from the GPU build: the two sums are published, not compared",
+  "ms_sumados": {
+   "A": 4944688.4,
+   "B": 1226463.5
+  }
+ },
+ "veredicto": "artefacto"
+}
