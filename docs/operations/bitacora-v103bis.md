@@ -187,3 +187,31 @@ it to» — true, and still true. What the round adds is the part the sentence d
 pool three more architectures did not give it different answers. A mixture of experts from one brand
 and the dense model that holds the ceiling get right the same tasks to four parts in five, and across
 the six cells measured there are 8 tasks to be gained over the best one.
+
+## 7 · The closing
+
+Newer than section 6; where the two disagree, this one governs.
+
+| ticket | state | evidence |
+| --- | --- | --- |
+| T7 | cerrado | step 182, `--solo-confianza-en-el-contrato`: the optional field of the contract and its two tests |
+| T11 | falsado | not evaluated: the confidence was not checked with the real engine behind the node, so `capacidad_solo_tejido` is not claimed and capacity stays 70,44 |
+| T12 | cerrado | `python scripts/alcance-idioma-v99.py --mide`, run in the cascade; every document this prompt adds is in English |
+| T21 | cerrado | step 183, `--solo-pool-documentado`, and steps 185 and 186 for the validator and the counts; the gate is 190 steps |
+| T26 | propuesta | `examples/ablacion-expertos-v103.json`, with its five fields; guarded by R210 |
+| T28 | cerrado | every variant of `examples/ab-v103.json` publishes cells fired, cells that contributed and experts fired |
+| T29 | cerrado | `cuantas_celulas` and `examples/consulta-v103.json`: 59, 61, 59, 54, 54, 59; the constant 2 stays, justified by this curve |
+| T39 | cerrado | R204–R210, `examples/autoprueba-reglas-v103.json`: 7 of 7 red |
+| T40 | cerrado | `python scripts/compute-capacity.py` → `CAPACIDAD: 70.44`; it did not fall |
+| T41 | cerrado | ADR 0264: a patch, `4.3.20` |
+| T42 | cerrado | the cascade, run after the last document |
+| T43 | cerrado | this log |
+| T44 | cerrado | `docs/operations/traspaso-p104.md`, nine open items; the push readings are in the commit that follows this one |
+
+Three more contradictions between the brief and the tree, found at the closing:
+
+| # | the brief says | the tree says |
+| ---: | --- | --- |
+| 16 | the closing push is `gate-worktree.sh --push` | a plain `git push` runs the gate once in the pre-push hook; `--push` would run it twice |
+| 17 | R204 is about two cells that activate the same set of experts | that overlap cannot be measured across models; R204 is written over the functional overlap and keeps a clause for an expert overlap if one is ever measured |
+| 18 | the branch is merged into `main` | `main` is fast-forwarded to it: the holder asked for a single trunk without merge commits |

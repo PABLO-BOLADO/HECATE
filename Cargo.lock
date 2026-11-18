@@ -503,7 +503,7 @@ checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 
 [[package]]
 name = "hecate_node"
-version = "4.3.19"
+version = "4.3.20"
 dependencies = [
  "mesh-worker-net",
  "mesh_discovery",
@@ -756,7 +756,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "mesh-integration-tests"
-version = "4.3.19"
+version = "4.3.20"
 dependencies = [
  "mesh-worker-net",
  "mesh_orchestrator",
@@ -773,14 +773,14 @@ dependencies = [
 
 [[package]]
 name = "mesh-net-emulator"
-version = "4.3.19"
+version = "4.3.20"
 dependencies = [
  "tokio",
 ]
 
 [[package]]
 name = "mesh-worker-net"
-version = "4.3.19"
+version = "4.3.20"
 dependencies = [
  "async-trait",
  "bytes",
@@ -802,7 +802,7 @@ dependencies = [
 
 [[package]]
 name = "mesh_discovery"
-version = "4.3.19"
+version = "4.3.20"
 dependencies = [
  "ed25519-dalek",
  "mdns-sd",
@@ -816,7 +816,7 @@ dependencies = [
 
 [[package]]
 name = "mesh_orchestrator"
-version = "4.3.19"
+version = "4.3.20"
 dependencies = [
  "mesh-worker-net",
  "mesh_profiler",
@@ -833,7 +833,7 @@ dependencies = [
 
 [[package]]
 name = "mesh_profiler"
-version = "4.3.19"
+version = "4.3.20"
 dependencies = [
  "serde",
  "serde_json",
@@ -845,7 +845,7 @@ dependencies = [
 
 [[package]]
 name = "mesh_proto"
-version = "4.3.19"
+version = "4.3.20"
 dependencies = [
  "prost",
  "prost-build",
@@ -861,11 +861,11 @@ dependencies = [
 
 [[package]]
 name = "mesh_quality"
-version = "4.3.19"
+version = "4.3.20"
 
 [[package]]
 name = "mesh_router"
-version = "4.3.19"
+version = "4.3.20"
 dependencies = [
  "mesh_scheduler",
  "proptest",
@@ -876,7 +876,7 @@ dependencies = [
 
 [[package]]
 name = "mesh_scheduler"
-version = "4.3.19"
+version = "4.3.20"
 dependencies = [
  "mesh_profiler",
  "proptest",

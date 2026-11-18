@@ -7,6 +7,47 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.20] - 2026-11-18
+
+### Three architectures answer the same tasks
+
+Prompt 103-bis asked whether a pool of different types, architectures and brands is more intelligent
+than one family with variants. **It was measured, and on this bank it is not**: capacity **70,44** at
+the open and at the close, **0,48** under R38's 70,92.
+
+**The pool went from seven dense models to twelve cells** (`examples/pool-v103.json`): 8 types, 7
+architectures, 8 brands, 3 mixtures of experts, 1 remote. Four are verified and eight are declared
+with a dated route; none is out of scope. A validator refuses a type nobody declared, a cell whose
+type has no handler, and a declared cell without its route.
+
+**The three MoE do not reach the ceiling** (ADR 0263). 420 generations, 0 errors: `llama-3.2-3b`
+**59** of 140, `qwen1.5-moe-a2.7b` **53**, `granite-3.0-3b-a800m` **52**, `olmoe-1b-7b` **42**. And
+they do not bring different answers: two pairs cross the 0,80 of overlap declared beforehand, both a
+MoE with the dense model that holds the ceiling, and **67** of 140 tasks are answered right by at
+least one of six cells.
+
+**Ordering the consultation by diversity lost.** Against a design sealed before any accuracy was
+computed, the rule of today gets **61** and diversity with fusion by support **52**: **−9** tasks,
+interval **[−16, −3]**. A shuffled control says the order does not matter. Verdict `artefacto`; the
+order exists in the runtime and is **not wired**. Heterogeneity is declared not demonstrated with
+this rule, not useless.
+
+**What entered `main` with the consolidation**: the engine's log-probability as an optional
+`confianza`, a review layer that scores first and really sends, a peer reached over TLS or refused
+with a reason, a versioned text contract, and a tie between reviewers that rotates on the request.
+Under the real judge the branch that carried it was **1466 green and 3 red**, not the 1468 and 1 it
+had published from a tree without one.
+
+**Adapters**: the OpenAI-compatible backend carries a key or sends nothing; a `py_torch` sidecar puts
+one HTTP frontier in front of a handler per type of model. Both are tested against fake engines.
+**No segmentation, action, concept, vision-language or remote cell has answered a task.**
+
+**Rules R204 to R210**, each with its gate step and each shown red (7 of 7). The gate is **190**
+steps: 190 / 185 / 183 / 178.
+
+Predictions: P3 holds, P8 in its first half, P4, P5, P6 and P7 are falsified, P1 and P2 were observed
+before the seal. Release: **patch** (ADR 0264).
+
 ## [4.3.19] - 2026-11-17
 
 ### The review fires on everything and the two retired-judge items are the same number twice
