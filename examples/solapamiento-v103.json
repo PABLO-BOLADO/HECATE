@@ -1,0 +1,303 @@
+{
+ "_about": "T25/T27: the functional overlap between the cells of pool v103 that have answered the bank. The overlap of expert sets across models is not measured, and says why",
+ "_generated_by": "python scripts/solapamiento-v103.py --mide",
+ "ronda": "103-bis",
+ "generaciones": 0,
+ "n": {
+  "tareas": 140,
+  "categorias": 7,
+  "celulas": 6
+ },
+ "umbral": 0.8,
+ "umbral_declarado_antes": "in this script, committed before any pair was computed",
+ "pares": [
+  {
+   "a": "granite-3.0-3b-a800m",
+   "b": "llama-3.2-3b",
+   "tipos": [
+    "MoE",
+    "LLM"
+   ],
+   "aciertan_los_dos": 50,
+   "acierta_alguno": 61,
+   "solo_a": 2,
+   "solo_b": 9,
+   "jaccard_de_aciertos": 0.8197,
+   "correlacion_por_categoria": 0.9913,
+   "redundantes": true
+  },
+  {
+   "a": "granite-3.0-3b-a800m",
+   "b": "olmoe-1b-7b",
+   "tipos": [
+    "MoE",
+    "MoE"
+   ],
+   "aciertan_los_dos": 38,
+   "acierta_alguno": 56,
+   "solo_a": 14,
+   "solo_b": 4,
+   "jaccard_de_aciertos": 0.6786,
+   "correlacion_por_categoria": 0.9919,
+   "redundantes": false
+  },
+  {
+   "a": "granite-3.0-3b-a800m",
+   "b": "qwen1.5-moe-a2.7b",
+   "tipos": [
+    "MoE",
+    "MoE"
+   ],
+   "aciertan_los_dos": 46,
+   "acierta_alguno": 59,
+   "solo_a": 6,
+   "solo_b": 7,
+   "jaccard_de_aciertos": 0.7797,
+   "correlacion_por_categoria": 0.9884,
+   "redundantes": false
+  },
+  {
+   "a": "granite-3.0-3b-a800m",
+   "b": "qwen2.5-coder-1.5b",
+   "tipos": [
+    "MoE",
+    "LLM"
+   ],
+   "aciertan_los_dos": 43,
+   "acierta_alguno": 62,
+   "solo_a": 9,
+   "solo_b": 10,
+   "jaccard_de_aciertos": 0.6935,
+   "correlacion_por_categoria": 0.961,
+   "redundantes": false
+  },
+  {
+   "a": "granite-3.0-3b-a800m",
+   "b": "smollm2-135m",
+   "tipos": [
+    "MoE",
+    "SLM"
+   ],
+   "aciertan_los_dos": 8,
+   "acierta_alguno": 52,
+   "solo_a": 44,
+   "solo_b": 0,
+   "jaccard_de_aciertos": 0.1538,
+   "correlacion_por_categoria": 0.6204,
+   "redundantes": false
+  },
+  {
+   "a": "llama-3.2-3b",
+   "b": "olmoe-1b-7b",
+   "tipos": [
+    "LLM",
+    "MoE"
+   ],
+   "aciertan_los_dos": 41,
+   "acierta_alguno": 60,
+   "solo_a": 18,
+   "solo_b": 1,
+   "jaccard_de_aciertos": 0.6833,
+   "correlacion_por_categoria": 0.9732,
+   "redundantes": false
+  },
+  {
+   "a": "llama-3.2-3b",
+   "b": "qwen1.5-moe-a2.7b",
+   "tipos": [
+    "LLM",
+    "MoE"
+   ],
+   "aciertan_los_dos": 50,
+   "acierta_alguno": 62,
+   "solo_a": 9,
+   "solo_b": 3,
+   "jaccard_de_aciertos": 0.8065,
+   "correlacion_por_categoria": 0.9974,
+   "redundantes": true
+  },
+  {
+   "a": "llama-3.2-3b",
+   "b": "qwen2.5-coder-1.5b",
+   "tipos": [
+    "LLM",
+    "LLM"
+   ],
+   "aciertan_los_dos": 47,
+   "acierta_alguno": 65,
+   "solo_a": 12,
+   "solo_b": 6,
+   "jaccard_de_aciertos": 0.7231,
+   "correlacion_por_categoria": 0.9754,
+   "redundantes": false
+  },
+  {
+   "a": "llama-3.2-3b",
+   "b": "smollm2-135m",
+   "tipos": [
+    "LLM",
+    "SLM"
+   ],
+   "aciertan_los_dos": 8,
+   "acierta_alguno": 59,
+   "solo_a": 51,
+   "solo_b": 0,
+   "jaccard_de_aciertos": 0.1356,
+   "correlacion_por_categoria": 0.5792,
+   "redundantes": false
+  },
+  {
+   "a": "olmoe-1b-7b",
+   "b": "qwen1.5-moe-a2.7b",
+   "tipos": [
+    "MoE",
+    "MoE"
+   ],
+   "aciertan_los_dos": 36,
+   "acierta_alguno": 59,
+   "solo_a": 6,
+   "solo_b": 17,
+   "jaccard_de_aciertos": 0.6102,
+   "correlacion_por_categoria": 0.9651,
+   "redundantes": false
+  },
+  {
+   "a": "olmoe-1b-7b",
+   "b": "qwen2.5-coder-1.5b",
+   "tipos": [
+    "MoE",
+    "LLM"
+   ],
+   "aciertan_los_dos": 38,
+   "acierta_alguno": 57,
+   "solo_a": 4,
+   "solo_b": 15,
+   "jaccard_de_aciertos": 0.6667,
+   "correlacion_por_categoria": 0.9445,
+   "redundantes": false
+  },
+  {
+   "a": "olmoe-1b-7b",
+   "b": "smollm2-135m",
+   "tipos": [
+    "MoE",
+    "SLM"
+   ],
+   "aciertan_los_dos": 8,
+   "acierta_alguno": 42,
+   "solo_a": 34,
+   "solo_b": 0,
+   "jaccard_de_aciertos": 0.1905,
+   "correlacion_por_categoria": 0.6405,
+   "redundantes": false
+  },
+  {
+   "a": "qwen1.5-moe-a2.7b",
+   "b": "qwen2.5-coder-1.5b",
+   "tipos": [
+    "MoE",
+    "LLM"
+   ],
+   "aciertan_los_dos": 43,
+   "acierta_alguno": 63,
+   "solo_a": 10,
+   "solo_b": 10,
+   "jaccard_de_aciertos": 0.6825,
+   "correlacion_por_categoria": 0.9787,
+   "redundantes": false
+  },
+  {
+   "a": "qwen1.5-moe-a2.7b",
+   "b": "smollm2-135m",
+   "tipos": [
+    "MoE",
+    "SLM"
+   ],
+   "aciertan_los_dos": 8,
+   "acierta_alguno": 53,
+   "solo_a": 45,
+   "solo_b": 0,
+   "jaccard_de_aciertos": 0.1509,
+   "correlacion_por_categoria": 0.6002,
+   "redundantes": false
+  },
+  {
+   "a": "qwen2.5-coder-1.5b",
+   "b": "smollm2-135m",
+   "tipos": [
+    "LLM",
+    "SLM"
+   ],
+   "aciertan_los_dos": 7,
+   "acierta_alguno": 54,
+   "solo_a": 46,
+   "solo_b": 1,
+   "jaccard_de_aciertos": 0.1296,
+   "correlacion_por_categoria": 0.698,
+   "redundantes": false
+  }
+ ],
+ "parejas_redundantes": [
+  [
+   "granite-3.0-3b-a800m",
+   "llama-3.2-3b"
+  ],
+  [
+   "llama-3.2-3b",
+   "qwen1.5-moe-a2.7b"
+  ]
+ ],
+ "pares_de_moe": [
+  {
+   "a": "granite-3.0-3b-a800m",
+   "b": "olmoe-1b-7b",
+   "tipos": [
+    "MoE",
+    "MoE"
+   ],
+   "aciertan_los_dos": 38,
+   "acierta_alguno": 56,
+   "solo_a": 14,
+   "solo_b": 4,
+   "jaccard_de_aciertos": 0.6786,
+   "correlacion_por_categoria": 0.9919,
+   "redundantes": false
+  },
+  {
+   "a": "granite-3.0-3b-a800m",
+   "b": "qwen1.5-moe-a2.7b",
+   "tipos": [
+    "MoE",
+    "MoE"
+   ],
+   "aciertan_los_dos": 46,
+   "acierta_alguno": 59,
+   "solo_a": 6,
+   "solo_b": 7,
+   "jaccard_de_aciertos": 0.7797,
+   "correlacion_por_categoria": 0.9884,
+   "redundantes": false
+  },
+  {
+   "a": "olmoe-1b-7b",
+   "b": "qwen1.5-moe-a2.7b",
+   "tipos": [
+    "MoE",
+    "MoE"
+   ],
+   "aciertan_los_dos": 36,
+   "acierta_alguno": 59,
+   "solo_a": 6,
+   "solo_b": 17,
+   "jaccard_de_aciertos": 0.6102,
+   "correlacion_por_categoria": 0.9651,
+   "redundantes": false
+  }
+ ],
+ "solapamiento_de_expertos": {
+  "medido": false,
+  "por_que": "the engine does not expose which experts each token is routed to, and expert indices of two different models name unrelated matrices: a Jaccard over them is not a measurement",
+  "que_haria_falta": "a hook on the gate of every MoE block, per model, and a comparison of what the experts do rather than of their indices"
+ },
+ "lo_que_dice_y_lo_que_no": "a low overlap says two cells get different tasks right; it does not say a composition can use that, which is what the A/B measures"
+}

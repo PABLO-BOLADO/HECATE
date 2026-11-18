@@ -1,0 +1,83 @@
+{
+ "_about": "Verdicts of the eight predictions of prompt 103-bis. It lives outside the seal and cites it (R12, R72). A falsified prediction is published with its table and is not measured again without reopening its decision (R14)",
+ "ronda": "103-bis",
+ "fecha": "2026-11-18",
+ "sello": "examples/predicciones-v103bis-sello.json",
+ "sha256_del_sello": "e39bd03d7ed28a624f419541f91b466d1952f164f9080517deb93672b17f2b04",
+ "veredictos": [
+  {
+   "id": "P1",
+   "veredicto": "observada_antes_del_sello",
+   "medido": "cargo test --workspace --locked --no-fail-fast on main after the consolidation: 1470 passed, 0 failed, 6 ignored",
+   "nota": "the branches entered by insertion, not by merge, and the figure 1468 the prediction starts from was measured without the real judge; under it the same code gave 1466 green and 3 red before the fix"
+  },
+  {
+   "id": "P2",
+   "veredicto": "observada_antes_del_sello",
+   "medido": "12 reviews over three tied cells: 4 / 6 / 2, maximum 0,50, identical on repetition"
+  },
+  {
+   "id": "P3",
+   "veredicto": "cumplida",
+   "medido": "examples/pool-v103.json: 8 types, 8 brands, 3 MoE, cumple_r173 true",
+   "fuente": "python scripts/pool-v103.py --valida"
+  },
+  {
+   "id": "P4",
+   "veredicto": "falsada",
+   "esperado": "12 of 12 smoke tasks",
+   "medido": "0 of 12: no smoke task could be run",
+   "tabla": [
+    {"adaptador": "API with a key", "humo": "0 of 3", "por_que": "HECATE_MINIMAX_API_KEY is not set, and the backend client refuses https"},
+    {"adaptador": "py_torch for SAM", "humo": "0 of 3", "por_que": "the shared environment has no Pillow; the runner is written and has never loaded a model"},
+    {"adaptador": "py_torch for LAM", "humo": "0 of 3", "por_que": "transformers 5.22.1 has no AutoModelForVision2Seq, torch is processor-only, and the model runs code the holder has not accepted"},
+    {"adaptador": "encoder MLM", "humo": "0 of 3", "por_que": "no smoke task was written for it; the encoder itself runs every day as the judge"}
+   ],
+   "lo_que_si_esta_probado": "the adapters' own code against fake engines: 5 tests of the key, 4 of the sidecar client, 20 of the sidecar protocol, 20 of the handlers"
+  },
+  {
+   "id": "P5",
+   "veredicto": "falsada",
+   "esperado": "at least 2 MoE beat smollm2-135m and at least 1 is within 3 points of llama-3.2-3b",
+   "medido": "3 of 3 beat smollm2-135m; 0 of 3 are within 3 points of llama-3.2-3b",
+   "tabla": [
+    {"celula": "llama-3.2-3b", "aciertos": 59, "acierto": 0.4214},
+    {"celula": "qwen1.5-moe-a2.7b", "aciertos": 53, "acierto": 0.3786, "distancia_al_techo_en_puntos": 4.28},
+    {"celula": "granite-3.0-3b-a800m", "aciertos": 52, "acierto": 0.3714, "distancia_al_techo_en_puntos": 5.0},
+    {"celula": "olmoe-1b-7b", "aciertos": 42, "acierto": 0.3, "distancia_al_techo_en_puntos": 12.14},
+    {"celula": "smollm2-135m", "aciertos": 8, "acierto": 0.0571}
+   ],
+   "fuente": "examples/moe-v103.json, n = 140 per cell, 420 generations"
+  },
+  {
+   "id": "P6",
+   "veredicto": "falsada",
+   "esperado": "B beats A by >= 2 tasks and the interval excludes 0",
+   "medido": "B - A = -9 tasks, interval [-16, -3]: the interval excludes 0 on the wrong side",
+   "tabla": [
+    {"variante": "A", "celdas": ["llama-3.2-3b", "qwen2.5-coder-1.5b"], "aciertos": 61, "destruidos": 4, "creados": 0},
+    {"variante": "B", "celdas": ["smollm2-135m", "granite-3.0-3b-a800m"], "aciertos": 52, "destruidos": 0, "creados": 0},
+    {"variante": "B_prima", "celdas": ["smollm2-135m", "granite-3.0-3b-a800m"], "aciertos": 48, "destruidos": 4, "creados": 0}
+   ],
+   "control": "B 52 against twenty shuffles with mean 56,70 and range 42-63: el_orden_no_importa",
+   "veredicto_de_r75": "artefacto",
+   "fuente": "examples/ab-v103.json, against the design fa4fc3dc1fe66838013b683251845c12616893c0871e37ccf86faa02060f45e9"
+  },
+  {
+   "id": "P7",
+   "veredicto": "falsada",
+   "esperado": "the expert overlap between olmoe-1b-7b and granite-3.0-3b-a800m is below 0,80",
+   "medido": "not measurable as defined",
+   "por_que": "the engine does not expose expert routing, and expert indices of two different models (64 and 40 experts) name unrelated matrices",
+   "lo_que_si_se_midio": "the functional overlap of the pair on the bank: Jaccard of right answers 0,6786 (38 tasks both, 56 either), below the 0,80 declared beforehand; neither cell is retired",
+   "fuente": "examples/solapamiento-v103.json"
+  },
+  {
+   "id": "P8",
+   "veredicto": "cumplida_en_su_primera_mitad",
+   "medido": "python scripts/compute-capacity.py -> CAPACIDAD: 70.44",
+   "lo_que_no_se_decidio": "whether the confidence contract is collectable (T11) was not evaluated; the capacity is not claimed to be 73,44"
+  }
+ ],
+ "recuento": {"cumplidas": 1, "cumplida_en_parte": 1, "falsadas": 4, "observadas_antes_del_sello": 2}
+}

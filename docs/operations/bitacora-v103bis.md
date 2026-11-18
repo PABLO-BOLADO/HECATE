@@ -125,3 +125,65 @@ authorisation; without it T26 closes as a proposal.
 | run any MoE | none of the three GGUF is on disk | T23, T24, T25, T32, P5, P7 |
 | run SAM, LAM or LCM | the shared environment has no Pillow, no `AutoModelForVision2Seq`, and a processor-only `torch` | the smoke of T17, P4 |
 | reach the remote cell | `HECATE_MINIMAX_API_KEY` is not set, and the backend client does not speak TLS | the smoke of T16, P4 |
+
+## 6 · The measurements, and the tickets they close
+
+This section was added after sections 3 to 5 were written; where it disagrees with them, it is the
+newer one. The detail and every table are in `docs/operations/expertos-tejido-v103.md`.
+
+| ticket | state | evidence |
+| --- | --- | --- |
+| T17 | falsado | the code path is tested against fakes (handlers, sidecar, Rust client); **0 of 9 smoke tasks ran**, because the shared environment has no Pillow, no `AutoModelForVision2Seq` and a processor-only `torch` |
+| T23 | cerrado | `examples/expertos-v103.json`: 64/8, 40/8, 60/4 plus one shared expert, read from the GGUF |
+| T24 | falsado | no expert use was observed: the engine does not expose the routing. The 40 generations were not spent |
+| T25 | falsado as defined, cerrado as measured | the Jaccard of expert sets across models is not a measurement; the functional overlap of the three MoE pairs is 0,6786, 0,7797 and 0,6102, under the 0,80 declared beforehand: none is retired |
+| T26 | propuesta | the ablation is not authorised; its five fields are below |
+| T27 | cerrado | `examples/solapamiento-v103.json`: two pairs at or above 0,80, both a MoE with `llama-3.2-3b` |
+| T28 | open | |
+| T29 | open | the constant 2 has no new curve yet |
+| T30 | cerrado | `orden_por_diversidad`, 6 tests; measured in the A/B, where it loses |
+| T31 | cerrado | `docs/operations/expertos-tejido-v103.md` |
+| T32 | cerrado | `examples/moe-v103.json`: 420 generations, 0 errors, `n = 140` per cell |
+| T33 | cerrado | the best cell recomputed is still `llama-3.2-3b`, 59 of 140 |
+| T34 | cerrado | A 61, B 52, B − A = −9 with interval [−16, −3] |
+| T35 | cerrado | A destroys 4 and creates 0; B destroys 0 and creates 0; B is not wired |
+| T36 | cerrado | the one extra variant gives 48; verdict `artefacto` |
+| T37 | cerrado | B 52 against twenty shuffles 56,70 (42–63): the order does not matter |
+| T38 | cerrado | tokens per task 70,77 for A and 134,81 for B, over 140 of 140; milliseconds published and declared not comparable |
+| T7, T11, T12, T21, T39–T44 | open | no gate step, rule, release decision or cascade has been written on this branch, and nothing has been pushed |
+
+### The ablation, as a proposal (T26)
+
+| field | value |
+| --- | --- |
+| `criterio` | mask groups of experts of one MoE and re-measure 12 tasks per mask; an expert group is specialised if masking it lowers one category by more than the resolution of 12 tasks and leaves the others inside it |
+| `fecha` | 2026-12-09 |
+| `que_pasa_si_falla` | the claim "the experts are specialised" is not made, and the expert is not treated as a unit of the tissue |
+| `coste` | 96 generations (8 masks × 12 tasks), declared apart, plus a way to mask experts that the engine does not offer today |
+| `dueno` | the holder, who has to authorise it |
+
+### The budget, as spent
+
+| concept | declared | spent |
+| --- | ---: | ---: |
+| smoke of the four new adapters | 12 | 0 |
+| observation of expert use | 40 | 0 |
+| the three MoE on the sealed bank | 420 | 420 |
+| **total** | **472** | **420** |
+
+The 52 that were not spent are returned: neither block could be run on this machine.
+
+### The predictions
+
+Source: `examples/predicciones-v103bis-resultado.json`. One holds (P3), one holds in its first half
+(P8: capacity is still 70,44), four are falsified (P4, P5, P6, P7) and two were observed before the
+seal (P1, P2).
+
+### What the opening sentence turned out to be
+
+«the pool was a single architecture disguised as three families» — true of pool v101: seven dense
+language models. «and the tissue only consulted two cells because a constant from another round told
+it to» — true, and still true. What the round adds is the part the sentence does not say: giving the
+pool three more architectures did not give it different answers. A mixture of experts from one brand
+and the dense model that holds the ceiling get right the same tasks to four parts in five, and across
+the six cells measured there are 8 tasks to be gained over the best one.
