@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 946,
-    "validacion": 103,
+    "train": 949,
+    "validacion": 104,
     "test": 16
   },
   "train": [
@@ -2524,6 +2524,16 @@
       "cubo": 57
     },
     {
+      "ruta": "docs/operations/bitacora-v101bis.md",
+      "sha256": "544336f681e18694b804a562c2b100102f69502270b913f1733b717586d62482",
+      "cubo": 96
+    },
+    {
+      "ruta": "docs/operations/bitacora-v102bis.md",
+      "sha256": "dddc7404f74d54e793a1ef9320a1dcea131971392edfe7a99ad9cc1e560145c3",
+      "cubo": 54
+    },
+    {
       "ruta": "docs/operations/cadencia-v101.md",
       "sha256": "6ef7edacd1577c90d00475241c53a1f183008dfd1ab88f220e92a3384b1f2663",
       "cubo": 33
@@ -2694,11 +2704,6 @@
       "cubo": 74
     },
     {
-      "ruta": "docs/operations/consolidacion-p103bis.md",
-      "sha256": "ee531d37465cd41306359583c1ae32886de47ed2b16e0653d468ae19c4a2f45e",
-      "cubo": 46
-    },
-    {
       "ruta": "docs/operations/contraste-p1-v90.md",
       "sha256": "2c166e2b304559bea8e180d0b617e3085c098acccc03cda580f214fb6f8f534f",
       "cubo": 38
@@ -2757,6 +2762,11 @@
       "ruta": "docs/operations/curva-binario-v92.md",
       "sha256": "2ade8f59d4c78dc5ba53450b877080bec4b8cd57650955cf5595afc5d7dc975d",
       "cubo": 24
+    },
+    {
+      "ruta": "docs/operations/decisiones-v101bis.md",
+      "sha256": "8ae39791125893fe64231cd75e10eeb4a6743c727244c68980b551eee088a029",
+      "cubo": 21
     },
     {
       "ruta": "docs/operations/deploy-radxa-jetson.md",
@@ -2842,6 +2852,11 @@
       "ruta": "docs/operations/dos-bancos-v90.md",
       "sha256": "7283c4d430f990d2d67421d9a461c91efb249398d29bbdcee366205b411c170b",
       "cubo": 17
+    },
+    {
+      "ruta": "docs/operations/dosier-merge-v101bis.md",
+      "sha256": "534e4fefd0ce8f1235df28ef201b425bc15522ca835d94649abb775efebe0c13",
+      "cubo": 91
     },
     {
       "ruta": "docs/operations/e1-gap.md",
@@ -3330,7 +3345,7 @@
     },
     {
       "ruta": "docs/operations/fase-4-closures-v102.md",
-      "sha256": "5d9fc0ee2466bb1b398ca1d865f34b90f1289aa773e2d92cfbc76075065a8c47",
+      "sha256": "6b80f0f878447320a6d4af068838083c76268551786318fcb898e4a0bd16e69e",
       "cubo": 94
     },
     {
@@ -5089,6 +5104,11 @@
       "ruta": "docs/operations/contrato-generacion-v92.md",
       "sha256": "60a0cbf59ece45d2284aa7c94b542ef439b97cac55d593528695046403e69e5b",
       "cubo": 87
+    },
+    {
+      "ruta": "docs/operations/decisiones-v102bis.md",
+      "sha256": "e1652b90a1c790ad31b994f25259cc20cb9580db70006f04e49ff55e6ecb9b89",
+      "cubo": 89
     },
     {
       "ruta": "docs/operations/desacuerdo-p95.md",
