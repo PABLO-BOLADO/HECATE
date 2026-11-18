@@ -259,3 +259,133 @@ bash scripts/tag-release.sh                 # creates v4.3.19 at the commit that
 git push origin v4.3.19
 git ls-remote --tags origin | grep v4.3.19  # the confirmation, never a pipeline's rc
 ```
+
+<!-- T58 · INICIO BLOQUE DE CIERRE (prompt-final-v102.py) -->
+## 12 · The closing block, generated from the artefacts (T58, R159, R185)
+
+**Nothing here is copied by hand** (R159). Every field is read from the artefact
+that decides it, and this table says which one, so any single line can be checked
+without trusting the generator:
+
+| field | artefact |
+| --- | --- |
+| release, capacity, both deltas, what is missing | `examples/release-v102.json` |
+| P1 to P7 | `examples/predicciones-v102-resultado.json`, which **cites** the seal |
+| ECE fit and holdout, both items, the sum | `examples/retirados-v102.json` |
+| the three rates, the waste, the percentile | `examples/umbral-v102.json` |
+| the ceiling and the three classes of zero | `examples/techos-v102.json` |
+| the five rules, the flag census and the reds | `examples/rojo-reglas-v102.json` |
+| the sixteen tests and their classification | `integracion-p102.md` |
+| the ticket census | `rounds/v102/ledger.json` |
+| the stranded commits | `git rev-list --count 6ee57a6..9e29d42` |
+| the first sentence of prompt 103 | `docs/operations/traspaso-p103.md` |
+
+**Three figures are re-executed, not asserted**, and the script aborts if any of
+them disagrees with the artefact: the ceiling is the total minus the blocks that
+cannot be collected, the flag census must have grown by the five rules the round
+adds, and the waste is re-derived from its two integers.
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────────────────────┐
+│ ROUND 102 · CLOSING                                                                          │
+├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ version emitted                  : v4.3.19                                                   │
+│ capacity at opening              : 70,44                                                     │
+│ capacity at closing              : 70,44                                                     │
+│ Δ vs the previous release        : 0,00                                                      │
+│ Δ vs the R38 base (68,92)        : +1,52                                                     │
+│ Δ SYSTEM vs v4.1.0 (R103)        : -1,21                                                     │
+│ objective 70,92 · MISSING        : 0,48                                                      │
+│ is a minor emitted?              : no                                                        │
+├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ PHASE 0 · PUBLISHING TWO ROUNDS                                                              │
+│ commits that were unpublished    : 19                                                        │
+│ origin/main after the push       : 67f3f73 = HEAD 67f3f73                                    │
+│ gate at the phase-0 push         : [176/176]                                                 │
+│ tests in codebis-101             : 16                                                        │
+│ green / red / without a seam     : 3 / 8 / 5                                                 │
+│ each red has ticket and owner    : si · BIS-01..BIS-08 · owner 102-BIS                       │
+│ merged into main                 : 0                                                         │
+├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ PHASE 1 · THE TWO ITEMS WITH A RETIRED JUDGE                                                 │
+│ calibracion before · margin      : 0,6701 · 1,3196                                           │
+│   ECE fit · holdout              : 0,3107 · 0,3928                                           │
+│   P3 asks <= 0,15 · n            : falsada · 70                                              │
+│   after · Δ                      : 0,6483 · -0,0218                                          │
+│   verdict                        : no_separable                                              │
+│ robustez_en_dificil before       : 0,5254 · margin 1,898                                     │
+│   after · Δ                      : 0,5441 · +0,0186                                          │
+│   verdict                        : no_separable                                              │
+│ the sum, with its sign           : -0,0032                                                   │
+│ rewired?                         : no · date ronda 103 (R174)                                │
+├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ PHASE 2 · THE REVIEW THAT FIRES ON EVERYTHING                                                │
+│ threshold UMBRAL_REVISION        : 0,70                                                      │
+│   percentile of the note         : 75,60 (calibrado)                                         │
+│ opportunities                    : 840 of 840                                                │
+│ fire rate TODAY                  : 1,000 = 840                                               │
+│ fire rate with the node's note   : 0,756 = 635                                               │
+│ fire rate with log-prob (P5)     : 0,466 = 391                                               │
+│ waste                            : 53,45 % = 449 reviews                                     │
+│ requests sent to peer            : 0 · BIS-08                                                │
+│ threshold where risk turns       : ninguno en la rejilla -- no point doubles its risk        │
+├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ PHASE 3 · THE RULES AND THE RETIRED AXIS                                                     │
+│ new rules · new ADRs             : 5 (R199-R203) · 2                                         │
+│ unique flags before -> after     : 77 -> 82 (+5)                                             │
+│ the reds                         : 7 of 7 · todas muerden True                               │
+│ versatilidad in the formula      : false (entra_en_la_formula)                               │
+│ sum of weights unchanged         : si · 0,0 x 0,02 = 0                                       │
+│ collectable ceiling              : 20,56 = 29,56 - 4,00 - 5,00                               │
+│ zeros: constr/retired/classless  : 1 / 2 / 0                                                 │
+│ software · hardware ceiling      : 89,6674 · 73,7733                                         │
+│ capacidad_solo_tejido            : margin 3,00 · NOT collected · owner 102-bis               │
+├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ P1 origin/main == HEAD           : cumplida                                                  │
+│ P2 codebis-101 not merged, 16    : cumplida                                                  │
+│ P3 ECE holdout <= 0,15           : falsada                                                   │
+│ P4 the sum's sign is positive    : falsada                                                   │
+│ P5 fire rate log-prob < 0,60     : cumplida                                                  │
+│ P6 capacity >= 70,92 -> v4.4.0   : falsada                                                   │
+│ P7 pending generations = 0       : cumplida                                                  │
+├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ gate steps                       : 181/181 · 181 / 176 / 174 / 169                           │
+│ runs of the gate                 : 7 in the round · 1 per push (R186)                        │
+│ generations                      : declared 0 · executed 0 · returned 80 · 0 left            │
+│ tickets                          : 68 closed / 0 falsified / 0 proposal                      │
+├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ DISPARO CUMPLIDO                 : si                                                        │
+│ acercó al objetivo               : no · desviación 0,48 puntos                               │
+│ PRIMERA FRASE DEL PROMPT 103     : el tejido dispara la revisión en todas las respuestas y   │
+│                                    no envía ninguna, y los dos ítems que se cobran con un    │
+│                                    juez retirado resultan ser el mismo número dos veces      │
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+**The block is spliced between two HTML comments** by `scripts/prompt-final-v102.py`,
+so running it twice leaves the document identical and no figure can drift out of
+date without the artefact moving first.
+
+## 13 · Where the block disagrees with the brief
+
+**The brief's §8 template asks for `zeros: construction / retired / measured : 1 / 2 / 1`.**
+The tree publishes **1 / 2 / 0** and the block carries the tree's number, not the
+template's.
+
+| zero | class | why it is not collected |
+| --- | --- | --- |
+| `cobertura_coste` | `por_construccion` | no category has its numerator |
+| `coherencia` | `retirado_por_su_control` | ADR 0149: the control inverted |
+| `versatilidad` | `retirado_por_su_control` | ADR 0257: real -0,3029, shuffled -0,1904 |
+
+**`capacidad_solo_tejido` is not a zero**, which is why the third slot is 0 and not 1:
+the item is at **0,5** with `aporta 0,03` and a margin of **3,00**, and what it lacks is
+the wire, not the measurement. Its owner is the 102-BIS and its margin is **not** in the
+collectable ceiling (R121, R174). Calling it "measured and zero" would have been the
+template's arithmetic, not the formula's.
+
+**The waste is published as a count with its denominator** -- `449 / 840` -- because with
+`n = 840` the minimum detectable difference is one review, and a rounded percentage would
+claim a resolution the instrument does not have (R73, R195).
+
+<!-- T58 · FIN BLOQUE DE CIERRE -->

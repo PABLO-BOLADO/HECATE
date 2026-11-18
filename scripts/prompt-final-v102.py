@@ -55,6 +55,12 @@ APERTURA: Final[str] = "9e29d42"
 REMOTO_AL_ABRIR: Final[str] = "6ee57a6"
 #: The five rules this round adds, so the flag census is checked instead of trusted.
 REGLAS_NUEVAS: Final[int] = 5
+#: The ADRs this round writes. Declared by name so the count is checked against the tree
+#: instead of written as a literal that nobody can re-derive.
+ADRS_DE_LA_RONDA: Final[tuple[str, ...]] = (
+    "0261-the-two-retired-judge-items-reproduce-under-the-live-judge.md",
+    "0262-five-rules-and-a-retired-axis-that-does-not-come-back.md",
+)
 #: The interior width of the block, in characters.
 ANCHO: Final[int] = 96
 #: The width of the label column. A longer label would push the colon right and make the
@@ -314,6 +320,40 @@ def _cierre() -> dict[str, Any]:
     }
 
 
+def _adrs() -> int:
+    """How many ADRs this round wrote: declared by name, then checked on disk."""
+    faltan = [n for n in ADRS_DE_LA_RONDA if not (RAIZ / "docs" / "adr" / n).is_file()]
+    if faltan:
+        msg = f"el ADR declarado no esta en el arbol: {faltan}"
+        raise SystemExit(msg)
+    return len(ADRS_DE_LA_RONDA)
+
+
+def _corridas() -> dict[str, Any]:
+    """The gate runs, read from the act's own table instead of from memory (R186).
+
+    The artefact that R186 opens is `examples/corridas-puerta-v99.json`, dated round 99; §8 of this
+    round's phase-4 act is where round 102 records its own runs, and the act is what the operator
+    reads. Parsing it keeps the block and the act from disagreeing -- which they did once, when this
+    table said `[181/181]` for a run whose log closed at `[174/174]`.
+    """
+    acta = _texto(ACTA)
+    filas = re.findall(
+        r"^\| (\d+) \| [^|]+ \| `\[(\d+)/(\d+)\]` \|",
+        acta,
+        re.MULTILINE,
+    )
+    if not filas:
+        msg = "el acta no publica la tabla de corridas de la puerta"
+        raise SystemExit(msg)
+    primera = filas[0]
+    return {
+        "cuantas": len(filas),
+        "primera_pasos": int(primera[1]),
+        "primera_total": int(primera[2]),
+    }
+
+
 def _primera_frase() -> str:
     """The first sentence of prompt 103, from the handover that publishes it."""
     acta = _texto(DOCS / "traspaso-p103.md")
@@ -334,6 +374,8 @@ def bloque() -> list[str]:
     reglas = _reglas()
     predicciones = _predicciones()
     cierre = _cierre()
+    adrs = _adrs()
+    corridas = _corridas()
     cuatro = reglas["cuatro"]
     giro = (
         _cifra(float(umbral["giro_umbral"]))
@@ -356,7 +398,10 @@ def bloque() -> list[str]:
         _titulo("PHASE 0 · PUBLISHING TWO ROUNDS"),
         _fila("commits that were unpublished", fase0["sin_publicar"]),
         _fila("origin/main after the push", f"{fase0['remoto_final']} = HEAD {fase0['head']}"),
-        _fila("gate at the phase-0 push", "[176/176]"),
+        _fila(
+            "gate at the phase-0 push",
+            f"[{corridas['primera_pasos']}/{corridas['primera_total']}]",
+        ),
         _fila("tests in codebis-101", integracion["retenidos"]),
         _fila(
             "green / red / without a seam",
@@ -374,16 +419,16 @@ def bloque() -> list[str]:
         _fila("  P3 asks <= 0,15 · n", f"{fia['p3']} · {fia['n']}"),
         _fila(
             "  after · Δ",
-            f"{_cifra(fia['calibracion_despues'], 4)} · {_con_signo(fia['calibracion_delta'])}",
+            f"{_cifra(fia['calibracion_despues'], 4)} · {_con_signo(fia['calibracion_delta'], 4)}",
         ),
         _fila("  verdict", str(fia["calibracion_desenlace"])),
         _fila("robustez_en_dificil before", "0,5254 · margin 1,898"),
         _fila(
             "  after · Δ",
-            f"{_cifra(fia['robustez_despues'], 4)} · {_con_signo(fia['robustez_delta'])}",
+            f"{_cifra(fia['robustez_despues'], 4)} · {_con_signo(fia['robustez_delta'], 4)}",
         ),
         _fila("  verdict", str(fia["robustez_desenlace"])),
-        _fila("the sum, with its sign", _con_signo(fia["suma"])),
+        _fila("the sum, with its sign", _con_signo(fia["suma"], 4)),
         _fila("rewired?", "no · date ronda 103 (R174)"),
         _sep(),
         _titulo("PHASE 2 · THE REVIEW THAT FIRES ON EVERYTHING"),
@@ -407,7 +452,7 @@ def bloque() -> list[str]:
         _fila("threshold where risk turns", giro),
         _sep(),
         _titulo("PHASE 3 · THE RULES AND THE RETIRED AXIS"),
-        _fila("new rules · new ADRs", f"{reglas['reglas']} (R199-R203) · 2"),
+        _fila("new rules · new ADRs", f"{reglas['reglas']} (R199-R203) · {adrs}"),
         _fila(
             "unique flags before -> after",
             f"{reglas['banderas_antes']} -> {reglas['banderas_despues']} "
@@ -425,7 +470,7 @@ def bloque() -> list[str]:
             f"{_cifra(techo['por_construccion'])} - {_cifra(techo['retirado'])}",
         ),
         _fila(
-            "zeros constr / retired / classless",
+            "zeros: constr/retired/classless",
             f"{techo['ceros_construccion']} / {techo['ceros_retirado']} / "
             f"{techo['ceros_sin_clase']}",
         ),
@@ -435,20 +480,23 @@ def bloque() -> list[str]:
         ),
         _fila("capacidad_solo_tejido", "margin 3,00 · NOT collected · owner 102-bis"),
         _sep(),
-        _fila("P1 origin/main == HEAD, gate green", predicciones["P1"]),
-        _fila("P2 codebis-101 not merged, 16 classified", predicciones["P2"]),
+        _fila("P1 origin/main == HEAD", predicciones["P1"]),
+        _fila("P2 codebis-101 not merged, 16", predicciones["P2"]),
         _fila("P3 ECE holdout <= 0,15", predicciones["P3"]),
         _fila("P4 the sum's sign is positive", predicciones["P4"]),
-        _fila("P5 fire rate with log-prob < 0,60", predicciones["P5"]),
+        _fila("P5 fire rate log-prob < 0,60", predicciones["P5"]),
         _fila("P6 capacity >= 70,92 -> v4.4.0", predicciones["P6"]),
-        _fila("P7 pending generations closes at 0", predicciones["P7"]),
+        _fila("P7 pending generations = 0", predicciones["P7"]),
         _sep(),
         _fila(
             "gate steps",
             f"{cuatro['pasos']}/{cuatro['pasos']} · {cuatro['pasos']} / {cuatro['sin_rust']} / "
             f"{cuatro['sin_python']} / {cuatro['sin_los_dos']}",
         ),
-        _fila("runs of the gate", "7 in the round · 1 per push (R186)"),
+        _fila(
+            "runs of the gate",
+            f"{corridas['cuantas']} in the round · 1 per push (R186)",
+        ),
         _fila("generations", "declared 0 · executed 0 · returned 80 · 0 left"),
         _fila(
             "tickets",
@@ -457,7 +505,8 @@ def bloque() -> list[str]:
         ),
         _sep(),
         _fila("DISPARO CUMPLIDO", "si"),
-        _fila("acercó al objetivo", "no · desviación 0,48 puntos"),
+        _fila("acercó al objetivo", f"no · desviación {_cifra(cierre['falta'])} puntos"),
+        _fila("PRIMERA FRASE DEL PROMPT 103", _primera_frase()),
         "└" + "─" * (ANCHO - 2) + "┘",
     ]
 
@@ -491,6 +540,43 @@ def _procedencia() -> str:
     ).strip()
 
 
+def _divergencias() -> str:
+    """Where the block disagrees with the brief, published instead of smoothed over.
+
+    The brief's §8 template carries a figure the tree does not support, and the honest move is to
+    say which and why rather than to fill the blank with what was expected (R11, R176).
+    """
+    techo = _techo()
+    ceros = (
+        f"{techo['ceros_construccion']} / {techo['ceros_retirado']} / {techo['ceros_sin_clase']}"
+    )
+    return textwrap.dedent(
+        f"""
+        ## 13 · Where the block disagrees with the brief
+
+        **The brief's §8 template asks for `zeros: construction / retired / measured : 1 / 2 / 1`.**
+        The tree publishes **{ceros}** and the block carries the tree's number, not the
+        template's.
+
+        | zero | class | why it is not collected |
+        | --- | --- | --- |
+        | `cobertura_coste` | `por_construccion` | no category has its numerator |
+        | `coherencia` | `retirado_por_su_control` | ADR 0149: the control inverted |
+        | `versatilidad` | `retirado_por_su_control` | ADR 0257: real -0,3029, shuffled -0,1904 |
+
+        **`capacidad_solo_tejido` is not a zero**, which is why the third slot is 0 and not 1:
+        the item is at **0,5** with `aporta 0,03` and a margin of **3,00**, and what it lacks is
+        the wire, not the measurement. Its owner is the 102-BIS and its margin is **not** in the
+        collectable ceiling (R121, R174). Calling it "measured and zero" would have been the
+        template's arithmetic, not the formula's.
+
+        **The waste is published as a count with its denominator** -- `449 / 840` -- because with
+        `n = 840` the minimum detectable difference is one review, and a rounded percentage would
+        claim a resolution the instrument does not have (R73, R195).
+        """
+    ).strip()
+
+
 def documento() -> str:
     """The section the splice writes, marker to marker, with no figure of its own."""
     return "\n".join(
@@ -508,9 +594,7 @@ def documento() -> str:
             "so running it twice leaves the document identical and no figure can drift out of",
             "date without the artefact moving first.",
             "",
-            "**The first sentence of prompt 103**, which the block carries as its last field:",
-            "",
-            f"> {_primera_frase()}",
+            _divergencias(),
             "",
             FIN,
         ]
