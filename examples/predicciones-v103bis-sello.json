@@ -1,0 +1,11 @@
+{
+  "_about": "Seal of the eight predictions of prompt 103-bis (R12, R72). The verdicts live outside this file, in examples/predicciones-v103bis-resultado.json, which cites this seal.",
+  "ronda": "103-bis",
+  "fecha_del_sello": "2026-11-18",
+  "documento": "docs/operations/predicciones-v103bis.md",
+  "sha256": "e39bd03d7ed28a624f419541f91b466d1952f164f9080517deb93672b17f2b04",
+  "como_se_calcula": "sha256 of the document with CRLF normalised to LF",
+  "base": "67f3f7313789099d734bbec44271bdb31040608d",
+  "ya_observadas_al_sellar": ["P1", "P2"],
+  "selladas_antes_de_editar_codigo": ["P3", "P4", "P5", "P6", "P7", "P8"]
+}
