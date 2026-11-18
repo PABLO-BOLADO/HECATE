@@ -1,0 +1,72 @@
+{
+ "_about": "T39: each of the seven rules returns red on an artefact that breaks it and green on the tree. A rule only ever seen green has not been shown to look at anything",
+ "_generated_by": "python scripts/autoprueba-reglas-v103.py",
+ "ronda": "103-bis",
+ "reglas": 7,
+ "rojos_demostrados": 7,
+ "filas": [
+  {
+   "regla": "R204",
+   "flag": "--solo-celulas-duplicadas",
+   "artefacto": "examples/pool-v103.json",
+   "que_se_rompe": "the pool no longer marks llama-3.2-3b as redundant with the two MoE it overlaps",
+   "codigo_con_el_artefacto_roto": 1,
+   "codigo_con_el_arbol": 0,
+   "rojo_demostrado": true
+  },
+  {
+   "regla": "R205",
+   "flag": "--solo-pool-con-handler",
+   "artefacto": "examples/pool-v103.json",
+   "que_se_rompe": "sam2-hiera-tiny is declared on llama_cpp, which has no handler for SAM",
+   "codigo_con_el_artefacto_roto": 1,
+   "codigo_con_el_arbol": 0,
+   "rojo_demostrado": true
+  },
+  {
+   "regla": "R206",
+   "flag": "--solo-diversidad-del-pool",
+   "artefacto": "examples/pool-v103.json",
+   "que_se_rompe": "the pool does not publish `marcas`",
+   "codigo_con_el_artefacto_roto": 1,
+   "codigo_con_el_arbol": 0,
+   "rojo_demostrado": true
+  },
+  {
+   "regla": "R207",
+   "flag": "--solo-expertos-disparados",
+   "artefacto": "examples/ab-v103.json",
+   "que_se_rompe": "variant A does not publish `expertos_disparados`",
+   "codigo_con_el_artefacto_roto": 1,
+   "codigo_con_el_arbol": 0,
+   "rojo_demostrado": true
+  },
+  {
+   "regla": "R208",
+   "flag": "--solo-techo-de-consulta",
+   "artefacto": "examples/consulta-v103.json",
+   "que_se_rompe": "the curve names one architecture fewer than the pool declares",
+   "codigo_con_el_artefacto_roto": 1,
+   "codigo_con_el_arbol": 0,
+   "rojo_demostrado": true
+  },
+  {
+   "regla": "R209",
+   "flag": "--solo-una-rama",
+   "artefacto": "refs/heads",
+   "que_se_rompe": "two more branches are left open: autoprueba-r209-a, autoprueba-r209-b",
+   "codigo_con_el_artefacto_roto": 1,
+   "codigo_con_el_arbol": 0,
+   "rojo_demostrado": true
+  },
+  {
+   "regla": "R210",
+   "flag": "--solo-ablacion-por-celula",
+   "artefacto": "examples/ablacion-expertos-v103.json",
+   "que_se_rompe": "the ablation says `afirma_sobre_el_tejido: true`",
+   "codigo_con_el_artefacto_roto": 1,
+   "codigo_con_el_arbol": 0,
+   "rojo_demostrado": true
+  }
+ ]
+}

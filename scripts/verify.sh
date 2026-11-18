@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=181
+STEP_TOTAL=190
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -2052,6 +2052,70 @@ if ! regla_con_hueco eje-retirado \
   "el eje retirado no se cobra, su ADR lo nombra y reabrirlo exige un banco nuevo" \
   "R203 declarada con su comando: python scripts/check-rules.py --solo-eje-retirado"; then
   die "un eje retirado por su control se esta cobrando o se reabre con el mismo banco"
+fi
+
+# ------------------------------------------- prompt 103-bis · el pool heterogeneo y R204 a R210
+section "la confianza viaja en el contrato y un test lo demuestra"
+if ! regla_con_hueco confianza-en-el-contrato \
+  "el campo opcional del contrato y sus dos tests: dos respuestas, dos valores; sin logprobs, null" \
+  "declarada con su comando: python scripts/check-rules.py --solo-confianza-en-el-contrato"; then
+  die "el contrato no lleva `confianza`, o no hay test que lo demuestre"
+fi
+
+section "el documento del pool dice lo que dice el pool"
+if ! regla_con_hueco pool-documentado \
+  "una fila del documento por celula, igual al fichero, y sus recuentos" \
+  "declarada con su comando: python scripts/check-rules.py --solo-pool-documentado"; then
+  die "el documento del pool y el fichero del pool no dicen lo mismo"
+fi
+
+section "dos celulas que dicen lo mismo no son dos (R204)"
+if ! regla_con_hueco celulas-duplicadas \
+  "el umbral declarado antes, cada pareja redundante listada y marcada en el pool" \
+  "declarada con su comando: python scripts/check-rules.py --solo-celulas-duplicadas"; then
+  die "dos celulas redundantes cuentan como dos, o el umbral se eligio despues de medir"
+fi
+
+section "una celula entra en el pool con handler y declara lo que es (R205)"
+if ! regla_con_hueco pool-con-handler \
+  "cada celula con tipo, arquitectura, marca, runtime y un handler para su tipo" \
+  "declarada con su comando: python scripts/check-rules.py --solo-pool-con-handler"; then
+  die "hay una celula de adorno: sin handler para su tipo, o sin declarar lo que es"
+fi
+
+section "el pool publica cuantos tipos, arquitecturas y marcas tiene (R206)"
+if ! regla_con_hueco diversidad-del-pool \
+  "los tres recuentos publicados, y ninguno baja sin su ADR" \
+  "declarada con su comando: python scripts/check-rules.py --solo-diversidad-del-pool"; then
+  die "el pool pierde un tipo, una arquitectura o una marca sin decirlo"
+fi
+
+section "toda agregacion publica lo que dispara (R207)"
+if ! regla_con_hueco expertos-disparados \
+  "celulas_disparadas, celulas_que_aportaron y expertos_disparados en cada variante" \
+  "declarada con su comando: python scripts/check-rules.py --solo-expertos-disparados"; then
+  die "una agregacion no dice cuantas celulas disparo, cuantas aportaron o cuantos expertos uso"
+fi
+
+section "un techo de consulta lleva la curva que lo justifica (R208)"
+if ! regla_con_hueco techo-de-consulta \
+  "la funcion del desacuerdo, la curva del pool vigente y su constante" \
+  "declarada con su comando: python scripts/check-rules.py --solo-techo-de-consulta"; then
+  die "la consulta obedece a una constante sin curva, o la curva caduco con el pool"
+fi
+
+section "una rama se fusiona o se corta, no se aparca (R209)"
+if ! regla_con_hueco una-rama \
+  "como mucho una rama abierta ademas de main" \
+  "declarada con su comando: python scripts/check-rules.py --solo-una-rama"; then
+  die "hay mas de una rama abierta ademas de main"
+fi
+
+section "la ablacion de expertos es de la celula, no del tejido (R210)"
+if ! regla_con_hueco ablacion-por-celula \
+  "cada ablacion con alcance de una celula y sin afirmar nada del tejido" \
+  "declarada con su comando: python scripts/check-rules.py --solo-ablacion-por-celula"; then
+  die "una ablacion de una celula se lee como una afirmacion sobre el tejido"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

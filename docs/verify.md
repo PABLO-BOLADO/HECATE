@@ -56,11 +56,11 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-**181 pasos**, en orden y con aborto al primer fallo:
+**190 pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **181 / 176 / 174 / 169**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **190 / 185 / 183 / 178**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `181 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `190 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -247,6 +247,15 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 179 | **Un AUC publica intervalo, tasa positiva y umbral previo** (Regla 201). | `python scripts/check-rules.py --solo-auc-con-intervalo` exige que todo objeto con `auc` —en la raíz, anidado o dentro de una lista— lleve también `intervalo`, `tasa_positiva_del_banco` y `umbral_declarado_antes`. El defecto que cierra: una ronda puede publicar `AUC 0,8021` y ese número es indistinguible de uno que alguien eligió; sin intervalo no se sabe si 0,65 está fuera, y sin umbral previo no se sabe si se eligió después de ver la curva. |
 | 180 | **Una rama se integra con ticket y dueño** (Regla 202). | `python scripts/check-rules.py --solo-integracion-de-tests` exige que el acta de integración publique `tests_integrados`, `tests_retenidos` y `tests_sin_costura`, y que **cada test retenido** lleve su ticket y su dueño. El defecto que cierra: `codebis-101` trae **16 tests** y **8 reproducen defectos que el código vigente no ha cerrado**; fusionarla entera rompe la puerta, y fusionar solo los verdes deja los otros ocho en una rama que nadie va a mirar. |
 | 181 | **Un eje retirado no vuelve gratis** (Regla 203). | `python scripts/check-rules.py --solo-eje-retirado` exige que el eje retirado declare `desenlace: artefacto`, que **no** se esté cobrando, que su ADR lo nombre y que reabrirlo exija un banco nuevo. El defecto que cierra: `versatilidad` se retiró porque su señal real era **negativa** y la barajada no era cero, y la tentación de la ronda siguiente es «probemos otro banco» y volver a cobrar los 2,00. Reabrir con el mismo banco es re-medir una falsación (R14). |
+| 182 | **Confidence travels in the contract.** | `python scripts/check-rules.py --solo-confianza-en-el-contrato` demands the optional `confianza` of the contract and its two tests: two different answers publish two different values, and an answer without logprobs publishes `null`, never 0,5. |
+| 183 | **The pool document says what the pool says.** | `python scripts/check-rules.py --solo-pool-documentado` demands one row of `docs/operations/pool-v103.md` per cell of `examples/pool-v103.json`, equal field by field, and the same counts. |
+| 184 | **Two cells that say the same thing are not two** (Rule 204). | `python scripts/check-rules.py --solo-celulas-duplicadas` demands the threshold declared before the measurement, every pair at or above it listed, and both cells marked `redundante_con` in the pool. An expert overlap that was not measured says why. |
+| 185 | **A cell is in the pool only with a handler** (Rule 205). | `python scripts/check-rules.py --solo-pool-con-handler` runs the pool validator: closed vocabularies, a handler for the cell's type on its runtime, a dated route of four fields for every cell that is declared and not verified. |
+| 186 | **The pool publishes its diversity** (Rule 206). | `python scripts/check-rules.py --solo-diversidad-del-pool` demands `tipos`, `arquitecturas` and `marcas` as counts, and refuses a pool that lowers any of them against the one it replaces without naming an ADR. |
+| 187 | **An aggregation publishes what it fires** (Rule 207). | `python scripts/check-rules.py --solo-expertos-disparados` demands `celulas_disparadas`, `celulas_que_aportaron` and `expertos_disparados` in every variant of the composition, and refuses more contributing cells than fired ones. |
+| 188 | **A consultation ceiling carries its curve** (Rule 208). | `python scripts/check-rules.py --solo-techo-de-consulta` demands the function of the disagreement in the runtime, a curve of two or more sizes, the constant the curve justifies, and that the curve was measured with the architectures the pool declares today: when they change, it has expired. |
+| 189 | **A branch is merged or cut, not parked** (Rule 209). | `python scripts/check-rules.py --solo-una-rama` counts `refs/heads` and refuses more than one branch besides `main`. |
+| 190 | **The ablation of experts is about the cell** (Rule 210). | `python scripts/check-rules.py --solo-ablacion-por-celula` demands that every `examples/ablacion-expertos-*.json` declares `alcance: celula` and `afirma_sobre_el_tejido: false`, and that a proposal carries its five fields. |
 
 Los pasos **158–161** son las cuatro reglas de la ronda 99, y las cuatro se demuestran en rojo a la vez
 con `python scripts/rojo-reglas-v99.py`: rompe el artefacto, exige el rojo, restaura y exige la vuelta a
@@ -415,8 +424,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **176**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **174**. Con los dos a `1`, quedan **169** (181 − 5 − 7, derivado por `verify.sh`). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **185**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **183**. Con los dos a `1`, quedan **178** (190 − 5 − 7, derivado por `verify.sh`). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

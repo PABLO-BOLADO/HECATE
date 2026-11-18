@@ -30,6 +30,7 @@ import os
 import pathlib
 import re
 import runpy
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -10820,6 +10821,288 @@ COMPROBACIONES_EJE_RETIRADO_R203 = (
 )
 
 
+# ------------------------------------------------------------------ R204 a R210 · prompt 103-bis
+#
+# Seven rules and two gate steps that read the artefacts of the heterogeneous pool. Each one
+# names its artefact, and each one is shown red by `scripts/autoprueba-reglas-v103.py`.
+
+
+def _json_v103(nombre: str) -> dict | None:
+    ruta = RAIZ / "examples" / nombre
+    if not ruta.is_file():
+        return None
+    datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+    return datos if isinstance(datos, dict) else None
+
+
+def _celulas_duplicadas() -> bool:
+    """R204: two cells that say the same thing are not two cells.
+
+    The overlap artefact declares its threshold before measuring. Every pair at or above it is
+    listed as redundant, and the pool marks both cells with `redundante_con`. A pair of MoE whose
+    **expert** overlap was measured at or above the threshold retires one cell, which publishes
+    `duplicada_por`; an expert overlap that was not measured says why.
+    """
+    datos = _json_v103("solapamiento-v103.json")
+    pool = _json_v103("pool-v103.json")
+    if datos is None or pool is None:
+        return _falla(
+            "regla 204", "no overlap or no pool to read", ["examples/solapamiento-v103.json"]
+        )
+    problemas: list[str] = []
+    umbral = datos.get("umbral")
+    if not isinstance(umbral, (int, float)) or not str(datos.get("umbral_declarado_antes") or ""):
+        problemas.append("the threshold is not declared before the measurement (R204.1)")
+        umbral = 1.0
+    medidos = {
+        tuple(sorted((par["a"], par["b"])))
+        for par in datos.get("pares") or []
+        if isinstance(par.get("jaccard_de_aciertos"), (int, float))
+        and par["jaccard_de_aciertos"] >= umbral
+    }
+    declarados = {tuple(sorted(par)) for par in datos.get("parejas_redundantes") or []}
+    problemas.extend(
+        f"{a} and {b} are at or above {umbral} and are not listed (R204.2)"
+        for a, b in sorted(medidos - declarados)
+    )
+    del_pool = {
+        str(c.get("id")): set(c.get("redundante_con") or []) for c in pool.get("celdas") or []
+    }
+    for a, b in sorted(medidos):
+        if b not in del_pool.get(a, set()) or a not in del_pool.get(b, set()):
+            problemas.append(
+                f"the pool does not mark {a} and {b} as redundant with each other (R204.3)"
+            )
+    expertos = datos.get("solapamiento_de_expertos") or {}
+    if expertos.get("medido") is False and not str(expertos.get("por_que") or ""):
+        problemas.append("the expert overlap is not measured and does not say why (R204.4)")
+    if expertos.get("medido") is True:
+        problemas.extend(
+            f"{par.get('a')} and {par.get('b')} share their experts; none is retired (R204.5)"
+            for par in expertos.get("pares") or []
+            if par.get("solapamiento", 0) >= umbral and not par.get("duplicada_por")
+        )
+    if problemas:
+        return _falla("regla 204", "two cells that say the same thing count as two", problemas)
+    print(f"  . regla 204: threshold {umbral}, {len(medidos)} redundant pair(s), in the pool")
+    return True
+
+
+def _pool_v103_validado() -> tuple[dict | None, list[str]]:
+    sys.path.insert(0, str(RAIZ / "python"))
+    from hecate.runtime.pool import problemas_del_pool  # noqa: PLC0415
+
+    pool = _json_v103("pool-v103.json")
+    if pool is None:
+        return None, ["examples/pool-v103.json does not exist"]
+    return pool, problemas_del_pool(pool)
+
+
+def _pool_con_handler() -> bool:
+    """R205: a cell is in the pool only if its type has a handler, and it declares what it is."""
+    pool, problemas = _pool_v103_validado()
+    if problemas or pool is None:
+        return _falla(
+            "regla 205", "a cell of the pool is decoration", [f"{x} (R205)" for x in problemas]
+        )
+    print(
+        f"  . regla 205: {pool['celulas']} cells, each with type, architecture, brand and a handler"
+    )
+    return True
+
+
+def _diversidad_del_pool() -> bool:
+    """R206: the pool publishes its types, architectures and brands, and loses none quietly."""
+    pool = _json_v103("pool-v103.json")
+    if pool is None:
+        return _falla("regla 206", "no pool to read", ["examples/pool-v103.json"])
+    problemas = [
+        f"the pool does not publish `{campo}` as a count (R206.1)"
+        for campo in ("tipos", "arquitecturas", "marcas")
+        if not isinstance(pool.get(campo), int)
+    ]
+    anterior = _json_v103(Path(str(pool.get("sustituye_a") or "")).name)
+    if anterior is not None and not str(pool.get("adr_de_reduccion") or ""):
+        for campo in ("tipos", "arquitecturas", "marcas"):
+            previo, nuevo = anterior.get(campo), pool.get(campo)
+            if isinstance(previo, int) and isinstance(nuevo, int) and nuevo < previo:
+                problemas.append(
+                    f"`{campo}` falls from {previo} to {nuevo} without an ADR (R206.2)"
+                )
+    if problemas:
+        return _falla("regla 206", "the pool loses diversity without saying so", problemas)
+    print(
+        f"  . regla 206: {pool['tipos']} types, {pool['arquitecturas']} architectures, "
+        f"{pool['marcas']} brands"
+    )
+    return True
+
+
+def _expertos_disparados() -> bool:
+    """R207: an aggregation publishes the cells it fired, the ones that helped, the experts."""
+    datos = _json_v103("ab-v103.json")
+    if datos is None:
+        return _falla("regla 207", "no composition to read", ["examples/ab-v103.json"])
+    problemas: list[str] = []
+    for variante in ("A", "B", "B_prima"):
+        fila = datos.get(variante) or {}
+        problemas.extend(
+            f"{variante} does not publish `{campo}` (R207.1)"
+            for campo in ("celulas_disparadas", "celulas_que_aportaron", "expertos_disparados")
+            if not isinstance(fila.get(campo), int)
+        )
+        aportaron, disparadas = fila.get("celulas_que_aportaron"), fila.get("celulas_disparadas")
+        if isinstance(aportaron, int) and isinstance(disparadas, int) and aportaron > disparadas:
+            problemas.append(f"{variante}: more cells contributed than were fired (R207.2)")
+    if problemas:
+        return _falla("regla 207", "an aggregation hides what it fired", problemas)
+    print("  . regla 207: three variants, each with cells fired, contributing, and experts")
+    return True
+
+
+def _techo_de_consulta() -> bool:
+    """R208: a consultation ceiling is a function; a constant publishes its curve, which expires."""
+    datos = _json_v103("consulta-v103.json")
+    pool = _json_v103("pool-v103.json")
+    if datos is None or pool is None:
+        return _falla("regla 208", "the ceiling has no curve", ["examples/consulta-v103.json"])
+    problemas: list[str] = []
+    curva = (datos.get("curva") or {}).get("orden_del_fichero") or []
+    if len(curva) < 2 or any("k" not in f or "aciertos" not in f for f in curva):
+        problemas.append(
+            "the curve does not have k and right answers for two or more sizes (R208.1)"
+        )
+    modulo = _texto("python/hecate/runtime/consulta_adaptativa.py")
+    if "def cuantas_celulas(" not in modulo:
+        problemas.append("there is no function of the disagreement in the runtime (R208.2)")
+    constante = (datos.get("constante") or {}).get("valor")
+    if f"MAXIMO_DE_CELULAS: Final[int] = {constante}" not in modulo:
+        problemas.append(
+            f"the curve justifies {constante} and the module holds another constant (R208.3)"
+        )
+    vigentes = sorted({str(c.get("arquitectura")) for c in pool.get("celdas") or []})
+    if sorted(datos.get("arquitecturas_del_pool") or []) != vigentes:
+        problemas.append("the pool changed its architectures and the curve has expired (R208.4)")
+    if problemas:
+        return _falla("regla 208", "the consultation obeys a constant nobody justifies", problemas)
+    print(
+        f"  . regla 208: a curve of {len(curva)} sizes justifies the constant {constante}, "
+        f"for {len(vigentes)} architectures"
+    )
+    return True
+
+
+def _una_rama() -> bool:
+    """R209: a branch is merged or cut, not parked: at most one open besides `main`."""
+    salida = subprocess.run(
+        [shutil.which("git") or "git", "for-each-ref", "--format=%(refname:short)", "refs/heads"],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    ramas = [linea for linea in salida.stdout.split() if linea != "main"]
+    if len(ramas) > 1:
+        return _falla(
+            "regla 209", "branches are parked", [f"open besides main: {', '.join(ramas)} (R209)"]
+        )
+    print(f"  . regla 209: {len(ramas)} branch(es) open besides main")
+    return True
+
+
+def _ablacion_por_celula() -> bool:
+    """R210: an ablation of experts is about one cell and claims nothing about the tissue."""
+    problemas: list[str] = []
+    hallados = sorted((RAIZ / "examples").glob("ablacion-expertos-*.json"))
+    for ruta in hallados:
+        datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+        if datos.get("alcance") != "celula":
+            problemas.append(f"{ruta.name}: its scope is not one cell (R210.1)")
+        if datos.get("afirma_sobre_el_tejido") is not False:
+            problemas.append(f"{ruta.name}: it claims something about the tissue (R210.2)")
+        if datos.get("estado") == "propuesta":
+            problemas.extend(
+                f"{ruta.name}: the proposal lacks `{campo}` (R210.3)"
+                for campo in ("criterio", "fecha", "que_pasa_si_falla", "coste", "dueno")
+                if not str(datos.get(campo) or "").strip()
+            )
+    if problemas:
+        return _falla(
+            "regla 210", "an ablation of one cell is read as a claim about the tissue", problemas
+        )
+    print(f"  . regla 210: {len(hallados)} ablation artefact(s), each scoped to one cell")
+    return True
+
+
+def _pool_documentado() -> bool:
+    """The pool document says what the pool file says: one row per cell, the same five fields."""
+    pool = _json_v103("pool-v103.json")
+    documento = _texto("docs/operations/pool-v103.md")
+    if pool is None or not documento:
+        return _falla(
+            "pool documentado", "no pool or no document", ["docs/operations/pool-v103.md"]
+        )
+    problemas = []
+    for celula in pool.get("celdas") or []:
+        fila = (
+            f"| `{celula['id']}` | {celula['marca']} | {celula['tipo_de_modelo']} | "
+            f"{celula['arquitectura']} | `{celula['runtime']}` | {celula['papel']} | "
+            f"`{celula['estado_de_verificacion']}` |"
+        )
+        if fila not in documento:
+            problemas.append(f"the document has no row equal to the pool for `{celula['id']}`")
+    for campo, etiqueta in (
+        ("celulas", "cells"),
+        ("tipos", "types of model"),
+        ("marcas", "brands"),
+    ):
+        if f"| {etiqueta} | {pool.get(campo)} |" not in documento:
+            problemas.append(f"the document does not say `{etiqueta}: {pool.get(campo)}`")
+    if problemas:
+        return _falla("pool documentado", "the document and the pool disagree", problemas)
+    print(f"  . pool v103: {pool['celulas']} rows of the document equal to the file")
+    return True
+
+
+def _confianza_en_el_contrato() -> bool:
+    """The confidence of the contract is proven by a test: two answers, two values; none, null."""
+    prueba = _texto("crates/core/hecate-node/tests/confianza_distinta.rs")
+    contrato = _texto("crates/core/mesh-worker-net/src/backend/mod.rs")
+    problemas = [
+        f"the test `{nombre}` is missing"
+        for nombre in (
+            "dos_respuestas_distintas_publican_confianzas_distintas",
+            "sin_logprobs_la_confianza_es_null_y_nunca_un_medio",
+        )
+        if f"async fn {nombre}()" not in prueba
+    ]
+    if "pub confianza: Option<f32>" not in contrato:
+        problemas.append("the contract does not carry an optional `confianza`")
+    if problemas:
+        return _falla("confianza en el contrato", "the confidence has no test behind it", problemas)
+    print("  . confianza: an optional field of the contract, with its two tests")
+    return True
+
+
+COMPROBACIONES_CELULAS_DUPLICADAS_R204 = (
+    ("regla 204 · dos celulas iguales no son dos", _celulas_duplicadas),
+)
+COMPROBACIONES_POOL_CON_HANDLER_R205 = (("regla 205 · el pool con handler", _pool_con_handler),)
+COMPROBACIONES_DIVERSIDAD_DEL_POOL_R206 = (
+    ("regla 206 · la diversidad del pool", _diversidad_del_pool),
+)
+COMPROBACIONES_EXPERTOS_DISPARADOS_R207 = (("regla 207 · lo que se dispara", _expertos_disparados),)
+COMPROBACIONES_TECHO_DE_CONSULTA_R208 = (("regla 208 · el techo de consulta", _techo_de_consulta),)
+COMPROBACIONES_UNA_RAMA_R209 = (("regla 209 · una rama", _una_rama),)
+COMPROBACIONES_ABLACION_POR_CELULA_R210 = (
+    ("regla 210 · la ablacion por celula", _ablacion_por_celula),
+)
+COMPROBACIONES_POOL_DOCUMENTADO = (("el pool y su documento", _pool_documentado),)
+COMPROBACIONES_CONFIANZA_EN_EL_CONTRATO = (
+    ("la confianza en el contrato", _confianza_en_el_contrato),
+)
+
+
 def main() -> int:
     """Ejecuta las comprobaciones y devuelve 0 solo si todas pasan.
 
@@ -11417,6 +11700,42 @@ def main() -> int:
         "--solo-eje-retirado": (
             COMPROBACIONES_EJE_RETIRADO_R203,
             "el eje retirado no vuelve gratis · ADR 0262 (R203)",
+        ),
+        "--solo-confianza-en-el-contrato": (
+            COMPROBACIONES_CONFIANZA_EN_EL_CONTRATO,
+            "la confianza viaja en el contrato con sus dos tests · ADR 0263",
+        ),
+        "--solo-pool-documentado": (
+            COMPROBACIONES_POOL_DOCUMENTADO,
+            "el documento del pool dice lo que dice el pool · ADR 0263",
+        ),
+        "--solo-celulas-duplicadas": (
+            COMPROBACIONES_CELULAS_DUPLICADAS_R204,
+            "dos celulas que dicen lo mismo no son dos · ADR 0263 (R204)",
+        ),
+        "--solo-pool-con-handler": (
+            COMPROBACIONES_POOL_CON_HANDLER_R205,
+            "una celula entra con handler y declara lo que es · ADR 0263 (R205)",
+        ),
+        "--solo-diversidad-del-pool": (
+            COMPROBACIONES_DIVERSIDAD_DEL_POOL_R206,
+            "el pool publica tipos, arquitecturas y marcas · ADR 0263 (R206)",
+        ),
+        "--solo-expertos-disparados": (
+            COMPROBACIONES_EXPERTOS_DISPARADOS_R207,
+            "la agregacion publica lo que dispara · ADR 0263 (R207)",
+        ),
+        "--solo-techo-de-consulta": (
+            COMPROBACIONES_TECHO_DE_CONSULTA_R208,
+            "el techo de consulta lleva su curva · ADR 0263 (R208)",
+        ),
+        "--solo-una-rama": (
+            COMPROBACIONES_UNA_RAMA_R209,
+            "una rama se fusiona o se corta · ADR 0263 (R209)",
+        ),
+        "--solo-ablacion-por-celula": (
+            COMPROBACIONES_ABLACION_POR_CELULA_R210,
+            "la ablacion es de la celula, no del tejido · ADR 0263 (R210)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)
