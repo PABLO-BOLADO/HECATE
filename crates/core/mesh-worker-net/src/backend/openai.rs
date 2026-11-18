@@ -5,7 +5,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use serde::Deserialize;
 
-use super::http::{Endpoint, get, post_json};
+use super::http::{Endpoint, get_with_headers, post_json_with_headers};
 use super::{BackendError, BackendKind, CompletionRequest, CompletionResponse, InferenceBackend};
 
 /// Ruta de completions del dialecto OpenAI.
@@ -56,6 +56,63 @@ pub struct OpenAiCompatible {
     kind: BackendKind,
     chat: bool,
     model: String,
+    credencial: Credencial,
+}
+
+/// Label a cell publishes when its engine asks for a key and the node has none.
+pub const SIN_CREDENCIAL: &str = "sin_credencial";
+
+/// What this client knows about the key of its engine.
+///
+/// A local engine asks for none. A remote one does, and the key never lives in a file of the
+/// repository: the pool declares the **name** of an environment variable and the node reads it
+/// when it builds the client. A variable that is not set is not an empty key: it is
+/// [`Credencial::Ausente`], and a client in that state **sends nothing**.
+#[derive(Clone, PartialEq, Eq)]
+pub enum Credencial {
+    /// The engine asks for no key.
+    NoRequerida,
+    /// The key, sent as `Authorization: Bearer <key>`.
+    Presente(String),
+    /// The engine asks for a key and the variable that should hold it is not set.
+    Ausente {
+        /// Name of the environment variable that was read.
+        variable: String,
+    },
+}
+
+impl Credencial {
+    /// Reads the key from an environment variable. Unset or blank is [`Credencial::Ausente`].
+    #[must_use]
+    pub fn del_entorno(variable: &str) -> Self {
+        match std::env::var(variable) {
+            Ok(clave) if !clave.trim().is_empty() => Self::Presente(clave.trim().to_owned()),
+            _ => Self::Ausente {
+                variable: variable.to_owned(),
+            },
+        }
+    }
+
+    /// Stable label of the state: `no_requerida`, `presente` or [`SIN_CREDENCIAL`].
+    #[must_use]
+    pub fn etiqueta(&self) -> &'static str {
+        match self {
+            Self::NoRequerida => "no_requerida",
+            Self::Presente(_) => "presente",
+            Self::Ausente { .. } => SIN_CREDENCIAL,
+        }
+    }
+}
+
+/// The key is never printed: a `Debug` of the client ends up in logs.
+impl std::fmt::Debug for Credencial {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::NoRequerida => formatter.write_str("NoRequerida"),
+            Self::Presente(_) => formatter.write_str("Presente(<redacted>)"),
+            Self::Ausente { variable } => write!(formatter, "Ausente({variable})"),
+        }
+    }
 }
 
 impl OpenAiCompatible {
@@ -82,7 +139,38 @@ impl OpenAiCompatible {
             kind,
             chat,
             model: model.into(),
+            credencial: Credencial::NoRequerida,
         })
+    }
+
+    /// The same client with the key of its engine.
+    #[must_use]
+    pub fn con_credencial(mut self, credencial: Credencial) -> Self {
+        self.credencial = credencial;
+        self
+    }
+
+    /// What this client knows about its key, as a label a cell can publish.
+    #[must_use]
+    pub fn estado_de_credencial(&self) -> &'static str {
+        self.credencial.etiqueta()
+    }
+
+    /// The `Authorization` value to send, nothing when the engine asks for no key, or the
+    /// refusal when it asks for one and there is none.
+    ///
+    /// The refusal is a [`BackendError::Config`]: the engine was not reached and is not at
+    /// fault, and nothing is sent that could be answered with a made-up reply.
+    fn autorizacion(&self) -> Result<Option<String>, BackendError> {
+        match &self.credencial {
+            Credencial::NoRequerida => Ok(None),
+            Credencial::Presente(clave) => Ok(Some(format!("Bearer {clave}"))),
+            Credencial::Ausente { variable } => Err(BackendError::Config(format!(
+                "{SIN_CREDENCIAL}: {} asks for a key and the variable {variable} is not set; \
+                 the request was not sent",
+                self.kind.as_str()
+            ))),
+        }
     }
 
     fn payload(&self, request: &CompletionRequest) -> serde_json::Value {
@@ -130,8 +218,17 @@ impl InferenceBackend for OpenAiCompatible {
         &self,
         request: CompletionRequest,
     ) -> Result<CompletionResponse, BackendError> {
+        // Before anything is serialized: without its key, the request does not leave.
+        let autorizacion = self.autorizacion()?;
+        let cabeceras: Vec<(&str, &str)> = autorizacion
+            .as_deref()
+            .map(|valor| ("Authorization", valor))
+            .into_iter()
+            .collect();
         let body = self.payload(&request);
-        let response = post_json(&self.endpoint, &body.to_string(), self.timeout).await?;
+        let response =
+            post_json_with_headers(&self.endpoint, &body.to_string(), &cabeceras, self.timeout)
+                .await?;
         if !response.is_success() {
             return Err(BackendError::Engine {
                 status: response.status,
@@ -170,7 +267,13 @@ impl InferenceBackend for OpenAiCompatible {
         // porque `vLLM` y `MLC` no están instalados en esta máquina.
         let mut endpoint = self.endpoint.clone();
         endpoint.path = String::from("/v1/models");
-        let response = get(&endpoint, self.timeout).await?;
+        let autorizacion = self.autorizacion()?;
+        let cabeceras: Vec<(&str, &str)> = autorizacion
+            .as_deref()
+            .map(|valor| ("Authorization", valor))
+            .into_iter()
+            .collect();
+        let response = get_with_headers(&endpoint, &cabeceras, self.timeout).await?;
         if response.is_success() {
             Ok(())
         } else {

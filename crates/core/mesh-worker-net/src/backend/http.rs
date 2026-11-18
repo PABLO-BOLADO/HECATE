@@ -193,6 +193,30 @@ pub async fn get(endpoint: &Endpoint, timeout: Duration) -> Result<HttpResponse,
     intercambiar(endpoint, &peticion_get(endpoint), timeout).await
 }
 
+/// A `GET` that carries extra headers: the health check of an engine that asks for a key.
+///
+/// # Errors
+/// The same as [`get`].
+pub async fn get_with_headers(
+    endpoint: &Endpoint,
+    extra_headers: &[(&str, &str)],
+    timeout: Duration,
+) -> Result<HttpResponse, BackendError> {
+    let mut request = format!(
+        "GET {} HTTP/1.1\r\nHost: {}\r\nAccept: application/json\r\nConnection: close\r\n",
+        endpoint.path,
+        endpoint.authority()
+    );
+    for (name, value) in extra_headers {
+        request.push_str(name);
+        request.push_str(": ");
+        request.push_str(value);
+        request.push_str("\r\n");
+    }
+    request.push_str("\r\n");
+    intercambiar(endpoint, &request, timeout).await
+}
+
 /// Writes an already serialized request over plain TCP and reads the whole reply.
 ///
 /// # Errors
