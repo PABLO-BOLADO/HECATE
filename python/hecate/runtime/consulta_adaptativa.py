@@ -121,3 +121,40 @@ def orden_por_diversidad(celulas: Sequence[Mapping[str, object]]) -> list[str]:
         elegidas = {id(celula) for celula in ronda}
         pendientes = [celula for celula in pendientes if id(celula) not in elegidas]
     return orden
+
+
+def cuantas_celulas(desacuerdo: float, tipos_consultados: int, tipos_disponibles: int) -> int:
+    """How many cells to consult **in total**, as a function of what has been answered (T29, R208).
+
+    # What it looks at
+
+    Two things known while consulting, and nothing else:
+
+    - `desacuerdo`: the fraction of the cells already consulted that do not share the most common
+      answer, in `[0, 1]`. Zero is agreement; with a single cell consulted it is zero by
+      construction, so the first decision falls to the confidence, as
+      :func:`tamano_de_consulta` already does;
+    - the **diversity already consulted**: how many types of model have spoken, out of how many
+      the pool has.
+
+    It does not look at the task and it does not look at the history: that would be routing.
+
+    # The function
+
+    With no disagreement, nobody else is asked: the answer is `tipos_consultados`, never less than
+    one. With disagreement, one more cell is asked **only if a type has not spoken yet**, and
+    never past :data:`MAXIMO_DE_CELULAS`.
+
+    # Why the ceiling is still a constant, and what would remove it
+
+    `examples/consulta-v103.json` is the curve of pool v103: accuracy of the majority over the
+    first `k` cells, for both orders. The constant stays only as a **safety floor justified by
+    that curve**, and it expires when the pool changes its architectures: rule R208 compares the
+    architectures the curve was measured with against the ones the pool declares.
+    """
+    if not 0.0 <= desacuerdo <= 1.0:
+        raise ValueError(f"the disagreement {desacuerdo} is not a fraction in [0, 1]")
+    consultadas = max(1, tipos_consultados)
+    if desacuerdo == 0.0 or consultadas >= tipos_disponibles:
+        return consultadas
+    return min(consultadas + 1, max(consultadas, MAXIMO_DE_CELULAS))

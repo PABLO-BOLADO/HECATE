@@ -31,6 +31,10 @@
     "expertos_por_token",
     "expertos_totales",
     "vram_necesaria_mib"
+   ],
+   "redundante_con": [
+    "granite-3.0-3b-a800m",
+    "qwen1.5-moe-a2.7b"
    ]
   },
   {
@@ -58,7 +62,8 @@
     "expertos_por_token",
     "expertos_totales",
     "vram_necesaria_mib"
-   ]
+   ],
+   "redundante_con": []
   },
   {
    "parametros_totales": 135000000,
@@ -85,7 +90,8 @@
     "expertos_por_token",
     "expertos_totales",
     "vram_necesaria_mib"
-   ]
+   ],
+   "redundante_con": []
   },
   {
    "parametros_totales": 6919161856,
@@ -119,7 +125,8 @@
    },
    "sin_medir": [
     "vram_necesaria_mib"
-   ]
+   ],
+   "redundante_con": []
   },
   {
    "parametros_totales": 3374295552,
@@ -153,6 +160,9 @@
    },
    "sin_medir": [
     "vram_necesaria_mib"
+   ],
+   "redundante_con": [
+    "llama-3.2-3b"
    ]
   },
   {
@@ -187,6 +197,9 @@
    },
    "sin_medir": [
     "vram_necesaria_mib"
+   ],
+   "redundante_con": [
+    "llama-3.2-3b"
    ]
   },
   {
@@ -222,7 +235,8 @@
     "parametros_activos",
     "parametros_totales",
     "vram_necesaria_mib"
-   ]
+   ],
+   "redundante_con": []
   },
   {
    "parametros_totales": null,
@@ -261,7 +275,8 @@
     "parametros_activos",
     "parametros_totales",
     "vram_necesaria_mib"
-   ]
+   ],
+   "redundante_con": []
   },
   {
    "parametros_totales": 22700000,
@@ -289,7 +304,8 @@
     "expertos_por_token",
     "expertos_totales",
     "vram_necesaria_mib"
-   ]
+   ],
+   "redundante_con": []
   },
   {
    "parametros_totales": null,
@@ -324,7 +340,8 @@
     "parametros_activos",
     "parametros_totales",
     "vram_necesaria_mib"
-   ]
+   ],
+   "redundante_con": []
   },
   {
    "parametros_totales": 7000000000,
@@ -357,7 +374,8 @@
     "expertos_por_token",
     "expertos_totales",
     "vram_necesaria_mib"
-   ]
+   ],
+   "redundante_con": []
   },
   {
    "parametros_totales": null,
@@ -392,7 +410,8 @@
     "parametros_activos",
     "parametros_totales",
     "vram_necesaria_mib"
-   ]
+   ],
+   "redundante_con": []
   }
  ],
  "retiradas": [
@@ -413,6 +432,7 @@
    "por_que": "same family and competence as `qwen2.5-coder-1.5b`, at a third of the size"
   }
  ],
+ "redundancia": "functional: Jaccard of right answers on the 140 tasks at or above the threshold of examples/solapamiento-v103.json. A redundant pair contributes once to a composition",
  "celulas": 12,
  "tipos": 8,
  "arquitecturas": 7,

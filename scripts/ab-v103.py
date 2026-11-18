@@ -204,9 +204,35 @@ def _mide(
         }
 
     categorias = sorted({str(t["categoria"]) for t in tareas.values()})
+    pool = {str(c["id"]): c for c in _candidatas()}
+    aportaron = sorted(
+        celda
+        for celda in celdas
+        if any(
+            _pool.acierta(
+                str(agrupadas[t][celda]["respuesta"]), str(tareas[t].get("referencia") or "")
+            )
+            and por_tarea[t]
+            for t in tareas
+        )
+    )
+    bloques = sum(
+        int(str(pool[c].get("expertos_por_token") or 0))
+        * int(str(pool[c].get("capas_con_moe") or 0))
+        for c in celdas
+    )
     return {
         "celdas": celdas,
         "regla": regla,
+        "celulas_disparadas": len(celdas),
+        "celulas_que_aportaron": len(aportaron),
+        "cuales_aportaron": aportaron,
+        "expertos_disparados": bloques,
+        "que_cuenta_expertos_disparados": "expert blocks used per generated token by the "
+        "cells consulted: experts per token x layers with MoE, from the GGUF; 0 for a dense "
+        "cell. It is a property of the files, not an observation of the routing",
+        "que_cuenta_aportaron": "cells consulted that are right on at least one task the "
+        "composition gets right; a cell that never is does not count as used",
         **r172(sorted(tareas)),
         "por_categoria": {
             c: r172([t for t in sorted(tareas) if tareas[t]["categoria"] == c]) for c in categorias

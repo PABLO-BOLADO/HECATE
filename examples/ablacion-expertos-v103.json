@@ -1,0 +1,16 @@
+{
+ "_about": "T26/R210: the ablation of experts, as a proposal. It measures the specialisation of ONE cell and authorises no claim about the tissue",
+ "ronda": "103-bis",
+ "estado": "propuesta",
+ "alcance": "celula",
+ "afirma_sobre_el_tejido": false,
+ "generaciones_declaradas_aparte": 96,
+ "gastadas": 0,
+ "autorizada_por_el_titular": false,
+ "diseno": "8 masks x 12 tasks on one MoE of the pool",
+ "criterio": "an expert group is specialised if masking it lowers one category by more than the resolution of 12 tasks and leaves the others inside it",
+ "fecha": "2026-12-09",
+ "que_pasa_si_falla": "the claim that the experts are specialised is not made, and the expert is not treated as a unit of the tissue",
+ "coste": "96 generations, declared apart, and a way to mask experts that the engine does not offer today",
+ "dueno": "the holder, who has to authorise it"
+}

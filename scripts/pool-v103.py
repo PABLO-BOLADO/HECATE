@@ -39,6 +39,7 @@ from hecate.runtime.pool import problemas_del_pool, recuentos, reduce_la_diversi
 
 SALIDA: Final[Path] = RAIZ / "examples" / "pool-v103.json"
 ANTERIOR: Final[Path] = RAIZ / "examples" / "pool-v101.json"
+SOLAPAMIENTO: Final[Path] = RAIZ / "examples" / "solapamiento-v103.json"
 
 MOTOR_LOCAL: Final[str] = "http://127.0.0.1:8080"
 SIDECAR_PYTORCH: Final[str] = "http://127.0.0.1:8791"
@@ -354,6 +355,20 @@ def construye() -> dict[str, object]:
         "celdas": CELDAS,
         "retiradas": RETIRADAS,
     }
+    # What two cells get right, measured on the bank: a pair at or above the declared threshold
+    # contributes once, not twice. Read from the overlap artefact, never typed here.
+    redundantes: dict[str, list[str]] = {}
+    if SOLAPAMIENTO.exists():
+        for par in _lee(SOLAPAMIENTO)["parejas_redundantes"]:  # type: ignore[union-attr]
+            redundantes.setdefault(par[0], []).append(par[1])
+            redundantes.setdefault(par[1], []).append(par[0])
+    for celula in CELDAS:
+        celula["redundante_con"] = sorted(redundantes.get(str(celula["id"]), []))
+        celula["sin_medir"] = sorted(n for n, v in celula.items() if v is None)
+    pool["redundancia"] = (
+        "functional: Jaccard of right answers on the 140 tasks at or above the threshold of "
+        "examples/solapamiento-v103.json. A redundant pair contributes once to a composition"
+    )
     pool.update(recuentos(CELDAS))
     pool["moe"] = sum(1 for celula in CELDAS if celula["tipo_de_modelo"] == "MoE")
     pool["remotas"] = sum(1 for celula in CELDAS if celula.get("remota"))

@@ -5,7 +5,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hecate.runtime.consulta_adaptativa import celdas_a_consultar, orden_por_diversidad
+import pytest
+
+from hecate.runtime.consulta_adaptativa import (
+    MAXIMO_DE_CELULAS,
+    celdas_a_consultar,
+    cuantas_celulas,
+    orden_por_diversidad,
+)
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
 
@@ -67,3 +74,34 @@ def test_el_defecto_que_cierra_dos_celulas_del_mismo_tipo_delante_de_otro_tipo()
 
 def test_un_pool_vacio_no_tiene_orden() -> None:
     assert orden_por_diversidad([]) == []
+
+
+def test_sin_desacuerdo_no_se_pregunta_a_nadie_mas() -> None:
+    assert cuantas_celulas(0.0, 1, 8) == 1
+    assert cuantas_celulas(0.0, 2, 8) == 2
+    assert cuantas_celulas(0.0, 0, 8) == 1, "never less than one cell"
+
+
+def test_con_desacuerdo_se_pregunta_a_un_tipo_mas_hasta_el_techo() -> None:
+    assert cuantas_celulas(0.5, 1, 8) == 2
+    assert cuantas_celulas(1.0, 1, 8) == 2
+    assert cuantas_celulas(1.0, 2, 8) == MAXIMO_DE_CELULAS == 2, "the ceiling holds"
+
+
+def test_sin_tipos_por_consultar_el_desacuerdo_no_compra_otra_celula() -> None:
+    assert cuantas_celulas(1.0, 1, 1) == 1
+
+
+def test_un_desacuerdo_que_no_es_una_fraccion_se_rechaza() -> None:
+    for valor in (-0.1, 1.5):
+        with pytest.raises(ValueError, match="not a fraction"):
+            cuantas_celulas(valor, 1, 8)
+
+
+def test_la_curva_publicada_justifica_la_constante() -> None:
+    curva = json.loads((RAIZ / "examples" / "consulta-v103.json").read_text(encoding="utf-8"))
+    assert curva["constante"]["valor"] == MAXIMO_DE_CELULAS
+    assert curva["constante"]["sigue"] is True
+    por_fichero = curva["curva"]["orden_del_fichero"]
+    mejor = max(por_fichero, key=lambda fila: fila["aciertos"])
+    assert (mejor["k"], mejor["aciertos"]) == (2, 61)

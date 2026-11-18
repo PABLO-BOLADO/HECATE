@@ -1,0 +1,160 @@
+{
+ "_about": "T29/R208: the curve that justifies the ceiling of the consultation, measured on pool v103. It replaces the justification by examples/pool-marginal-v89.json, a curve of one architecture",
+ "_generated_by": "python scripts/consulta-v103.py --mide",
+ "ronda": "103-bis",
+ "generaciones": 0,
+ "regla": "majority (`consenso_numerico`) over the first k cells",
+ "n": {
+  "tareas": 140,
+  "celulas": 6
+ },
+ "arquitecturas_del_pool": [
+  "concept",
+  "dense",
+  "encoder",
+  "moe",
+  "vision",
+  "vision_action",
+  "vision_language"
+ ],
+ "caduca_cuando": "the pool declares a different set of architectures",
+ "curva": {
+  "orden_del_fichero": [
+   {
+    "k": 1,
+    "celdas": [
+     "llama-3.2-3b"
+    ],
+    "aciertos": 59,
+    "tokens_por_tarea": 41.33
+   },
+   {
+    "k": 2,
+    "celdas": [
+     "llama-3.2-3b",
+     "qwen2.5-coder-1.5b"
+    ],
+    "aciertos": 61,
+    "tokens_por_tarea": 70.77
+   },
+   {
+    "k": 3,
+    "celdas": [
+     "llama-3.2-3b",
+     "qwen2.5-coder-1.5b",
+     "smollm2-135m"
+    ],
+    "aciertos": 59,
+    "tokens_por_tarea": 146.61
+   },
+   {
+    "k": 4,
+    "celdas": [
+     "llama-3.2-3b",
+     "qwen2.5-coder-1.5b",
+     "smollm2-135m",
+     "olmoe-1b-7b"
+    ],
+    "aciertos": 54,
+    "tokens_por_tarea": 211.19
+   },
+   {
+    "k": 5,
+    "celdas": [
+     "llama-3.2-3b",
+     "qwen2.5-coder-1.5b",
+     "smollm2-135m",
+     "olmoe-1b-7b",
+     "granite-3.0-3b-a800m"
+    ],
+    "aciertos": 54,
+    "tokens_por_tarea": 270.16
+   },
+   {
+    "k": 6,
+    "celdas": [
+     "llama-3.2-3b",
+     "qwen2.5-coder-1.5b",
+     "smollm2-135m",
+     "olmoe-1b-7b",
+     "granite-3.0-3b-a800m",
+     "qwen1.5-moe-a2.7b"
+    ],
+    "aciertos": 59,
+    "tokens_por_tarea": 310.88
+   }
+  ],
+  "orden_por_diversidad": [
+   {
+    "k": 1,
+    "celdas": [
+     "smollm2-135m"
+    ],
+    "aciertos": 8,
+    "tokens_por_tarea": 75.84
+   },
+   {
+    "k": 2,
+    "celdas": [
+     "smollm2-135m",
+     "granite-3.0-3b-a800m"
+    ],
+    "aciertos": 48,
+    "tokens_por_tarea": 134.81
+   },
+   {
+    "k": 3,
+    "celdas": [
+     "smollm2-135m",
+     "granite-3.0-3b-a800m",
+     "qwen2.5-coder-1.5b"
+    ],
+    "aciertos": 50,
+    "tokens_por_tarea": 164.25
+   },
+   {
+    "k": 4,
+    "celdas": [
+     "smollm2-135m",
+     "granite-3.0-3b-a800m",
+     "qwen2.5-coder-1.5b",
+     "olmoe-1b-7b"
+    ],
+    "aciertos": 47,
+    "tokens_por_tarea": 228.83
+   },
+   {
+    "k": 5,
+    "celdas": [
+     "smollm2-135m",
+     "granite-3.0-3b-a800m",
+     "qwen2.5-coder-1.5b",
+     "olmoe-1b-7b",
+     "llama-3.2-3b"
+    ],
+    "aciertos": 51,
+    "tokens_por_tarea": 270.16
+   },
+   {
+    "k": 6,
+    "celdas": [
+     "smollm2-135m",
+     "granite-3.0-3b-a800m",
+     "qwen2.5-coder-1.5b",
+     "olmoe-1b-7b",
+     "llama-3.2-3b",
+     "qwen1.5-moe-a2.7b"
+    ],
+    "aciertos": 54,
+    "tokens_por_tarea": 310.88
+   }
+  ]
+ },
+ "constante": {
+  "nombre": "MAXIMO_DE_CELULAS",
+  "valor": 2,
+  "sigue": true,
+  "por_que": "in the order of the file the maximum is 61 of 140 at k = 2, against 59 for the first cell alone; the constant stays as a safety floor justified by this curve"
+ },
+ "funcion": "hecate.runtime.consulta_adaptativa.cuantas_celulas(desacuerdo, tipos_consultados, tipos_disponibles)"
+}

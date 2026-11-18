@@ -10,6 +10,15 @@
    "qwen2.5-coder-1.5b"
   ],
   "regla": "A",
+  "celulas_disparadas": 2,
+  "celulas_que_aportaron": 2,
+  "cuales_aportaron": [
+   "llama-3.2-3b",
+   "qwen2.5-coder-1.5b"
+  ],
+  "expertos_disparados": 0,
+  "que_cuenta_expertos_disparados": "expert blocks used per generated token by the cells consulted: experts per token x layers with MoE, from the GGUF; 0 for a dense cell. It is a property of the files, not an observation of the routing",
+  "que_cuenta_aportaron": "cells consulted that are right on at least one task the composition gets right; a cell that never is does not count as used",
   "n": 140,
   "aciertos": 61,
   "denominador_de_preserva": 65,
@@ -84,6 +93,15 @@
    "granite-3.0-3b-a800m"
   ],
   "regla": "B",
+  "celulas_disparadas": 2,
+  "celulas_que_aportaron": 2,
+  "cuales_aportaron": [
+   "granite-3.0-3b-a800m",
+   "smollm2-135m"
+  ],
+  "expertos_disparados": 256,
+  "que_cuenta_expertos_disparados": "expert blocks used per generated token by the cells consulted: experts per token x layers with MoE, from the GGUF; 0 for a dense cell. It is a property of the files, not an observation of the routing",
+  "que_cuenta_aportaron": "cells consulted that are right on at least one task the composition gets right; a cell that never is does not count as used",
   "n": 140,
   "aciertos": 52,
   "denominador_de_preserva": 52,
@@ -158,6 +176,15 @@
    "granite-3.0-3b-a800m"
   ],
   "regla": "B_prima",
+  "celulas_disparadas": 2,
+  "celulas_que_aportaron": 2,
+  "cuales_aportaron": [
+   "granite-3.0-3b-a800m",
+   "smollm2-135m"
+  ],
+  "expertos_disparados": 256,
+  "que_cuenta_expertos_disparados": "expert blocks used per generated token by the cells consulted: experts per token x layers with MoE, from the GGUF; 0 for a dense cell. It is a property of the files, not an observation of the routing",
+  "que_cuenta_aportaron": "cells consulted that are right on at least one task the composition gets right; a cell that never is does not count as used",
   "n": 140,
   "aciertos": 48,
   "denominador_de_preserva": 52,
