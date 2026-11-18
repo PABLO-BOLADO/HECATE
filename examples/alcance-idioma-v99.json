@@ -50,8 +50,8 @@
  },
  "los_dos_denominadores": {
   "censo_md_versionados": 1088,
-  "metrics_docs_count": 1068,
-  "divergencia": 20,
+  "metrics_docs_count": 1076,
+  "divergencia": 12,
   "por_que_no_coinciden": "`docs_count` cuenta `docs/**/*.md`; el censo cuenta todo `.md` versionado. Forzar la igualdad seria elegir el denominador despues de ver el numerador (R176)"
  },
  "banderas_unicas": {
@@ -160,5 +160,5 @@
   "que_faltaba_y_que_se_publica": "El MECANISMO de R178 ya abria los 1 008; lo que no existia era el CAMPO que lo publica. R180.1 no se cumple por abrir mas documentos, se cumple por declarar cuantos abre cada check. Este artefacto lo declara por primera vez (D99-L1).",
   "lo_que_sigue_faltando": "R170 abre 1, y lo abre de `traduccion-v96.json`: su censo es de la ronda 96 (D99-L2, D99-L3). Eso no lo arregla R180, lo arregla un `traduccion-v99.json`."
  },
- "sello": "a2031d0ac8f47a9e0faaa3a99fb0e8767be31225a3f5749ace512252f661eed5"
+ "sello": "2355b9228c7b3f9406ed026e0f68f1d98add7e5ba9e9a66783b7f42ddb0a22d7"
 }

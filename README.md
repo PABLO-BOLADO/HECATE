@@ -11,8 +11,8 @@ hardware, and local AIs handing over what they learn without handing over their 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**1476 Rust tests and 967 Python tests green**, with no cloud CI: verification is local
-(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.3.19**, MIT license.
+**1487 Rust tests and 1031 Python tests green**, with no cloud CI: verification is local
+(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.3.20**, MIT license.
 
 ### Measured figures (one machine, release binary)
 
@@ -380,7 +380,7 @@ HECATE/
 ├── CONTRIBUTING.md               # branches, commits and PR flow
 ├── proto/hecate.proto            # single contract (DataPlane + Telomerase)
 ├── scripts/
-│   ├── verify.sh                 # 181 steps: Rust + Python + SCM + docs + lab
+│   ├── verify.sh                 # 190 steps: Rust + Python + SCM + docs + lab
 │   ├── check_versions.py         # single version (Cargo.toml as the source)
 │   ├── check-scaffolding.sh      # policy files and justfile recipes
 │   ├── check_docker_lab.py       # lab consistency without Docker
@@ -547,7 +547,7 @@ dependencies: `torch>=2.4`, `grpcio>=1.66`, `protobuf>=5.28`, `numpy>=1.26`.
 
 ```bash
 cargo build --release
-./scripts/verify.sh                # 181 steps, Rust + Python + docs
+./scripts/verify.sh                # 190 steps, Rust + Python + docs
 ./scripts/install-hooks.sh         # pre-push hook
 ```
 
@@ -654,7 +654,7 @@ just audit     # plus: version, scaffolding and verify.sh
 | 8 | `cargo fmt --all --check` | Rust formatting. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | No warnings outside the list justified in `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **1476 tests**: unit, integration and doctests. |
+| 11 | `cargo test --workspace` | **1487 tests**: unit, integration and doctests. |
 | 12 | `cargo build --release -p hecate_node` | The binary compiles and links with the GNU linker. |
 | 13 | `bench` in debug | The debug binary refuses to measure (and it is checked that it refuses). |
 | 14 | `check_versions.py` | The version matches in Cargo.toml, pyproject, CHANGELOG and CITATION. |
@@ -714,7 +714,7 @@ transport on Unix.
 ### What comes next
 
 The four-week plan is complete; what remains lives in [`docs/roadmap.md`](docs/roadmap.md),
-which is the **source of truth for numbering**. The current version is **4.3.19** and the next
+which is the **source of truth for numbering**. The current version is **4.3.20** and the next
 is **4.4.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
 federated adapters wired into the serving path, the hybrid node, and the quality metric that
 decides whether any of it helps — are written down, with acceptance criteria, in

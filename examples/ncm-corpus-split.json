@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 949,
+    "train": 957,
     "validacion": 104,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "280c99bee397cf6631191f596a1a3c0001ebc948a585bf92bd7c6699a281a427",
+      "sha256": "366eb2e0d47fb089d193d73fb3824e325cdaf1ff47f85ed2e2949ace52a6c9ee",
       "cubo": 21
     },
     {
@@ -1139,8 +1139,18 @@
       "cubo": 79
     },
     {
+      "ruta": "docs/adr/0263-three-architectures-answer-the-same-tasks-and-seven-rules-say-how-a-pool-is-read.md",
+      "sha256": "d188c285a45410ba66c254d3f2a45580989b63624e2ab3d50b52d518370b74f4",
+      "cubo": 27
+    },
+    {
+      "ruta": "docs/adr/0264-release-decision-v103-a-patch-because-the-capacity-did-not-move.md",
+      "sha256": "68c78c0705048e3137772a599fc68ecb38b4484eb2a881e26d0f864f6024cdfc",
+      "cubo": 9
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "08e81e1d6ccc755415d9aa5d476cae22bd6175520e783fd8de7f37c8c0532f86",
+      "sha256": "e8791d15b48ee9cef31ec0187c7a997d19bcfdd8b993994a9211aa1b731a5f9d",
       "cubo": 0
     },
     {
@@ -2524,6 +2534,11 @@
       "cubo": 57
     },
     {
+      "ruta": "docs/operations/baseline-v103bis.md",
+      "sha256": "4fd44205361f2a199cbc8742d878288fb325cf903ac4ff16fe78134e85491fbc",
+      "cubo": 20
+    },
+    {
       "ruta": "docs/operations/bitacora-v101bis.md",
       "sha256": "544336f681e18694b804a562c2b100102f69502270b913f1733b717586d62482",
       "cubo": 96
@@ -2532,6 +2547,11 @@
       "ruta": "docs/operations/bitacora-v102bis.md",
       "sha256": "dddc7404f74d54e793a1ef9320a1dcea131971392edfe7a99ad9cc1e560145c3",
       "cubo": 54
+    },
+    {
+      "ruta": "docs/operations/bitacora-v103bis.md",
+      "sha256": "f80bfa36baea7b1986c3ff105479bc66096e39868cec9c5918ea9906bd426ab4",
+      "cubo": 41
     },
     {
       "ruta": "docs/operations/cadencia-v101.md",
@@ -2877,6 +2897,11 @@
       "ruta": "docs/operations/etiquetas-humanas-v90.md",
       "sha256": "851d3ace9aa4c97135f0a0fdde1aa3304ad3741403aea98567165e746ccf40c2",
       "cubo": 95
+    },
+    {
+      "ruta": "docs/operations/expertos-tejido-v103.md",
+      "sha256": "0af864971efea045949b73b53b6afd0af735fd331e2fc492bed24974822df408",
+      "cubo": 39
     },
     {
       "ruta": "docs/operations/failover-current-state.md",
@@ -3345,7 +3370,7 @@
     },
     {
       "ruta": "docs/operations/fase-4-closures-v102.md",
-      "sha256": "6b80f0f878447320a6d4af068838083c76268551786318fcb898e4a0bd16e69e",
+      "sha256": "c5a6755b84e51fd27471f4d24c560609d1952b29a1f79af4cdb27d9bede716f4",
       "cubo": 94
     },
     {
@@ -3867,6 +3892,16 @@
       "ruta": "docs/operations/politica-activa-v90.md",
       "sha256": "5288da0d2b62f15a3b1b5d3120c682e6294b3ba952fa1cf1582b98eea4c67d07",
       "cubo": 66
+    },
+    {
+      "ruta": "docs/operations/pool-v103.md",
+      "sha256": "8350b95b291031f259b2b35225830634980ad3f70bf70e2302eb31444c76eabe",
+      "cubo": 68
+    },
+    {
+      "ruta": "docs/operations/predicciones-v103bis.md",
+      "sha256": "e39bd03d7ed28a624f419541f91b466d1952f164f9080517deb93672b17f2b04",
+      "cubo": 14
     },
     {
       "ruta": "docs/operations/presupuesto-generacion-v88.md",
@@ -4479,6 +4514,11 @@
       "cubo": 0
     },
     {
+      "ruta": "docs/operations/traspaso-p104.md",
+      "sha256": "567ba1903b64c4ab055b5d4cf21d98edb84fb6fe519b0dce0ef130eafdb92540",
+      "cubo": 24
+    },
+    {
       "ruta": "docs/operations/traspaso-p94.md",
       "sha256": "dc06863f57e9c291a3b887cfb7553570f4c5aae963c5bcac4faa1d3ed3f822ce",
       "cubo": 65
@@ -4745,7 +4785,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "13ad0cbdec2f7d57b8a39356d9338f066b9b45db2b9ad318a2e440779e06a53b",
+      "sha256": "1fcf549cb8d3cd24827e174c001694cfd84b90bfee130b14470c0d70bd97b1c0",
       "cubo": 28
     },
     {
@@ -5272,7 +5312,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "a97ba1f3207a5f7c1eaee88473ee39f4760f8b80e59971fd6f6bf060e99009ad",
+      "sha256": "39c2ab94c22f195fb4a5f618870e0bad075041f49981556107a4a344cb1d263a",
       "cubo": 81
     }
   ],
