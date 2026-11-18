@@ -1,0 +1,91 @@
+{
+ "_about": "T23: the experts of each MoE of the pool, read from its GGUF. It says how many experts a model has and uses per token, not which ones a task activates",
+ "_generated_by": "python scripts/expertos-v103.py --lee",
+ "ronda": "103-bis",
+ "generaciones": 0,
+ "comando": "gguf.GGUFReader(<file>).fields and .tensors, from C:/hecate-engines/llama.cpp/gguf-py",
+ "modelos": [
+  {
+   "id": "olmoe-1b-7b",
+   "fichero": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+   "bytes_en_disco": 4213512672,
+   "sha256": "8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f",
+   "arquitectura_del_gguf": "olmoe",
+   "nombre_en_el_gguf": "Olmoe Instruct Hf",
+   "n_expert": 64,
+   "n_expert_used": 8,
+   "n_expert_shared": 0,
+   "bloques": 16,
+   "capas_con_moe": 16,
+   "todas_las_capas_tienen_moe": true,
+   "parametros_totales": 6919161856,
+   "parametros_en_expertos_enrutados": 6442450944,
+   "parametros_en_el_experto_compartido": 0,
+   "parametros_activos_por_token": 1282017280,
+   "fuente": {
+    "n_expert": "metadata `olmoe.expert_count`",
+    "n_expert_used": "metadata `olmoe.expert_used_count`",
+    "n_expert_shared": "tensors `blk.N.ffn_*_shexp.weight`: present or absent; no metadata key declares it",
+    "bloques": "metadata `olmoe.block_count`",
+    "capas_con_moe": "count of tensors `blk.N.ffn_gate_inp.weight`",
+    "parametros_totales": "sum of the elements of every tensor of the file",
+    "parametros_activos_por_token": "total - routed x (1 - n_expert_used / n_expert); the shared expert is always active"
+   }
+  },
+  {
+   "id": "granite-3.0-3b-a800m",
+   "fichero": "granite-3.0-3b-a800m-instruct-Q4_K_M.gguf",
+   "bytes_en_disco": 2059356000,
+   "sha256": "aa6287bafd182d06a6d11b0d001458deec902e8c0522875fc20cde2f561ebf6d",
+   "arquitectura_del_gguf": "granitemoe",
+   "nombre_en_el_gguf": "Granite 3.0 3b A800M Instruct",
+   "n_expert": 40,
+   "n_expert_used": 8,
+   "n_expert_shared": 0,
+   "bloques": 32,
+   "capas_con_moe": 32,
+   "todas_las_capas_tienen_moe": true,
+   "parametros_totales": 3374295552,
+   "parametros_en_expertos_enrutados": 3019898880,
+   "parametros_en_el_experto_compartido": 0,
+   "parametros_activos_por_token": 958376448,
+   "fuente": {
+    "n_expert": "metadata `granitemoe.expert_count`",
+    "n_expert_used": "metadata `granitemoe.expert_used_count`",
+    "n_expert_shared": "tensors `blk.N.ffn_*_shexp.weight`: present or absent; no metadata key declares it",
+    "bloques": "metadata `granitemoe.block_count`",
+    "capas_con_moe": "count of tensors `blk.N.ffn_gate_inp.weight`",
+    "parametros_totales": "sum of the elements of every tensor of the file",
+    "parametros_activos_por_token": "total - routed x (1 - n_expert_used / n_expert); the shared expert is always active"
+   }
+  },
+  {
+   "id": "qwen1.5-moe-a2.7b",
+   "fichero": "Qwen1.5-MoE-A2.7B-Chat.Q4_K_M.gguf",
+   "bytes_en_disco": 9496236768,
+   "sha256": "3dcfb1032781788bf373edb49b888fcac5b6093ea0fe0edf5e23a977390b3eea",
+   "arquitectura_del_gguf": "qwen2moe",
+   "nombre_en_el_gguf": "Qwen1.5-MoE-A2.7B-Chat",
+   "n_expert": 60,
+   "n_expert_used": 4,
+   "n_expert_shared": 1,
+   "bloques": 24,
+   "capas_con_moe": 24,
+   "todas_las_capas_tienen_moe": true,
+   "parametros_totales": 14315784192,
+   "parametros_en_expertos_enrutados": 12457082880,
+   "parametros_en_el_experto_compartido": 830472192,
+   "parametros_activos_por_token": 2689173504,
+   "fuente": {
+    "n_expert": "metadata `qwen2moe.expert_count`",
+    "n_expert_used": "metadata `qwen2moe.expert_used_count`",
+    "n_expert_shared": "tensors `blk.N.ffn_*_shexp.weight`: present or absent; no metadata key declares it",
+    "bloques": "metadata `qwen2moe.block_count`",
+    "capas_con_moe": "count of tensors `blk.N.ffn_gate_inp.weight`",
+    "parametros_totales": "sum of the elements of every tensor of the file",
+    "parametros_activos_por_token": "total - routed x (1 - n_expert_used / n_expert); the shared expert is always active"
+   }
+  }
+ ],
+ "lo_que_no_dice": "which experts a task activates (T24), or whether an expert is specialised (T26). A count of experts is a property of the file"
+}

@@ -88,8 +88,24 @@ missing, for example `llama_cpp:SAM`.
 
 A value nobody has measured is `null` in the JSON and is listed under the cell's `sin_medir`; it is
 never a zero. Today that covers the bytes on disk and the graphics memory of every cell that is not
-downloaded, and the expert counts of two of the three MoE, which are read from the files and not
-from a catalogue. The parameter counts are nominal: they come from each model's own name or card.
+downloaded. The parameter counts of the nine cells that are not MoE are nominal: they come from each
+model's own name or card.
+
+The three MoE are on disk and their figures are **read from the files**, not from a catalogue
+(`examples/expertos-v103.json`, `python scripts/expertos-v103.py --lee`):
+
+| cell | experts | per token | shared | layers with MoE | parameters | active per token |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `olmoe-1b-7b` | 64 | 8 | 0 | 16 | 6 919 161 856 | 1 282 017 280 |
+| `granite-3.0-3b-a800m` | 40 | 8 | 0 | 32 | 3 374 295 552 | 958 376 448 |
+| `qwen1.5-moe-a2.7b` | 60 | 4 | 1 | 24 | 14 315 784 192 | 2 689 173 504 |
+
+Active parameters are the total minus the routed experts a token does not use. Granite's name says
+800 M active and its file gives 958 M: the name counts the expert layers and the file also carries
+the embeddings and the attention every token goes through. The shared expert of the Qwen model is
+declared by no metadata key; it is found in the tensors.
+
+Being on disk does not make the three `verificada`: none has answered a task yet.
 
 The remote cell declares the **names** of two environment variables, `HECATE_MINIMAX_BASE_URL` and
 `HECATE_MINIMAX_API_KEY`, and no value. A key is never written in a file of this repository.
