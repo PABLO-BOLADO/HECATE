@@ -38,6 +38,7 @@ pub mod llama_cpp;
 pub mod mlc;
 pub mod mock;
 pub mod openai;
+pub mod pytorch;
 pub mod vllm;
 
 use std::time::Duration;
@@ -60,6 +61,9 @@ pub enum BackendKind {
     Vllm,
     /// `MLC-LLM`, vía su API compatible con OpenAI (`/v1/chat/completions`).
     Mlc,
+    /// The `py_torch` sidecar of the data plane: any model that has a handler
+    /// (`/v1/handle`). See [`pytorch`].
+    PyTorch,
     /// Motor en memoria para tests y para el modo sin motor real.
     Mock,
 }
@@ -72,6 +76,7 @@ impl BackendKind {
             Self::LlamaCpp => "llama_cpp",
             Self::Vllm => "vllm",
             Self::Mlc => "mlc",
+            Self::PyTorch => "py_torch",
             Self::Mock => "mock",
         }
     }
@@ -272,6 +277,10 @@ pub fn from_kind(
         BackendKind::LlamaCpp => Box::new(LlamaCpp::new(endpoint, timeout)?),
         BackendKind::Vllm => Box::new(Vllm::new(endpoint, timeout)?),
         BackendKind::Mlc => Box::new(Mlc::new(endpoint, timeout)?),
+        // The endpoint of a `py_torch` cell names its type in the last path segment.
+        BackendKind::PyTorch => {
+            Box::new(pytorch::PyTorchSidecar::from_endpoint(endpoint, timeout)?)
+        }
         BackendKind::Mock => Box::new(MockBackend::new("mock")),
     })
 }

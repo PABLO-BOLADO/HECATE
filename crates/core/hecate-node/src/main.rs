@@ -364,9 +364,10 @@ fn parse_backend(raw: &str) -> Result<BackendKind, String> {
         "llama_cpp" | "llama-cpp" | "llamacpp" => Ok(BackendKind::LlamaCpp),
         "vllm" => Ok(BackendKind::Vllm),
         "mlc" | "mlc_llm" | "mlc-llm" => Ok(BackendKind::Mlc),
+        "py_torch" | "py-torch" | "pytorch" => Ok(BackendKind::PyTorch),
         "mock" => Ok(BackendKind::Mock),
         other => Err(format!(
-            "--backend desconocido: {other} (usa llama_cpp, vllm, mlc o mock)"
+            "--backend desconocido: {other} (usa llama_cpp, vllm, mlc, py_torch o mock)"
         )),
     }
 }
@@ -379,6 +380,9 @@ const fn default_backend_endpoint(kind: BackendKind) -> &'static str {
     match kind {
         BackendKind::LlamaCpp => "http://127.0.0.1:8080",
         BackendKind::Vllm | BackendKind::Mlc => "http://127.0.0.1:8000",
+        // The sidecar's default port, with the type of model as the path: a concept model is
+        // the only handler that takes plain text, which is all a text node can hand it.
+        BackendKind::PyTorch => "http://127.0.0.1:8791/LCM",
         BackendKind::Mock => "http://mock.invalid",
     }
 }
@@ -3199,6 +3203,7 @@ async fn bench_engine(args: &[String]) -> CliResult {
         "llama_cpp" => BackendKind::LlamaCpp,
         "vllm" => BackendKind::Vllm,
         "mlc" => BackendKind::Mlc,
+        "py_torch" => BackendKind::PyTorch,
         other => return Err(format!("--backend desconocido: {other}").into()),
     };
     let url = value(args, "--backend-url")
