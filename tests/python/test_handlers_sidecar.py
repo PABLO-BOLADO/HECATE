@@ -1,0 +1,190 @@
+"""The `py_torch` sidecar: its protocol over a real socket, with plain functions as runners."""
+
+from __future__ import annotations
+
+import base64
+import json
+import threading
+import urllib.error
+import urllib.request
+from collections.abc import Iterator
+
+import pytest
+
+from hecate.handlers import modelos
+from hecate.handlers.sidecar import (
+    ModeloNoDisponibleError,
+    Runner,
+    Sidecar,
+    entrada_de,
+    servidor,
+)
+
+IMAGEN = base64.b64encode(b"not-a-real-image").decode("ascii")
+
+
+def _fabrica(cargas: list[str]) -> object:
+    """Runners that answer what a model would, and count how many times each type is loaded."""
+
+    def fabrica(tipo: str) -> Runner:
+        cargas.append(tipo)
+        if tipo == "SAM":
+            return lambda _preparado: {"mascara": [[0, 1], [1, 1]]}
+        if tipo == "LCM":
+            return lambda preparado: {
+                "vectores": [[1.0, 0.0] for _ in preparado.get("frases", [])]  # type: ignore[attr-defined]
+            }
+        raise ModeloNoDisponibleError(f"the model of `{tipo}` is not on this machine")
+
+    return fabrica
+
+
+@pytest.fixture
+def cargas() -> list[str]:
+    return []
+
+
+@pytest.fixture
+def base(cargas: list[str]) -> Iterator[str]:
+    server = servidor(_fabrica(cargas), "127.0.0.1", 0)  # type: ignore[arg-type]
+    hilo = threading.Thread(target=server.serve_forever, daemon=True)
+    hilo.start()
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+    server.server_close()
+
+
+def _pide(base: str, ruta: str, cuerpo: object | None = None) -> tuple[int, dict[str, object]]:
+    datos = None if cuerpo is None else json.dumps(cuerpo).encode("utf-8")
+    peticion = urllib.request.Request(
+        base + ruta, data=datos, headers={"Content-Type": "application/json"}
+    )
+    try:
+        with urllib.request.urlopen(peticion, timeout=10) as respuesta:
+            return respuesta.status, json.loads(respuesta.read())
+    except urllib.error.HTTPError as error:
+        with error:
+            return error.code, json.loads(error.read())
+
+
+def test_una_imagen_vuelve_como_texto_y_mascara(base: str) -> None:
+    estado, cuerpo = _pide(base, "/v1/handle", {"tipo": "SAM", "imagen_b64": IMAGEN})
+    assert estado == 200
+    assert cuerpo["tipo"] == "texto_y_mascara"
+    assert "covers 3 of 4 pixels" in str(cuerpo["texto"])
+    assert cuerpo["mascara"] == [[0, 1], [1, 3]]
+    assert cuerpo["accion"] is None
+
+
+def test_unas_frases_vuelven_como_un_vector(base: str) -> None:
+    estado, cuerpo = _pide(base, "/v1/handle", {"tipo": "LCM", "texto": "One. Two. Three."})
+    assert estado == 200
+    assert cuerpo["tipo"] == "vector"
+    assert cuerpo["vector"] == [1.0, 0.0]
+    assert str(cuerpo["texto"]).startswith("3 concept(s)")
+
+
+def test_un_modelo_que_no_esta_contesta_503_con_la_razon_y_no_inventa_nada(
+    base: str, cargas: list[str]
+) -> None:
+    peticion = {"tipo": "LAM", "imagen_b64": IMAGEN, "texto": "Pick up the block"}
+    estado, cuerpo = _pide(base, "/v1/handle", peticion)
+    assert estado == 503
+    assert cuerpo == {
+        "error": "no_disponible: the model of `LAM` is not on this machine",
+        "tipo_de_modelo": "LAM",
+    }
+    _, salud = _pide(base, "/health")
+    assert salud == {
+        "tipos": {
+            "LAM": "no_disponible: the model of `LAM` is not on this machine",
+            "LCM": "sin_cargar",
+            "SAM": "sin_cargar",
+        }
+    }
+    assert cargas == ["LAM"], "a health check loads nothing"
+
+
+def test_un_modelo_se_carga_una_vez_y_la_salud_lo_dice(base: str, cargas: list[str]) -> None:
+    for _ in range(3):
+        assert _pide(base, "/v1/handle", {"tipo": "SAM", "imagen_b64": IMAGEN})[0] == 200
+    assert cargas == ["SAM"]
+    assert _pide(base, "/health")[1]["tipos"]["SAM"] == "cargado"  # type: ignore[index]
+
+
+@pytest.mark.parametrize(
+    ("cuerpo", "estado", "trozo"),
+    [
+        ({"tipo": "XYZ"}, 404, "no handler for the type `XYZ`"),
+        ({}, 404, "no handler for the type `None`"),
+        ({"tipo": "SAM"}, 400, "bytes of an image"),
+        ({"tipo": "SAM", "imagen_b64": "###"}, 400, "not valid base64"),
+        ({"tipo": "SAM", "imagen_b64": 7}, 400, "`imagen_b64` is not a string"),
+        ({"tipo": "LCM", "texto": 7}, 400, "`texto` is not a string"),
+        ({"tipo": "LCM", "vector": ["a"]}, 400, "`vector` is not a list of numbers"),
+        ([1, 2], 400, "not a JSON object"),
+    ],
+)
+def test_lo_que_no_cuadra_se_rechaza_diciendo_por_que(
+    base: str, cuerpo: object, estado: int, trozo: str
+) -> None:
+    recibido, respuesta = _pide(base, "/v1/handle", cuerpo)
+    assert recibido == estado
+    assert trozo in str(respuesta["error"])
+
+
+def test_una_ruta_desconocida_y_un_cuerpo_que_no_es_json(base: str) -> None:
+    assert _pide(base, "/nada")[0] == 404
+    assert _pide(base, "/otra", {"tipo": "SAM"})[0] == 404
+    peticion = urllib.request.Request(base + "/v1/handle", data=b"{not json")
+    with pytest.raises(urllib.error.HTTPError) as error:
+        urllib.request.urlopen(peticion, timeout=10)
+    with error.value:
+        assert error.value.code == 400
+
+
+def test_un_modelo_que_contesta_algo_inservible_es_un_503() -> None:
+    sidecar = Sidecar(lambda _tipo: lambda _preparado: {"mascara": "nonsense"})
+    estado, cuerpo = sidecar.manejar({"tipo": "SAM", "imagen_b64": IMAGEN})
+    assert estado == 503
+    assert "unusable" in str(cuerpo["error"])
+
+
+def test_la_entrada_lleva_el_vector_como_tupla() -> None:
+    entrada = entrada_de({"vector": [1, 2.5], "texto": "x"})
+    assert entrada.vector == (1.0, 2.5)
+    assert entrada.imagen is None
+
+
+# ------------------------------------------------------------------ the real runners, unloaded
+
+
+def test_el_modelo_de_un_tipo_se_cambia_por_entorno(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert modelos.modelo_de("SAM") == "facebook/sam2.1-hiera-tiny"
+    monkeypatch.setenv("HECATE_HANDLER_SAM", "  otro/modelo  ")
+    assert modelos.modelo_de("SAM") == "otro/modelo"
+
+
+def test_un_tipo_sin_modelo_declarado_lo_dice() -> None:
+    with pytest.raises(ModeloNoDisponibleError, match="no model is declared for the type `XYZ`"):
+        modelos.runner_para("XYZ")
+
+
+def test_el_modelo_de_accion_no_se_carga_sin_que_el_titular_acepte_su_codigo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv(modelos.CONFIANZA_EN_CODIGO_AJENO, raising=False)
+    with pytest.raises(ModeloNoDisponibleError, match="the holder has not accepted it"):
+        modelos.runner_para("LAM")
+
+
+@pytest.mark.parametrize("tipo", ["SAM", "LCM"])
+def test_una_libreria_que_falta_es_la_razon_que_se_publica(
+    monkeypatch: pytest.MonkeyPatch, tipo: str
+) -> None:
+    def sin_nada(nombre: str) -> object:
+        raise ImportError(f"No module named '{nombre}'")
+
+    monkeypatch.setattr(modelos.importlib, "import_module", sin_nada)
+    with pytest.raises(ModeloNoDisponibleError, match="the library `torch` needed by"):
+        modelos.runner_para(tipo)

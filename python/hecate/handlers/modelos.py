@@ -1,0 +1,195 @@
+"""The real runners: the only module of the handlers that loads a model (T17).
+
+A runner takes what a handler's ``preparar`` built and returns what its ``traducir`` reads. Each
+one loads its model the first time it is asked for, on the processor, and raises
+:class:`~hecate.handlers.sidecar.ModeloNoDisponibleError` with the reason when the model or one
+of its libraries is not on this machine. A runner never invents an output: a type that cannot
+run says why and the sidecar answers 503.
+
+# The models, and what each needs
+
+| type | model | needs |
+| --- | --- | --- |
+| SAM | ``facebook/sam2.1-hiera-tiny`` | ``torch``, ``transformers`` with SAM 2, ``Pillow`` |
+| LAM | ``openvla/openvla-7b`` | ``torch``, ``transformers`` running the model's code, ``Pillow`` |
+| LCM | ``cointegrated/SONAR_200_text_encoder`` | ``torch``, ``transformers`` (M2M100 encoder) |
+
+The identifiers can be changed without touching code, through ``HECATE_HANDLER_SAM``,
+``HECATE_HANDLER_LAM`` and ``HECATE_HANDLER_LCM``. A model that runs somebody else's code
+(``trust_remote_code``) is only loaded when ``HECATE_HANDLER_TRUST_REMOTE_CODE=1`` says the
+holder accepted it: downloading and executing code is a decision, not a default.
+"""
+
+from __future__ import annotations
+
+import importlib
+import io
+import os
+from typing import Any, Final
+
+from hecate.handlers.sidecar import ModeloNoDisponibleError, Runner
+
+MODELOS: Final[dict[str, tuple[str, str]]] = {
+    "SAM": ("HECATE_HANDLER_SAM", "facebook/sam2.1-hiera-tiny"),
+    "LAM": ("HECATE_HANDLER_LAM", "openvla/openvla-7b"),
+    "LCM": ("HECATE_HANDLER_LCM", "cointegrated/SONAR_200_text_encoder"),
+}
+
+CONFIANZA_EN_CODIGO_AJENO: Final[str] = "HECATE_HANDLER_TRUST_REMOTE_CODE"
+
+
+def modelo_de(tipo: str) -> str:
+    """The model identifier of a type: the environment variable if set, the default otherwise."""
+    variable, por_defecto = MODELOS[tipo]
+    return os.environ.get(variable, "").strip() or por_defecto
+
+
+def _modulo(nombre: str, para: str) -> Any:
+    try:
+        return importlib.import_module(nombre)
+    except ImportError as error:
+        raise ModeloNoDisponibleError(
+            f"the library `{nombre}` needed by {para} is not installed ({error})"
+        ) from None
+
+
+def _atributo(modulo: Any, nombre: str, para: str) -> Any:
+    try:
+        return getattr(modulo, nombre)
+    except AttributeError:
+        raise ModeloNoDisponibleError(
+            f"`{modulo.__name__}` {getattr(modulo, '__version__', '?')} has no `{nombre}`, "
+            f"which {para} needs"
+        ) from None
+
+
+def _carga(clase: Any, identificador: str, **opciones: object) -> Any:
+    try:
+        return clase.from_pretrained(identificador, **opciones)
+    except Exception as error:  # noqa: BLE001 - any load failure is the reason that is published
+        raise ModeloNoDisponibleError(
+            f"`{identificador}` could not be loaded: {type(error).__name__}: {error}"
+        ) from None
+
+
+def _imagen(datos: object, para: str) -> Any:
+    pil = _modulo("PIL.Image", para)
+    if not isinstance(datos, bytes):
+        raise ModeloNoDisponibleError("the prepared input carries no image bytes")
+    try:
+        return pil.open(io.BytesIO(datos)).convert("RGB")
+    except Exception as error:  # noqa: BLE001 - an unreadable image is reported, not guessed
+        raise ModeloNoDisponibleError(f"the image could not be decoded: {error}") from None
+
+
+def _runner_sam() -> Runner:
+    para = "the segmentation model"
+    torch = _modulo("torch", para)
+    transformers = _modulo("transformers", para)
+    _modulo("PIL.Image", para)
+    identificador = modelo_de("SAM")
+    procesador = _carga(_atributo(transformers, "Sam2Processor", para), identificador)
+    modelo = _carga(_atributo(transformers, "Sam2Model", para), identificador)
+    modelo.eval()
+
+    def runner(preparado: dict[str, object]) -> dict[str, object]:
+        imagen = _imagen(preparado.get("imagen"), para)
+        punto = preparado.get("punto")
+        if not isinstance(punto, tuple) or len(punto) != 2:
+            raise ModeloNoDisponibleError("the prepared input carries no point")
+        ancho, alto = imagen.size
+        x, y = float(punto[0]) * ancho, float(punto[1]) * alto
+        entradas = procesador(
+            images=imagen, input_points=[[[[x, y]]]], input_labels=[[[1]]], return_tensors="pt"
+        )
+        with torch.no_grad():
+            salidas = modelo(**entradas, multimask_output=False)
+        mascaras = procesador.post_process_masks(
+            salidas.pred_masks.cpu(), entradas["original_sizes"]
+        )[0]
+        # One object, one mask: `[objects, masks, height, width]` -> the first of each.
+        mascara = mascaras[0][0]
+        return {"mascara": (mascara > 0).to(torch.int32).tolist()}
+
+    return runner
+
+
+def _runner_lam() -> Runner:
+    para = "the action model"
+    if os.environ.get(CONFIANZA_EN_CODIGO_AJENO, "").strip() != "1":
+        raise ModeloNoDisponibleError(
+            f"`{modelo_de('LAM')}` runs code published with the model, and "
+            f"{CONFIANZA_EN_CODIGO_AJENO}=1 is not set: the holder has not accepted it"
+        )
+    torch = _modulo("torch", para)
+    transformers = _modulo("transformers", para)
+    _modulo("PIL.Image", para)
+    identificador = modelo_de("LAM")
+    procesador = _carga(
+        _atributo(transformers, "AutoProcessor", para), identificador, trust_remote_code=True
+    )
+    modelo = _carga(
+        _atributo(transformers, "AutoModelForVision2Seq", para),
+        identificador,
+        trust_remote_code=True,
+        low_cpu_mem_usage=True,
+    )
+    modelo.eval()
+    clave = os.environ.get("HECATE_HANDLER_LAM_UNNORM_KEY", "bridge_orig")
+
+    def runner(preparado: dict[str, object]) -> dict[str, object]:
+        imagen = _imagen(preparado.get("imagen"), para)
+        entradas = procesador(str(preparado.get("pregunta", "")), imagen)
+        with torch.no_grad():
+            accion = modelo.predict_action(**entradas, unnorm_key=clave, do_sample=False)
+        return {"accion": [float(valor) for valor in accion]}
+
+    return runner
+
+
+def _runner_lcm() -> Runner:
+    para = "the concept model"
+    torch = _modulo("torch", para)
+    transformers = _modulo("transformers", para)
+    identificador = modelo_de("LCM")
+    tokenizador = _carga(_atributo(transformers, "AutoTokenizer", para), identificador)
+    encoder = _carga(
+        _atributo(
+            _modulo("transformers.models.m2m_100.modeling_m2m_100", para), "M2M100Encoder", para
+        ),
+        identificador,
+    )
+    encoder.eval()
+    idioma = os.environ.get("HECATE_HANDLER_LCM_LANG", "eng_Latn")
+
+    def runner(preparado: dict[str, object]) -> dict[str, object]:
+        vectores = preparado.get("vectores")
+        if isinstance(vectores, list):
+            # A concept the tissue already holds as a vector needs no encoder: it is the concept.
+            return {"vectores": vectores}
+        frases = preparado.get("frases")
+        if not isinstance(frases, list) or not frases:
+            raise ModeloNoDisponibleError("the prepared input carries no sentences")
+        tokenizador.src_lang = idioma
+        lote = tokenizador([str(frase) for frase in frases], return_tensors="pt", padding=True)
+        with torch.no_grad():
+            ocultos = encoder(**lote).last_hidden_state
+        # SONAR pools by the mean over the tokens that are not padding.
+        mascara = lote.attention_mask.unsqueeze(-1).to(ocultos.dtype)
+        medias = (ocultos * mascara).sum(dim=1) / mascara.sum(dim=1)
+        return {"vectores": medias.tolist()}
+
+    return runner
+
+
+_FABRICAS: Final[dict[str, Any]] = {"SAM": _runner_sam, "LAM": _runner_lam, "LCM": _runner_lcm}
+
+
+def runner_para(tipo: str) -> Runner:
+    """The real runner of a type, loading its model now. Raises with the reason if it cannot."""
+    try:
+        fabrica = _FABRICAS[tipo]
+    except KeyError:
+        raise ModeloNoDisponibleError(f"no model is declared for the type `{tipo}`") from None
+    runner: Runner = fabrica()
+    return runner
