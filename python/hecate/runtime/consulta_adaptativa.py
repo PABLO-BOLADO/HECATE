@@ -27,6 +27,7 @@ aciertos, compra factura.
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from typing import Final
 
 #: El umbral de confianza por debajo del cual se consulta una segunda celula.
@@ -73,3 +74,50 @@ def celdas_a_consultar(orden: list[str], confianzas: list[float] | tuple[float, 
     el orden del pool. Mezclarlas dejaria el orden dentro de la funcion que R140 vigila.
     """
     return list(orden[: tamano_de_consulta(confianzas)])
+
+
+def _coste(celula: Mapping[str, object]) -> tuple[int, float, str]:
+    """The order of cost: active parameters, unknown last, the id to break ties."""
+    activos = celula.get("parametros_activos")
+    conocido = isinstance(activos, (int, float)) and not isinstance(activos, bool)
+    return (0 if conocido else 1, float(activos) if conocido else 0.0, str(celula.get("id")))  # type: ignore[arg-type]
+
+
+def orden_por_diversidad(celulas: Sequence[Mapping[str, object]]) -> list[str]:
+    """The order in which cells are consulted: by diversity of type, not by order of file (T30).
+
+    # The defect it closes
+
+    `celdas_a_consultar` cuts `orden[:k]`, and the order used to be the order the pool file
+    happens to list its cells in. With a pool of twelve and `k = 2` that means the third cell
+    never speaks, whatever it is, and that two cells of the same type can fill the whole
+    consultation while a different type waits behind them.
+
+    # The order
+
+    Cells are taken in rounds. In each round every type of model gives at most one cell, its
+    cheapest remaining one, and the round is ordered from cheap to expensive. So no second cell of
+    a type is consulted while a type has not been consulted, and the first cell is the cheapest
+    of the pool. Cost is the active parameters per token the pool declares; a cell that does not
+    declare them goes after the ones that do.
+
+    # What it does not look at
+
+    The task and the history. Choosing a cell because of what is being asked, or because of how it
+    answered before, is routing (R7, R175). This order is a property of the pool: the same pool
+    gives the same order for every request.
+    """
+    pendientes = sorted(celulas, key=_coste)
+    orden: list[str] = []
+    while pendientes:
+        vistos: set[str] = set()
+        ronda: list[Mapping[str, object]] = []
+        for celula in pendientes:
+            tipo = str(celula.get("tipo_de_modelo"))
+            if tipo not in vistos:
+                vistos.add(tipo)
+                ronda.append(celula)
+        orden.extend(str(celula.get("id")) for celula in ronda)
+        elegidas = {id(celula) for celula in ronda}
+        pendientes = [celula for celula in pendientes if id(celula) not in elegidas]
+    return orden
