@@ -1,0 +1,77 @@
+{
+ "_about": "T34-T38: the design of the A/B, written before any accuracy of a MoE was computed. `--mide` refuses to run against a different design",
+ "banco": "examples/judge-tasks.json, 140 tasks, 7 categories of 20",
+ "candidatas": [
+  "granite-3.0-3b-a800m",
+  "llama-3.2-3b",
+  "olmoe-1b-7b",
+  "qwen1.5-moe-a2.7b",
+  "qwen2.5-coder-1.5b",
+  "smollm2-135m"
+ ],
+ "por_que_estas": "the cells of pool v103 that generate text from text and have answered the 140 tasks; the remote cell and the cells that need an image have not",
+ "k": 2,
+ "por_que_k_2": "the ceiling the tissue obeys today (`MAXIMO_DE_CELULAS`); both variants consult the same number of cells so that only the order and the rule differ",
+ "A": {
+  "orden": "the order of the pool file",
+  "regla": "consenso_numerico (majority)"
+ },
+ "B": {
+  "orden": "orden_por_diversidad",
+  "regla": "fusion_conclusion, minimo=1"
+ },
+ "B_prima": {
+  "orden": "orden_por_diversidad",
+  "regla": "fusion_conclusion; when the fused answer keeps no fragment shared by both cells, the answer of the more confident cell alone",
+  "es_la_unica_variante_adicional": true
+ },
+ "instrumento": "`acierta` of scripts/measure-pool-v89.py",
+ "r172": {
+  "preserva_los_aciertos": "of the tasks where at least one consulted cell is right, the fraction where the composition is right",
+  "destruidos": "tasks where at least one consulted cell is right and the composition is wrong",
+  "creados": "tasks where no consulted cell is right and the composition is right",
+  "denominador_de_preserva": "tasks where at least one consulted cell is right, counted per variant over the 140 and per category over its 20",
+  "regla_de_decision": "a variant that destroys more than it creates is regressive and is not wired, even if it wins a category"
+ },
+ "comparacion": {
+  "diferencia": "tasks right under B minus tasks right under A, over the same 140",
+  "intervalo": "percentile bootstrap of the paired per-task difference, 10000 resamples, seed 103, level 0.95",
+  "resolucion": "1 task of 140 (0.0071); P6 asks for >= 2 tasks and an interval that does not include 0"
+ },
+ "control": {
+  "que": "the rule of B over 2 cells drawn at random from the candidates",
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19
+  ],
+  "senal_real": "tasks right under B",
+  "senal_con_barajado": "mean of tasks right over the 20 shuffles",
+  "desenlace": "`la_diversidad_aporta` if B exceeds every shuffle; `el_orden_no_importa` if B is inside the range of the shuffles; `la_diversidad_resta` if B is below every shuffle"
+ },
+ "veredicto_admitido": [
+  "efecto real",
+  "fragil",
+  "artefacto"
+ ],
+ "como_se_elige_el_veredicto": "`efecto real`: B beats A by >= 2 tasks, the interval excludes 0 and the control says `la_diversidad_aporta`. `artefacto`: the control says `el_orden_no_importa` or `la_diversidad_resta`. `fragil`: anything else",
+ "generaciones": 0,
+ "huella": "fa4fc3dc1fe66838013b683251845c12616893c0871e37ccf86faa02060f45e9"
+}
