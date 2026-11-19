@@ -20,6 +20,7 @@ mod ingress;
 mod par;
 mod tap;
 mod tls;
+mod up;
 
 use std::collections::BTreeMap;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -105,6 +106,7 @@ async fn main() -> ExitCode {
 async fn run(args: &[String]) -> CliResult {
     match args.first().map(String::as_str) {
         Some("serve") => serve(&args[1..]).await,
+        Some("up") => up::up(&args[1..]).await,
         Some("ask") => ask::ask(&args[1..]).await,
         Some("tissue") => ask::tissue(&args[1..]).await,
         Some("orchestrate") => orchestrate(&args[1..]).await,
@@ -147,6 +149,8 @@ USO:
   hecate-node <subcomando> [opciones]
 
 SUBCOMANDOS:
+  up           Arranca una célula completa: mira la máquina, elige el modelo que cabe,
+               lanza el motor y sirve en la red (--models-dir o HECATE_MODELS)
   serve        Arranca un nodo del pipeline (control en Rust, datos por gRPC)
   ask          Pregunta al tejido por cualquiera de sus nodos (--node URL o HECATE_NODE)
   tissue       Lista lo que el tejido sirve, visto desde un nodo

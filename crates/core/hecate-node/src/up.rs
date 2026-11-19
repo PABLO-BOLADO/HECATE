@@ -1,0 +1,825 @@
+//! `hecate-node up`: one command starts a cell.
+//!
+//! # The defect it closes
+//!
+//! A node did not start its own engine. To have one cell an operator had to find a
+//! `llama-server`, choose a model that fits the machine, choose how many layers go to the GPU,
+//! start it, wait for it, and then start `hecate-node serve` with eight flags that repeat what
+//! the first command already said. "Each node is a cell with its own AI adapted to its hardware"
+//! was a sentence about the operator, not about the node.
+//!
+//! # What `up` does
+//!
+//! 1. Looks at the machine: accelerator and free memory.
+//! 2. Chooses the model: the one named with `--model`, or the largest in the models directory
+//!    that fits in the share of memory the cell is allowed (`--memory-share`, half by default).
+//!    The cell is a guest on the machine: it adapts to the hardware and leaves room for whoever
+//!    else is using it.
+//! 3. Starts the engine with that model, on the GPU when it fits there.
+//! 4. Waits until the engine answers.
+//! 5. Serves, with the role, the token and the peers given, listening on the network.
+//!
+//! When the node stops, the engine it started stops with it.
+//!
+//! ```text
+//! hecate-node up
+//! hecate-node up --role specialist:code --model qwen2.5-coder-1.5b --token s3cret \
+//!     --ingress-seed laptop=http://192.168.1.10:8080,llama-3.2-3b
+//! ```
+//!
+//! Every flag `up` does not know is passed to `serve` untouched.
+
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant};
+
+use tracing::{info, warn};
+
+/// Environment variable with the directory of GGUF models.
+pub const MODELS_VARIABLE: &str = "HECATE_MODELS";
+
+/// Environment variable with the path of `llama-server`.
+pub const ENGINE_VARIABLE: &str = "HECATE_LLAMA_SERVER";
+
+/// The share of the free memory a cell takes when nobody says otherwise.
+///
+/// Half. A cell lives on a machine somebody else is using; taking everything that is free the
+/// moment it starts would leave nothing for the next program the owner opens.
+pub const DEFAULT_MEMORY_SHARE: f64 = 0.5;
+
+/// Memory a model needs beyond its file, as a factor of the file size.
+///
+/// The weights are the file; the context, the scratch buffers and the runtime come on top. A
+/// quarter more is what the three-billion-parameter models of this repository take at a context
+/// of 4096 tokens.
+pub const OVERHEAD_FACTOR: f64 = 1.25;
+
+/// Fixed memory an engine needs whatever the model, in GiB.
+pub const OVERHEAD_GIB: f64 = 0.4;
+
+/// Context the engine is started with, in tokens.
+pub const CONTEXT_TOKENS: u32 = 4096;
+
+/// How long the engine has to load the model and answer its health check.
+pub const ENGINE_START_TIMEOUT: Duration = Duration::from_secs(300);
+
+/// The accelerator a machine offers to the engine.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Accelerator {
+    /// A GPU with memory of its own. Holds what is free right now, in GiB.
+    Dedicated(f64),
+    /// A GPU that shares the system memory (a Jetson). The model has to fit in RAM.
+    Shared,
+    /// No accelerator the engine can use.
+    None,
+}
+
+/// A GGUF file a cell could serve.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ModelFile {
+    /// Where it is.
+    pub path: PathBuf,
+    /// The name the tissue knows it by. See [`model_name`].
+    pub name: String,
+    /// Size of the file, in GiB.
+    pub gib: f64,
+}
+
+/// Where the engine runs the model.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Placement {
+    /// Every layer on the accelerator.
+    Gpu,
+    /// On the processor.
+    Cpu,
+}
+
+/// The name of a model from its file: lower case, without the extension and the quantization.
+///
+/// `Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf` is `qwen2.5-coder-1.5b-instruct`. The quantization
+/// is how the file was packed, not which model it is: two packings of one model answer to one
+/// name, and an operator who wants a particular file names its path.
+#[must_use]
+pub fn model_name(path: &Path) -> String {
+    let stem = path
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .unwrap_or("model")
+        .to_lowercase();
+    // The quantization is the last component and starts with `q` or `f` followed by a digit:
+    // `q4_k_m`, `q8_0`, `f16`.
+    match stem.rfind(['-', '.']) {
+        Some(at)
+            if stem[at + 1..].starts_with(['q', 'f'])
+                && stem[at + 2..].starts_with(|c: char| c.is_ascii_digit()) =>
+        {
+            stem[..at].to_owned()
+        }
+        _ => stem,
+    }
+}
+
+/// What a model needs to run, in GiB.
+#[must_use]
+pub fn required_gib(model: &ModelFile) -> f64 {
+    model.gib * OVERHEAD_FACTOR + OVERHEAD_GIB
+}
+
+/// Chooses the model a cell serves and where it runs, from what the machine has free.
+///
+/// `share` is the fraction of the free memory the cell may take. The rule:
+///
+/// 1. With a GPU that has memory of its own, the **largest** model that fits in its share of the
+///    free video memory, on the GPU.
+/// 2. Otherwise the largest model that fits in its share of the free system memory: on the GPU
+///    when the GPU shares that memory, on the processor when there is none.
+///
+/// "Largest" stands for "most capable" and is only that, a stand-in: the file size is the one
+/// thing known about every model without running it. An operator who knows better names the
+/// model. `None` when nothing fits: the cell does not start with a model that would swap.
+#[must_use]
+pub fn choose_model(
+    models: &[ModelFile],
+    accelerator: Accelerator,
+    free_ram_gib: f64,
+    share: f64,
+) -> Option<(usize, Placement)> {
+    let largest_within = |budget: f64| {
+        models
+            .iter()
+            .enumerate()
+            .filter(|(_, model)| required_gib(model) <= budget)
+            .max_by(|(_, a), (_, b)| a.gib.total_cmp(&b.gib).then_with(|| b.name.cmp(&a.name)))
+            .map(|(index, _)| index)
+    };
+    if let Accelerator::Dedicated(free_vram_gib) = accelerator
+        && let Some(index) = largest_within(free_vram_gib * share)
+    {
+        return Some((index, Placement::Gpu));
+    }
+    let placement = if accelerator == Accelerator::Shared {
+        Placement::Gpu
+    } else {
+        Placement::Cpu
+    };
+    largest_within(free_ram_gib * share).map(|index| (index, placement))
+}
+
+/// Finds a model by the name the operator gave: a path to a file, or a name in the directory.
+///
+/// A name matches a file whose [`model_name`] is equal to it or starts with it, so `llama-3.2-3b`
+/// finds `Llama-3.2-3B-Instruct-Q4_K_M.gguf`. Two files that match are an error that lists them:
+/// choosing one in silence would serve a model the operator did not ask for.
+///
+/// # Errors
+/// A sentence for the operator when nothing matches or more than one does.
+pub fn find_model(wanted: &str, models: &[ModelFile]) -> Result<usize, String> {
+    let wanted_lower = wanted.to_lowercase();
+    let exact: Vec<usize> = (0..models.len())
+        .filter(|index| models[*index].name == wanted_lower)
+        .collect();
+    let matches = if exact.is_empty() {
+        (0..models.len())
+            .filter(|index| models[*index].name.starts_with(&wanted_lower))
+            .collect()
+    } else {
+        exact
+    };
+    match matches.as_slice() {
+        [one] => Ok(*one),
+        [] => Err(format!(
+            "no model named {wanted:?}: the directory holds {}",
+            models
+                .iter()
+                .map(|model| model.name.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        )),
+        several => Err(format!(
+            "{wanted:?} matches {} models ({}): name one, or give the path of the file",
+            several.len(),
+            several
+                .iter()
+                .map(|index| models[*index].name.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        )),
+    }
+}
+
+/// The arguments the engine is started with.
+#[must_use]
+pub fn engine_arguments(model: &Path, port: u16, placement: Placement) -> Vec<String> {
+    let layers = match placement {
+        Placement::Gpu => "99",
+        Placement::Cpu => "0",
+    };
+    vec![
+        "-m".to_owned(),
+        model.display().to_string(),
+        "--host".to_owned(),
+        "127.0.0.1".to_owned(),
+        "--port".to_owned(),
+        port.to_string(),
+        "-ngl".to_owned(),
+        layers.to_owned(),
+        "-c".to_owned(),
+        CONTEXT_TOKENS.to_string(),
+    ]
+}
+
+/// The flags of `up` itself, with their values removed from what is passed on to `serve`.
+const OWN_FLAGS_WITH_VALUE: [&str; 5] = [
+    "--model",
+    "--models-dir",
+    "--engine",
+    "--memory-share",
+    "--engine-port",
+];
+
+/// The arguments `serve` is started with: what `up` decided, then what the operator passed.
+///
+/// A flag the operator gave wins over the default `up` would add, so `--ingress 127.0.0.1:9000`
+/// keeps a cell off the network and `--node-id` names it. The flags of `up` itself are dropped.
+#[must_use]
+pub fn serve_arguments(
+    args: &[String],
+    node_id: &str,
+    model: &str,
+    engine_port: u16,
+) -> Vec<String> {
+    let mut passed: Vec<String> = Vec::new();
+    let mut rest = args.iter();
+    while let Some(arg) = rest.next() {
+        if OWN_FLAGS_WITH_VALUE.contains(&arg.as_str()) {
+            rest.next();
+            continue;
+        }
+        passed.push(arg.clone());
+    }
+    let given = |flag: &str| passed.iter().any(|arg| arg == flag);
+    let mut serve: Vec<String> = Vec::new();
+    let mut default = |flag: &str, value: &str| {
+        if !given(flag) {
+            serve.push(flag.to_owned());
+            serve.push(value.to_owned());
+        }
+    };
+    default("--node-id", node_id);
+    // On every interface: a cell is started to be part of a tissue. `--token` is what keeps
+    // that from meaning "open to anyone", and `serve` warns when there is none.
+    default("--listen", "0.0.0.0:17010");
+    default("--ingress", "0.0.0.0:8080");
+    default("--layers", "0-11");
+    serve.push("--model".to_owned());
+    serve.push(model.to_owned());
+    serve.push("--backend".to_owned());
+    serve.push("llama_cpp".to_owned());
+    serve.push("--backend-endpoint".to_owned());
+    serve.push(format!("http://127.0.0.1:{engine_port}"));
+    for flag in ["--gossip-ingest", "--no-guard"] {
+        if !given(flag) {
+            serve.push(flag.to_owned());
+        }
+    }
+    serve.extend(passed);
+    serve
+}
+
+/// The GGUF files of a directory, sorted by name.
+fn models_in(directory: &Path) -> Vec<ModelFile> {
+    let Ok(entries) = std::fs::read_dir(directory) else {
+        return Vec::new();
+    };
+    let mut models: Vec<ModelFile> = entries
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension.eq_ignore_ascii_case("gguf"))
+        })
+        .filter_map(|path| {
+            let bytes = std::fs::metadata(&path).ok()?.len();
+            #[allow(clippy::cast_precision_loss)]
+            let gib = bytes as f64 / mesh_profiler::detect::BYTES_PER_GIB;
+            Some(ModelFile {
+                name: model_name(&path),
+                path,
+                gib,
+            })
+        })
+        .collect();
+    models.sort_by(|a, b| a.name.cmp(&b.name));
+    models
+}
+
+/// The accelerator of this machine, asked of the machine.
+///
+/// A discrete NVIDIA card answers `nvidia-smi` with the memory that is free now. A Jetson has no
+/// `nvidia-smi` that answers that query and says what it is in `/etc/nv_tegra_release`; its GPU
+/// shares the system memory. Anything else is "none": the engine runs on the processor.
+fn accelerator() -> Accelerator {
+    let free = Command::new("nvidia-smi")
+        .args(["--query-gpu=memory.free", "--format=csv,noheader,nounits"])
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .and_then(|output| {
+            String::from_utf8_lossy(&output.stdout)
+                .lines()
+                .filter_map(|line| line.trim().parse::<f64>().ok())
+                .fold(None, |best: Option<f64>, mib| {
+                    Some(best.map_or(mib, |current| current.max(mib)))
+                })
+        });
+    if let Some(mib) = free {
+        return Accelerator::Dedicated(mib / 1024.0);
+    }
+    if Path::new("/etc/nv_tegra_release").exists() {
+        return Accelerator::Shared;
+    }
+    Accelerator::None
+}
+
+/// The engine binary: `--engine`, the environment, or `llama-server` on the path.
+fn engine_binary(args: &[String]) -> PathBuf {
+    crate::value(args, "--engine")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os(ENGINE_VARIABLE).map(PathBuf::from))
+        .unwrap_or_else(|| PathBuf::from("llama-server"))
+}
+
+/// A name for this cell when the operator gives none: the name of the machine.
+fn default_node_id() -> String {
+    std::env::var("COMPUTERNAME")
+        .or_else(|_| std::env::var("HOSTNAME"))
+        .ok()
+        .or_else(|| {
+            std::fs::read_to_string("/etc/hostname")
+                .ok()
+                .map(|name| name.trim().to_owned())
+        })
+        .filter(|name| !name.is_empty())
+        .map_or_else(|| "cell".to_owned(), |name| name.to_lowercase())
+}
+
+/// An engine this process started. Dropping it stops the engine and forgets its record.
+struct Engine {
+    child: Child,
+    record: PathBuf,
+}
+
+impl Drop for Engine {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+        let _ = std::fs::remove_file(&self.record);
+    }
+}
+
+/// Where a cell records the engine it started, so that its next start can find it.
+fn engine_record(node_id: &str) -> PathBuf {
+    let safe: String = node_id
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    std::env::temp_dir().join(format!("hecate-engine-{safe}.pid"))
+}
+
+/// Reads a process id from an engine record. `None` if the file is not one.
+fn recorded_pid(record: &Path) -> Option<u32> {
+    std::fs::read_to_string(record)
+        .ok()?
+        .trim()
+        .parse()
+        .ok()
+        .filter(|pid| *pid > 0)
+}
+
+/// Stops the engine a previous run of this cell left behind, if it is still there.
+///
+/// # Why it exists
+///
+/// A node that stops in order stops its engine. A node that is killed does not get to: measured,
+/// a forced kill of `hecate-node up` left its `llama-server` running, holding the model in
+/// memory, and the next `up` would have loaded a second copy beside it.
+///
+/// # Why it cannot stop the wrong process
+///
+/// A process id is reused by the system. The recorded one is only stopped if a process with that
+/// id **and the name of the engine binary** exists: on Windows the two filters are given to
+/// `taskkill` together, elsewhere the name is read from `/proc` first. Anything else and the
+/// record is simply forgotten.
+fn stop_leftover_engine(record: &Path, binary: &Path) {
+    let Some(pid) = recorded_pid(record) else {
+        return;
+    };
+    let Some(image) = binary.file_name().and_then(|name| name.to_str()) else {
+        return;
+    };
+    let stopped = if cfg!(windows) {
+        let image = if image.to_ascii_lowercase().ends_with(".exe") {
+            image.to_owned()
+        } else {
+            format!("{image}.exe")
+        };
+        Command::new("taskkill")
+            .args([
+                "/F",
+                "/FI",
+                &format!("PID eq {pid}"),
+                "/FI",
+                &format!("IMAGENAME eq {image}"),
+            ])
+            .output()
+            .is_ok_and(|output| String::from_utf8_lossy(&output.stdout).contains(&pid.to_string()))
+    } else {
+        let is_the_engine = std::fs::read_to_string(format!("/proc/{pid}/comm"))
+            .is_ok_and(|name| image.starts_with(name.trim()) && !name.trim().is_empty());
+        is_the_engine
+            && Command::new("kill")
+                .arg(pid.to_string())
+                .status()
+                .is_ok_and(|status| status.success())
+    };
+    if stopped {
+        warn!(
+            pid,
+            "an engine left by a previous run of this cell was stopped"
+        );
+    }
+    let _ = std::fs::remove_file(record);
+}
+
+/// A port nobody is listening on right now.
+fn free_port() -> Result<u16, std::io::Error> {
+    Ok(std::net::TcpListener::bind(("127.0.0.1", 0))?
+        .local_addr()?
+        .port())
+}
+
+/// `hecate-node up`.
+///
+/// # Errors
+/// When no model fits, the engine is not found or does not start, or `serve` fails.
+pub async fn up(args: &[String]) -> crate::CliResult {
+    let share = match crate::value(args, "--memory-share") {
+        Some(raw) => raw
+            .parse::<f64>()
+            .ok()
+            .filter(|share| *share > 0.0 && *share <= 1.0)
+            .ok_or_else(|| format!("--memory-share has to be in (0, 1], not {raw:?}"))?,
+        None => DEFAULT_MEMORY_SHARE,
+    };
+    let hardware = mesh_profiler::detect();
+    let accelerator = accelerator();
+    info!(
+        cpu = %hardware.cpu_brand,
+        ram_free_gib = format!("{:.1}", hardware.ram_available_gb),
+        accelerator = ?accelerator,
+        share,
+        "the machine this cell runs on"
+    );
+
+    // The model: a file the operator names, or one chosen from the directory.
+    let named = crate::value(args, "--model");
+    let (model, placement) = if let Some(path) = named.map(Path::new).filter(|path| path.is_file())
+    {
+        let bytes = std::fs::metadata(path)?.len();
+        #[allow(clippy::cast_precision_loss)]
+        let file = ModelFile {
+            path: path.to_path_buf(),
+            name: model_name(path),
+            gib: bytes as f64 / mesh_profiler::detect::BYTES_PER_GIB,
+        };
+        let placement = choose_model(
+            std::slice::from_ref(&file),
+            accelerator,
+            hardware.ram_available_gb,
+            1.0,
+        )
+        .map_or(Placement::Cpu, |(_, placement)| placement);
+        (file, placement)
+    } else {
+        let directory = crate::value(args, "--models-dir")
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os(MODELS_VARIABLE).map(PathBuf::from))
+            .ok_or_else(|| {
+                format!("where are the models? pass --models-dir <dir> or set {MODELS_VARIABLE}")
+            })?;
+        let models = models_in(&directory);
+        if models.is_empty() {
+            return Err(format!("{} holds no .gguf file", directory.display()).into());
+        }
+        if let Some(wanted) = named {
+            // Named by the operator: it is served if it fits at all, with the whole free memory.
+            let index = find_model(wanted, &models)?;
+            let placement = choose_model(
+                std::slice::from_ref(&models[index]),
+                accelerator,
+                hardware.ram_available_gb,
+                1.0,
+            )
+            .map(|(_, placement)| placement)
+            .ok_or_else(|| {
+                format!(
+                    "{} needs {:.1} GiB and this machine has {:.1} GiB free",
+                    models[index].name,
+                    required_gib(&models[index]),
+                    hardware.ram_available_gb
+                )
+            })?;
+            (models[index].clone(), placement)
+        } else {
+            let (index, placement) =
+                choose_model(&models, accelerator, hardware.ram_available_gb, share).ok_or_else(
+                    || {
+                        format!(
+                            "no model of {} fits in {:.0} % of the free memory ({:.1} GiB free): \
+                             name one with --model, or raise --memory-share",
+                            directory.display(),
+                            share * 100.0,
+                            hardware.ram_available_gb
+                        )
+                    },
+                )?;
+            (models[index].clone(), placement)
+        }
+    };
+    info!(
+        model = %model.name,
+        file = %model.path.display(),
+        needs_gib = format!("{:.1}", required_gib(&model)),
+        placement = ?placement,
+        "the model this cell serves"
+    );
+
+    // The engine.
+    let binary = engine_binary(args);
+    let port = match crate::value(args, "--engine-port") {
+        Some(raw) => raw
+            .parse::<u16>()
+            .map_err(|_| format!("--engine-port has to be a port, not {raw:?}"))?,
+        None => free_port()?,
+    };
+    let node_id = crate::value(args, "--node-id").map_or_else(default_node_id, str::to_owned);
+    let record = engine_record(&node_id);
+    stop_leftover_engine(&record, &binary);
+    let child = Command::new(&binary)
+        .args(engine_arguments(&model.path, port, placement))
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|error| {
+            format!(
+                "the engine {} did not start ({error}): pass --engine <path to llama-server> or \
+                 set {ENGINE_VARIABLE}",
+                binary.display()
+            )
+        })?;
+    let _ = std::fs::write(&record, child.id().to_string());
+    let mut engine = Engine { child, record };
+    let health = mesh_worker_net::backend::http::Endpoint::parse(&format!(
+        "http://127.0.0.1:{port}/health"
+    ))?;
+    let started = Instant::now();
+    loop {
+        if let Some(status) = engine.child.try_wait()? {
+            return Err(format!(
+                "the engine exited with {status} while loading {}: run it by hand to see why \
+                 ({} {})",
+                model.name,
+                binary.display(),
+                engine_arguments(&model.path, port, placement).join(" ")
+            )
+            .into());
+        }
+        let answered = mesh_worker_net::backend::http::get(&health, Duration::from_secs(2)).await;
+        if answered.is_ok_and(|response| response.status == 200) {
+            break;
+        }
+        if started.elapsed() > ENGINE_START_TIMEOUT {
+            return Err(format!(
+                "the engine did not answer in {} s",
+                ENGINE_START_TIMEOUT.as_secs()
+            )
+            .into());
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    info!(
+        port,
+        seconds = format!("{:.1}", started.elapsed().as_secs_f64()),
+        "the engine answers"
+    );
+    if placement == Placement::Cpu && accelerator != Accelerator::None {
+        warn!("the model does not fit on the accelerator: it runs on the processor");
+    }
+
+    // The node. The engine lives exactly as long as this call.
+    let serve = serve_arguments(args, &node_id, &model.name, port);
+    let outcome = Box::pin(crate::serve(&serve)).await;
+    drop(engine);
+    outcome
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::*;
+
+    fn model(name: &str, gib: f64) -> ModelFile {
+        ModelFile {
+            path: PathBuf::from(format!("/models/{name}.gguf")),
+            name: name.to_owned(),
+            gib,
+        }
+    }
+
+    fn words(line: &str) -> Vec<String> {
+        line.split_whitespace().map(str::to_owned).collect()
+    }
+
+    #[test]
+    fn the_name_of_a_model_drops_the_extension_and_the_quantization() {
+        for (file, name) in [
+            (
+                "Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf",
+                "qwen2.5-coder-1.5b-instruct",
+            ),
+            ("Llama-3.2-3B-Instruct-Q4_K_M.gguf", "llama-3.2-3b-instruct"),
+            (
+                "Qwen1.5-MoE-A2.7B-Chat.Q4_K_M.gguf",
+                "qwen1.5-moe-a2.7b-chat",
+            ),
+            ("model-f16.gguf", "model"),
+            ("SmolLM2-135M-Instruct-Q8_0.gguf", "smollm2-135m-instruct"),
+            // Not a quantization: the last component is part of the name.
+            (
+                "granite-3.0-3b-a800m-instruct.gguf",
+                "granite-3.0-3b-a800m-instruct",
+            ),
+            ("phi-quick.gguf", "phi-quick"),
+        ] {
+            assert_eq!(model_name(Path::new(file)), name, "{file}");
+        }
+    }
+
+    #[test]
+    fn the_largest_model_that_fits_in_the_share_is_chosen_and_the_gpu_is_preferred() {
+        let models = [
+            model("small", 0.5),
+            model("medium", 1.9),
+            model("large", 3.9),
+        ];
+        // 6 GiB of video memory free, half of it for the cell: 3 GiB. `medium` needs 2.8.
+        assert_eq!(
+            choose_model(&models, Accelerator::Dedicated(6.0), 16.0, 0.5),
+            Some((1, Placement::Gpu))
+        );
+        // The whole card: `large` needs 5.3 and fits.
+        assert_eq!(
+            choose_model(&models, Accelerator::Dedicated(6.0), 16.0, 1.0),
+            Some((2, Placement::Gpu))
+        );
+        // A card with almost nothing free: the processor, with half of 16 GiB of RAM.
+        assert_eq!(
+            choose_model(&models, Accelerator::Dedicated(0.5), 16.0, 0.5),
+            Some((2, Placement::Cpu))
+        );
+    }
+
+    #[test]
+    fn a_shared_gpu_is_budgeted_on_the_system_memory_and_still_used() {
+        let models = [
+            model("small", 0.5),
+            model("medium", 1.9),
+            model("large", 3.9),
+        ];
+        // A Jetson with 6 GiB free, half for the cell: 3 GiB. `medium`, on the GPU.
+        assert_eq!(
+            choose_model(&models, Accelerator::Shared, 6.0, 0.5),
+            Some((1, Placement::Gpu))
+        );
+        assert_eq!(
+            choose_model(&models, Accelerator::None, 6.0, 0.5),
+            Some((1, Placement::Cpu))
+        );
+    }
+
+    #[test]
+    fn a_cell_does_not_start_with_a_model_that_does_not_fit() {
+        let models = [model("medium", 1.9), model("large", 3.9)];
+        assert_eq!(choose_model(&models, Accelerator::None, 2.0, 0.5), None);
+        assert_eq!(
+            choose_model(&[], Accelerator::Dedicated(24.0), 64.0, 1.0),
+            None
+        );
+    }
+
+    #[test]
+    fn a_model_is_found_by_its_name_or_its_beginning_and_ambiguity_is_an_error() {
+        let models = [
+            model("llama-3.2-3b-instruct", 1.9),
+            model("qwen2.5-3b-instruct", 2.0),
+            model("qwen2.5-coder-1.5b-instruct", 1.0),
+        ];
+        assert_eq!(find_model("Llama-3.2-3B", &models), Ok(0));
+        assert_eq!(find_model("qwen2.5-coder-1.5b-instruct", &models), Ok(2));
+        let ambiguous = find_model("qwen2.5", &models).expect_err("two models");
+        assert!(ambiguous.contains("matches 2"), "{ambiguous}");
+        let missing = find_model("mistral", &models).expect_err("no model");
+        assert!(
+            missing.contains("llama-3.2-3b-instruct"),
+            "it lists what there is: {missing}"
+        );
+    }
+
+    #[test]
+    fn the_record_of_an_engine_is_a_pid_in_a_file_named_after_the_cell() {
+        let record = engine_record("cell a/1");
+        assert!(
+            record
+                .file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name == "hecate-engine-cell_a_1.pid"),
+            "{}",
+            record.display()
+        );
+        let file = std::env::temp_dir().join(format!("hecate-record-{}.pid", std::process::id()));
+        std::fs::write(&file, " 4242\n").expect("write");
+        assert_eq!(recorded_pid(&file), Some(4242));
+        std::fs::write(&file, "not a pid").expect("write");
+        assert_eq!(recorded_pid(&file), None);
+        std::fs::write(&file, "0").expect("write");
+        assert_eq!(recorded_pid(&file), None, "0 is not a process");
+        // A record that names a process that is not the engine is forgotten, and nothing is
+        // stopped: this very test is the process with that id.
+        std::fs::write(&file, std::process::id().to_string()).expect("write");
+        stop_leftover_engine(&file, Path::new("llama-server"));
+        assert!(!file.exists(), "the record is forgotten");
+    }
+
+    #[test]
+    fn the_engine_gets_every_layer_on_the_gpu_or_none() {
+        let on_gpu = engine_arguments(Path::new("/m/a.gguf"), 9001, Placement::Gpu);
+        assert_eq!(on_gpu[..2], ["-m".to_owned(), "/m/a.gguf".to_owned()]);
+        assert!(on_gpu.windows(2).any(|pair| pair == ["-ngl", "99"]));
+        assert!(on_gpu.windows(2).any(|pair| pair == ["--port", "9001"]));
+        assert!(
+            on_gpu
+                .windows(2)
+                .any(|pair| pair == ["--host", "127.0.0.1"]),
+            "never exposed"
+        );
+        let processor = engine_arguments(Path::new("/m/a.gguf"), 9001, Placement::Cpu);
+        assert!(processor.windows(2).any(|pair| pair == ["-ngl", "0"]));
+    }
+
+    #[test]
+    fn serve_gets_what_up_decided_and_the_operator_has_the_last_word() {
+        let args = words(
+            "--model llama --models-dir /m --memory-share 0.3 --role specialist:code \
+             --token s3cret --ingress 127.0.0.1:9000 --ingress-seed b=http://10.0.0.2:8080,qwen",
+        );
+        let serve = serve_arguments(&args, "laptop", "llama-3.2-3b-instruct", 9001);
+        let pair = |flag: &str| {
+            serve
+                .iter()
+                .position(|arg| arg == flag)
+                .and_then(|at| serve.get(at + 1))
+                .map(String::as_str)
+        };
+        assert_eq!(pair("--node-id"), Some("laptop"));
+        assert_eq!(
+            pair("--model"),
+            Some("llama-3.2-3b-instruct"),
+            "the name, not what was typed"
+        );
+        assert_eq!(pair("--backend"), Some("llama_cpp"));
+        assert_eq!(pair("--backend-endpoint"), Some("http://127.0.0.1:9001"));
+        assert_eq!(pair("--listen"), Some("0.0.0.0:17010"));
+        assert_eq!(
+            pair("--ingress"),
+            Some("127.0.0.1:9000"),
+            "the operator's, not the default"
+        );
+        assert_eq!(serve.iter().filter(|arg| *arg == "--ingress").count(), 1);
+        assert_eq!(pair("--role"), Some("specialist:code"));
+        assert_eq!(pair("--token"), Some("s3cret"));
+        assert_eq!(pair("--ingress-seed"), Some("b=http://10.0.0.2:8080,qwen"));
+        assert!(serve.contains(&"--gossip-ingest".to_owned()));
+        for own in ["--models-dir", "--memory-share", "/m", "0.3"] {
+            assert!(!serve.contains(&own.to_owned()), "{own} is a flag of `up`");
+        }
+        assert_eq!(serve.iter().filter(|arg| *arg == "--model").count(), 1);
+    }
+}
