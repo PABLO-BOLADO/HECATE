@@ -357,3 +357,32 @@ do is what it did. The bank is harder than it looks —`Qwen2-VL-2B` answers "le
 question of the third family, which is chance— and a third vision cell that sees position would
 be where a tissue of vision cells could add something. One seed for learning and one for the
 test, 36 tasks, asked once.
+
+## 10. Can the tissue learn its cells without anybody checking? No, and here is why
+
+The tissue learns which cell to defer to from answers that somebody checked (`referencia`). The
+obvious way to do without that somebody is to let agreement stand in for the check: when two model
+families give the same answer, call it right, and count each cell as right or wrong against it.
+Before building it, it was tried on the answers already measured on the development bank (200
+tasks, three cells, two families; section 3). Nothing was run for this: the answers were on disk.
+
+| cell | family | really right, of the 125 tasks two families agreed on | labelled right by agreement | labels that are correct |
+| --- | --- | --- | --- | --- |
+| `llama-3.2-3b` | llama | 109 | **125** | 109 |
+| `qwen2.5-3b` | qwen | 106 | 107 | 114 |
+| `qwen2.5-coder-1.5b` | qwen | 64 | 60 | 99 |
+
+**As a judge of one answer it works.** A cell that agreed with a cell of another family was right
+in 87 % to 94 % of the cases, against 24 % to 39 % when it did not. That is the rule the tissue
+already uses to take an answer as settled.
+
+**As a way to rank cells it is wrong by construction.** With one cell of a family, every agreement
+between two families includes that cell: `llama-3.2-3b` is labelled right in 125 of 125. It would
+come out as the best cell of the tissue with a perfect record, when the cell that is right most
+often is `qwen2.5-3b`, and the tissue would defer to it in every disagreement. The label measures
+where a cell sits among the families, not how often it is right.
+
+So it is not built. The tissue's knowledge of its cells keeps coming from checked answers only,
+and a tissue nobody has ever taught takes the first cell recruited when its cells disagree. What
+would fix the bias —three or more families, so that an agreement does not need any one of them—
+has not been measured.
