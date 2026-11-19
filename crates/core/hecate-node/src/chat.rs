@@ -58,6 +58,8 @@ pub struct ChatRequest {
     pub max_tokens: Option<u32>,
     /// Whether the caller wants server-sent events.
     pub stream: bool,
+    /// The images of the conversation, each as the URL the caller gave (`data:` or an address).
+    pub images: Vec<String>,
 }
 
 /// Whether a model name means "the tissue decides".
@@ -67,12 +69,13 @@ pub fn asks_the_tissue(model: &str) -> bool {
     model.is_empty() || model.eq_ignore_ascii_case(TISSUE_MODEL) || model == "auto"
 }
 
-/// Reads the text of one message's `content`.
+/// Reads one message's `content`: its text, and the images it carries.
 ///
-/// The standard allows a string or a list of typed parts. Text parts are joined; a part of any
-/// other type is refused **by name**, because dropping an image in silence and answering about
-/// the text alone would be answering a different question.
-fn content_text(content: &Value) -> Result<String, String> {
+/// The standard allows a string or a list of typed parts. Text parts are joined; an `image_url`
+/// part is kept as the URL it carries, for a cell that reads images. A part of any other type is
+/// refused **by name**, because dropping it in silence and answering about the rest would be
+/// answering a different question.
+fn content_of(content: &Value, images: &mut Vec<String>) -> Result<String, String> {
     match content {
         Value::Null => Ok(String::new()),
         Value::String(text) => Ok(text.clone()),
@@ -80,16 +83,33 @@ fn content_text(content: &Value) -> Result<String, String> {
             let mut pieces: Vec<&str> = Vec::new();
             for part in parts {
                 let kind = part.get("type").and_then(Value::as_str).unwrap_or("");
-                if kind != "text" {
-                    return Err(format!(
-                        "a content part of type `{kind}` cannot be served yet: no cell of this \
-                         tissue declares that it reads it"
-                    ));
+                match kind {
+                    "text" => {
+                        let Some(text) = part.get("text").and_then(Value::as_str) else {
+                            return Err("a `text` content part has no `text` string".to_owned());
+                        };
+                        pieces.push(text);
+                    }
+                    "image_url" => {
+                        // `{"image_url": {"url": "…"}}` is the standard; a bare string is accepted
+                        // because some clients send it.
+                        let url = part
+                            .pointer("/image_url/url")
+                            .or_else(|| part.get("image_url"))
+                            .and_then(Value::as_str)
+                            .filter(|url| !url.trim().is_empty());
+                        let Some(url) = url else {
+                            return Err("an `image_url` content part has no `url`".to_owned());
+                        };
+                        images.push(url.to_owned());
+                    }
+                    other => {
+                        return Err(format!(
+                            "a content part of type `{other}` cannot be served yet: no cell of \
+                             this tissue declares that it reads it"
+                        ));
+                    }
                 }
-                let Some(text) = part.get("text").and_then(Value::as_str) else {
-                    return Err("a `text` content part has no `text` string".to_owned());
-                };
-                pieces.push(text);
             }
             Ok(pieces.join("\n"))
         }
@@ -140,13 +160,15 @@ pub fn parse(body: &Value) -> Result<ChatRequest, String> {
         return Err("`messages` is required and has to be a list".to_owned());
     };
     let mut messages: Vec<(String, String)> = Vec::with_capacity(raw.len());
+    let mut images: Vec<String> = Vec::new();
     for (index, message) in raw.iter().enumerate() {
         let Some(role) = message.get("role").and_then(Value::as_str) else {
             return Err(format!("messages[{index}] has no `role`"));
         };
-        let text = content_text(message.get("content").unwrap_or(&Value::Null))
+        let before = images.len();
+        let text = content_of(message.get("content").unwrap_or(&Value::Null), &mut images)
             .map_err(|reason| format!("messages[{index}]: {reason}"))?;
-        if text.trim().is_empty() {
+        if text.trim().is_empty() && images.len() == before {
             // An assistant turn that only called a tool has no text. It adds nothing to a prompt.
             continue;
         }
@@ -178,6 +200,7 @@ pub fn parse(body: &Value) -> Result<ChatRequest, String> {
         model_id,
         max_tokens,
         stream,
+        images,
     })
 }
 
@@ -357,14 +380,35 @@ mod tests {
     }
 
     #[test]
-    fn a_part_that_is_not_text_is_refused_by_name_and_not_dropped() {
+    fn an_image_travels_with_the_question_and_an_unknown_part_is_refused_by_name() {
         let body = json!({ "messages": [{ "role": "user", "content": [
             { "type": "text", "text": "what is this?" },
             { "type": "image_url", "image_url": { "url": "data:image/png;base64,AAAA" } },
         ] }] });
-        let reason = parse(&body).expect_err("an image cannot be served yet");
-        assert!(reason.contains("image_url"), "{reason}");
+        let request = parse(&body).expect("a question about an image");
+        assert_eq!(request.prompt, "what is this?");
+        assert_eq!(
+            request.images,
+            vec!["data:image/png;base64,AAAA".to_owned()]
+        );
+
+        // A turn that is only an image is still a turn.
+        let only = json!({ "messages": [{ "role": "user", "content": [
+            { "type": "image_url", "image_url": "https://example.com/a.png" },
+        ] }] });
+        assert_eq!(parse(&only).expect("an image alone").images.len(), 1);
+
+        let audio = json!({ "messages": [{ "role": "user", "content": [
+            { "type": "input_audio", "input_audio": { "data": "AAAA" } },
+        ] }] });
+        let reason = parse(&audio).expect_err("no cell reads audio");
+        assert!(reason.contains("input_audio"), "{reason}");
         assert!(reason.contains("messages[0]"), "{reason}");
+        assert!(
+            parse(&json!({ "messages": [{ "role": "user", "content": [
+            { "type": "image_url" } ] }] }))
+            .is_err()
+        );
     }
 
     #[test]

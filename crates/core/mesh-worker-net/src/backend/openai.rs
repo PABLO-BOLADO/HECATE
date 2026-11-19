@@ -182,7 +182,10 @@ impl OpenAiCompatible {
             if let Some(sistema) = request.system.as_deref() {
                 mensajes.push(serde_json::json!({ "role": "system", "content": sistema }));
             }
-            mensajes.push(serde_json::json!({ "role": "user", "content": request.prompt }));
+            mensajes.push(serde_json::json!({
+                "role": "user",
+                "content": super::user_content(&request.prompt, &request.images),
+            }));
             serde_json::json!({
                 "model": self.model,
                 "messages": mensajes,

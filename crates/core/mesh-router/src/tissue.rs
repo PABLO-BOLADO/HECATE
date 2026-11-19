@@ -104,6 +104,46 @@ pub struct Cell {
     pub is_local: bool,
     /// Measured quality of its answers, in `[0, 1]`. `None` is "never measured", not zero.
     pub competence: Option<f32>,
+    /// Whether the cell can take this task at all: whether it reads every kind of input the task
+    /// carries. A text model cannot answer a question about an image, whatever its role.
+    pub can_serve: bool,
+}
+
+/// The kind of input every cell reads.
+pub const TEXT: &str = "text";
+
+/// The kind of input a vision cell reads besides text.
+pub const VISION: &str = "vision";
+
+/// Parses the kinds of input a cell declares besides text: `vision`, or several separated by
+/// commas. Lower case, without repeats, and never `text`, which every cell reads.
+///
+/// # Errors
+/// A sentence for the operator when a kind is empty or has characters a name does not have.
+pub fn parse_modalities(raw: &str) -> Result<Vec<String>, String> {
+    let mut kinds: Vec<String> = Vec::new();
+    for kind in raw.split(',') {
+        let kind = kind.trim().to_ascii_lowercase();
+        if kind.is_empty() || !kind.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+            return Err(format!(
+                "{raw:?} is not a list of kinds of input: use names such as `vision`, separated \
+                 by commas"
+            ));
+        }
+        if kind != TEXT && !kinds.contains(&kind) {
+            kinds.push(kind);
+        }
+    }
+    kinds.sort();
+    Ok(kinds)
+}
+
+/// Whether a cell that reads `reads` (besides text) can take a task that carries `needs`.
+#[must_use]
+pub fn reads_all(reads: &[String], needs: &[&str]) -> bool {
+    needs
+        .iter()
+        .all(|kind| *kind == TEXT || reads.iter().any(|read| read == kind))
 }
 
 /// Fewest checked answers before a competence counts as measured.
@@ -186,6 +226,8 @@ impl Default for RecruitPolicy {
 /// Why a cell was not asked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Exclusion {
+    /// The task carries a kind of input the cell does not read.
+    CannotRead,
     /// A specialist, and the task is outside its niche.
     OutsideNiche,
     /// Measured well below the best cell for this task.
@@ -199,6 +241,7 @@ impl Exclusion {
     #[must_use]
     pub const fn label(self) -> &'static str {
         match self {
+            Self::CannotRead => "cannot_read",
             Self::OutsideNiche => "outside_niche",
             Self::BelowFloor => "below_floor",
             Self::OverBudget => "over_budget",
@@ -244,6 +287,7 @@ fn standing(cell: &Cell, niche: Option<&str>) -> (u8, i32, u8, String) {
 ///
 /// # The rules
 ///
+/// * A cell that **cannot read** the task ([`Cell::can_serve`]) is left out before anything else.
 /// * A **specialist** is asked when the task is in its niche. Outside it, it is excluded: a
 ///   specialist that answers everything is a generalist with a label.
 /// * A **multipotential** cell is asked for any task.
@@ -261,7 +305,14 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
     let mut active: Vec<usize> = Vec::new();
     let mut reserve: Vec<usize> = Vec::new();
     let mut outside: Vec<usize> = Vec::new();
+    let mut unable: Vec<usize> = Vec::new();
     for (index, cell) in cells.iter().enumerate() {
+        // Before any role: a cell that cannot read the task is not a candidate for it, not as a
+        // specialist, not as a generalist and not as a reserve.
+        if !cell.can_serve {
+            unable.push(index);
+            continue;
+        }
         match &cell.role {
             CellRole::Reserve => reserve.push(index),
             CellRole::Multipotential => active.push(index),
@@ -281,7 +332,10 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
     order(&mut reserve);
     order(&mut outside);
 
-    let mut excluded: Vec<(usize, Exclusion)> = Vec::new();
+    let mut excluded: Vec<(usize, Exclusion)> = unable
+        .into_iter()
+        .map(|index| (index, Exclusion::CannotRead))
+        .collect();
     if active.is_empty() && reserve.is_empty() {
         // Nobody in the niche and no generalist: the out-of-niche specialists are all there is.
         active = std::mem::take(&mut outside);
@@ -811,6 +865,7 @@ mod tests {
             role,
             is_local: node == "local",
             competence,
+            can_serve: true,
         }
     }
 
@@ -834,6 +889,7 @@ mod tests {
             role: CellRole::Multipotential,
             is_local: false,
             competence: None,
+            can_serve: true,
         }
     }
 
@@ -1161,6 +1217,54 @@ mod tests {
             same_answer("Answer: 12", "12"),
             "a colon after a word is punctuation"
         );
+    }
+
+    #[test]
+    fn a_cell_that_cannot_read_the_task_is_left_out_whatever_its_role() {
+        let mut cells = [
+            cell("local", CellRole::Multipotential, Some(0.9)),
+            specialist("coder", "code"),
+            cell("eyes", CellRole::Multipotential, None),
+            cell("spare", CellRole::Reserve, None),
+        ];
+        // A task with an image: only `eyes` reads it.
+        for index in [0, 1, 3] {
+            cells[index].can_serve = false;
+        }
+        let recruited = recruit(&cells, Some("code"), &RecruitPolicy::default());
+        assert_eq!(recruited.proposers, vec![2], "the only cell that reads it");
+        assert_eq!(
+            recruited.reserve,
+            Vec::<usize>::new(),
+            "a reserve that cannot read is no reserve"
+        );
+        assert_eq!(
+            recruited.excluded,
+            vec![
+                (0, Exclusion::CannotRead),
+                (1, Exclusion::CannotRead),
+                (3, Exclusion::CannotRead)
+            ]
+        );
+        assert_eq!(Exclusion::CannotRead.label(), "cannot_read");
+    }
+
+    #[test]
+    fn the_kinds_of_input_a_cell_declares_are_parsed_and_compared() {
+        assert_eq!(parse_modalities("vision"), Ok(vec!["vision".to_owned()]));
+        assert_eq!(
+            parse_modalities(" Vision, audio ,text,vision"),
+            Ok(vec!["audio".to_owned(), "vision".to_owned()]),
+            "sorted, once each, and text is not declared: every cell reads it"
+        );
+        assert!(parse_modalities("vision,,audio").is_err());
+        assert!(parse_modalities("a b").is_err());
+
+        let eyes = vec!["vision".to_owned()];
+        assert!(reads_all(&eyes, &[TEXT, VISION]));
+        assert!(reads_all(&[], &[TEXT]), "a text cell reads a text task");
+        assert!(!reads_all(&[], &[VISION]), "and not an image");
+        assert!(!reads_all(&eyes, &["audio"]));
     }
 
     #[test]

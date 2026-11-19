@@ -120,6 +120,33 @@ pub struct CompletionRequest {
     pub temperature: f64,
     /// Semilla, si el motor la admite.
     pub seed: Option<u64>,
+    /// Images the question is about, each as a URL the engine can read: a `data:` URL with the
+    /// image inside, or an address. Empty for a question that is only text.
+    ///
+    /// A request with images always goes by the chat template: the continuation endpoint takes
+    /// text and nothing else.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub images: Vec<String>,
+}
+
+/// The `content` of the user turn in the chat dialect: the text alone, or the text followed by
+/// one part per image.
+///
+/// It is one function because two adapters write this turn —`llama.cpp` and the OpenAI-dialect
+/// one a remote cell uses— and a vision cell has to be asked the same way whichever engine is
+/// behind it.
+#[must_use]
+pub fn user_content(prompt: &str, images: &[String]) -> serde_json::Value {
+    if images.is_empty() {
+        return serde_json::json!(prompt);
+    }
+    let mut parts = vec![serde_json::json!({ "type": "text", "text": prompt })];
+    parts.extend(
+        images
+            .iter()
+            .map(|url| serde_json::json!({ "type": "image_url", "image_url": { "url": url } })),
+    );
+    serde_json::Value::Array(parts)
 }
 
 impl CompletionRequest {
@@ -132,7 +159,15 @@ impl CompletionRequest {
             max_tokens,
             temperature: 0.0,
             seed: None,
+            images: Vec::new(),
         }
+    }
+
+    /// The same request, about these images.
+    #[must_use]
+    pub fn con_imagenes(mut self, images: &[String]) -> Self {
+        self.images = images.to_vec();
+        self
     }
 
     /// La misma petición pidiendo al modelo que responda, con este mensaje de sistema.
@@ -144,8 +179,8 @@ impl CompletionRequest {
 
     /// Si la petición va por plantilla de chat o por continuación de texto.
     #[must_use]
-    pub const fn pide_plantilla_de_chat(&self) -> bool {
-        self.system.is_some()
+    pub fn pide_plantilla_de_chat(&self) -> bool {
+        self.system.is_some() || !self.images.is_empty()
     }
 }
 

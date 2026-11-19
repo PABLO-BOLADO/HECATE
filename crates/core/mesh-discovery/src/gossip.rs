@@ -88,6 +88,10 @@ pub struct GossipPayload {
     /// multipotential.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role: Option<String>,
+    /// The kinds of input the cell reads besides text (`vision`…). Empty = text only, which is
+    /// also what an announcement from a node that predates the field means.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modalities: Vec<String>,
     /// Clave pública ed25519 del emisor, en hex minúsculas (64 caracteres).
     ///
     /// `None` = anuncio sin firmar. Ver [`crate::signing`] para lo que una firma prueba y lo que
@@ -117,9 +121,17 @@ impl GossipPayload {
             models,
             skills: BTreeMap::new(),
             role: None,
+            modalities: Vec::new(),
             public_key: None,
             signature: None,
         }
+    }
+
+    /// Declares the kinds of input the cell reads besides text.
+    #[must_use]
+    pub fn with_modalities(mut self, modalities: Vec<String>) -> Self {
+        self.modalities = modalities;
+        self
     }
 
     /// Declares the role of the cell in the tissue.
@@ -167,6 +179,14 @@ impl GossipPayload {
         if let Some(role) = self.role.as_deref() {
             push_bytes(&mut out, b"role");
             push_bytes(&mut out, role.as_bytes());
+        }
+        // The same rule for what the cell reads: signed when declared, absent bytes otherwise.
+        if !self.modalities.is_empty() {
+            push_bytes(&mut out, b"modalities");
+            push_bytes(&mut out, &len_be(self.modalities.len()));
+            for modality in &self.modalities {
+                push_bytes(&mut out, modality.as_bytes());
+            }
         }
         out
     }

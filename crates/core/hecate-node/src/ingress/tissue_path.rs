@@ -28,8 +28,8 @@ use serde_json::{Value, json};
 use tracing::warn;
 
 use super::{
-    COMPLETIONS_PATH, Endpoint, ForwardFuture, IngressState, PromptRequest, VERSION_DEL_PROTOCOLO,
-    error_body, next_request_sequence, post_json, race_first, resolve_skill,
+    COMPLETIONS_PATH, Endpoint, ForwardFuture, IngressState, PromptRequest, error_body,
+    next_request_sequence, post_json, race_first, resolve_skill, version_que_exige,
 };
 
 /// Upper bound of cells read from the registry for one request.
@@ -246,6 +246,27 @@ impl IngressState {
             .collect()
     }
 
+    /// Records what a peer declared it reads besides text.
+    pub(super) fn learn_peer_modalities(&self, node: &str, modalities: Vec<String>) {
+        self.peer_modalities
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(node.to_owned(), modalities);
+    }
+
+    /// What `node` reads besides text: this cell's own declaration, or what is known of a peer.
+    fn reads(&self, node: &str, is_local: bool) -> Vec<String> {
+        if is_local {
+            return self.modalities.clone();
+        }
+        self.peer_modalities
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(node)
+            .cloned()
+            .unwrap_or_default()
+    }
+
     /// Records the role a peer declared in its announcement.
     pub(super) fn learn_peer_role(&self, node: &str, role: CellRole) {
         self.peer_roles
@@ -261,6 +282,13 @@ impl IngressState {
             "mode": self.tissue.label(),
             "role": self.role.as_wire(),
             "peer_roles": self.peer_roles(),
+            // What each cell reads besides text. A question about an image is only put to the
+            // cells that appear here with `vision`.
+            "reads": self.modalities,
+            "peer_reads": *self
+                .peer_modalities
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
             "width": self.tissue_policy.width,
             "min_cells": self.tissue_policy.min_cells,
             "relative_floor": self.tissue_policy.relative_floor,
@@ -273,7 +301,11 @@ impl IngressState {
 
     /// Every cell this node can ask, with the selection that reaches it and what is known of
     /// it for a task of `niche`.
-    fn tissue_cells(&self, niche: Option<&str>) -> (Vec<Cell>, Vec<ExpertSelection>) {
+    fn tissue_cells(
+        &self,
+        niche: Option<&str>,
+        needs: &[&str],
+    ) -> (Vec<Cell>, Vec<ExpertSelection>) {
         let registry = self.build_registry();
         // An empty model is the router's wildcard and no skill is asked for: the roles decide
         // who answers, not the router's filter.
@@ -305,6 +337,7 @@ impl IngressState {
                     // recruited two cells in 199 of 200 requests. A cell nobody checked is
                     // unmeasured, and an unmeasured cell is always asked.
                     competence: self.tissue_ledger.competence(&node, niche),
+                    can_serve: tissue::reads_all(&self.reads(&node, selection.is_local), needs),
                     model: selection.handle.model_id.clone(),
                     is_local: selection.is_local,
                     node,
@@ -327,7 +360,7 @@ impl IngressState {
         if selection.is_local {
             return self
                 .complete_locally(
-                    &request.prompt,
+                    super::Question::of(request),
                     max_tokens,
                     &model,
                     selection,
@@ -381,6 +414,7 @@ impl IngressState {
     async fn ask_to_synthesize(
         &self,
         task: &str,
+        images: &[String],
         selection: &ExpertSelection,
         max_tokens: u32,
         started: Instant,
@@ -389,7 +423,10 @@ impl IngressState {
         if selection.is_local {
             return self
                 .complete_locally(
-                    task,
+                    super::Question {
+                        prompt: task,
+                        images,
+                    },
                     max_tokens,
                     &model,
                     selection,
@@ -412,7 +449,9 @@ impl IngressState {
             hops: 1,
             // And it does not ask for a review of a synthesis.
             es_revision: true,
-            protocol_version: Some(VERSION_DEL_PROTOCOLO),
+            protocol_version: Some(version_que_exige(!images.is_empty())),
+            // The cell that composes sees what the cells that proposed saw.
+            images: images.to_vec(),
             ..PromptRequest::default()
         };
         let (Ok(body), Ok(endpoint)) = (
@@ -457,7 +496,13 @@ impl IngressState {
         started: Instant,
     ) -> Option<(u16, Value)> {
         let niche = resolve_skill(&request.prompt).map(|skill| skill.as_str().to_lowercase());
-        let (cells, selections) = self.tissue_cells(niche.as_deref());
+        // What the task carries that not every cell reads.
+        let needs: &[&str] = if request.images.is_empty() {
+            &[]
+        } else {
+            &[tissue::VISION]
+        };
+        let (cells, selections) = self.tissue_cells(niche.as_deref(), needs);
         // A request that carries the right answer is an occasion to learn, and every cell that
         // qualifies by role is asked: the floor is not applied. Otherwise a cell that was wrong
         // on its first ten checked tasks was left out for good and never checked again. Seen in
@@ -478,8 +523,34 @@ impl IngressState {
         // several cells of which **one** qualifies —the others are outside their niche, or were
         // checked and found far below it— still answers as a tissue, through that cell: falling
         // back to the router here would hand the request to a cell the tissue had just set aside.
-        if cells.len() < 2 || recruitment.proposers.is_empty() {
+        if cells.len() < 2 {
             return None;
+        }
+        if recruitment.proposers.is_empty() {
+            if needs.is_empty() {
+                return None;
+            }
+            // Several cells and none reads what the task carries: the tissue says so, with the
+            // cells it considered, instead of letting the router hand an image to a text model.
+            let (status, mut value) = error_body(
+                422,
+                "no cell of this tissue reads images: start one with --modality vision",
+            );
+            if let Some(map) = value.as_object_mut() {
+                map.insert(
+                    "tissue".to_owned(),
+                    json!({
+                        "composition": "unanswered",
+                        "cells_considered": cells.len(),
+                        "needs": needs,
+                        "excluded": cells
+                            .iter()
+                            .map(|cell| json!({ "node": cell.node, "model": cell.model, "reason": "cannot_read" }))
+                            .collect::<Vec<_>>(),
+                    }),
+                );
+            }
+            return Some((status, value));
         }
         TissueLedger::add(&self.tissue_ledger.requests, 1);
 
@@ -620,7 +691,13 @@ impl IngressState {
                     // ceiling of the node and not the caller's bound, which was sized for a
                     // bare answer: a working cut short has no conclusion.
                     let (status, value) = self
-                        .ask_to_synthesize(&task, selection, self.max_tokens_cap, started)
+                        .ask_to_synthesize(
+                            &task,
+                            &request.images,
+                            selection,
+                            self.max_tokens_cap,
+                            started,
+                        )
                         .await;
                     generations += 1;
                     synthesizer = Some(cell);

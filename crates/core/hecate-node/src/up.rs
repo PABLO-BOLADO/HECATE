@@ -207,14 +207,49 @@ pub fn find_model(wanted: &str, models: &[ModelFile]) -> Result<usize, String> {
     }
 }
 
-/// The arguments the engine is started with.
+/// Whether a GGUF file is a vision projector and not a model: the half of a vision model that
+/// turns an image into what the language half reads. By convention its name says `mmproj`.
 #[must_use]
-pub fn engine_arguments(model: &Path, port: u16, placement: Placement) -> Vec<String> {
+pub fn is_projector(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name.to_lowercase().contains("mmproj"))
+}
+
+/// The projector that goes with a model, among the files of its directory.
+///
+/// A projector belongs to a model when its name, without the `mmproj` mark, names the same
+/// model: `mmproj-SmolVLM-256M-Instruct-Q8_0.gguf` goes with `SmolVLM-256M-Instruct-Q8_0.gguf`
+/// and with any other packing of it. `None` when there is none, and then the cell is text only.
+#[must_use]
+pub fn projector_for(model: &Path, files: &[PathBuf]) -> Option<PathBuf> {
+    let wanted = model_name(model);
+    files
+        .iter()
+        .filter(|file| is_projector(file))
+        .find(|file| {
+            let cleaned = model_name(file)
+                .replace("mmproj", "")
+                .trim_matches(['-', '_', '.'])
+                .to_owned();
+            !cleaned.is_empty() && (cleaned == wanted || wanted.starts_with(&cleaned))
+        })
+        .cloned()
+}
+
+/// The arguments the engine is started with. With a projector, the engine reads images.
+#[must_use]
+pub fn engine_arguments(
+    model: &Path,
+    port: u16,
+    placement: Placement,
+    projector: Option<&Path>,
+) -> Vec<String> {
     let layers = match placement {
         Placement::Gpu => "99",
         Placement::Cpu => "0",
     };
-    vec![
+    let mut arguments = vec![
         "-m".to_owned(),
         model.display().to_string(),
         "--host".to_owned(),
@@ -225,11 +260,17 @@ pub fn engine_arguments(model: &Path, port: u16, placement: Placement) -> Vec<St
         layers.to_owned(),
         "-c".to_owned(),
         CONTEXT_TOKENS.to_string(),
-    ]
+    ];
+    if let Some(projector) = projector {
+        arguments.push("--mmproj".to_owned());
+        arguments.push(projector.display().to_string());
+    }
+    arguments
 }
 
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 5] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 6] = [
+    "--mmproj",
     "--model",
     "--models-dir",
     "--engine",
@@ -243,7 +284,9 @@ const OWN_FLAGS_WITH_VALUE: [&str; 5] = [
 /// keeps a cell off the network and `--node-id` names it. The flags of `up` itself are dropped.
 ///
 /// `lan` is the address of this machine on its network, when it has one. It is what the cell
-/// tells its peers to call.
+/// tells its peers to call. `reads_images` says the engine was started with a projector: the
+/// cell then declares that it reads images, so that the tissue sends it the questions that
+/// carry one.
 #[must_use]
 pub fn serve_arguments(
     args: &[String],
@@ -251,6 +294,7 @@ pub fn serve_arguments(
     model: &str,
     engine_port: u16,
     lan: Option<&str>,
+    reads_images: bool,
 ) -> Vec<String> {
     let mut passed: Vec<String> = Vec::new();
     let mut rest = args.iter();
@@ -286,6 +330,9 @@ pub fn serve_arguments(
     if let Some(lan) = lan {
         default("--gossip-host", lan);
     }
+    if reads_images {
+        default("--modality", mesh_router::tissue::VISION);
+    }
     serve.push("--model".to_owned());
     serve.push(model.to_owned());
     serve.push("--backend".to_owned());
@@ -315,6 +362,8 @@ fn models_in(directory: &Path) -> Vec<ModelFile> {
             path.extension()
                 .is_some_and(|extension| extension.eq_ignore_ascii_case("gguf"))
         })
+        // A projector is the other half of a vision model, not a model a cell can serve.
+        .filter(|path| !is_projector(path))
         .filter_map(|path| {
             let bytes = std::fs::metadata(&path).ok()?.len();
             #[allow(clippy::cast_precision_loss)]
@@ -577,6 +626,29 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         "the model this cell serves"
     );
 
+    // The projector: named by the operator, or the one that sits next to the model.
+    let projector = match crate::value(args, "--mmproj") {
+        Some(path) if Path::new(path).is_file() => Some(PathBuf::from(path)),
+        Some(path) => return Err(format!("--mmproj {path}: no such file").into()),
+        None => {
+            let siblings: Vec<PathBuf> = model
+                .path
+                .parent()
+                .and_then(|directory| std::fs::read_dir(directory).ok())
+                .map(|entries| {
+                    entries
+                        .filter_map(Result::ok)
+                        .map(|entry| entry.path())
+                        .collect()
+                })
+                .unwrap_or_default();
+            projector_for(&model.path, &siblings)
+        }
+    };
+    if let Some(projector) = projector.as_deref() {
+        info!(projector = %projector.display(), "this cell reads images");
+    }
+
     // The engine.
     let binary = engine_binary(args);
     let port = match crate::value(args, "--engine-port") {
@@ -589,7 +661,12 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     let record = engine_record(&node_id);
     stop_leftover_engine(&record, &binary);
     let child = Command::new(&binary)
-        .args(engine_arguments(&model.path, port, placement))
+        .args(engine_arguments(
+            &model.path,
+            port,
+            placement,
+            projector.as_deref(),
+        ))
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -614,7 +691,7 @@ pub async fn up(args: &[String]) -> crate::CliResult {
                  ({} {})",
                 model.name,
                 binary.display(),
-                engine_arguments(&model.path, port, placement).join(" ")
+                engine_arguments(&model.path, port, placement, projector.as_deref()).join(" ")
             )
             .into());
         }
@@ -642,7 +719,14 @@ pub async fn up(args: &[String]) -> crate::CliResult {
 
     // The node. The engine lives exactly as long as this call.
     let lan = crate::lan_address().map(|address| address.to_string());
-    let serve = serve_arguments(args, &node_id, &model.name, port, lan.as_deref());
+    let serve = serve_arguments(
+        args,
+        &node_id,
+        &model.name,
+        port,
+        lan.as_deref(),
+        projector.is_some(),
+    );
     let outcome = Box::pin(crate::serve(&serve)).await;
     drop(engine);
     outcome
@@ -787,8 +871,55 @@ mod tests {
     }
 
     #[test]
+    fn a_projector_next_to_its_model_makes_the_cell_read_images() {
+        let files: Vec<PathBuf> = [
+            "/m/SmolVLM-256M-Instruct-Q8_0.gguf",
+            "/m/mmproj-SmolVLM-256M-Instruct-Q8_0.gguf",
+            "/m/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+            "/m/qwen2.5-vl-3b-q4_k_m.gguf",
+            "/m/qwen2.5-vl-3b.mmproj-f16.gguf",
+        ]
+        .iter()
+        .map(PathBuf::from)
+        .collect();
+        assert!(is_projector(&files[1]) && !is_projector(&files[0]));
+        assert_eq!(projector_for(&files[0], &files), Some(files[1].clone()));
+        assert_eq!(projector_for(&files[3], &files), Some(files[4].clone()));
+        assert_eq!(
+            projector_for(&files[2], &files),
+            None,
+            "a text model has none"
+        );
+
+        let engine = engine_arguments(&files[0], 9001, Placement::Gpu, Some(&files[1]));
+        assert!(
+            engine
+                .windows(2)
+                .any(|pair| pair[0] == "--mmproj" && pair[1].contains("mmproj-SmolVLM")),
+            "{engine:?}"
+        );
+        let serve = serve_arguments(&[], "laptop", "smolvlm-256m-instruct", 9001, None, true);
+        assert!(
+            serve
+                .windows(2)
+                .any(|pair| pair == ["--modality", "vision"]),
+            "the cell declares what its engine can do: {serve:?}"
+        );
+        // The operator's own declaration is not doubled.
+        let own = serve_arguments(
+            &["--modality".to_owned(), "vision,audio".to_owned()],
+            "laptop",
+            "m",
+            9001,
+            None,
+            true,
+        );
+        assert_eq!(own.iter().filter(|arg| *arg == "--modality").count(), 1);
+    }
+
+    #[test]
     fn the_engine_gets_every_layer_on_the_gpu_or_none() {
-        let on_gpu = engine_arguments(Path::new("/m/a.gguf"), 9001, Placement::Gpu);
+        let on_gpu = engine_arguments(Path::new("/m/a.gguf"), 9001, Placement::Gpu, None);
         assert_eq!(on_gpu[..2], ["-m".to_owned(), "/m/a.gguf".to_owned()]);
         assert!(on_gpu.windows(2).any(|pair| pair == ["-ngl", "99"]));
         assert!(on_gpu.windows(2).any(|pair| pair == ["--port", "9001"]));
@@ -798,7 +929,7 @@ mod tests {
                 .any(|pair| pair == ["--host", "127.0.0.1"]),
             "never exposed"
         );
-        let processor = engine_arguments(Path::new("/m/a.gguf"), 9001, Placement::Cpu);
+        let processor = engine_arguments(Path::new("/m/a.gguf"), 9001, Placement::Cpu, None);
         assert!(processor.windows(2).any(|pair| pair == ["-ngl", "0"]));
     }
 
@@ -814,6 +945,7 @@ mod tests {
             "llama-3.2-3b-instruct",
             9001,
             Some("192.168.1.20"),
+            false,
         );
         let pair = |flag: &str| {
             serve
@@ -868,6 +1000,7 @@ mod tests {
             "m",
             9001,
             Some("192.168.1.20"),
+            false,
         );
         let pair = |flag: &str| {
             own.iter()
@@ -878,7 +1011,11 @@ mod tests {
         assert_eq!(pair("--tissue"), Some("off"));
         assert_eq!(pair("--gossip-host"), Some("10.0.0.9"));
         assert_eq!(own.iter().filter(|arg| *arg == "--gossip-host").count(), 1);
-        let offline = serve_arguments(&[], "laptop", "m", 9001, None);
+        let offline = serve_arguments(&[], "laptop", "m", 9001, None, false);
         assert!(!offline.contains(&"--gossip-host".to_owned()));
+        assert!(
+            !offline.contains(&"--modality".to_owned()),
+            "a text cell declares nothing"
+        );
     }
 }

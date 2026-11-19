@@ -70,12 +70,18 @@ impl LlamaCpp {
         &self,
         request: &CompletionRequest,
     ) -> Result<CompletionResponse, BackendError> {
-        let sistema = request.system.as_deref().unwrap_or_default();
+        // A request about an image may come without a system instruction; an empty system turn
+        // is not sent, because some templates of vision models reject one.
+        let mut mensajes = Vec::with_capacity(2);
+        if let Some(sistema) = request.system.as_deref() {
+            mensajes.push(serde_json::json!({ "role": "system", "content": sistema }));
+        }
+        mensajes.push(serde_json::json!({
+            "role": "user",
+            "content": super::user_content(&request.prompt, &request.images),
+        }));
         let mut body = serde_json::json!({
-            "messages": [
-                { "role": "system", "content": sistema },
-                { "role": "user", "content": request.prompt },
-            ],
+            "messages": mensajes,
             "max_tokens": request.max_tokens,
             "temperature": request.temperature,
             "stream": false,

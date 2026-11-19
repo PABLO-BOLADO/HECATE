@@ -224,6 +224,9 @@ OPCIONES DE `serve`:
                           tareas de su nicho: code, math, creative), `multipotential` (cualquier
                           tarea; por omisión) o `reserve` (espera, y entra si faltan células o
                           una falla). Viaja en cada anuncio de gossip
+  --modality <tipos>      Lo que esta célula lee además de texto: `vision` (varios con comas).
+                          Una pregunta con imagen sólo se hace a las células que lo declaran; el
+                          motor tiene que ser un modelo de visión (llama.cpp con --mmproj)
   --tissue <m>            Cómo se contesta una petición que no nombra modelo: `off` (un experto,
                           por omisión), `choose` (proponen todas las células reclutadas y, si
                           discrepan, se elige por competencia medida y confianza) o `synthesize`
@@ -512,6 +515,9 @@ struct IngressSeed {
     /// The role the operator declares for this peer in the tissue. The peer's own announcement
     /// replaces it.
     role: Option<mesh_router::tissue::CellRole>,
+    /// What the operator declares this peer reads besides text. The peer's own announcement
+    /// replaces it.
+    modalities: Option<Vec<String>>,
     /// Latencia declarada del par, en milisegundos. `None` = no se declara nada y el router
     /// aplica [`ingress::UNKNOWN_PEER_LATENCY_MS`], que es lo mismo que hacía antes.
     ///
@@ -586,6 +592,7 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
         let mut model: Option<String> = None;
         let mut skill: Option<String> = None;
         let mut role: Option<mesh_router::tissue::CellRole> = None;
+        let mut modalities: Option<Vec<String>> = None;
         let mut declared_latency_ms: Option<f64> = None;
         for (posicion, bruto) in rest.split(',').enumerate() {
             let campo = bruto.trim();
@@ -621,6 +628,14 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
                             .map_err(|reason| format!("--ingress-seed {raw}: {reason}"))?,
                     );
                 }
+                // The fields of a seed are separated by commas, so several kinds are joined
+                // with `+`: `modality:vision+audio`.
+                "modality" | "modalidad" => {
+                    modalities = Some(
+                        mesh_router::tissue::parse_modalities(&valor.replace('+', ","))
+                            .map_err(|reason| format!("--ingress-seed {raw}: {reason}"))?,
+                    );
+                }
                 "latencia" | "latency" => {
                     let ms: f64 = valor.parse().map_err(|_| {
                         format!(
@@ -638,7 +653,7 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
                 otra => {
                     return Err(format!(
                         "--ingress-seed con campo desconocido {otra:?} en {raw}: se admiten \
-                         `skill:valor`, `role:valor` y `latencia:ms`"
+                         `skill:valor`, `role:valor`, `modality:valor` y `latencia:ms`"
                     ));
                 }
             }
@@ -656,6 +671,7 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
             model,
             skill,
             role,
+            modalities,
             declared_latency_ms,
         });
         index += 2;
@@ -938,6 +954,13 @@ async fn serve(args: &[String]) -> CliResult {
     };
     let mut peer_skills: BTreeMap<String, mesh_router::SkillTag> = BTreeMap::new();
     let mut peer_roles: BTreeMap<String, mesh_router::tissue::CellRole> = BTreeMap::new();
+    let mut peer_modalities: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    // What this cell reads besides text. Declared, like its role: the node does not look inside
+    // its engine, and a cell that claims to read images and does not is found out by its answers.
+    let cell_modalities = match value(args, "--modality") {
+        Some(raw) => mesh_router::tissue::parse_modalities(raw)?,
+        None => Vec::new(),
+    };
     for seed in parse_seeds(args)? {
         let mut capacities = BTreeMap::new();
         capacities.insert(ingress::INGRESS_PORT_KEY.to_owned(), f64::from(seed.port));
@@ -957,6 +980,9 @@ async fn serve(args: &[String]) -> CliResult {
         node_registry.upsert(node)?;
         if let Some(role) = seed.role {
             peer_roles.insert(seed.node_id.clone(), role);
+        }
+        if let Some(modalities) = seed.modalities {
+            peer_modalities.insert(seed.node_id.clone(), modalities);
         }
         if let Some(skill) = seed.skill {
             peer_skills.insert(seed.node_id, mesh_router::SkillTag::new(skill));
@@ -1139,6 +1165,8 @@ async fn serve(args: &[String]) -> CliResult {
             }
             ingress_config.role = cell_role.clone();
             ingress_config.peer_roles = peer_roles;
+            ingress_config.modalities.clone_from(&cell_modalities);
+            ingress_config.peer_modalities = peer_modalities;
             ingress_config.tissue = match value(args, "--tissue") {
                 Some(raw) => ingress::TissueMode::parse(raw)?,
                 None => ingress::TissueMode::Off,
@@ -1468,6 +1496,7 @@ async fn serve(args: &[String]) -> CliResult {
             models: vec![model.clone()],
             skills: parse_skills(args)?,
             role: cell_role.clone(),
+            modalities: cell_modalities.clone(),
             // The announcements carry the gossip token, or the token of the tissue when the
             // gossip has none of its own: a peer that asks for the latter on every route would
             // otherwise turn every announcement away.
@@ -1813,6 +1842,8 @@ struct GossipEmitConfig {
     skills: BTreeMap<String, mesh_router::SkillTag>,
     /// The role this cell declares in the tissue. It travels in every announcement.
     role: mesh_router::tissue::CellRole,
+    /// What this cell reads besides text. It travels in every announcement.
+    modalities: Vec<String>,
     /// Token para `Authorization: Bearer`. `None` = sin autenticación en el anuncio.
     token: Option<String>,
     /// Firmante ed25519 del anuncio. `None` = se anuncia sin firmar.
@@ -1889,7 +1920,9 @@ fn announcement(config: &GossipEmitConfig, sequence: u64) -> Option<GossipMessag
     for (model, skill) in &config.skills {
         payload = payload.with_skill(model, skill.as_str());
     }
-    payload = payload.with_role(config.role.as_wire());
+    payload = payload
+        .with_role(config.role.as_wire())
+        .with_modalities(config.modalities.clone());
     // Firmar es lo último: `sign` fija `public_key` en el anuncio, y la clave pública entra en
     // los bytes canónicos. Firmar antes produciría una firma que no verifica ni contra sí misma.
     if let Some(signer) = config.signer.as_deref() {

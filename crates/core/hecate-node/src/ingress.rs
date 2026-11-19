@@ -422,11 +422,12 @@ pub const MAX_HEADER_BYTES: usize = 8 * 1024;
 
 /// Techo del cuerpo de una petición.
 ///
-/// One mebibyte. It was 64 KiB, sized for a single prompt; the chat door receives a whole
+/// Sixteen mebibytes: a request may carry images, and a photograph in base64 is several of
+/// them. It was 64 KiB, sized for a single prompt; the chat door receives a whole
 /// conversation in every request, and a client with a few long turns was answered `413` by a
 /// node that had no trouble serving it. The bound still exists so that a peer cannot make a
 /// node hold an arbitrary amount of memory per connection.
-pub const MAX_BODY_BYTES: usize = 1024 * 1024;
+pub const MAX_BODY_BYTES: usize = 16 * 1024 * 1024;
 
 /// Tokens nuevos por defecto si el cliente no los pide.
 pub const DEFAULT_MAX_TOKENS: u32 = 64;
@@ -1453,12 +1454,24 @@ pub fn resolve_skill(prompt: &str) -> Option<SkillTag> {
 ///   **listed** in the reply under `ignored_fields`. It is not refused: an optional extension
 ///   must not take a peer down. It is not silent either.
 /// * A field that changes the meaning of an existing one raises this number.
-pub const VERSION_DEL_PROTOCOLO: u32 = 1;
+pub const VERSION_DEL_PROTOCOLO: u32 = 2;
+
+/// The version a request has to be sent with: the lowest that carries what it carries.
+///
+/// Version 2 added `images`. A node of version 1 would drop the field, answer about the text
+/// alone and say `200`: that is a change of meaning, so a request **with** images says 2 and an
+/// older node refuses it. A request without images still says 1 and every node serves it, which
+/// is what lets nodes of the two versions share a tissue.
+#[must_use]
+pub const fn version_que_exige(con_imagenes: bool) -> u32 {
+    if con_imagenes { 2 } else { 1 }
+}
 
 /// Every field of [`PromptRequest`]. A key of a request that is not here is an unknown field.
 ///
 /// A unit test serializes a full request and fails if a field of the struct is missing here.
-pub const CAMPOS_DE_LA_PETICION: [&str; 8] = [
+pub const CAMPOS_DE_LA_PETICION: [&str; 9] = [
+    "images",
     "prompt",
     "model_id",
     "max_tokens",
@@ -1564,6 +1577,37 @@ pub struct PromptRequest {
     /// peer can refuse what it would otherwise misread.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub protocol_version: Option<u32>,
+    /// Images the question is about, each as a `data:` URL or an address. Empty for a question
+    /// that is only text, and then the field is not serialized: a text request is byte for byte
+    /// what it was before images existed.
+    ///
+    /// Only a cell that declares it reads images (`--modality vision`) answers such a request;
+    /// the others are left out of the tissue for it and say so.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub images: Vec<String>,
+}
+
+/// What a cell is asked: the text, and the images it is about.
+///
+/// The two travel together to the engine, and a function that takes one without the other
+/// answers a different question.
+#[derive(Debug, Clone, Copy)]
+pub struct Question<'a> {
+    /// The text of the question.
+    pub prompt: &'a str,
+    /// The images it is about. Empty for a question that is only text.
+    pub images: &'a [String],
+}
+
+impl<'a> Question<'a> {
+    /// The question a request carries.
+    #[must_use]
+    pub fn of(request: &'a PromptRequest) -> Self {
+        Self {
+            prompt: &request.prompt,
+            images: &request.images,
+        }
+    }
 }
 
 /// The cancellable requests of a node: every handle registered under an id, each with the
@@ -1669,6 +1713,10 @@ pub struct IngressState {
     tissue_policy: mesh_router::tissue::RecruitPolicy,
     /// What the tissue path has done since the node started.
     tissue_ledger: TissueLedger,
+    /// What this cell reads besides text. See [`IngressConfig::modalities`].
+    modalities: Vec<String>,
+    /// What each peer reads besides text. See [`IngressConfig::peer_modalities`].
+    peer_modalities: RwLock<BTreeMap<String, Vec<String>>>,
     /// Whether layer 5 runs. See [`IngressConfig::review`].
     review: bool,
     /// How long a client has to send its request. See [`IngressConfig::read_timeout`].
@@ -1950,6 +1998,11 @@ pub struct IngressConfig {
     pub tissue: TissueMode,
     /// How wide the tissue recruits (`--tissue-width`, `--tissue-min-cells`).
     pub tissue_policy: mesh_router::tissue::RecruitPolicy,
+    /// The kinds of input this cell reads besides text (`--modality vision`). Empty: text only.
+    pub modalities: Vec<String>,
+    /// What each peer was declared to read with `--ingress-seed …,modality:…`. A peer's own
+    /// announcement replaces it.
+    pub peer_modalities: BTreeMap<String, Vec<String>>,
     /// Whether layer 5 asks another cell to review an answer with a low signal (`--review`).
     ///
     /// **Off by default.** The review is a whole generation on another cell and its reply is
@@ -2148,6 +2201,8 @@ impl IngressConfig {
             peer_roles: BTreeMap::new(),
             tissue: TissueMode::Off,
             tissue_policy: mesh_router::tissue::RecruitPolicy::default(),
+            modalities: Vec::new(),
+            peer_modalities: BTreeMap::new(),
             review: false,
             read_timeout: REQUEST_READ_TIMEOUT,
             api_token: None,
@@ -2213,6 +2268,8 @@ impl IngressState {
             tissue: config.tissue,
             tissue_policy: config.tissue_policy,
             tissue_ledger: TissueLedger::default(),
+            modalities: config.modalities,
+            peer_modalities: RwLock::new(config.peer_modalities),
             review: config.review,
             read_timeout: config.read_timeout,
             api_token: config.api_token.filter(|token| !token.trim().is_empty()),
@@ -3287,6 +3344,10 @@ impl IngressState {
         // The role the cell declares of itself. One that does not parse is ignored and said: a
         // peer of a newer version may declare a role this node does not know, and that must not
         // cost it its place in the registry.
+        // What the cell says it reads. An announcement always carries it —an empty list is
+        // "text only"— so the last announcement is the truth, including for a cell that stopped
+        // reading images.
+        self.learn_peer_modalities(&payload.node_id, payload.modalities.clone());
         if let Some(raw) = payload.role.as_deref() {
             match mesh_router::tissue::CellRole::parse(raw) {
                 Ok(role) => self.learn_peer_role(&payload.node_id, role),
@@ -3762,7 +3823,7 @@ impl IngressState {
             prompt: pregunta.to_owned(),
             hops: 1,
             es_revision: true,
-            protocol_version: Some(VERSION_DEL_PROTOCOLO),
+            protocol_version: Some(version_que_exige(false)),
             ..PromptRequest::default()
         };
         let (Ok(cuerpo), Ok(endpoint)) = (
@@ -4009,7 +4070,9 @@ impl IngressState {
         // request (`hops > 0`) is a cell being asked for **its own** answer, and a review is a
         // question to one reviewer: neither starts a tissue of its own. With fewer than two cells
         // that qualify, `tissue_answer` returns `None` and the single-expert path below serves.
-        if self.tissue != TissueMode::Off
+        // A question about an image takes this path whatever the mode: which cell answers is
+        // decided by who can read it, and that is recruitment, not routing.
+        if (self.tissue != TissueMode::Off || !request.images.is_empty())
             && !modelo_explicito
             && request.hops == 0
             && !request.es_revision
@@ -4243,7 +4306,7 @@ impl IngressState {
         if selection.is_local && self.backend.is_some() {
             return self
                 .complete_locally(
-                    &request.prompt,
+                    Question::of(&request),
                     max_tokens,
                     &model_id,
                     &selection,
@@ -4297,23 +4360,39 @@ impl IngressState {
     /// Ejecuta la inferencia en este nodo.
     async fn complete_locally(
         &self,
-        prompt: &str,
+        question: Question<'_>,
         max_tokens: u32,
         model_id: &str,
         selection: &mesh_router::ExpertSelection,
         routing_note: String,
         started: Instant,
     ) -> (u16, serde_json::Value) {
+        let Question { prompt, images } = question;
         let Some(backend) = self.backend.as_ref() else {
             return error_body(503, "el nodo no tiene motor de inferencia configurado");
         };
+        // A cell that does not read images says so. Handing the question to its engine without
+        // them would return a confident answer about a picture nobody showed it.
+        if !images.is_empty()
+            && !mesh_router::tissue::reads_all(&self.modalities, &[mesh_router::tissue::VISION])
+        {
+            return error_body(
+                422,
+                &format!(
+                    "the cell {} does not read images: its model is text only (a cell that does \
+                     is started with --modality vision)",
+                    self.node_id
+                ),
+            );
+        }
         // El texto de sistema entra **aquí**, en el único constructor de la petición que hay en el
         // camino de servicio: los cuatro caminos de envío (local, remoto simple, lectura replicada
         // y agregación Skill-MoE) acaban en esta función, así que insertarlo aquí cubre los cuatro.
         // Insertarlo al parsear la petición HTTP habría duplicado el mensaje en cada salto de
         // reenvío, y un nodo a dos saltos habría mandado la instrucción dos veces.
         let request = CompletionRequest::greedy(prompt, max_tokens)
-            .con_sistema(self.instruccion_sistema.as_deref());
+            .con_sistema(self.instruccion_sistema.as_deref())
+            .con_imagenes(images);
         match backend.complete(request).await {
             Ok(response) => {
                 let body = PromptResponse {
@@ -4459,7 +4538,8 @@ impl IngressState {
             hops: request.hops + 1,
             request_id,
             es_revision: request.es_revision,
-            protocol_version: Some(VERSION_DEL_PROTOCOLO),
+            protocol_version: Some(version_que_exige(!request.images.is_empty())),
+            images: request.images.clone(),
         };
         let Ok(body) = serde_json::to_string(&payload) else {
             return error_body(500, "no se pudo serializar el reenvío");
@@ -6380,6 +6460,7 @@ async fn chat_completions(
         .clone()
         .unwrap_or_else(|| crate::chat::TISSUE_MODEL.to_owned());
     let parsed = PromptRequest {
+        images: chat.images,
         prompt: chat.prompt,
         model_id: chat.model_id,
         max_tokens: chat.max_tokens,
@@ -6487,6 +6568,7 @@ const fn reason_phrase(status: u16) -> &'static str {
         408 => "Request Timeout",
         411 => "Length Required",
         413 => "Content Too Large",
+        422 => "Unprocessable Content",
         499 => "Client Closed Request",
         502 => "Bad Gateway",
         503 => "Service Unavailable",
@@ -7625,6 +7707,7 @@ mod tests {
             referencia: Some("ref".to_owned()),
             es_revision: true,
             protocol_version: Some(VERSION_DEL_PROTOCOLO),
+            images: vec!["data:image/png;base64,AAAA".to_owned()],
         };
         let valor = serde_json::to_value(&completa).expect("serializar");
         let claves: Vec<&String> = valor.as_object().expect("objeto").keys().collect();
