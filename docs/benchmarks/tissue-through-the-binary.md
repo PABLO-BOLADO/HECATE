@@ -535,6 +535,31 @@ Composition by a peer of the same strength adds no information the tissue did no
   still run, for a different reason than the one it was owed for: if one cell asked three times
   does better than the tissue, generations are better spent on the best cell than on the others.
 
+### 11.1 The control at equal cost: the best cell, asked three times
+
+Declared in 6.1 and run after the replication, on the same bank: `qwen2.5-3b`, the best cell of
+that run, is asked each task three times with sampling (temperature 0,7, three seeds) and its
+most frequent answer is taken. Three generations a task; the tissue paid 2,56.
+
+| | right of 200 | generations per task |
+| --- | --- | --- |
+| `qwen2.5-3b`, asked once | 146 | 1 |
+| `qwen2.5-3b`, asked three times, its most frequent answer | **151** | 3 |
+| the tissue of three cells (section 11) | 142 | 2,56 |
+
+Asked three times against once: 18 tasks won, 13 lost, p = 0,47. The tissue against the cell
+asked three times: 15 won, 24 lost, p = 0,20.
+
+**What it shows.** No difference in either direction that chance would not give. What it rules
+out is the reading that would have favoured the tissue: at the same cost, three small cells of
+different models do **not** do better than one of them asked three times, and the figures lean
+the other way. Asked for quality alone and given three generations to spend, this machine
+spends them at least as well on its best cell.
+
+One more thing this run showed without being asked: `qwen2.5-3b`, asked once and greedily, gave
+**the same 200 results** as in the replication an hour earlier. The cells' own arms are
+reproducible to the task; the differences between banks are differences between banks.
+
 ## 12. Small local cells and one strong cell held in reserve
 
 Section 11 ended on what would have to be true for a tissue to answer better than its best local
