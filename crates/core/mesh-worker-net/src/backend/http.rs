@@ -38,6 +38,62 @@ pub struct Endpoint {
     pub port: u16,
     /// Ruta con la barra inicial incluida.
     pub path: String,
+    /// Whether the engine is reached over TLS (`https://`).
+    pub tls: bool,
+}
+
+/// Environment variable with a PEM file of extra authorities to trust for an `https://` engine.
+///
+/// The public authorities are compiled in. This is for an engine behind a private authority: a
+/// gateway of one's own, or the fake server of a test.
+pub const ENGINE_CA_VARIABLE: &str = "HECATE_ENGINE_CA";
+
+/// The TLS configuration for engines, built once per process.
+///
+/// # Errors
+/// [`BackendError::Config`] if [`ENGINE_CA_VARIABLE`] names a file that cannot be read or holds
+/// no certificate: an operator who asked for an authority and did not get it must be told, not
+/// left with a handshake that fails for a reason nobody printed.
+fn engine_tls() -> Result<std::sync::Arc<tokio_rustls::rustls::ClientConfig>, BackendError> {
+    static CONFIG: std::sync::OnceLock<
+        Result<std::sync::Arc<tokio_rustls::rustls::ClientConfig>, String>,
+    > = std::sync::OnceLock::new();
+    CONFIG
+        .get_or_init(|| {
+            let mut roots = tokio_rustls::rustls::RootCertStore::empty();
+            roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+            if let Some(path) = std::env::var_os(ENGINE_CA_VARIABLE) {
+                let pem = std::fs::read(&path).map_err(|error| {
+                    format!("{ENGINE_CA_VARIABLE}={}: {error}", path.to_string_lossy())
+                })?;
+                let mut added = 0_usize;
+                for certificate in rustls_pemfile::certs(&mut pem.as_slice()) {
+                    let certificate = certificate.map_err(|error| {
+                        format!("{ENGINE_CA_VARIABLE}={}: {error}", path.to_string_lossy())
+                    })?;
+                    roots.add(certificate).map_err(|error| {
+                        format!("{ENGINE_CA_VARIABLE}={}: {error}", path.to_string_lossy())
+                    })?;
+                    added += 1;
+                }
+                if added == 0 {
+                    return Err(format!(
+                        "{ENGINE_CA_VARIABLE}={} holds no certificate",
+                        path.to_string_lossy()
+                    ));
+                }
+            }
+            let config = tokio_rustls::rustls::ClientConfig::builder_with_provider(
+                std::sync::Arc::new(tokio_rustls::rustls::crypto::ring::default_provider()),
+            )
+            .with_safe_default_protocol_versions()
+            .map_err(|error| format!("TLS versions: {error}"))?
+            .with_root_certificates(roots)
+            .with_no_client_auth();
+            Ok(std::sync::Arc::new(config))
+        })
+        .clone()
+        .map_err(BackendError::Config)
 }
 
 impl Endpoint {
@@ -47,9 +103,15 @@ impl Endpoint {
     /// Devuelve [`BackendError::Config`] si el esquema no es `http`, si falta el host o si el
     /// puerto no es un número válido.
     pub fn parse(url: &str) -> Result<Self, BackendError> {
-        let Some(rest) = url.strip_prefix("http://") else {
+        // `https://` is an engine that is not on this machine: a remote cell. The certificate of
+        // the server is verified against the public authorities; see [`engine_tls`].
+        let (rest, tls) = if let Some(rest) = url.strip_prefix("http://") {
+            (rest, false)
+        } else if let Some(rest) = url.strip_prefix("https://") {
+            (rest, true)
+        } else {
             return Err(BackendError::Config(format!(
-                "el endpoint {url} no es http:// (este cliente no habla TLS)"
+                "el endpoint {url} no es http:// ni https://"
             )));
         };
         let (authority, path) = match rest.split_once('/') {
@@ -63,7 +125,7 @@ impl Endpoint {
                 })?;
                 (host, port)
             }
-            None => (authority, 80),
+            None => (authority, if tls { 443 } else { 80 }),
         };
         if host.is_empty() {
             return Err(BackendError::Config(format!(
@@ -74,11 +136,12 @@ impl Endpoint {
             host: host.to_owned(),
             port,
             path,
+            tls,
         })
     }
 
     fn authority(&self) -> String {
-        if self.port == 80 {
+        if self.port == if self.tls { 443 } else { 80 } {
             self.host.clone()
         } else {
             format!("{}:{}", self.host, self.port)
@@ -239,7 +302,26 @@ pub async fn intercambiar(
         stream
             .set_nodelay(true)
             .map_err(|source| BackendError::Transport(source.to_string()))?;
-        intercambiar_sobre(&mut stream, request).await
+        if !endpoint.tls {
+            return intercambiar_sobre(&mut stream, request).await;
+        }
+        let name = tokio_rustls::rustls::pki_types::ServerName::try_from(endpoint.host.clone())
+            .map_err(|error| {
+                BackendError::Config(format!(
+                    "`{}` is not a name a certificate can be verified against: {error}",
+                    endpoint.host
+                ))
+            })?;
+        let mut secured = tokio_rustls::TlsConnector::from(engine_tls()?)
+            .connect(name, stream)
+            .await
+            .map_err(|error| {
+                BackendError::Transport(format!(
+                    "TLS handshake with {}:{} failed: {error}",
+                    endpoint.host, endpoint.port
+                ))
+            })?;
+        intercambiar_sobre(&mut secured, request).await
     };
     tokio::time::timeout(timeout, exchange).await.map_err(|_| {
         BackendError::Transport(format!(
@@ -371,8 +453,21 @@ mod tests {
     }
 
     #[test]
-    fn a_non_http_endpoint_is_rejected() {
-        let error = Endpoint::parse("https://motor.local:443/v1").unwrap_err();
+    fn an_https_endpoint_is_a_remote_engine_and_anything_else_is_rejected() {
+        let remote = Endpoint::parse("https://api.example.com/v1/chat/completions").unwrap();
+        assert!(remote.tls);
+        assert_eq!(remote.port, 443, "the default port of the scheme");
+        assert_eq!(
+            remote.authority(),
+            "api.example.com",
+            "no port in the Host header"
+        );
+        assert_eq!(remote.path, "/v1/chat/completions");
+        let odd = Endpoint::parse("https://gateway.local:8443/v1").unwrap();
+        assert_eq!(odd.authority(), "gateway.local:8443");
+        assert!(!Endpoint::parse("http://127.0.0.1:8080").unwrap().tls);
+
+        let error = Endpoint::parse("ftp://motor.local/v1").unwrap_err();
         assert!(matches!(error, BackendError::Config(_)));
     }
 

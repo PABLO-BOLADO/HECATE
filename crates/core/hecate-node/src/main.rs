@@ -184,7 +184,10 @@ OPCIONES DE `serve`:
   --no-mdns               Alias de --no-discovery
   --discovery-window-ms <n> Ventana de escucha mDNS por ciclo (por defecto 1000)
   --ingress <host:port>   Abre el ingress HTTP (POST /v1/completions)
-  --backend <kind>        Motor del ingress: llama_cpp | vllm | mlc | mock
+  --backend <kind>        Motor del ingress: llama_cpp | vllm | mlc | py_torch | remote | mock
+                          `remote` es una célula cuyo modelo sirve una API HTTPS con el dialecto
+                          de chat de OpenAI: --backend-endpoint https://…/v1, --backend-model
+                          <nombre en el servicio> y --backend-key-env <VARIABLE con la clave>
   --mock-backend          Atajo de --backend mock (no genera texto real)
   --backend-endpoint <url> Endpoint HTTP del motor (por defecto el de cada tipo)
   --ingress-seed <id=url[,modelo][,skill:v][,latencia:ms]>  Par de ingress conocido sin mDNS
@@ -409,12 +412,67 @@ fn parse_backend(raw: &str) -> Result<BackendKind, String> {
         "llama_cpp" | "llama-cpp" | "llamacpp" => Ok(BackendKind::LlamaCpp),
         "vllm" => Ok(BackendKind::Vllm),
         "mlc" | "mlc_llm" | "mlc-llm" => Ok(BackendKind::Mlc),
+        "remote" | "openai" | "api" => Ok(BackendKind::Remote),
         "py_torch" | "py-torch" | "pytorch" => Ok(BackendKind::PyTorch),
         "mock" => Ok(BackendKind::Mock),
         other => Err(format!(
             "--backend desconocido: {other} (usa llama_cpp, vllm, mlc, py_torch o mock)"
         )),
     }
+}
+
+/// Builds the engine of a **remote cell**: a model served by an HTTPS API, as a cell of the
+/// tissue.
+///
+/// ```text
+/// hecate-node serve … --backend remote \
+///     --backend-endpoint https://api.example.com/v1 \
+///     --backend-model some-model --backend-key-env EXAMPLE_API_KEY
+/// ```
+///
+/// * `--backend-endpoint` is required. A base that ends in `/v1` gets the chat path appended.
+/// * `--backend-model` is the name the service knows the model by; without it, `--model`.
+/// * `--backend-key-env` is the **name** of the environment variable that holds the key. The key
+///   is never an argument: an argument is in the process list and in the shell history. If the
+///   variable is not set the cell starts and answers every request with that reason, and sends
+///   nothing.
+///
+/// A remote cell is a cell like any other —it has a role, it proposes, it can be the reserve
+/// that is called when the local cells cannot settle an answer— and the tissue works without it.
+fn remote_cell(
+    args: &[String],
+    model: &str,
+) -> Result<mesh_worker_net::backend::openai::OpenAiCompatible, Box<dyn std::error::Error>> {
+    use mesh_worker_net::backend::openai::{CHAT_PATH, Credencial, OpenAiCompatible};
+
+    let endpoint = value(args, "--backend-endpoint").ok_or(
+        "a remote cell needs --backend-endpoint https://… (the chat endpoint of the service, or \
+         its base ending in /v1)",
+    )?;
+    let endpoint = endpoint.trim_end_matches('/');
+    let url = if endpoint.ends_with("/v1") {
+        format!("{endpoint}/chat/completions")
+    } else {
+        endpoint.to_owned()
+    };
+    let served = value(args, "--backend-model").unwrap_or(model);
+    let key =
+        value(args, "--backend-key-env").map_or(Credencial::NoRequerida, Credencial::del_entorno);
+    info!(
+        endpoint = %url,
+        model = served,
+        key = key.etiqueta(),
+        "remote cell: the engine is an HTTPS API"
+    );
+    Ok(OpenAiCompatible::new(
+        BackendKind::Remote,
+        &url,
+        CHAT_PATH,
+        true,
+        served,
+        Duration::from_secs(120),
+    )?
+    .con_credencial(key))
 }
 
 /// Endpoint por defecto de cada motor.
@@ -428,6 +486,9 @@ const fn default_backend_endpoint(kind: BackendKind) -> &'static str {
         // The sidecar's default port, with the type of model as the path: a concept model is
         // the only handler that takes plain text, which is all a text node can hand it.
         BackendKind::PyTorch => "http://127.0.0.1:8791/LCM",
+        // A remote cell has no default: the operator names the service. This value only has to
+        // parse, and `serve` refuses to start a remote cell without `--backend-endpoint`.
+        BackendKind::Remote => "https://remote.invalid/v1/chat/completions",
         BackendKind::Mock => "http://mock.invalid",
     }
 }
@@ -1012,8 +1073,11 @@ async fn serve(args: &[String]) -> CliResult {
             };
             let endpoint =
                 value(args, "--backend-endpoint").unwrap_or_else(|| default_backend_endpoint(kind));
-            let backend: Arc<dyn InferenceBackend> =
-                Arc::from(from_kind(kind, endpoint, Duration::from_secs(120))?);
+            let backend: Arc<dyn InferenceBackend> = if kind == BackendKind::Remote {
+                Arc::new(remote_cell(args, &model)?)
+            } else {
+                Arc::from(from_kind(kind, endpoint, Duration::from_secs(120))?)
+            };
             if kind == BackendKind::Mock {
                 warn!(
                     node = %node_id,

@@ -64,6 +64,10 @@ pub enum BackendKind {
     /// The `py_torch` sidecar of the data plane: any model that has a handler
     /// (`/v1/handle`). See [`pytorch`].
     PyTorch,
+    /// A remote engine that speaks the chat dialect of the OpenAI API over HTTPS, with a key.
+    ///
+    /// It is how a model that does not run on any machine of the tissue becomes a cell of it.
+    Remote,
     /// Motor en memoria para tests y para el modo sin motor real.
     Mock,
 }
@@ -77,6 +81,7 @@ impl BackendKind {
             Self::Vllm => "vllm",
             Self::Mlc => "mlc",
             Self::PyTorch => "py_torch",
+            Self::Remote => "remote",
             Self::Mock => "mock",
         }
     }
@@ -281,6 +286,16 @@ pub fn from_kind(
         BackendKind::PyTorch => {
             Box::new(pytorch::PyTorchSidecar::from_endpoint(endpoint, timeout)?)
         }
+        // Without a model and a key this is the bare dialect; the node builds a remote cell
+        // with both (`--backend-model`, `--backend-key-env`).
+        BackendKind::Remote => Box::new(openai::OpenAiCompatible::new(
+            BackendKind::Remote,
+            endpoint,
+            openai::CHAT_PATH,
+            true,
+            "default",
+            timeout,
+        )?),
         BackendKind::Mock => Box::new(MockBackend::new("mock")),
     })
 }
