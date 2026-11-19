@@ -867,3 +867,101 @@ async fn a_busy_tissue_puts_each_request_to_one_cell_in_turn() {
         "{informe}"
     );
 }
+
+/// A fake cell that answers `text` and says how sure its engine was of it.
+async fn cell_that_is_sure(text: &'static str, confidence: f64) -> ServidorFalso {
+    bis_comun::servidor_falso_programable(
+        false,
+        std::sync::Arc::new(move |_, _| {
+            serde_json::json!({
+                "text": text, "backend": "mock", "model_id": "m", "served_by": "peer",
+                "served_by_local": true, "mode": "normal", "expert": "peer",
+                "estimated_latency_ms": 1.0, "latency_ms": 1.0, "tokens": 1,
+                "forwarded": false, "routing_note": "fake", "confianza": confidence,
+            })
+        }),
+    )
+    .await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_asked_alone_that_doubts_its_answer_is_not_left_alone() {
+    let unsure = cell_that_is_sure("41", 0.30).await;
+    let sure = cell_that_is_sure("42", 0.95).await;
+    let semilla_b = format!("b=http://{},llama-3.2-3b", unsure.direccion);
+    let semilla_c = format!("c=http://{},qwen2.5-3b", sure.direccion);
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            // Every request is put to one cell: the tissue is told it is always busy.
+            "--tissue-spread-after",
+            "0",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &semilla_b,
+            "--ingress-seed",
+            &semilla_c,
+        ],
+        &[],
+    )
+    .await;
+    let asked = |fake: &ServidorFalso| fake.cuerpos("/v1/completions").len();
+    let mut doubted = 0;
+    for _ in 0..4 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(
+            valor["tissue"]["spread_under_load"],
+            serde_json::json!(true),
+            "{valor}"
+        );
+        if valor["tissue"]["doubted"] == serde_json::json!(true) {
+            doubted += 1;
+            assert_eq!(
+                valor["text"],
+                serde_json::json!("42"),
+                "IGNORED: the second opinion was asked and what it said was not used: {valor}"
+            );
+            assert_eq!(
+                valor["tissue"]["generations"],
+                serde_json::json!(2),
+                "{valor}"
+            );
+        } else {
+            assert_eq!(
+                valor["text"],
+                serde_json::json!("42"),
+                "the sure cell, alone: {valor}"
+            );
+            assert_eq!(
+                valor["tissue"]["generations"],
+                serde_json::json!(1),
+                "{valor}"
+            );
+        }
+    }
+    // Four requests, two turns each: the unsure cell was asked twice and doubted twice; the
+    // sure one answered its own two turns alone and was called for the other two.
+    assert_eq!(doubted, 2);
+    assert_eq!(
+        (asked(&unsure), asked(&sure)),
+        (2, 4),
+        "six generations, not eight"
+    );
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["doubted"],
+        serde_json::json!(2),
+        "{informe}"
+    );
+}

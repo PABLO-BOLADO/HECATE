@@ -57,6 +57,13 @@ qualified, so five cells served as many requests as one. With `--tissue-spread-a
 A request that carries the right answer still examines every cell. The reply and `/health` say
 when it happened. Throughput on real engines has not been measured yet.
 
+**A review whose result is used.** The review of earlier rounds asked a second cell after
+answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
+low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left
+alone: the cells that were held are asked before the tissue answers, and what they say enters the
+answer by the same rules as any proposal. The old review stays behind `--review` and is not the
+way forward.
+
 **Pictures from the terminal, and a visual bank.** `hecate-node ask --image photo.png "…"` shows
 a picture to the tissue. `scripts/measure-cells.py vision` generates pictures whose answer is one
 computed word and compares a tissue of vision cells with its best cell: with two real vision

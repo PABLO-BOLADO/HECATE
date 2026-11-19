@@ -105,6 +105,8 @@ pub struct TissueLedger {
     pub reserve_on_disagreement: AtomicU64,
     /// Requests put to one cell because the tissue was busy (`--tissue-spread-after`).
     pub spread_under_load: AtomicU64,
+    /// Of those, the ones whose cell doubted its answer and was not left alone.
+    pub doubted: AtomicU64,
     /// Requests the tissue has in hand right now.
     pub in_hand: AtomicU64,
     /// Whose turn it is when a request is put to one cell.
@@ -321,6 +323,7 @@ impl TissueLedger {
             "reserve_called": read(&self.reserve_called),
             "reserve_on_disagreement": read(&self.reserve_on_disagreement),
             "spread_under_load": read(&self.spread_under_load),
+            "doubted": read(&self.doubted),
         })
     }
 }
@@ -431,6 +434,7 @@ impl IngressState {
             "min_cells": self.tissue_policy.min_cells,
             "relative_floor": self.tissue_policy.relative_floor,
             "spread_after": self.tissue_spread_after,
+            "doubt": self.tissue_doubt,
             "ledger": self.tissue_ledger.to_json(),
             "memory": self
                 .tissue_ledger
@@ -730,10 +734,15 @@ impl IngressState {
             && self
                 .tissue_spread_after
                 .is_some_and(|limit| in_hand.count > limit);
+        // The cells that are held when the request is put to one: asked after all if it doubts.
+        let mut held: Vec<usize> = Vec::new();
         let recruitment = if spread {
+            held.clone_from(&recruitment.proposers);
             TissueLedger::add(&self.tissue_ledger.spread_under_load, 1);
             let turn = self.tissue_ledger.turn.fetch_add(1, Ordering::Relaxed);
-            tissue::spread(recruitment, usize::try_from(turn).unwrap_or(0))
+            let one = tissue::spread(recruitment, usize::try_from(turn).unwrap_or(0));
+            held.retain(|index| !one.proposers.contains(index));
+            one
         } else {
             recruitment
         };
@@ -771,6 +780,32 @@ impl IngressState {
 
         // 3 · what was proposed, in the order the cells were recruited.
         let mut proposals = proposals_of(&mut replies, &recruitment.proposers, &called_up);
+
+        // 3b · a cell that was asked alone and doubts its answer is not left alone.
+        //
+        // This is the review the node always meant to have. The old one asked a second cell
+        // after answering and threw away what it said. Here the doubt is the engine's own
+        // confidence in what it wrote, the second opinion is asked **before** answering, and
+        // what it says enters the answer by the same rules as any other proposal.
+        let mut doubted = false;
+        if spread
+            && self.tissue_doubt > 0.0
+            && !held.is_empty()
+            && let [only] = proposals.as_slice()
+            && only
+                .confidence
+                .is_some_and(|confidence| f64::from(confidence) < self.tissue_doubt)
+        {
+            TissueLedger::add(&self.tissue_ledger.doubted, 1);
+            doubted = true;
+            let extra = self
+                .ask_cells(request, &selections, &held, max_tokens, started)
+                .await;
+            generations += extra.len();
+            replies.extend(extra);
+            called_up.extend(held.iter().copied());
+            proposals = proposals_of(&mut replies, &recruitment.proposers, &called_up);
+        }
 
         // 4 · cells that cannot settle it call up the reserve. A reserve cell is an independent
         // voice that has not spoken yet: asked only now, it costs nothing on the requests the
@@ -975,6 +1010,8 @@ impl IngressState {
             "composition": path,
             // The tissue was busy and put this request to one cell, in turn.
             "spread_under_load": spread,
+            // Its cell doubted what it wrote, and the cells that were held were asked too.
+            "doubted": doubted,
             "niche": niche,
             "cells_considered": cells.len(),
             "proposers": proposers,
