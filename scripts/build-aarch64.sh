@@ -134,10 +134,24 @@ else
         exit 0
     fi
 
-    if [[ -n "$ENLAZADOR" && "$ENLAZADOR" != "aarch64-linux-gnu-gcc" ]]; then
+    # With `zig` the build goes through `cargo zigbuild`, not through `cargo build` with zig named
+    # as the linker. The workspace depends on `ring`, which compiles C: `cargo build` then looks
+    # for `aarch64-linux-gnu-gcc` as the **compiler**, does not find it and stops, whatever the
+    # linker is. `cargo zigbuild` gives the build zig as compiler and linker both. Measured on
+    # 2026-11-19: this path produced the binary in 2 min 08 s; the previous one failed.
+    CONSTRUIR=(cargo build)
+    if [[ "$ENLAZADOR" == "zig" ]]; then
+        if cargo zigbuild --help >/dev/null 2>&1; then
+            CONSTRUIR=(cargo zigbuild)
+            paso "compilador y enlazador: zig, con cargo-zigbuild"
+        else
+            fallo "hay zig pero no cargo-zigbuild: instala con 'cargo install cargo-zigbuild'"
+            exit 2
+        fi
+    elif [[ -n "$ENLAZADOR" && "$ENLAZADOR" != "aarch64-linux-gnu-gcc" ]]; then
         export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$ENLAZADOR"
     fi
-    pasos_previos=$(cd "$ROOT" && cargo build --release --target "$TARGET" -p hecate_node 2>&1) || {
+    pasos_previos=$(cd "$ROOT" && "${CONSTRUIR[@]}" --release --locked --target "$TARGET" -p hecate_node 2>&1) || {
         fallo "la compilación cruzada falló"
         printf '%s\n' "$pasos_previos" >&2
         exit 1

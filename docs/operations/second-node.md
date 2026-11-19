@@ -1,0 +1,108 @@
+# Connecting the second node: a laptop and a Jetson
+
+> **Not executed.** Nothing in this document has been run on a board. It is the procedure the
+> tree supports on 2026-11-19, written so that the first run is a matter of following it and
+> writing down what differs. Every command of the laptop half has been run on the laptop.
+>
+> It replaces `deploy-radxa-jetson.md` and `jetson-formateado.md` for this pair of machines: those
+> were written for another pair, before `hecate-node up` existed, and one of them puts the engine
+> and the node on the same port.
+
+## What has to be true first
+
+| | |
+| --- | --- |
+| the two machines are on the same network and can reach each other | `ping` both ways |
+| the Jetson runs JetPack and you can open a shell on it | `ssh user@jetson` |
+| the laptop's firewall lets the door of the tissue in | step 3 |
+| one secret both cells will share | any long random string; below, `$TOKEN` |
+
+## 1 · Build the node for the board (on the laptop)
+
+```bash
+bash scripts/build-aarch64.sh
+# ✔ el binario es ARM64: <CARGO_TARGET_DIR>/aarch64-unknown-linux-gnu/release/hecate-node
+```
+
+It needs `zig` and `cargo-zigbuild` (`cargo install cargo-zigbuild`) and the Rust target
+(`rustup target add aarch64-unknown-linux-gnu`). Measured on this laptop: 2 min 08 s, a 7,7 MB
+ELF for AArch64. **Whether that binary runs on the board has not been seen.**
+
+## 2 · Prepare the board (on the Jetson)
+
+```bash
+# the engine, with the GPU
+git clone https://github.com/ggml-org/llama.cpp && cd llama.cpp
+cmake -B build -DGGML_CUDA=ON && cmake --build build --config Release -j
+# a model: any GGUF that fits in half of the free memory
+mkdir -p ~/models   # copy a .gguf here, e.g. with scp from the laptop
+```
+
+Copy the node from the laptop: `scp <…>/release/hecate-node user@jetson:~/hecate-node` and
+`chmod +x ~/hecate-node`.
+
+The judge's sidecar (`scripts/embedding_judge_sidecar.py`) is optional. Without it the node scores
+with its fallback and says so under `tissue.judge` in `/health`. To have it, copy `scripts/` next
+to the binary and install its Python dependencies on the board.
+
+## 3 · Start the two cells
+
+On the laptop (PowerShell, once, as administrator, to open the door):
+
+```powershell
+New-NetFirewallRule -DisplayName "HECATE tissue" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow
+```
+
+```bash
+# laptop
+hecate-node up --models-dir C:/hecate-engines/models \
+    --engine C:/hecate-engines/llama.cpp/build-gpu/bin/Release/llama-server.exe \
+    --node-id laptop --token "$TOKEN"
+
+# jetson: it is told the address of ONE cell of the tissue
+~/hecate-node up --models-dir ~/models --engine ~/llama.cpp/build/bin/llama-server \
+    --node-id jetson --token "$TOKEN" \
+    --ingress-seed laptop=http://<laptop-ip>:8080
+```
+
+Each `up` prints the machine it found, the model it chose, where it runs it and when the engine
+answers. Give a cell a role with `--role specialist:<niche>`, `--role reserve`, or leave it
+multipotential. `--memory-share 0.5` is the default: a cell takes half of the free memory.
+
+## 4 · See the tissue, and ask it
+
+```bash
+export HECATE_TOKEN="$TOKEN"
+hecate-node tissue --node http://<laptop-ip>:8080     # both models, each with its node
+hecate-node ask    --node http://<laptop-ip>:8080 "Calculate 17 plus 25."
+hecate-node ask    --node http://<jetson-ip>:8080 "Calculate 17 plus 25."   # the other door
+```
+
+The line under the answer says who served it and what the tissue did
+(`tissue: unanimous, 2 cells, 2 generations`). `--json` shows the whole report.
+
+## 5 · Lose a cell
+
+Stop the node on the Jetson (Ctrl-C) and ask the laptop again. It has to answer, alone, within
+seconds: a peer that does not answer its probe in 2 s is set aside. Start the Jetson again; within
+a few seconds `hecate-node tissue` lists it.
+
+## What to write down the first time
+
+- `uname -a` of the board, and the line `the machine this cell runs on` that `up` printed there.
+- Whether `up` saw the GPU. A Jetson is recognised by `/etc/nv_tegra_release` and its GPU is
+  treated as sharing the system memory; if the file is not there the engine is started on the
+  processor. **This has not been seen on a board.**
+- The output of `hecate-node tissue` and of one `ask --json` through each door.
+- The time the laptop took to answer after the Jetson was stopped.
+
+## Known limits of this first connection
+
+- **The token travels in clear on the network** unless both cells are given certificates
+  (`--tls-cert`, `--tls-key`, `--peer-ca`). On a home network that is the usual trade.
+- **Discovery without a seed has not been seen working.** The cells above find each other because
+  one is told the address of the other and announces itself. mDNS is on by default and its
+  announcement was fixed by reading the code, not by watching two machines.
+- **A node that is killed leaves its engine running**; the next `up` of the same cell stops it.
+- **`scripts/measure-tissue.py` starts its own engines on one machine.** Measuring the tissue across
+  the two machines needs it to take running nodes instead; that is not written yet.
