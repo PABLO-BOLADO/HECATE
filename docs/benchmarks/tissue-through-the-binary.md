@@ -567,3 +567,85 @@ Written and committed on 2026-11-19 before the tissue was asked any task of this
      tissue offers against it is the calls it does not make and an answer when the network is
      gone, and the second is tested apart.
 - **What is not claimed.** That this tissue beats its best cell: its best cell is the remote one.
+
+### 12.2 What came out
+
+Run on 2026-11-19, as declared in 12.1.
+
+| arm | right of 200 | generations per task | asked of the remote service |
+| --- | --- | --- | --- |
+| `llama-3.2-3b` alone | 131 | 1 | never |
+| `qwen2.5-3b` alone (the best local cell) | 136 | 1 | never |
+| `minimax-m3` alone | 198 | 1 | 200 times |
+| the tissue | **192** | 2,54 | **107 times** |
+| some cell right | 199 | | |
+
+| how the tissue answered | tasks | tissue right | remote cell alone, same tasks |
+| --- | --- | --- | --- |
+| the two local cells said the same: nothing left the machine | 93 | 87 | 92 |
+| they differed, the remote cell was asked and agreed with one of them | 84 | 82 | 83 |
+| all three differed: the tissue deferred to the cell it had learnt to trust | 23 | 23 | 23 |
+
+1. **Better than its best local cell: yes.** 192 against 136: 57 tasks won, one lost, exact sign
+   test p = 4 × 10⁻¹⁶. Against the other local cell, 62 won and one lost.
+2. **Without leaning on the remote cell for everything: half.** The remote cell was asked on 107
+   of the 200 tasks, 53,5 %. On the other 93 the two local cells agreed and the question never
+   left the machine. That is just over the half that was set as the mark, not under it.
+3. **Below the strong cell alone: yes, by six.** 192 against 198: no task won, six lost,
+   p = 0,031. Five of the six are tasks on which the two small cells agreed on a wrong answer, so
+   the strong cell was never asked; the sixth is the right number written with a point where the
+   bank's judge wanted a comma.
+
+**What it shows.** A tissue of two small local cells with a strong cell in reserve answers 96 %
+of a bank its best local cell answers 68 % of, and asks the strong cell for a little more than
+half of the questions. It is the first arrangement in this document in which the tissue is
+clearly better than what the machine can do alone, and it is the one section 11 pointed at: the
+voice that settles a disagreement knows more than the voices that disagreed. On the 23 tasks
+where all three cells differed, what the tissue had been taught sent it to the right cell every
+time.
+
+**What it costs, and what it does not show.** Six tasks in 200, all but one from a rule this
+document measured as right about nine times in ten: two families that agree are believed. It
+costs 2,54 generations a task, and an answer took 5,0 s at the median against 1,9 s for the
+remote cell alone and 1,8 s for a local one, because the remote cell is asked after the local
+ones and not beside them. The remote cell failed one of its 200 direct requests (`502`); the
+tissue answered all 200. One strong model, one bank, one run: how much of the 56 tasks is this
+model and how much is the arrangement is not separated here. That the tissue goes on answering
+when the remote cell is unreachable is tested apart, with a reserve at an address where nobody
+listens.
+
+## 13. What a tissue serves under load, on real engines
+
+Run on 2026-11-19 with `scripts/measure-load.py --work`: eight callers, 32 questions each worked
+out in some fifty tokens, every answer checked. Two cells started with `hecate-node up` on this
+machine, each with four engine slots: `llama-3.2-3b`, on the accelerator, and `qwen2.5-3b`, which
+`up` placed **on the processor** because the first cell had left 2 GB of the 6 GB free, and said
+so. That makes it the case a laptop and a board will be: one fast cell and one slow.
+
+| what was asked | requests a minute | seconds to an answer, median | 95th percentile | generations |
+| --- | --- | --- | --- | --- |
+| the fast cell, alone | 201 | 2,3 | 2,8 | 32 |
+| the slow cell, alone | 40 | 11,1 | 14,5 | 32 |
+| the tissue, every cell asked every question | 41 | 10,8 | 15,0 | 81 |
+| the tissue, busy: one cell a question, by turn | 76 | 5,0 | 11,5 | 34 |
+| the tissue, busy: one cell a question, the least busy | **132 to 163** | **1,7** | 7,1 to 8,6 | 33 |
+
+Every answer was right in every row but one request of 64 in the last.
+
+**What it shows.**
+
+- **Asked every question, every cell, a tissue serves what its slowest cell serves**: 41 a
+  minute, the slow cell's 40. Agreement is bought with capacity, and the price is set by the
+  slowest.
+- **A busy tissue that puts each question to one cell serves between three and four times
+  that**, and more when the question goes to the cell with the fewest in hand than when cells
+  take turns: by turn the slow cell was handed every second question; by load it took 7 or 8 of
+  32 and the fast one the rest.
+- **It still does not serve what the two cells could serve together** (241), and on this machine
+  it does not reach the fast cell alone (201): two engines share one accelerator and one
+  processor, and the questions that land on the slow cell are the 95th percentile. The median
+  answer, 1,7 s, is faster than the fast cell's own under the same eight callers.
+
+**What it does not show.** That two machines add their capacity: the two cells here are on one.
+Whether a tissue that is busy answers as well as one that is not is a different question, and
+the answer of section 11 applies: with cells of similar strength, about as well as one of them.

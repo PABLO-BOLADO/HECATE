@@ -80,6 +80,20 @@ With `--tissue-spread-after <n>` on the door, beyond `n` questions in hand each 
 one local cell in turn instead of to both: the two engines then serve twice what one does, and a
 cell that doubts its own answer still makes the tissue ask the other.
 
+## What it did on this machine
+
+| | |
+| --- | --- |
+| right answers on 200 checkable tasks | the tissue 192; its best local cell 136; the remote cell alone 198 |
+| questions that never left the machine | 93 of 200 |
+| under eight callers, every cell asked every question | 41 requests a minute |
+| under eight callers, `--tissue-spread-after 1` | 132 to 163 a minute |
+
+**The two local cells do not both fit on a 6 GB accelerator with the default four engine
+slots**: the first takes about 4 GB and `up` places the second on the processor, and says so.
+`--engine-slots 1` on both lets the two fit; the figures of the first two rows were measured that
+way, the last two with one cell on the processor.
+
 ## What this tissue is and is not
 
 It is the product at the size of one machine: the same commands start the cells of two machines,

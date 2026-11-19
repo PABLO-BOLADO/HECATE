@@ -113,6 +113,15 @@ generation, says the speed, and says so when the cell is slow, which is how a bo
 fell back to the processor is noticed on the day it is started and not a week later. Two machines
 that run under the same name are told so instead of being merged into one cell.
 
+**What the tissue is worth, measured.** Three results, each declared before it was run. A
+replication on a fourth bank **refuted** that a tissue of three small cells beats its best cell
+(142 of 200 against 146). A tissue of two small local cells with a remote model held in reserve
+answers **192 of 200** where its best local cell answers 136, asking the remote model on 107 of
+the 200 and six tasks below that model alone. And under eight callers, a tissue that asks every
+cell serves what its slowest cell serves (41 requests a minute); one that is busy and gives each
+question to the least busy cell serves 132 to 163. The outputs of every run are in
+`examples/tissue-runs/`.
+
 **A review whose result is used.** The review of earlier rounds asked a second cell after
 answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
 low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left

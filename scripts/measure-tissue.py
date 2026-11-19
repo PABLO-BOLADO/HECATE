@@ -541,7 +541,7 @@ def main() -> int:
             for arm in arms:
                 kind, _, which = arm.partition(":")
                 body: dict[str, Any] = {"prompt": task["prompt"], "max_tokens": MAX_TOKENS}
-                if kind in {"cell", "cell-steps"}:
+                if kind in {"cell", "cell-steps", "cell-resampled"}:
                     body["model_id"] = which
                     url = front["off"]
                 else:
