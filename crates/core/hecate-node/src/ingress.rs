@@ -250,6 +250,9 @@ impl LibroDeRevision {
     }
 }
 
+mod tissue_path;
+pub use tissue_path::{TissueLedger, TissueMode};
+
 /// Ruta que atiende continuaciones.
 pub const COMPLETIONS_PATH: &str = "/v1/completions";
 
@@ -1635,6 +1638,19 @@ pub struct IngressState {
     skills: RwLock<BTreeMap<String, SkillTag>>,
     /// Skill declarada para un **par concreto**, por `node_id`. Ver [`IngressConfig::peer_skills`].
     peer_skills: RwLock<BTreeMap<String, SkillTag>>,
+    /// The role of this cell. See [`IngressConfig::role`].
+    role: mesh_router::tissue::CellRole,
+    /// The role of each peer that declared one, or had one declared. See
+    /// [`IngressConfig::peer_roles`].
+    peer_roles: RwLock<BTreeMap<String, mesh_router::tissue::CellRole>>,
+    /// How the tissue answers. See [`IngressConfig::tissue`].
+    tissue: TissueMode,
+    /// How wide it recruits. See [`IngressConfig::tissue_policy`].
+    tissue_policy: mesh_router::tissue::RecruitPolicy,
+    /// What the tissue path has done since the node started.
+    tissue_ledger: TissueLedger,
+    /// Whether layer 5 runs. See [`IngressConfig::review`].
+    review: bool,
     /// Si se acepta `POST /v1/gossip`.
     gossip_ingest: bool,
     /// Token exigido en `POST /v1/gossip`. `None` = ruta abierta (se avisa al arrancar).
@@ -1901,6 +1917,23 @@ pub struct IngressConfig {
     /// Vacío por defecto: sin declaración, el par hereda la skill de su modelo o queda de propósito
     /// general, que es el comportamiento anterior.
     pub peer_skills: BTreeMap<String, SkillTag>,
+    /// The role this cell declares in the tissue (`--role`). Multipotential by default.
+    pub role: mesh_router::tissue::CellRole,
+    /// The role declared for a peer with `--ingress-seed …,role:…`. A peer's own announcement
+    /// replaces it: what a cell says of itself wins over what was written about it.
+    pub peer_roles: BTreeMap<String, mesh_router::tissue::CellRole>,
+    /// How a request that names no model is answered (`--tissue`). See [`TissueMode`].
+    pub tissue: TissueMode,
+    /// How wide the tissue recruits (`--tissue-width`, `--tissue-min-cells`).
+    pub tissue_policy: mesh_router::tissue::RecruitPolicy,
+    /// Whether layer 5 asks another cell to review an answer with a low signal (`--review`).
+    ///
+    /// **Off by default.** The review is a whole generation on another cell and its reply is
+    /// counted and thrown away: nothing reads it. Measured on the bank it fired on about half of
+    /// the answers. A layer that spends a peer's compute and uses none of the result is a cost,
+    /// not a capability, so it runs only when an operator asks for it —to measure it— and never
+    /// on an answer the tissue already composed from several cells.
+    pub review: bool,
     /// Si se acepta `POST /v1/gossip`.
     ///
     /// Desactivado por defecto: el endpoint muta el enrutado sin autenticación, así que se
@@ -2077,6 +2110,11 @@ impl IngressConfig {
             forward_timeout: Duration::from_secs(60),
             skills: BTreeMap::new(),
             peer_skills: BTreeMap::new(),
+            role: mesh_router::tissue::CellRole::default(),
+            peer_roles: BTreeMap::new(),
+            tissue: TissueMode::Off,
+            tissue_policy: mesh_router::tissue::RecruitPolicy::default(),
+            review: false,
             gossip_ingest: false,
             gossip_token: None,
             require_signed_gossip: false,
@@ -2134,6 +2172,12 @@ impl IngressState {
             router: LocalFirstExpertRouter::default(),
             skills: RwLock::new(config.skills),
             peer_skills: RwLock::new(config.peer_skills),
+            role: config.role,
+            peer_roles: RwLock::new(config.peer_roles),
+            tissue: config.tissue,
+            tissue_policy: config.tissue_policy,
+            tissue_ledger: TissueLedger::default(),
+            review: config.review,
             gossip_ingest: config.gossip_ingest,
             gossip_token: config.gossip_token,
             require_signed_gossip: config.require_signed_gossip,
@@ -3202,6 +3246,17 @@ impl IngressState {
                 }
             }
         }
+        // The role the cell declares of itself. One that does not parse is ignored and said: a
+        // peer of a newer version may declare a role this node does not know, and that must not
+        // cost it its place in the registry.
+        if let Some(raw) = payload.role.as_deref() {
+            match mesh_router::tissue::CellRole::parse(raw) {
+                Ok(role) => self.learn_peer_role(&payload.node_id, role),
+                Err(reason) => {
+                    debug!(peer = %payload.node_id, %reason, "role of the announcement not understood");
+                }
+            }
+        }
         debug!(
             peer = %payload.node_id,
             models = payload.models.len(),
@@ -3544,7 +3599,10 @@ impl IngressState {
         // revisión a otra célula; el resultado de esa revisión **no** cambia la respuesta por
         // omisión —eso sería una política nueva— pero la petición viaja y queda contada en
         // `/health`. Una petición que ya es una revisión no pide otra.
-        if !es_revision {
+        //
+        // It runs only with `--review` (see [`IngressConfig::review`]) and never on an answer
+        // the tissue composed: that answer already crossed several cells.
+        if self.review && !es_revision && value.get("tissue").is_none() {
             self.revisar_capa5(&identidad, &prompt, status, &value);
         }
         (status, value)
@@ -3907,6 +3965,19 @@ impl IngressState {
             .clone()
             .filter(|value| !value.trim().is_empty())
             .unwrap_or_else(|| self.model.clone());
+
+        // The tissue answers when the caller asked the tissue and not a model. A forwarded
+        // request (`hops > 0`) is a cell being asked for **its own** answer, and a review is a
+        // question to one reviewer: neither starts a tissue of its own. With fewer than two cells
+        // that qualify, `tissue_answer` returns `None` and the single-expert path below serves.
+        if self.tissue != TissueMode::Off
+            && !modelo_explicito
+            && request.hops == 0
+            && !request.es_revision
+            && let Some(answer) = self.tissue_answer(&request, max_tokens, started).await
+        {
+            return answer;
+        }
 
         let registry = self.build_registry();
         // La skill se clasifica por palabras clave y se pasa al router. Es seguro porque un
@@ -5966,6 +6037,12 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
         // Un operador que ve `mode: continuation` en un nodo que deberia estar midiendo calidad
         // sabe, sin leer un solo registro, que la cifra que va a sacar no habla del producto.
         let generacion = generacion_para_json(state.instruccion_sistema.as_deref());
+        // The tissue path: mode, the role of this cell and of each peer, and what it has done.
+        // Inserted here and not in the macro above, which is already at its recursion limit.
+        let mut bus_y_tejido = bus_y_tejido;
+        if let Some(mapa) = bus_y_tejido.as_object_mut() {
+            mapa.insert("composition".to_owned(), state.tissue_report());
+        }
         return (
             200,
             serde_json::json!({

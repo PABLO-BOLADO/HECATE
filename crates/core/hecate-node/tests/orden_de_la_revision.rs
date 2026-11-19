@@ -46,6 +46,7 @@ async fn la_revision_dispara_en_las_respuestas_malas_y_solo_en_ellas() {
         "celula-a",
         "modelo-a",
         &[
+            "--review",
             "--evaluate-quality",
             "--ingress-seed",
             &semilla_buena,

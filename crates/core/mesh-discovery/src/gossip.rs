@@ -83,6 +83,11 @@ pub struct GossipPayload {
     /// Skill declarada por modelo. Vacío = propósito general.
     #[serde(default)]
     pub skills: BTreeMap<String, String>,
+    /// The role the cell declares in the tissue: `specialist:<niche>`, `multipotential` or
+    /// `reserve`. `None` = an announcement from a node that predates roles, read as
+    /// multipotential.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<String>,
     /// Clave pública ed25519 del emisor, en hex minúsculas (64 caracteres).
     ///
     /// `None` = anuncio sin firmar. Ver [`crate::signing`] para lo que una firma prueba y lo que
@@ -111,9 +116,17 @@ impl GossipPayload {
             worker_port,
             models,
             skills: BTreeMap::new(),
+            role: None,
             public_key: None,
             signature: None,
         }
+    }
+
+    /// Declares the role of the cell in the tissue.
+    #[must_use]
+    pub fn with_role(mut self, role: impl Into<String>) -> Self {
+        self.role = Some(role.into());
+        self
     }
 
     /// Bytes canónicos que se firman.
@@ -147,6 +160,14 @@ impl GossipPayload {
             &mut out,
             self.public_key.as_deref().unwrap_or_default().as_bytes(),
         );
+        // The role is signed when it is declared, and only then: an announcement without a role
+        // keeps the exact bytes it had before roles existed, so a signature made by an older
+        // node still verifies. With a role, a tag goes first so that the field cannot be
+        // confused with anything that may be appended after it.
+        if let Some(role) = self.role.as_deref() {
+            push_bytes(&mut out, b"role");
+            push_bytes(&mut out, role.as_bytes());
+        }
         out
     }
 

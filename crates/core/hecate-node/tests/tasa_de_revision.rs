@@ -60,7 +60,7 @@ async fn montar(banderas: &[&str], respuesta: Respuesta) -> (ServidorFalso, Nodo
     };
     let par = servidor_falso_que_contesta("celula-b", false, texto).await;
     let semilla = format!("celula-b=http://{},modelo-b", par.direccion);
-    let mut extra = vec!["--ingress-seed", semilla.as_str()];
+    let mut extra = vec!["--review", "--ingress-seed", semilla.as_str()];
     extra.extend_from_slice(banderas);
     let origen = arrancar("celula-a", "modelo-a", &extra, &[]).await;
     (par, origen, tarea.prompt)

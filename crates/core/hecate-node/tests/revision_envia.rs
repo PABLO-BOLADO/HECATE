@@ -41,7 +41,7 @@ async fn cada_revision_que_dispara_llega_al_revisor() {
     let origen = arrancar(
         "celula-a",
         "modelo-a",
-        &["--evaluate-quality", "--ingress-seed", &semilla],
+        &["--review", "--evaluate-quality", "--ingress-seed", &semilla],
         &[],
     )
     .await;
@@ -113,7 +113,13 @@ async fn cada_revision_que_dispara_llega_al_revisor() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn sin_pares_no_hay_oportunidad_y_no_se_envia_nada() {
-    let solo = arrancar("celula-sola", "modelo-a", &["--evaluate-quality"], &[]).await;
+    let solo = arrancar(
+        "celula-sola",
+        "modelo-a",
+        &["--review", "--evaluate-quality"],
+        &[],
+    )
+    .await;
     for indice in 0..5 {
         let cuerpo = serde_json::json!({ "prompt": bis_comun::prompt_del_banco(indice) });
         let (estado, valor) = completar(solo.ingress, &cuerpo, PLAZO)

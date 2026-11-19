@@ -1,0 +1,605 @@
+//! The tissue in the request path: recruit by role, ask in parallel, compose.
+//!
+//! The rules are pure functions in [`mesh_router::tissue`]. This module is the part that needs
+//! the node: it reads which cells exist, asks them, replaces the ones that fail with the
+//! reserve, and turns their proposals into one answer.
+//!
+//! # When a request takes this path
+//!
+//! When the caller asked **the tissue** and not a model, the node was started with `--tissue`,
+//! the request has not been forwarded already, and at least two cells qualify. Everything else
+//! takes the single-expert path that existed before. A request that names a model is never
+//! widened: the caller asked for that model.
+//!
+//! # What the reply says
+//!
+//! Under `tissue`: which cells proposed and with which role, which were left out and why, how
+//! the proposals grouped, which path produced the answer (`unanimous`, `synthesized`, `chosen`,
+//! `single_survivor`) and how many generations it cost. The cost is published because it is the
+//! price of the tissue: an answer composed from four cells and reported as one generation would
+//! be a measurement that flatters.
+
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
+
+use mesh_router::tissue::{self, Agreement, Cell, CellRole, Proposal};
+use mesh_router::{ExpertRouter, ExpertSelection, Query};
+use serde_json::{Value, json};
+use tracing::warn;
+
+use super::{
+    COMPLETIONS_PATH, Endpoint, ForwardFuture, IngressState, PromptRequest, VERSION_DEL_PROTOCOLO,
+    error_body, next_request_sequence, post_json, race_first, resolve_skill,
+};
+
+/// Upper bound of cells read from the registry for one request.
+///
+/// It bounds a loop, not the tissue: the width of the recruitment is
+/// [`mesh_router::tissue::RecruitPolicy::width`]. A registry with more cells than this is a different scale of
+/// problem and the reply says how many were considered.
+pub const MAX_CELLS_CONSIDERED: usize = 256;
+
+/// How the tissue answers a request that names no model.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum TissueMode {
+    /// One expert answers, as before the tissue path existed.
+    #[default]
+    Off,
+    /// The recruited cells propose; when they disagree, one proposal is chosen by weight.
+    Choose,
+    /// The recruited cells propose; when they disagree, the best-placed cell composes.
+    Synthesize,
+}
+
+impl TissueMode {
+    /// Parses `off`, `choose` or `synthesize`.
+    ///
+    /// # Errors
+    /// A sentence for the operator when the text is none of the three.
+    pub fn parse(raw: &str) -> Result<Self, String> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "off" => Ok(Self::Off),
+            "choose" => Ok(Self::Choose),
+            "synthesize" | "synthesise" => Ok(Self::Synthesize),
+            other => Err(format!(
+                "--tissue {other:?} is not a mode: use `off`, `choose` or `synthesize`"
+            )),
+        }
+    }
+
+    /// The name [`Self::parse`] reads back.
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::Choose => "choose",
+            Self::Synthesize => "synthesize",
+        }
+    }
+}
+
+/// What the tissue path has done since the node started. Published under `/health`.
+#[derive(Debug, Default)]
+pub struct TissueLedger {
+    /// Requests that took the tissue path.
+    pub requests: AtomicU64,
+    /// Answered because every proposal coincided.
+    pub unanimous: AtomicU64,
+    /// Answered by a cell that composed the proposals.
+    pub synthesized: AtomicU64,
+    /// Answered by choosing one proposal by weight.
+    pub chosen: AtomicU64,
+    /// Answered by the only cell that produced text.
+    pub single_survivor: AtomicU64,
+    /// No cell produced text.
+    pub unanswered: AtomicU64,
+    /// Generations paid: proposals plus syntheses.
+    pub generations: AtomicU64,
+    /// Proposers that failed or answered nothing.
+    pub proposer_failures: AtomicU64,
+    /// Reserve cells called up to replace a failure.
+    pub reserve_called: AtomicU64,
+}
+
+impl TissueLedger {
+    fn add(counter: &AtomicU64, amount: u64) {
+        counter.fetch_add(amount, Ordering::Relaxed);
+    }
+
+    /// The ledger as it is published.
+    #[must_use]
+    pub fn to_json(&self) -> Value {
+        let read = |counter: &AtomicU64| counter.load(Ordering::Relaxed);
+        json!({
+            "requests": read(&self.requests),
+            "unanimous": read(&self.unanimous),
+            "synthesized": read(&self.synthesized),
+            "chosen": read(&self.chosen),
+            "single_survivor": read(&self.single_survivor),
+            "unanswered": read(&self.unanswered),
+            "generations": read(&self.generations),
+            "proposer_failures": read(&self.proposer_failures),
+            "reserve_called": read(&self.reserve_called),
+        })
+    }
+}
+
+/// The text of a successful reply, if it has any.
+fn text_of(status: u16, value: &Value) -> Option<&str> {
+    if status >= 400 {
+        return None;
+    }
+    value
+        .get("text")
+        .and_then(Value::as_str)
+        .filter(|text| !text.trim().is_empty())
+}
+
+impl IngressState {
+    /// The role declared by or for each known peer.
+    #[must_use]
+    pub fn peer_roles(&self) -> std::collections::BTreeMap<String, String> {
+        self.peer_roles
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+            .map(|(node, role)| (node.clone(), role.as_wire()))
+            .collect()
+    }
+
+    /// Records the role a peer declared in its announcement.
+    pub(super) fn learn_peer_role(&self, node: &str, role: CellRole) {
+        self.peer_roles
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(node.to_owned(), role);
+    }
+
+    /// What `/health` publishes about the tissue path.
+    #[must_use]
+    pub fn tissue_report(&self) -> Value {
+        json!({
+            "mode": self.tissue.label(),
+            "role": self.role.as_wire(),
+            "peer_roles": self.peer_roles(),
+            "width": self.tissue_policy.width,
+            "min_cells": self.tissue_policy.min_cells,
+            "relative_floor": self.tissue_policy.relative_floor,
+            "ledger": self.tissue_ledger.to_json(),
+        })
+    }
+
+    /// Every cell this node can ask, with the selection that reaches it.
+    fn tissue_cells(&self) -> (Vec<Cell>, Vec<ExpertSelection>) {
+        let registry = self.build_registry();
+        // An empty model is the router's wildcard and no skill is asked for: the roles decide
+        // who answers, not the router's filter.
+        let selections =
+            self.router
+                .route(&Query::new(String::new()), &registry, MAX_CELLS_CONSIDERED);
+        let measured = self.reliability.calidades();
+        let roles = self
+            .peer_roles
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let cells = selections
+            .iter()
+            .map(|selection| {
+                let node = selection
+                    .node
+                    .as_ref()
+                    .map_or_else(|| self.node_id.clone(), ToString::to_string);
+                let role = if selection.is_local {
+                    self.role.clone()
+                } else {
+                    roles.get(&node).cloned().unwrap_or_default()
+                };
+                Cell {
+                    competence: measured.get(&node).copied(),
+                    model: selection.handle.model_id.clone(),
+                    is_local: selection.is_local,
+                    node,
+                    role,
+                }
+            })
+            .collect();
+        (cells, selections)
+    }
+
+    /// Asks one cell for its own answer to the request.
+    async fn ask_cell(
+        &self,
+        request: &PromptRequest,
+        selection: &ExpertSelection,
+        max_tokens: u32,
+        started: Instant,
+    ) -> (u16, Value) {
+        let model = selection.handle.model_id.clone();
+        if selection.is_local {
+            return self
+                .complete_locally(
+                    &request.prompt,
+                    max_tokens,
+                    &model,
+                    selection,
+                    "proposed for the tissue".to_owned(),
+                    started,
+                )
+                .await;
+        }
+        let id = format!("tissue-{}-{}", self.node_id, next_request_sequence());
+        self.forward_once(request, selection, max_tokens, &model, Some(id))
+            .await
+    }
+
+    /// Asks a set of cells at once and returns each reply with the index of its cell.
+    async fn ask_cells(
+        &self,
+        request: &PromptRequest,
+        selections: &[ExpertSelection],
+        indices: &[usize],
+        max_tokens: u32,
+        started: Instant,
+    ) -> Vec<(usize, u16, Value)> {
+        let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
+        for index in indices {
+            let Some(selection) = selections.get(*index) else {
+                continue;
+            };
+            pending.push((
+                *index,
+                Box::pin(self.ask_cell(request, selection, max_tokens, started)),
+            ));
+        }
+        let mut replies = Vec::with_capacity(pending.len());
+        while let Some((index, (status, value), rest)) = race_first(pending).await {
+            replies.push((index, status, value));
+            pending = rest;
+        }
+        replies
+    }
+
+    /// Sends the synthesis task to a cell, without scoring the reply.
+    ///
+    /// It does not go through [`Self::forward_once`] on purpose. That function scores what the
+    /// peer answers against the prompt it was sent and records the score as the peer's quality;
+    /// here the prompt is the synthesis task, and a score against it would write into the
+    /// routing table a measurement of a question nobody asked.
+    async fn ask_to_synthesize(
+        &self,
+        task: &str,
+        selection: &ExpertSelection,
+        max_tokens: u32,
+        started: Instant,
+    ) -> (u16, Value) {
+        let model = selection.handle.model_id.clone();
+        if selection.is_local {
+            return self
+                .complete_locally(
+                    task,
+                    max_tokens,
+                    &model,
+                    selection,
+                    "composed for the tissue".to_owned(),
+                    started,
+                )
+                .await;
+        }
+        let Some(node) = selection.node.as_ref() else {
+            return error_body(500, "a remote cell without a node");
+        };
+        let Some(peer) = self.peer_ingress_url(node) else {
+            return error_body(502, &format!("the cell {node} announces no ingress"));
+        };
+        let payload = PromptRequest {
+            prompt: task.to_owned(),
+            model_id: Some(model),
+            max_tokens: Some(max_tokens),
+            // One hop consumed: the cell answers itself, it does not start a tissue of its own.
+            hops: 1,
+            // And it does not ask for a review of a synthesis.
+            es_revision: true,
+            protocol_version: Some(VERSION_DEL_PROTOCOLO),
+            ..PromptRequest::default()
+        };
+        let (Ok(body), Ok(endpoint)) = (
+            serde_json::to_string(&payload),
+            Endpoint::parse(&format!("{peer}{COMPLETIONS_PATH}")),
+        ) else {
+            return error_body(
+                502,
+                &format!("the synthesis task could not be sent to {node}"),
+            );
+        };
+        match post_json(&endpoint, &body, self.forward_timeout).await {
+            Ok(response) => {
+                if response.status >= 500 {
+                    self.reliability.registrar_fallo(node.as_str());
+                } else {
+                    self.reliability.registrar_exito(node.as_str());
+                }
+                serde_json::from_str::<Value>(&response.body).map_or_else(
+                    |_| {
+                        error_body(
+                            502,
+                            &format!("the cell {node} answered something that is not JSON"),
+                        )
+                    },
+                    |value| (response.status, value),
+                )
+            }
+            Err(error) => {
+                self.reliability.registrar_fallo(node.as_str());
+                error_body(502, &format!("the cell {node} did not answer: {error}"))
+            }
+        }
+    }
+
+    /// Answers a request as a tissue. `None` when fewer than two cells qualify: the caller then
+    /// takes the single-expert path, which is the right one for a tissue of one.
+    pub(super) async fn tissue_answer(
+        &self,
+        request: &PromptRequest,
+        max_tokens: u32,
+        started: Instant,
+    ) -> Option<(u16, Value)> {
+        let (cells, selections) = self.tissue_cells();
+        let niche = resolve_skill(&request.prompt).map(|skill| skill.as_str().to_lowercase());
+        let recruitment = tissue::recruit(&cells, niche.as_deref(), &self.tissue_policy);
+        if recruitment.proposers.len() < 2 {
+            return None;
+        }
+        TissueLedger::add(&self.tissue_ledger.requests, 1);
+
+        // 1 · every recruited cell proposes, at once.
+        let mut replies = self
+            .ask_cells(
+                request,
+                &selections,
+                &recruitment.proposers,
+                max_tokens,
+                started,
+            )
+            .await;
+        let mut generations = replies.len();
+
+        // 2 · a cell that failed is replaced from the reserve, once.
+        let failures = replies
+            .iter()
+            .filter(|(_, status, value)| text_of(*status, value).is_none())
+            .count();
+        let mut called_up: Vec<usize> = Vec::new();
+        if failures > 0 {
+            TissueLedger::add(&self.tissue_ledger.proposer_failures, failures as u64);
+            called_up = recruitment.reserve.iter().copied().take(failures).collect();
+            if !called_up.is_empty() {
+                TissueLedger::add(&self.tissue_ledger.reserve_called, called_up.len() as u64);
+                let extra = self
+                    .ask_cells(request, &selections, &called_up, max_tokens, started)
+                    .await;
+                generations += extra.len();
+                replies.extend(extra);
+            }
+        }
+
+        // 3 · what was proposed, in the order the cells were recruited.
+        replies.sort_by_key(|(index, ..)| {
+            recruitment
+                .proposers
+                .iter()
+                .chain(&called_up)
+                .position(|recruited| recruited == index)
+        });
+        let proposals: Vec<Proposal> = replies
+            .iter()
+            .filter_map(|(index, status, value)| {
+                text_of(*status, value).map(|text| Proposal {
+                    cell: *index,
+                    text: text.to_owned(),
+                    #[allow(clippy::cast_possible_truncation)]
+                    confidence: value
+                        .get("confianza")
+                        .and_then(Value::as_f64)
+                        .map(|confidence| confidence as f32),
+                })
+            })
+            .collect();
+        let reply_of = |cell: usize| {
+            replies
+                .iter()
+                .find(|(index, ..)| *index == cell)
+                .map(|(_, status, value)| (*status, value.clone()))
+        };
+
+        // 4 · one answer out of the proposals.
+        let mut synthesizer: Option<usize> = None;
+        let groups: Vec<Vec<usize>>;
+        let (path, answer): (&str, Option<(u16, Value)>) = match tissue::agreement(&proposals) {
+            Agreement::Empty => {
+                groups = Vec::new();
+                TissueLedger::add(&self.tissue_ledger.unanswered, 1);
+                ("unanswered", None)
+            }
+            Agreement::Unanimous(position) => {
+                groups = vec![(0..proposals.len()).collect()];
+                let single = proposals.len() == 1;
+                TissueLedger::add(
+                    if single {
+                        &self.tissue_ledger.single_survivor
+                    } else {
+                        &self.tissue_ledger.unanimous
+                    },
+                    1,
+                );
+                (
+                    if single {
+                        "single_survivor"
+                    } else {
+                        "unanimous"
+                    },
+                    reply_of(proposals[position].cell),
+                )
+            }
+            Agreement::Divided(divided) => {
+                let mut composed: Option<(u16, Value)> = None;
+                if self.tissue == TissueMode::Synthesize
+                    && let Some(cell) = tissue::synthesizer(&cells, &proposals, niche.as_deref())
+                    && let Some(selection) = selections.get(cell)
+                {
+                    let task = tissue::synthesis_prompt(&request.prompt, &proposals, &divided);
+                    let (status, value) = self
+                        .ask_to_synthesize(&task, selection, max_tokens, started)
+                        .await;
+                    generations += 1;
+                    synthesizer = Some(cell);
+                    if text_of(status, &value).is_some() {
+                        composed = Some((status, value));
+                    } else {
+                        warn!(
+                            node = %self.node_id,
+                            cell = %cells[cell].node,
+                            status,
+                            "the synthesizer did not answer: the tissue chooses instead"
+                        );
+                    }
+                }
+                let outcome = if composed.is_some() {
+                    TissueLedger::add(&self.tissue_ledger.synthesized, 1);
+                    ("synthesized", composed)
+                } else {
+                    TissueLedger::add(&self.tissue_ledger.chosen, 1);
+                    let chosen = tissue::choose(&cells, &proposals, &divided)
+                        .and_then(|position| proposals.get(position))
+                        .and_then(|proposal| reply_of(proposal.cell));
+                    ("chosen", chosen)
+                };
+                groups = divided;
+                outcome
+            }
+        };
+        TissueLedger::add(&self.tissue_ledger.generations, generations as u64);
+
+        // 5 · the reply says what the tissue did.
+        let describe = |index: usize| {
+            cells.get(index).map_or(Value::Null, |cell| {
+                json!({ "node": cell.node, "model": cell.model, "role": cell.role.as_wire() })
+            })
+        };
+        let proposers: Vec<Value> = replies
+            .iter()
+            .map(|(index, status, value)| {
+                let mut entry = describe(*index);
+                if let Some(map) = entry.as_object_mut() {
+                    map.insert("status".to_owned(), json!(status));
+                    map.insert(
+                        "answered".to_owned(),
+                        json!(text_of(*status, value).is_some()),
+                    );
+                    let group = proposals
+                        .iter()
+                        .position(|proposal| proposal.cell == *index)
+                        .and_then(|position| {
+                            groups
+                                .iter()
+                                .position(|members| members.contains(&position))
+                        });
+                    map.insert("group".to_owned(), json!(group));
+                    map.insert("from_reserve".to_owned(), json!(called_up.contains(index)));
+                }
+                entry
+            })
+            .collect();
+        let excluded: Vec<Value> = recruitment
+            .excluded
+            .iter()
+            .map(|(index, why)| {
+                let mut entry = describe(*index);
+                if let Some(map) = entry.as_object_mut() {
+                    map.insert("reason".to_owned(), json!(why.label()));
+                }
+                entry
+            })
+            .collect();
+        let report = json!({
+            "composition": path,
+            "niche": niche,
+            "cells_considered": cells.len(),
+            "proposers": proposers,
+            "excluded": excluded,
+            "reserve_held": recruitment.reserve.len().saturating_sub(called_up.len()),
+            "distinct_answers": groups.len(),
+            "synthesizer": synthesizer.map(describe),
+            "generations": generations,
+        });
+
+        let Some((status, mut value)) = answer else {
+            let (status, mut value) = replies
+                .iter()
+                .find(|(_, status, _)| *status >= 400)
+                .map_or_else(
+                    || error_body(502, "no cell of the tissue produced an answer"),
+                    |(_, status, value)| (*status, value.clone()),
+                );
+            if let Some(map) = value.as_object_mut() {
+                map.insert("tissue".to_owned(), report);
+            }
+            return Some((status, value));
+        };
+        if let Some(map) = value.as_object_mut() {
+            map.insert("tissue".to_owned(), report);
+            map.insert(
+                "latency_ms".to_owned(),
+                json!(started.elapsed().as_secs_f64() * 1000.0),
+            );
+            map.insert(
+                "routing_note".to_owned(),
+                json!(format!(
+                    "the tissue answered: {} proposers, {} distinct answers, {path}",
+                    replies.len(),
+                    groups.len()
+                )),
+            );
+        }
+        Some((status, value))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::*;
+
+    #[test]
+    fn the_mode_survives_its_own_name_and_refuses_anything_else() {
+        for mode in [TissueMode::Off, TissueMode::Choose, TissueMode::Synthesize] {
+            assert_eq!(TissueMode::parse(mode.label()), Ok(mode));
+        }
+        assert_eq!(
+            TissueMode::parse(" Synthesise "),
+            Ok(TissueMode::Synthesize)
+        );
+        assert!(TissueMode::parse("vote").is_err());
+        assert_eq!(TissueMode::default(), TissueMode::Off);
+    }
+
+    #[test]
+    fn only_a_successful_reply_with_text_counts_as_an_answer() {
+        assert_eq!(text_of(200, &json!({ "text": "4" })), Some("4"));
+        assert_eq!(text_of(200, &json!({ "text": "   " })), None);
+        assert_eq!(text_of(200, &json!({})), None);
+        assert_eq!(text_of(502, &json!({ "text": "4" })), None);
+    }
+
+    #[test]
+    fn the_ledger_publishes_every_counter() {
+        let ledger = TissueLedger::default();
+        TissueLedger::add(&ledger.requests, 3);
+        TissueLedger::add(&ledger.generations, 7);
+        let published = ledger.to_json();
+        assert_eq!(published["requests"], json!(3));
+        assert_eq!(published["generations"], json!(7));
+        assert_eq!(published["synthesized"], json!(0));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(9));
+    }
+}

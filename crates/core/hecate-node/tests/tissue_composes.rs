@@ -1,0 +1,394 @@
+//! The tissue answers as a tissue: roles decide who is asked, and disagreement is composed.
+//!
+//! # What is measured
+//!
+//! A real `hecate-node serve --tissue …` with fake peers that record everything they receive.
+//! Each test counts **requests that reached a cell**, not fields of a reply: a role that is
+//! declared and changes nothing sends the same requests as no role at all.
+//!
+//! * three generalists that disagree → all three propose, one composes, four generations;
+//! * specialists → the one in the niche proposes and composes, the one outside receives nothing;
+//! * a reserve cell → receives nothing while the tissue has enough cells, and replaces a cell
+//!   that fails;
+//! * cells that agree → no composition is paid for;
+//! * a request that names a model → one cell, no tissue;
+//! * `/health` publishes the mode, the roles and what the path has done.
+
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+mod bis_comun;
+
+use std::time::Duration;
+
+use bis_comun::{ServidorFalso, arrancar, completar, salud, servidor_falso_que_contesta};
+
+const PLAZO: Duration = Duration::from_secs(60);
+
+/// The requests a fake cell received, split in proposals and synthesis tasks.
+fn recibidas(celula: &ServidorFalso) -> (Vec<serde_json::Value>, Vec<serde_json::Value>) {
+    celula
+        .cuerpos("/v1/completions")
+        .into_iter()
+        .partition(|cuerpo| {
+            !cuerpo["prompt"]
+                .as_str()
+                .is_some_and(|prompt| prompt.contains("Candidate A"))
+        })
+}
+
+fn nodos(lista: &serde_json::Value) -> Vec<&str> {
+    lista
+        .as_array()
+        .map(|entradas| {
+            entradas
+                .iter()
+                .filter_map(|entrada| entrada["node"].as_str())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn three_cells_that_disagree_all_propose_and_one_composes() {
+    let b = servidor_falso_que_contesta("cell-b", false, "It is blue.".to_owned()).await;
+    let c = servidor_falso_que_contesta("cell-c", false, "It is green.".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "synthesize",
+            "--ingress-seed",
+            &format!("cell-b=http://{},model-b", b.direccion),
+            "--ingress-seed",
+            &format!("cell-c=http://{},model-c", c.direccion),
+        ],
+        &[],
+    )
+    .await;
+
+    let pregunta = "What colour is the sky at noon?";
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": pregunta }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    let tejido = &valor["tissue"];
+    assert_eq!(
+        tejido["composition"],
+        serde_json::json!("synthesized"),
+        "{valor}"
+    );
+    assert_eq!(tejido["distinct_answers"], serde_json::json!(3), "{valor}");
+    assert_eq!(
+        tejido["generations"],
+        serde_json::json!(4),
+        "three proposals and one synthesis"
+    );
+    let mut propusieron = nodos(&tejido["proposers"]);
+    propusieron.sort_unstable();
+    assert_eq!(propusieron, vec!["cell-a", "cell-b", "cell-c"]);
+    assert_eq!(
+        tejido["synthesizer"]["node"],
+        serde_json::json!("cell-a"),
+        "three unmeasured generalists: the local cell composes, it costs no network: {valor}"
+    );
+    assert!(
+        valor["text"]
+            .as_str()
+            .is_some_and(|texto| !texto.is_empty()),
+        "{valor}"
+    );
+
+    // What reached the other cells: exactly one proposal each, addressed to their own model and
+    // with a hop consumed, so that neither starts a tissue of its own.
+    for (celula, modelo) in [(&b, "model-b"), (&c, "model-c")] {
+        let (propuestas, sintesis) = recibidas(celula);
+        assert_eq!(propuestas.len(), 1, "one proposal per cell");
+        assert_eq!(sintesis.len(), 0, "the synthesis went to the local cell");
+        assert_eq!(propuestas[0]["prompt"], serde_json::json!(pregunta));
+        assert_eq!(propuestas[0]["model_id"], serde_json::json!(modelo));
+        assert_eq!(propuestas[0]["hops"], serde_json::json!(1));
+    }
+
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    let composicion = &informe["tissue"]["composition"];
+    assert_eq!(
+        composicion["mode"],
+        serde_json::json!("synthesize"),
+        "{informe}"
+    );
+    assert_eq!(composicion["role"], serde_json::json!("multipotential"));
+    assert_eq!(composicion["ledger"]["requests"], serde_json::json!(1));
+    assert_eq!(composicion["ledger"]["synthesized"], serde_json::json!(1));
+    assert_eq!(composicion["ledger"]["generations"], serde_json::json!(4));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_specialist_answers_and_composes_in_its_niche_and_the_other_receives_nothing() {
+    let coder = servidor_falso_que_contesta("coder", false, "def f(): return 1".to_owned()).await;
+    let poet = servidor_falso_que_contesta("poet", false, "Roses are red.".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "synthesize",
+            "--ingress-seed",
+            &format!(
+                "coder=http://{},model-code,role:specialist:code",
+                coder.direccion
+            ),
+            "--ingress-seed",
+            &format!(
+                "poet=http://{},model-poem,role:specialist:creative",
+                poet.direccion
+            ),
+        ],
+        &[],
+    )
+    .await;
+
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "Write a python function that returns one." }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    let tejido = &valor["tissue"];
+    assert_eq!(tejido["niche"], serde_json::json!("code"), "{valor}");
+    assert_eq!(
+        nodos(&tejido["proposers"]),
+        vec!["coder", "cell-a"],
+        "the specialist of the niche goes first, then the generalist: {valor}"
+    );
+    assert_eq!(nodos(&tejido["excluded"]), vec!["poet"], "{valor}");
+    assert_eq!(
+        tejido["excluded"][0]["reason"],
+        serde_json::json!("outside_niche")
+    );
+    assert_eq!(
+        tejido["synthesizer"]["node"],
+        serde_json::json!("coder"),
+        "{valor}"
+    );
+    assert_eq!(
+        tejido["synthesizer"]["role"],
+        serde_json::json!("specialist:code")
+    );
+
+    let (propuestas, sintesis) = recibidas(&coder);
+    assert_eq!(propuestas.len(), 1, "the coder proposed");
+    assert_eq!(sintesis.len(), 1, "and the coder composed");
+    let tarea = sintesis[0]["prompt"].as_str().expect("the synthesis task");
+    assert!(
+        tarea.contains("def f(): return 1"),
+        "its own proposal is a candidate: {tarea}"
+    );
+    assert!(
+        tarea.contains("Candidate B"),
+        "and so is the generalist's: {tarea}"
+    );
+    assert!(
+        !tarea.contains("model-"),
+        "no candidate is attributed: {tarea}"
+    );
+    assert_eq!(sintesis[0]["es_revision"], serde_json::json!(true));
+    assert_eq!(sintesis[0]["hops"], serde_json::json!(1));
+    assert_eq!(
+        poet.cuerpos("/v1/completions").len(),
+        0,
+        "ROLE WITHOUT EFFECT if this is not zero: a specialist outside its niche was asked"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_reserve_is_not_asked_until_a_cell_fails() {
+    let b = servidor_falso_que_contesta("cell-b", false, "Forty-two.".to_owned()).await;
+    let spare = servidor_falso_que_contesta("spare", false, "Forty-two.".to_owned()).await;
+    let semilla_b = format!("cell-b=http://{},model-b", b.direccion);
+    let semilla_reserva = format!("spare=http://{},model-s,role:reserve", spare.direccion);
+
+    // Enough active cells: the reserve receives nothing.
+    let sano = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--ingress-seed",
+            &semilla_b,
+            "--ingress-seed",
+            &semilla_reserva,
+        ],
+        &[],
+    )
+    .await;
+    let (estado, valor) = completar(
+        sano.ingress,
+        &serde_json::json!({ "prompt": "Answer?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["tissue"]["reserve_held"],
+        serde_json::json!(1),
+        "{valor}"
+    );
+    assert_eq!(
+        valor["tissue"]["composition"],
+        serde_json::json!("chosen"),
+        "{valor}"
+    );
+    assert_eq!(
+        spare.cuerpos("/v1/completions").len(),
+        0,
+        "the reserve was left alone"
+    );
+    drop(sano);
+
+    // A cell that is not there: the reserve takes its place.
+    let herido = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--ingress-seed",
+            "gone=http://127.0.0.1:1,model-gone",
+            "--ingress-seed",
+            &semilla_reserva,
+        ],
+        &[],
+    )
+    .await;
+    let (estado, valor) = completar(
+        herido.ingress,
+        &serde_json::json!({ "prompt": "Answer?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        spare.cuerpos("/v1/completions").len(),
+        1,
+        "the reserve was called up"
+    );
+    let propusieron = valor["tissue"]["proposers"].as_array().expect("a list");
+    let de_la_reserva: Vec<&str> = propusieron
+        .iter()
+        .filter(|entrada| entrada["from_reserve"] == serde_json::json!(true))
+        .filter_map(|entrada| entrada["node"].as_str())
+        .collect();
+    assert_eq!(de_la_reserva, vec!["spare"], "{valor}");
+    let caida = propusieron
+        .iter()
+        .find(|entrada| entrada["node"] == serde_json::json!("gone"))
+        .expect("the failed cell is reported, not hidden");
+    assert_eq!(caida["answered"], serde_json::json!(false), "{valor}");
+    let (_, informe) = salud(herido.ingress, PLAZO).await.expect("/health");
+    let libro = &informe["tissue"]["composition"]["ledger"];
+    assert_eq!(
+        libro["proposer_failures"],
+        serde_json::json!(1),
+        "{informe}"
+    );
+    assert_eq!(libro["reserve_called"], serde_json::json!(1), "{informe}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn cells_that_agree_pay_no_composition_and_a_named_model_is_not_widened() {
+    let b = servidor_falso_que_contesta("cell-b", false, "Paris.".to_owned()).await;
+    let c = servidor_falso_que_contesta("cell-c", false, "paris".to_owned()).await;
+    // The local cell is the reserve, so the two that propose are the two that agree.
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "synthesize",
+            "--role",
+            "reserve",
+            "--ingress-seed",
+            &format!("cell-b=http://{},model-b", b.direccion),
+            "--ingress-seed",
+            &format!("cell-c=http://{},model-c", c.direccion),
+        ],
+        &[],
+    )
+    .await;
+
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "Capital of France?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["tissue"]["composition"],
+        serde_json::json!("unanimous"),
+        "{valor}"
+    );
+    assert_eq!(
+        valor["tissue"]["generations"],
+        serde_json::json!(2),
+        "no synthesis was paid"
+    );
+    assert_eq!(valor["tissue"]["reserve_held"], serde_json::json!(1));
+    assert!(valor["tissue"]["synthesizer"].is_null(), "{valor}");
+
+    // A request that names a model asks for that model: one cell, no tissue.
+    let antes = c.cuerpos("/v1/completions").len();
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "Capital of France?", "model_id": "model-b" }),
+        PLAZO,
+    )
+    .await
+    .expect("the node answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert!(valor.get("tissue").is_none(), "{valor}");
+    assert_eq!(
+        c.cuerpos("/v1/completions").len(),
+        antes,
+        "the other cell was not asked: not for a proposal, and not for a review nobody reads"
+    );
+
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    let composicion = &informe["tissue"]["composition"];
+    assert_eq!(
+        composicion["role"],
+        serde_json::json!("reserve"),
+        "{informe}"
+    );
+    assert_eq!(composicion["ledger"]["unanimous"], serde_json::json!(1));
+    assert_eq!(composicion["ledger"]["requests"], serde_json::json!(1));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_bad_role_or_mode_stops_the_node_at_start() {
+    for extra in [
+        &["--role", "router"][..],
+        &["--tissue", "vote"][..],
+        &["--tissue-width", "1"][..],
+        &["--ingress-seed", "x=http://127.0.0.1:9,m,role:boss"][..],
+    ] {
+        let mut banderas = vec!["--mock-backend"];
+        banderas.extend_from_slice(extra);
+        let motivo = bis_comun::intentar_arrancar("cell-a", "model-a", &banderas, &[])
+            .await
+            .err()
+            .unwrap_or_else(|| panic!("{extra:?} has to be refused"));
+        assert!(motivo.contains("exited"), "{extra:?}: {motivo}");
+    }
+}

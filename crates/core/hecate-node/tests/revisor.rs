@@ -53,7 +53,8 @@ async fn con_tres_celulas_las_revisiones_no_van_todas_a_la_misma() {
         semillas.push(format!("{nodo}=http://{},{modelo}", par.ingress));
         pares.push(par);
     }
-    let mut banderas = Vec::new();
+    // Layer 5 is opt-in: it runs only when the operator asks for it.
+    let mut banderas = vec!["--review"];
     for semilla in &semillas {
         banderas.push("--ingress-seed");
         banderas.push(semilla.as_str());
@@ -172,7 +173,7 @@ async fn con_tres_celulas_las_revisiones_no_van_todas_a_la_misma() {
 /// not pretend it asked.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn un_nodo_sin_pares_no_finge_una_revision() {
-    let solo = arrancar("celula-sola", "modelo-a", &[], &[]).await;
+    let solo = arrancar("celula-sola", "modelo-a", &["--review"], &[]).await;
     for indice in 0..5 {
         let cuerpo = serde_json::json!({ "prompt": format!("bis lonely question {indice}") });
         let (estado, valor) = completar(solo.ingress, &cuerpo, PLAZO)

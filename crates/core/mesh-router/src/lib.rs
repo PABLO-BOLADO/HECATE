@@ -47,6 +47,7 @@ pub mod route;
 pub mod session_hash;
 pub mod state;
 pub mod swarm_route;
+pub mod tissue;
 
 pub use bayesian_peer::{
     BayesianPeerEstimator, BayesianPeerTable, DECAIMIENTO_LENTO, KAPPA_PREVIA,

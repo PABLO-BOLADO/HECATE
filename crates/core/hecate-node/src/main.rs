@@ -213,6 +213,21 @@ OPCIONES DE `serve`:
                           alcanza por https:// a un par cuyo ingress sirve TLS (declarado con una
                           semilla https:// o descubierto porque contesta que habla TLS). Sin ella,
                           un par con TLS se rechaza diciendo por qué; nunca se confía sin verificar
+  --role <r>              Papel de esta célula en el tejido: `specialist:<nicho>` (sólo contesta
+                          tareas de su nicho: code, math, creative), `multipotential` (cualquier
+                          tarea; por omisión) o `reserve` (espera, y entra si faltan células o
+                          una falla). Viaja en cada anuncio de gossip
+  --tissue <m>            Cómo se contesta una petición que no nombra modelo: `off` (un experto,
+                          por omisión), `choose` (proponen todas las células reclutadas y, si
+                          discrepan, se elige por competencia medida y confianza) o `synthesize`
+                          (si discrepan, la célula mejor situada compone una respuesta con todas
+                          las propuestas). El coste en generaciones se publica en la respuesta
+  --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
+                          no un límite del tejido)
+  --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
+  --review                Enciende la capa 5: pide a otra célula que revise una respuesta con señal
+                          baja. Apagada por omisión: cuesta una generación en el par y su
+                          respuesta no se usa; sirve para medirla, no para servir
   --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
   --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión), `longest`
                           (el texto más largo), `quality` (la puntuación más alta) o `vote` (la
@@ -409,6 +424,9 @@ struct IngressSeed {
     /// Skill que el operador declara para **este par**. Ver
     /// [`ingress::IngressConfig::peer_skills`]: gana a la del modelo.
     skill: Option<String>,
+    /// The role the operator declares for this peer in the tissue. The peer's own announcement
+    /// replaces it.
+    role: Option<mesh_router::tissue::CellRole>,
     /// Latencia declarada del par, en milisegundos. `None` = no se declara nada y el router
     /// aplica [`ingress::UNKNOWN_PEER_LATENCY_MS`], que es lo mismo que hacía antes.
     ///
@@ -482,6 +500,7 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
         let mut url: Option<&str> = None;
         let mut model: Option<String> = None;
         let mut skill: Option<String> = None;
+        let mut role: Option<mesh_router::tissue::CellRole> = None;
         let mut declared_latency_ms: Option<f64> = None;
         for (posicion, bruto) in rest.split(',').enumerate() {
             let campo = bruto.trim();
@@ -510,6 +529,13 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
                     }
                     skill = Some(valor.to_owned());
                 }
+                // `role:specialist:code` splits at the first colon only, so the niche survives.
+                "role" | "rol" => {
+                    role = Some(
+                        mesh_router::tissue::CellRole::parse(valor)
+                            .map_err(|reason| format!("--ingress-seed {raw}: {reason}"))?,
+                    );
+                }
                 "latencia" | "latency" => {
                     let ms: f64 = valor.parse().map_err(|_| {
                         format!(
@@ -527,7 +553,7 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
                 otra => {
                     return Err(format!(
                         "--ingress-seed con campo desconocido {otra:?} en {raw}: se admiten \
-                         `skill:valor` y `latencia:ms`"
+                         `skill:valor`, `role:valor` y `latencia:ms`"
                     ));
                 }
             }
@@ -544,6 +570,7 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
             tls: endpoint.tls(),
             model,
             skill,
+            role,
             declared_latency_ms,
         });
         index += 2;
@@ -818,7 +845,14 @@ async fn serve(args: &[String]) -> CliResult {
     // Skills declaradas **por par**. Se recogen aquí y viajan al `IngressConfig`, porque el mapa
     // de skills del ingress está indexado por modelo y dos pares con el mismo modelo necesitan
     // etiquetas distintas (fila 28 de `docs/audit/divergences.md`).
+    // The role of this cell in the tissue. Parsed here, before anything is bound, so that a
+    // typo in `--role` stops the node at start and not at the first request.
+    let cell_role = match value(args, "--role") {
+        Some(raw) => mesh_router::tissue::CellRole::parse(raw)?,
+        None => mesh_router::tissue::CellRole::default(),
+    };
     let mut peer_skills: BTreeMap<String, mesh_router::SkillTag> = BTreeMap::new();
+    let mut peer_roles: BTreeMap<String, mesh_router::tissue::CellRole> = BTreeMap::new();
     for seed in parse_seeds(args)? {
         let mut capacities = BTreeMap::new();
         capacities.insert(ingress::INGRESS_PORT_KEY.to_owned(), f64::from(seed.port));
@@ -836,6 +870,9 @@ async fn serve(args: &[String]) -> CliResult {
         "seed".clone_into(&mut node.source);
         node.local_models = seed.model.into_iter().collect();
         node_registry.upsert(node)?;
+        if let Some(role) = seed.role {
+            peer_roles.insert(seed.node_id.clone(), role);
+        }
         if let Some(skill) = seed.skill {
             peer_skills.insert(seed.node_id, mesh_router::SkillTag::new(skill));
         }
@@ -1002,6 +1039,28 @@ async fn serve(args: &[String]) -> CliResult {
             // modelo en `build_registry`. Sin esto, dos pares del mismo modelo compartirían
             // etiqueta y no habría forma de declarar una flota especializada.
             ingress_config.peer_skills = peer_skills;
+            // The tissue: what this cell is, what its peers were declared to be, and how a
+            // request that names no model is answered.
+            ingress_config.review = flag(args, "--review");
+            ingress_config.role = cell_role.clone();
+            ingress_config.peer_roles = peer_roles;
+            ingress_config.tissue = match value(args, "--tissue") {
+                Some(raw) => ingress::TissueMode::parse(raw)?,
+                None => ingress::TissueMode::Off,
+            };
+            if let Some(raw) = value(args, "--tissue-width") {
+                let width: usize = raw
+                    .parse()
+                    .ok()
+                    .filter(|width| *width >= 2)
+                    .ok_or_else(|| format!("--tissue-width has to be 2 or more, not {raw:?}"))?;
+                ingress_config.tissue_policy.width = Some(width);
+            }
+            if let Some(raw) = value(args, "--tissue-min-cells") {
+                ingress_config.tissue_policy.min_cells = raw
+                    .parse()
+                    .map_err(|_| format!("--tissue-min-cells has to be a number, not {raw:?}"))?;
+            }
             // Política de orden. `odar` es la de siempre (`mu - lambda*sigma`, determinista);
             // `thompson` muestrea el posterior y explora por construcción. Sin flag, `odar`: es lo
             // que el nodo hacía desde la v3.6.0 y no se cambia por omisión en un parche.
@@ -1289,6 +1348,7 @@ async fn serve(args: &[String]) -> CliResult {
             ingress_port,
             models: vec![model.clone()],
             skills: parse_skills(args)?,
+            role: cell_role.clone(),
             token: value(args, "--gossip-token").map(str::to_owned),
             signer: gossip_signer.clone(),
             interval,
@@ -1604,6 +1664,8 @@ struct GossipEmitConfig {
     models: Vec<String>,
     /// Skills declaradas por modelo.
     skills: BTreeMap<String, mesh_router::SkillTag>,
+    /// The role this cell declares in the tissue. It travels in every announcement.
+    role: mesh_router::tissue::CellRole,
     /// Token para `Authorization: Bearer`. `None` = sin autenticación en el anuncio.
     token: Option<String>,
     /// Firmante ed25519 del anuncio. `None` = se anuncia sin firmar.
@@ -1680,6 +1742,7 @@ fn announcement(config: &GossipEmitConfig, sequence: u64) -> Option<GossipMessag
     for (model, skill) in &config.skills {
         payload = payload.with_skill(model, skill.as_str());
     }
+    payload = payload.with_role(config.role.as_wire());
     // Firmar es lo último: `sign` fija `public_key` en el anuncio, y la clave pública entra en
     // los bytes canónicos. Firmar antes produciría una firma que no verifica ni contra sí misma.
     if let Some(signer) = config.signer.as_deref() {
