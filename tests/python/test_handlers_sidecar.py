@@ -4,10 +4,16 @@ from __future__ import annotations
 
 import base64
 import json
+import os
+import socket
+import subprocess
+import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
@@ -188,3 +194,44 @@ def test_una_libreria_que_falta_es_la_razon_que_se_publica(
     monkeypatch.setattr(modelos.importlib, "import_module", sin_nada)
     with pytest.raises(ModeloNoDisponibleError, match="the library `torch` needed by"):
         modelos.runner_para(tipo)
+
+
+def test_started_as_its_command_a_model_that_cannot_load_is_a_503_and_not_a_closed_socket() -> None:
+    """The sidecar as an operator starts it, asked for a model the holder has not accepted."""
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[2] / "python")
+    env.pop("HECATE_HANDLER_TRUST_REMOTE_CODE", None)
+    process = subprocess.Popen(
+        [sys.executable, "-m", "hecate.handlers.sidecar", "--port", str(port)],
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        base = f"http://127.0.0.1:{port}"
+        limit = time.monotonic() + 30
+        while True:
+            try:
+                urllib.request.urlopen(f"{base}/health", timeout=1).close()
+                break
+            except OSError:
+                assert time.monotonic() < limit, "the sidecar did not start"
+                time.sleep(0.1)
+        request = urllib.request.Request(
+            f"{base}/v1/handle",
+            data=json.dumps({"tipo": "LAM", "texto": "pick it up", "imagen_b64": "AAAA"}).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        with pytest.raises(urllib.error.HTTPError) as refused:
+            urllib.request.urlopen(request, timeout=10)
+        assert refused.value.code == 503
+        reason = json.loads(refused.value.read())["error"]
+        assert "HECATE_HANDLER_TRUST_REMOTE_CODE" in reason, reason
+        with urllib.request.urlopen(f"{base}/health", timeout=5) as health:
+            assert json.loads(health.read())["tipos"]["LAM"].startswith("no_disponible")
+    finally:
+        process.kill()
+        process.wait(timeout=10)

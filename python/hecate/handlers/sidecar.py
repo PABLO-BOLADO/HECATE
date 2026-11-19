@@ -212,4 +212,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Run as `python -m hecate.handlers.sidecar` this file is the module `__main__`, and the
+    # runners import `hecate.handlers.sidecar`: the same file loaded twice, with two classes
+    # called `ModeloNoDisponibleError`. The one a runner raised was not the one `manejar`
+    # catches, so a model that could not be loaded closed the connection with a traceback
+    # instead of answering 503 with the reason. The server is taken from the module by its name.
+    from hecate.handlers.sidecar import main as _main
+
+    raise SystemExit(_main())
