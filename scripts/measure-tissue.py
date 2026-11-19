@@ -583,6 +583,7 @@ def main() -> int:
                         "hit": bool(status == 200 and judge(task, text)),
                         "text": text,
                         "tokens": reply.get("tokens"),
+                        "confidence": reply.get("confianza"),
                         "latency_ms": reply.get("latency_ms"),
                         "served_by": reply.get("served_by"),
                         "composition": report.get("composition"),
