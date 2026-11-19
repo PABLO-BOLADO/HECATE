@@ -251,7 +251,7 @@ impl LibroDeRevision {
 }
 
 mod tissue_path;
-pub use tissue_path::{TissueLedger, TissueMode};
+pub use tissue_path::{Introduction, TissueLedger, TissueMode};
 
 /// Ruta que atiende continuaciones.
 pub const COMPLETIONS_PATH: &str = "/v1/completions";

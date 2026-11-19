@@ -129,6 +129,13 @@ its file, counts the context of every slot, and gives a cell the slots that fit 
 of the memory. Two 3-billion-parameter cells then share a 6 GB accelerator; a machine that runs
 one cell alone is told to raise `--memory-share`.
 
+**A machine is asked whether it is ready before a cell is started on it.** `up` does a dozen
+things in a row and stops at the first that fails: on a board, the first day, that is a dozen
+starts. `hecate-node check` takes the options of `up`, starts nothing and says a line for each
+thing a cell needs: the accelerator, the engine, the model that would be served and how, the
+doors, and whether the cells it is told about answer and say who they are. Each failure says
+what to do.
+
 **A review whose result is used.** The review of earlier rounds asked a second cell after
 answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
 low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left

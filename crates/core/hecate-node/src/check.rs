@@ -1,0 +1,437 @@
+//! `hecate-node check`: what would stop a cell from starting on this machine, said before it is
+//! started.
+//!
+//! # Why it exists
+//!
+//! `up` does a dozen things in a row and stops at the first that fails. On a machine that has
+//! never run a cell —a board, the first day— that is a dozen starts, each ending in one line.
+//! This command looks at all of it without starting anything and says, one line each, what is
+//! there and what is missing: the machine, the engine, the models and which one would be served
+//! and how, whether the door can be opened, and whether the cells this one is told about can be
+//! reached and say who they are.
+//!
+//! ```text
+//! hecate-node check --models-dir ~/models --engine ~/llama.cpp/build/bin/llama-server \
+//!     --token "$TOKEN" --ingress-seed http://192.168.1.20:8080
+//! ```
+//!
+//! It takes the options of `up` and reads them the same way. It exits with a failure when
+//! something a cell needs is missing, so that it can gate a script.
+
+use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+use crate::par;
+use crate::up;
+
+/// One line of the report.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Line {
+    /// Whether what was looked at is in order. `None`: said for information, nothing to pass.
+    pub ok: Option<bool>,
+    /// What was looked at.
+    pub what: String,
+    /// What was found, and what to do about it when it is not in order.
+    pub found: String,
+}
+
+impl Line {
+    fn pass(what: &str, found: impl Into<String>) -> Self {
+        Self {
+            ok: Some(true),
+            what: what.to_owned(),
+            found: found.into(),
+        }
+    }
+
+    fn fail(what: &str, found: impl Into<String>) -> Self {
+        Self {
+            ok: Some(false),
+            what: what.to_owned(),
+            found: found.into(),
+        }
+    }
+
+    fn note(what: &str, found: impl Into<String>) -> Self {
+        Self {
+            ok: None,
+            what: what.to_owned(),
+            found: found.into(),
+        }
+    }
+
+    /// The line as it is printed.
+    #[must_use]
+    pub fn render(&self) -> String {
+        let mark = match self.ok {
+            Some(true) => "ok  ",
+            Some(false) => "FAIL",
+            None => "    ",
+        };
+        format!("{mark}  {:<10} {}", self.what, self.found)
+    }
+}
+
+/// Whether a report has a line that fails.
+#[must_use]
+pub fn failed(lines: &[Line]) -> bool {
+    lines.iter().any(|line| line.ok == Some(false))
+}
+
+/// The address a flag names, or its default, and whether it can be bound right now.
+fn door(args: &[String], flag: &str, default: &str) -> Line {
+    let raw = crate::value(args, flag).unwrap_or(default);
+    match raw.parse::<SocketAddr>() {
+        Err(_) => Line::fail("door", format!("{flag} {raw}: not an address (host:port)")),
+        Ok(address) => match std::net::TcpListener::bind(address) {
+            Ok(_) => Line::pass("door", format!("{flag} {address} can be opened")),
+            Err(error) => Line::fail(
+                "door",
+                format!(
+                    "{flag} {address} cannot be opened ({error}): another process holds it, or \
+                     choose another port"
+                ),
+            ),
+        },
+    }
+}
+
+/// What the engine binary says of itself, if it runs at all.
+fn engine(binary: &Path) -> Line {
+    match Command::new(binary)
+        .arg("--version")
+        .stdin(Stdio::null())
+        .output()
+    {
+        Ok(output) => {
+            let said = String::from_utf8_lossy(&output.stderr).into_owned()
+                + &String::from_utf8_lossy(&output.stdout);
+            let first = said
+                .lines()
+                .find(|line| !line.trim().is_empty())
+                .unwrap_or("it ran and said nothing")
+                .trim()
+                .to_owned();
+            Line::pass("engine", format!("{}: {first}", binary.display()))
+        }
+        Err(error) => Line::fail(
+            "engine",
+            format!(
+                "{} does not run ({error}): pass --engine <path to llama-server> or set {}",
+                binary.display(),
+                up::ENGINE_VARIABLE
+            ),
+        ),
+    }
+}
+
+/// The seeds of the command line: every address a cell is told about.
+fn seeds(args: &[String]) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut rest = args.iter();
+    while let Some(arg) = rest.next() {
+        if arg == "--ingress-seed"
+            && let Some(raw) = rest.next()
+        {
+            // `name=url,model,…` or the address alone.
+            let url = raw.split_once('=').map_or(raw.as_str(), |(_, rest)| rest);
+            found.push(url.split(',').next().unwrap_or(url).trim().to_owned());
+        }
+    }
+    found
+}
+
+/// Asks the cell at `base` who it is, with the token this process was given.
+async fn seed(base: &str) -> Line {
+    let Ok(endpoint) = par::Endpoint::parse(&format!("{base}/health")) else {
+        return Line::fail("seed", format!("{base}: not an address (http://host:port)"));
+    };
+    let began = Instant::now();
+    match par::get(&endpoint, Duration::from_secs(5)).await {
+        Err(error) => Line::fail(
+            "seed",
+            format!(
+                "{base} does not answer ({error}): is the cell up, is its door on the network \
+                 (--ingress 0.0.0.0:…), does a firewall let the port in?"
+            ),
+        ),
+        Ok(reply) if reply.status != 200 => {
+            Line::fail("seed", format!("{base} answered {}", reply.status))
+        }
+        Ok(reply) => match crate::ingress::Introduction::read(&reply.body) {
+            Ok(cell) => Line::pass(
+                "seed",
+                format!(
+                    "{base} is `{}`, serving {} ({} ms)",
+                    cell.node,
+                    cell.model,
+                    began.elapsed().as_millis()
+                ),
+            ),
+            Err(reason) => Line::fail("seed", format!("{base}: {reason}")),
+        },
+    }
+}
+
+/// The model `up` would serve with these options, and how.
+fn model(args: &[String], accelerator: up::Accelerator, free_ram_gib: f64) -> Vec<Line> {
+    let share = crate::value(args, "--memory-share")
+        .and_then(|raw| raw.parse::<f64>().ok())
+        .filter(|share| *share > 0.0 && *share <= 1.0)
+        .unwrap_or(up::DEFAULT_MEMORY_SHARE);
+    let asked_slots = crate::value(args, "--engine-slots").and_then(|raw| raw.parse::<u32>().ok());
+    let slots = asked_slots.unwrap_or(up::DEFAULT_ENGINE_SLOTS);
+    let named = crate::value(args, "--model");
+    let models = if let Some(path) = named.map(Path::new).filter(|path| path.is_file()) {
+        up::model_at(path).into_iter().collect()
+    } else {
+        let Some(directory) = crate::value(args, "--models-dir")
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os(up::MODELS_VARIABLE).map(PathBuf::from))
+        else {
+            return vec![Line::fail(
+                "models",
+                format!(
+                    "no directory named: pass --models-dir <dir> or set {}",
+                    up::MODELS_VARIABLE
+                ),
+            )];
+        };
+        let found = up::models_in(&directory);
+        if found.is_empty() {
+            return vec![Line::fail(
+                "models",
+                format!("{} holds no .gguf file", directory.display()),
+            )];
+        }
+        match named {
+            Some(wanted) => match up::find_model(wanted, &found) {
+                Ok(index) => vec![found[index].clone()],
+                Err(reason) => return vec![Line::fail("models", reason)],
+            },
+            None => found,
+        }
+    };
+    let mut lines = vec![Line::note(
+        "models",
+        format!(
+            "{} to choose from: {}",
+            models.len(),
+            models
+                .iter()
+                .map(|model| format!("{} ({:.1} GiB)", model.name, model.gib))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+    )];
+    // The same two rules `up` applies: a named model is served even beyond the cell's share
+    // and takes the slots that fit inside it; an unnamed one is chosen inside the share.
+    let chosen = if named.is_some() {
+        up::choose_named(
+            &models[0],
+            accelerator,
+            free_ram_gib,
+            share,
+            slots,
+            asked_slots.is_some(),
+        )
+        .map(|(placement, with)| (0, placement, with))
+    } else {
+        up::choose_model_and_slots(
+            &models,
+            accelerator,
+            free_ram_gib,
+            share,
+            slots,
+            asked_slots.is_none(),
+        )
+    };
+    match chosen {
+        None => lines.push(Line::fail(
+            "model",
+            format!(
+                "none fits in {:.0} % of the free memory: name a smaller one with --model, or \
+                 raise --memory-share",
+                share * 100.0
+            ),
+        )),
+        Some((index, placement, with)) => {
+            let model = &models[index];
+            let shape = if model.shape.is_some() {
+                "its file states its shape"
+            } else {
+                "its file does not state its shape: judged by its size"
+            };
+            lines.push(Line::pass(
+                "model",
+                format!(
+                    "{} would be served {} with {with} slot(s), needing {:.1} GiB ({shape})",
+                    model.name,
+                    match placement {
+                        up::Placement::Gpu => "on the accelerator",
+                        up::Placement::Cpu => "on the processor",
+                    },
+                    up::required_gib_with(model, with)
+                ),
+            ));
+            if placement == up::Placement::Cpu && accelerator != up::Accelerator::None {
+                lines.push(Line::note(
+                    "model",
+                    "it does not fit on the accelerator: expect a slow cell".to_owned(),
+                ));
+            }
+        }
+    }
+    lines
+}
+
+/// Everything the command looks at, in order.
+pub async fn report(args: &[String]) -> Vec<Line> {
+    let hardware = mesh_profiler::detect();
+    let accelerator = up::accelerator();
+    let mut lines = vec![Line::note(
+        "machine",
+        format!(
+            "{}, {:.1} GiB of memory free, accelerator: {}",
+            hardware.cpu_brand,
+            hardware.ram_available_gb,
+            match accelerator {
+                up::Accelerator::Dedicated(free) => format!("its own memory, {free:.1} GiB free"),
+                up::Accelerator::Shared => "shares the system memory".to_owned(),
+                up::Accelerator::None =>
+                    "none found: the model will run on the processor".to_owned(),
+            }
+        ),
+    )];
+    lines.push(match crate::lan_address() {
+        Some(address) => Line::pass(
+            "network",
+            format!("this machine is {address} on its network: what its peers will call"),
+        ),
+        None => Line::fail(
+            "network",
+            "this machine has no address on a network: other cells cannot reach it".to_owned(),
+        ),
+    });
+    let remote =
+        crate::value(args, "--cell").is_some_and(|kind| kind.eq_ignore_ascii_case("remote"));
+    if !remote && crate::value(args, "--cell").is_none() {
+        lines.push(engine(&up::engine_binary(args)));
+        lines.extend(model(args, accelerator, hardware.ram_available_gb));
+    }
+    lines.push(door(args, "--ingress", "0.0.0.0:8080"));
+    lines.push(door(args, "--listen", "127.0.0.1:17010"));
+    lines.push(
+        if crate::value(args, "--token").is_some() || std::env::var_os("HECATE_TOKEN").is_some() {
+            Line::pass(
+                "token",
+                "one is given: every cell of the tissue has to hold the same".to_owned(),
+            )
+        } else {
+            Line::note(
+                "token",
+                "none: this cell will answer any host that can reach its door (--token)".to_owned(),
+            )
+        },
+    );
+    let told = seeds(args);
+    if told.is_empty() {
+        lines.push(Line::note(
+            "seed",
+            "none: this cell starts a tissue of its own (--ingress-seed http://host:port joins one)"
+                .to_owned(),
+        ));
+    }
+    for base in told {
+        lines.push(seed(&base).await);
+    }
+    lines
+}
+
+/// `hecate-node check`.
+///
+/// # Errors
+/// When something a cell needs is missing: the report says what.
+pub async fn check(args: &[String]) -> crate::CliResult {
+    let token = crate::value(args, "--token")
+        .map(str::to_owned)
+        .or_else(|| std::env::var("HECATE_TOKEN").ok());
+    let _ = par::configurar(par::ClienteDePares::default().con_token(token));
+    let lines = report(args).await;
+    for line in &lines {
+        println!("{}", line.render());
+    }
+    if failed(&lines) {
+        return Err("this machine is not ready to be a cell: see the lines marked FAIL".into());
+    }
+    println!("\nready: `hecate-node up` with the same options starts the cell");
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::*;
+
+    fn words(line: &str) -> Vec<String> {
+        line.split_whitespace().map(str::to_owned).collect()
+    }
+
+    #[test]
+    fn the_seeds_of_a_command_line_are_read_in_both_forms() {
+        assert_eq!(
+            seeds(&words(
+                "--ingress-seed http://a:8080 --token t --ingress-seed b=http://b:8081,model,role:reserve"
+            )),
+            ["http://a:8080", "http://b:8081"]
+        );
+        assert!(seeds(&words("--token t")).is_empty());
+    }
+
+    #[test]
+    fn a_door_that_is_taken_and_an_address_that_is_not_one_fail_and_say_why() {
+        let held = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let taken = held.local_addr().expect("address").to_string();
+        let line = door(
+            &words(&format!("--ingress {taken}")),
+            "--ingress",
+            "0.0.0.0:8080",
+        );
+        assert_eq!(line.ok, Some(false), "{line:?}");
+        assert!(line.found.contains("cannot be opened"), "{line:?}");
+        drop(held);
+        let free = door(
+            &words(&format!("--ingress {taken}")),
+            "--ingress",
+            "0.0.0.0:8080",
+        );
+        assert_eq!(free.ok, Some(true), "{free:?}");
+        let nonsense = door(&words("--ingress nowhere"), "--ingress", "0.0.0.0:8080");
+        assert_eq!(nonsense.ok, Some(false));
+    }
+
+    #[test]
+    fn an_engine_that_is_not_there_and_models_that_are_not_there_fail_with_what_to_do() {
+        let line = engine(Path::new("/no/such/llama-server"));
+        assert_eq!(line.ok, Some(false));
+        assert!(line.found.contains("--engine"), "{line:?}");
+
+        let empty = std::env::temp_dir().join(format!("hecate-check-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&empty);
+        let lines = model(
+            &words(&format!("--models-dir {}", empty.display())),
+            up::Accelerator::None,
+            16.0,
+        );
+        assert!(failed(&lines), "{lines:?}");
+        assert!(lines[0].found.contains("holds no .gguf"), "{lines:?}");
+        let _ = std::fs::remove_dir_all(&empty);
+
+        assert!(failed(&[Line::pass("a", "b"), Line::fail("c", "d")]));
+        assert!(!failed(&[Line::pass("a", "b"), Line::note("c", "d")]));
+        assert_eq!(Line::fail("door", "shut").render(), "FAIL  door       shut");
+    }
+}

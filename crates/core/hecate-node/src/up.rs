@@ -202,6 +202,41 @@ pub fn choose_model_and_slots(
     largest_within(free_ram_gib * share).map(|(index, with)| (index, placement, with))
 }
 
+/// Where a model the operator **named** runs, and with how many slots.
+///
+/// A named model is served even beyond the cell's share of the memory; its slots are not. The
+/// cell takes as many as fit **inside its share**, and when none does, one, with whatever
+/// memory that takes. Started first on an empty accelerator, a cell that took four slots
+/// because they fitted left the next cell no room: measured, the second cell went to the
+/// processor and ran five times slower. With `slots_asked`, the operator's number stands and
+/// only where the model runs is decided. `None` when the model fits nowhere.
+#[must_use]
+pub fn choose_named(
+    model: &ModelFile,
+    accelerator: Accelerator,
+    free_ram_gib: f64,
+    share: f64,
+    slots: u32,
+    slots_asked: bool,
+) -> Option<(Placement, u32)> {
+    let one = std::slice::from_ref(model);
+    if slots_asked {
+        return choose_model_and_slots(one, accelerator, free_ram_gib, 1.0, slots, false)
+            .map(|(_, placement, with)| (placement, with));
+    }
+    choose_model_and_slots(one, accelerator, free_ram_gib, share, slots, true)
+        .filter(|(_, placement, _)| *placement == Placement::Gpu)
+        .or_else(|| choose_model_and_slots(one, accelerator, free_ram_gib, 1.0, 1, true))
+        // On the processor the slots cost system memory, which is not what was short.
+        .map(|(_, placement, with)| {
+            if placement == Placement::Cpu {
+                (placement, slots)
+            } else {
+                (placement, with)
+            }
+        })
+}
+
 /// Finds a model by the name the operator gave: a path to a file, or a name in the directory.
 ///
 /// A name matches a file whose [`model_name`] is equal to it or starts with it, so `llama-3.2-3b`
@@ -492,8 +527,22 @@ fn passed_node_id(passed: &[String], default: &str) -> String {
         .collect()
 }
 
+/// The model at `path`, as `up` sees a file the operator named. `None` if it cannot be read.
+#[must_use]
+pub fn model_at(path: &Path) -> Option<ModelFile> {
+    let bytes = std::fs::metadata(path).ok()?.len();
+    #[allow(clippy::cast_precision_loss)]
+    let gib = bytes as f64 / mesh_profiler::detect::BYTES_PER_GIB;
+    Some(ModelFile {
+        path: path.to_path_buf(),
+        name: model_name(path),
+        gib,
+        shape: crate::gguf::shape_of(path),
+    })
+}
+
 /// The GGUF files of a directory, sorted by name.
-fn models_in(directory: &Path) -> Vec<ModelFile> {
+pub fn models_in(directory: &Path) -> Vec<ModelFile> {
     let Ok(entries) = std::fs::read_dir(directory) else {
         return Vec::new();
     };
@@ -527,7 +576,7 @@ fn models_in(directory: &Path) -> Vec<ModelFile> {
 /// A discrete NVIDIA card answers `nvidia-smi` with the memory that is free now. A Jetson has no
 /// `nvidia-smi` that answers that query and says what it is in `/etc/nv_tegra_release`; its GPU
 /// shares the system memory. Anything else is "none": the engine runs on the processor.
-fn accelerator() -> Accelerator {
+pub fn accelerator() -> Accelerator {
     let free = Command::new("nvidia-smi")
         .args(["--query-gpu=memory.free", "--format=csv,noheader,nounits"])
         .output()
@@ -551,7 +600,7 @@ fn accelerator() -> Accelerator {
 }
 
 /// The engine binary: `--engine`, the environment, or `llama-server` on the path.
-fn engine_binary(args: &[String]) -> PathBuf {
+pub fn engine_binary(args: &[String]) -> PathBuf {
     crate::value(args, "--engine")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os(ENGINE_VARIABLE).map(PathBuf::from))
@@ -970,29 +1019,16 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             asked_slots.is_none(),
         )
     };
-    // A model the operator named is served even beyond the cell's share of the memory; its
-    // slots are not. The cell first takes as many as fit **inside its share**, and when none
-    // does, one, with whatever memory that takes. Started first on an empty accelerator, a cell
-    // that took four slots because they fitted left the next cell no room: measured, the
-    // second cell went to the processor and ran five times slower.
     let pick_named = |model: &ModelFile| {
-        let one = std::slice::from_ref(model);
-        if asked_slots.is_some() {
-            return pick(one, 1.0);
-        }
-        pick(one, share)
-            .filter(|(_, placement, _)| *placement == Placement::Gpu)
-            .or_else(|| {
-                choose_model_and_slots(one, accelerator, hardware.ram_available_gb, 1.0, 1, true)
-            })
-            // On the processor the slots cost system memory, which is not what was short.
-            .map(|(index, placement, slots)| {
-                if placement == Placement::Cpu {
-                    (index, placement, wanted_slots)
-                } else {
-                    (index, placement, slots)
-                }
-            })
+        choose_named(
+            model,
+            accelerator,
+            hardware.ram_available_gb,
+            share,
+            wanted_slots,
+            asked_slots.is_some(),
+        )
+        .map(|(placement, slots)| (0_usize, placement, slots))
     };
 
     // The model: a file the operator names, or one chosen from the directory.
@@ -1668,6 +1704,36 @@ mod tests {
             )),
             None,
             "and no instruction means none"
+        );
+        // A model the operator named: its slots stay inside the cell's share of the memory.
+        let llama = ModelFile {
+            shape: Some(crate::gguf::Shape {
+                blocks: 28,
+                width: 3072,
+                heads: 24,
+                heads_kv: 8,
+            }),
+            ..model("llama", 1.9)
+        };
+        assert_eq!(
+            choose_named(&llama, Accelerator::Dedicated(5.7), 32.0, 0.5, 4, false),
+            Some((Placement::Gpu, 1)),
+            "GREEDY if this is four: the next cell would find the accelerator full"
+        );
+        assert_eq!(
+            choose_named(&llama, Accelerator::Dedicated(5.7), 32.0, 0.9, 4, false),
+            Some((Placement::Gpu, 4)),
+            "a machine with one cell gives it the room"
+        );
+        assert_eq!(
+            choose_named(&llama, Accelerator::Dedicated(5.7), 32.0, 0.5, 4, true),
+            Some((Placement::Gpu, 4)),
+            "the operator's number stands"
+        );
+        assert_eq!(
+            choose_named(&llama, Accelerator::Dedicated(1.0), 32.0, 0.5, 4, false),
+            Some((Placement::Cpu, 4)),
+            "on the processor the slots are not what is short"
         );
         // The slots give way before the model does, and before the accelerator is given up.
         let shaped = |name: &str, gib: f64| ModelFile {

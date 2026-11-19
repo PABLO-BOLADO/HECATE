@@ -45,6 +45,34 @@ The judge's sidecar (`scripts/embedding_judge_sidecar.py`) is optional. Without 
 with its fallback and says so under `tissue.judge` in `/health`. To have it, copy `scripts/` next
 to the binary and install its Python dependencies on the board.
 
+## 2 bis · Ask the board whether it is ready
+
+Before starting anything, with the options `up` will be given:
+
+```bash
+~/hecate-node check --models-dir ~/models --engine ~/llama.cpp/build/bin/llama-server     --token "$TOKEN" --ingress-seed http://<laptop-ip>:8080
+```
+
+It starts nothing. It says, a line each, what it found: the machine and its accelerator, the
+address the board has on the network, whether the engine runs, which model would be served,
+where, with how many slots and how much memory, whether the two doors can be opened, and whether
+the laptop answers and says who it is. A line marked `FAIL` says what to do about it, and the
+command exits with a failure. On this laptop it looks like this:
+
+```text
+      machine    Intel(R) Core(TM) Ultra 7 255H, 37.8 GiB of memory free, accelerator: its own memory, 5.7 GiB free
+ok    network    this machine is 192.168.1.160 on its network: what its peers will call
+ok    engine     …/llama-server.exe: version: 0.7.0-dev (build 1, commit 19cce69)
+ok    model      qwen2.5-3b-instruct would be served on the accelerator with 3 slot(s), needing 2.7 GiB (its file states its shape)
+ok    door       --ingress 0.0.0.0:8080 can be opened
+ok    seed       http://…:8080 is `laptop`, serving text-mock (3 ms)
+```
+
+The three things most likely to be wrong the first day each have their line: a seed that does
+not answer (the door of the laptop is not on the network, or its firewall), a seed that answers
+and does not say who it is (the two tokens differ), and a model that would run on the processor
+(it does not fit beside what the board already has in memory).
+
 ## 3 · Start the two cells
 
 On the laptop (PowerShell, once, as administrator, to open the door):

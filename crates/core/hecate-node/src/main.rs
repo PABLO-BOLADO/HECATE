@@ -16,6 +16,7 @@
 mod ask;
 mod cableado;
 mod chat;
+mod check;
 mod gguf;
 mod ingress;
 mod par;
@@ -108,6 +109,7 @@ async fn run(args: &[String]) -> CliResult {
     match args.first().map(String::as_str) {
         Some("serve") => serve(&args[1..]).await,
         Some("up") => up::up(&args[1..]).await,
+        Some("check") => check::check(&args[1..]).await,
         Some("ask") => ask::ask(&args[1..]).await,
         Some("tissue") => ask::tissue(&args[1..]).await,
         Some("orchestrate") => orchestrate(&args[1..]).await,
@@ -155,6 +157,9 @@ SUBCOMANDOS:
                --cell segmentation|concept|action arranca una célula cuyo modelo no
                escribe texto, detrás del sidecar de handlers; con --cell remote, una
                cuyo motor es un servicio remoto (reserva salvo que se diga otra cosa)
+  check        Says, without starting anything, what would stop `up` on this machine: the
+               engine, the models, the memory, the doors, and whether the cells it is told
+               about answer and say who they are (it takes the options of `up`)
   serve        Arranca un nodo del pipeline (control en Rust, datos por gRPC)
   ask          Pregunta al tejido por cualquiera de sus nodos (--node URL o HECATE_NODE)
   tissue       Lista lo que el tejido sirve, visto desde un nodo
