@@ -111,8 +111,9 @@ a few seconds `hecate-node tissue` lists it.
   between a laptop and a board is the first thing to look at; the seed above does not depend on
   it.
 - **A node that is killed leaves its engine running**; the next `up` of the same cell stops it.
-- **What a cell learnt of the others is kept by cell name**, in `~/.hecate/<node-id>-competence.json`.
-  Delete the file when the models of the tissue change: the counts are by node, not by model.
+- **What a cell learnt of the others is kept between runs**, in
+  `~/.hecate/<node-id>-competence.json`, by node and model: a cell that comes back with another
+  model starts unmeasured.
 - **Measuring the tissue across the two machines** is done with nodes that are already running:
   start, on the laptop, a second node on the same engine with `--tissue off` and another port
   (`hecate-node serve … --backend llama_cpp --backend-endpoint http://127.0.0.1:<engine port>`),

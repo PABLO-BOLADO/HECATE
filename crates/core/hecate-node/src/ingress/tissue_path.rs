@@ -104,17 +104,28 @@ pub struct TissueLedger {
     /// Requests in which the reserve was called because the active cells could not settle.
     pub reserve_on_disagreement: AtomicU64,
     /// What is known of each cell from answers that were checked against a reference, by
-    /// `(node, niche)`. The niche `""` is every task, whatever its niche.
-    pub checked: std::sync::Mutex<std::collections::BTreeMap<(String, String), tissue::Checked>>,
+    /// `(node, model, niche)`. The niche `""` is every task, whatever its niche.
+    ///
+    /// The model is part of the key because the answers were the model's: a node that comes
+    /// back serving another model is a cell nobody has checked, and it used to inherit the
+    /// record of the model it replaced.
+    pub checked: std::sync::Mutex<std::collections::BTreeMap<CellAndNiche, tissue::Checked>>,
     /// Where what was checked is kept between runs (`--tissue-memory`). `None`: it is forgotten
     /// when the node stops.
     pub memory: Option<std::path::PathBuf>,
 }
 
+/// A cell and a niche: the node, the model it serves, and the niche (`""`: every task).
+pub type CellAndNiche = (String, String, String);
+
 /// One row of the file a tissue keeps what it learnt in.
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 struct Remembered {
     node: String,
+    /// The model the answers were of. A row written before this field existed has none, and
+    /// matches no cell: it is not known which model it was about.
+    #[serde(default)]
+    model: String,
     #[serde(default)]
     niche: String,
     checked: u32,
@@ -153,7 +164,7 @@ impl TissueLedger {
                     .map_err(|error| format!("--tissue-memory {}: {error}", memory.display()))?;
                 for row in stored.cells {
                     table.insert(
-                        (row.node, row.niche),
+                        (row.node, row.model, row.niche),
                         tissue::Checked {
                             asked: row.checked,
                             right: row.right.min(row.checked),
@@ -187,8 +198,9 @@ impl TissueLedger {
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
                 .iter()
-                .map(|((node, niche), counts)| Remembered {
+                .map(|((node, model, niche), counts)| Remembered {
                     node: node.clone(),
+                    model: model.clone(),
                     niche: niche.clone(),
                     checked: counts.asked,
                     right: counts.right,
@@ -210,32 +222,33 @@ impl TissueLedger {
         }
     }
 
-    /// Counts one proposal of `node` that was compared with a reference, under the niche of the
-    /// task and under "every task".
-    pub fn record_checked(&self, node: &str, niche: Option<&str>, was_right: bool) {
+    /// Counts one proposal of the cell `node` serving `model` that was compared with a
+    /// reference, under the niche of the task and under "every task".
+    pub fn record_checked(&self, node: &str, model: &str, niche: Option<&str>, was_right: bool) {
         let mut checked = self
             .checked
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         for key in [Some(""), niche].into_iter().flatten() {
             checked
-                .entry((node.to_owned(), key.to_owned()))
+                .entry((node.to_owned(), model.to_owned(), key.to_owned()))
                 .or_default()
                 .record(was_right);
         }
     }
 
-    /// The competence of `node` for a task of `niche`: what was checked in that niche when
-    /// there is enough of it, what was checked overall otherwise, `None` when neither is enough.
+    /// The competence of the cell `node` serving `model` for a task of `niche`: what was checked
+    /// in that niche when there is enough of it, what was checked overall otherwise, `None` when
+    /// neither is enough.
     #[must_use]
-    pub fn competence(&self, node: &str, niche: Option<&str>) -> Option<f32> {
+    pub fn competence(&self, node: &str, model: &str, niche: Option<&str>) -> Option<f32> {
         let checked = self
             .checked
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let of = |key: &str| {
             checked
-                .get(&(node.to_owned(), key.to_owned()))
+                .get(&(node.to_owned(), model.to_owned(), key.to_owned()))
                 .and_then(|counts| counts.competence())
         };
         niche.and_then(of).or_else(|| of(""))
@@ -251,9 +264,10 @@ impl TissueLedger {
         Value::Array(
             checked
                 .iter()
-                .map(|((node, niche), counts)| {
+                .map(|((node, model, niche), counts)| {
                     json!({
                         "node": node,
+                        "model": model,
                         "niche": if niche.is_empty() { Value::Null } else { json!(niche) },
                         "checked": counts.asked,
                         "right": counts.right,
@@ -439,7 +453,11 @@ impl IngressState {
                     // tasks, that figure put one of three cells below the floor and the tissue
                     // recruited two cells in 199 of 200 requests. A cell nobody checked is
                     // unmeasured, and an unmeasured cell is always asked.
-                    competence: self.tissue_ledger.competence(&node, niche),
+                    competence: self.tissue_ledger.competence(
+                        &node,
+                        &selection.handle.model_id,
+                        niche,
+                    ),
                     unable: tissue::serves(&self.reads(&node, selection.is_local), needs, wanted),
                     model: selection.handle.model_id.clone(),
                     is_local: selection.is_local,
@@ -742,6 +760,7 @@ impl IngressState {
                 if let Some(cell) = cells.get(proposal.cell) {
                     self.tissue_ledger.record_checked(
                         &cell.node,
+                        &cell.model,
                         niche.as_deref(),
                         tissue::same_answer(&proposal.text, reference),
                     );
@@ -1006,23 +1025,28 @@ mod tests {
         let file = dir.join("deeper").join("competence.json");
 
         let first = TissueLedger::remembering(file.clone()).expect("no file yet: an empty memory");
-        assert_eq!(first.competence("b", None), None);
+        assert_eq!(first.competence("b", "m", None), None);
         for _ in 0..12 {
-            first.record_checked("b", Some("math"), true);
+            first.record_checked("b", "m", Some("math"), true);
         }
-        first.record_checked("c", None, false);
+        first.record_checked("c", "m", None, false);
         first.remember();
 
         let second = TissueLedger::remembering(file.clone()).expect("the file just written");
         assert_eq!(
-            second.competence("b", Some("math")),
-            first.competence("b", Some("math"))
+            second.competence("b", "m", Some("math")),
+            first.competence("b", "m", Some("math"))
         );
         assert!(
-            second.competence("b", None).is_some(),
+            second.competence("b", "m", None).is_some(),
             "twelve checked answers were kept"
         );
         assert_eq!(second.checked_to_json(), first.checked_to_json());
+        assert_eq!(
+            second.competence("b", "another-model", Some("math")),
+            None,
+            "INHERITED: a node that comes back with another model is a cell nobody has checked"
+        );
         assert_eq!(
             second.to_json()["requests"],
             json!(0),
@@ -1039,22 +1063,22 @@ mod tests {
     fn the_ledger_learns_a_competence_from_checked_answers_by_niche_and_overall() {
         let ledger = TissueLedger::default();
         assert_eq!(
-            ledger.competence("b", Some("math")),
+            ledger.competence("b", "m", Some("math")),
             None,
             "nobody was checked"
         );
         for _ in 0..10 {
-            ledger.record_checked("b", Some("math"), true);
-            ledger.record_checked("b", None, false);
+            ledger.record_checked("b", "m", Some("math"), true);
+            ledger.record_checked("b", "m", None, false);
         }
         // In its niche: ten right of ten. Overall: ten right of twenty.
-        let in_niche = ledger.competence("b", Some("math")).expect("measured");
-        let overall = ledger.competence("b", None).expect("measured");
+        let in_niche = ledger.competence("b", "m", Some("math")).expect("measured");
+        let overall = ledger.competence("b", "m", None).expect("measured");
         assert!((in_niche - 11.0 / 12.0).abs() < 1e-6, "{in_niche}");
         assert!((overall - 0.5).abs() < 1e-6, "{overall}");
         // A niche that was never checked falls back to what is known overall.
-        assert_eq!(ledger.competence("b", Some("code")), Some(overall));
-        assert_eq!(ledger.competence("c", None), None);
+        assert_eq!(ledger.competence("b", "m", Some("code")), Some(overall));
+        assert_eq!(ledger.competence("c", "m", None), None);
         let published = ledger.checked_to_json();
         assert_eq!(published.as_array().map(Vec::len), Some(2), "{published}");
         assert_eq!(published[0]["niche"], Value::Null);
