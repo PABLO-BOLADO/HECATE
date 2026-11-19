@@ -465,6 +465,31 @@ mod tests {
         ] }] });
         assert_eq!(parse(&only).expect("an image alone").images.len(), 1);
 
+        // The kind of answer wanted, in the standard's own field.
+        let asks = |kinds: Value| {
+            parse(&json!({ "modalities": kinds, "messages": [{ "role": "user", "content": "x" }] }))
+        };
+        assert_eq!(request.wants, None, "nobody asked for anything but words");
+        assert_eq!(asks(json!(["text"])).expect("text").wants, None);
+        assert_eq!(
+            asks(json!(["mask"])).expect("a mask").wants.as_deref(),
+            Some("mask")
+        );
+        assert_eq!(
+            asks(json!(["text", "Vector"]))
+                .expect("text and a vector")
+                .wants
+                .as_deref(),
+            Some("vector")
+        );
+        assert_eq!(asks(Value::Null).expect("null is absent").wants, None);
+        assert!(
+            asks(json!(["mask", "vector"])).is_err(),
+            "one kind at a time"
+        );
+        assert!(asks(json!(["hologram"])).is_err(), "a kind nobody knows");
+        assert!(asks(json!("mask")).is_err(), "a list is expected");
+
         let audio = json!({ "messages": [{ "role": "user", "content": [
             { "type": "input_audio", "input_audio": { "data": "AAAA" } },
         ] }] });
