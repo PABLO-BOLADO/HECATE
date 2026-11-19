@@ -215,3 +215,41 @@ async fn un_sidecar_apagado_es_un_error_de_transporte() {
         Err(BackendError::Transport(_))
     ));
 }
+
+#[tokio::test]
+async fn a_request_of_the_tissue_hands_the_handler_the_image_it_carries() {
+    let (direccion, cuerpos) = sidecar_falso().await;
+    let backend = from_kind(
+        BackendKind::PyTorch,
+        &format!("http://{direccion}/SAM"),
+        PLAZO,
+    )
+    .expect("a segmentation cell is built from its endpoint");
+    let imagen = base64(&[0x89_u8, b'P', b'N', b'G', 9, 8, 7]);
+    let carried = format!("data:image/png;base64,{imagen}");
+
+    let respuesta = backend
+        .complete(CompletionRequest::greedy("0.25, 0.75", 8).con_imagenes(&[carried]))
+        .await
+        .expect("the segmentation handler answers");
+    assert!(respuesta.text.starts_with("The mask covers 3 of 4 pixels"));
+    {
+        let cuerpos = cuerpos.lock().expect("lock");
+        assert_eq!(
+            cuerpos[0]["imagen_b64"], imagen,
+            "NO IMAGE: the cell was asked about a picture it was never given"
+        );
+        assert_eq!(cuerpos[0]["texto"], "0.25, 0.75");
+    }
+
+    // An image that is only an address is refused with the reason, and nothing is sent.
+    let error = backend
+        .complete(
+            CompletionRequest::greedy("0.5, 0.5", 8)
+                .con_imagenes(&[String::from("https://example.org/cat.png")]),
+        )
+        .await
+        .expect_err("a handler does not fetch");
+    assert!(matches!(error, BackendError::Config(_)), "{error:?}");
+    assert_eq!(cuerpos.lock().expect("lock").len(), 1);
+}

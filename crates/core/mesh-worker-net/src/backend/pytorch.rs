@@ -133,14 +133,31 @@ impl PyTorchSidecar {
         &self,
         entrada: &EntradaDeHandler,
     ) -> Result<SalidaDeHandler, BackendError> {
+        let codificada = entrada.imagen.as_deref().map(base64);
+        self.enviar(
+            entrada.texto.as_deref(),
+            codificada.as_deref(),
+            entrada.vector.as_deref(),
+        )
+        .await
+    }
+
+    /// The exchange itself, with the image already in base64: a request of the tissue carries
+    /// its image that way, and decoding it to encode it again would be work for nothing.
+    async fn enviar(
+        &self,
+        texto: Option<&str>,
+        imagen_b64: Option<&str>,
+        vector: Option<&[f64]>,
+    ) -> Result<SalidaDeHandler, BackendError> {
         let mut cuerpo = serde_json::json!({ "tipo": self.tipo });
-        if let Some(texto) = &entrada.texto {
+        if let Some(texto) = texto {
             cuerpo["texto"] = serde_json::json!(texto);
         }
-        if let Some(imagen) = &entrada.imagen {
-            cuerpo["imagen_b64"] = serde_json::json!(base64(imagen));
+        if let Some(imagen) = imagen_b64 {
+            cuerpo["imagen_b64"] = serde_json::json!(imagen);
         }
-        if let Some(vector) = &entrada.vector {
+        if let Some(vector) = vector {
             cuerpo["vector"] = serde_json::json!(vector);
         }
         let respuesta = post_json(&self.endpoint, &cuerpo.to_string(), self.timeout).await?;
@@ -165,19 +182,26 @@ impl InferenceBackend for PyTorchSidecar {
         &self.url
     }
 
-    /// A text request: the prompt is the handler's `texto`. A type that needs an image refuses
-    /// it with its own reason (`400`), which reaches the caller as it is; an image travels
-    /// through [`PyTorchSidecar::manejar`].
+    /// A request of the tissue: the prompt is the handler's `texto` and the first image of the
+    /// request is its image. A type that needs an image and is given none refuses with its own
+    /// reason (`400`), which reaches the caller as it is.
+    ///
+    /// # Why the image is read here
+    ///
+    /// This method used to send the prompt alone. A segmentation or an action cell started as a
+    /// node therefore never saw the picture a request carried: it answered `400 … needs the
+    /// bytes of an image` to every question, and the only way to hand it one was to call
+    /// [`PyTorchSidecar::manejar`] from a test. The types were built and could not be asked.
     async fn complete(
         &self,
         request: CompletionRequest,
     ) -> Result<CompletionResponse, BackendError> {
-        let salida = self
-            .manejar(&EntradaDeHandler {
-                texto: Some(request.prompt),
-                ..EntradaDeHandler::default()
-            })
-            .await?;
+        let imagen = request
+            .images
+            .first()
+            .map(|url| carried_image(url))
+            .transpose()?;
+        let salida = self.enviar(Some(&request.prompt), imagen, None).await?;
         Ok(CompletionResponse {
             text: salida.texto,
             // A handler does not generate tokens: there is no count to report and no
@@ -216,6 +240,24 @@ impl InferenceBackend for PyTorchSidecar {
             ))),
         }
     }
+}
+
+/// The base64 of an image a request carries inside itself (`data:image/png;base64,…`).
+///
+/// # Errors
+/// [`BackendError::Config`] for an image given as an address: a handler reads bytes, and this
+/// adapter does not go out to fetch what a request points at.
+fn carried_image(url: &str) -> Result<&str, BackendError> {
+    url.strip_prefix("data:")
+        .and_then(|rest| rest.split_once(";base64,"))
+        .map(|(_, payload)| payload)
+        .filter(|payload| !payload.is_empty())
+        .ok_or_else(|| {
+            BackendError::Config(String::from(
+                "a handler cell reads an image carried in the request (a `data:` URL in \
+                 base64), not an address",
+            ))
+        })
 }
 
 const ALFABETO: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
