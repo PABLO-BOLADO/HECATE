@@ -183,7 +183,7 @@ def construir() -> dict[str, object]:
             [float(valor) for valor in medido["corridas"]], float(medido["tokens_por_s"])
         ),
         "formula": {
-            "ronda_actual": int(formula.RONDA_ACTUAL),  # type: ignore[attr-defined]
+            "ronda_actual": int(formula.RONDA_DE_LA_MEDICION),  # type: ignore[attr-defined]
             "items_ponderados": len(formula.PESOS),  # type: ignore[attr-defined]
             "suma_de_pesos": round(sum(formula.PESOS.values()), 6),  # type: ignore[attr-defined]
         },

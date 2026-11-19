@@ -86,7 +86,7 @@ def test_la_fuente_nombra_el_artefacto_de_la_ronda_vigente(
 ) -> None:
     """Cada item del contrato publica una fuente cuyo sufijo de version es el de `RONDA_ACTUAL`."""
     modulo = _modulo()
-    vigente = f"v{modulo.RONDA_ACTUAL}"
+    vigente = f"v{modulo.RONDA_DE_LA_MEDICION}"
     faltan = [c for c in DEL_CONTRATO if c not in medidas]
     assert not faltan, f"la medicion no cubre estos items: {faltan}"
 
@@ -124,7 +124,7 @@ def test_no_hay_dos_mediciones_del_mismo_contrato_en_el_artefacto(
 def test_el_artefacto_de_la_ronda_vigente_existe() -> None:
     """Si el artefacto de la ronda no existe, la medicion no se cobra: cero, no un viejo."""
     modulo = _modulo()
-    ruta = RAIZ / "examples" / f"calidad-banco-v{modulo.RONDA_ACTUAL}-analisis.json"
+    ruta = RAIZ / "examples" / f"calidad-banco-v{modulo.RONDA_DE_LA_MEDICION}-analisis.json"
     assert ruta.is_file(), (
         f"falta {ruta.name}: sin el artefacto de la ronda vigente la formula no puede describir "
         "el producto que se ejecuta"

@@ -85,11 +85,11 @@ def test_el_artefacto_se_usa_solo_si_es_de_la_ronda_vigente() -> None:
     modulo = _modulo()
     ronda_del_artefacto = modulo.ronda_del_artefacto_de_throughput()
     valor = modulo.throughput_en_tokens_por_segundo(0.5534, 28.60)
-    if ronda_del_artefacto != modulo.RONDA_ACTUAL:
+    if ronda_del_artefacto != modulo.RONDA_DE_LA_MEDICION:
         assert valor == 0.5534 * 28.60, (
             f"el artefacto es de la ronda {ronda_del_artefacto} y la vigente es "
-            f"{modulo.RONDA_ACTUAL}, así que la función tenía que convertir con sus argumentos "
-            f"y devolvió {valor}"
+            f"{modulo.RONDA_DE_LA_MEDICION}, así que la función tenía que convertir con "
+            f"sus argumentos y devolvió {valor}"
         )
 
 

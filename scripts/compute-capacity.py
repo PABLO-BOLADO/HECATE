@@ -296,10 +296,41 @@ ORDEN_DIMENSIONES = (
 #: capacidad** (solo en `margen_por_antiguedad` del JSON), asi que la cifra no se mueve: lo que se
 #: corrige es la antiguedad publicada, no el resultado.
 #:
-#: La constante sigue escrita a mano porque derivarla del arbol exigiria que `rounds/v<N>/` exista
-#: para cada ronda, y las anteriores a la 93 no lo tienen. Se declara como deuda en el tablero: el
-#: dia que todas las rondas tengan libro, se deriva y la constante desaparece.
-RONDA_ACTUAL = 94
+#: Ronda en la que se midio **el contrato** cuyos artefactos lee la formula (R159, R211).
+#:
+#: Es una constante a proposito y **no** es la ronda vigente: `calidad-banco-v94-analisis.json` y
+#: `throughput-v94.json` describen el producto de la ronda 94, y seguir leyendolos es correcto hasta
+#: que una medicion nueva los sustituya (R123: el artefacto superado se marca, no se borra).
+#:
+#: **El defecto que separa esta constante de `RONDA_VIGENTE` (ronda 103).** Hasta aqui una sola
+#: `RONDA_ACTUAL` hacia las dos cosas —elegir el artefacto y calcular la antiguedad— y se quedo
+#: clavada en 94 con el arbol en la 103: cada item medido en la 94 publicaba `antiguedad: 0`,
+#: nueve rondas de menos, y lo medido en la 104 habria sido invisible hasta que una persona editara
+#: el numero. Elegir artefacto y envejecer un item son dos preguntas distintas y ahora tienen dos
+#: constantes distintas.
+RONDA_DE_LA_MEDICION = 94
+
+
+def _ronda_del_arbol() -> int | None:
+    """La ronda en la que vive el arbol, derivada de `examples/ronda-vigente.json` (R211).
+
+    Devuelve `None` si el fichero falta o no trae un entero. La antiguedad publica entonces `0` y
+    el JSON lo declara con `antiguedad_conocida: false`: **no** se cae al numero viejo, que es lo
+    que un `or 94` volveria a introducir.
+    """
+    ruta = EJEMPLOS / "ronda-vigente.json"
+    if not ruta.is_file():
+        return None
+    try:
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    ronda = datos.get("ronda")
+    return int(ronda) if isinstance(ronda, int) else None
+
+
+#: La ronda en la que vive el arbol. `None` cuando no se puede derivar.
+RONDA_VIGENTE = _ronda_del_arbol()
 
 #: Rondas a partir de las cuales un artefacto se considera `stale` (R137.3) y entra con prioridad
 #: maxima en el tablero de R135.
@@ -321,8 +352,19 @@ class Procedencia:
 
     @property
     def antiguedad(self) -> int:
-        """Rondas transcurridas desde la medicion. Calculada, nunca declarada."""
-        return max(0, RONDA_ACTUAL - self.ronda_de_medicion)
+        """Rondas transcurridas desde la medicion. Calculada, nunca declarada.
+
+        `0` cuando la ronda vigente no se puede derivar: cero no es una antiguedad inventada, es la
+        ausencia de reloj, y `antiguedad_conocida` lo dice para que nadie la lea como «fresco».
+        """
+        if RONDA_VIGENTE is None:
+            return 0
+        return max(0, RONDA_VIGENTE - self.ronda_de_medicion)
+
+    @property
+    def antiguedad_conocida(self) -> bool:
+        """Si habia una ronda vigente con la que calcular la antiguedad (R211)."""
+        return RONDA_VIGENTE is not None
 
     @property
     def stale(self) -> bool:
@@ -651,7 +693,7 @@ def _artefacto_de_throughput() -> tuple[Path, dict] | None:
     exista `throughput-v92.json` en la ronda 94 **no** es un dato: es un fichero que ya no describe
     el sistema que se ejecuta.
     """
-    ruta = EJEMPLOS / f"throughput-v{RONDA_ACTUAL}.json"
+    ruta = EJEMPLOS / f"throughput-v{RONDA_DE_LA_MEDICION}.json"
     if not ruta.is_file():
         return None
     try:
@@ -684,10 +726,11 @@ def fuente_del_throughput() -> str:
     existe para que el item no pueda volver a publicar un numero sin decir de donde sale.
     """
     if _artefacto_de_throughput() is not None:
-        return f"examples/throughput-v{RONDA_ACTUAL}.json (ronda vigente, R153)"
+        return f"examples/throughput-v{RONDA_DE_LA_MEDICION}.json (ronda medida, R153)"
     ronda = ronda_del_artefacto_de_throughput()
     vigente = f"el artefacto es de la ronda {ronda}" if ronda is not None else "no hay artefacto"
-    return f"conversion tareas/s x tok/tarea ({vigente}; RONDA_ACTUAL = {RONDA_ACTUAL})"
+    medida = RONDA_DE_LA_MEDICION
+    return f"conversion tareas/s x tok/tarea ({vigente}; RONDA_DE_LA_MEDICION = {medida})"
 
 
 def valor_del_banco_compuesto() -> tuple[float, str]:
@@ -983,7 +1026,7 @@ def _analisis_del_contrato() -> tuple[Path, dict] | None:
     ejecuta. La ronda 93 midio con tope 512 y la formula siguio leyendo el analisis del tope 96
     durante una ronda entera porque el nombre del fichero llevaba la version dentro y nadie la miro.
     """
-    ruta = EJEMPLOS / f"calidad-banco-v{RONDA_ACTUAL}-analisis.json"
+    ruta = EJEMPLOS / f"calidad-banco-v{RONDA_DE_LA_MEDICION}-analisis.json"
     if not ruta.is_file():
         return None
     try:
@@ -1105,7 +1148,9 @@ def medida_del_contrato_vigente() -> dict[str, tuple[float, str]]:
         thr_tokens = throughput_en_tokens_por_segundo(0.0, con["tokens"])
         fuente_thr = fuente_del_throughput()
 
-    origen = f"examples/{ruta.name} -> 140 tareas del banco canonico (contrato v{RONDA_ACTUAL})"
+    origen = (
+        f"examples/{ruta.name} -> 140 tareas del banco canonico (contrato v{RONDA_DE_LA_MEDICION})"
+    )
     contrario = (
         f"; sin instruccion: nota {sin['nota']}, acierto {sin['acierto']}, "
         f"{sin['tokens']} tok, p50 {sin['p50']} ms"
@@ -1560,7 +1605,10 @@ def publicar_json(items: list[Item], total: float) -> None:
     """
     salida = {
         "capacidad": round(total, 2),
-        "ronda_actual": RONDA_ACTUAL,
+        # R211: la ronda del arbol, derivada de examples/ronda-vigente.json (None si falta).
+        "ronda_actual": RONDA_VIGENTE,
+        # R159: la ronda de la que son los artefactos del contrato. Distinta de la de arriba.
+        "ronda": RONDA_DE_LA_MEDICION,
         "items": [
             {
                 "clave": item.clave,
@@ -1578,6 +1626,10 @@ def publicar_json(items: list[Item], total: float) -> None:
                 # R135 / R136 / R137: la procedencia, que antes vivia solo en la cabeza de quien
                 # habia leido la cabecera del artefacto.
                 "rondas_de_antiguedad": item.procedencia.antiguedad,
+                "antiguedad_conocida": item.procedencia.antiguedad_conocida,
+                # R211: la ronda en la que se midio este item. Sin ella, un reloj equivocado no se
+                # puede detectar desde el JSON: la antiguedad sola no dice contra que se calcula.
+                "ronda_de_medicion": item.procedencia.ronda_de_medicion,
                 "instrumento_de_la_fuente": item.procedencia.instrumento,
                 "fuente_retirada": item.procedencia.retirada is not None,
                 "fuente_retirada_motivo": item.procedencia.retirada,

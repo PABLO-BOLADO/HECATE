@@ -54,9 +54,31 @@ ESTADOS = {"cerrado", "falsado", "propuesta_con_adr"}
 _HISTORICAS = (94, 93, 92, 91, 90, 89, 88)
 
 
+def _ronda_derivada() -> int | None:
+    """La ronda de `examples/ronda-vigente.json`, o `None` (R211.4).
+
+    R211 obliga a que **la misma lectura** gobierne `check-fase.py` y la formula. Se prefiere este
+    fichero, y solo se acepta si tiene libro de obra: una ronda derivada sin libro no es una ronda
+    que este script pueda vigilar.
+    """
+    ruta = RAIZ / "examples" / "ronda-vigente.json"
+    if not ruta.is_file():
+        return None
+    try:
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    ronda = datos.get("ronda")
+    return int(ronda) if isinstance(ronda, int) else None
+
+
 def _rondas_publicadas() -> tuple[int, ...]:
-    """Las rondas con libro de obra en disco, de la mas nueva a la mas vieja."""
-    rondas = sorted(
+    """Las rondas con libro de obra en disco, de la mas nueva a la mas vieja.
+
+    La derivada de `examples/ronda-vigente.json` va **a la cabeza** cuando tiene libro: es la que
+    R211 declara vigente y la que el operador espera que este script valide.
+    """
+    publicadas = sorted(
         (
             int(p.parent.name[1:])
             for p in (RAIZ / "rounds").glob("v*/ledger.json")
@@ -64,7 +86,10 @@ def _rondas_publicadas() -> tuple[int, ...]:
         ),
         reverse=True,
     )
-    return tuple(rondas) or _HISTORICAS
+    derivada = _ronda_derivada()
+    if derivada is not None and derivada in publicadas:
+        publicadas = [derivada, *(r for r in publicadas if r != derivada)]
+    return tuple(publicadas) or _HISTORICAS
 
 
 #: Plantillas del acta, de la ronda mas nueva a la mas vieja.

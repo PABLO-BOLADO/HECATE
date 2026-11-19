@@ -5534,7 +5534,7 @@ def _tablero_ordenado_por_producto() -> bool:
     script = _texto("scripts/compute-capacity.py")
     problemas.extend(
         f"compute-capacity.py no declara `{marca}`"
-        for marca in ("RONDA_ACTUAL", "PROCEDENCIA")
+        for marca in ("RONDA_DE_LA_MEDICION", "PROCEDENCIA")
         if marca not in script
     )
     if problemas:
@@ -6968,7 +6968,7 @@ def _fuente_vigente_de_la_ronda() -> bool:
     if not ronda:
         # La ronda se lee del propio script: es la unica fuente que no se puede olvidar.
         texto_script = (RAIZ / "scripts" / "compute-capacity.py").read_text(encoding="utf-8")
-        encontrado = re.search(r"^RONDA_ACTUAL\s*=\s*(\d+)", texto_script, re.MULTILINE)
+        encontrado = re.search(r"^RONDA_DE_LA_MEDICION\s*=\s*(\d+)", texto_script, re.MULTILINE)
         ronda = int(encontrado.group(1)) if encontrado else 0
     vigente = f"v{ronda}"
     del_contrato = (
@@ -7311,7 +7311,9 @@ def _ronda_actual_del_contrato() -> int | None:
     ruta = RAIZ / "scripts" / "compute-capacity.py"
     if not ruta.is_file():
         return None
-    hallado = re.search(r"^RONDA_ACTUAL = (\d+)$", ruta.read_text(encoding="utf-8"), re.MULTILINE)
+    hallado = re.search(
+        r"^RONDA_DE_LA_MEDICION = (\d+)$", ruta.read_text(encoding="utf-8"), re.MULTILINE
+    )
     return int(hallado.group(1)) if hallado else None
 
 
@@ -11084,6 +11086,83 @@ def _confianza_en_el_contrato() -> bool:
     return True
 
 
+def _reloj_de_la_formula() -> bool:
+    """R211: the round the formula ages against is derived from the tree, not a constant.
+
+    # El defecto que cierra
+
+    `compute-capacity.py` decia `RONDA_ACTUAL = 94` con el arbol en `v4.3.20`, ronda 103. La
+    constante decidia la antiguedad de los 25 items, asi que todo lo medido en la 94 publicaba
+    `antiguedad: 0` —nueve rondas de menos— y lo medido en la 104 habria sido invisible hasta que
+    una persona editara el numero.
+
+    # Que se comprueba
+
+    1. El literal `RONDA_ACTUAL = <numero>` **no existe**: la ronda se lee, no se escribe.
+    2. `examples/ronda-vigente.json` existe, trae una `ronda` positiva y su `version` coincide con
+       `Cargo.toml`.
+    3. Esa ronda tiene libro de obra (`rounds/v<N>/ledger.json`).
+    4. `compute-capacity.py --json` publica el **mismo** `ronda_actual`.
+    5. Ningun item declara una `ronda_de_medicion` posterior a la vigente: si la hay, el reloj esta
+       detras del arbol y el check lo nombra con sus dos cifras.
+    """
+    problemas: list[str] = []
+    script = _texto("scripts/compute-capacity.py")
+    if re.search(r"^RONDA_ACTUAL\s*=\s*\d+", script, re.MULTILINE):
+        problemas.append("compute-capacity.py todavia tiene el literal `RONDA_ACTUAL = <numero>`")
+    if "ronda-vigente.json" not in script:
+        problemas.append("compute-capacity.py no lee examples/ronda-vigente.json")
+    datos = _json_de_ejemplos("ronda-vigente.json")
+    if not datos:
+        problemas.append("falta examples/ronda-vigente.json")
+        return _falla("regla 211", "la ronda no se deriva del arbol", problemas)
+    ronda = int(datos.get("ronda") or 0)
+    if ronda <= 0:
+        problemas.append("ronda-vigente.json no trae una `ronda` positiva")
+    cargo = _texto("Cargo.toml")
+    version = re.search(r'^version\s*=\s*"([^"]+)"', cargo, re.MULTILINE)
+    if version and str(datos.get("version")) != version.group(1):
+        problemas.append(
+            f"ronda-vigente.json dice version {datos.get('version')} y Cargo.toml "
+            f"{version.group(1)}"
+        )
+    if not (RAIZ / "rounds" / f"v{ronda}" / "ledger.json").is_file():
+        problemas.append(f"falta rounds/v{ronda}/ledger.json")
+    proceso = subprocess.run(
+        [sys.executable, str(RAIZ / "scripts" / "compute-capacity.py"), "--json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        cwd=RAIZ,
+        check=False,
+    )
+    if proceso.returncode != 0:
+        problemas.append("compute-capacity.py --json no corre")
+    else:
+        publica = json.loads(proceso.stdout)
+        if int(publica.get("ronda_actual") or 0) != ronda:
+            problemas.append(
+                f"compute-capacity publica ronda_actual="
+                f"{publica.get('ronda_actual')} y ronda-vigente dice {ronda}"
+            )
+        futuros = [
+            (i["clave"], i.get("ronda_de_medicion"))
+            for i in publica.get("items") or []
+            if int(i.get("ronda_de_medicion") or 0) > ronda
+        ]
+        problemas.extend(
+            f"{clave}: medido en la ronda {medida} y la ronda vigente es {ronda} "
+            f"(antiguedad {max(0, ronda - int(medida))})"
+            for clave, medida in futuros[:6]
+        )
+    if problemas:
+        return _falla("regla 211", "la ronda de la formula no se deriva del arbol", problemas)
+    print(f"  . reloj: ronda vigente {ronda}, derivada; ningun item medido por delante")
+    return True
+
+
 COMPROBACIONES_CELULAS_DUPLICADAS_R204 = (
     ("regla 204 · dos celulas iguales no son dos", _celulas_duplicadas),
 )
@@ -11096,6 +11175,9 @@ COMPROBACIONES_TECHO_DE_CONSULTA_R208 = (("regla 208 · el techo de consulta", _
 COMPROBACIONES_UNA_RAMA_R209 = (("regla 209 · una rama", _una_rama),)
 COMPROBACIONES_ABLACION_POR_CELULA_R210 = (
     ("regla 210 · la ablacion por celula", _ablacion_por_celula),
+)
+COMPROBACIONES_RELOJ_DE_LA_FORMULA_R211 = (
+    ("regla 211 · la ronda de la formula", _reloj_de_la_formula),
 )
 COMPROBACIONES_POOL_DOCUMENTADO = (("el pool y su documento", _pool_documentado),)
 COMPROBACIONES_CONFIANZA_EN_EL_CONTRATO = (
@@ -11736,6 +11818,10 @@ def main() -> int:
         "--solo-ablacion-por-celula": (
             COMPROBACIONES_ABLACION_POR_CELULA_R210,
             "la ablacion es de la celula, no del tejido · ADR 0263 (R210)",
+        ),
+        "--solo-reloj-de-la-formula": (
+            COMPROBACIONES_RELOJ_DE_LA_FORMULA_R211,
+            "la ronda de la formula se lee del arbol · ADR 0265 (R211)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

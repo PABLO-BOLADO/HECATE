@@ -56,11 +56,11 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-**190 pasos**, en orden y con aborto al primer fallo:
+**191 pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **190 / 185 / 183 / 178**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **191 / 186 / 184 / 179**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `190 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `191 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -256,6 +256,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 188 | **A consultation ceiling carries its curve** (Rule 208). | `python scripts/check-rules.py --solo-techo-de-consulta` demands the function of the disagreement in the runtime, a curve of two or more sizes, the constant the curve justifies, and that the curve was measured with the architectures the pool declares today: when they change, it has expired. |
 | 189 | **A branch is merged or cut, not parked** (Rule 209). | `python scripts/check-rules.py --solo-una-rama` counts `refs/heads` and refuses more than one branch besides `main`. |
 | 190 | **The ablation of experts is about the cell** (Rule 210). | `python scripts/check-rules.py --solo-ablacion-por-celula` demands that every `examples/ablacion-expertos-*.json` declares `alcance: celula` and `afirma_sobre_el_tejido: false`, and that a proposal carries its five fields. |
+| 191 | **The formula's round is read from the tree** (Rule 211). | `python scripts/check-rules.py --solo-reloj-de-la-formula` refuses the literal `RONDA_ACTUAL = <number>`, demands `examples/ronda-vigente.json` with a positive round whose version equals `Cargo.toml`, demands that round has a ledger, demands `compute-capacity.py --json` publishes the same `ronda_actual`, and refuses any item whose `ronda_de_medicion` is later than the current round, naming it with both figures. |
 
 Los pasos **158–161** son las cuatro reglas de la ronda 99, y las cuatro se demuestran en rojo a la vez
 con `python scripts/rojo-reglas-v99.py`: rompe el artefacto, exige el rojo, restaura y exige la vuelta a
@@ -424,8 +425,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **185**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **183**. Con los dos a `1`, quedan **178** (190 − 5 − 7, derivado por `verify.sh`). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **186**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **184**. Con los dos a `1`, quedan **179** (191 − 5 − 7, derivado por `verify.sh`). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

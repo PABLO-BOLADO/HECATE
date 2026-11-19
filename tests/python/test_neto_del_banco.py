@@ -47,9 +47,9 @@ def _arbol(
 ) -> Path:
     """Escribe un árbol mínimo con el artefacto y el test del bloqueo, y devuelve su raíz.
 
-    `ronda`, si se pasa, escribe también `scripts/compute-capacity.py` con ese `RONDA_ACTUAL`: el
-    acoplamiento entre el cableado y el contrato que la fórmula cobra solo se puede probar si el
-    árbol de prueba tiene las dos piezas.
+    `ronda`, si se pasa, escribe tambien `scripts/compute-capacity.py` con ese
+    `RONDA_DE_LA_MEDICION`: el acoplamiento entre el cableado y el contrato que la
+    formula cobra solo se puede probar si el arbol de prueba tiene las dos piezas.
     """
     (tmp_path / "examples").mkdir()
     (tmp_path / "tests" / "python").mkdir(parents=True)
@@ -63,7 +63,7 @@ def _arbol(
     if ronda is not None:
         (tmp_path / "scripts").mkdir()
         (tmp_path / "scripts" / "compute-capacity.py").write_text(
-            f"RONDA_ACTUAL = {ronda}\n", encoding="utf-8"
+            f"RONDA_DE_LA_MEDICION = {ronda}\n", encoding="utf-8"
         )
     return tmp_path
 
@@ -156,7 +156,7 @@ def test_sin_el_test_del_bloqueo_falla(tmp_path: Path, monkeypatch: pytest.Monke
 def test_una_palanca_no_cableada_con_la_ronda_subida_falla(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """El error que cierra T55: subir `RONDA_ACTUAL` sin cablear el contrato (R159)."""
+    """El error que cierra T55: subir `RONDA_DE_LA_MEDICION` sin cablear el contrato (R159)."""
     modulo = _modulo()
     raiz = _arbol(tmp_path, _palanca(medido_en_la_fase_5=True), ronda=95)
     monkeypatch.setattr(modulo, "RAIZ", raiz)

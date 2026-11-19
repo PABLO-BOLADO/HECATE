@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=190
+STEP_TOTAL=191
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -2116,6 +2116,16 @@ if ! regla_con_hueco ablacion-por-celula \
   "cada ablacion con alcance de una celula y sin afirmar nada del tejido" \
   "declarada con su comando: python scripts/check-rules.py --solo-ablacion-por-celula"; then
   die "una ablacion de una celula se lee como una afirmacion sobre el tejido"
+fi
+
+# Ronda 103 · R211. El reloj de la formula deja de ser una constante escrita a mano: la ronda se
+# lee de `examples/ronda-vigente.json`, derivada de `Cargo.toml` y del ADR de release. El paso sube
+# el total a 191 y las tres parciales se restan solas (`191 - 5`, `191 - 7`, `191 - 5 - 7`).
+section "la ronda de la formula se lee del arbol (R211)"
+if ! regla_con_hueco reloj-de-la-formula \
+  "la ronda se deriva, el literal no existe, y ningun item se mide por delante de la ronda vigente" \
+  "declarada con su comando: python scripts/check-rules.py --solo-reloj-de-la-formula"; then
+  die "el reloj de la formula esta parado, o un item se mide por delante de la ronda vigente"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan
