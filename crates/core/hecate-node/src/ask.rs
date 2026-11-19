@@ -56,6 +56,8 @@ pub struct AskArgs {
     pub think: bool,
     /// The kind of answer wanted when it is not text (`--want vector`).
     pub want: Option<String>,
+    /// Print the answer as it is written instead of when it is finished (`--stream`).
+    pub stream: bool,
     /// Files of the pictures the question is about (`--image`, once per picture).
     pub images: Vec<String>,
     /// The prompt. Empty means "read it from standard input".
@@ -79,6 +81,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
     let mut token = None;
     let mut think = false;
     let mut want = None;
+    let mut stream = false;
     let mut images = Vec::new();
     let mut words: Vec<&str> = Vec::new();
     let mut rest = args.iter();
@@ -112,6 +115,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
             }
             "--json" => json = true,
             "--think" => think = true,
+            "--stream" => stream = true,
             "--image" => images.push(take("--image")?.to_owned()),
             "--want" => {
                 want = mesh_router::tissue::parse_wanted(take("--want")?)
@@ -135,6 +139,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
         token,
         think,
         want,
+        stream,
         images,
         prompt: words.join(" "),
     })
@@ -320,7 +325,16 @@ pub async fn ask(args: &[String]) -> crate::CliResult {
         return Err("nothing to ask: write the prompt after the flags, or pipe it in".into());
     }
     let endpoint = Endpoint::parse(&format!("{}{}", parsed.node, crate::chat::CHAT_PATH))?;
-    let body = with_pictures(request_body(&parsed, prompt.trim()), &pictures).to_string();
+    let mut body = with_pictures(request_body(&parsed, prompt.trim()), &pictures);
+    if parsed.stream && !parsed.json {
+        return ask_streaming(&parsed, &endpoint, body).await;
+    }
+    let body = {
+        if let Some(map) = body.as_object_mut() {
+            map.remove("stream");
+        }
+        body.to_string()
+    };
     let outcome = par::post_json(&endpoint, &body, parsed.timeout)
         .await
         .map(|response| (response.status, response.body))
@@ -338,6 +352,66 @@ pub async fn ask(args: &[String]) -> crate::CliResult {
             .unwrap_or("")
     );
     eprintln!("{}", provenance(&reply));
+    Ok(())
+}
+
+/// Asks and prints each piece of the answer when it arrives.
+///
+/// What is printed as it is written is what the node sends as it is written: when one cell
+/// generates the answer, its pieces; when several cells are compared first, the whole answer at
+/// once. The line under the answer says which of the two it was.
+async fn ask_streaming(args: &AskArgs, endpoint: &Endpoint, mut body: Value) -> crate::CliResult {
+    use std::io::Write as _;
+    if let Some(map) = body.as_object_mut() {
+        map.insert("stream".to_owned(), json!(true));
+    }
+    let mut last: Option<Value> = None;
+    let mut failure: Option<String> = None;
+    let mut on_event = |event: &str| {
+        let Ok(chunk) = serde_json::from_str::<Value>(event) else {
+            return;
+        };
+        if let Some(message) = chunk.pointer("/error/message").and_then(Value::as_str) {
+            failure = Some(message.to_owned());
+        }
+        if let Some(piece) = chunk
+            .pointer("/choices/0/delta/content")
+            .and_then(Value::as_str)
+        {
+            print!("{piece}");
+            let _ = std::io::stdout().flush();
+        }
+        if chunk.get("hecate").is_some() {
+            last = Some(chunk);
+        }
+    };
+    let outcome =
+        par::post_json_events(endpoint, &body.to_string(), args.timeout, &mut on_event).await;
+    println!();
+    let response = outcome.map_err(|error| format!("{} did not answer: {error}", args.node))?;
+    if !(200..300).contains(&response.status) {
+        let message = serde_json::from_str::<Value>(&response.body)
+            .ok()
+            .and_then(|value| {
+                value
+                    .pointer("/error/message")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+            })
+            .unwrap_or_else(|| "no reason given".to_owned());
+        return Err(format!("{} answered {}: {message}", args.node, response.status).into());
+    }
+    if let Some(message) = failure {
+        return Err(format!("{} failed while answering: {message}", args.node).into());
+    }
+    if let Some(last) = last {
+        let written = if last.pointer("/hecate/incremental") == Some(&json!(true)) {
+            "as it was written"
+        } else {
+            "in one piece"
+        };
+        eprintln!("{} · {written}", provenance(&last));
+    }
     Ok(())
 }
 
@@ -496,6 +570,10 @@ mod tests {
             json!("hi"),
             "without pictures the request is what it was"
         );
+        let streaming = parse_args(&words("--node http://a:1 --stream hi"), None).expect("args");
+        assert!(streaming.stream);
+        assert_eq!(streaming.prompt, "hi");
+        assert!(!showing.stream, "whole unless asked");
         let thinking = parse_args(&words("--node http://a:1 --think hi"), None).expect("args");
         assert_eq!(
             thinking.prompt, "hi",

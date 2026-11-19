@@ -75,7 +75,7 @@ five-layer bus of `cableado.rs` still does not.
 in one piece: the time to the first token was the time to the whole answer. When one cell of the
 node generates the answer, each piece is now sent when the engine writes it, from the engine's
 socket to the caller's, and `hecate.incremental` says `true`. A tissue of several cells compares
-whole answers before returning one, and says `false`.
+whole answers before returning one, and says `false`. `hecate-node ask --stream` prints an answer that way from a terminal.
 
 **A tissue does not answer at the speed of its slowest cell.** It waited for every cell it had
 asked before looking at what they said, so one board ten times slower than the rest set the pace

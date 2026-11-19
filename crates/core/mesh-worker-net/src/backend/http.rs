@@ -579,12 +579,29 @@ pub async fn post_json_events(
     timeout: Duration,
     on_event: &mut (dyn FnMut(&str) + Send),
 ) -> Result<HttpResponse, BackendError> {
+    post_json_events_with_headers(endpoint, body, &[], timeout, on_event).await
+}
+
+/// As [`post_json_events`], with extra headers: the token of a tissue, for a caller that reads
+/// a node's stream.
+///
+/// # Errors
+/// The same as [`post_json_events`].
+pub async fn post_json_events_with_headers(
+    endpoint: &Endpoint,
+    body: &str,
+    extra_headers: &[(&str, &str)],
+    timeout: Duration,
+    on_event: &mut (dyn FnMut(&str) + Send),
+) -> Result<HttpResponse, BackendError> {
     if endpoint.tls {
         return Err(BackendError::Config(
             "events are read as they arrive over plain TCP only".into(),
         ));
     }
-    let request = peticion_post(endpoint, body, &[("Accept", "text/event-stream")]);
+    let mut headers: Vec<(&str, &str)> = vec![("Accept", "text/event-stream")];
+    headers.extend_from_slice(extra_headers);
+    let request = peticion_post(endpoint, body, &headers);
     let exchange = async {
         let transport = |source: std::io::Error| BackendError::Transport(source.to_string());
         let mut stream = TcpStream::connect((endpoint.host.as_str(), endpoint.port))

@@ -323,6 +323,31 @@ pub async fn get(destino: &Endpoint, plazo: Duration) -> Result<HttpResponse, Ba
     cliente().enviar(destino, &peticion, plazo).await
 }
 
+/// Posts JSON to a node and hands every event of its stream to `on_event` as it arrives, with
+/// the token of the tissue. Plain HTTP only: a node that serves TLS is asked without a stream.
+///
+/// # Errors
+/// [`BackendError::Config`] for a TLS destination; otherwise as [`post_json`].
+pub async fn post_json_events(
+    destino: &Endpoint,
+    cuerpo: &str,
+    plazo: Duration,
+    on_event: &mut (dyn FnMut(&str) + Send),
+) -> Result<HttpResponse, BackendError> {
+    if destino.tls {
+        return Err(BackendError::Config(
+            "a stream is read over plain HTTP only".to_owned(),
+        ));
+    }
+    let credencial = cliente().credencial(&[]);
+    let cabeceras: Vec<(&str, &str)> = credencial
+        .as_deref()
+        .map(|valor| ("Authorization", valor))
+        .into_iter()
+        .collect();
+    http::post_json_events_with_headers(&destino.destino, cuerpo, &cabeceras, plazo, on_event).await
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
