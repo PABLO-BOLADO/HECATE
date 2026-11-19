@@ -1847,7 +1847,10 @@ fn la_consulta_activa_encuentra_al_experto_que_nunca_se_anuncio() {
     );
     esperar_ingress(relevo.ingress_port);
 
-    let semilla_relevo = format!("relevo=http://127.0.0.1:{}", relevo.ingress_port);
+    // The relay is declared a chat cell. Since a seed is asked who it is, the ingress learns the
+    // model the relay serves; without this the relay would be a general cell and would take the
+    // math request itself, and the scenario —nobody in sight serves it— would not exist.
+    let semilla_relevo = format!("relevo=http://127.0.0.1:{},skill:chat", relevo.ingress_port);
     let ingress = arrancar_nodo_de(
         "ingress",
         "general",
@@ -1947,7 +1950,10 @@ fn sin_consulta_activa_el_mismo_escenario_da_404() {
         &["--gossip-ingest", "--ingress-seed", &semilla_experto],
     );
     esperar_ingress(relevo.ingress_port);
-    let semilla_relevo = format!("relevo=http://127.0.0.1:{}", relevo.ingress_port);
+    // The relay is declared a chat cell. Since a seed is asked who it is, the ingress learns the
+    // model the relay serves; without this the relay would be a general cell and would take the
+    // math request itself, and the scenario —nobody in sight serves it— would not exist.
+    let semilla_relevo = format!("relevo=http://127.0.0.1:{},skill:chat", relevo.ingress_port);
     let ingress = arrancar_nodo_de(
         "ingress",
         "general",

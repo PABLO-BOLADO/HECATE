@@ -62,8 +62,13 @@ hecate-node up --models-dir C:/hecate-engines/models \
 # jetson: it is told the address of ONE cell of the tissue
 ~/hecate-node up --models-dir ~/models --engine ~/llama.cpp/build/bin/llama-server \
     --node-id jetson --token "$TOKEN" \
-    --ingress-seed laptop=http://<laptop-ip>:8080
+    --ingress-seed http://<laptop-ip>:8080
 ```
+
+A seed is an address. The cell asks whoever is there for its name, its model, its role and what it
+reads, and writes down what it says; it asks again, a little later each time, until the other cell
+is up, so the order in which the two are started does not matter. The older form
+`name=http://…,model,role:…` is still read, and what the cell says of itself replaces it.
 
 A model that has its projector next to it (`mmproj-…gguf`) makes the cell a vision cell: `up`
 starts the engine with it and the cell announces that it reads images.

@@ -192,8 +192,10 @@ OPCIONES DE `serve`:
                           <nombre en el servicio> y --backend-key-env <VARIABLE con la clave>
   --mock-backend          Atajo de --backend mock (no genera texto real)
   --backend-endpoint <url> Endpoint HTTP del motor (por defecto el de cada tipo)
-  --ingress-seed <id=url[,modelo][,skill:v][,latencia:ms]>  Par de ingress conocido sin mDNS
-                          (repetible). Sin modelo se registra pero no recibe reenvíos;
+  --ingress-seed <url>    La dirección de una célula del tejido (repetible). Se le pregunta
+                          quién es —nombre, modelo, rol, qué lee— y lo que diga manda.
+  --ingress-seed <id=url[,modelo][,skill:v][,latencia:ms]>  La forma antigua: lo declarado vale
+                          hasta que la célula contesta. Sin modelo no recibe reenvíos;
                           `skill:v` declara la especialidad de ese par (gana a `--skill`) y
                           `latencia:ms` su latencia declarada, para flotas heterogéneas.
   --ingress-max-tokens <n> Techo de tokens nuevos que el ingress acepta (512)
@@ -594,10 +596,16 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
         let raw = args.get(index + 1).ok_or_else(|| {
             "--ingress-seed necesita id=url[,modelo][,skill:valor][,latencia:ms]".to_owned()
         })?;
-        let (node_id, rest) = raw
-            .split_once('=')
-            .ok_or_else(|| format!("--ingress-seed inválida: {raw} (falta '=')"))?;
-        if node_id.trim().is_empty() {
+        // A seed can be an address and nothing else: the cell is asked who it is
+        // (`IngressState::meet`). Until it answers it is known by a name no cell can have.
+        let anonymous = raw.starts_with("http://") || raw.starts_with("https://");
+        let (node_id, rest) = if anonymous {
+            ("", raw.as_str())
+        } else {
+            raw.split_once('=')
+                .ok_or_else(|| format!("--ingress-seed inválida: {raw} (falta '=')"))?
+        };
+        if node_id.trim().is_empty() && !anonymous {
             return Err(format!("--ingress-seed sin identificador: {raw}"));
         }
         let mut url: Option<&str> = None;
@@ -676,7 +684,11 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
         let endpoint = par::Endpoint::parse(url)
             .map_err(|error| format!("--ingress-seed con URL inválida {url}: {error}"))?;
         seeds.push(IngressSeed {
-            node_id: node_id.trim().to_owned(),
+            node_id: if anonymous {
+                format!("unmet@{}:{}", endpoint.host(), endpoint.port())
+            } else {
+                node_id.trim().to_owned()
+            },
             host: endpoint.host().to_owned(),
             port: endpoint.port(),
             tls: endpoint.tls(),
@@ -983,7 +995,18 @@ async fn serve(args: &[String]) -> CliResult {
         }
     }
     cell_modalities.sort();
+    // Where every seed is, to ask each cell who it is once this node can be asked itself.
+    let mut seeds_to_meet: Vec<(String, String)> = Vec::new();
     for seed in parse_seeds(args)? {
+        seeds_to_meet.push((
+            seed.node_id.clone(),
+            format!(
+                "{}://{}:{}",
+                if seed.tls { "https" } else { "http" },
+                seed.host,
+                seed.port
+            ),
+        ));
         let mut capacities = BTreeMap::new();
         capacities.insert(ingress::INGRESS_PORT_KEY.to_owned(), f64::from(seed.port));
         if seed.tls {
@@ -1492,6 +1515,31 @@ async fn serve(args: &[String]) -> CliResult {
             // El guardián publica la salud en el mismo estado que sirve `/health`. Se guarda aquí
             // porque el `match` de abajo lo consumiría y el guardián arranca después.
             estado_para_salud = Some(Arc::clone(&state));
+            // Every seed is asked who it is, until it says. A cell that is not up yet is asked
+            // again, each time a little later: the order in which cells start does not matter.
+            for (declared, base) in seeds_to_meet.clone() {
+                let state = Arc::clone(&state);
+                let own = node_id.clone();
+                tokio::spawn(async move {
+                    let mut wait = Duration::from_millis(250);
+                    loop {
+                        match state.meet(&declared, &base).await {
+                            Ok(cell) => {
+                                info!(
+                                    node = %own, peer = %cell.node, model = %cell.model,
+                                    address = %base, "a seed said who it is"
+                                );
+                                return;
+                            }
+                            Err(reason) => {
+                                tracing::debug!(node = %own, address = %base, %reason, "a seed has not said who it is yet");
+                            }
+                        }
+                        tokio::time::sleep(wait).await;
+                        wait = (wait * 2).min(Duration::from_secs(30));
+                    }
+                });
+            }
             info!(
                 node = %node_id,
                 port = ingress_port.unwrap_or_default(),

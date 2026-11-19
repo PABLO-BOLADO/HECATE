@@ -375,7 +375,130 @@ fn proposals_of(
         .collect()
 }
 
+/// What a cell says of itself in its `/health`: who it is, what it serves and how.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Introduction {
+    /// The name the cell runs under.
+    pub node: String,
+    /// The model it serves.
+    pub model: String,
+    /// Its role, as it travels (`multipotential`, `specialist:code`, `reserve`).
+    pub role: Option<String>,
+    /// What it reads besides text and what it answers when that is not text.
+    pub kinds: Vec<String>,
+}
+
+impl Introduction {
+    /// Reads an introduction from the body of a `/health`.
+    ///
+    /// # Errors
+    /// A sentence when the body does not say who the cell is: it is not JSON, or it is the
+    /// short answer a cell gives to a caller that did not present the token of the tissue.
+    pub fn read(body: &str) -> Result<Self, String> {
+        let value: Value =
+            serde_json::from_str(body).map_err(|_| "its /health is not JSON".to_owned())?;
+        let text = |pointer: &str| {
+            value
+                .pointer(pointer)
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|text| !text.is_empty())
+                .map(str::to_owned)
+        };
+        let (Some(node), Some(model)) = (text("/node"), text("/model")) else {
+            return Err(
+                "it answers and does not say who it is: is the token of the tissue the same on \
+                 both cells?"
+                    .to_owned(),
+            );
+        };
+        let kinds = value
+            .pointer("/tissue/composition/reads")
+            .and_then(Value::as_array)
+            .map(|kinds| {
+                kinds
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default();
+        Ok(Self {
+            node,
+            model,
+            role: text("/tissue/composition/role"),
+            kinds,
+        })
+    }
+}
+
 impl IngressState {
+    /// Asks the cell at `base` who it is and writes down what it says, under its own name.
+    ///
+    /// # Why it exists
+    ///
+    /// A seed described a peer in the operator's words: its name, its model, its role, what it
+    /// reads. Every one of them was a second copy of something the peer knows about itself, and
+    /// a copy that differed failed far from its cause: a model spelt another way was a model
+    /// nobody served, a name that was not the peer's own was a second cell in every list. A
+    /// seed is now an address. The cell is asked, and what it says replaces what was written:
+    /// one name for a node and one for its model, the ones the cell itself uses.
+    ///
+    /// `declared` is the name the seed was registered under; when the cell runs under another,
+    /// the entry moves to its real name and keeps the address the operator gave.
+    ///
+    /// # Errors
+    /// A sentence when the cell cannot be reached, does not say who it is, or is this node.
+    pub async fn meet(&self, declared: &str, base: &str) -> Result<Introduction, String> {
+        let endpoint = crate::par::Endpoint::parse(&format!("{base}{}", super::HEALTH_PATH))
+            .map_err(|error| error.to_string())?;
+        let reply = crate::par::get(&endpoint, std::time::Duration::from_secs(3))
+            .await
+            .map_err(|error| error.to_string())?;
+        if reply.status != 200 {
+            return Err(format!("its /health answered {}", reply.status));
+        }
+        let introduction = Introduction::read(&reply.body)?;
+        if introduction.node == self.node_id {
+            return Err("the seed is the address of this very node".to_owned());
+        }
+        let known = self
+            .registry
+            .get(declared)
+            .map_err(|error| error.to_string())?
+            .ok_or_else(|| format!("the seed `{declared}` is no longer in the registry"))?;
+        let mut entry = mesh_discovery::DiscoveredNode::new(
+            introduction.node.clone(),
+            known
+                .seeded
+                .as_ref()
+                .map_or(known.host.clone(), |seed| seed.host.clone()),
+            known.seeded.as_ref().map_or(known.port, |seed| seed.port),
+            known
+                .seeded
+                .as_ref()
+                .map_or_else(|| known.capacities.clone(), |seed| seed.capacities.clone()),
+        )
+        .with_local_models(vec![introduction.model.clone()])
+        .with_requires_auth(known.requires_auth);
+        "seed".clone_into(&mut entry.source);
+        if declared != introduction.node {
+            let _ = self.registry.remove(declared);
+        }
+        self.registry
+            .upsert(entry)
+            .map_err(|error| error.to_string())?;
+        self.learn_peer_modalities(&introduction.node, introduction.kinds.clone());
+        if let Some(role) = introduction
+            .role
+            .as_deref()
+            .and_then(|raw| CellRole::parse(raw).ok())
+        {
+            self.learn_peer_role(&introduction.node, role);
+        }
+        Ok(introduction)
+    }
+
     /// The role declared by or for each known peer.
     #[must_use]
     pub fn peer_roles(&self) -> std::collections::BTreeMap<String, String> {
@@ -1099,7 +1222,31 @@ mod tests {
         assert_eq!(published["requests"], json!(3));
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(11));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(13));
+    }
+
+    #[test]
+    fn a_cell_introduces_itself_and_one_that_hides_behind_its_token_is_told_apart() {
+        let said = Introduction::read(
+            &json!({
+                "alive": true, "node": "jetson", "model": "qwen2.5-3b-instruct",
+                "tissue": { "composition": { "role": "specialist:code", "reads": ["vision"] } },
+            })
+            .to_string(),
+        )
+        .expect("a full /health");
+        assert_eq!(
+            said,
+            Introduction {
+                node: "jetson".to_owned(),
+                model: "qwen2.5-3b-instruct".to_owned(),
+                role: Some("specialist:code".to_owned()),
+                kinds: vec!["vision".to_owned()],
+            }
+        );
+        let hidden = Introduction::read(r#"{"alive":true}"#).expect_err("no name, no model");
+        assert!(hidden.contains("token"), "{hidden}");
+        assert!(Introduction::read("<html>").is_err());
     }
 
     #[test]
