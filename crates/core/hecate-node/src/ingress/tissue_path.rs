@@ -454,7 +454,22 @@ impl IngressState {
     ) -> Option<(u16, Value)> {
         let niche = resolve_skill(&request.prompt).map(|skill| skill.as_str().to_lowercase());
         let (cells, selections) = self.tissue_cells(niche.as_deref());
-        let recruitment = tissue::recruit(&cells, niche.as_deref(), &self.tissue_policy);
+        // A request that carries the right answer is an occasion to learn, and every cell that
+        // qualifies by role is asked: the floor is not applied. Otherwise a cell that was wrong
+        // on its first ten checked tasks was left out for good and never checked again. Seen in
+        // the first calibration through the binary: `qwen2.5-coder-1.5b` got none of the ten
+        // arithmetic tasks a bank opens with, fell under the floor and stayed there, although on
+        // word problems it is right in 23 of 25. A floor decides who is asked when nobody can
+        // check; it must not decide who is examined when somebody can.
+        let policy = if request.referencia.is_some() {
+            mesh_router::tissue::RecruitPolicy {
+                relative_floor: 0.0,
+                ..self.tissue_policy
+            }
+        } else {
+            self.tissue_policy
+        };
+        let recruitment = tissue::recruit(&cells, niche.as_deref(), &policy);
         // A tissue of one cell is a cell: the single-expert path serves it. But a tissue of
         // several cells of which **one** qualifies —the others are outside their niche, or were
         // checked and found far below it— still answers as a tissue, through that cell: falling

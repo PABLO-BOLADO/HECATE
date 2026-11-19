@@ -635,3 +635,64 @@ async fn checked_answers_teach_the_tissue_which_cell_to_defer_to() {
         "and it asks the more competent cell first: {despues}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_under_the_floor_is_not_asked_blind_and_is_still_examined_when_the_answer_is_known()
+{
+    let wrong = servidor_falso_que_contesta("b", false, "12".to_owned()).await;
+    let right = servidor_falso_que_contesta("c", false, "15".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", wrong.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", right.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let preguntar = |cuerpo: serde_json::Value| async move {
+        let (estado, valor) = completar(nodo.ingress, &cuerpo, PLAZO)
+            .await
+            .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        valor
+    };
+
+    // Ten checked answers: `b` is wrong every time, `c` right every time.
+    for _ in 0..10 {
+        preguntar(serde_json::json!({ "prompt": "How many?", "referencia": "15" })).await;
+    }
+    assert_eq!(wrong.cuerpos("/v1/completions").len(), 10);
+
+    // Nobody can check this one: the cell that is far below the best is not asked, and the
+    // tissue still answers, through the cell that is left.
+    let ciega = preguntar(serde_json::json!({ "prompt": "How many?" })).await;
+    assert_eq!(ciega["text"], serde_json::json!("15"), "{ciega}");
+    assert_eq!(
+        wrong.cuerpos("/v1/completions").len(),
+        10,
+        "a cell under the floor was asked blind: {ciega}"
+    );
+    let motivo = ciega["tissue"]["excluded"]
+        .as_array()
+        .expect("a list")
+        .iter()
+        .find(|entrada| entrada["node"] == serde_json::json!("b"))
+        .map(|entrada| entrada["reason"].clone());
+    assert_eq!(motivo, Some(serde_json::json!("below_floor")), "{ciega}");
+
+    // Somebody can check this one: the cell is examined again. It is how it gets back in.
+    preguntar(serde_json::json!({ "prompt": "How many?", "referencia": "15" })).await;
+    assert_eq!(
+        wrong.cuerpos("/v1/completions").len(),
+        11,
+        "LOCKED OUT: a cell that fell under the floor is never checked again"
+    );
+}
