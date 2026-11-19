@@ -64,6 +64,7 @@ hardware when the holder decides, not when a score is reached.
 ## How the product is run and asked
 
 ```bash
+hecate-node check --models-dir <dir>               # what would stop a cell here, before starting one
 hecate-node up --models-dir <dir>                  # this machine becomes a cell
 hecate-node ask --node http://host:8080 "…"        # ask the tissue through any node
 hecate-node tissue --node http://host:8080         # what the tissue can be asked for
@@ -124,23 +125,36 @@ python scripts/alcance-idioma-v99.py --mide
   `crates/core/hecate-node/tests/bis_comun/mod.rs`, and asserts on **what a cell received**, not on
   a field of a reply.
 
+## What was measured, so that it is not measured again by accident
+
+Read the report before proposing an experiment: five of these were ideas that looked obvious.
+
+- **A tissue of small cells of similar strength does not beat its best cell** (refuted by a
+  pre-declared replication, report §11), and at equal cost the best cell asked three times does
+  at least as well (§11.1). Composition by a peer of the same strength adds nothing.
+- **A stronger cell held in reserve does** (§12): 192 of 200 against 136 for the best local cell.
+- **Agreement cannot rank cells** (§10) and **the engine's confidence barely tells a wrong
+  agreement from a right one** (§14). Neither is built.
+- **Asking every cell costs capacity** (§13): a tissue serves what its slowest cell serves unless
+  it spreads. On one accelerator a second cell buys a second model, not capacity.
+
 ## What is open, most valuable first
 
-1. **Milestone 3.** The cells together know far more answers than the best of them, and the tissue
-   does not capture the difference yet. The room is where cells disagree: a stronger voice called
-   only then (a `reserve` cell, a larger or remote model), cells that compute instead of generate
-   (a calculator, a code runner), and competence learned from answers that were **checked**.
-2. **Milestone 6.** Vision, segmentation and concept cells have answered real tasks through a
-   text cell ([`docs/operations/handler-cells.md`](../docs/operations/handler-cells.md),
-   `scripts/measure-cells.py`); the tissue is asked for the kind of answer wanted
-   (`"modalities": ["mask"]`) and finds the cell. Open: the action cell has never run; the
-   remote cell has not been called against a real service; two cells of one non-text kind have
-   never disagreed for real. Two vision cells of two families were measured on generated
-   pictures with computed answers (report §9): the tissue equals its best cell, 30 of 36.
-3. **Milestone 7.** Rebuild the ARM64 binary from this tree and run `up` on the board.
+1. **Milestone 7: the second machine.** Everything that can be done without it is done:
+   `hecate-node check` on the board, then `up`, by
+   [`docs/operations/second-node.md`](../docs/operations/second-node.md). What a second machine
+   adds in capacity, and that a tissue survives the loss of a machine, have not been seen.
+2. **Milestone 6.** The action cell has never run (a 7 000-million-parameter model). No bank
+   holds an action. Two cells of one non-text kind have never disagreed for real.
+3. **Quality beyond a stronger reserve.** Not a cell that computes instead of generating: that
+   has not been tried and is the one lever the report leaves open. Do not retry the four above.
 4. **Debt in the node**: the "bus" of `cableado.rs` never leaves the process; the judge scores
-   without a reference outside its bank; about fifteen modules are not reached from the request
-   path; `ingress.rs` is 9 000 lines.
+   without a reference outside its bank and the single-model router still reads it; about
+   fifteen modules are not reached from the request path; `ingress.rs` is 9 500 lines; the
+   node's error messages are in Spanish and some checks of `verify.sh` search for them as they
+   are (translate a message and its check together, or not at all).
+5. **Performance that was not touched**: the Python sidecars; TLS connections between cells are
+   not kept; nothing new was brought in (Goose included).
 
 ## The rules still enforced by `verify.sh`, one per line
 
