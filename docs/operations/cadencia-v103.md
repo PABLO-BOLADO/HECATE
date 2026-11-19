@@ -31,7 +31,7 @@ step it skips is always the one that was needed.**
 | **Fase 2** | 6 | no axis enters by omission: capability and versatility artifacts declare the flag, absence is red | 6 | 0.7 | `622e56d` | 3289 |
 | **Fase 3** | 6 | the 0,08 charged with a retired judge: audit, rewire to round 102, publish the drop | 6 | 1.1 | `b23dc26` | 3347 |
 | **Fase 4** | 5 | the item that counts machines, not documents: tuple by `uname -a`, source names only real files | 4 | 0.9 | `12b89eb` | 3551 |
-| **Fase 5** | 7 | the document a new agent reads: rewrite, step 196, its red, the shape, `docs/verify.md` | 8 | 0.0 | | |
+| **Fase 5** | 7 | the document a new agent reads: rewrite, step 196, its red, the shape, `docs/verify.md` | 8 | 1.4 | `b63b046` | 3829 |
 | **Fase 6** | 6 | superseded, orphan and the split: reasons, frozen artifacts, reusable ledger, the nine open items | 6 | 0.0 | | |
 | **Fase 7** | 5 | does the engine return confidence: the probe, its instrument, the proposal or the falsation | 5 | 0.0 | | |
 | **Fase 8** | 5 | close: cascade, language, the gate on the commit, the patch release, the closing block | 6 | 0.0 | | |

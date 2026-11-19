@@ -5,7 +5,7 @@
  "tickets_declarados": 52,
  "fases_declaradas": 9,
  "presupuesto_declarado": 40,
- "siguiente_fase": 5,
+ "siguiente_fase": 6,
  "cerrada": false,
  "nota_de_generaciones": "40 declared, all in T43 (the confianza probe): 2 cells x 20 tasks. The rest of the round is instrumentation and buys 0 generations (R138). Any block returned needs `devuelta_por`; without it the row is pending and counts toward the 500 ceiling (R124).",
  "fases": [
@@ -110,9 +110,12 @@
     "T35",
     "T36"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "est_h": 8.0,
-   "real_h": 0.0
+   "real_h": 1.4,
+   "sha": "b63b046",
+   "artefacto": ".github/copilot-instructions.md",
+   "verificado_con": "bash scripts/preflight.sh"
   },
   {
    "id": 6,
@@ -365,49 +368,49 @@
   {
    "id": "T30",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": ".github/copilot-instructions.md",
    "comando": "grep -nE '4\\.3\\.|70,44|R211' .github/copilot-instructions.md"
   },
   {
    "id": "T31",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/verify.sh",
    "comando": "bash scripts/verify.sh --solo-196"
   },
   {
    "id": "T32",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/verify.sh",
    "comando": "bash scripts/verify.sh --solo-196"
   },
   {
    "id": "T33",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": ".github/copilot-instructions.md",
    "comando": "python scripts/check-rules.py --solo-documento-del-agente"
   },
   {
    "id": "T34",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/metrics.json",
    "comando": "python scripts/check_metrics.py"
   },
   {
    "id": "T35",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/verify.md",
    "comando": "grep -c '^| *[0-9]' docs/verify.md"
   },
   {
    "id": "T36",
    "fase": 5,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/cadencia-v103.md",
    "comando": "ls docs/operations/cadencia-v103.md"
   },
