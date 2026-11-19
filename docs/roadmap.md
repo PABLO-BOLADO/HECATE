@@ -1,5 +1,11 @@
 # Roadmap, and the source of truth for version numbers
 
+> **Read first (2026-11-19).** The phases below end at `v1.3.0`; everything after it was done
+> without a roadmap. The plan in force is the list of milestones in
+> [ADR 0273](adr/0273-the-project-is-measured-by-what-the-binary-does.md), stated in
+> [`vision.md`](vision.md). The condition this file gives for the next minor (a capacity figure)
+> was retired by that record. What follows is kept as the history of the numbering.
+>
 > **This document has the last word on numbering.** If a statement, a prompt or a comment
 > says otherwise, the correct version is the one in this table.
 >

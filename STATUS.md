@@ -1,5 +1,13 @@
 # HECATE Status Report — 2026-10-29
 
+> **Read first (2026-11-19).** This report was written at `v3.1.0` and only its table of counts
+> (§1) has been kept current since. For what HECATE is and where it stands today, read
+> [`docs/vision.md`](docs/vision.md) and
+> [ADR 0273](docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md); for whether the
+> tissue beats its best cell,
+> [`docs/benchmarks/tissue-through-the-binary.md`](docs/benchmarks/tissue-through-the-binary.md).
+> The sections after §1 describe the repository as it was and are kept as history.
+>
 > A snapshot of the repository on `main` @ `v3.1.0`. Every figure is **measured on this machine**,
 > not estimated. When something has not been measured, it says so: that is the rule this project
 > has followed since `v1.1.0`, and the reason the gaps section of this document is longer than the

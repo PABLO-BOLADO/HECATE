@@ -1,5 +1,12 @@
 # Arquitectura de HECATE
 
+> **Read first (2026-11-19).** This document describes the layer pipeline of October 2026 and uses
+> paths from before `crates/core/`. What a node does today when it is asked a question —recruit
+> cells by role, let them propose, compose— is in
+> [`vision.md`](vision.md), `crates/core/mesh-router/src/tissue.rs` and
+> `crates/core/hecate-node/src/ingress/tissue_path.rs`. The pipeline below still exists in the tree
+> as the worker plane.
+
 Documento de referencia del enjambre: qué vive en Rust, qué vive en Python, dónde está la
 frontera y qué garantías ofrece cada capa.
 
