@@ -152,7 +152,8 @@ SUBCOMANDOS:
   up           Arranca una célula completa: mira la máquina, elige el modelo que cabe,
                lanza el motor y sirve en la red (--models-dir o HECATE_MODELS). Con
                --cell segmentation|concept|action arranca una célula cuyo modelo no
-               escribe texto, detrás del sidecar de handlers
+               escribe texto, detrás del sidecar de handlers; con --cell remote, una
+               cuyo motor es un servicio remoto (reserva salvo que se diga otra cosa)
   serve        Arranca un nodo del pipeline (control en Rust, datos por gRPC)
   ask          Pregunta al tejido por cualquiera de sus nodos (--node URL o HECATE_NODE)
   tissue       Lista lo que el tejido sirve, visto desde un nodo

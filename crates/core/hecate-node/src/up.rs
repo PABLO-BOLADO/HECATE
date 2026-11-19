@@ -809,6 +809,59 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
     outcome
 }
 
+/// What `serve` is started with for a cell whose engine is a remote service.
+///
+/// The cell is a `reserve` unless the operator says otherwise: a remote model is the one that
+/// costs money and leaves the machine, so it is asked when the local cells do not agree or one
+/// fails, not for every question.
+///
+/// # Errors
+/// A sentence for the operator when the address of the service is missing.
+pub fn remote_serve_arguments(
+    args: &[String],
+    node_id: &str,
+    lan: Option<&str>,
+) -> Result<Vec<String>, String> {
+    let endpoint = crate::value(args, "--backend-endpoint").ok_or(
+        "a remote cell needs --backend-endpoint https://… (the base of the service, ending in          /v1), --backend-model <its name there> and --backend-key-env <the variable that          holds the key>",
+    )?;
+    let served = crate::value(args, "--backend-model")
+        .ok_or("a remote cell needs --backend-model: the name of the model at the service")?;
+    let mut passed: Vec<String> = Vec::new();
+    let mut rest = args.iter();
+    while let Some(arg) = rest.next() {
+        // `--backend-endpoint` is given again below, by `serve_arguments_for`.
+        if arg == "--backend-endpoint" {
+            rest.next();
+            continue;
+        }
+        passed.push(arg.clone());
+    }
+    if !passed.iter().any(|arg| arg == "--role") {
+        passed.push("--role".to_owned());
+        passed.push("reserve".to_owned());
+    }
+    Ok(serve_arguments_for(
+        &passed,
+        node_id,
+        &handler_model_name(served),
+        ("remote", endpoint),
+        lan,
+        false,
+    ))
+}
+
+/// `hecate-node up --cell remote`: this machine serves a model that lives at a remote service,
+/// as a cell of the tissue. No engine is started; the key is read from the environment by the
+/// variable `--backend-key-env` names and is never written anywhere.
+async fn up_remote_cell(args: &[String]) -> crate::CliResult {
+    let node_id = crate::value(args, "--node-id").map_or_else(default_node_id, str::to_owned);
+    let lan = crate::lan_address().map(|address| address.to_string());
+    let serve = remote_serve_arguments(args, &node_id, lan.as_deref())?;
+    info!(node = %node_id, "this cell's engine is a remote service");
+    Box::pin(crate::serve(&serve)).await
+}
+
 /// A port nobody is listening on right now.
 fn free_port() -> Result<u16, std::io::Error> {
     Ok(std::net::TcpListener::bind(("127.0.0.1", 0))?
@@ -822,6 +875,9 @@ fn free_port() -> Result<u16, std::io::Error> {
 /// When no model fits, the engine is not found or does not start, or `serve` fails.
 pub async fn up(args: &[String]) -> crate::CliResult {
     if let Some(kind) = crate::value(args, "--cell") {
+        if kind.eq_ignore_ascii_case("remote") {
+            return up_remote_cell(args).await;
+        }
         return up_handler_cell(args, kind).await;
     }
     let share = match crate::value(args, "--memory-share") {
@@ -1429,6 +1485,53 @@ mod tests {
             handler_model_name("facebook/sam2.1-hiera-tiny"),
             "sam2.1-hiera-tiny"
         );
+        // A cell whose engine is a remote service: a reserve unless told otherwise.
+        let remote = remote_serve_arguments(
+            &words(
+                "--cell remote --backend-endpoint https://api.example.com/v1                  --backend-model Big-Model_X --backend-key-env THE_KEY --token s3cret",
+            ),
+            "far",
+            None,
+        )
+        .expect("a remote cell");
+        let of = |flag: &str| {
+            remote
+                .iter()
+                .position(|arg| arg == flag)
+                .and_then(|index| remote.get(index + 1))
+                .map(String::as_str)
+        };
+        assert_eq!(of("--backend"), Some("remote"));
+        assert_eq!(of("--backend-endpoint"), Some("https://api.example.com/v1"));
+        assert_eq!(
+            of("--backend-model"),
+            Some("Big-Model_X"),
+            "the name at the service"
+        );
+        assert_eq!(of("--model"), Some("big-model-x"), "the name in the tissue");
+        assert_eq!(of("--backend-key-env"), Some("THE_KEY"));
+        assert_eq!(of("--role"), Some("reserve"), "the dear cell waits");
+        assert_eq!(
+            remote
+                .iter()
+                .filter(|arg| *arg == "--backend-endpoint")
+                .count(),
+            1
+        );
+        let active = remote_serve_arguments(
+            &words(
+                "--cell remote --backend-endpoint https://x/v1 --backend-model m --role multipotential",
+            ),
+            "far",
+            None,
+        )
+        .expect("a remote cell");
+        assert_eq!(
+            active.iter().filter(|arg| *arg == "--role").count(),
+            1,
+            "the operator's role is the only one: {active:?}"
+        );
+        assert!(remote_serve_arguments(&words("--cell remote"), "far", None).is_err());
         let offline = serve_arguments(&[], "laptop", "m", 9001, None, false);
         assert!(!offline.contains(&"--gossip-host".to_owned()));
         assert!(
