@@ -702,3 +702,37 @@ cell serves alone.
 So, for capacity alone and on one machine, the answer is one cell with several slots. What a
 second cell on the same machine buys is a second model: agreement, and the kinds of question
 only it answers. What a second **machine** buys is the capacity this section could not show.
+
+## 14. Can the engine's confidence tell a wrong agreement from a right one? Barely
+
+Section 12 lost five tasks the same way: the two small cells agreed on a wrong answer, so the
+strong cell in reserve was never asked. The obvious repair is to ask the reserve anyway when the
+cells that agree are not sure. Before building it, it was looked at on the development bank
+(200 tasks, the two local cells, each answer kept with the confidence its engine gave it: the
+geometric mean of the probabilities of the tokens it wrote).
+
+The two cells gave the same answer on 107 tasks and were right on 101 of them.
+
+| | tasks | lower confidence of the two: least, median, most |
+| --- | --- | --- |
+| agreed and right | 101 | 0,731 · 0,853 · 0,953 |
+| agreed and wrong | 6 | 0,787 · 0,817 · 0,828 |
+
+| ask the reserve when the lower confidence is under | agreements sent to the reserve | wrong ones among them |
+| --- | --- | --- |
+| 0,75 | 2 | 0 of 6 |
+| 0,80 | 11 | 2 of 6 |
+| 0,85 | 55 | 6 of 6 |
+| 0,90 | 92 | 6 of 6 |
+
+**What it shows.** The wrong agreements sit a little under the middle of the right ones, not
+apart from them. To catch all six, the reserve has to be asked on 55 of the 107 questions the
+two cells had settled between themselves: half of the questions that never left the machine
+would leave it, for six. To catch two, eleven. It is not built.
+
+It also says something of an option that already exists. `--tissue-doubt` makes a busy tissue
+ask the other cells when the one that was asked alone gives its answer a confidence under 0,718,
+the middle of an older bank asked for one-line answers. Asked to work a task out, these cells
+never went under 0,731 on 107 agreements: at its default the option does nothing for answers of
+this kind, and a threshold that would do something has to be measured on the kind of answer it
+is used for. Six wrong agreements are few; the direction is clear and the figures are not fine.
