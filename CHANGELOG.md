@@ -7,6 +7,63 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [Unreleased]
+
+### The project is measured by what the binary does
+
+An audit of rounds 86 to 103 found that eighteen rounds had moved the capacity figure by 0,05 and put
+2 % of the lines they added into `crates/`. The holder asked for the project to be re-centred on its
+objective ([ADR 0273](docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md)). No version
+is published by this entry: tagging is the holder's decision.
+
+**Method.** R41 (hardware behind capacity ≥ 80 %, a figure the repository had measured as
+unreachable) and R38 (+2,00 or no minor) are retired. R82 is rewritten: the superiority of the tissue
+is a hypothesis, and a negative result is published as one. The push runs `scripts/gate.sh` (does
+the product work?); `scripts/verify.sh` (do the documents tell the truth?) runs before a release
+tag. Eight runnable milestones replace the capacity figure.
+
+**The tissue can be asked.** Any node serves the standard chat API (`POST /v1/chat/completions`,
+`GET /v1/models`, server-sent events); `"model": "hecate"` asks the tissue. `hecate-node ask` and
+`hecate-node tissue` do it from a terminal.
+
+**The tissue exists in the binary.** Roles (`specialist:<niche>`, `multipotential`, `reserve`) are
+declared with `--role`, travel in every announcement and decide who is asked: a specialist answers
+inside its niche, a reserve cell waits until a cell fails or the active ones cannot settle an
+answer. Nothing caps the number of cells. Every recruited cell proposes; coinciding answers are one
+answer; a group with two independent voices —one per model family— is taken as it is; otherwise the
+tissue defers to the cell that has been right most often, or lets it compose with every candidate's
+working in front of it. The reply says who proposed, how the answers grouped, how many voices stand
+behind each and what it cost.
+
+**The tissue learns its cells.** A request that carries the right answer (`referencia`) teaches the
+tissue which of its cells to trust, per niche and overall. It is the only source of a cell's
+competence.
+
+**One command starts a cell.** `hecate-node up` reads the machine, chooses the model that fits in
+the share of memory the cell may take, starts the engine and serves; a cell given the address of one
+other joins its tissue.
+
+**A node on a network.** One token of the tissue, asked on every route and presented to every peer.
+Idle sockets no longer hold a node; a dead peer costs seconds instead of a minute and is set aside; a
+refusal no longer wins a race between cells; the mDNS announcement names the machine's addresses; a
+node listening on every interface tells its peers where to call; the judge's sidecar is looked for
+where the node runs; the ARM64 binary builds from this tree
+([`docs/operations/second-node.md`](docs/operations/second-node.md)).
+
+**Measured through the binary.** `scripts/measure-tissue.py` asks the running nodes, with real
+engines, and `scripts/build-verifiable-bank.py` generates banks whose answers are computed. The bank
+of 140 tasks cannot tell a tissue from a cell: 60 of its tasks have no checkable answer and its
+comparison accepts containment in both directions. Results, including the ones that are not
+favourable: [`docs/benchmarks/tissue-through-the-binary.md`](docs/benchmarks/tissue-through-the-binary.md).
+
+**Fixed on the way.** Layer 5 (review) spent a generation on another cell and discarded the reply; it
+is opt-in (`--review`). The weights of the consensus were read by model from a table written by node,
+so every weight was the default. A request body may be one mebibyte.
+
+**Not done.** Nothing has run on a second machine. No cell of a type other than text has answered a
+task. The "bus" of `cableado.rs` still never leaves the process, and the node's judge still scores
+without a reference outside its own bank.
+
 ## [4.3.21] - 2026-11-19
 
 ### Five instruments stopped lying, and the capacity went down 0,01 published
