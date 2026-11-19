@@ -352,13 +352,21 @@ fn pooled(endpoint: &Endpoint) -> Option<TcpStream> {
     let mut pool = pool()
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
-    let kept = pool.get_mut(&(endpoint.host.clone(), endpoint.port))?;
+    let key = (endpoint.host.clone(), endpoint.port);
+    let kept = pool.get_mut(&key)?;
+    let mut found = None;
     while let Some((stream, since)) = kept.pop() {
         if since.elapsed() < POOL_IDLE {
-            return Some(stream);
+            found = Some(stream);
+            break;
         }
     }
-    None
+    // A destination with nothing kept is forgotten: the table does not grow with every
+    // address this process ever spoke to.
+    if kept.is_empty() {
+        pool.remove(&key);
+    }
+    found
 }
 
 /// Puts a connection back for the next exchange with `endpoint`.
@@ -374,6 +382,9 @@ fn keep(endpoint: &Endpoint, stream: TcpStream) {
     }
 }
 
+/// What the peer said when a kept connection turned out to be closed: nothing at all.
+const CLOSED_BEFORE_REPLYING: &str = "the connection was closed before any reply";
+
 /// Reads one whole reply off a connection that stays open: the head, then exactly the body the
 /// head announces. Returns the reply and whether the connection can be used again.
 async fn read_framed(stream: &mut TcpStream) -> Result<(HttpResponse, bool), BackendError> {
@@ -384,11 +395,18 @@ async fn read_framed(stream: &mut TcpStream) -> Result<(HttpResponse, bool), Bac
         if let Some(at) = raw.windows(4).position(|window| window == b"\r\n\r\n") {
             break at;
         }
-        let read = stream.read(&mut buffer).await.map_err(transport)?;
+        let read = match stream.read(&mut buffer).await {
+            Ok(read) => read,
+            // Reset before a single byte of reply: the same as closed.
+            Err(_) if raw.is_empty() => 0,
+            Err(source) => return Err(transport(source)),
+        };
         if read == 0 {
-            return Err(BackendError::Protocol(
-                "la respuesta no tiene cabeceras completas".into(),
-            ));
+            return Err(BackendError::Protocol(if raw.is_empty() {
+                CLOSED_BEFORE_REPLYING.into()
+            } else {
+                "la respuesta no tiene cabeceras completas".into()
+            }));
         }
         raw.extend_from_slice(&buffer[..read]);
     };
@@ -457,15 +475,17 @@ pub async fn intercambiar_persistente(
                 stream.set_nodelay(true).map_err(transport)?;
                 stream
             };
-            let outcome = async {
-                stream
-                    .write_all(request.as_bytes())
-                    .await
-                    .map_err(transport)?;
-                stream.flush().await.map_err(transport)?;
-                read_framed(&mut stream).await
+            let written = async {
+                stream.write_all(request.as_bytes()).await?;
+                stream.flush().await
             }
             .await;
+            let outcome = match written {
+                Ok(()) => read_framed(&mut stream).await,
+                // The request did not go out on a kept connection: the peer had closed it.
+                Err(_) if was_kept => continue,
+                Err(source) => return Err(transport(source)),
+            };
             match outcome {
                 Ok((response, stays)) => {
                     if stays {
@@ -473,9 +493,11 @@ pub async fn intercambiar_persistente(
                     }
                     return Ok(response);
                 }
-                // A connection that was kept and turned out to be closed: once more, on a new
-                // one. A new connection that fails is the peer failing.
-                Err(_) if was_kept => {}
+                // A kept connection the peer had closed: it never read the request, so it goes
+                // once more, on a new one. Anything else —a reply cut half-way, a read that
+                // failed after bytes arrived— may be a request the peer acted on, and asking
+                // twice would be two generations, or one checked answer counted twice.
+                Err(BackendError::Protocol(why)) if was_kept && why == CLOSED_BEFORE_REPLYING => {}
                 Err(error) => return Err(error),
             }
         }
