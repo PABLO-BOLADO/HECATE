@@ -37,6 +37,7 @@ Usage
     python scripts/build-verifiable-bank.py                 # writes examples/bank-verifiable.json
     python scripts/build-verifiable-bank.py --per-family 10 --seed 7 --out /tmp/bank.json
     python scripts/build-verifiable-bank.py --self-test
+    python scripts/build-verifiable-bank.py --seed 8 --exclude examples/bank-verifiable.json --out b.json
 """
 
 from __future__ import annotations
@@ -470,11 +471,18 @@ def self_test() -> int:
     return 1 if failed else 0
 
 
-def build(seed: int, per_family: int) -> dict[str, Any]:
+def build(seed: int, per_family: int, excluded: frozenset[str] = frozenset()) -> dict[str, Any]:
+    """Generate a bank. `excluded` holds prompts that must not appear in it.
+
+    Two seeds do not give disjoint banks: some families have few distinct tasks (a geometric
+    sequence, a word written backwards), and thirteen of the 200 tasks of the first test bank
+    are also in the development bank. A bank that has to be disjoint from others is built
+    against them.
+    """
     tasks: list[Task] = []
     for family, generator in FAMILIES.items():
         rng = random.Random(f"{seed}:{family}")
-        seen: set[str] = set()
+        seen: set[str] = {prompt.removesuffix(SUFFIX) for prompt in excluded}
         while sum(1 for task in tasks if task["categoria"] == family) < per_family:
             task = generator(rng)
             if task["prompt"] in seen:
@@ -494,6 +502,7 @@ def build(seed: int, per_family: int) -> dict[str, Any]:
     return {
         "_about": "tasks generated from a seed, each with its answer computed at generation time",
         "_generated_by": f"python scripts/build-verifiable-bank.py --seed {seed} --per-family {per_family}",
+        "disjoint_from_prompts": len(excluded),
         "seed": seed,
         "per_family": per_family,
         "families": list(FAMILIES),
@@ -509,10 +518,21 @@ def main() -> int:
     parser.add_argument("--per-family", type=int, default=25)
     parser.add_argument("--out", default=str(OUT))
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        help="a bank none of whose tasks may appear in this one (repeatable)",
+    )
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    bank = build(args.seed, args.per_family)
+    excluded: set[str] = set()
+    for other in args.exclude:
+        excluded.update(
+            task["prompt"] for task in json.loads(Path(other).read_text(encoding="utf-8"))["tareas"]
+        )
+    bank = build(args.seed, args.per_family, frozenset(excluded))
     Path(args.out).write_text(
         json.dumps(bank, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )

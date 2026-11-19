@@ -179,3 +179,45 @@ scored 116 + 44 = 160.
 So the missing piece is not a better way of composing. It is **knowing the cells**: a competence per
 cell that comes from answers that were checked. That is what commit `6cc0b1c` adds, and §6 measures
 it on a bank neither of the two above.
+
+### 4.2 A caveat about the test bank, found afterwards
+
+Two seeds do not give disjoint banks: some families have few distinct tasks (a geometric sequence, a
+word written backwards). **Thirteen of the 200 tasks of the test bank are also in the development
+bank.** The tissue memorises no answers, so this cannot have helped it, but a sealed bank should not
+share tasks with the one the rules were chosen on. On the 187 tasks that are not shared the result
+is the same: best cell 143, tissue that chooses 143 (10 gained, 10 lost), tissue that synthesizes
+136 (19 gained, 26 lost, p = 0,37). The generator now takes `--exclude <bank>` and the third bank
+(§6) shares no task with either of the other two.
+
+## 5. A pool of three families, with a mixture of experts
+
+The same sealed bank and the same frozen rules, with a more varied and weaker pool:
+`llama-3.2-3b`, `granite-3.0-3b-a800m` (a mixture-of-experts model) and `qwen2.5-coder-1.5b`
+(2 805 s, 1 869 generations).
+
+| arm | right of 200 | against the best cell | sign test |
+| --- | ---: | ---: | ---: |
+| `llama-3.2-3b` — the best cell | **133** | | |
+| `granite-3.0-3b-a800m` | 84 | | |
+| `qwen2.5-coder-1.5b` | 86 | | |
+| tissue that synthesizes | **141** | +8 (23 gained, 15 lost) | p = 0,26 |
+| tissue that chooses | **114** | −19 (19 gained, 38 lost) | p = 0,016 |
+| union of the three cells | 159 | | |
+
+| how the answer was reached | tasks | tissue right | best cell right |
+| --- | ---: | ---: | ---: |
+| every cell agreed | 30 | 26 | 26 |
+| two families agreed against the third | 101 | 76 | 74 |
+| the cells disagreed — composed by a cell | 69 | **39** | 33 |
+| the cells disagreed — one proposal chosen | 69 | 12 | **33** |
+
+With three different families every pair that agrees counts, so the tissue settled 131 of 200 tasks
+without composing (125 with the two-family pool). Here the synthesizer happened to be the best cell
+(`llama-3.2-3b` is the local cell), and composing then **beat** that cell's own answers on the
+disputed tasks, 39 against 33: with the right cell composing, seeing the other cells' workings
+helps. Choosing blindly was significantly worse than the best cell: it took the first cell
+recruited, which was one of the weak ones.
+
+The two pools say the same thing from two sides. **Who decides, when the cells disagree, is worth
+more than how the decision is made**, and the tissue did not know who should.
