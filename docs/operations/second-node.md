@@ -107,5 +107,14 @@ a few seconds `hecate-node tissue` lists it.
   one is told the address of the other and announces itself. mDNS is on by default and its
   announcement was fixed by reading the code, not by watching two machines.
 - **A node that is killed leaves its engine running**; the next `up` of the same cell stops it.
-- **`scripts/measure-tissue.py` starts its own engines on one machine.** Measuring the tissue across
-  the two machines needs it to take running nodes instead; that is not written yet.
+- **Measuring the tissue across the two machines** is done with nodes that are already running:
+  start, on the laptop, a second node on the same engine with `--tissue off` and another port
+  (`hecate-node serve … --backend llama_cpp --backend-endpoint http://127.0.0.1:<engine port>`),
+  and then
+
+  ```bash
+  python scripts/measure-tissue.py --bank examples/bank-verifiable-test-2.json --arms steps       --token "$TOKEN" --out two-machines.json       --use-nodes off=http://<laptop-ip>:8081,synthesize=http://<laptop-ip>:8080       --cell-names <model of the laptop>,<model of the jetson>
+  ```
+
+  The script asks every cell alone and the tissue, and reports the same table as on one machine.
+  It has been run against nodes on one machine; not across two.

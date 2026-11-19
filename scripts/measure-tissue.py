@@ -39,6 +39,12 @@ Usage
     python scripts/measure-tissue.py --out examples/tissue-measure.json
     python scripts/measure-tissue.py --limit 14 --out /tmp/smoke.json
     python scripts/measure-tissue.py --cell a=models/a.gguf --cell b=models/b.gguf,specialist:code
+    python scripts/measure-tissue.py --out two-machines.json --token "$TOKEN" \
+        --use-nodes off=http://laptop:8080,choose=http://laptop:8081 \
+        --cell-names llama-3.2-3b-instruct,qwen2.5-3b-instruct
+
+With `--use-nodes` nothing is started: the nodes are already running, on one machine or on
+several, and the script asks them. It is how a tissue of two machines is measured.
 
 A cell is `name=path-to-gguf[,role]`. The first cell hosts the three front nodes.
 """
@@ -123,9 +129,18 @@ def _free_port() -> int:
         return int(probe.getsockname()[1])
 
 
+TOKEN: list[str] = []
+
+
+def _headers() -> dict[str, str]:
+    """What every request carries: the token of the tissue, when the nodes ask for one."""
+    return {"Authorization": f"Bearer {TOKEN[0]}"} if TOKEN else {}
+
+
 def _get(url: str, timeout: float = 3.0) -> tuple[int, str]:
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as reply:
+        request = urllib.request.Request(url, headers=_headers())
+        with urllib.request.urlopen(request, timeout=timeout) as reply:
             return reply.status, reply.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as error:
         return error.code, error.read().decode("utf-8", "replace")
@@ -137,7 +152,7 @@ def _post(url: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     request = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", **_headers()},
         method="POST",
     )
     try:
@@ -206,14 +221,45 @@ def main() -> int:
     parser.add_argument(
         "--node", default="", help="hecate-node binary (default: release, then debug)"
     )
+    parser.add_argument(
+        "--use-nodes",
+        default="",
+        help="measure nodes that are already running, on any machines, instead of starting "
+        "them: off=URL,choose=URL,synthesize=URL (each is a node started with that --tissue)",
+    )
+    parser.add_argument(
+        "--cell-names",
+        default="",
+        help="with --use-nodes: the models of the cells, separated by commas",
+    )
+    parser.add_argument(
+        "--token", default="", help="the token of the tissue, if the nodes ask for one"
+    )
     parser.add_argument("--gpu-layers", type=int, default=99)
     parser.add_argument("--logs", default="", help="directory for engine and node logs")
     args = parser.parse_args()
 
-    cells = [_parse_cell(raw) for raw in (args.cell or DEFAULT_CELLS)]
+    if args.token or os.environ.get("HECATE_TOKEN"):
+        TOKEN.append(args.token or os.environ["HECATE_TOKEN"])
+    running: dict[str, str] = {}
+    if args.use_nodes:
+        # Nodes somebody else started, on this machine or on several: the script only asks.
+        for pair in args.use_nodes.split(","):
+            mode, _, url = pair.partition("=")
+            if not mode or not url:
+                raise SystemExit(f"--use-nodes {pair!r}: expected mode=URL")
+            running[mode.strip()] = url.strip().rstrip("/")
+        if "off" not in running:
+            raise SystemExit("--use-nodes needs off=URL: the node the cells are asked through")
+        names = [name.strip() for name in args.cell_names.split(",") if name.strip()]
+        if len(names) < 2:
+            raise SystemExit("--use-nodes needs --cell-names with the models of the cells")
+        cells = [{"name": name, "role": "as declared on its node", "path": ""} for name in names]
+    else:
+        cells = [_parse_cell(raw) for raw in (args.cell or DEFAULT_CELLS)]
     if len(cells) < 2:
         raise SystemExit("a tissue needs at least two cells")
-    if not ENGINE.is_file():
+    if not running and not ENGINE.is_file():
         raise SystemExit(f"{ENGINE} is not there: set HECATE_LLAMA_SERVER")
     target = Path(os.environ.get("CARGO_TARGET_DIR", "C:/Users/josep/Projects/hecate-target"))
     node_binary = Path(args.node) if args.node else None
@@ -223,7 +269,7 @@ def main() -> int:
             if candidate.is_file():
                 node_binary = candidate
                 break
-    if node_binary is None or not node_binary.is_file():
+    if not running and (node_binary is None or not node_binary.is_file()):
         raise SystemExit("no hecate-node binary: build it or pass --node")
 
     bank = Path(args.bank)
@@ -251,89 +297,94 @@ def main() -> int:
         return process
 
     try:
-        # 1 · one engine per cell.
-        for cell in cells:
-            cell["engine_port"] = str(_free_port())
-            process = spawn(
-                f"engine-{cell['name']}",
-                [
-                    str(ENGINE),
-                    "-m",
-                    cell["path"],
-                    "--host",
-                    "127.0.0.1",
-                    "--port",
-                    cell["engine_port"],
-                    "-ngl",
-                    str(args.gpu_layers),
-                    "-c",
-                    str(CONTEXT),
-                    "--parallel",
-                    "1",
-                ],
-            )
-            _wait(
-                f"http://127.0.0.1:{cell['engine_port']}/health",
-                f"engine {cell['name']}",
-                240,
-                process,
-            )
-            print(f"engine up: {cell['name']} on {cell['engine_port']}", flush=True)
+        front: dict[str, str] = dict(running)
+        if not running:
+            # 1 · one engine per cell.
+            for cell in cells:
+                cell["engine_port"] = str(_free_port())
+                process = spawn(
+                    f"engine-{cell['name']}",
+                    [
+                        str(ENGINE),
+                        "-m",
+                        cell["path"],
+                        "--host",
+                        "127.0.0.1",
+                        "--port",
+                        cell["engine_port"],
+                        "-ngl",
+                        str(args.gpu_layers),
+                        "-c",
+                        str(CONTEXT),
+                        "--parallel",
+                        "1",
+                    ],
+                )
+                _wait(
+                    f"http://127.0.0.1:{cell['engine_port']}/health",
+                    f"engine {cell['name']}",
+                    240,
+                    process,
+                )
+                print(f"engine up: {cell['name']} on {cell['engine_port']}", flush=True)
 
-        def node(name: str, cell: dict[str, str], extra: list[str]) -> str:
-            ingress = _free_port()
-            process = spawn(
-                f"node-{name}",
-                [
-                    str(node_binary),
-                    "serve",
-                    "--node-id",
-                    name,
-                    "--model",
-                    cell["name"],
-                    "--listen",
-                    f"127.0.0.1:{_free_port()}",
-                    "--ingress",
-                    f"127.0.0.1:{ingress}",
-                    "--layers",
-                    "0-11",
-                    "--no-guard",
-                    "--no-discovery",
-                    "--backend",
-                    "llama_cpp",
-                    "--backend-endpoint",
-                    f"http://127.0.0.1:{cell['engine_port']}",
-                    "--ingress-max-tokens",
-                    str(CEILING),
-                    "--role",
-                    cell["role"],
-                    *extra,
-                ],
-            )
-            _wait(f"http://127.0.0.1:{ingress}/health", f"node {name}", 60, process)
-            return f"http://127.0.0.1:{ingress}"
+            def node(name: str, cell: dict[str, str], extra: list[str]) -> str:
+                ingress = _free_port()
+                process = spawn(
+                    f"node-{name}",
+                    [
+                        str(node_binary),
+                        "serve",
+                        "--node-id",
+                        name,
+                        "--model",
+                        cell["name"],
+                        "--listen",
+                        f"127.0.0.1:{_free_port()}",
+                        "--ingress",
+                        f"127.0.0.1:{ingress}",
+                        "--layers",
+                        "0-11",
+                        "--no-guard",
+                        "--no-discovery",
+                        "--backend",
+                        "llama_cpp",
+                        "--backend-endpoint",
+                        f"http://127.0.0.1:{cell['engine_port']}",
+                        "--ingress-max-tokens",
+                        str(CEILING),
+                        "--role",
+                        cell["role"],
+                        *extra,
+                    ],
+                )
+                _wait(f"http://127.0.0.1:{ingress}/health", f"node {name}", 60, process)
+                return f"http://127.0.0.1:{ingress}"
 
-        # 2 · one node per cell that is not the first.
-        seeds: list[str] = []
-        for cell in cells[1:]:
-            url = node(cell["name"], cell, [])
-            seeds += ["--ingress-seed", f"{cell['name']}={url},{cell['name']},role:{cell['role']}"]
-        # 3 · three front nodes on the first cell: same engine, same peers, one flag apart.
-        # The plain tissue nodes ask every cell that qualifies; the `-floor` ones leave out a
-        # cell checked below half of the best. They exist only when the tissue is calibrated:
-        # without checked answers no cell has a competence and the floor does nothing.
-        variants: dict[str, list[str]] = {"off": [], "choose": [], "synthesize": []}
-        if args.calibrate:
-            variants["choose-floor"] = ["--tissue-floor", "0.5"]
-            variants["synthesize-floor"] = ["--tissue-floor", "0.5"]
-        front = {
-            name: node(
-                f"{cells[0]['name']}",
-                cells[0],
-                ["--tissue", name.removesuffix("-floor"), *extra, *seeds],
-            )
-            for name, extra in variants.items()
-        }
+            # 2 · one node per cell that is not the first.
+            seeds: list[str] = []
+            for cell in cells[1:]:
+                url = node(cell["name"], cell, [])
+                seeds += [
+                    "--ingress-seed",
+                    f"{cell['name']}={url},{cell['name']},role:{cell['role']}",
+                ]
+            # 3 · three front nodes on the first cell: same engine, same peers, one flag apart.
+            # The plain tissue nodes ask every cell that qualifies; the `-floor` ones leave out a
+            # cell checked below half of the best. They exist only when the tissue is calibrated:
+            # without checked answers no cell has a competence and the floor does nothing.
+            variants: dict[str, list[str]] = {"off": [], "choose": [], "synthesize": []}
+            if args.calibrate:
+                variants["choose-floor"] = ["--tissue-floor", "0.5"]
+                variants["synthesize-floor"] = ["--tissue-floor", "0.5"]
+            front = {
+                name: node(
+                    f"{cells[0]['name']}",
+                    cells[0],
+                    ["--tissue", name.removesuffix("-floor"), *extra, *seeds],
+                )
+                for name, extra in variants.items()
+            }
         print(f"nodes up: {front}", flush=True)
 
         # 4 · every task, every arm.
@@ -345,6 +396,8 @@ def main() -> int:
         if args.calibrate:
             steps += ["tissue-steps:choose-floor", "tissue-steps:synthesize-floor"]
         arms = {"all": direct + steps, "direct": direct, "steps": steps}[args.arms]
+        # With nodes somebody else started, only the arms that have a node are asked.
+        arms = [arm for arm in arms if arm.startswith("cell") or arm.partition(":")[2] in front]
         # 3b · the tissue is taught, on another bank, which of its cells get things right.
         calibration: dict[str, Any] = {}
         if args.calibrate:
@@ -505,7 +558,12 @@ def main() -> int:
         },
         "node_binary": str(node_binary),
         "cells": [
-            {"name": c["name"], "role": c["role"], "gguf": Path(c["path"]).name} for c in cells
+            {
+                "name": c["name"],
+                "role": c["role"],
+                "gguf": Path(c["path"]).name if c["path"] else None,
+            }
+            for c in cells
         ],
         "hits": {arm: hits(arm) for arm in arms},
         "hits_by_category": {c: {arm: hits(arm, c) for arm in arms} for c in categories},
