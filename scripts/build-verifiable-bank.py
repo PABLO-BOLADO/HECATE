@@ -45,28 +45,68 @@ import argparse
 import contextlib
 import hashlib
 import io
+import itertools
 import json
 import math
 import random
 import re
 import unicodedata
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Final
+from typing import Any, Final
 
 ROOT: Final[Path] = Path(__file__).resolve().parent.parent
 OUT: Final[Path] = ROOT / "examples" / "bank-verifiable.json"
 SUFFIX: Final[str] = " Give only the final answer."
 
 NAMES: Final[list[str]] = [
-    "Ana", "Ben", "Cruz", "Dana", "Eli", "Fay", "Gus", "Hana", "Ivo", "Jude", "Kai", "Lena",
+    "Ana",
+    "Ben",
+    "Cruz",
+    "Dana",
+    "Eli",
+    "Fay",
+    "Gus",
+    "Hana",
+    "Ivo",
+    "Jude",
+    "Kai",
+    "Lena",
 ]
 WORDS: Final[list[str]] = [
-    "planet", "keyboard", "banana", "library", "triangle", "mountain", "computer", "elephant",
-    "notebook", "umbrella", "sandwich", "calendar", "terminal", "bicycle", "hospital", "painting",
-    "giraffe", "blanket", "factory", "diamond", "lantern", "monster", "penguin", "rainbow",
+    "planet",
+    "keyboard",
+    "banana",
+    "library",
+    "triangle",
+    "mountain",
+    "computer",
+    "elephant",
+    "notebook",
+    "umbrella",
+    "sandwich",
+    "calendar",
+    "terminal",
+    "bicycle",
+    "hospital",
+    "painting",
+    "giraffe",
+    "blanket",
+    "factory",
+    "diamond",
+    "lantern",
+    "monster",
+    "penguin",
+    "rainbow",
 ]
 DAYS: Final[list[str]] = [
-    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
 ]
 
 Task = dict[str, Any]
@@ -91,7 +131,10 @@ def arithmetic(rng: random.Random) -> Task:
     elif shape == 3:
         text, value = f"{a} - ({b} - {c}) * {d % 7 + 2}", a - (b - c) * (d % 7 + 2)
     else:
-        text, value = f"({a} + {b}) * ({c % 7 + 2} + {d % 7 + 2})", (a + b) * (c % 7 + 2 + d % 7 + 2)
+        text, value = (
+            f"({a} + {b}) * ({c % 7 + 2} + {d % 7 + 2})",
+            (a + b) * (c % 7 + 2 + d % 7 + 2),
+        )
     return {"prompt": f"Compute: {text}.", "answer": _number(value), "answer_type": "number"}
 
 
@@ -107,7 +150,12 @@ def word_problem(rng: random.Random) -> Task:
         )
         value = note - price * count
     elif kind == 1:
-        v1, h1, v2, h2 = rng.randint(40, 90), rng.randint(2, 5), rng.randint(30, 80), rng.randint(1, 4)
+        v1, h1, v2, h2 = (
+            rng.randint(40, 90),
+            rng.randint(2, 5),
+            rng.randint(30, 80),
+            rng.randint(1, 4),
+        )
         prompt = (
             f"A train travels at {v1} km/h for {h1} hours and then at {v2} km/h for {h2} hours. "
             "How many kilometres does it travel in total?"
@@ -154,7 +202,7 @@ def sequence(rng: random.Random) -> Task:
         terms = [a, b]
         while len(terms) < 7:
             terms.append(terms[-1] + terms[-2])
-        terms = terms[:6] + [terms[6]]
+        terms = [*terms[:6], terms[6]]
     else:
         start, up, down = rng.randint(10, 40), rng.randint(5, 12), rng.randint(1, 4)
         terms = [start]
@@ -169,14 +217,17 @@ def sequence(rng: random.Random) -> Task:
 
 
 def _is_prime(n: int) -> bool:
-    return n > 1 and all(n % p for p in range(2, int(math.isqrt(n)) + 1))
+    return n > 1 and all(n % p for p in range(2, math.isqrt(n) + 1))
 
 
 def number_theory(rng: random.Random) -> Task:
     kind = rng.randrange(6)
     if kind == 0:
         k, a, b = rng.randint(2, 12), rng.randint(2, 15), rng.randint(2, 15)
-        prompt, value = f"What is the greatest common divisor of {k * a} and {k * b}?", math.gcd(k * a, k * b)
+        prompt, value = (
+            f"What is the greatest common divisor of {k * a} and {k * b}?",
+            math.gcd(k * a, k * b),
+        )
     elif kind == 1:
         a, b = rng.randint(4, 18), rng.randint(4, 18)
         prompt, value = f"What is the least common multiple of {a} and {b}?", math.lcm(a, b)
@@ -231,11 +282,14 @@ def string_ops(rng: random.Random) -> Task:
 def ordering(rng: random.Random) -> Task:
     people = rng.sample(NAMES, rng.choice([4, 5]))
     relation, opposite, top, bottom = rng.choice(
-        [("taller", "shorter", "tallest", "shortest"), ("older", "younger", "oldest", "youngest"),
-         ("faster", "slower", "fastest", "slowest")]
+        [
+            ("taller", "shorter", "tallest", "shortest"),
+            ("older", "younger", "oldest", "youngest"),
+            ("faster", "slower", "fastest", "slowest"),
+        ]
     )
     facts = []
-    for first, second in zip(people, people[1:]):
+    for first, second in itertools.pairwise(people):
         if rng.random() < 0.5:
             facts.append(f"{first} is {relation} than {second}.")
         else:
@@ -244,10 +298,14 @@ def ordering(rng: random.Random) -> Task:
     ask_top = rng.random() < 0.5
     position = rng.choice(["end", "second"])
     if position == "end":
-        question, answer = (f"Who is the {top}?", people[0]) if ask_top else (f"Who is the {bottom}?", people[-1])
+        question, answer = (
+            (f"Who is the {top}?", people[0]) if ask_top else (f"Who is the {bottom}?", people[-1])
+        )
     else:
         question, answer = (
-            (f"Who is the second {top}?", people[1]) if ask_top else (f"Who is the second {bottom}?", people[-2])
+            (f"Who is the second {top}?", people[1])
+            if ask_top
+            else (f"Who is the second {bottom}?", people[-2])
         )
     return {
         "prompt": " ".join(facts) + " " + question,
@@ -282,7 +340,11 @@ def code_trace(rng: random.Random) -> Task:
 def time_units(rng: random.Random) -> Task:
     kind = rng.randrange(4)
     if kind == 0:
-        hour, minute, delta = rng.randint(6, 21), rng.choice([5, 10, 20, 35, 40, 50, 55]), rng.randint(45, 400)
+        hour, minute, delta = (
+            rng.randint(6, 21),
+            rng.choice([5, 10, 20, 35, 40, 50, 55]),
+            rng.randint(45, 400),
+        )
         end = hour * 60 + minute + delta
         return {
             "prompt": f"What time is it {delta} minutes after {hour:02d}:{minute:02d}? Use the 24-hour format HH:MM.",
@@ -338,7 +400,7 @@ _NUMBER = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?")
 
 def last_number(text: str) -> float | None:
     """The last number an answer states. `1,024` is read as 1024; `3.50` as 3.5."""
-    found = _NUMBER.findall(text.replace("−", "-"))
+    found = _NUMBER.findall(text.replace("\N{MINUS SIGN}", "-"))
     for raw in reversed(found):
         cleaned = raw.replace(",", "")
         with contextlib.suppress(ValueError):
@@ -451,7 +513,9 @@ def main() -> int:
     if args.self_test:
         return self_test()
     bank = build(args.seed, args.per_family)
-    Path(args.out).write_text(json.dumps(bank, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    Path(args.out).write_text(
+        json.dumps(bank, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
     print(f"{bank['total']} tasks, sha256 {bank['sha256_of_the_tasks'][:16]}… -> {args.out}")
     return 0
 

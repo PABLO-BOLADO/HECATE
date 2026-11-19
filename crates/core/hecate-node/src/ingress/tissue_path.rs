@@ -395,7 +395,10 @@ impl IngressState {
             .filter_map(|(index, status, value)| {
                 text_of(*status, value).map(|text| Proposal {
                     cell: *index,
-                    text: text.to_owned(),
+                    // A cell that worked the task out and marked its conclusion is compared, and
+                    // shown to the synthesizer, by its conclusion: two workings never coincide
+                    // word for word, and two conclusions do.
+                    text: tissue::split_conclusion(text).0,
                     #[allow(clippy::cast_possible_truncation)]
                     confidence: value
                         .get("confianza")
@@ -413,6 +416,7 @@ impl IngressState {
 
         // 4 · one answer out of the proposals.
         let mut synthesizer: Option<usize> = None;
+        let mut reasoning: Option<String> = None;
         let groups: Vec<Vec<usize>>;
         let (path, answer): (&str, Option<(u16, Value)>) = match tissue::agreement(&proposals) {
             Agreement::Empty => {
@@ -447,12 +451,23 @@ impl IngressState {
                     && let Some(selection) = selections.get(cell)
                 {
                     let task = tissue::synthesis_prompt(&request.prompt, &proposals, &divided);
+                    // The synthesizer works the question out, so it is given the whole
+                    // ceiling of the node and not the caller's bound, which was sized for a
+                    // bare answer: a working cut short has no conclusion.
                     let (status, value) = self
-                        .ask_to_synthesize(&task, selection, max_tokens, started)
+                        .ask_to_synthesize(&task, selection, self.max_tokens_cap, started)
                         .await;
                     generations += 1;
                     synthesizer = Some(cell);
-                    if text_of(status, &value).is_some() {
+                    if let Some(reply) = text_of(status, &value).map(str::to_owned) {
+                        // The answer is the conclusion; the working that led to it is kept,
+                        // apart, for whoever wants to read why.
+                        let (conclusion, working) = tissue::split_conclusion(&reply);
+                        let mut value = value;
+                        if let Some(map) = value.as_object_mut() {
+                            map.insert("text".to_owned(), json!(conclusion));
+                            reasoning = working;
+                        }
                         composed = Some((status, value));
                     } else {
                         warn!(
@@ -529,6 +544,7 @@ impl IngressState {
             "reserve_held": recruitment.reserve.len().saturating_sub(called_up.len()),
             "distinct_answers": groups.len(),
             "synthesizer": synthesizer.map(describe),
+            "reasoning": reasoning,
             "generations": generations,
         });
 

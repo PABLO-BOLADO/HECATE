@@ -1,4 +1,4 @@
-"""Measure the tissue through the binary, with real engines: does it beat its best cell?
+"""Measure, through the binary and with real engines, whether the tissue beats its best cell.
 
 What this is
 ------------
@@ -9,8 +9,14 @@ per cell, and three front nodes that share the first cell's engine and differ on
 (off, choose, synthesize). Each task of the bank is then answered:
 
 * by every cell alone (the front node with `--tissue off`, asked for that cell's model);
-* by the tissue that chooses;
-* by the tissue that synthesizes.
+* by every cell alone and **asked to work it out step by step**, with the node's whole token
+  ceiling: the tissue's synthesizer is given that room, so its best cell is given it too;
+* by the tissue that chooses and by the tissue that synthesizes, asked both ways: in one line,
+  and step by step (then its cells propose worked answers and are compared by their
+  conclusions).
+
+The tissue is compared with the best single-cell arm of either kind. Comparing it only with
+cells that were told to answer in one line would credit the tissue with the working.
 
 A task is right under the same comparison the published figures use (`acierta`, from
 `scripts/measure-pool-v89.py`). Nothing is stored and reused: every number comes from a
@@ -63,6 +69,12 @@ DEFAULT_CELLS: Final[list[str]] = [
     f"qwen2.5-coder-1.5b={MODELS / 'qwen2.5-coder-1.5b-instruct-q4_k_m.gguf'}",
 ]
 MAX_TOKENS: Final[int] = 256
+CEILING: Final[int] = 512
+DIRECT_SUFFIX: Final[str] = " Give only the final answer."
+STEPS_SUFFIX: Final[str] = (
+    " Work it out step by step, then write the final answer alone on the last line, in this"
+    " form:\nAnswer: <final answer>"
+)
 CONTEXT: Final[int] = 3072
 REQUEST_TIMEOUT_S: Final[int] = 240
 
@@ -80,12 +92,24 @@ def _load_judge(tasks: list[dict[str, Any]]) -> tuple[Any, str]:
     """The comparison that goes with the bank: the one it declares, or the published one."""
     if all("answer_type" in task for task in tasks):
         verifiable = _load("build-verifiable-bank.py").judge
-        return verifiable, "judge (scripts/build-verifiable-bank.py): by the answer_type of each task"
+        return (
+            verifiable,
+            "judge (scripts/build-verifiable-bank.py): by the answer_type of each task",
+        )
     acierta = _load("measure-pool-v89.py").acierta
     return (
         lambda task, text: acierta(text, str(task.get("referencia") or "")),
         "acierta (scripts/measure-pool-v89.py): last number, or containment either way",
     )
+
+
+def _conclusion(text: str) -> str:
+    """What follows the last `Answer:`, as the node reads a synthesizer's reply."""
+    at = text.lower().rfind("answer:")
+    if at < 0:
+        return text
+    tail = text[at + len("answer:") :].strip(" *`\n\t")
+    return tail or text
 
 
 def _free_port() -> int:
@@ -96,7 +120,7 @@ def _free_port() -> int:
 
 def _get(url: str, timeout: float = 3.0) -> tuple[int, str]:
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as reply:  # noqa: S310
+        with urllib.request.urlopen(url, timeout=timeout) as reply:
             return reply.status, reply.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as error:
         return error.code, error.read().decode("utf-8", "replace")
@@ -105,14 +129,14 @@ def _get(url: str, timeout: float = 3.0) -> tuple[int, str]:
 
 
 def _post(url: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
-    request = urllib.request.Request(  # noqa: S310
+    request = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_S) as reply:  # noqa: S310
+        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_S) as reply:
             return reply.status, json.loads(reply.read().decode("utf-8", "replace"))
     except urllib.error.HTTPError as error:
         try:
@@ -161,7 +185,9 @@ def main() -> int:
     parser.add_argument("--out", required=True, help="where the JSON goes")
     parser.add_argument("--bank", default=str(BANK), help="the bank of tasks (JSON with `tareas`)")
     parser.add_argument("--limit", type=int, default=0, help="first N tasks of each category")
-    parser.add_argument("--node", default="", help="hecate-node binary (default: release, then debug)")
+    parser.add_argument(
+        "--node", default="", help="hecate-node binary (default: release, then debug)"
+    )
     parser.add_argument("--gpu-layers", type=int, default=99)
     parser.add_argument("--logs", default="", help="directory for engine and node logs")
     args = parser.parse_args()
@@ -202,7 +228,7 @@ def main() -> int:
     def spawn(name: str, command: list[str]) -> subprocess.Popen[bytes]:
         log = (logs / f"measure-tissue-{name}.log").open("wb")
         handles.append(log)
-        process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)  # noqa: S603
+        process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
         processes.append(process)
         return process
 
@@ -213,12 +239,27 @@ def main() -> int:
             process = spawn(
                 f"engine-{cell['name']}",
                 [
-                    str(ENGINE), "-m", cell["path"], "--host", "127.0.0.1",
-                    "--port", cell["engine_port"], "-ngl", str(args.gpu_layers),
-                    "-c", str(CONTEXT), "--parallel", "1",
+                    str(ENGINE),
+                    "-m",
+                    cell["path"],
+                    "--host",
+                    "127.0.0.1",
+                    "--port",
+                    cell["engine_port"],
+                    "-ngl",
+                    str(args.gpu_layers),
+                    "-c",
+                    str(CONTEXT),
+                    "--parallel",
+                    "1",
                 ],
             )
-            _wait(f"http://127.0.0.1:{cell['engine_port']}/health", f"engine {cell['name']}", 240, process)
+            _wait(
+                f"http://127.0.0.1:{cell['engine_port']}/health",
+                f"engine {cell['name']}",
+                240,
+                process,
+            )
             print(f"engine up: {cell['name']} on {cell['engine_port']}", flush=True)
 
         def node(name: str, cell: dict[str, str], extra: list[str]) -> str:
@@ -226,12 +267,29 @@ def main() -> int:
             process = spawn(
                 f"node-{name}",
                 [
-                    str(node_binary), "serve", "--node-id", name, "--model", cell["name"],
-                    "--listen", f"127.0.0.1:{_free_port()}", "--ingress", f"127.0.0.1:{ingress}",
-                    "--layers", "0-11", "--no-guard", "--no-discovery",
-                    "--backend", "llama_cpp",
-                    "--backend-endpoint", f"http://127.0.0.1:{cell['engine_port']}",
-                    "--ingress-max-tokens", str(MAX_TOKENS), "--role", cell["role"], *extra,
+                    str(node_binary),
+                    "serve",
+                    "--node-id",
+                    name,
+                    "--model",
+                    cell["name"],
+                    "--listen",
+                    f"127.0.0.1:{_free_port()}",
+                    "--ingress",
+                    f"127.0.0.1:{ingress}",
+                    "--layers",
+                    "0-11",
+                    "--no-guard",
+                    "--no-discovery",
+                    "--backend",
+                    "llama_cpp",
+                    "--backend-endpoint",
+                    f"http://127.0.0.1:{cell['engine_port']}",
+                    "--ingress-max-tokens",
+                    str(CEILING),
+                    "--role",
+                    cell["role"],
+                    *extra,
                 ],
             )
             _wait(f"http://127.0.0.1:{ingress}/health", f"node {name}", 60, process)
@@ -250,21 +308,31 @@ def main() -> int:
         print(f"nodes up: {front}", flush=True)
 
         # 4 · every task, every arm.
-        arms = [f"cell:{cell['name']}" for cell in cells] + ["tissue:choose", "tissue:synthesize"]
+        arms = (
+            [f"cell:{cell['name']}" for cell in cells]
+            + [f"cell-steps:{cell['name']}" for cell in cells]
+            + ["tissue:choose", "tissue:synthesize"]
+            + ["tissue-steps:choose", "tissue-steps:synthesize"]
+        )
         rows: list[dict[str, Any]] = []
-        generations = {arm: 0 for arm in arms}
+        generations = dict.fromkeys(arms, 0)
         started = time.monotonic()
         for position, task in enumerate(tasks, 1):
             for arm in arms:
                 kind, _, which = arm.partition(":")
                 body: dict[str, Any] = {"prompt": task["prompt"], "max_tokens": MAX_TOKENS}
-                if kind == "cell":
+                if kind in {"cell", "cell-steps"}:
                     body["model_id"] = which
                     url = front["off"]
                 else:
                     url = front[which]
+                if kind.endswith("-steps"):
+                    body["prompt"] = task["prompt"].removesuffix(DIRECT_SUFFIX) + STEPS_SUFFIX
+                    body["max_tokens"] = CEILING
                 status, reply = _post(f"{url}/v1/completions", body)
                 text = str(reply.get("text") or "")
+                if kind.endswith("-steps"):
+                    text = _conclusion(text)
                 report = reply.get("tissue") or {}
                 paid = int(report.get("generations", 1 if status == 200 else 0))
                 generations[arm] += paid
@@ -305,7 +373,7 @@ def main() -> int:
         by_task.setdefault(row["task"], {})[row["arm"]] = row["hit"]
     categories = sorted({task["categoria"] for task in tasks})
     category_of = {task["id"]: task["categoria"] for task in tasks}
-    cell_arms = [arm for arm in arms if arm.startswith("cell:")]
+    cell_arms = [arm for arm in arms if arm.startswith("cell")]
 
     def hits(arm: str, category: str | None = None) -> int:
         return sum(
@@ -317,7 +385,7 @@ def main() -> int:
     union = sum(1 for result in by_task.values() if any(result.get(arm) for arm in cell_arms))
     best = max(cell_arms, key=hits)
     paired = {}
-    for arm in ("tissue:choose", "tissue:synthesize"):
+    for arm in (arm for arm in arms if arm.startswith("tissue")):
         only_tissue = sorted(t for t, r in by_task.items() if r.get(arm) and not r.get(best))
         only_cell = sorted(t for t, r in by_task.items() if r.get(best) and not r.get(arm))
         compositions: dict[str, int] = {}
@@ -341,12 +409,21 @@ def main() -> int:
     summary = {
         "_about": "the tissue against its cells, asked through the running nodes",
         "_generated_by": "python scripts/measure-tissue.py " + " ".join(sys.argv[1:]),
-        "bank": bank.resolve().relative_to(ROOT).as_posix() if bank.resolve().is_relative_to(ROOT) else str(bank),
+        "bank": bank.resolve().relative_to(ROOT).as_posix()
+        if bank.resolve().is_relative_to(ROOT)
+        else str(bank),
         "tasks": len(tasks),
         "judge": judge_name,
-        "contract": {"max_tokens": MAX_TOKENS, "context": CONTEXT, "temperature": "greedy"},
+        "contract": {
+            "max_tokens": MAX_TOKENS,
+            "ceiling_for_steps_and_synthesis": CEILING,
+            "context": CONTEXT,
+            "temperature": "greedy",
+        },
         "node_binary": str(node_binary),
-        "cells": [{"name": c["name"], "role": c["role"], "gguf": Path(c["path"]).name} for c in cells],
+        "cells": [
+            {"name": c["name"], "role": c["role"], "gguf": Path(c["path"]).name} for c in cells
+        ],
         "hits": {arm: hits(arm) for arm in arms},
         "hits_by_category": {c: {arm: hits(arm, c) for arm in arms} for c in categories},
         "union_of_the_cells": union,
@@ -357,7 +434,9 @@ def main() -> int:
         "rows": rows,
     }
     Path(args.out).write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({k: v for k, v in summary.items() if k != "rows"}, ensure_ascii=False, indent=1))
+    print(
+        json.dumps({k: v for k, v in summary.items() if k != "rows"}, ensure_ascii=False, indent=1)
+    )
     return 0
 
 

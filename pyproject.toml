@@ -152,6 +152,13 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ARG001", "ARG002", "S101", "PLR0915", "PLR2004"]
 "scripts/*" = ["ARG"]
+# The bank builder writes the text of each task, and the Python snippets a task asks about, inside
+# literals: a line broken at 100 columns would change the task. Its generator is seeded on purpose
+# (S311): the bank has to come out the same from the same seed.
+"scripts/build-verifiable-bank.py" = ["E501", "S311"]
+# One function starts the engines and the nodes, asks every task and tears everything down: the
+# teardown has to see every process the function started, whatever fails in between.
+"scripts/measure-tissue.py" = ["PLR0912", "PLR0915", "PERF203"]
 # The round-103 ledger generator writes one (artefacto, comando) pair per line so the table can be
 # read as a table: splitting a pair at 100 columns hides which command proves which ticket.
 "scripts/ronda-v103-ledger.py" = ["E501"]

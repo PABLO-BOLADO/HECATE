@@ -492,7 +492,20 @@ pub fn synthesizer(cells: &[Cell], proposals: &[Proposal], niche: Option<&str>) 
         .min_by_key(|index| standing(&cells[*index], niche))
 }
 
+/// The marker a synthesizer puts in front of its final answer. See [`synthesis_prompt`].
+pub const ANSWER_MARKER: &str = "Answer:";
+
 /// The task a synthesizer receives: the question and every distinct proposal, unattributed.
+///
+/// # Why it asks for the work and not for a verdict
+///
+/// The first version asked for "the single best final answer" and nothing else. Measured through
+/// the binary on 200 tasks with computed answers, that tissue scored 65 against 68 for its best
+/// cell: the synthesizer rescued 22 tasks and destroyed 25. Asked for a bare answer, a small
+/// model does not weigh the candidates, it writes a new number. The same data showed the lever:
+/// the cell that sometimes reasoned was right in 47 % of its reasoned answers and 28 % of its
+/// bare ones. So the synthesizer is asked to **work the question out** and to use the candidates
+/// to check its work, and to mark its conclusion so that it can be told from the working.
 ///
 /// # Why the proposals carry no names
 ///
@@ -503,10 +516,8 @@ pub fn synthesizer(cells: &[Cell], proposals: &[Proposal], niche: Option<&str>) 
 #[must_use]
 pub fn synthesis_prompt(question: &str, proposals: &[Proposal], groups: &[Vec<usize>]) -> String {
     let mut prompt = String::from(
-        "Several assistants answered the same question independently. Their answers are below. \
-         Some may be wrong or incomplete. Write the single best final answer: keep what is \
-         correct in each, fix what is wrong, and do not mention the candidates or that there \
-         were several.\n\nQuestion:\n",
+        "Several assistants answered the same question independently and did not agree. Their \
+         answers are listed below; any of them may be wrong.\n\nQuestion:\n",
     );
     prompt.push_str(question.trim());
     prompt.push_str("\n\n");
@@ -528,8 +539,38 @@ pub fn synthesis_prompt(question: &str, proposals: &[Proposal], groups: &[Vec<us
         prompt.push_str(first.text.trim());
         prompt.push_str("\n\n");
     }
-    prompt.push_str("Final answer:");
+    prompt.push_str(
+        "Work the question out yourself, step by step, and use the candidates only to check \
+         your work. Then write the final answer alone on the last line, in this form:\n",
+    );
+    prompt.push_str(ANSWER_MARKER);
+    prompt.push_str(" <final answer>");
     prompt
+}
+
+/// Splits what a synthesizer wrote into its conclusion and its working.
+///
+/// Returns `(answer, working)`. The answer is what follows the **last** [`ANSWER_MARKER`]; the
+/// working is everything before it, or `None` if there was none. A reply without the marker is
+/// returned whole as the answer: the model did not follow the form, and guessing where its
+/// conclusion starts would be inventing one.
+#[must_use]
+pub fn split_conclusion(reply: &str) -> (String, Option<String>) {
+    let lower = reply.to_ascii_lowercase();
+    let marker = ANSWER_MARKER.to_ascii_lowercase();
+    let Some(at) = lower.rfind(&marker) else {
+        return (reply.trim().to_owned(), None);
+    };
+    let answer = reply[at + marker.len()..]
+        .trim_matches(|c: char| c == '*' || c == '`' || c.is_whitespace());
+    if answer.is_empty() {
+        return (reply.trim().to_owned(), None);
+    }
+    let working = reply[..at].trim().trim_end_matches(['*', '`', '#']).trim();
+    (
+        answer.to_owned(),
+        (!working.is_empty()).then(|| working.to_owned()),
+    )
 }
 
 /// Chooses one proposal without composing: the fallback when no cell can synthesize.
@@ -807,7 +848,30 @@ mod tests {
         assert!(prompt.contains("Candidate B:\n5\n"), "{prompt}");
         assert!(!prompt.contains("Candidate C"), "{prompt}");
         assert!(!prompt.contains("model-"), "no cell is named: {prompt}");
-        assert!(prompt.ends_with("Final answer:"));
+        assert!(
+            prompt.contains("step by step"),
+            "it asks for the work: {prompt}"
+        );
+        assert!(prompt.ends_with("Answer: <final answer>"), "{prompt}");
+    }
+
+    #[test]
+    fn the_conclusion_is_what_follows_the_last_marker() {
+        let (answer, working) = split_conclusion("17 + 26 = 43.\n43 * 3 = 129.\nAnswer: 129");
+        assert_eq!(answer, "129");
+        assert_eq!(working.as_deref(), Some("17 + 26 = 43.\n43 * 3 = 129."));
+
+        // The last marker wins, and markdown around it is presentation.
+        let (answer, _) = split_conclusion("First guess. Answer: 5\nNo.\n**answer:** `7`");
+        assert_eq!(answer, "7");
+
+        // Without the marker the reply is the answer and no working is invented.
+        assert_eq!(split_conclusion("  42  "), ("42".to_owned(), None));
+        assert_eq!(
+            split_conclusion("The result is 9.\nAnswer:"),
+            ("The result is 9.\nAnswer:".to_owned(), None)
+        );
+        assert_eq!(split_conclusion("Answer: Dana"), ("Dana".to_owned(), None));
     }
 
     #[test]
