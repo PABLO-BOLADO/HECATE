@@ -253,3 +253,23 @@ async fn a_request_of_the_tissue_hands_the_handler_the_image_it_carries() {
     assert!(matches!(error, BackendError::Config(_)), "{error:?}");
     assert_eq!(cuerpos.lock().expect("lock").len(), 1);
 }
+
+#[tokio::test]
+async fn what_a_handler_produced_besides_its_sentence_travels_in_the_reply() {
+    let (direccion, _) = sidecar_falso().await;
+    let concept = from_kind(
+        BackendKind::PyTorch,
+        &format!("http://{direccion}/LCM"),
+        PLAZO,
+    )
+    .expect("a concept cell");
+    let respuesta = concept
+        .complete(CompletionRequest::greedy("One idea. Another idea.", 8))
+        .await
+        .expect("the concept handler answers");
+    assert_eq!(
+        respuesta.output,
+        Some(serde_json::json!({ "kind": "vector", "vector": [1.0, 0.0] })),
+        "the vector is the answer of a concept cell: it is not dropped for its description"
+    );
+}

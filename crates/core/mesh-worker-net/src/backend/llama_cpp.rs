@@ -124,6 +124,7 @@ impl LlamaCpp {
             latency_ms: None,
             backend: BackendKind::LlamaCpp,
             confianza,
+            output: None,
         })
     }
 }
@@ -291,6 +292,7 @@ impl InferenceBackend for LlamaCpp {
             latency_ms: timings.as_ref().and_then(|value| value.predicted_ms),
             backend: BackendKind::LlamaCpp,
             confianza,
+            output: None,
         })
     }
 

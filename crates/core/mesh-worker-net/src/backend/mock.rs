@@ -88,6 +88,7 @@ impl InferenceBackend for MockBackend {
             backend: BackendKind::Mock,
             // The mock computes no probability, and says so instead of inventing one.
             confianza: None,
+            output: None,
         })
     }
 

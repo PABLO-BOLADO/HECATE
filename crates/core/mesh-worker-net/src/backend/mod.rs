@@ -208,6 +208,17 @@ pub struct CompletionResponse {
     /// existed still deserializes; a reader that does not know the field ignores it.
     #[serde(default)]
     pub confianza: Option<f32>,
+    /// What the cell produced that is not text: the mask of a segmentation, the numbers of an
+    /// action, the vector of a concept. `None` for a cell that writes text.
+    ///
+    /// # Why it exists
+    ///
+    /// A reply had one place, `text`. A cell whose answer is a mask or a vector could only
+    /// describe it in a sentence, and the answer itself was dropped in the adapter: asked
+    /// through a node, a concept cell said "2 concepts of dimension 1024" and the vector was
+    /// nowhere. The output travels beside the text, untouched, to whoever asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub output: Option<serde_json::Value>,
 }
 
 /// The confidence of an answer from the log-probabilities of its tokens.

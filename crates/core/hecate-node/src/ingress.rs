@@ -1668,6 +1668,11 @@ pub struct PromptResponse {
     /// still deserializes (R154).
     #[serde(default)]
     pub confianza: Option<f32>,
+    /// What the cell produced that is not text —a mask, an action, a vector—, as its engine
+    /// returned it. Absent for a cell that writes text, and optional on input for the same
+    /// reason as `confianza`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub output: Option<serde_json::Value>,
 }
 
 /// Estado del ingress.
@@ -4413,6 +4418,7 @@ impl IngressState {
                     forwarded: false,
                     routing_note,
                     confianza: response.confianza,
+                    output: response.output,
                 };
                 match serde_json::to_value(&body) {
                     Ok(value) => (200, value),

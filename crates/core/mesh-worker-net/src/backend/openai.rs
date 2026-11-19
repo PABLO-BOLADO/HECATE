@@ -259,6 +259,7 @@ impl InferenceBackend for OpenAiCompatible {
             // Not asked for on this dialect yet: only the `llama.cpp` adapter requests the
             // token probabilities. `None`, not a stand-in.
             confianza: None,
+            output: None,
         })
     }
 

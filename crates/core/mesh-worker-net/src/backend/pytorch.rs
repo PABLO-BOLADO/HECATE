@@ -69,6 +69,26 @@ pub struct SalidaDeHandler {
     pub vector: Option<Vec<f64>>,
 }
 
+impl SalidaDeHandler {
+    /// What the handler produced besides its sentence, as it travels in a reply of the tissue:
+    /// `{"kind": "texto_y_mascara", "mask": [[value, length], …]}`, with `action` or `vector`
+    /// for the other types. Only what the handler returned is present.
+    #[must_use]
+    pub fn output(&self) -> serde_json::Value {
+        let mut output = serde_json::json!({ "kind": self.tipo });
+        if let Some(mask) = &self.mascara {
+            output["mask"] = serde_json::json!(mask);
+        }
+        if let Some(action) = &self.accion {
+            output["action"] = serde_json::json!(action);
+        }
+        if let Some(vector) = &self.vector {
+            output["vector"] = serde_json::json!(vector);
+        }
+        output
+    }
+}
+
 /// Client of the `py_torch` sidecar for one type of model.
 #[derive(Debug, Clone)]
 pub struct PyTorchSidecar {
@@ -203,6 +223,7 @@ impl InferenceBackend for PyTorchSidecar {
             .transpose()?;
         let salida = self.enviar(Some(&request.prompt), imagen, None).await?;
         Ok(CompletionResponse {
+            output: Some(salida.output()),
             text: salida.texto,
             // A handler does not generate tokens: there is no count to report and no
             // probability to turn into a confidence. `None`, not a stand-in.
