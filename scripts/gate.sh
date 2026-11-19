@@ -135,7 +135,13 @@ if [[ "$SKIP_PYTHON" != "1" ]]; then
   if [[ -n "${HECATE_JOBS:-}" ]]; then
     JOBS=(-n "$HECATE_JOBS" --dist loadfile)
   fi
-  "$PY" -m pytest "${JOBS[@]}" --cov=hecate --cov-fail-under="$COVERAGE_MIN" -q
+  if [[ "${HECATE_FAST:-0}" == "1" ]]; then
+    # Local use: the tests marked `slow` train a tokenizer and take minutes. Without them the
+    # coverage figure means something else, so it is not compared with the threshold.
+    "$PY" -m pytest "${JOBS[@]}" -m "not slow" -q
+  else
+    "$PY" -m pytest "${JOBS[@]}" --cov=hecate --cov-fail-under="$COVERAGE_MIN" -q
+  fi
   ok
 else
   printf '▷ data plane skipped (SKIP_PYTHON=1)\n'
