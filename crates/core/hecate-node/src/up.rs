@@ -245,6 +245,27 @@ pub fn engine_arguments(
     placement: Placement,
     projector: Option<&Path>,
 ) -> Vec<String> {
+    engine_arguments_with_slots(model, port, placement, projector, 1)
+}
+
+/// As [`engine_arguments`], with `slots` requests generated at once.
+///
+/// # Why it exists
+///
+/// An engine started by `up` generated one answer at a time: a second request waited for the
+/// first to finish, whatever the accelerator could have done in between. With several slots the
+/// engine advances several answers in the same pass over the model. Each slot is given the
+/// whole context a single one had, so the memory the context takes grows with the slots; the
+/// operator chooses the number (`--engine-slots`), `up` does not guess it.
+#[must_use]
+pub fn engine_arguments_with_slots(
+    model: &Path,
+    port: u16,
+    placement: Placement,
+    projector: Option<&Path>,
+    slots: u32,
+) -> Vec<String> {
+    let slots = slots.max(1);
     let layers = match placement {
         Placement::Gpu => "99",
         Placement::Cpu => "0",
@@ -259,8 +280,13 @@ pub fn engine_arguments(
         "-ngl".to_owned(),
         layers.to_owned(),
         "-c".to_owned(),
-        CONTEXT_TOKENS.to_string(),
+        // The engine divides its context among its slots: each keeps what one had.
+        (CONTEXT_TOKENS * slots).to_string(),
     ];
+    if slots > 1 {
+        arguments.push("--parallel".to_owned());
+        arguments.push(slots.to_string());
+    }
     if let Some(projector) = projector {
         arguments.push("--mmproj".to_owned());
         arguments.push(projector.display().to_string());
@@ -269,7 +295,8 @@ pub fn engine_arguments(
 }
 
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 8] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 9] = [
+    "--engine-slots",
     "--cell",
     "--python",
     "--mmproj",
@@ -896,6 +923,14 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     }
 
     // The engine.
+    let slots = match crate::value(args, "--engine-slots") {
+        Some(raw) => raw
+            .parse::<u32>()
+            .ok()
+            .filter(|slots| (1..=16).contains(slots))
+            .ok_or_else(|| format!("--engine-slots has to be between 1 and 16, not {raw:?}"))?,
+        None => 1,
+    };
     let binary = engine_binary(args);
     let port = match crate::value(args, "--engine-port") {
         Some(raw) => raw
@@ -907,11 +942,12 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     let record = engine_record(&node_id);
     stop_leftover_engine(&record, &binary);
     let child = Command::new(&binary)
-        .args(engine_arguments(
+        .args(engine_arguments_with_slots(
             &model.path,
             port,
             placement,
             projector.as_deref(),
+            slots,
         ))
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -1174,6 +1210,25 @@ mod tests {
                 .windows(2)
                 .any(|pair| pair == ["--host", "127.0.0.1"]),
             "never exposed"
+        );
+        let several =
+            engine_arguments_with_slots(Path::new("/m/a.gguf"), 9001, Placement::Gpu, None, 4);
+        let value_of = |flag: &str| {
+            several
+                .iter()
+                .position(|arg| arg == flag)
+                .and_then(|at| several.get(at + 1))
+                .cloned()
+        };
+        assert_eq!(value_of("--parallel").as_deref(), Some("4"));
+        assert_eq!(
+            value_of("-c"),
+            Some((CONTEXT_TOKENS * 4).to_string()),
+            "each slot keeps the context one had"
+        );
+        assert!(
+            !on_gpu.iter().any(|arg| arg == "--parallel"),
+            "one slot is the engine's default and is not said"
         );
         let processor = engine_arguments(Path::new("/m/a.gguf"), 9001, Placement::Cpu, None);
         assert!(processor.windows(2).any(|pair| pair == ["-ngl", "0"]));
