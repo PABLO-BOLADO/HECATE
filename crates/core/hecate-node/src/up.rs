@@ -970,6 +970,30 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             asked_slots.is_none(),
         )
     };
+    // A model the operator named is served even beyond the cell's share of the memory; its
+    // slots are not. The cell first takes as many as fit **inside its share**, and when none
+    // does, one, with whatever memory that takes. Started first on an empty accelerator, a cell
+    // that took four slots because they fitted left the next cell no room: measured, the
+    // second cell went to the processor and ran five times slower.
+    let pick_named = |model: &ModelFile| {
+        let one = std::slice::from_ref(model);
+        if asked_slots.is_some() {
+            return pick(one, 1.0);
+        }
+        pick(one, share)
+            .filter(|(_, placement, _)| *placement == Placement::Gpu)
+            .or_else(|| {
+                choose_model_and_slots(one, accelerator, hardware.ram_available_gb, 1.0, 1, true)
+            })
+            // On the processor the slots cost system memory, which is not what was short.
+            .map(|(index, placement, slots)| {
+                if placement == Placement::Cpu {
+                    (index, placement, wanted_slots)
+                } else {
+                    (index, placement, slots)
+                }
+            })
+    };
 
     // The model: a file the operator names, or one chosen from the directory.
     let named = crate::value(args, "--model");
@@ -985,7 +1009,7 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             shape: crate::gguf::shape_of(path),
         };
         // Named by the operator: it is served, on the processor if that is where it fits.
-        let (placement, slots) = pick(std::slice::from_ref(&file), 1.0)
+        let (placement, slots) = pick_named(&file)
             .map_or((Placement::Cpu, wanted_slots), |(_, placement, slots)| {
                 (placement, slots)
             });
@@ -1004,15 +1028,14 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         if let Some(wanted) = named {
             // Named by the operator: it is served if it fits at all, with the whole free memory.
             let index = find_model(wanted, &models)?;
-            let (_, placement, slots) = pick(std::slice::from_ref(&models[index]), 1.0)
-                .ok_or_else(|| {
-                    format!(
-                        "{} needs {:.1} GiB and this machine has {:.1} GiB free",
-                        models[index].name,
-                        required_gib_with(&models[index], 1),
-                        hardware.ram_available_gb
-                    )
-                })?;
+            let (_, placement, slots) = pick_named(&models[index]).ok_or_else(|| {
+                format!(
+                    "{} needs {:.1} GiB and this machine has {:.1} GiB free",
+                    models[index].name,
+                    required_gib_with(&models[index], 1),
+                    hardware.ram_available_gb
+                )
+            })?;
             (models[index].clone(), placement, slots)
         } else {
             let (index, placement, slots) = pick(&models, share).ok_or_else(|| {
