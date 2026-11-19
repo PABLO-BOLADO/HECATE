@@ -106,11 +106,108 @@ pub struct TissueLedger {
     /// What is known of each cell from answers that were checked against a reference, by
     /// `(node, niche)`. The niche `""` is every task, whatever its niche.
     pub checked: std::sync::Mutex<std::collections::BTreeMap<(String, String), tissue::Checked>>,
+    /// Where what was checked is kept between runs (`--tissue-memory`). `None`: it is forgotten
+    /// when the node stops.
+    pub memory: Option<std::path::PathBuf>,
+}
+
+/// One row of the file a tissue keeps what it learnt in.
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+struct Remembered {
+    node: String,
+    #[serde(default)]
+    niche: String,
+    checked: u32,
+    right: u32,
+}
+
+/// The file a tissue keeps what it learnt in.
+#[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
+struct Memory {
+    /// Version of this file's shape.
+    version: u32,
+    cells: Vec<Remembered>,
 }
 
 impl TissueLedger {
     fn add(counter: &AtomicU64, amount: u64) {
         counter.fetch_add(amount, Ordering::Relaxed);
+    }
+
+    /// A ledger that remembers what it learns in `memory`, starting from what the file holds.
+    ///
+    /// # Why it exists
+    ///
+    /// What a tissue knows of its cells costs checked answers to learn, and it lived in the
+    /// memory of the process: a node that restarted was back to knowing nothing, took the first
+    /// cell recruited when its cells disagreed, and had to be taught again.
+    ///
+    /// # Errors
+    /// A sentence for the operator when the file exists and cannot be read or is not such a
+    /// file. A file that does not exist yet is an empty memory, not an error.
+    pub fn remembering(memory: std::path::PathBuf) -> Result<Self, String> {
+        let mut table = std::collections::BTreeMap::new();
+        match std::fs::read_to_string(&memory) {
+            Ok(text) => {
+                let stored: Memory = serde_json::from_str(&text)
+                    .map_err(|error| format!("--tissue-memory {}: {error}", memory.display()))?;
+                for row in stored.cells {
+                    table.insert(
+                        (row.node, row.niche),
+                        tissue::Checked {
+                            asked: row.checked,
+                            right: row.right.min(row.checked),
+                        },
+                    );
+                }
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(format!("--tissue-memory {}: {error}", memory.display())),
+        }
+        Ok(Self {
+            checked: std::sync::Mutex::new(table),
+            memory: Some(memory),
+            ..Self::default()
+        })
+    }
+
+    /// Writes what was checked to the memory file, if there is one.
+    ///
+    /// The file is written beside itself and renamed over, so that a node killed half-way leaves
+    /// the previous memory and not half of the new one. A failure is logged and not returned:
+    /// the request that taught the tissue was still served.
+    pub fn remember(&self) {
+        let Some(path) = self.memory.as_ref() else {
+            return;
+        };
+        let stored = Memory {
+            version: 1,
+            cells: self
+                .checked
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .iter()
+                .map(|((node, niche), counts)| Remembered {
+                    node: node.clone(),
+                    niche: niche.clone(),
+                    checked: counts.asked,
+                    right: counts.right,
+                })
+                .collect(),
+        };
+        let written = serde_json::to_string_pretty(&stored)
+            .map_err(|error| error.to_string())
+            .and_then(|text| {
+                if let Some(directory) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+                    std::fs::create_dir_all(directory).map_err(|error| error.to_string())?;
+                }
+                let beside = path.with_extension("tmp");
+                std::fs::write(&beside, text).map_err(|error| error.to_string())?;
+                std::fs::rename(&beside, path).map_err(|error| error.to_string())
+            });
+        if let Err(error) = written {
+            warn!(path = %path.display(), %error, "what the tissue learnt could not be written");
+        }
     }
 
     /// Counts one proposal of `node` that was compared with a reference, under the niche of the
@@ -293,6 +390,11 @@ impl IngressState {
             "min_cells": self.tissue_policy.min_cells,
             "relative_floor": self.tissue_policy.relative_floor,
             "ledger": self.tissue_ledger.to_json(),
+            "memory": self
+                .tissue_ledger
+                .memory
+                .as_ref()
+                .map(|path| path.display().to_string()),
             // What each cell is known to get right, from answers that were checked. It is what
             // orders the cells and decides whom the tissue defers to when they disagree.
             "competence": self.tissue_ledger.checked_to_json(),
@@ -626,6 +728,12 @@ impl IngressState {
                     );
                 }
             }
+            // Kept between runs, when the node was given somewhere to keep it. The file is a
+            // few hundred bytes; it is written off the async threads all the same.
+            if self.tissue_ledger.memory.is_some() {
+                let ledger = std::sync::Arc::clone(&self.tissue_ledger);
+                let _ = tokio::task::spawn_blocking(move || ledger.remember()).await;
+            }
         }
 
         let reply_of = |cell: usize| {
@@ -867,6 +975,42 @@ mod tests {
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
         assert_eq!(published.as_object().map(serde_json::Map::len), Some(11));
+    }
+
+    #[test]
+    fn what_was_checked_survives_in_its_file_and_a_broken_file_is_said() {
+        let dir = std::env::temp_dir().join(format!("hecate-memory-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let file = dir.join("deeper").join("competence.json");
+
+        let first = TissueLedger::remembering(file.clone()).expect("no file yet: an empty memory");
+        assert_eq!(first.competence("b", None), None);
+        for _ in 0..12 {
+            first.record_checked("b", Some("math"), true);
+        }
+        first.record_checked("c", None, false);
+        first.remember();
+
+        let second = TissueLedger::remembering(file.clone()).expect("the file just written");
+        assert_eq!(
+            second.competence("b", Some("math")),
+            first.competence("b", Some("math"))
+        );
+        assert!(
+            second.competence("b", None).is_some(),
+            "twelve checked answers were kept"
+        );
+        assert_eq!(second.checked_to_json(), first.checked_to_json());
+        assert_eq!(
+            second.to_json()["requests"],
+            json!(0),
+            "the counters of a run are not kept"
+        );
+
+        std::fs::write(&file, "{ not json").expect("write");
+        let broken = TissueLedger::remembering(file).expect_err("a file that is not a memory");
+        assert!(broken.contains("--tissue-memory"), "{broken}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

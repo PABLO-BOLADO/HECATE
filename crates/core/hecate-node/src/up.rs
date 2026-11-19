@@ -333,6 +333,14 @@ pub fn serve_arguments(
     if reads_images {
         default("--modality", mesh_router::tissue::VISION);
     }
+    // What the cell learns of the tissue's cells is kept in the user's directory, by cell.
+    if let Some(home) = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")) {
+        let memory = PathBuf::from(home).join(".hecate").join(format!(
+            "{}-competence.json",
+            passed_node_id(&passed, node_id)
+        ));
+        default("--tissue-memory", &memory.display().to_string());
+    }
     serve.push("--model".to_owned());
     serve.push(model.to_owned());
     serve.push("--backend".to_owned());
@@ -348,6 +356,25 @@ pub fn serve_arguments(
     }
     serve.extend(passed);
     serve
+}
+
+/// The name of the cell `serve` will run under: the operator's `--node-id`, or the default.
+fn passed_node_id(passed: &[String], default: &str) -> String {
+    let named = passed
+        .iter()
+        .position(|arg| arg == "--node-id")
+        .and_then(|at| passed.get(at + 1))
+        .map_or(default, String::as_str);
+    named
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect()
 }
 
 /// The GGUF files of a directory, sorted by name.

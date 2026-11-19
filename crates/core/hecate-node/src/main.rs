@@ -235,6 +235,9 @@ OPCIONES DE `serve`:
   --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
                           no un límite del tejido)
   --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
+  --tissue-memory <fich>  Dónde guarda el tejido lo que aprende de sus células (las respuestas
+                          comprobadas de cada una). Sin él, un nodo que se reinicia vuelve a no
+                          saber nada de ellas
   --tissue-floor <f>      No preguntar a una célula cuya competencia comprobada esté por debajo de
                           esta fracción de la mejor (0 = preguntar a todas; por omisión). Una
                           célula que acierta menos sigue zanjando respuestas cuando coincide con
@@ -1178,6 +1181,12 @@ async fn serve(args: &[String]) -> CliResult {
                     .filter(|width| *width >= 2)
                     .ok_or_else(|| format!("--tissue-width has to be 2 or more, not {raw:?}"))?;
                 ingress_config.tissue_policy.width = Some(width);
+            }
+            // What the tissue learnt of its cells, kept between runs.
+            if let Some(path) = value(args, "--tissue-memory") {
+                ingress_config.tissue_ledger = Some(Arc::new(ingress::TissueLedger::remembering(
+                    PathBuf::from(path),
+                )?));
             }
             if let Some(raw) = value(args, "--tissue-floor") {
                 ingress_config.tissue_policy.relative_floor = raw

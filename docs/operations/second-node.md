@@ -107,6 +107,8 @@ a few seconds `hecate-node tissue` lists it.
   one is told the address of the other and announces itself. mDNS is on by default and its
   announcement was fixed by reading the code, not by watching two machines.
 - **A node that is killed leaves its engine running**; the next `up` of the same cell stops it.
+- **What a cell learnt of the others is kept by cell name**, in `~/.hecate/<node-id>-competence.json`.
+  Delete the file when the models of the tissue change: the counts are by node, not by model.
 - **Measuring the tissue across the two machines** is done with nodes that are already running:
   start, on the laptop, a second node on the same engine with `--tissue off` and another port
   (`hecate-node serve … --backend llama_cpp --backend-endpoint http://127.0.0.1:<engine port>`),

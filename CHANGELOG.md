@@ -37,7 +37,9 @@ behind each and what it cost.
 
 **The tissue learns its cells.** A request that carries the right answer (`referencia`) teaches the
 tissue which of its cells to trust, per niche and overall. It is the only source of a cell's
-competence.
+competence. With `--tissue-memory <file>` what was learnt is kept between runs
+(`hecate-node up` keeps it under `~/.hecate/`); without it a node that restarts knows nothing of
+its cells again.
 
 **Cells that are not text, and cells that are not here.** A cell declares what it reads besides
 text (`--modality vision`); the chat door accepts images, and a question about one is put only to

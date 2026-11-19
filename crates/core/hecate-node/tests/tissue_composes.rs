@@ -698,3 +698,79 @@ async fn a_cell_under_the_floor_is_not_asked_blind_and_is_still_examined_when_th
         "LOCKED OUT: a cell that fell under the floor is never checked again"
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_node_that_restarts_still_knows_which_cell_to_defer_to() {
+    let twelve = servidor_falso_que_contesta("b", false, "12".to_owned()).await;
+    let fifteen = servidor_falso_que_contesta("c", false, "15".to_owned()).await;
+    let dir = bis_comun::directorio("tissue-memory");
+    let memoria = dir.join("competence.json").display().to_string();
+    let semilla_b = format!("b=http://{},llama-3.2-3b", twelve.direccion);
+    let semilla_c = format!("c=http://{},qwen2.5-3b", fifteen.direccion);
+    let banderas = [
+        "--tissue",
+        "choose",
+        "--tissue-memory",
+        &memoria,
+        "--role",
+        "specialist:creative",
+        "--ingress-seed",
+        &semilla_b,
+        "--ingress-seed",
+        &semilla_c,
+    ];
+
+    // The first life of the node: twelve checked answers, `c` right every time.
+    let nodo = arrancar("cell-a", "model-a", &banderas, &[]).await;
+    for _ in 0..12 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?", "referencia": "15" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    drop(nodo);
+    let guardado = std::fs::read_to_string(dir.join("competence.json")).expect("the memory file");
+    assert!(guardado.contains("\"checked\": 12"), "{guardado}");
+
+    // The second life: nobody teaches it anything, and it already knows.
+    let nodo = arrancar("cell-a", "model-a", &banderas, &[]).await;
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    let aprendido = &informe["tissue"]["composition"]["competence"];
+    assert!(
+        aprendido.as_array().is_some_and(|filas| filas
+            .iter()
+            .any(|fila| fila["node"] == serde_json::json!("c")
+                && fila["right"] == serde_json::json!(12))),
+        "FORGOTTEN: the node restarted and knows nothing of its cells: {informe}"
+    );
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["text"],
+        serde_json::json!("15"),
+        "on its first request after restarting it defers to the cell that was right: {valor}"
+    );
+
+    // A memory that is not one stops the node at start, with the reason.
+    std::fs::write(dir.join("competence.json"), "{ not json").expect("write");
+    let motivo = bis_comun::intentar_arrancar(
+        "cell-a",
+        "model-a",
+        &[&["--mock-backend"][..], &banderas[..]].concat(),
+        &[],
+    )
+    .await
+    .err()
+    .expect("a broken memory is said, not ignored");
+    assert!(motivo.contains("--tissue-memory"), "{motivo}");
+}
