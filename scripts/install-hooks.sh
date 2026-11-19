@@ -194,18 +194,41 @@ if [[ "$SKIP_RUST" == "1" ]]; then
   printf '▶ el push no toca el plano de control: se omite (crates/, Cargo.*)\n'
 fi
 
-printf '▶ HECATE pre-push: ejecutando verificación local...\n'
-if ! SKIP_PYTHON="$SKIP_PYTHON" SKIP_RUST="$SKIP_RUST" VERIFY_HOOK=1 \
-  "$ROOT_DIR/scripts/verify.sh"; then
-  printf '\n✘ verificación local fallida: push abortado.\n' >&2
-  printf '  corrige los errores o usa `git push --no-verify` (no recomendado).\n' >&2
-  exit 1
+# --- 3. which gate ------------------------------------------------------------------------
+# Two questions, two gates (see scripts/gate.sh):
+#
+#   scripts/gate.sh     does the product work?            every push
+#   scripts/verify.sh   do the documents tell the truth?   a release tag, or HECATE_GATE=full
+#
+# Until now every push ran `verify.sh`: 197 steps, about a dozen of them about the product,
+# some 65 minutes. A push of product code waited on tables and counts, and work drifted to
+# whatever kept the tables green. A release still answers for its documents: pushing a tag
+# `vX.Y.Z` runs the full gate, and so does any push made with HECATE_GATE=full.
+GATE="product"
+if [[ "${HECATE_GATE:-}" == "full" ]] || grep -qE 'refs/tags/v[0-9]' "$ENTRADA"; then
+  GATE="full"
+fi
+
+if [[ "$GATE" == "full" ]]; then
+  printf '▶ HECATE pre-push: full gate (scripts/verify.sh)...\n'
+  if ! SKIP_PYTHON="$SKIP_PYTHON" SKIP_RUST="$SKIP_RUST" VERIFY_HOOK=1 \
+    "$ROOT_DIR/scripts/verify.sh"; then
+    printf '\n✘ verificación local fallida: push abortado.\n' >&2
+    printf '  corrige los errores o usa `git push --no-verify` (no recomendado).\n' >&2
+    exit 1
+  fi
+else
+  printf '▶ HECATE pre-push: product gate (scripts/gate.sh)...\n'
+  if ! SKIP_PYTHON="$SKIP_PYTHON" SKIP_RUST="$SKIP_RUST" bash "$ROOT_DIR/scripts/gate.sh"; then
+    printf '\n✘ the product gate failed: push aborted.\n' >&2
+    exit 1
+  fi
 fi
 printf '✔ verificación local superada: push autorizado.\n'
 HOOK
 
 chmod +x "$HOOK_PATH"
-chmod +x "$ROOT_DIR/scripts/verify.sh" 2>/dev/null || true
+chmod +x "$ROOT_DIR/scripts/verify.sh" "$ROOT_DIR/scripts/gate.sh" 2>/dev/null || true
 
 printf '✔ hook pre-push instalado en %s\n' "$HOOK_PATH"
-printf '  cada `git push` ejecutará scripts/verify.sh\n'
+printf '  cada `git push` ejecutará scripts/gate.sh; una etiqueta vX.Y.Z, scripts/verify.sh\n'
