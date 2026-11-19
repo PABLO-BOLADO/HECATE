@@ -399,17 +399,20 @@ def rules_for(metrics: dict[str, object], root: Path) -> dict[str, list[Rule]]:
             ),
         ],
         ".github/copilot-instructions.md": [
+            # Ronda 103 / R170, R182, R216: el documento se reescribio en ingles porque es lo unico
+            # que se le inyecta a un agente nuevo, y estas cuatro reglas fijaban su forma en
+            # espanol. El check se toca en el mismo commit que el documento (R182); lo que comprueba
+            # no cambia: que los cuatro numeros de la puerta esten escritos y que el cuarto sea la
+            # resta de los otros tres.
             Rule(
                 "los pasos de la puerta",
-                r"\*\*\d+ pasos\*\*, local \(\d+ con `SKIP_RUST=1`, \d+ con `SKIP_PYTHON=1`,",
-                f"**{steps} pasos**, local ({no_rust} con `SKIP_RUST=1`, "
-                f"{no_python} con `SKIP_PYTHON=1`,",
+                r"\*\*\d+ steps\*\*, local: \*\*\d+ / \d+ / \d+ / \d+\*\*",
+                f"**{steps} steps**, local: **{steps} / {no_rust} / {no_python} / {sin_ninguno}**",
             ),
             Rule(
                 "sin ninguno de los dos",
-                r"^\d+ con las dos\)\.",
-                f"{sin_ninguno} con las dos).",
-                re.MULTILINE,
+                "and " + MENOS + "\\d+" + MENOS + "\\d+",
+                f"and {MENOS}{de_rust}{MENOS}{de_python}",
             ),
             Rule(
                 "la resta del cuarto, en las instrucciones",
@@ -418,8 +421,8 @@ def rules_for(metrics: dict[str, object], root: Path) -> dict[str, list[Rule]]:
             ),
             Rule(
                 "el recuento del documento de la puerta",
-                r"los \d+ pasos y qué comprueba cada uno",
-                f"los {steps} pasos y qué comprueba cada uno",
+                r"the \d+ steps and what each one checks",
+                f"the {steps} steps and what each one checks",
             ),
         ],
     }

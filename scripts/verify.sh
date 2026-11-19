@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=195
+STEP_TOTAL=196
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -2163,6 +2163,17 @@ if ! regla_con_hueco maquina-cuenta-maquinas \
   "copiar un documento con el mismo uname -a no sube el recuento, y la fuente solo nombra ficheros que existen" \
   "declarada con su comando: python scripts/check-rules.py --solo-maquina-cuenta-maquinas"; then
   die "nodos_fisicos cuenta documentos, la fuente nombra un fichero inexistente, o copiar no sube"
+fi
+
+# R216 · el documento que lee un agente nuevo se comprueba contra el arbol. Es el unico fichero
+# que se le inyecta entero a una sesion nueva, y hasta esta ronda decia `4.3.6` / `68,92` / `R179`
+# sin que nada lo mirase. Aqui se cruza con `metrics.json`, con la cifra canonica, con los pasos de
+# esta puerta y con el registro de reglas: una cifra que no cuadra se nombra con las dos.
+section "el documento del agente se comprueba contra el arbol (R216)"
+if ! regla_con_hueco documento-del-agente \
+  "version, capacidad, los cuatro numeros de la puerta, la ultima regla y los ejes retirados coinciden con el arbol" \
+  "declarada con su comando: python scripts/check-rules.py --solo-documento-del-agente"; then
+  die "el documento que lee un agente nuevo describe otro arbol, o pasa de 14 KiB"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

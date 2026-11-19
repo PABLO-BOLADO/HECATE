@@ -7,10 +7,10 @@
   "rust_tests_run_default": 1481,
   "rust_tests_ignored": 6,
   "python_tests": 1038,
-  "verify_steps": 195,
-  "verify_steps_without_rust": 190,
-  "docs_count": 1088,
-  "adr_count": 259,
+  "verify_steps": 196,
+  "verify_steps_without_rust": 191,
+  "docs_count": 1089,
+  "adr_count": 260,
   "control_plane_crates": 10,
   "quality_bench_tasks": 140
 }

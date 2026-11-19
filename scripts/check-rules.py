@@ -11528,6 +11528,177 @@ def _maquina_cuenta_maquinas() -> bool:
 COMPROBACIONES_MAQUINA_CUENTA_MAQUINAS_R215 = (
     ("regla 215 · el item de maquinas", _maquina_cuenta_maquinas),
 )
+
+
+def _documento_del_agente() -> bool:  # noqa: PLR0912, PLR0915
+    """R216: the document a new agent reads is checked against the tree, not against itself.
+
+    # El defecto que cierra
+
+    `.github/copilot-instructions.md` decia version `4.3.6`, capacidad `68,92`, reglas hasta R179 y
+    «165+6 = 171». Es lo unico que se le inyecta a un agente nuevo y no lo miraba nadie, asi que
+    llevaba tres rondas describiendo otro arbol. Ninguna cifra suya tenia puerta.
+
+    # Que se comprueba
+
+    1. El fichero declara, en un bloque que este check sabe leer (`<!-- estado` ... `-->`), la
+       **version**, la **capacidad**, los **cuatro numeros de la puerta**, la **ultima regla** y los
+       **ejes retirados**.
+    2. Cada uno se compara con el arbol: `examples/metrics.json`,
+       `docs/operations/real-progress.md`, `scripts/verify.sh` y los artefactos de eje. Una
+       discrepancia es rojo **con las dos cifras**, porque un rojo que solo dice «no cuadra» obliga
+       al operador a buscar a mano.
+    3. Las reglas van una por linea, en orden creciente, y la ultima **es** la del bloque `estado`.
+    4. El fichero no pasa de 14 KiB: se inyecta entero en cada sesion, y un documento de memoria que
+       crece sin limite deja de leerse.
+
+    # Por que se compara contra el arbol y no contra otro documento
+
+    Un check que compara dos documentos entre si se pone de acuerdo con el que se equivoca. Aqui las
+    fuentes son las que manda la ronda: `metrics.json` produce la version, `real-progress.md` la
+    cifra canonica, `verify.sh` los pasos y los artefactos de eje los veredictos.
+    """
+    ruta = RAIZ / ".github" / "copilot-instructions.md"
+    if not ruta.is_file():
+        return _falla(
+            "regla 216",
+            "falta el documento que lee un agente nuevo",
+            [".github/copilot-instructions.md"],
+        )
+    texto = ruta.read_text(encoding="utf-8", errors="replace")
+    bloque = re.search(r"<!--\s*estado\s*(.*?)-->", texto, re.DOTALL)
+    if bloque is None:
+        return _falla(
+            "regla 216",
+            "el documento no declara su bloque `estado` legible por la puerta",
+            ["falta `<!-- estado ... -->`"],
+        )
+    declarado = {
+        clave.strip(): valor.strip()
+        for clave, _, valor in (
+            linea.partition("=") for linea in bloque.group(1).splitlines() if "=" in linea
+        )
+    }
+    problemas: list[str] = []
+
+    def exigir(clave: str) -> str:
+        valor = declarado.get(clave, "")
+        if not valor:
+            problemas.append(f"el bloque `estado` no declara `{clave}` (R216.1)")
+        return valor
+
+    # 1 · La version, contra `metrics.json`.
+    metrics = json.loads((RAIZ / "examples" / "metrics.json").read_text(encoding="utf-8"))
+    version_arbol = str(metrics.get("version") or "")
+    version_doc = exigir("version")
+    if version_doc and version_arbol and version_doc != version_arbol:
+        problemas.append(
+            f"el documento dice version `{version_doc}` y `metrics.json` dice `{version_arbol}`"
+            " (R216.2)"
+        )
+
+    # 2 · La capacidad, contra la linea canonica del documento de progreso.
+    progreso = (RAIZ / "docs" / "operations" / "real-progress.md").read_text(
+        encoding="utf-8", errors="replace"
+    )
+    cifra = re.search(r"CAPACIDAD:\s*([0-9]+(?:[.,][0-9]+)?)", progreso)
+    capacidad_arbol = cifra.group(1).replace(",", ".") if cifra else ""
+    capacidad_doc = exigir("capacidad")
+    if capacidad_doc and capacidad_arbol:
+        try:
+            if abs(float(capacidad_doc.replace(",", ".")) - float(capacidad_arbol)) > 0.005:
+                problemas.append(
+                    f"el documento dice capacidad `{capacidad_doc}` y `real-progress.md` dice "
+                    f"`{capacidad_arbol}` (R216.2)"
+                )
+        except ValueError:
+            problemas.append(f"la capacidad `{capacidad_doc}` no es un numero (R216.2)")
+
+    # 3 · Los cuatro numeros de la puerta, derivados de `verify.sh`.
+    guion = (RAIZ / "scripts" / "verify.sh").read_text(encoding="utf-8", errors="replace")
+    total = re.search(r"^STEP_TOTAL=(\d+)", guion, re.MULTILINE)
+    rust = re.search(r"^STEPS_DE_RUST=(\d+)", guion, re.MULTILINE)
+    python = re.search(r"^STEPS_DE_PYTHON=(\d+)", guion, re.MULTILINE)
+    esperado = ""
+    if not (total and rust and python):
+        problemas.append("`verify.sh` no declara `STEP_TOTAL`, `STEPS_DE_RUST` y `STEPS_DE_PYTHON`")
+    else:
+        t, r, p = int(total.group(1)), int(rust.group(1)), int(python.group(1))
+        esperado = f"{t}/{t - r}/{t - p}/{t - r - p}"
+        declarada = exigir("puerta")
+        if declarada and declarada.replace(" ", "") != esperado:
+            problemas.append(
+                f"el documento dice puerta `{declarada}` y `verify.sh` produce `{esperado}`"
+                " (R216.2)"
+            )
+
+    # 4 · La ultima regla, contra el registro.
+    registro = (RAIZ / "scripts" / "check-rules.py").read_text(encoding="utf-8", errors="replace")
+    numeros = {int(n) for n in re.findall(r"regla (\d+)", registro) if int(n) > 0}
+    ultima_arbol = max(numeros) if numeros else 0
+    ultima_doc = exigir("ultima_regla")
+    if ultima_doc and ultima_arbol and ultima_doc.replace(" ", "") != f"R{ultima_arbol}":
+        problemas.append(
+            f"el documento declara `{ultima_doc}` como ultima regla y el registro llega a "
+            f"`R{ultima_arbol}` (R216.2)"
+        )
+
+    # 5 · Los ejes retirados, contra los flags de los artefactos que la formula lee.
+    formula = (RAIZ / "scripts" / "compute-capacity.py").read_text(
+        encoding="utf-8", errors="replace"
+    )
+    mapa = re.search(r"ARTEFACTOS_DE_EJE[^=]*=\s*\{(.*?)\n\}", formula, re.DOTALL)
+    retirados_arbol: list[str] = []
+    if mapa:
+        for clave, fichero in re.findall(r'"(\w+)":\s*"(eje-[^"]+\.json)"', mapa.group(1)):
+            ruta_eje = RAIZ / "examples" / fichero
+            if not ruta_eje.is_file():
+                continue
+            datos = json.loads(ruta_eje.read_text(encoding="utf-8", errors="replace"))
+            if datos.get("entra_en_la_formula") is False:
+                retirados_arbol.append(clave)
+    retirados_doc = [p.strip() for p in exigir("ejes_retirados").split(",") if p.strip()]
+    if retirados_doc and sorted(retirados_doc) != sorted(retirados_arbol):
+        problemas.append(
+            f"el documento declara retirados {sorted(retirados_doc)} y los artefactos declaran "
+            f"{sorted(retirados_arbol)} (R216.2)"
+        )
+
+    # 6 · Las reglas, una por linea y en orden; la ultima es la del bloque `estado`.
+    lineas_regla = [
+        int(m.group(1)) for linea in texto.splitlines() if (m := re.match(r"^R(\d+)\s*·", linea))
+    ]
+    if len(lineas_regla) < 3:  # tres es el minimo que ya no es una anecdota
+        problemas.append(f"el documento lista {len(lineas_regla)} reglas una por linea (R216.3)")
+    else:
+        if lineas_regla != sorted(lineas_regla):
+            problemas.append("las reglas del documento no estan en orden creciente (R216.3)")
+        if ultima_doc and f"R{lineas_regla[-1]}" != ultima_doc.replace(" ", ""):
+            problemas.append(
+                f"la ultima regla listada es `R{lineas_regla[-1]}` y el bloque `estado` declara "
+                f"`{ultima_doc}` (R216.3)"
+            )
+
+    # 7 · El tope de tamano.
+    bytes_del_blob = len(texto.replace("\r\n", "\n").encode())
+    if bytes_del_blob > 14336:
+        problemas.append(
+            f"el documento pesa {bytes_del_blob} bytes y el tope es 14336: se inyecta entero en "
+            "cada sesion (R216.3)"
+        )
+
+    if problemas:
+        return _falla("regla 216", "el documento del agente describe otro arbol", problemas)
+    print(
+        f"  . regla 216: version {version_arbol}, capacidad {capacidad_arbol}, puerta {esperado}, "
+        f"ultima regla R{ultima_arbol}, {len(retirados_arbol)} ejes retirados y el tope de 14 KiB"
+    )
+    return True
+
+
+COMPROBACIONES_DOCUMENTO_DEL_AGENTE_R216 = (
+    ("regla 216 · el documento del agente", _documento_del_agente),
+)
 COMPROBACIONES_POOL_DOCUMENTADO = (("el pool y su documento", _pool_documentado),)
 COMPROBACIONES_CONFIANZA_EN_EL_CONTRATO = (
     ("la confianza en el contrato", _confianza_en_el_contrato),
@@ -12187,6 +12358,10 @@ def main() -> int:
         "--solo-maquina-cuenta-maquinas": (
             COMPROBACIONES_MAQUINA_CUENTA_MAQUINAS_R215,
             "el item de maquinas cuenta maquinas · ADR 0268 (R215)",
+        ),
+        "--solo-documento-del-agente": (
+            COMPROBACIONES_DOCUMENTO_DEL_AGENTE_R216,
+            "el documento del agente se comprueba contra el arbol · ADR 0269 (R216)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)
