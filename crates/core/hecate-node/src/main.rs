@@ -225,6 +225,10 @@ OPCIONES DE `serve`:
   --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
                           no un límite del tejido)
   --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
+  --token <secreto>       Token del tejido (o HECATE_TOKEN). Con él, toda ruta exige
+                          `Authorization: Bearer <secreto>` y el nodo lo presenta a sus pares;
+                          `/health` sin token sólo dice que el nodo está vivo. Sin él, el nodo
+                          atiende a cualquiera que alcance el puerto
   --read-timeout-ms <ms>  Plazo para que un cliente termine de mandar su petición (15000). Una
                           conexión que no manda nada deja de ocupar sitio al vencer
   --review                Enciende la capa 5: pide a otra célula que revise una respuesta con señal
@@ -371,6 +375,16 @@ fn leer_clave(
     let bytes = std::fs::read(ruta).map_err(|error| format!("--quic-key {ruta}: {error}"))?;
     mesh_worker_net::quic::clave_desde_pem(&bytes)
         .map_err(|error| format!("--quic-key {ruta}: {error}").into())
+}
+
+/// The token of the tissue: `--token`, or `HECATE_TOKEN` in the environment.
+///
+/// The environment is read so that the secret does not have to appear in a process listing.
+fn tissue_token(args: &[String]) -> Option<String> {
+    value(args, "--token")
+        .map(str::to_owned)
+        .or_else(|| std::env::var("HECATE_TOKEN").ok())
+        .filter(|token| !token.trim().is_empty())
 }
 
 fn flag(args: &[String], name: &str) -> bool {
@@ -1253,24 +1267,41 @@ async fn serve(args: &[String]) -> CliResult {
             // The authority this node verifies its TLS **peers** with (D3). Without it a peer
             // that serves TLS is refused with that reason; it is never trusted unverified. With
             // a certificate of its own, the node presents it to peers that demand one.
-            if let Some(autoridad) = value(args, "--peer-ca") {
+            let cliente = if let Some(autoridad) = value(args, "--peer-ca") {
                 let identidad = match (tls_cert, tls_key) {
                     (Some(cert), Some(clave)) => {
                         Some((std::path::Path::new(cert), std::path::Path::new(clave)))
                     }
                     _ => None,
                 };
-                let cliente =
-                    par::ClienteDePares::con_autoridad(std::path::Path::new(autoridad), identidad)?;
                 info!(
                     node = %node_id,
                     autoridad,
                     presenta_certificado = identidad.is_some(),
                     "los pares con TLS se verifican contra --peer-ca"
                 );
-                if !par::configurar(cliente) {
-                    return Err("el cliente de pares ya estaba configurado en este proceso".into());
-                }
+                par::ClienteDePares::con_autoridad(std::path::Path::new(autoridad), identidad)?
+            } else {
+                par::ClienteDePares::default()
+            };
+            // The token of the tissue: asked of every caller, presented to every peer. One
+            // secret shared by the cells is what keeps a host that merely reaches the port from
+            // spending their compute. `--gossip-token`, when given, still governs the gossip.
+            let token = tissue_token(args);
+            if token.is_some() {
+                info!(node = %node_id, "every route asks for the token of the tissue (--token)");
+            } else {
+                warn!(
+                    node = %node_id,
+                    "no --token: this node answers any host that can reach its ingress"
+                );
+            }
+            ingress_config.api_token.clone_from(&token);
+            if ingress_config.gossip_token.is_none() {
+                ingress_config.gossip_token.clone_from(&token);
+            }
+            if !par::configurar(cliente.con_token(token)) {
+                return Err("el cliente de pares ya estaba configurado en este proceso".into());
             }
             ingress_config.telomerase_counters = Some(telomerase_counters.clone());
             if ingress_config.evaluate_quality {
@@ -1358,7 +1389,12 @@ async fn serve(args: &[String]) -> CliResult {
             models: vec![model.clone()],
             skills: parse_skills(args)?,
             role: cell_role.clone(),
-            token: value(args, "--gossip-token").map(str::to_owned),
+            // The announcements carry the gossip token, or the token of the tissue when the
+            // gossip has none of its own: a peer that asks for the latter on every route would
+            // otherwise turn every announcement away.
+            token: value(args, "--gossip-token")
+                .map(str::to_owned)
+                .or_else(|| tissue_token(args)),
             signer: gossip_signer.clone(),
             interval,
             fanout,

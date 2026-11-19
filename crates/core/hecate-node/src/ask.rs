@@ -48,6 +48,8 @@ pub struct AskArgs {
     pub timeout: Duration,
     /// Print the whole JSON reply instead of the text.
     pub json: bool,
+    /// The token of the tissue, when the node asks for one.
+    pub token: Option<String>,
     /// The prompt. Empty means "read it from standard input".
     pub prompt: String,
 }
@@ -66,6 +68,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
     let mut max_tokens = None;
     let mut timeout = DEFAULT_TIMEOUT;
     let mut json = false;
+    let mut token = None;
     let mut words: Vec<&str> = Vec::new();
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
@@ -77,6 +80,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
         match arg.as_str() {
             "--node" => node = Some(take("--node")?.to_owned()),
             "--model" => model = Some(take("--model")?.to_owned()),
+            "--token" => token = Some(take("--token")?.to_owned()),
             "--max-tokens" => {
                 let raw = take("--max-tokens")?;
                 max_tokens =
@@ -111,6 +115,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
         max_tokens,
         timeout,
         json,
+        token,
         prompt: words.join(" "),
     })
 }
@@ -156,6 +161,17 @@ pub fn provenance(reply: &Value) -> String {
     line
 }
 
+/// Makes this process present the token of the tissue: `--token`, or `HECATE_TOKEN`.
+fn present_token(args: &AskArgs) {
+    let token = args
+        .token
+        .clone()
+        .or_else(|| std::env::var("HECATE_TOKEN").ok());
+    // The client of the process is set once; a second call in the same process is a no-op,
+    // and a subcommand runs once.
+    let _ = par::configurar(par::ClienteDePares::default().con_token(token));
+}
+
 /// Reads the reply of a node: its status and its JSON, or the reason it is neither.
 fn read_reply(node: &str, outcome: Result<(u16, String), String>) -> Result<Value, String> {
     let (status, body) = outcome.map_err(|reason| format!("{node} did not answer: {reason}"))?;
@@ -178,6 +194,7 @@ fn read_reply(node: &str, outcome: Result<(u16, String), String>) -> Result<Valu
 pub async fn ask(args: &[String]) -> crate::CliResult {
     let fallback = std::env::var(NODE_VARIABLE).ok();
     let parsed = parse_args(args, fallback.as_deref())?;
+    present_token(&parsed);
     let mut prompt = parsed.prompt.clone();
     if prompt.trim().is_empty() {
         std::io::stdin().read_to_string(&mut prompt)?;
@@ -214,6 +231,7 @@ pub async fn ask(args: &[String]) -> crate::CliResult {
 pub async fn tissue(args: &[String]) -> crate::CliResult {
     let fallback = std::env::var(NODE_VARIABLE).ok();
     let parsed = parse_args(args, fallback.as_deref())?;
+    present_token(&parsed);
     let endpoint = Endpoint::parse(&format!("{}{}", parsed.node, crate::chat::MODELS_PATH))?;
     let outcome = par::get(&endpoint, Duration::from_secs(10))
         .await

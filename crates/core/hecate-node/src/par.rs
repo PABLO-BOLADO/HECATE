@@ -107,6 +107,8 @@ pub struct ClienteDePares {
     tls: Option<Arc<ClientConfig>>,
     /// `host:port` of the peers that answered a plain request with [`AVISO_DE_TLS`].
     aprendidos: Mutex<BTreeSet<(String, u16)>>,
+    /// The token of the tissue (`--token`). Sent to every peer as `Authorization: Bearer`.
+    token: Option<String>,
 }
 
 impl ClienteDePares {
@@ -145,7 +147,30 @@ impl ClienteDePares {
         Ok(Self {
             tls: Some(Arc::new(config)),
             aprendidos: Mutex::default(),
+            token: None,
         })
+    }
+
+    /// The same client, presenting `token` to every peer it talks to.
+    ///
+    /// One place adds the header for every request a node sends to another —forward, probe,
+    /// cancellation, metrics, review, synthesis—: a token added call site by call site is a
+    /// token forgotten at the next call site.
+    #[must_use]
+    pub fn con_token(mut self, token: Option<String>) -> Self {
+        self.token = token.filter(|token| !token.trim().is_empty());
+        self
+    }
+
+    /// The `Authorization` value to add, unless the caller already brought one.
+    fn credencial(&self, cabeceras: &[(&str, &str)]) -> Option<String> {
+        if cabeceras
+            .iter()
+            .any(|(nombre, _)| nombre.eq_ignore_ascii_case("authorization"))
+        {
+            return None;
+        }
+        self.token.as_ref().map(|token| format!("Bearer {token}"))
     }
 
     /// Whether this client can verify a TLS peer.
@@ -272,7 +297,12 @@ pub async fn post_json_with_headers(
     cabeceras: &[(&str, &str)],
     plazo: Duration,
 ) -> Result<HttpResponse, BackendError> {
-    let peticion = http::peticion_post(&destino.destino, cuerpo, cabeceras);
+    let credencial = cliente().credencial(cabeceras);
+    let mut todas: Vec<(&str, &str)> = cabeceras.to_vec();
+    if let Some(valor) = credencial.as_deref() {
+        todas.push(("Authorization", valor));
+    }
+    let peticion = http::peticion_post(&destino.destino, cuerpo, &todas);
     cliente().enviar(destino, &peticion, plazo).await
 }
 
@@ -281,7 +311,12 @@ pub async fn post_json_with_headers(
 /// # Errors
 /// The same as [`post_json`].
 pub async fn get(destino: &Endpoint, plazo: Duration) -> Result<HttpResponse, BackendError> {
-    let peticion = http::peticion_get(&destino.destino);
+    let mut peticion = http::peticion_get(&destino.destino);
+    if let Some(valor) = cliente().credencial(&[]) {
+        // The request ends in an empty line; the header goes just before it.
+        let cabeza = peticion.trim_end_matches("\r\n").to_owned();
+        peticion = format!("{cabeza}\r\nAuthorization: {valor}\r\n\r\n");
+    }
     cliente().enviar(destino, &peticion, plazo).await
 }
 
@@ -290,6 +325,21 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use super::*;
+
+    #[test]
+    fn the_token_is_presented_unless_the_caller_brought_its_own() {
+        let sin = ClienteDePares::default();
+        assert_eq!(sin.credencial(&[]), None);
+        let con = ClienteDePares::default().con_token(Some("s3cret".to_owned()));
+        assert_eq!(con.credencial(&[]).as_deref(), Some("Bearer s3cret"));
+        assert_eq!(
+            con.credencial(&[("authorization", "Bearer other")]),
+            None,
+            "a caller that brings a credential is not overridden"
+        );
+        let vacio = ClienteDePares::default().con_token(Some("  ".to_owned()));
+        assert_eq!(vacio.credencial(&[]), None, "a blank token is no token");
+    }
 
     #[test]
     fn el_esquema_sale_de_la_url() {

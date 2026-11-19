@@ -1668,6 +1668,8 @@ pub struct IngressState {
     review: bool,
     /// How long a client has to send its request. See [`IngressConfig::read_timeout`].
     read_timeout: Duration,
+    /// The token every route asks for. See [`IngressConfig::api_token`].
+    api_token: Option<String>,
     /// Si se acepta `POST /v1/gossip`.
     gossip_ingest: bool,
     /// Token exigido en `POST /v1/gossip`. `None` = ruta abierta (se avisa al arrancar).
@@ -1953,6 +1955,14 @@ pub struct IngressConfig {
     pub review: bool,
     /// How long a client has to send its request. See [`REQUEST_READ_TIMEOUT`].
     pub read_timeout: Duration,
+    /// The token of the tissue (`--token`). `None` = the node answers anybody.
+    ///
+    /// With a token, every route asks for `Authorization: Bearer <token>`: the chat door, the
+    /// completions, the model listing, the metrics, the tap. Without one, any host that can
+    /// reach the port can spend this node's compute and read what it serves. `/health` still
+    /// answers an unauthenticated caller, with `{"alive": true}` and nothing else: being alive
+    /// is not a secret, the topology is.
+    pub api_token: Option<String>,
     /// Si se acepta `POST /v1/gossip`.
     ///
     /// Desactivado por defecto: el endpoint muta el enrutado sin autenticación, así que se
@@ -2135,6 +2145,7 @@ impl IngressConfig {
             tissue_policy: mesh_router::tissue::RecruitPolicy::default(),
             review: false,
             read_timeout: REQUEST_READ_TIMEOUT,
+            api_token: None,
             gossip_ingest: false,
             gossip_token: None,
             require_signed_gossip: false,
@@ -2199,6 +2210,7 @@ impl IngressState {
             tissue_ledger: TissueLedger::default(),
             review: config.review,
             read_timeout: config.read_timeout,
+            api_token: config.api_token.filter(|token| !token.trim().is_empty()),
             gossip_ingest: config.gossip_ingest,
             gossip_token: config.gossip_token,
             require_signed_gossip: config.require_signed_gossip,
@@ -5837,6 +5849,29 @@ where
             return Err(error);
         }
     };
+
+    // The token of the tissue is asked for here, before any route: one check for every door,
+    // so that a route added later is closed by default instead of open by oversight.
+    if let Some(expected) = state.api_token.as_deref()
+        && !bearer_matches(request.header("authorization"), expected)
+    {
+        let (ruta, _) = ruta_y_query(&request.path);
+        let (status, body) = if request.method == "GET" && ruta == HEALTH_PATH {
+            // Alive, and nothing else: a peer or a monitor without the token can still tell a
+            // node that is up from one that is down.
+            (
+                200,
+                serde_json::json!({ "alive": true, "authenticated": false }),
+            )
+        } else {
+            error_body(
+                401,
+                "this node asks for `Authorization: Bearer <token>` (--token)",
+            )
+        };
+        write_json(stream, status, reason_phrase(status), &body.to_string()).await?;
+        return Ok(());
+    }
 
     // El tap se sirve **antes** de `dispatch` porque su formato por omisión no es JSON: es NDJSON,
     // una línea por entrada, y `dispatch` devuelve un `Value`.
