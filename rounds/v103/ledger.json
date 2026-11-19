@@ -5,7 +5,7 @@
  "tickets_declarados": 52,
  "fases_declaradas": 9,
  "presupuesto_declarado": 40,
- "siguiente_fase": 6,
+ "siguiente_fase": 8,
  "cerrada": false,
  "nota_de_generaciones": "40 declared, all in T43 (the confianza probe): 2 cells x 20 tasks. The rest of the round is instrumentation and buys 0 generations (R138). Any block returned needs `devuelta_por`; without it the row is pending and counts toward the 500 ceiling (R124).",
  "fases": [
@@ -128,9 +128,12 @@
     "T41",
     "T42"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "est_h": 6.0,
-   "real_h": 0.0
+   "real_h": 1.2,
+   "sha": "0f1be21",
+   "artefacto": "docs/operations/reparto-v103.md",
+   "verificado_con": "bash scripts/preflight.sh"
   },
   {
    "id": 7,
@@ -142,9 +145,12 @@
     "T46",
     "T47"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "est_h": 5.0,
-   "real_h": 0.0
+   "real_h": 0.6,
+   "sha": "0f1be21",
+   "artefacto": "examples/confianza-v103.json",
+   "verificado_con": "bash scripts/preflight.sh"
   },
   {
    "id": 8,
@@ -417,77 +423,77 @@
   {
    "id": "T37",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/verify.sh",
    "comando": "bash scripts/verify.sh --solo-197"
   },
   {
    "id": "T38",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/artefactos-superados-v103.md",
    "comando": "ls docs/operations/artefactos-superados-v103.md"
   },
   {
    "id": "T39",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/estado-ronda.py",
    "comando": "python scripts/estado-ronda.py --ronda 103 --json"
   },
   {
    "id": "T40",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/scripts-sin-lector-v103.md",
    "comando": "ls docs/operations/scripts-sin-lector-v103.md"
   },
   {
    "id": "T41",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/reparto-v103.md",
    "comando": "ls docs/operations/reparto-v103.md"
   },
   {
    "id": "T42",
    "fase": 6,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/confianza-v103.md",
    "comando": "ls docs/operations/confianza-v103.md"
   },
   {
    "id": "T43",
    "fase": 7,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/confianza-v103.json",
    "comando": "python scripts/sonda-confianza-v103.py"
   },
   {
    "id": "T44",
    "fase": 7,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/confianza-v103.md",
    "comando": "ls docs/operations/confianza-v103.md"
   },
   {
    "id": "T45",
    "fase": 7,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/confianza-v103.md",
    "comando": "ls docs/operations/confianza-v103.md"
   },
   {
    "id": "T46",
    "fase": 7,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/confianza-v103.json",
    "comando": "python scripts/sonda-confianza-v103.py --valida"
   },
   {
    "id": "T47",
    "fase": 7,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/presupuesto-v103.json",
    "comando": "python scripts/check-rules.py --solo-presupuesto"
   },

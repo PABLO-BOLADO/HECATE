@@ -3,8 +3,8 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 971,
-    "validacion": 104,
+    "train": 975,
+    "validacion": 106,
     "test": 16
   },
   "train": [
@@ -1179,8 +1179,13 @@
       "cubo": 17
     },
     {
+      "ruta": "docs/adr/0271-the-confidence-route-for-round-104.md",
+      "sha256": "4568e6390d02a8244c2ab49401ada558d2eefb6e9ef97ae20e43988651dddf88",
+      "cubo": 49
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "7722170300a3970bca17a23d78d3689918cd0e2b53ffdb01f3fb92e81fd79c41",
+      "sha256": "e5a9d3205d992b2ca9778a3160ccd6ac57c270c687e575e5e9997e14d10bf578",
       "cubo": 0
     },
     {
@@ -2600,7 +2605,7 @@
     },
     {
       "ruta": "docs/operations/cadencia-v103.md",
-      "sha256": "ad7c06797665ccd860f3be95d0609b52903bcb5e8f803299466bf8528e4565d7",
+      "sha256": "755f0ce3c441d8bfe58ac941871f1385d799c6cb5d1b8dfa280cae92ec533645",
       "cubo": 45
     },
     {
@@ -2754,6 +2759,11 @@
       "cubo": 52
     },
     {
+      "ruta": "docs/operations/confianza-v103.md",
+      "sha256": "50cd6f8a6b079f01db7c92271db861a61f236fdb64204a3edb00f5ff678057a8",
+      "cubo": 21
+    },
+    {
       "ruta": "docs/operations/configuracion-del-producto-v91.md",
       "sha256": "520c1ab9101f25dcf6bf2d4cec55b10630c6fbc4a07cdd3c81729259ca46ea96",
       "cubo": 37
@@ -2842,6 +2852,11 @@
       "ruta": "docs/operations/desacuerdo-p102.md",
       "sha256": "598c2f7a2aa6e6f66ec40fc87295e92038e24db7cc80652a414cc1f300d1047e",
       "cubo": 5
+    },
+    {
+      "ruta": "docs/operations/desacuerdo-p103.md",
+      "sha256": "3a933738ebf2e71d2ac1162269c2b2bf34a47fec55c3af2de5aa8a2cc5c98f34",
+      "cubo": 74
     },
     {
       "ruta": "docs/operations/desacuerdo-p96.md",
@@ -4359,6 +4374,11 @@
       "cubo": 11
     },
     {
+      "ruta": "docs/operations/reparto-v103.md",
+      "sha256": "308cc57c69948381cebefd03de91f6379c64f2cfc035f174acea0903d48d0b68",
+      "cubo": 10
+    },
+    {
       "ruta": "docs/operations/resolucion-ejes-v88.md",
       "sha256": "81ec66c5a165e418a07970c87ff91244c979ca126ceb6c7864eda854919054c4",
       "cubo": 54
@@ -4855,7 +4875,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "3a38d919140c05d014385e5a8aabcfe78a09d0607e3b6a9e3c4bc4893d08e529",
+      "sha256": "6e400e1396131840f6597a7d448453436c0af095ce9baadec71a9e5542d557b7",
       "cubo": 28
     },
     {
@@ -5181,6 +5201,11 @@
       "cubo": 83
     },
     {
+      "ruta": "docs/operations/artefactos-superados-v103.md",
+      "sha256": "cf77221f0588c82f73f98f74cc0d6d14c0fa98beeea0d0d83cac4e22250da531",
+      "cubo": 81
+    },
+    {
       "ruta": "docs/operations/auditoria-banco-v80.md",
       "sha256": "8d2aaa7107ad71ed83dc91e872fe278bca7cddf08f3e516e9cdbd503b232e57e",
       "cubo": 87
@@ -5324,6 +5349,11 @@
       "ruta": "docs/operations/prompt86-baseline.md",
       "sha256": "0f8a0afca83426644d7be6e25c3454d3121ff86fb36a0acf7dc80c455147d1c8",
       "cubo": 83
+    },
+    {
+      "ruta": "docs/operations/scripts-sin-lector-v103.md",
+      "sha256": "2cb28b09f8f5fec43ee132303fff2708a54e8dcae2c47d5430e835b7dc1d97ac",
+      "cubo": 86
     },
     {
       "ruta": "docs/operations/silicio-v99.md",
