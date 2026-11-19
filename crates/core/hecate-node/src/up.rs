@@ -248,6 +248,12 @@ pub fn engine_arguments(
     engine_arguments_with_slots(model, port, placement, projector, DEFAULT_ENGINE_SLOTS)
 }
 
+/// What a cell started with `up` tells its model before every question.
+///
+/// It says how to answer and not in which language. What it does to the share of right answers
+/// against the instruction of the measurements has not been measured.
+pub const CELL_INSTRUCTION: &str = "Answer briefly and directly, in the language of the question.";
+
 /// Tokens of the generation `up` asks for before the cell joins a tissue.
 pub const WARM_UP_TOKENS: u32 = 24;
 
@@ -391,6 +397,12 @@ pub fn serve_arguments_for(
     default("--layers", "0-11");
     // Asked for `hecate`, a cell started with `up` answers as a tissue.
     default("--tissue", "synthesize");
+    // The cell answers in the language it is asked in. `serve` alone keeps the instruction
+    // the measurements were made with, which is in Spanish: a cell started for use answered
+    // an English question in Spanish, seen the first time the guide was run as written.
+    if !given("--sin-instruccion") {
+        default("--instruccion-sistema", CELL_INSTRUCTION);
+    }
     // What the peers are told to call. `serve` derives it from `--listen`, which is loopback
     // here, so the address of the machine on its network is given explicitly.
     if let Some(lan) = lan {
@@ -1532,6 +1544,43 @@ mod tests {
             "the operator's role is the only one: {active:?}"
         );
         assert!(remote_serve_arguments(&words("--cell remote"), "far", None).is_err());
+        let said = |arguments: &[String]| {
+            arguments
+                .iter()
+                .position(|arg| arg == "--instruccion-sistema")
+                .and_then(|index| arguments.get(index + 1))
+                .cloned()
+        };
+        assert_eq!(
+            said(&serve_arguments(&[], "laptop", "m", 9001, None, false)).as_deref(),
+            Some(CELL_INSTRUCTION),
+            "a cell started for use answers in the language of the question"
+        );
+        assert_eq!(
+            said(&serve_arguments(
+                &words("--instruccion-sistema Be-terse"),
+                "laptop",
+                "m",
+                9001,
+                None,
+                false
+            ))
+            .as_deref(),
+            Some("Be-terse"),
+            "the operator's instruction is the only one"
+        );
+        assert_eq!(
+            said(&serve_arguments(
+                &words("--sin-instruccion"),
+                "laptop",
+                "m",
+                9001,
+                None,
+                false
+            )),
+            None,
+            "and no instruction means none"
+        );
         let offline = serve_arguments(&[], "laptop", "m", 9001, None, false);
         assert!(!offline.contains(&"--gossip-host".to_owned()));
         assert!(
