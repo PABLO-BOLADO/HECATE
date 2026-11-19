@@ -159,11 +159,8 @@ def self_test() -> int:
     assert most_frequent(["1,200", "1200.0", "13"]) == "1,200", "a number is read as a number"
     assert _reduced("The answer is 7.") == _reduced("7")
     assert _reduced("seven") != _reduced("7"), "words are not turned into numbers"
-    assert _conclusion("First 2+2.
-Answer: 4") == "4"
-    assert _conclusion("Answer: 3
-No, wait.
-answer: **5**") == "5", "the last one, bare"
+    assert _conclusion("First 2+2.\nAnswer: 4") == "4"
+    assert _conclusion("Answer: 3\nNo, wait.\nanswer: **5**") == "5", "the last one, bare"
     assert _conclusion("no marker at all") == "no marker at all"
     assert _conclusion("Answer:") == "Answer:", "a marker with nothing after it is not cut"
     print("self-test: ok")
