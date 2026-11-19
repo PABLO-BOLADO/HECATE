@@ -4,13 +4,13 @@
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
     "train": 981,
-    "validacion": 106,
+    "validacion": 107,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "4c8f05895376772d770335ab36a7e28d2d401bc3e335e7e986a0dc0ffec3c3ae",
+      "sha256": "c102c61aadb231c0bda2e301502591a02c4e6d5adfb2f0bc5ce57e5165269771",
       "cubo": 21
     },
     {
@@ -1190,7 +1190,7 @@
     },
     {
       "ruta": "docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md",
-      "sha256": "2642366a57ca7f54561fb73ce66262d00265f224668e3aece5d91cf0e0bb00f2",
+      "sha256": "964cf2b6e08966b955c24da02523822b598b51dda8e2268fc883971b3b9b5eb1",
       "cubo": 90
     },
     {
@@ -1295,7 +1295,7 @@
     },
     {
       "ruta": "docs/architecture.md",
-      "sha256": "81afbfd2b68a6e9efd95f73dcc76e954562553efdbf8986cd6e67a3511734299",
+      "sha256": "1bda040b78dab29aabf10fb5e43be3ee0cca7c8388b6e972e58e78804e8348ff",
       "cubo": 67
     },
     {
@@ -2405,7 +2405,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "7e43a0e3adba5f9cc1112cad7a4a9b4d530e0fb873fd66236ccb9c019e3a36e1",
+      "sha256": "924530125937ffda2f9201e9e276b29a31c320144a1c7d854543619133e01895",
       "cubo": 76
     },
     {
@@ -4470,7 +4470,7 @@
     },
     {
       "ruta": "docs/operations/second-node.md",
-      "sha256": "4704aa8b03742fd96dd7ed7ffe04e226c1946c5ad1fb606199b3e5cb55119edf",
+      "sha256": "166054d6752632b35f1b0e84e298db35a3669518036156f5718dd9f4b45cbf9d",
       "cubo": 30
     },
     {
@@ -4905,7 +4905,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "92cb431d47551bc89e537b2e5edbdfc0699c4fc499fdb75c25e44310d1d9cbbf",
+      "sha256": "445484b306bc35408ad5c21765a8fb30bff9e31deecad784471257d0c1e63934",
       "cubo": 28
     },
     {
@@ -5354,6 +5354,11 @@
       "ruta": "docs/operations/ganancia-por-categoria-v90.md",
       "sha256": "e54da89a58a0f5bb83945b6ea0b9c2fd47a7508bc0ddfeb465998feda16f8f54",
       "cubo": 87
+    },
+    {
+      "ruta": "docs/operations/mini-tissue.md",
+      "sha256": "a1dac42c384816041f171a4115bc6e3337f54e53eea4c41a89808e2ad15d5357",
+      "cubo": 84
     },
     {
       "ruta": "docs/operations/progress-diagnosis.md",
