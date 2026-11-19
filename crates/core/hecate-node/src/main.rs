@@ -173,6 +173,34 @@ SUBCOMANDOS:
   probe        Consulta Describe/Forward de un plano de datos gRPC
   bench        Mide latencia y concurrencia del pipeline (emite JSON)
 
+OPTIONS OF `up` (everything else is passed on to `serve`):
+  --models-dir <dir>      Where the .gguf models are (or HECATE_MODELS); the largest that fits
+                          in the cell's share of the free memory is served
+  --model <name|file>     Serve this model instead of choosing one
+  --mmproj <file>         The projector of a vision model (found by itself when it sits next
+                          to the model)
+  --memory-share <f>      Fraction of the free memory the cell may take (0.5)
+  --engine <file>         The llama-server binary (or HECATE_LLAMA_SERVER)
+  --engine-port <port>    Port of the engine (a free one by default)
+  --engine-slots <n>      Answers the engine generates at once, each with the whole context
+                          (4; fewer when the model and that many contexts do not fit)
+  --cell <kind>           segmentation | concept | action: a model behind the handlers
+                          sidecar. remote: a model at a service (with --backend-endpoint,
+                          --backend-model and --backend-key-env)
+  --python <file>         The Python that runs the sidecar (or HECATE_PYTHON)
+
+OPTIONS OF `ask`:
+  --node <url>            Any node of the tissue (or HECATE_NODE)
+  --model <name>          Ask for one model instead of the tissue
+  --think                 The cells work the question out; the answer is their conclusion
+  --stream                Print the answer as it is written
+  --image <file>          A picture the question is about (once per picture)
+  --want <kind>           The kind of answer wanted: mask | vector | action
+  --max-tokens <n>        Upper bound of new tokens
+  --timeout-s <s>         How long to wait (300)
+  --token <t>             The token of the tissue (or HECATE_TOKEN)
+  --json                  Print the whole reply
+
 OPCIONES DE `serve`:
   --node-id <id>          Identificador del nodo (obligatorio)
   --listen <host:port>    Dirección de escucha (por defecto 127.0.0.1:17010)
