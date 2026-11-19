@@ -135,6 +135,7 @@ other eight on a branch nobody will read. Each red carries a ticket (`BIS-01`..`
 2,00 the retired axis — with the retired axis's weight **not redistributed** (R121) and the three
 classes of zero named (R190). **The release is a patch** and the decision to tag it is the holder's
 (R171).
+
 ## [4.3.18] - 2026-11-18
 
 ### The tissue loses both categories, the confidence that could fix it costs nothing, and the round pays zero

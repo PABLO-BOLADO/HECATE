@@ -5,8 +5,19 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B%20%7C%20PyTorch-3776AB.svg?logo=python)](pyproject.toml)
 ![Local verification](docs/badges/local-verify.svg)
 
-**A self-expanding neural swarm: several AIs running side by side, growth when you add
-hardware, and local AIs handing over what they learn without handing over their data.**
+**A pluricellular organism of autonomous local AIs. Every node is a cell with its own AI, chosen
+for the hardware it runs on and with a declared role; cells that connect form a tissue that is
+asked as one thing, from any of its nodes.**
+
+```text
+hecate-node up                                   # this machine becomes a cell
+hecate-node ask --node http://host:8080 "…"      # ask the tissue, through any node
+hecate-node tissue --node http://host:8080       # what the tissue can be asked for
+```
+
+What it is, what it is not and where it stands: [`docs/vision.md`](docs/vision.md). Whether the
+tissue beats its best cell, measured through the running nodes:
+[`docs/benchmarks/tissue-through-the-binary.md`](docs/benchmarks/tissue-through-the-binary.md).
 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
@@ -36,48 +47,41 @@ are marked as blocked, not estimated.
 
 ## 1. What HECATE is
 
-HECATE is no longer a pipeline. A pipeline is a single AI running in a chain: if one node
-falls it stops; if you add hardware nothing happens; if a laptop learns something it stays
-on the laptop.
+HECATE is a **pluricellular organism of autonomous local AIs**.
 
-HECATE is a **swarm**: several complete copies of the model live at the same time, the
-topology grows while it runs, and each node can hand over what it learned as an adapter.
+- A **cell** is a node: a machine with its own AI, chosen for the hardware it runs on. `hecate-node
+  up` reads the machine, picks the model that fits in the share of memory the cell may take, starts
+  the engine and serves. A cell works alone and is a guest on its machine.
+- A cell declares a **role**: `specialist:<niche>` answers the tasks of its niche and stays out of
+  the rest, `multipotential` answers anything, `reserve` waits until the tissue is short of cells or
+  one fails. The role travels in every announcement.
+- Cells that know each other form a **tissue**. Asked for the model `hecate` —through the standard
+  chat API of any node, or with `hecate-node ask`—, the node recruits by role, every recruited cell
+  proposes, agreement is taken as it comes, and disagreement is **composed**: the best-placed cell
+  works the question out with every proposal in front of it. Nothing caps the number of cells; the
+  width is a budget (`--tissue-width`).
+- A tissue has a **token** (`--token`): every route asks for it and every cell presents it.
 
-It is also, and more precisely, a **pluricellular organism**: every node is a **self-sufficient
-cell** whose behaviour follows the hardware it runs on, and the set of cells is more than their sum
-because they cover each other, measure each other and share what they learn. The orchestrator is an
-**organ** —it routes, and routing is real— but it is not the product; calling the whole thing an
-"LLM orchestrator" is calling an animal a lung because it breathes
-([ADR 0026](docs/adr/0026-pluricellular-ontology.md)).
+It is not a router with a pool behind it, not an ensemble that votes, and not an orchestrator with a
+conductor: any node receives the question and any node can be lost.
 
-Whether the set is **better** than its best cell has been measured, and the answer depends on what
-"better" means — which is the whole story. Measured as **mean score**, the organism does not beat its
-best cell (0,5833 against 0,5857 on 140 tasks). Measured on the four properties the ontology actually
-promises —coverage, redundancy, weak-cell contribution and per-task specialisation— the picture is
-different and honest:
+**Is the tissue better than its best cell?** That is the hypothesis the project exists to test, and
+it is measured through the running nodes, with real engines, on tasks whose answers are computed,
+against the best single cell given the same room to work. The figures, the generations they cost and
+what they do and do not show are in
+[`docs/benchmarks/tissue-through-the-binary.md`](docs/benchmarks/tissue-through-the-binary.md). The
+earlier figures of this section (a mean score on 140 tasks) came from a bank that cannot tell a
+tissue from a cell and from scores computed over stored answers; they are kept in the reports that
+published them and are no longer quoted here.
 
-| property | result | verdict |
-| --- | --- | --- |
-| **Coverage** — the set solves what no single cell solves | union **78** tasks, best cell **61** → **+17** (12,1 %) | **met** |
-| **Redundancy** — removing a cell does not break the organism | 4 of 6 cells are lost for free; the two 3 B cells cover each other | **partial** |
-| **Weak-cell contribution** — a weak cell adds something | `smollm2-135m` is never chosen: Δ **+0,0000** | **not met** |
-| **First-responder role** — a cheap cell answers the trivial first | **23 final answers** over 62 queries | **met** |
-| **Specialisation** — the best cell is chosen per task | utility **15,0 %**; always-the-best **37,5 %**; random 16,7 % | **not met** |
+**What has not been done:** nothing has run on a second physical machine, and no cell of a type
+other than text has answered a task. Both are milestones of
+[ADR 0273](docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md), which lists the state
+of the project as things that can be run.
 
-So the ontology of the [ADR 0026](docs/adr/0026-pluricellular-ontology.md) **stands, partially
-demonstrated by coverage and by the first-responder role**, and one promise is measurably unmet — and
-the prompt that measured it also found *why*: the router picks the per-task best cell *worse than a
-constant* because the profile is four constants per cell, measured with five probes each. With
-oracle-quality requirements it reaches 37,5 % and stops there; the ceiling is the data, not the code.
-The tissue can solve 78 tasks, the routing captures 54, and **24 are lost to choosing badly**. See
-[`docs/benchmarks/emergence-four-metrics-v2.md`](docs/benchmarks/emergence-four-metrics-v2.md),
-[ADR 0027](docs/adr/0027-category-error-and-restoration.md) and
-[ADR 0028](docs/adr/0028-next-phase.md). The NCM stays closed as a compressor; what ADR 0027 revises is
-only the claim that routing is the whole product.
-
-Two pieces from the measurement rounds are kept because they are right on their own: **isotonic
-calibration** of confidence (the raw confidence had ECE 0,31 — it was not a probability, and the
-cascade was comparing it with `alpha` as if it were), and the **utility** routing rule.
+The sections below describe mechanisms that were built in earlier phases and are still in the tree
+(layer pipelines, growth, telomerase). They are described as they were written; the tissue above is
+what a node does today when it is asked a question.
 
 Three pillars that reinforce each other:
 
