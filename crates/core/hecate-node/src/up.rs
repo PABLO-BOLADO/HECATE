@@ -83,6 +83,9 @@ pub struct ModelFile {
     pub name: String,
     /// Size of the file, in GiB.
     pub gib: f64,
+    /// What the file says of the model's architecture, when it says it: it decides the memory
+    /// of the context. `None`: unknown, and the size of the file is all there is to go by.
+    pub shape: Option<crate::gguf::Shape>,
 }
 
 /// Where the engine runs the model.
@@ -125,44 +128,78 @@ pub fn required_gib(model: &ModelFile) -> f64 {
     model.gib * OVERHEAD_FACTOR + OVERHEAD_GIB
 }
 
-/// Chooses the model a cell serves and where it runs, from what the machine has free.
+/// What the engine adds to the weights of a model whose shape is known, besides its context.
+pub const WORKING_GIB: f64 = 0.3;
+
+/// What a model needs to run with `slots` answers generated at once, each with the whole
+/// context, in GiB.
 ///
-/// `share` is the fraction of the free memory the cell may take. The rule:
-///
-/// 1. With a GPU that has memory of its own, the **largest** model that fits in its share of the
-///    free video memory, on the GPU.
-/// 2. Otherwise the largest model that fits in its share of the free system memory: on the GPU
-///    when the GPU shares that memory, on the processor when there is none.
-///
-/// "Largest" stands for "most capable" and is only that, a stand-in: the file size is the one
-/// thing known about every model without running it. An operator who knows better names the
-/// model. `None` when nothing fits: the cell does not start with a model that would swap.
+/// With the shape of the model: its weights, the context of every slot and what the engine
+/// works in. Checked against what the accelerator reported on this machine: 2,7 against 2,5
+/// measured for one model with four slots, 4,0 against 4,0 for another of the same file size.
+/// Without the shape it is [`required_gib`], which knows nothing of slots.
 #[must_use]
-pub fn choose_model(
+pub fn required_gib_with(model: &ModelFile, slots: u32) -> f64 {
+    match model.shape {
+        Some(shape) => {
+            model.gib * 1.03 + shape.context_gib(CONTEXT_TOKENS, slots.max(1)) + WORKING_GIB
+        }
+        None => required_gib(model),
+    }
+}
+
+/// Chooses the model, where it runs and with how many slots.
+///
+/// `share` is the fraction of the free memory the cell may take. With an accelerator that has
+/// memory of its own, the **largest** model that fits in its share of the free video memory,
+/// there. Otherwise the largest that fits in its share of the free system memory: on the
+/// accelerator when it shares that memory, on the processor when there is none. "Largest"
+/// stands for "most capable" and is only that, a stand-in: the file size is the one thing
+/// known about every model without running it. An operator who knows better names the model.
+/// `None` when nothing fits: the cell does not start with a model that would swap.
+///
+/// The largest model that fits is kept and the slots give way: a model is what the cell knows,
+/// the slots are how many it serves at once. On an accelerator with memory of its own, the
+/// largest model that fits with at least one slot is served there with as many slots, up to
+/// `slots`, as fit beside it. `may_reduce` is false when the operator asked for that number:
+/// then it is that number or the processor.
+#[must_use]
+pub fn choose_model_and_slots(
     models: &[ModelFile],
     accelerator: Accelerator,
     free_ram_gib: f64,
     share: f64,
-) -> Option<(usize, Placement)> {
+    slots: u32,
+    may_reduce: bool,
+) -> Option<(usize, Placement, u32)> {
+    let slots = slots.max(1);
+    let lowest = if may_reduce { 1 } else { slots };
     let largest_within = |budget: f64| {
-        models
-            .iter()
-            .enumerate()
-            .filter(|(_, model)| required_gib(model) <= budget)
-            .max_by(|(_, a), (_, b)| a.gib.total_cmp(&b.gib).then_with(|| b.name.cmp(&a.name)))
-            .map(|(index, _)| index)
+        let mut order: Vec<usize> = (0..models.len()).collect();
+        order.sort_by(|a, b| {
+            models[*b]
+                .gib
+                .total_cmp(&models[*a].gib)
+                .then_with(|| models[*a].name.cmp(&models[*b].name))
+        });
+        order.into_iter().find_map(|index| {
+            (lowest..=slots)
+                .rev()
+                .find(|with| required_gib_with(&models[index], *with) <= budget)
+                .map(|with| (index, with))
+        })
     };
     if let Accelerator::Dedicated(free_vram_gib) = accelerator
-        && let Some(index) = largest_within(free_vram_gib * share)
+        && let Some((index, with)) = largest_within(free_vram_gib * share)
     {
-        return Some((index, Placement::Gpu));
+        return Some((index, Placement::Gpu, with));
     }
     let placement = if accelerator == Accelerator::Shared {
         Placement::Gpu
     } else {
         Placement::Cpu
     };
-    largest_within(free_ram_gib * share).map(|index| (index, placement))
+    largest_within(free_ram_gib * share).map(|(index, with)| (index, placement, with))
 }
 
 /// Finds a model by the name the operator gave: a path to a file, or a name in the directory.
@@ -475,6 +512,7 @@ fn models_in(directory: &Path) -> Vec<ModelFile> {
             let gib = bytes as f64 / mesh_profiler::detect::BYTES_PER_GIB;
             Some(ModelFile {
                 name: model_name(&path),
+                shape: crate::gguf::shape_of(&path),
                 path,
                 gib,
             })
@@ -910,9 +948,33 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         "the machine this cell runs on"
     );
 
+    // How many answers at once: what the operator asked for, or the default, which gives way
+    // when the model and that many contexts do not fit together.
+    let asked_slots = match crate::value(args, "--engine-slots") {
+        Some(raw) => Some(
+            raw.parse::<u32>()
+                .ok()
+                .filter(|slots| (1..=16).contains(slots))
+                .ok_or_else(|| format!("--engine-slots has to be between 1 and 16, not {raw:?}"))?,
+        ),
+        None => None,
+    };
+    let wanted_slots = asked_slots.unwrap_or(DEFAULT_ENGINE_SLOTS);
+    let pick = |models: &[ModelFile], share: f64| {
+        choose_model_and_slots(
+            models,
+            accelerator,
+            hardware.ram_available_gb,
+            share,
+            wanted_slots,
+            asked_slots.is_none(),
+        )
+    };
+
     // The model: a file the operator names, or one chosen from the directory.
     let named = crate::value(args, "--model");
-    let (model, placement) = if let Some(path) = named.map(Path::new).filter(|path| path.is_file())
+    let (model, placement, slots) = if let Some(path) =
+        named.map(Path::new).filter(|path| path.is_file())
     {
         let bytes = std::fs::metadata(path)?.len();
         #[allow(clippy::cast_precision_loss)]
@@ -920,15 +982,14 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             path: path.to_path_buf(),
             name: model_name(path),
             gib: bytes as f64 / mesh_profiler::detect::BYTES_PER_GIB,
+            shape: crate::gguf::shape_of(path),
         };
-        let placement = choose_model(
-            std::slice::from_ref(&file),
-            accelerator,
-            hardware.ram_available_gb,
-            1.0,
-        )
-        .map_or(Placement::Cpu, |(_, placement)| placement);
-        (file, placement)
+        // Named by the operator: it is served, on the processor if that is where it fits.
+        let (placement, slots) = pick(std::slice::from_ref(&file), 1.0)
+            .map_or((Placement::Cpu, wanted_slots), |(_, placement, slots)| {
+                (placement, slots)
+            });
+        (file, placement, slots)
     } else {
         let directory = crate::value(args, "--models-dir")
             .map(PathBuf::from)
@@ -943,42 +1004,42 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         if let Some(wanted) = named {
             // Named by the operator: it is served if it fits at all, with the whole free memory.
             let index = find_model(wanted, &models)?;
-            let placement = choose_model(
-                std::slice::from_ref(&models[index]),
-                accelerator,
-                hardware.ram_available_gb,
-                1.0,
-            )
-            .map(|(_, placement)| placement)
-            .ok_or_else(|| {
+            let (_, placement, slots) = pick(std::slice::from_ref(&models[index]), 1.0)
+                .ok_or_else(|| {
+                    format!(
+                        "{} needs {:.1} GiB and this machine has {:.1} GiB free",
+                        models[index].name,
+                        required_gib_with(&models[index], 1),
+                        hardware.ram_available_gb
+                    )
+                })?;
+            (models[index].clone(), placement, slots)
+        } else {
+            let (index, placement, slots) = pick(&models, share).ok_or_else(|| {
                 format!(
-                    "{} needs {:.1} GiB and this machine has {:.1} GiB free",
-                    models[index].name,
-                    required_gib(&models[index]),
+                    "no model of {} fits in {:.0} % of the free memory ({:.1} GiB free): \
+                     name one with --model, or raise --memory-share",
+                    directory.display(),
+                    share * 100.0,
                     hardware.ram_available_gb
                 )
             })?;
-            (models[index].clone(), placement)
-        } else {
-            let (index, placement) =
-                choose_model(&models, accelerator, hardware.ram_available_gb, share).ok_or_else(
-                    || {
-                        format!(
-                            "no model of {} fits in {:.0} % of the free memory ({:.1} GiB free): \
-                             name one with --model, or raise --memory-share",
-                            directory.display(),
-                            share * 100.0,
-                            hardware.ram_available_gb
-                        )
-                    },
-                )?;
-            (models[index].clone(), placement)
+            (models[index].clone(), placement, slots)
         }
     };
+    if slots < wanted_slots {
+        info!(
+            slots,
+            asked = wanted_slots,
+            "fewer answers at once than asked for: the model and that many contexts do not \
+             fit together in the memory this cell may take"
+        );
+    }
     info!(
         model = %model.name,
         file = %model.path.display(),
-        needs_gib = format!("{:.1}", required_gib(&model)),
+        needs_gib = format!("{:.1}", required_gib_with(&model, slots)),
+        slots,
         placement = ?placement,
         "the model this cell serves"
     );
@@ -1007,14 +1068,6 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     }
 
     // The engine.
-    let slots = match crate::value(args, "--engine-slots") {
-        Some(raw) => raw
-            .parse::<u32>()
-            .ok()
-            .filter(|slots| (1..=16).contains(slots))
-            .ok_or_else(|| format!("--engine-slots has to be between 1 and 16, not {raw:?}"))?,
-        None => DEFAULT_ENGINE_SLOTS,
-    };
     let binary = engine_binary(args);
     let port = match crate::value(args, "--engine-port") {
         Some(raw) => raw
@@ -1144,11 +1197,23 @@ mod tests {
 
     use super::*;
 
+    /// The choice of a model with one slot: what the tests written before slots existed ask.
+    fn choose_model(
+        models: &[ModelFile],
+        accelerator: Accelerator,
+        free_ram_gib: f64,
+        share: f64,
+    ) -> Option<(usize, Placement)> {
+        choose_model_and_slots(models, accelerator, free_ram_gib, share, 1, true)
+            .map(|(index, placement, _)| (index, placement))
+    }
+
     fn model(name: &str, gib: f64) -> ModelFile {
         ModelFile {
             path: PathBuf::from(format!("/models/{name}.gguf")),
             name: name.to_owned(),
             gib,
+            shape: None,
         }
     }
 
@@ -1580,6 +1645,52 @@ mod tests {
             )),
             None,
             "and no instruction means none"
+        );
+        // The slots give way before the model does, and before the accelerator is given up.
+        let shaped = |name: &str, gib: f64| ModelFile {
+            shape: Some(crate::gguf::Shape {
+                blocks: 28,
+                width: 3072,
+                heads: 24,
+                heads_kv: 8,
+            }),
+            ..model(name, gib)
+        };
+        let two = [shaped("big", 1.9), shaped("small", 0.4)];
+        // 1,9 GiB of weights and 0,44 GiB of context a slot.
+        assert!((required_gib_with(&two[0], 1) - 2.69).abs() < 0.05);
+        assert!((required_gib_with(&two[0], 4) - 4.0).abs() < 0.06);
+        assert_eq!(
+            choose_model_and_slots(&two, Accelerator::Dedicated(5.7), 32.0, 1.0, 4, true),
+            Some((0, Placement::Gpu, 4)),
+            "everything fits"
+        );
+        assert_eq!(
+            choose_model_and_slots(&two, Accelerator::Dedicated(3.4), 32.0, 1.0, 4, true),
+            Some((0, Placement::Gpu, 2)),
+            "LOST THE ACCELERATOR if this is the processor: two slots fit beside the model"
+        );
+        assert_eq!(
+            choose_model_and_slots(&two, Accelerator::Dedicated(3.4), 32.0, 1.0, 4, false),
+            Some((1, Placement::Gpu, 4)),
+            "the operator asked for four: the model that fits with four is the small one"
+        );
+        assert_eq!(
+            choose_model_and_slots(&two, Accelerator::Dedicated(0.5), 32.0, 1.0, 4, true),
+            Some((0, Placement::Cpu, 4)),
+            "nothing fits on the accelerator: the processor, with what was asked"
+        );
+        assert_eq!(
+            choose_model_and_slots(
+                &[model("plain", 1.0)],
+                Accelerator::Dedicated(2.0),
+                32.0,
+                1.0,
+                4,
+                true
+            ),
+            Some((0, Placement::Gpu, 4)),
+            "a model that does not say its shape is judged by its file, as before"
         );
         let offline = serve_arguments(&[], "laptop", "m", 9001, None, false);
         assert!(!offline.contains(&"--gossip-host".to_owned()));

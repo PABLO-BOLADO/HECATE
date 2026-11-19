@@ -16,6 +16,7 @@
 mod ask;
 mod cableado;
 mod chat;
+mod gguf;
 mod ingress;
 mod par;
 mod tap;
