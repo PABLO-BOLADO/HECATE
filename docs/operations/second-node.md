@@ -77,7 +77,9 @@ Each `up` prints the machine it found, the model it chose, where it runs it, whe
 answers and **how fast the cell generates** (`the cell generates tokens_per_second=…`): one short
 generation is made before the cell joins. Under 5 tokens a second it says the cell is slow; on a
 board that usually means the model fell back to the processor. Give a cell a role with `--role specialist:<niche>`, `--role reserve`, or leave it
-multipotential. `--memory-share 0.5` is the default: a cell takes half of the free memory.
+multipotential. `--memory-share 0.5` is the default: a cell takes half of the free memory, for
+its model and for the context of its engine slots. On a machine that runs one cell and nothing
+else, `--memory-share 0.9` lets it take more slots and serve more at once.
 
 ## 4 · See the tissue, and ask it
 

@@ -674,3 +674,31 @@ Every answer was right in every row but one request of 64 in the last.
 **What it does not show.** That two machines add their capacity: the two cells here are on one.
 Whether a tissue that is busy answers as well as one that is not is a different question, and
 the answer of section 11 applies: with cells of similar strength, about as well as one of them.
+
+### 13.1 The same two cells, both on the accelerator
+
+The table above has one cell on the processor because `up` let the first cell take four engine
+slots, which filled the accelerator. That was a defect of `up`, not a choice: it judged whether
+a model fitted by the size of its file and knew nothing of what the context costs. It now reads
+the model's own header and counts the context of every slot, and a cell takes as many slots as
+fit **inside its share** of the memory, one when none does. Started the same way, the two cells
+now sit side by side on the accelerator with one slot each (4,7 of 6 GB, 56 and 61 tokens a
+second), and the same load gives:
+
+| what was asked | requests a minute | seconds to an answer, median | 95th percentile |
+| --- | --- | --- | --- |
+| `llama-3.2-3b`, alone | 90 | 5,0 | 5,4 |
+| `qwen2.5-3b`, alone | 64 | 7,4 | 7,6 |
+| the tissue, every cell asked every question | 41 | 11,6 | 14,3 |
+| the tissue, busy: one cell a question, the least busy | 79 to 83 | 4,6 to 4,8 | 7,5 to 9,2 |
+
+**What it shows, put beside the table above.** On one accelerator a second cell is not free: the
+memory it takes is memory the first cell would have used to generate four answers at once, and
+one cell with four slots served 201 requests a minute where two cells with one slot each serve
+83 between them. Two engines that share an accelerator share its time as well. The tissue that
+spreads still serves twice what the tissue that asks everybody does, and about what its faster
+cell serves alone.
+
+So, for capacity alone and on one machine, the answer is one cell with several slots. What a
+second cell on the same machine buys is a second model: agreement, and the kinds of question
+only it answers. What a second **machine** buys is the capacity this section could not show.

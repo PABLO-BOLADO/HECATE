@@ -122,6 +122,13 @@ cell serves what its slowest cell serves (41 requests a minute); one that is bus
 question to the least busy cell serves 132 to 163. The outputs of every run are in
 `examples/tissue-runs/`.
 
+**A model is fitted with its context.** `up` judged whether a model fitted by the size of its
+file. Two models of the same 2 GB took 2,6 and 3,9 GB with four engine slots, and the second left
+no room on the accelerator for the next cell. `up` now reads the model's shape from the header of
+its file, counts the context of every slot, and gives a cell the slots that fit inside its share
+of the memory. Two 3-billion-parameter cells then share a 6 GB accelerator; a machine that runs
+one cell alone is told to raise `--memory-share`.
+
 **A review whose result is used.** The review of earlier rounds asked a second cell after
 answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
 low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left

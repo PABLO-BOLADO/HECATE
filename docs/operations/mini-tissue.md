@@ -87,12 +87,14 @@ cell that doubts its own answer still makes the tissue ask the other.
 | right answers on 200 checkable tasks | the tissue 192; its best local cell 136; the remote cell alone 198 |
 | questions that never left the machine | 93 of 200 |
 | under eight callers, every cell asked every question | 41 requests a minute |
-| under eight callers, `--tissue-spread-after 1` | 132 to 163 a minute |
+| under eight callers, `--tissue-spread-after 1` | 79 to 83 a minute (both cells on the accelerator) |
 
-**The two local cells do not both fit on a 6 GB accelerator with the default four engine
-slots**: the first takes about 4 GB and `up` places the second on the processor, and says so.
-`--engine-slots 1` on both lets the two fit; the figures of the first two rows were measured that
-way, the last two with one cell on the processor.
+**How the two local cells share a 6 GB accelerator.** `up` reads from each model file what its
+context will cost and gives the cell as many engine slots as fit inside its share of the free
+memory (`--memory-share`, one half by default): here one slot each, both on the accelerator. A
+machine that runs **one** cell and nothing else is better served by `--memory-share 0.9`: the
+cell then takes four slots and serves 201 requests a minute where two cells with one slot each
+serve 83 between them. On one machine a second cell buys a second model, not capacity.
 
 ## What this tissue is and is not
 
