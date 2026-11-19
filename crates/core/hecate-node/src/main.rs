@@ -1533,6 +1533,11 @@ async fn serve(args: &[String]) -> CliResult {
                                 );
                                 return;
                             }
+                            Err(reason) if reason.contains("like this one") => {
+                                // Said aloud, once: it will not fix itself.
+                                warn!(node = %own, address = %base, %reason, "a seed cannot be used");
+                                return;
+                            }
                             Err(reason) => {
                                 tracing::debug!(node = %own, address = %base, %reason, "a seed has not said who it is yet");
                             }

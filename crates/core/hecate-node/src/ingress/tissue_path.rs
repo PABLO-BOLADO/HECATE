@@ -513,7 +513,13 @@ impl IngressState {
         }
         let introduction = Introduction::read(&reply.body)?;
         if introduction.node == self.node_id {
-            return Err("the seed is the address of this very node".to_owned());
+            // Its own address, or another machine that runs under the same name: two boards
+            // flashed from one image do. Either way it cannot be written down as a peer, and
+            // the second case would silently merge two cells into one.
+            return Err(format!(
+                "the cell at that address is called `{}`, like this one: if it is another                  machine, give one of them another --node-id",
+                self.node_id
+            ));
         }
         let known = self
             .registry

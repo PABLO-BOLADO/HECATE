@@ -73,8 +73,10 @@ is up, so the order in which the two are started does not matter. The older form
 A model that has its projector next to it (`mmproj-…gguf`) makes the cell a vision cell: `up`
 starts the engine with it and the cell announces that it reads images.
 
-Each `up` prints the machine it found, the model it chose, where it runs it and when the engine
-answers. Give a cell a role with `--role specialist:<niche>`, `--role reserve`, or leave it
+Each `up` prints the machine it found, the model it chose, where it runs it, when the engine
+answers and **how fast the cell generates** (`the cell generates tokens_per_second=…`): one short
+generation is made before the cell joins. Under 5 tokens a second it says the cell is slow; on a
+board that usually means the model fell back to the processor. Give a cell a role with `--role specialist:<niche>`, `--role reserve`, or leave it
 multipotential. `--memory-share 0.5` is the default: a cell takes half of the free memory.
 
 ## 4 · See the tissue, and ask it
@@ -95,9 +97,30 @@ Stop the node on the Jetson (Ctrl-C) and ask the laptop again. It has to answer,
 seconds: a peer that does not answer its probe in 2 s is set aside. Start the Jetson again; within
 a few seconds `hecate-node tissue` lists it.
 
+## Options worth knowing on the day
+
+| option | what it does |
+| --- | --- |
+| `--engine-slots <n>` | answers the engine generates at once (4 by default, each with the whole context). On the laptop: one slot 70 requests a minute, four 150, eight 220. A board short of memory may want 1 or 2 |
+| `--tissue-spread-after <n>` | beyond `n` requests in hand, each new one goes to one cell in turn: the two machines then add their capacity instead of both answering everything |
+| `--tissue-doubt <f>` | a cell asked alone whose engine gives its answer a low confidence makes the tissue ask the other too (0,718 by default; 0 turns it off) |
+| `--role reserve` | a cell that is asked only when the others do not agree or one fails. It is the role for the stronger or the dearer cell |
+| `--tissue-memory <file>` | where what was learnt of the cells is kept (`up` sets it under `~/.hecate/`) |
+
+The tissue does not wait for a slow cell when the others have already decided the answer: a board
+slower than the laptop is asked, is paid for, and does not set the pace. The reply says how many
+cells were not waited for (`not_waited_for`).
+
+To put the two machines under load and see what they serve together:
+
+```bash
+python scripts/measure-load.py --node http://<laptop-ip>:8080 --clients 8 --requests 64 --work --token "$TOKEN"
+```
+
 ## What to write down the first time
 
-- `uname -a` of the board, and the line `the machine this cell runs on` that `up` printed there.
+- `uname -a` of the board, and the lines `the machine this cell runs on` and `the cell generates`
+  that `up` printed there.
 - Whether `up` saw the GPU. A Jetson is recognised by `/etc/nv_tegra_release` and its GPU is
   treated as sharing the system memory; if the file is not there the engine is started on the
   processor. **This has not been seen on a board.**

@@ -101,6 +101,12 @@ and nobody had decided that. `up` now says the number (`--engine-slots`, four by
 gives each slot the whole context. With a real model and eight callers
 (`scripts/measure-load.py --work`): one slot 70 requests a minute, four 150, eight 220.
 
+**A cell shows it generates before it joins.** An engine that answers its health check has
+loaded a model; it has not shown that it generates, nor how fast. `up` now makes one short
+generation, says the speed, and says so when the cell is slow, which is how a board whose model
+fell back to the processor is noticed on the day it is started and not a week later. Two machines
+that run under the same name are told so instead of being merged into one cell.
+
 **A review whose result is used.** The review of earlier rounds asked a second cell after
 answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
 low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left

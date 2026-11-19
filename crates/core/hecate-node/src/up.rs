@@ -248,6 +248,13 @@ pub fn engine_arguments(
     engine_arguments_with_slots(model, port, placement, projector, DEFAULT_ENGINE_SLOTS)
 }
 
+/// Tokens of the generation `up` asks for before the cell joins a tissue.
+pub const WARM_UP_TOKENS: u32 = 24;
+
+/// Below this many tokens a second a cell is told it is slow. Not a limit: a number below which
+/// a person stops reading along, and a board that falls back to the processor lands under it.
+pub const SLOW_CELL_TOKENS_PER_SECOND: f64 = 5.0;
+
 /// How many answers an engine started by `up` generates at once, unless told otherwise.
 ///
 /// Four is what the engine chose by itself when nothing was said, and that is how this was
@@ -1006,6 +1013,46 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     );
     if placement == Placement::Cpu && accelerator != Accelerator::None {
         warn!("the model does not fit on the accelerator: it runs on the processor");
+    }
+    // One short generation before the cell joins a tissue. An engine that answers its health
+    // check has loaded the model; it has not shown that it generates, nor how fast. A board
+    // whose model fell back to the processor is alive, is not failing, and is ten times
+    // slower than it looks: this is where that is seen, on the day the cell is started.
+    {
+        use mesh_worker_net::backend::{CompletionRequest, InferenceBackend, llama_cpp::LlamaCpp};
+        let engine = LlamaCpp::new(&format!("http://127.0.0.1:{port}"), ENGINE_START_TIMEOUT)?;
+        let began = Instant::now();
+        match engine
+            .complete(
+                CompletionRequest::greedy("Count from one to twenty.", WARM_UP_TOKENS)
+                    .con_sistema(Some("Answer briefly.")),
+            )
+            .await
+        {
+            Ok(answer) => {
+                let seconds = began.elapsed().as_secs_f64();
+                let tokens = f64::from(answer.tokens.unwrap_or(WARM_UP_TOKENS));
+                let speed = if seconds > 0.0 { tokens / seconds } else { 0.0 };
+                info!(
+                    tokens_per_second = format!("{speed:.1}"),
+                    seconds = format!("{seconds:.1}"),
+                    "the cell generates"
+                );
+                if speed < SLOW_CELL_TOKENS_PER_SECOND {
+                    warn!(
+                        tokens_per_second = format!("{speed:.1}"),
+                        "this cell is slow: in a tissue it will be asked and often not waited                          for. A smaller model (--model) or fewer slots may suit the machine"
+                    );
+                }
+            }
+            Err(error) => {
+                return Err(format!(
+                    "the engine loaded {} and could not generate with it: {error}",
+                    model.name
+                )
+                .into());
+            }
+        }
     }
 
     // The node. The engine lives exactly as long as this call.
