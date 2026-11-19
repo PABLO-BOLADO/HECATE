@@ -10,7 +10,7 @@
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "d336567425e341b1fe288a09e97b157b8685f0cd5c25304138191ac6a2554f4e",
+      "sha256": "1c62e2256c079985f81a89dc98107bee3d94507d4221fbad23c832ae11f585e4",
       "cubo": 21
     },
     {
@@ -1165,7 +1165,7 @@
     },
     {
       "ruta": "docs/adr/0268-a-machine-is-a-tuple-not-a-file.md",
-      "sha256": "6420ab38af63edf94d3ea57043bb2f541ab4a93c5030ace8b370742cefa10f61",
+      "sha256": "2020467b14adc50832577cdfee9f42860a96a3bfb1afc2f4571af8be3d5e3713",
       "cubo": 35
     },
     {
@@ -3860,7 +3860,7 @@
     },
     {
       "ruta": "docs/operations/maquinas-v103.md",
-      "sha256": "c26fd3680aac687c5e5a644b844ad8c9a165434178663c4be0ba11a57a04970b",
+      "sha256": "af68eaa87bf875421e0cca0ddf80dda47f40ed96839766443ae876140c6635bf",
       "cubo": 72
     },
     {
@@ -4845,7 +4845,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "1468d7dda292ead13cb3d1d8096de5b4423d948bc2b3d2f155bcbbd134e9ac62",
+      "sha256": "c502e4c5c66f404734f211ba15525fba289fadfe792d97d88961322a5a49f92c",
       "cubo": 28
     },
     {
@@ -5372,7 +5372,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "72267dbff006cf39e9b8ba0b13cb004212a794bddc002089c4052b00ae94d1b4",
+      "sha256": "ffb4712809619622779368a28feaa66771a393e6caa08a79404efb4ca7d17532",
       "cubo": 81
     }
   ],

@@ -5,7 +5,7 @@
  "tickets_declarados": 52,
  "fases_declaradas": 9,
  "presupuesto_declarado": 40,
- "siguiente_fase": 4,
+ "siguiente_fase": 5,
  "cerrada": false,
  "nota_de_generaciones": "40 declared, all in T43 (the confianza probe): 2 cells x 20 tasks. The rest of the round is instrumentation and buys 0 generations (R138). Any block returned needs `devuelta_por`; without it the row is pending and counts toward the 500 ceiling (R124).",
  "fases": [
@@ -91,9 +91,12 @@
     "T28",
     "T29"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "est_h": 4.0,
-   "real_h": 0.0
+   "real_h": 0.9,
+   "sha": "12b89eb",
+   "artefacto": "docs/operations/maquinas-v103.md",
+   "verificado_con": "bash scripts/preflight.sh"
   },
   {
    "id": 5,
@@ -327,35 +330,35 @@
   {
    "id": "T25",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/compute-capacity.py",
    "comando": "python -m pytest tests/python/test_capacity.py -k nodos -q"
   },
   {
    "id": "T26",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/compute-capacity.py",
    "comando": "python scripts/compute-capacity.py --json"
   },
   {
    "id": "T27",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "tests/python/test_capacity.py",
    "comando": "python -m pytest tests/python/test_capacity.py -k maquina -q"
   },
   {
    "id": "T28",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/verify.sh",
    "comando": "bash scripts/verify.sh --solo-195"
   },
   {
    "id": "T29",
    "fase": 4,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/maquinas-v103.md",
    "comando": "ls docs/operations/maquinas-v103.md"
   },
