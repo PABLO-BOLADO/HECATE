@@ -5,7 +5,7 @@
  "tickets_declarados": 52,
  "fases_declaradas": 9,
  "presupuesto_declarado": 40,
- "siguiente_fase": 0,
+ "siguiente_fase": 1,
  "cerrada": false,
  "nota_de_generaciones": "40 declared, all in T43 (the confianza probe): 2 cells x 20 tasks. The rest of the round is instrumentation and buys 0 generations (R138). Any block returned needs `devuelta_por`; without it the row is pending and counts toward the 500 ceiling (R124).",
  "fases": [
@@ -20,7 +20,8 @@
     "T5",
     "T6"
    ],
-   "estado": "abierto"
+   "estado": "cerrado",
+   "sha": "4858c41"
   },
   {
    "id": 1,
@@ -129,42 +130,42 @@
   {
    "id": "T1",
    "fase": 0,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/apertura-v103.md",
    "comando": "git status --porcelain"
   },
   {
    "id": "T2",
    "fase": 0,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/capacidad-v103-apertura.json",
    "comando": "python scripts/compute-capacity.py --json"
   },
   {
    "id": "T3",
    "fase": 0,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/apertura-v103.md",
    "comando": "grep -nE 'STEP_TOTAL=' scripts/verify.sh"
   },
   {
    "id": "T4",
    "fase": 0,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/hallazgos-v103.md",
    "comando": "python scripts/ronda-v103-ledger.py --check"
   },
   {
    "id": "T5",
    "fase": 0,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/apertura-v103.md",
    "comando": "ls docs/adr | tail -5"
   },
   {
    "id": "T6",
    "fase": 0,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "rounds/v103/ledger.json",
    "comando": "python scripts/estado-ronda.py --ronda 103"
   },

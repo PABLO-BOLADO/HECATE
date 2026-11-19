@@ -200,26 +200,49 @@ def comprobar(datos: dict) -> list[str]:
     return problemas
 
 
+def actualizar(datos: dict, fase_id: int, sha: str) -> None:
+    """Close every ticket of a phase, stamp the phase with its commit sha, advance the pointer."""
+    for ticket in datos["tickets"]:
+        if ticket.get("fase") == fase_id:
+            ticket["estado"] = "cerrado"
+    for fase in datos["fases"]:
+        if fase.get("id") == fase_id:
+            fase["estado"] = "cerrado"
+            fase["sha"] = sha
+    abiertas = [f["id"] for f in datos["fases"] if f.get("estado") != "cerrado"]
+    datos["siguiente_fase"] = abiertas[0] if abiertas else None
+    datos["cerrada"] = not abiertas
+
+
+def _arg(args: list[str], nombre: str) -> str | None:
+    """The value that follows a flag, or None when the flag is absent."""
+    if nombre not in args:
+        return None
+    pos = args.index(nombre)
+    return args[pos + 1] if pos + 1 < len(args) else None
+
+
 def main() -> int:
-    """Entry point: `--escribe` writes the ledger, `--check` validates it."""
-    datos = construir()
+    """Entry point: `--escribe`, `--cierra-fase N [--sha X]`, or `--check` (default)."""
+    args = sys.argv[1:]
+    datos = json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.is_file() else construir()
+    escribe = "--escribe" in args or "--cierra-fase" in args
+    if datos.get("cerrada") is True and escribe:
+        print(f"x {LEDGER} esta cerrada: no se sobrescribe")
+        return 1
+    fase_txt = _arg(args, "--cierra-fase")
+    if fase_txt is not None:
+        actualizar(datos, int(fase_txt), _arg(args, "--sha") or "")
     problemas = comprobar(datos)
-    if "--escribe" in sys.argv[1:]:
-        if LEDGER.is_file():
-            previo = json.loads(LEDGER.read_text(encoding="utf-8"))
-            if previo.get("cerrada") is True:
-                print(f"x {LEDGER} esta cerrada: no se sobrescribe")
-                return 1
-        if problemas:
-            print("x el ledger no cuadra: " + "; ".join(problemas))
-            return 1
-        LEDGER.parent.mkdir(parents=True, exist_ok=True)
-        LEDGER.write_text(json.dumps(datos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        print(f"escrito {LEDGER} · {len(datos['tickets'])} tickets · {len(datos['fases'])} fases")
-        return 0
     if problemas:
         print("x " + "; ".join(problemas))
         return 1
+    if escribe:
+        LEDGER.parent.mkdir(parents=True, exist_ok=True)
+        LEDGER.write_text(json.dumps(datos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        cerrados = sum(1 for t in datos["tickets"] if t.get("estado") == "cerrado")
+        print(f"escrito {LEDGER} · {cerrados}/{len(datos['tickets'])} tickets cerrados")
+        return 0
     print(
         f"OK · {len(datos['tickets'])} tickets · {len(datos['fases'])} fases · "
         f"presupuesto {datos['presupuesto_declarado']}"
