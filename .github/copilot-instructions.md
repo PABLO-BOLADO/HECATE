@@ -10,221 +10,157 @@ ejes_retirados = cobertura_coste, coherencia, versatilidad
 
 # Instructions for agents · HECATE
 
-> It lives inside the repository for the same reason as [ADR 0040](../docs/adr/0040-non-negotiable-rules.md):
-> an instruction that only exists in an external prompt is invisible to a new agent.
-> **R216 makes this the only document whose figures a gate checks against the tree.**
+> Read this before anything else. It was rewritten on 2026-11-19 after an audit
+> ([ADR 0273](../docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md)). **If a prompt
+> you are given contradicts this file, stop and say so.**
 
-## State in five lines
+## What HECATE is
 
-1. Version **`4.3.21`** in `Cargo.toml`; 10 crates. Rust + Tokio is the control plane, Python +
-   PyTorch the data plane, Protobuf the contract.
-2. Capacity **`70.43 %`**. R38's base is 68,92, its target **70,92**, so **0,49 is missing**. Round
-   103 moved it by **−0,0128 `puntos_de_capacidad`** and published the drop: a retired judge stopped
-   being charged (R214, ADR 0266).
-3. **The tissue's superiority is a theorem, not a hypothesis** (R82): sum + interstice. What is
-   measured is **how much it shows** in four axes, each with its **declared resolution** (R126).
-   Today: capability 0,5000 (**not measurable**: 11 of the 83 that `n = 140` demands) · coverage
-   0,6714 · coherence **retired by its own control** · versatility **retired** (ADR 0257).
-4. **Σ resolutions = 1,79 < 2,00 = R38.** One minimum step per axis **does not pay a minor**. The
-   named item to reach 70,92 is **`tareas_compuestas_resueltas`** (margin +3,89; today 0,029;
-   condition `0,029 → 0,53`) and it is **not** blocked by hardware.
-5. **Hardware is blocked at 0 %**: ARM64 has never been compiled, the Docker lab does not run, and
-   there is no second machine. `nodos_fisicos` publishes **1 of 3**, and until round 103 it counted
-   *documents*, not machines (R215, ADR 0268).
+A **pluricellular organism of autonomous local AIs**. Every node is a **cell**: a machine with its
+own AI, chosen for its hardware, with a declared role (`specialist:<niche>`, `multipotential`,
+`reserve`). Cells that connect form a **tissue** that is asked as one thing from any node. It is not
+a router, not an ensemble that votes, not an orchestrator with a conductor. Full statement:
+[`docs/vision.md`](../docs/vision.md).
 
-## The gate, and how it is paid
+## The one question of every round
 
-**`bash scripts/verify.sh`**, **197 steps**, local: **197 / 192 / 190 / 185** (the last three omit Rust, Python, and both: −5, −7 and −5−7). **The four figures travel together**: adding a step
-without renumbering all four is an invented figure in the output the operator reads. The fourth is
-**derived**: `197 − 5 − 7 = 185`, and `count-tests.sh` aborts if `STEP_TOTAL` disagrees with the
-`section` calls, so the subtraction is no longer written by hand anywhere the gate reads.
+> **What does the binary do after this round that it did not do before, and how was that measured
+> through the binary?**
 
-From round 88 the process changed **cadence**, not content (R127, ADR 0158): one commit per ticket,
-`preflight.sh` before every commit (< 90 s), **one push per phase**, and the gate verifies **the
-commit**, not the moving tree (R122). `HECATE_FAST=1` is legitimate locally and **`verify.sh` aborts
-if it runs with `VERIFY_HOOK=1`**: the step it skips is always the one that was needed.
+If the honest answer is "nothing", the round is not worth running. Between `v4.3.3` and `v4.3.21`
+eighteen rounds moved the capacity figure by 0,05 and put **2 %** of the lines they added into
+`crates/`. That is the failure this file exists to prevent. Concretely:
 
-## The four axes, with their verdict
+- **A round changes product code** (`crates/`, `python/hecate/`) and proves it with a test that
+  drives the real `hecate-node`. A round that only corrects an instrument, a formula, a count or a
+  document is not a round: such a correction rides with the product change that needed it.
+- **Do not add rules.** The register is frozen. A rule is added only when a product defect recurred
+  and a test could not hold it.
+- **Do not chase the capacity figure.** `scripts/compute-capacity.py` is a historical instrument.
+  Nothing is gated on it: R38 and R41 are retired.
+- **The tissue's superiority is a hypothesis.** A negative result is published as a negative
+  result, with its table. Never reinterpret one as "the instrument lied" without showing it.
+- **Do not inherit conclusions as limits.** "The best score is at two cells" was a property of
+  majority voting. The tissue path does not vote, and the number of cells is a budget.
 
-| axis | state | enters | verdict |
-| --- | ---: | --- | --- |
-| capability | 0,5000 | **yes**, declared in its artifact | `not measurable` — 11 of 83 required |
-| coverage | 0,6714 | no | retired by its control |
-| coherence | 0,3750 | no | retired (ADR 0149) |
-| versatility | 0,0000 | no | `fragile`; retired (ADR 0257) |
+## Where the project is
 
-**No axis enters by omission** (R212): an artifact that does not declare `entra_en_la_formula`
-contributes **0** and turns step 192 red naming the file.
+The state is a list of things that can be run. ADR 0273 keeps the state of each.
 
-## What round 103 changed, in three facts
+| # | milestone |
+| --- | --- |
+| 1 | The tissue can be asked as one thing from any node |
+| 2 | Roles change who answers; disagreement is composed; no cap on cells |
+| 3 | The tissue beats its best cell on checkable tasks, through the binary |
+| 4 | One command starts a cell: it reads the hardware and launches its engine |
+| 5 | Nodes find and trust each other on a real network |
+| 6 | Every model type the pool declares answers a task inside the tissue |
+| 7 | Two physical nodes form a tissue and it survives the loss of one |
+| 8 | Performance: token streaming, batching, the Python sidecars |
 
-1. **The formula now reads the round from the tree.** `RONDA_ACTUAL = 94` is gone; the round comes
-   from `examples/ronda-vigente.json`, written by a declared generator (ADR 0265). All 25 items now
-   read `stale`, because the previous reading measured against a stopped clock.
-2. **A figure is charged with the current instrument or not charged** (R214). `calibration` and
-   `robustness_in_hard` read the round-102 remeasurement with its interval and its verdict;
-   **`no_separable` is a verdict, not a zero**.
-3. **The machine item counts machines** (R215): the tuple `(hostname, machine)` of a real
-   `uname -a`. Copying the line into a second file no longer raises the score.
+Order: software first (make it work, measure it, then make it faster); new technology last;
+hardware when the holder decides, not when a score is reached.
 
-## What 103-bis proved, and what is therefore not re-measured
+## How the product is run and asked
 
-1. The three MoE do not reach the ceiling: 59 / 53 / 52 / 42 of 140.
-2. Different architectures, the same answers: two pairs above 0,80 overlap.
-3. The order by diversity, as written, **loses**: B − A = −9, interval [−16, −3]. `artifact`.
-4. The two-cell ceiling is justified by this pool's own curve: 59, 61, 59, 54, 54, 59.
-5. A green test without the real judge is not green: 1468/1 became 1466/3.
+```bash
+hecate-node up --models-dir <dir>                  # this machine becomes a cell
+hecate-node ask --node http://host:8080 "…"        # ask the tissue through any node
+hecate-node tissue --node http://host:8080         # what the tissue can be asked for
+```
 
-The seal `e39bd03d…f2b04` is not touched; verdicts live in
-`examples/predicciones-v103bis-resultado.json`.
+`POST /v1/chat/completions` with `"model": "hecate"` asks the tissue; another model name asks for
+that model. The code of the tissue: `crates/core/mesh-router/src/tissue.rs` (the rules, pure) and
+`crates/core/hecate-node/src/ingress/tissue_path.rs` (the path in the node).
 
-## The nine open items, and who owns each
+## How the tissue is measured
 
-From [`traspaso-p104.md`](../docs/operations/traspaso-p104.md); this round **inherits, distributes
-and does not consume** them:
+```bash
+python scripts/measure-tissue.py --bank examples/bank-verifiable.json --out <file>
+```
 
-| # | item | owner |
-| ---: | --- | --- |
-| 1 | an order by diversity that does not start from the weakest cell | 104 |
-| 2 | smoke of the segmentation cell (`sam2-hiera-tiny`) | 104 |
-| 3 | smoke of the action cell (`openvla-7b`) | holder |
-| 4 | smoke of the concept cell (`sonar-lcm`) | 104 |
-| 5 | the remote cell (`MiniMax-M3.1-Flash`) | holder |
-| 6 | the vision-language cell (`qwen2.5-vl-3b`) | 104 |
-| 7 | which experts a task activates | 104 |
-| 8 | the ablation of experts, 96 generations apart | holder |
-| 9 | whether the confidence contract is collectable (3,00) | 104 |
+It starts real engines and real nodes and asks every arm the same tasks. The only measurements of
+tissue against cell that count are made this way:
 
-## The lessons that have cost the most
+- **through the running nodes**, never by a Python function over stored answers;
+- on a bank whose **answers are computed** (`scripts/build-verifiable-bank.py`);
+  `examples/judge-tasks.json` cannot tell a tissue from a cell and is not used for this;
+- against the **best single cell given the same room to work**;
+- with the **generations paid** and a **paired test**;
+- rules chosen on the development bank and reported on the test bank, **asked once**.
 
-- **An instrument without a declared resolution does not measure.** Ten identical runs give `ttft`
-  **226,15 ms** with a **13,45 %** range: the minimum detectable Δ is **30,4 ms** (ADR 0097).
-- **A number that rises when the bank changes is not a number that rises.** Compare **on the
-  intersection**, and declare the denominator in the ADR **before** measuring.
-- **A bank built knowing the answer finds the answer.** The seven banks were supersets of one
-  another (`40 ⊆ 61 ⊆ 76`). The bank is sealed **before** measuring or it is not blind (R72).
-- **A control that exists and does not govern is not a control.** Round 87 found three in one week,
-  and all three left the figure **high**.
-- **A harness that breaks nothing is indistinguishable from a check that checks nothing.** Round
-  103's step 195 was green on the defect it targets until its fixture was real (ADR 0268).
+Results and what they do and do not show:
+[`docs/benchmarks/tissue-through-the-binary.md`](../docs/benchmarks/tissue-through-the-binary.md).
 
-## What to read before touching anything
+## The gates
 
-- `docs/vision.md` — what this is, what it is not, what `v4.0` and `v5.0` demand.
-- `docs/operations/real-progress.md` — the canonical figure, a source per row.
-- `docs/adr/0040-non-negotiable-rules.md` — the rules, their reason, their command.
-- `docs/verify.md` — the 197 steps and what each one checks.
-- `docs/operations/resolucion-ejes-v88.md` — how much one step of each axis moves, why Σ < 2,00.
-- `docs/operations/maquinas-v103.md` — what a second machine buys, and who owns it.
+| gate | question | when |
+| --- | --- | --- |
+| `bash scripts/gate.sh` | does the product work? (fmt, pedantic clippy, every test) | every push — the hook runs it |
+| `bash scripts/verify.sh` | do the documents tell the truth? | a release tag `vX.Y.Z`, or `HECATE_GATE=full` |
 
-## The rules, one per line
+`verify.sh`: **197 steps**, local: **197 / 192 / 190 / 185** (the last three omit Rust, Python, and
+both). After the last `.md` of a round, the figure cascade, in this order:
+
+```bash
+bash scripts/count-tests.sh && python scripts/build-corpus-split.py
+python scripts/sync_metrics.py && python scripts/check_metrics.py
+python scripts/alcance-idioma-v99.py --mide
+```
+
+## Working in the tree
+
+- Commit on `main`, one commit per coherent change, explicit paths, message in English that says
+  **why**. No attribution trailer. Push when a block of work is finished and `gate.sh` is green.
+- **Never edit while another session works in the tree.** Check `git status` and running
+  processes first.
+- New code, comments and documents are written in English.
+- **`CARGO_TARGET_DIR`** points outside the repository (OneDrive corrupts a `target/` inside it).
+- PowerShell and Git Bash mangle heredocs with quotes: write a temporary `.py` and run it.
+- `jq` is not installed: use `.venv/Scripts/python.exe -c`.
+- A test that needs an engine uses the fakes of
+  `crates/core/hecate-node/tests/bis_comun/mod.rs`, and asserts on **what a cell received**, not on
+  a field of a reply.
+
+## What is open, most valuable first
+
+1. **Milestone 3.** The cells together know far more answers than the best of them, and the tissue
+   does not capture the difference yet. The room is where cells disagree: a stronger voice called
+   only then (a `reserve` cell, a larger or remote model), cells that compute instead of generate
+   (a calculator, a code runner), and competence learned from answers that were **checked**.
+2. **Milestone 6.** Cells that are not text (vision, action, segmentation, concept, remote) have
+   adapters tested against fakes and have never answered a task. One at a time, each with a task
+   only its type can answer.
+3. **Milestone 7.** Rebuild the ARM64 binary from this tree and run `up` on the board.
+4. **Debt in the node**: the "bus" of `cableado.rs` never leaves the process; the judge scores
+   without a reference outside its bank; about fifteen modules are not reached from the request
+   path; `ingress.rs` is 9 000 lines.
+
+## The rules still enforced by `verify.sh`, one per line
 
 R1 · **Zero stubs.** No `todo!()`, no `unimplemented!()`, no green that compares with nothing.
-R2 · **Zero cloud CI.** `scripts/verify.sh` is the only gate.
-R3 · **Interleaved A/B.** Both variants in the same session; never one session per variant.
-R4 · **One atomic commit per ticket**, with an explicit pathspec.
-R5 · **Clean tree before coding.** Empty `git status --porcelain`.
-R6 · **The NCM is not touched as a compressor**; new uses are an entropy model.
+R2 · **Zero cloud CI.** The gates are local.
+R3 · **Interleaved A/B.** Both variants in the same session.
+R5 · **Clean tree before coding.**
 R7 · **The organism is the product, not the orchestrator.** No new router.
-R8 · **Activation, not shipment.** A ticket counts if it changes the binary's answer.
-R9 · **A flaky test is fixed, not marked.** Median or relative threshold; never `skip`.
+R8 · **Activation, not shipment.** A change counts if it changes the binary's answer.
+R9 · **A flaky test is fixed, not marked.**
 R10 · **Blocked hardware is documented, not simulated.**
-R11 · **The real percentage is recomputed with evidence**; a drop is published.
-R12 · **Falsifiable hypothesis before coding**, predictions written in the baseline.
-R14 · **A falsation is not re-measured** without reopening its ADR.
-R25 · **At most fifteen open items**, each with owner, date and closing criterion.
-R26 · **A ticket with no owner does not exist.**
-R27 · **What is abandoned is documented with an ADR**, it does not vanish.
-R28 · **The release ships with the backlog managed**, not with one path fulfilled.
-R29 · **Zero orphans**: every ticket has a shell command that backs it.
-R38 · **Capacity ≥ +2,00 or no minor.** Base 68,92; target 70,92.
-R51 · **Every ticket closes** `closed`, `falsified` with a table, or `proposal_with_ADR`.
+R12 · **Falsifiable hypothesis before coding.**
+R38 · *Retired by ADR 0273.* It was "capacity +2,00 or no minor".
 R72 · **Blind construction is demonstrated, not declared.** The seal precedes measuring.
-R73 · **Power is computed before concluding.** `P(X ≥ 5)`, not `1 − (1 − p₀)ᴺ`.
-R75 · **Either `real effect`, or `fragile`, or `artifact`.** No fourth verdict.
-R78 · **Tissue intelligence is measured in four axes**, not one.
-R82 · **Superiority is by construction**; the global `artifact` verdict is forbidden.
-R83 · **The bus wired in `ingress` or it does not count.**
-R106 · **Only ablation validates composition.** Shuffling order or task does not.
-R109 · **`git push` is the gate.** Never run `verify.sh` by hand *and* push.
-R110 · **`EXIT=0` only counts with the last step green.** The log ends at `[N/N]`.
-R116 · **Composable banks**: ≥3 pieces, none alone solves the task, sealed before measuring.
-R117 · **The pieces come from the bank**, never from a heuristic over the statement.
-R121 · **An axis adds only if its control allows it.** A retired weight is not redistributed.
+R73 · **Power is computed before concluding.**
+R82 · *Rewritten by ADR 0273.* Superiority is a hypothesis; a negative result is published.
+R106 · **Only ablation validates composition.**
 R122 · **The gate runs on the commit**, not on the moving working tree.
 R123 · **One concept, one figure.** A superseded artifact is marked and stops being read.
-R124 · **The generation budget is declared and executed**, or it is a `proposal_with_ADR`.
 R125 · **A human label is not set by the system.**
-R126 · **Every axis declares its resolution**; nothing is asserted below it.
-R127 · **Preflight per commit, push per phase.** `HECATE_FAST` forbidden in the push.
-R168 · **A margin is published with its unit**: `margen_puntos` or `margen_estado`.
-R169 · **A product change is measured against the ablation**, and its verdict names the mechanism.
 R170 · **The repo is published in English, and translating changes no figure.**
-R171 · **The release condition and the purchase condition are two**, published together.
 R172 · **A composition cannot lose what its cells already get right.**
-R173 · **The pool declares which models it is**, and its ceiling travels alongside.
-R174 · **A software path closes with a date and a criterion**, with its four fields.
-R175 · **A cell that contributes nothing is not fired**, and its non-contribution is measured.
-R176 · **A cost is published with the scope of its application**, numerator and denominator.
-R177 · **No working document lives outside the repo**; commit messages go to `%TEMP%`.
-R178 · **Language is measured by what is written**, not by accents.
-R179 · **Retiring a category does not raise coverage.**
-R180–R210 · **read from the register**, not paraphrased here (§4 of the round says the same: a
-paraphrased rule is an invented rule). `python scripts/check-rules.py --solo-<name>` names each.
-R211 · **The instrument's round is read from the tree**, not from a constant.
-R212 · **No axis enters the formula by omission.**
-R213 · **An axis retired by its control is retired in the artifact too.**
-R214 · **A figure is charged with the current instrument or not charged.**
-R215 · **The machine item counts machines, not documents.**
+R175 · **A cell that contributes nothing is not fired.**
+R177 · **No working document lives outside the repo.**
 R216 · **The document a new agent reads is checked against the tree.**
 R217 · **A superseded artifact without a written reason is red.**
 
-Every one of them has its check in `scripts/check-rules.py`, which is step 23 of `verify.sh`.
-
-## The lesson of prompt 62, still in force
-
-**The bar is in the code, not in the documents.** Prompt 61 shipped four capabilities and the
-papers said «4/4 shipped»; only one was on the request path. The difference between a module that
-exists and one that activates is one line in `crates/core/hecate-node/src/ingress.rs`, and it is
-measured: **+10,68 points, −51,3 % tokens**. The question to ask before writing any code:
-
-> Does this change what the binary answers, and which number moves?
-
-If the answer is «none», the ticket closes by **falsifying the hypothesis with a measurement**.
-
-## How the work is checked
-
-```bash
-bash scripts/preflight.sh                 # < 90 s, before every commit (R127)
-git commit -F /c/tmp/msg.txt -- <paths>   # atomic, explicit pathspec, never git add -A
-bash scripts/check-fase.py <phase>        # every ticket of the phase has its artifact
-git push                                  # the push IS the gate (R109); one per phase
-```
-
-And the figure cascade **after the last `.md`**, in this exact order:
-
-```bash
-git add -A
-bash scripts/count-tests.sh            # recomputes examples/metrics.json
-python scripts/build-corpus-split.py   # NCM corpus split
-python scripts/sync_metrics.py         # propagates figures to the documentation
-python scripts/check_metrics.py
-```
-
-Details that cost an hour when discovered halfway:
-
-- **`CARGO_TARGET_DIR`** points outside the repository. Without it the tree fills with artifacts.
-- **A worktree inherits neither the `.venv` nor `target` junctions**: pass `PYTHON=<real venv>`.
-- **Line endings are not content.** `.gitattributes` forces LF in the blob; the disk may hold CRLF.
-- **PowerShell breaks heredocs** when a line starts with spaces: write a temporary `.py` file.
-- **`jq` is not installed**: use `.venv/Scripts/python.exe -c`.
-- **Editing is forbidden while the gate runs** (R93/R122): a 60-minute run is lost whole.
-
-## What is not done
-
-- **A hole is not filled with a number.** `medido: false` is a legal state; repeating it three
-  rounds with the same excuse is not (R124).
-- **No threshold moves.** R38 at +2,00 · per-category gain ≥3 with ≥+6 · correct at 0,70.
-- **A dated document is not rewritten** (R123): the new version goes alongside.
-- **The gate is not weakened to go faster** (R127).
-- **A release is not tagged without running `verify.sh` again.**
+The rest of the register (`scripts/check-rules.py`) is history that `verify.sh` still checks. Read a
+rule there before relying on it; do not paraphrase it and do not extend it.
