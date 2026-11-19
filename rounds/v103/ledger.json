@@ -5,7 +5,7 @@
  "tickets_declarados": 52,
  "fases_declaradas": 9,
  "presupuesto_declarado": 40,
- "siguiente_fase": 1,
+ "siguiente_fase": 2,
  "cerrada": false,
  "nota_de_generaciones": "40 declared, all in T43 (the confianza probe): 2 cells x 20 tasks. The rest of the round is instrumentation and buys 0 generations (R138). Any block returned needs `devuelta_por`; without it the row is pending and counts toward the 500 ceiling (R124).",
  "fases": [
@@ -38,9 +38,12 @@
     "T11",
     "T12"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "est_h": 6.0,
-   "real_h": 0.0
+   "real_h": 0.9,
+   "sha": "c69c892",
+   "artefacto": "docs/operations/reloj-de-la-formula-v103.md",
+   "verificado_con": "bash scripts/preflight.sh"
   },
   {
    "id": 2,
@@ -192,42 +195,42 @@
   {
    "id": "T7",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/ronda-vigente.json",
    "comando": "python scripts/ronda-vigente.py --escribe"
   },
   {
    "id": "T8",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/compute-capacity.py",
    "comando": "python -m pytest tests/python/test_capacity.py -k reloj -q"
   },
   {
    "id": "T9",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/reloj-de-la-formula-v103.md",
    "comando": "python scripts/compute-capacity.py --json"
   },
   {
    "id": "T10",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/check-fase.py",
    "comando": "python scripts/check-fase.py 103"
   },
   {
    "id": "T11",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/verify.sh",
    "comando": "bash scripts/verify.sh --solo-191"
   },
   {
    "id": "T12",
    "fase": 1,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/adr/0265-the-formula-reads-the-round-from-the-tree.md",
    "comando": "ls docs/adr/0265-*"
   },
