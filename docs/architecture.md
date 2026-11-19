@@ -1,11 +1,100 @@
 # Arquitectura de HECATE
 
-> **Read first (2026-11-19).** This document describes the layer pipeline of October 2026 and uses
-> paths from before `crates/core/`. What a node does today when it is asked a question —recruit
-> cells by role, let them propose, compose— is in
-> [`vision.md`](vision.md), `crates/core/mesh-router/src/tissue.rs` and
-> `crates/core/hecate-node/src/ingress/tissue_path.rs`. The pipeline below still exists in the tree
-> as the worker plane.
+## 0. The tissue: what a node does today when it is asked
+
+*Written 2026-11-19. Sections 1 to 9 below describe the layer pipeline of October 2026 —the
+worker plane, which is still in the tree— in the words and the paths of that date. This section
+is the architecture of the product as it runs now. The objective it serves is in
+[`vision.md`](vision.md); the state of each milestone in
+[ADR 0273](adr/0273-the-project-is-measured-by-what-the-binary-does.md).*
+
+### 0.1 The pieces
+
+| piece | what it is | where |
+| --- | --- | --- |
+| **cell** | one `hecate-node` process and the engine it speaks to. `hecate-node up` reads the machine, picks a model that fits, starts the engine and serves | `crates/core/hecate-node/src/up.rs` |
+| **engine** | what runs the model: `llama-server` for a text or a vision model, the handlers sidecar (Python) for a segmentation, concept or action model, an HTTPS API for a remote cell. The node speaks HTTP to all three through one trait | `crates/core/mesh-worker-net/src/backend/` |
+| **door** | the ingress of a node: the standard chat API (`/v1/chat/completions`, `/v1/models`), the contract between nodes (`/v1/completions`), `/health`, `/v1/gossip` | `crates/core/hecate-node/src/ingress.rs`, `chat.rs` |
+| **rules of the tissue** | pure functions: who is recruited, when two answers are the same, when an answer is settled, who composes, who is deferred to | `crates/core/mesh-router/src/tissue.rs` |
+| **tissue path** | the part that needs the network: asks the cells, applies the rules, writes the report, keeps the ledger | `crates/core/hecate-node/src/ingress/tissue_path.rs` |
+| **registry** | the cells this node knows: seeds, announcements (gossip, mDNS) | `crates/core/mesh-discovery/` |
+| **terminal** | `ask`, `tissue`: a client of the door | `crates/core/hecate-node/src/ask.rs` |
+
+There is no central node. Every cell has the same door and runs the same path; the cell that
+receives a question is the one that recruits for it.
+
+### 0.2 What a cell says of itself
+
+A cell declares four things, and they travel in its announcement and in its `/health`:
+
+- its **name** and its **model** —a seed is an address, and the cell at it is asked for both—;
+- its **role**: `multipotential`, `specialist:<niche>` or `reserve`;
+- what it **reads** besides text (`vision`) and what it **answers** when that is not text
+  (`mask`, `vector`, `action`). A handler cell declares these by the type of its model.
+
+What the tissue *learns* of a cell is separate from what the cell declares: a request that
+carries the right answer (`referencia`) is compared with what each cell proposed, per node,
+model and niche. Nothing else moves a cell's competence, and it is kept between runs.
+
+### 0.3 A request, step by step
+
+```mermaid
+flowchart TD
+    Q["question at any node<br/>(model: hecate)"] --> R{"recruit<br/>role · reads · answers · floor"}
+    R -->|"busy: one cell, in turn"| ONE["one cell proposes"]
+    R -->|"otherwise"| ALL["every recruited cell proposes, at once"]
+    ONE -->|"its engine doubts"| ALL
+    ONE -->|"sure"| A
+    ALL --> F{"a cell failed?"}
+    F -->|yes| RES["reserve replaces it"] --> G
+    F -->|no| G{"same answer?"}
+    G -->|"all"| A["answer + report"]
+    G -->|"two model families behind one, fewer behind any other"| A
+    G -->|"not settled"| RV["reserve is called, once"] --> C{"mode"}
+    C -->|choose| CH["defer to the cell that was right most often"] --> A
+    C -->|synthesize| SY["best-placed cell works it out with every proposal in front of it"] --> A
+```
+
+1. **Recruit.** Cells that cannot read what the request carries, or do not produce the kind of
+   answer it wants, are left out first. Then roles: a specialist proposes inside its niche, a
+   multipotential cell anywhere, a reserve cell waits. Nothing caps the number; `--tissue-width`
+   is a budget.
+2. **Propose.** The recruited cells are asked at once, each for its own answer. A forwarded
+   request carries a hop count, so a cell that is asked does not start a tissue of its own.
+3. **Agree.** Two answers are the same when they reduce to the same words, conclude with the same
+   number, or one is found whole in the other. An answer backed by two model families, with fewer
+   behind any other, is taken as it is.
+4. **Settle what is not agreed.** The reserve is called, once. Then the tissue defers to the cell
+   with the best checked record (`choose`) or lets the best-placed cell compose with every
+   working in front of it (`synthesize`). A mask or a vector is never composed.
+5. **Report.** The reply says who proposed, how the answers grouped, how many independent voices
+   stand behind each, who was left out and why, and what it cost in generations.
+
+A request that names a model instead of `hecate` skips all of this: it is served by a cell that
+has that model, wherever it is.
+
+### 0.4 The contract between nodes
+
+JSON over HTTP, versioned by what a request carries: version 1 is text, 2 adds `images`, 3 adds
+`wants` (the kind of answer). A node refuses a version above its own, and lists the fields it did
+not know in a request of a version it speaks. A request of an older shape is byte for byte what
+it was: each new field is absent unless used.
+
+A tissue has one token. Every route asks for it except a `/health` that says only `alive`; every
+cell presents it to its peers. TLS between cells is available and off by default.
+
+### 0.5 What is outside this picture
+
+- **The worker plane** (sections 1 to 9): layer pipelines over raw TCP and gRPC, growth,
+  telomerase. Built in earlier phases, tested, not on the path of a question asked today.
+- **The cell bus** (`cableado.rs`) counts five coordination layers inside one process and does
+  not travel between nodes.
+- **The judge** scores an answer without a reference outside its own bank. The tissue does not
+  read that score; the single-model router still does.
+- **Token streaming**: the door speaks server-sent events and delivers the answer in one piece.
+- Nothing here has run across two machines.
+
+---
 
 Documento de referencia del enjambre: qué vive en Rust, qué vive en Python, dónde está la
 frontera y qué garantías ofrece cada capa.
