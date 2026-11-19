@@ -129,6 +129,39 @@ pub struct CompletionRequest {
     pub images: Vec<String>,
 }
 
+/// What a model answered once the thinking it wrote into its own answer is taken out.
+///
+/// # Why it exists
+///
+/// Some models write their reasoning inside the text they return, between `<think>` and
+/// `</think>`, before the answer. Seen with the first remote cell that was really called: asked
+/// for a number, it returned forty words of reasoning and then `205`. A tissue compares what its
+/// cells answer; with the reasoning in front, no two answers are ever the same, and the caller
+/// is handed a monologue.
+///
+/// Returns the answer —what follows the last `</think>`— and the thinking, apart. `None` when
+/// the model opened its thinking and never closed it: it ran out of room before it answered,
+/// and what it wrote is not an answer.
+#[must_use]
+pub fn without_thinking(text: &str) -> Option<(String, Option<String>)> {
+    const OPEN: &str = "<think>";
+    const CLOSE: &str = "</think>";
+    let Some(close) = text.rfind(CLOSE) else {
+        return if text.trim_start().starts_with(OPEN) {
+            None
+        } else {
+            Some((text.to_owned(), None))
+        };
+    };
+    let thinking = text[..close]
+        .trim()
+        .trim_start_matches(OPEN)
+        .trim()
+        .to_owned();
+    let answer = text[close + CLOSE.len()..].trim().to_owned();
+    Some((answer, (!thinking.is_empty()).then_some(thinking)))
+}
+
 /// The `content` of the user turn in the chat dialect: the text alone, or the text followed by
 /// one part per image.
 ///

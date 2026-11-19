@@ -244,12 +244,32 @@ impl InferenceBackend for OpenAiCompatible {
         let choice = parsed.choices.into_iter().next().ok_or_else(|| {
             BackendError::Protocol(format!("{} no devolvió ninguna opción", self.kind.as_str()))
         })?;
-        let text = choice
+        let written = choice
             .message
             .map(|message| message.content)
             .or(choice.text)
             .unwrap_or_default();
+        // A model that reasons inside its answer is read by its answer, and one that ran out
+        // of room while reasoning did not answer: said as it is, with what to do about it.
+        // The same when nothing at all came back: some services keep the thinking in a field
+        // of its own and return an empty answer when the room ran out inside it. An empty
+        // answer handed on as a success is a cell that seems to have spoken.
+        let answered =
+            super::without_thinking(&written).filter(|(text, _)| !text.trim().is_empty());
+        let Some((text, thinking)) = answered else {
+            return Err(BackendError::Engine {
+                status: 502,
+                body: format!(
+                    "the model used its {} tokens and did not answer: ask with more \
+                     room (max_tokens)",
+                    request.max_tokens
+                ),
+            });
+        };
         Ok(CompletionResponse {
+            // The thinking travels beside the answer, for whoever wants to read why.
+            output: thinking
+                .map(|thinking| serde_json::json!({ "kind": "thinking", "thinking": thinking })),
             text,
             tokens: parsed.usage.and_then(|usage| usage.completion_tokens),
             // El dialecto OpenAI no informa de la latencia de generación; medirla aquí sería
@@ -259,7 +279,6 @@ impl InferenceBackend for OpenAiCompatible {
             // Not asked for on this dialect yet: only the `llama.cpp` adapter requests the
             // token probabilities. `None`, not a stand-in.
             confianza: None,
-            output: None,
         })
     }
 
