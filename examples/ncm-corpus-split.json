@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 977,
+    "train": 979,
     "validacion": 106,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "f9d8b4becf98c7fa9aa3d7f0a757e8ce6452a7c88e88dd87fa6d7c49569207cb",
+      "sha256": "f9cbdd92f250de17c599f94ed2cd5a96ef71f1f8835a06e362ea6a20560b8475",
       "cubo": 21
     },
     {
@@ -1189,8 +1189,13 @@
       "cubo": 34
     },
     {
+      "ruta": "docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md",
+      "sha256": "23ecbf8117b0987853997ea564ee144ace175b819a454379babfda29eb53d8af",
+      "cubo": 90
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "ce0182bab0a69a0b71404e207f5bebc750b8bcd22fbf33fd82ce7fb86c45b823",
+      "sha256": "4388f2f118775dd8271b9076d591604db7e798755371a64289b2b43082235bf1",
       "cubo": 0
     },
     {
@@ -2399,6 +2404,11 @@
       "cubo": 6
     },
     {
+      "ruta": "docs/benchmarks/tissue-through-the-binary.md",
+      "sha256": "d7ce8fc9160e7bdfb348c3ce7f3dc46bbef9584317c63d2a83ce1c221fc41f99",
+      "cubo": 76
+    },
+    {
       "ruta": "docs/benchmarks/transport.md",
       "sha256": "7dee5a722aedff83b584a22dc698e8ef62b842ce0d22f924f617bef5fbd5051d",
       "cubo": 1
@@ -2610,7 +2620,7 @@
     },
     {
       "ruta": "docs/operations/cadencia-v103.md",
-      "sha256": "755f0ce3c441d8bfe58ac941871f1385d799c6cb5d1b8dfa280cae92ec533645",
+      "sha256": "3644a7e358a21d89181d00c5dd90fa656456a7b6b2ad21bb827ff5b4b46701a5",
       "cubo": 45
     },
     {
@@ -4890,7 +4900,7 @@
     },
     {
       "ruta": "docs/vision.md",
-      "sha256": "202acb30eeb1aeed0c80021643f2fe1a492fab01b5cae07aad1f6113d156a8c6",
+      "sha256": "38a80b53617edbd0354523d60df5074b32f1b32ea05f8f8b6275a7a3675eb92d",
       "cubo": 31
     }
   ],
