@@ -151,6 +151,25 @@ def most_frequent(answers: list[str]) -> str:
     return answers[best[0]]
 
 
+def self_test() -> int:
+    """The parts of this script that decide a figure without a node: checked on every push."""
+    assert most_frequent(["42", "It is 41.", "= 42"]) == "42"
+    assert most_frequent(["a b", "c", "d"]) == "a b", "nobody agrees: the first asked"
+    assert most_frequent(["x", "y", "y", "x"]) == "x", "a tie: the earliest of those that tie"
+    assert most_frequent(["1,200", "1200.0", "13"]) == "1,200", "a number is read as a number"
+    assert _reduced("The answer is 7.") == _reduced("7")
+    assert _reduced("seven") != _reduced("7"), "words are not turned into numbers"
+    assert _conclusion("First 2+2.
+Answer: 4") == "4"
+    assert _conclusion("Answer: 3
+No, wait.
+answer: **5**") == "5", "the last one, bare"
+    assert _conclusion("no marker at all") == "no marker at all"
+    assert _conclusion("Answer:") == "Answer:", "a marker with nothing after it is not cut"
+    print("self-test: ok")
+    return 0
+
+
 def _free_port() -> int:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
@@ -230,7 +249,7 @@ def _parse_cell(raw: str) -> dict[str, str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--cell", action="append", default=[], help="name=gguf[,role]")
-    parser.add_argument("--out", required=True, help="where the JSON goes")
+    parser.add_argument("--out", default="", help="where the JSON goes")
     parser.add_argument("--bank", default=str(BANK), help="the bank of tasks (JSON with `tareas`)")
     parser.add_argument("--limit", type=int, default=0, help="first N tasks of each category")
     parser.add_argument("--calibrate", default="", help="a bank asked first, with its answers")
@@ -263,6 +282,7 @@ def main() -> int:
     parser.add_argument(
         "--token", default="", help="the token of the tissue, if the nodes ask for one"
     )
+    parser.add_argument("--self-test", action="store_true", help="check the script itself")
     parser.add_argument(
         "--resample",
         type=int,
@@ -284,6 +304,10 @@ def main() -> int:
     parser.add_argument("--gpu-layers", type=int, default=99)
     parser.add_argument("--logs", default="", help="directory for engine and node logs")
     args = parser.parse_args()
+    if args.self_test:
+        return self_test()
+    if not args.out:
+        parser.error("--out is required")
 
     if args.token or os.environ.get("HECATE_TOKEN"):
         TOKEN.append(args.token or os.environ["HECATE_TOKEN"])

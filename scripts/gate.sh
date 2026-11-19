@@ -136,6 +136,7 @@ if [[ "$SKIP_PYTHON" != "1" ]]; then
   step "the measuring scripts check themselves"
   "$PY" scripts/build-verifiable-bank.py --self-test
   "$PY" scripts/measure-cells.py vision --self-test
+  "$PY" scripts/measure-tissue.py --self-test
   ok
 
   step "pytest"
