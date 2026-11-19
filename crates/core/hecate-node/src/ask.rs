@@ -475,7 +475,10 @@ mod tests {
         assert_eq!(url, "data:image/jpeg;base64,AQID");
         assert!(picture_url("notes.txt", &[1]).is_err(), "not a picture");
         assert!(picture_url("a.png", &[]).is_err(), "an empty file");
-        let shown = with_pictures(request_body(&showing, "what is this"), &[url.clone()]);
+        let shown = with_pictures(
+            request_body(&showing, "what is this"),
+            std::slice::from_ref(&url),
+        );
         assert_eq!(
             shown["messages"][0]["content"],
             json!([
@@ -484,7 +487,7 @@ mod tests {
             ])
         );
         assert_eq!(
-            with_pictures(request_body(&showing, ""), &[url.clone()])["messages"][0]["content"],
+            with_pictures(request_body(&showing, ""), std::slice::from_ref(&url))["messages"][0]["content"],
             json!([{ "type": "image_url", "image_url": { "url": url } }]),
             "a picture alone is a question"
         );
