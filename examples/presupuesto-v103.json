@@ -1,30 +1,30 @@
 {
-  "ronda": 103,
-  "ticket": "T47",
-  "regla": "R124",
-  "declaradas": 40,
-  "celulas": 2,
-  "estimado_min": 25,
-  "ejecutadas": 3,
-  "devueltas": 37,
-  "pendiente": 0,
-  "filas": [
-    {
-      "ticket": "T43",
-      "que": "sonda de `confianza` con el motor real",
-      "generaciones_declaradas": 40,
-      "generaciones_ejecutadas": 3,
-      "devueltas": 37,
-      "devuelta_por": "la sonda responde su pregunta con dos prompts y una peticion de control; el resto del presupuesto era para medir el eje entero (140 tareas x 2 celulas = 280 generaciones), y medir el eje es una ronda, no una precondicion",
-      "artefacto": "examples/confianza-v103.json"
-    }
-  ],
-  "por_que_no_es_cero_por_construccion": "`devueltas` NO se calcula como declaradas menos ejecutadas en el documento: cada fila trae su `devuelta_por` escrito, y una fila sin el no cuenta como devuelta (sumaria a `pendiente`, que tiene techo de 500). Aqui: 40 - 3 = 37 y las 37 tienen motivo escrito en la fila.",
-  "pendiente_heredado_de_103bis": 0,
-  "orden_de_sacrificio_declarado_antes": [
-    "recortar T43 a 20 generaciones (10 tareas x 2 celulas)",
-    "recortar T43 a 10 generaciones (5 tareas x 2 celulas)",
-    "nunca recortar un paso de la puerta ni un ticket de la fase 5"
-  ],
-  "lo_que_no_dice": "no mide el eje `capacidad_solo_tejido`: mide su precondicion. Los 3,00 puntos siguen sin reclamarse y el peso no se mueve (R121)."
+    "ronda": 103,
+    "ticket": "T47",
+    "regla": "R124",
+    "declaradas": 40,
+    "celulas": 2,
+    "estimado_min": 25,
+    "ejecutadas": 3,
+    "devueltas": 37,
+    "pendiente": 0,
+    "filas": [
+        {
+            "ticket": "T43",
+            "que": "sonda de `confianza` con el motor real",
+            "generaciones_declaradas": 40,
+            "generaciones_ejecutadas": 3,
+            "devueltas": 37,
+            "devuelta_por": "la sonda responde su pregunta con dos prompts y una peticion de control; el resto del presupuesto era para medir el eje entero (140 tareas x 2 celulas = 280 generaciones), y medir el eje es una ronda, no una precondicion",
+            "artefacto": "examples/confianza-v103.json"
+        }
+    ],
+    "por_que_no_es_cero_por_construccion": "`devueltas` NO se calcula como declaradas menos ejecutadas en el documento: cada fila trae su `devuelta_por` escrito, y una fila sin el no cuenta como devuelta (sumaria a `pendiente`, que tiene techo de 500). Aqui: 40 - 3 = 37 y las 37 tienen motivo escrito en la fila.",
+    "pendiente_heredado_de_103bis": 0,
+    "orden_de_sacrificio_declarado_antes": [
+        "recortar T43 a 20 generaciones (10 tareas x 2 celulas)",
+        "recortar T43 a 10 generaciones (5 tareas x 2 celulas)",
+        "nunca recortar un paso de la puerta ni un ticket de la fase 5"
+    ],
+    "lo_que_no_dice": "no mide el eje `capacidad_solo_tejido`: mide su precondicion. Los 3,00 puntos siguen sin reclamarse y el peso no se mueve (R121)."
 }

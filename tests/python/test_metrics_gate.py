@@ -98,18 +98,25 @@ VERIFY_MD = (
 )
 
 #: `.github/copilot-instructions.md`, la cabecera que leen los agentes.
+#:
+#: Ronda 103 (R170, R182, R216): el documento real se reescribio en ingles porque es lo unico que se
+#: le inyecta a un agente nuevo, y `check_metrics.py` cambio sus cuatro `Rule` en el mismo commit.
+#: **Este fixture es el otro lado del mismo contrato**: escribe la forma nueva, y por eso las reglas
+#: se ejercen. La primera vez que se cambio el check y no el fixture, los nueve tests de este
+#: fichero se pusieron rojos y el push de la ronda 103 murio en el paso 4 — que es exactamente lo
+#: que un fixture desactualizado tiene que hacer: obligar a mover los dos lados juntos.
 COPILOT_MD = (
-    "# Instrucciones para agentes\n"
+    "# Instructions for agents\n"
     "\n"
-    "**`bash scripts/verify.sh`**, **3 pasos**, local (2 con `SKIP_RUST=1`, "
-    "2 con `SKIP_PYTHON=1`,\n"
-    "1 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los "
-    "cuatro es\nuna cifra inventada en la salida que lee el operador "
-    "(`3 \u2212 1 \u2212 1 = 1`).\n"
+    "**`bash scripts/verify.sh`**, **3 steps**, local: **3 / 2 / 2 / 1** "
+    "(the last three omit Rust, Python,\n"
+    "and both: \u22121, \u22121 and \u22121\u22121). **The four figures travel together**: "
+    "adding a "
+    "step without\nrenumbering all four is an invented figure (`3 \u2212 1 \u2212 1 = 1`).\n"
     "\n"
-    "| documento | por qué |\n"
+    "| document | why |\n"
     "| --- | --- |\n"
-    "| [`docs/verify.md`](../docs/verify.md) | los 3 pasos y qué comprueba cada uno |\n"
+    "| [`docs/verify.md`](../docs/verify.md) | the 3 steps and what each one checks |\n"
 )
 
 ROADMAP = """# Roadmap
