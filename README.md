@@ -63,6 +63,11 @@ HECATE is a **pluricellular organism of autonomous local AIs**.
 - A cell declares **what it reads** besides text (`--modality vision`). A question about an image
   is put only to the cells that read images, whichever cell was asked; `hecate-node up` makes a
   cell a vision cell when the model has its projector next to it.
+- A cell can **answer something that is not text**: the mask of a segmentation, the vector of a
+  sentence. The tissue is asked for the kind of answer wanted (`"modalities": ["mask"]`,
+  `hecate-node ask --want vector`) and finds the cell that produces it; the answer comes back
+  beside the message ([how](docs/operations/handler-cells.md)).
+- What the tissue learns is **kept between runs** (`--tissue-memory`).
 - A cell can be **remote**: a model served by an HTTPS API (`--backend remote`, with the key read
   from an environment variable) is a cell like any other, and the tissue works without it.
 - The tissue **learns its cells**: a request that carries the right answer (`referencia`) teaches
@@ -84,8 +89,8 @@ tissue from a cell and from scores computed over stored answers; they are kept i
 published them and are no longer quoted here.
 
 **What has not been done:** nothing has run on a second physical machine; of the kinds of cell
-that are not text, only a vision cell has answered a task; and no real remote service has been
-called. They are milestones of
+that are not text, a vision, a segmentation and a concept cell have answered real tasks and the
+action cell has not; and no real remote service has been called. They are milestones of
 [ADR 0273](docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md), which lists the state
 of the project as things that can be run.
 
