@@ -5,7 +5,7 @@
  "tickets_declarados": 52,
  "fases_declaradas": 9,
  "presupuesto_declarado": 40,
- "siguiente_fase": 2,
+ "siguiente_fase": 3,
  "cerrada": false,
  "nota_de_generaciones": "40 declared, all in T43 (the confianza probe): 2 cells x 20 tasks. The rest of the round is instrumentation and buys 0 generations (R138). Any block returned needs `devuelta_por`; without it the row is pending and counts toward the 500 ceiling (R124).",
  "fases": [
@@ -56,9 +56,12 @@
     "T17",
     "T18"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "est_h": 6.0,
-   "real_h": 0.0
+   "real_h": 0.7,
+   "sha": "622e56d",
+   "artefacto": "examples/eje-capacidad-v103.json",
+   "verificado_con": "bash scripts/preflight.sh"
   },
   {
    "id": 3,
@@ -237,42 +240,42 @@
   {
    "id": "T13",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/eje-capacidad-v103.json",
    "comando": "python scripts/ejes-v103.py --escribe-capacidad"
   },
   {
    "id": "T14",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/eje-versatilidad-v103.json",
    "comando": "python scripts/ejes-v103.py --escribe-versatilidad"
   },
   {
    "id": "T15",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "tests/python/test_capacity.py",
    "comando": "python -m pytest tests/python/test_capacity.py -q"
   },
   {
    "id": "T16",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/verify.sh",
    "comando": "bash scripts/verify.sh --solo-192"
   },
   {
    "id": "T17",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/verify.sh",
    "comando": "bash scripts/verify.sh --solo-193"
   },
   {
    "id": "T18",
    "fase": 2,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/capacidad-v103-fase2.json",
    "comando": "python scripts/compute-capacity.py --json"
   },
