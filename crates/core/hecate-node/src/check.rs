@@ -259,7 +259,7 @@ fn model(args: &[String], accelerator: up::Accelerator, free_ram_gib: f64) -> Ve
         )),
         Some((index, placement, with)) => {
             let model = &models[index];
-            let shape = if model.shape.is_some() {
+            let stated = if model.shape.is_some() {
                 "its file states its shape"
             } else {
                 "its file does not state its shape: judged by its size"
@@ -267,7 +267,7 @@ fn model(args: &[String], accelerator: up::Accelerator, free_ram_gib: f64) -> Ve
             lines.push(Line::pass(
                 "model",
                 format!(
-                    "{} would be served {} with {with} slot(s), needing {:.1} GiB ({shape})",
+                    "{} would be served {} with {with} slot(s), needing {:.1} GiB ({stated})",
                     model.name,
                     match placement {
                         up::Placement::Gpu => "on the accelerator",
@@ -388,7 +388,7 @@ mod tests {
             )),
             ["http://a:8080", "http://b:8081"]
         );
-        assert!(seeds(&words("--token t")).is_empty());
+        assert_eq!(seeds(&words("--token t")), Vec::<String>::new());
     }
 
     #[test]
