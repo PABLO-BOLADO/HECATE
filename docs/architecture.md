@@ -63,6 +63,8 @@ flowchart TD
    is a budget.
 2. **Propose.** The recruited cells are asked at once, each for its own answer. A forwarded
    request carries a hop count, so a cell that is asked does not start a tissue of its own.
+   The tissue stops waiting when the cells still to answer could not change which answer is
+   taken: it answers at the pace of the cells that decide, not of the slowest.
 3. **Agree.** Two answers are the same when they reduce to the same words, conclude with the same
    number, or one is found whole in the other. An answer backed by two model families, with fewer
    behind any other, is taken as it is.

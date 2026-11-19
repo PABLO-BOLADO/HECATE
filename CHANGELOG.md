@@ -77,6 +77,15 @@ node generates the answer, each piece is now sent when the engine writes it, fro
 socket to the caller's, and `hecate.incremental` says `true`. A tissue of several cells compares
 whole answers before returning one, and says `false`.
 
+**A tissue does not answer at the speed of its slowest cell.** It waited for every cell it had
+asked before looking at what they said, so one board ten times slower than the rest set the pace
+of every answer. It now stops waiting when two model families have given the same answer and the
+cells still to answer could not outnumber them even together; the reply says how many it did not
+wait for, and they are counted as paid. A request that carries the right answer waits for all.
+When two doors merge what they learnt, records with as many checked answers are ordered too, so
+they end with the same one. Both came from an outside review of what two real machines would
+break (DeepSeek, 2026-11-19).
+
 **A review whose result is used.** The review of earlier rounds asked a second cell after
 answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
 low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left

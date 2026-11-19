@@ -107,6 +107,8 @@ pub struct TissueLedger {
     pub spread_under_load: AtomicU64,
     /// Of those, the ones whose cell doubted its answer and was not left alone.
     pub doubted: AtomicU64,
+    /// Cells that were asked and not waited for, because the answer was decided without them.
+    pub not_waited_for: AtomicU64,
     /// Requests the tissue has in hand right now.
     pub in_hand: AtomicU64,
     /// Whose turn it is when a request is put to one cell.
@@ -300,7 +302,14 @@ impl TissueLedger {
                 continue;
             }
             let key = (node, model, text("niche").unwrap_or_default());
-            if checked.get(&key).is_none_or(|own| asked > own.asked) {
+            // A total order: more checked answers wins, and of two records with the same
+            // number the one with more right. Without the second half two doors that each
+            // saw ten answers kept two different records for ever, and which cell the tissue
+            // deferred to depended on the door.
+            if checked
+                .get(&key)
+                .is_none_or(|own| (asked, right) > (own.asked, own.right))
+            {
                 checked.insert(key, tissue::Checked { asked, right });
                 taken += 1;
             }
@@ -367,6 +376,7 @@ impl TissueLedger {
             "reserve_on_disagreement": read(&self.reserve_on_disagreement),
             "spread_under_load": read(&self.spread_under_load),
             "doubted": read(&self.doubted),
+            "not_waited_for": read(&self.not_waited_for),
         })
     }
 }
@@ -762,6 +772,24 @@ impl IngressState {
         max_tokens: u32,
         started: Instant,
     ) -> Vec<(usize, u16, Value)> {
+        self.ask_cells_until(request, selections, indices, max_tokens, started, |_, _| {
+            false
+        })
+        .await
+    }
+
+    /// As [`Self::ask_cells`], and stops waiting as soon as `enough(replies, still_waiting)`
+    /// says the cells that have not answered cannot change the outcome. Their requests are
+    /// dropped, which closes the connections they were made on.
+    async fn ask_cells_until(
+        &self,
+        request: &PromptRequest,
+        selections: &[ExpertSelection],
+        indices: &[usize],
+        max_tokens: u32,
+        started: Instant,
+        enough: impl Fn(&[(usize, u16, Value)], usize) -> bool,
+    ) -> Vec<(usize, u16, Value)> {
         let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
         for index in indices {
             let Some(selection) = selections.get(*index) else {
@@ -776,6 +804,9 @@ impl IngressState {
         while let Some((index, (status, value), rest)) = race_first(pending).await {
             replies.push((index, status, value));
             pending = rest;
+            if !pending.is_empty() && enough(&replies, pending.len()) {
+                break;
+            }
         }
         replies
     }
@@ -972,17 +1003,39 @@ impl IngressState {
             recruitment
         };
 
-        // 1 · every recruited cell proposes, at once.
+        // 1 · every recruited cell proposes, at once. The tissue stops waiting when the cells
+        // still to answer cannot change which answer is taken. A request that carries the right
+        // answer waits for all of them: every cell is being examined.
+        let asked = recruitment.proposers.len();
+        let examining = request.referencia.is_some();
         let mut replies = self
-            .ask_cells(
+            .ask_cells_until(
                 request,
                 &selections,
                 &recruitment.proposers,
                 max_tokens,
                 started,
+                |so_far, waiting| {
+                    if examining
+                        || so_far
+                            .iter()
+                            .any(|(_, status, value)| text_of(*status, value).is_none())
+                    {
+                        return false;
+                    }
+                    let mut so_far = so_far.to_vec();
+                    let proposals = proposals_of(&mut so_far, &recruitment.proposers, &[]);
+                    tissue::decided_without(&cells, &proposals, waiting)
+                },
             )
             .await;
-        let mut generations = replies.len();
+        // Every cell that was asked started generating: all of them are paid for, including
+        // the ones the tissue did not wait for.
+        let not_waited_for = asked - replies.len();
+        if not_waited_for > 0 {
+            TissueLedger::add(&self.tissue_ledger.not_waited_for, not_waited_for as u64);
+        }
+        let mut generations = asked;
 
         // 2 · a cell that failed is replaced from the reserve, once.
         let failures = replies
@@ -1235,6 +1288,8 @@ impl IngressState {
             "composition": path,
             // The tissue was busy and put this request to one cell, in turn.
             "spread_under_load": spread,
+            // Cells that were asked and not waited for: the answer was decided without them.
+            "not_waited_for": not_waited_for,
             // Its cell doubted what it wrote, and the cells that were held were asked too.
             "doubted": doubted,
             "niche": niche,
@@ -1324,7 +1379,7 @@ mod tests {
         assert_eq!(published["requests"], json!(3));
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(13));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(14));
     }
 
     #[test]
@@ -1370,6 +1425,22 @@ mod tests {
         let less = json!([{ "node": "b", "model": "m", "niche": null, "checked": 5, "right": 5 }]);
         assert_eq!(ledger.adopt(&less), 0);
         assert_eq!(ledger.adopt(&json!("not a list")), 0);
+
+        // Two doors with as many answers each and different counts end with the same record.
+        let (one, other) = (TissueLedger::default(), TissueLedger::default());
+        let seen_by_one =
+            json!([{ "node": "x", "model": "m", "niche": null, "checked": 10, "right": 7 }]);
+        let seen_by_other =
+            json!([{ "node": "x", "model": "m", "niche": null, "checked": 10, "right": 4 }]);
+        one.adopt(&seen_by_one);
+        other.adopt(&seen_by_other);
+        one.adopt(&other.checked_to_json());
+        other.adopt(&one.checked_to_json());
+        assert_eq!(
+            one.checked_to_json(),
+            other.checked_to_json(),
+            "DIVERGED: two doors of one tissue hold different records of the same cell"
+        );
     }
 
     #[test]

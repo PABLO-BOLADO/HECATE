@@ -1058,3 +1058,85 @@ async fn what_one_door_learnt_of_the_cells_is_known_at_another_door() {
         assert_eq!(valor["text"], serde_json::json!("15"), "{valor}");
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_tissue_does_not_wait_for_a_slow_cell_that_cannot_change_the_answer() {
+    // Two cells of two families answer at once and agree. A third never answers until it is
+    // released: a board ten times slower than the rest.
+    let llama = servidor_falso_que_contesta("b", false, "42".to_owned()).await;
+    let qwen = servidor_falso_que_contesta("c", false, "It is 42.".to_owned()).await;
+    let slow = servidor_falso_que_contesta("d", true, "41".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", llama.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", qwen.direccion),
+            "--ingress-seed",
+            &format!("d=http://{},granite-3.0-3b", slow.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let started = std::time::Instant::now();
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        Duration::from_secs(10),
+    )
+    .await
+    .expect("HELD: the tissue waited for a cell whose answer could not change the outcome");
+    assert_eq!(estado, 200, "{valor}");
+    assert!(
+        started.elapsed() < Duration::from_secs(5),
+        "{:?}",
+        started.elapsed()
+    );
+    assert!(
+        valor["text"]
+            .as_str()
+            .is_some_and(|text| text.contains("42")),
+        "{valor}"
+    );
+    assert_eq!(
+        valor["tissue"]["not_waited_for"],
+        serde_json::json!(1),
+        "{valor}"
+    );
+    assert_eq!(
+        valor["tissue"]["generations"],
+        serde_json::json!(3),
+        "the cell that was not waited for was asked, and is paid for: {valor}"
+    );
+    assert_eq!(slow.cuerpos("/v1/completions").len(), 1, "it was asked");
+
+    // A request that carries the right answer examines every cell: it waits for the slow one.
+    let ingress = nodo.ingress;
+    let examined = tokio::spawn(async move {
+        completar(
+            ingress,
+            &serde_json::json!({ "prompt": "How many?", "referencia": "42" }),
+            PLAZO,
+        )
+        .await
+    });
+    tokio::time::sleep(Duration::from_millis(600)).await;
+    assert!(
+        !examined.is_finished(),
+        "an examination waits for every cell"
+    );
+    slow.soltar();
+    let (estado, valor) = examined.await.expect("join").expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["tissue"]["not_waited_for"],
+        serde_json::json!(0),
+        "{valor}"
+    );
+}

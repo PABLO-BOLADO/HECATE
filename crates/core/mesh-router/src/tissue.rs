@@ -741,6 +741,41 @@ pub fn settled(cells: &[Cell], proposals: &[Proposal], groups: &[Vec<usize>]) ->
     }
 }
 
+/// Whether the answer is already decided although `waiting` cells have not answered yet.
+///
+/// # Why it exists
+///
+/// A tissue waited for every cell it had asked before it looked at what they said. Its time to
+/// answer was therefore the time of its **slowest** cell, on every request: a tissue with one
+/// board ten times slower than the rest answered at the speed of the board, and adding a slow
+/// cell made the whole tissue slower. That is the opposite of what a tissue is for.
+///
+/// The answer is decided when a group already has two independent voices and no other group
+/// can catch up even if **every** cell still to answer joined it: each of them is counted as a
+/// whole new voice for the runner-up, which is the worst case. What the late cells would have
+/// said cannot change which answer is taken, so the tissue does not wait for them.
+#[must_use]
+pub fn decided_without(cells: &[Cell], proposals: &[Proposal], waiting: usize) -> bool {
+    if waiting == 0 {
+        return false;
+    }
+    let Agreement::Divided(groups) = agreement(proposals) else {
+        // One group so far: decided when it has two voices and the late cells, together,
+        // could not outnumber it.
+        let all: Vec<usize> = (0..proposals.len()).collect();
+        return independent_support(cells, proposals, &all) > waiting.max(1)
+            && independent_support(cells, proposals, &all) >= 2;
+    };
+    let mut support: Vec<usize> = groups
+        .iter()
+        .map(|group| independent_support(cells, proposals, group))
+        .collect();
+    support.sort_unstable_by(|a, b| b.cmp(a));
+    let best = support.first().copied().unwrap_or(0);
+    let second = support.get(1).copied().unwrap_or(0);
+    best >= 2 && best > second + waiting
+}
+
 /// Chooses the cell that composes: the best placed for the niche among those that proposed.
 ///
 /// It is one of the proposers on purpose. It has already read the task, and a cell that did not
@@ -1345,6 +1380,42 @@ mod tests {
             ]
         );
         assert_eq!(Exclusion::CannotRead.label(), "cannot_read");
+    }
+
+    #[test]
+    fn an_answer_two_families_gave_is_not_kept_waiting_for_a_cell_that_cannot_change_it() {
+        let cells = [
+            named("a", "llama-3.2-3b"),
+            named("b", "qwen2.5-3b"),
+            named("c", "granite-3.0-3b"),
+            named("d", "phi-4-mini"),
+            named("e", "qwen2.5-coder-1.5b"),
+        ];
+        // Two families said 42 and one cell is still to answer: it cannot outnumber them.
+        let two = [proposal(0, "42"), proposal(1, "It is 42.")];
+        assert!(decided_without(&cells, &two, 1));
+        // Two cells still to answer could make it two against two: not decided.
+        assert!(!decided_without(&cells, &two, 2));
+        // Two against one, one to come: the late cell could tie it.
+        let split = [proposal(0, "42"), proposal(1, "42"), proposal(2, "41")];
+        assert!(!decided_without(&cells, &split, 1));
+        // Three against one, one to come: decided.
+        let wide = [
+            proposal(0, "42"),
+            proposal(1, "42"),
+            proposal(2, "42"),
+            proposal(3, "41"),
+        ];
+        assert!(decided_without(&cells, &wide, 1));
+        // Two cells of ONE family are one voice: never enough to stop waiting.
+        let same = [proposal(1, "42"), proposal(4, "42")];
+        assert!(
+            !decided_without(&cells, &same, 1),
+            "one opinion said twice decides nothing"
+        );
+        // One answer so far, or nobody left to wait for: nothing to decide early.
+        assert!(!decided_without(&cells, &[proposal(0, "42")], 2));
+        assert!(!decided_without(&cells, &two, 0));
     }
 
     #[test]
