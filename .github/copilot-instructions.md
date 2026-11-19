@@ -100,7 +100,9 @@ Results and what they do and do not show:
 | `bash scripts/verify.sh` | do the documents tell the truth? | a release tag `vX.Y.Z`, or `HECATE_GATE=full` |
 
 `verify.sh`: **197 steps**, local: **197 / 192 / 190 / 185** (the last three omit Rust, Python, and
-both). After the last `.md` of a round, the figure cascade, in this order:
+both: −5, −7 and −5−7). The fourth is derived, `197 − 5 − 7 = 185`, and
+[`docs/verify.md`](../docs/verify.md) lists the 197 steps and what each one checks. After the last
+`.md` of a round, the figure cascade, in this order:
 
 ```bash
 bash scripts/count-tests.sh && python scripts/build-corpus-split.py
