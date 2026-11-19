@@ -22,7 +22,7 @@ tissue beats its best cell, measured through the running nodes:
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**1557 Rust tests and 1038 Python tests green**, with no cloud CI: verification is local
+**1594 Rust tests and 1039 Python tests green**, with no cloud CI: verification is local
 (`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.3.21**, MIT license.
 
 ### Measured figures (one machine, release binary)
@@ -68,7 +68,14 @@ HECATE is a **pluricellular organism of autonomous local AIs**.
   sentence. The tissue is asked for the kind of answer wanted (`"modalities": ["mask"]`,
   `hecate-node ask --want vector`) and finds the cell that produces it; the answer comes back
   beside the message ([how](docs/operations/handler-cells.md)).
-- What the tissue learns is **kept between runs** (`--tissue-memory`).
+- What the tissue learns is **kept between runs** (`--tissue-memory`) and **shared between its
+  cells**: asked through any door, it knows which cell to defer to.
+- A **busy** tissue spreads: with `--tissue-spread-after <n>`, beyond `n` requests in hand each
+  new one is put to one cell, in turn, and the others stand by to replace it. Asking every cell
+  buys agreement and costs capacity; this is the switch between the two. A cell asked alone
+  whose engine **doubts** what it wrote (`--tissue-doubt`) is not left alone: the others are
+  asked before the tissue answers. Tested with fakes that count what each cell receives; **not
+  yet measured on real engines**.
 - A cell can be **remote**: a model served by an HTTPS API (`--backend remote`, with the key read
   from an environment variable) is a cell like any other, and the tissue works without it.
 - The tissue **learns its cells**: a request that carries the right answer (`referencia`) teaches
@@ -674,7 +681,7 @@ just audit     # plus: version, scaffolding and verify.sh
 | 8 | `cargo fmt --all --check` | Rust formatting. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | No warnings outside the list justified in `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **1557 tests**: unit, integration and doctests. |
+| 11 | `cargo test --workspace` | **1594 tests**: unit, integration and doctests. |
 | 12 | `cargo build --release -p hecate_node` | The binary compiles and links with the GNU linker. |
 | 13 | `bench` in debug | The debug binary refuses to measure (and it is checked that it refuses). |
 | 14 | `check_versions.py` | The version matches in Cargo.toml, pyproject, CHANGELOG and CITATION. |

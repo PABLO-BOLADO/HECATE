@@ -17,8 +17,8 @@ Measured on one machine, release binary. Method and provenance live in
 
 | Property | Value |
 | --- | --- |
-| Rust tests | **1557** defined, **1551** run by default, 6 `#[ignore]` |
-| Python tests | **1038** |
+| Rust tests | **1594** defined, **1588** run by default, 6 `#[ignore]` |
+| Python tests | **1039** |
 | Verification gates | **197**, all green, local only |
 | Control plane | **10** crates, Rust + Tokio |
 | Architecture decisions | **264** ADRs under `docs/adr/` |

@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 980,
+    "train": 981,
     "validacion": 106,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "3af34dd54559a5f18e475ce7471476950c04b59d90e9f36f6ab4f190fa4dab33",
+      "sha256": "ca667bb5ab8416811eb58ad103286835f72b9eda5a3494c428d88bd720916faa",
       "cubo": 21
     },
     {
@@ -1190,7 +1190,7 @@
     },
     {
       "ruta": "docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md",
-      "sha256": "23ecbf8117b0987853997ea564ee144ace175b819a454379babfda29eb53d8af",
+      "sha256": "2642366a57ca7f54561fb73ce66262d00265f224668e3aece5d91cf0e0bb00f2",
       "cubo": 90
     },
     {
@@ -1295,7 +1295,7 @@
     },
     {
       "ruta": "docs/architecture.md",
-      "sha256": "31dabf3bed557de5ab14c627dd499c3a8e773cd7d377f37b2539e35a9622ce5a",
+      "sha256": "f87048cdb2ca5740df29a5e973cb37577c260baf03c07f8d4fd0e3f43786f32b",
       "cubo": 67
     },
     {
@@ -2405,7 +2405,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "a8f3fdb0bf37f081edf55bec523e4982da446aa76faf900cdad06cdfdb4f1b3e",
+      "sha256": "7e43a0e3adba5f9cc1112cad7a4a9b4d530e0fb873fd66236ccb9c019e3a36e1",
       "cubo": 76
     },
     {
@@ -3794,6 +3794,11 @@
       "cubo": 64
     },
     {
+      "ruta": "docs/operations/handler-cells.md",
+      "sha256": "cd765d8b41d3d920224f06787aca27184257827cd3c2f21163c352f217b72809",
+      "cubo": 1
+    },
+    {
       "ruta": "docs/operations/hardware-acquisition-v40.md",
       "sha256": "a3b201ea613f24ba4c6f2b6e8e996805ce9a297f37771f55b83b56bf9c1f63e3",
       "cubo": 39
@@ -4465,7 +4470,7 @@
     },
     {
       "ruta": "docs/operations/second-node.md",
-      "sha256": "1bea0a1b90490fabf36acbf2fa4397b1472e9255d5ceb46c0e662cbe1477d663",
+      "sha256": "4704aa8b03742fd96dd7ed7ffe04e226c1946c5ad1fb606199b3e5cb55119edf",
       "cubo": 30
     },
     {
@@ -4900,7 +4905,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "7ed2fafa715331e08e1205133b9bc9db4bc8459bf8324d7ee674ed764fe32036",
+      "sha256": "63d8bc443d6a4f1e1550b87e4a7eaf94d599aa6ecee186ed8c7a231ee9cfc104",
       "cubo": 28
     },
     {
