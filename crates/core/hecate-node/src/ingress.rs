@@ -6085,6 +6085,8 @@ async fn handle_connection(
                         // node is saturated and says so, as it does to a new connection.
                         permit = Arc::clone(&turns).try_acquire_owned().ok();
                         if permit.is_none() {
+                            // Said as what it is: this connection closes after the reply.
+                            keep_open(false);
                             let _ = write_json(
                                 &mut stream,
                                 503,
