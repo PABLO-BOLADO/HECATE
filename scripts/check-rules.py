@@ -5479,7 +5479,9 @@ def _tablero_ordenado_por_producto() -> bool:
     esperaba no gobierna nada, y ademas avisaba de lo contrario de lo que importa. Los criterios
     nuevos son mas estrictos (el orden se recalcula y se cruza con `PROCEDENCIA`), no mas blandos.
     """
-    doc = _texto("docs/operations/tablero-v96.md")
+    doc = _texto(
+        _doc_de_la_ronda("docs/operations/tablero-v{r}.md", "docs/operations/tablero-v96.md")
+    )
     if not doc:
         return _rama_ausente(
             "regla 135",
@@ -5489,9 +5491,12 @@ def _tablero_ordenado_por_producto() -> bool:
         )
     plano = _plano(doc)
     problemas: list[str] = []
-    if "antig" not in plano:
+    # El tablero de la ronda 103 en adelante se escribe en ingles (R170/R178), y los anteriores
+    # estan en espanol. La comprobacion acepta los dos vocabularios: exigir solo uno pondria en
+    # rojo un tablero correcto por el idioma en que esta escrito, que es acusar a quien cumplio.
+    if "antig" not in plano and "age" not in plano:
         problemas.append("no publica la columna de antiguedad")
-    if "producto" not in plano:
+    if "producto" not in plano and "product" not in plano:
         problemas.append("no publica el producto margen x antiguedad")
 
     filas = [
@@ -5525,10 +5530,17 @@ def _tablero_ordenado_por_producto() -> bool:
                 f"(antiguedad < {ANTIGUEDAD_MINIMA_TABLERO}): " + ", ".join(frescas)
             )
         retiradas = [c for c, _, _ in datos[:3] if "retirada=" in _procedencias().get(c, "")]
-        if len(retiradas) < 2:
+        # Ronda 103 · R214 invierte esta clausula. Antes exigia que DOS de los tres primeros
+        # tuvieran la fuente retirada: era la senal de «margen recuperable re-midiendo». Pero un
+        # item cobrado con un instrumento retirado es justo lo que R214 prohibe, asi que exigir dos
+        # obligaba al sistema a mantener vivo el defecto que la ronda quita. La invariante util es
+        # la contraria: **la cabeza del tablero no promete margen venido de un instrumento que ya
+        # no se usa**. Hoy la cumple el arbol entero; en cuanto haya un item retirado con margen
+        # positivo, muerde. Ver ADR 0266.
+        if retiradas:
             problemas.append(
-                "menos de 2 de los 3 primeros puestos tienen la fuente retirada: "
-                f"{len(retiradas)} de 3"
+                "los tres primeros puestos incluyen items con la fuente retirada, que R214 no "
+                "permite cobrar: " + ", ".join(retiradas)
             )
 
     script = _texto("scripts/compute-capacity.py")
@@ -5541,7 +5553,7 @@ def _tablero_ordenado_por_producto() -> bool:
         return _falla("regla 135", "el tablero no esta ordenado por el producto", problemas)
     print(
         f"  . tablero: {len(datos)} items; producto decreciente; los 3 primeros con "
-        f"antiguedad >= {ANTIGUEDAD_MINIMA_TABLERO} y 2 de ellos con fuente retirada"
+        f"antiguedad >= {ANTIGUEDAD_MINIMA_TABLERO} y ninguno con fuente retirada (R214)"
     )
     return True
 
@@ -11271,6 +11283,70 @@ def _artefacto_calla_su_retirada() -> bool:
     return True
 
 
+def _instrumento_retirado() -> bool:
+    """R214: a figure charged with a retired instrument is rewired or not charged.
+
+    # El defecto que cierra
+
+    `calibracion` y `robustez_en_dificil` (0,08 de peso) leian `intelligence-scaling.json`, cuyo
+    `juez` es `all-MiniLM-L6-v2` de una sola componente —retirado por R84/R96—, y la remedicion de
+    la ronda 102, con intervalo y veredicto, no la leia nadie.
+
+    # Que se comprueba
+
+    1. Ningun item cobra una cifra cuya fuente sea un artefacto que declara un juez **retirado**.
+    2. Un item que cita `examples/retirados-v102.json` publica su **intervalo** y su **veredicto**
+       en la fuente: una remedicion sin intervalo no es una remedicion (R126).
+
+    # Por que se recalcula y no se lee el artefacto de auditoria
+
+    Un check que lee un JSON generado puede quedarse mirando un fichero viejo mientras el arbol
+    cambia (R159). Aqui se leen las mismas entradas que el generador de la auditoria —la formula y
+    los artefactos— para que el veredicto no pueda separarse de lo que mide.
+    """
+    jueces_retirados = {"sentence-transformers/all-MiniLM-L6-v2"}
+    proceso = subprocess.run(
+        [sys.executable, str(RAIZ / "scripts" / "compute-capacity.py"), "--json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        cwd=RAIZ,
+        check=False,
+    )
+    if proceso.returncode != 0:
+        return _falla("regla 214", "compute-capacity.py --json no corre", [])
+    datos = json.loads(proceso.stdout)
+    problemas: list[str] = []
+    for item in datos["items"]:
+        clave = str(item["clave"])
+        fuente = str(item["fuente"])
+        if not fuente.startswith("examples/"):
+            continue
+        nombre = fuente.split(" ", maxsplit=1)[0].removeprefix("examples/")
+        ruta = RAIZ / "examples" / nombre
+        if not ruta.is_file():
+            continue
+        try:
+            artefacto = json.loads(ruta.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        juez = artefacto.get("juez")
+        if juez and str(juez) in jueces_retirados:
+            problemas.append(
+                f"`{clave}` se cobra con {nombre}, cuyo juez `{juez}` esta retirado (R214)"
+            )
+        if nombre == "retirados-v102.json" and ("veredicto" not in fuente or "[" not in fuente):
+            problemas.append(
+                f"`{clave}` cita la remedicion sin intervalo o sin veredicto en la fuente (R214.2)"
+            )
+    if problemas:
+        return _falla("regla 214", "una cifra se cobra con un instrumento retirado", problemas)
+    print("  . regla 214: ningun item cobra con un juez retirado; la remedicion cita intervalo")
+    return True
+
+
 COMPROBACIONES_CELULAS_DUPLICADAS_R204 = (
     ("regla 204 · dos celulas iguales no son dos", _celulas_duplicadas),
 )
@@ -11292,6 +11368,9 @@ COMPROBACIONES_DECLARACION_DEL_EJE_R212 = (
 )
 COMPROBACIONES_RETIRADA_EN_EL_ARTEFACTO_R213 = (
     ("regla 213 · la retirada en el artefacto", _artefacto_calla_su_retirada),
+)
+COMPROBACIONES_INSTRUMENTO_RETIRADO_R214 = (
+    ("regla 214 · el instrumento retirado", _instrumento_retirado),
 )
 COMPROBACIONES_POOL_DOCUMENTADO = (("el pool y su documento", _pool_documentado),)
 COMPROBACIONES_CONFIANZA_EN_EL_CONTRATO = (
@@ -11944,6 +12023,10 @@ def main() -> int:
         "--solo-retirada-en-el-artefacto": (
             COMPROBACIONES_RETIRADA_EN_EL_ARTEFACTO_R213,
             "un eje retirado se retira en el artefacto · ADR 0267 (R213)",
+        ),
+        "--solo-instrumento-retirado": (
+            COMPROBACIONES_INSTRUMENTO_RETIRADO_R214,
+            "una cifra se cobra con el instrumento vigente · ADR 0266 (R214)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

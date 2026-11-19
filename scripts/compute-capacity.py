@@ -98,6 +98,17 @@ COMPONENTES_INTELIGENCIA: dict[str, str] = {
     "robustez_en_dificil": "robustez",
 }
 
+#: Los items cuyo instrumento era el juez de **una** componente, y el campo que los mide en la
+#: remedicion de la ronda 102 (`examples/retirados-v102.json`). Ronda 103, R214.
+#:
+#: `acierto_del_banco` y `cobertura_de_categorias` **no** estan aqui: desde la ronda 94 leen
+#: `calidad-banco-v94-analisis.json`, que ya se juzga con el `TaskJudge` de tres componentes,
+#: asi que su instrumento no esta retirado.
+ITEMS_DEL_JUEZ_RETIRADO: dict[str, str] = {
+    "calibracion": "calibracion",
+    "robustez_en_dificil": "robustez",
+}
+
 #: Semillas para la estabilidad: por debajo de 0,02 el estado es 1; por encima de 0,10 es 0.
 SIGMA_PERFECTO = 0.02
 SIGMA_MALO = 0.10
@@ -470,24 +481,32 @@ PROCEDENCIA: dict[str, Procedencia] = {
         instrumento="scripts/measure-api-latency.py (api-latency.json)",
     ),
     "acierto_del_banco": Procedencia(
-        ronda_de_medicion=72,
-        instrumento="juez de 1 componente (all-MiniLM-L6-v2) sobre intelligence-scaling.json",
-        retirada=_RETIRADA_JUEZ,
+        ronda_de_medicion=94,
+        instrumento=(
+            "TaskJudge de tres componentes (ADR 0113) sobre calidad-banco-v94-analisis.json; el "
+            "juez de una componente de la ronda 72 ya no es su fuente (R214)"
+        ),
     ),
     "calibracion": Procedencia(
-        ronda_de_medicion=72,
-        instrumento="juez de 1 componente (all-MiniLM-L6-v2) sobre intelligence-scaling.json",
-        retirada=_RETIRADA_JUEZ,
+        ronda_de_medicion=102,
+        instrumento=(
+            "juez de tres componentes sobre retirados-v102.json, intervalo al 95 %, veredicto "
+            "no_separable (R201, R214)"
+        ),
     ),
     "cobertura_de_categorias": Procedencia(
-        ronda_de_medicion=72,
-        instrumento="juez de 1 componente (all-MiniLM-L6-v2) sobre intelligence-scaling.json",
-        retirada=_RETIRADA_JUEZ,
+        ronda_de_medicion=94,
+        instrumento=(
+            "TaskJudge de tres componentes (ADR 0113) sobre calidad-banco-v94-analisis.json; el "
+            "juez de una componente de la ronda 72 ya no es su fuente (R214)"
+        ),
     ),
     "robustez_en_dificil": Procedencia(
-        ronda_de_medicion=72,
-        instrumento="juez de 1 componente (all-MiniLM-L6-v2) sobre intelligence-scaling.json",
-        retirada=_RETIRADA_JUEZ,
+        ronda_de_medicion=102,
+        instrumento=(
+            "juez de tres componentes sobre retirados-v102.json, intervalo al 95 %, veredicto "
+            "no_separable (R201, R214)"
+        ),
     ),
     "capacidad_solo_tejido": Procedencia(
         ronda_de_medicion=87,
@@ -1323,6 +1342,61 @@ def medida_de_inteligencia() -> dict[str, tuple[float, str]]:
     }
 
 
+def medida_del_juez_vigente() -> dict[str, tuple[float, str]]:
+    """Los dos items que leian el juez retirado, recableados a la remedicion de la ronda 102 (R214).
+
+    # El defecto que cierra
+
+    `calibracion` y `robustez_en_dificil` (0,08 de peso) leian `intelligence-scaling.json`, cuyo
+    `juez` es `all-MiniLM-L6-v2` de una sola componente —el que R84/R96 retiraron—. La remedicion de
+    la ronda 102 vive en `examples/retirados-v102.json`, con juez de tres componentes, intervalo al
+    95 % y veredicto `no_separable`, y **no la leia nadie**.
+
+    # Que exige para cobrarse
+
+    Que el artefacto traiga el valor, su **intervalo** y su **veredicto**. Si falta cualquiera de
+    los tres, el item aporta 0 y la fuente dice que falta: una cifra sin intervalo no es una
+    remedicion, es otra vez el problema (R126).
+
+    # Lo que NO hace
+
+    No redistribuye el peso (R121) ni redondea la bajada: la resta se publica tal cual, que es lo
+    que R11 exige cuando el instrumento nuevo da un valor menor.
+
+    Returns:
+        Estado y fuente por cada uno de los dos items del juez retirado.
+    """
+    ruta = EJEMPLOS / "retirados-v102.json"
+    if not ruta.is_file():
+        motivo = "examples/retirados-v102.json (remedicion de la 102) no existe (R214)"
+        return dict.fromkeys(ITEMS_DEL_JUEZ_RETIRADO, (0.0, motivo))
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    completo = (datos.get("completo") or {}).get("componentes") or {}
+    resolucion = datos.get("resolucion") or {}
+    veredicto = datos.get("veredicto") or {}
+    fuera: dict[str, tuple[float, str]] = {}
+    for clave, campo in ITEMS_DEL_JUEZ_RETIRADO.items():
+        valor = completo.get(campo)
+        rango = resolucion.get(campo) or {}
+        visto = veredicto.get(campo) or {}
+        bajo, alto, desenlace = rango.get("bajo"), rango.get("alto"), visto.get("desenlace")
+        if valor is None or bajo is None or alto is None or not desenlace:
+            falta = (
+                f"examples/retirados-v102.json: `{clave}` sin valor, intervalo o veredicto "
+                "(R214): aporta 0"
+            )
+            fuera[clave] = (0.0, falta)
+            continue
+        fuera[clave] = (
+            acotar(float(valor)),
+            (
+                f"examples/retirados-v102.json -> completo.componentes.{campo} = {valor} "
+                f"[{bajo}; {alto}] veredicto {desenlace} (juez de tres componentes, R214)"
+            ),
+        )
+    return fuera
+
+
 def politica_activa() -> dict:
     """La fila del A/B que corresponde a la politica que corre de verdad."""
     datos = leer_json(EJEMPLOS / "policies-ab-v39.json")
@@ -1463,6 +1537,10 @@ def calcular() -> list[Item]:
     # declaran es 0, no un cero disfrazado: ver `fuente_ausente`.
     estados.update(medida_de_velocidad())
     estados.update(medida_de_inteligencia())
+    # Ronda 103 (R214): los dos items que aun leian el juez de una componente se recablean a la
+    # remedicion de la ronda 102, con intervalo y veredicto. Va **despues** de
+    # `medida_de_inteligencia` para sobrescribir esos dos y solo esos dos.
+    estados.update(medida_del_juez_vigente())
     # Los cuatro ejes de manifestacion (R88, ADR 0118). Sin esto, el trabajo de la ronda 81 no
     # aparece en la formula y la cifra se queda igual aunque el sistema mejore.
     estados.update(medida_de_manifestacion())

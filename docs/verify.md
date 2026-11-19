@@ -56,11 +56,11 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-**193 pasos**, en orden y con aborto al primer fallo:
+**194 pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **193 / 188 / 186 / 181**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **194 / 189 / 187 / 182**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `193 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `194 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -259,6 +259,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 191 | **The formula's round is read from the tree** (Rule 211). | `python scripts/check-rules.py --solo-reloj-de-la-formula` refuses the literal `RONDA_ACTUAL = <number>`, demands `examples/ronda-vigente.json` with a positive round whose version equals `Cargo.toml`, demands that round has a ledger, demands `compute-capacity.py --json` publishes the same `ronda_actual`, and refuses any item whose `ronda_de_medicion` is later than the current round, naming it with both figures. |
 | 192 | **No axis enters the formula by omission** (Rule 212). | `python scripts/check-rules.py --solo-declaracion-del-eje` demands that every artifact `ARTEFACTOS_DE_EJE` reads declares `entra_en_la_formula` as a boolean —absence is red, naming the file— and that a `true` carries a `control_negativo` with `senal_real`, `senal_con_barajado`, `caida` and a `desenlace` that is not `artefacto`. |
 | 193 | **A retired axis is retired in its artifact** (Rule 213). | `python scripts/check-rules.py --solo-retirada-en-el-artefacto` demands that an artifact declaring `retirada` ids its ADR, that the ADR exists in `docs/adr/`, and that its `entra_en_la_formula` is `false`; a retired axis that still declares `true` is named with the axis and the ADR. |
+| 194 | **A figure is charged with the current instrument or not charged** (Rule 214). | `python scripts/check-rules.py --solo-instrumento-retirado` recomputes the formula, reads the `juez` of each item's source artifact, and refuses any item charged with a retired judge; an item citing `examples/retirados-v102.json` must publish its interval and its verdict in the source. |
 
 Los pasos **158–161** son las cuatro reglas de la ronda 99, y las cuatro se demuestran en rojo a la vez
 con `python scripts/rojo-reglas-v99.py`: rompe el artefacto, exige el rojo, restaura y exige la vuelta a
@@ -427,8 +428,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **188**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **186**. Con los dos a `1`, quedan **181** (193 − 5 − 7, derivado por `verify.sh`). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **189**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **187**. Con los dos a `1`, quedan **182** (194 − 5 − 7, derivado por `verify.sh`). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

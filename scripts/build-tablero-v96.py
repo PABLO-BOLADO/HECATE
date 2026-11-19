@@ -139,20 +139,24 @@ def _problemas(filas: list[dict[str, object]]) -> list[str]:
             f"la cabeza tiene fuentes frescas (antiguedad < {ANTIGUEDAD_MINIMA}): {frescas}"
         )
     retiradas = [str(f["clave"]) for f in top if f["retirada"]]
-    if len(retiradas) < 2:
+    if retiradas:
         problemas.append(
-            "menos de 2 de los 3 primeros puestos tienen la fuente retirada: "
-            f"{retiradas}. La cabeza del tablero tiene que estar apoyada en fuentes que nadie ha "
-            "vuelto a medir, o el margen no es recuperable re-midiendo"
+            "los tres primeros puestos incluyen items con la fuente retirada, que R214 no "
+            f"permite cobrar: {retiradas}. La cabeza del tablero no puede prometer margen venido "
+            "de un instrumento que el proyecto ya no usa"
         )
     return problemas
 
 
 def _tabla(filas: list[dict[str, object]]) -> list[str]:
-    """La tabla, con la unidad de cada columna en la cabecera."""
+    """La tabla, con la unidad de cada columna en la cabecera.
+
+    Las cabeceras van en ingles: el tablero es un documento nuevo de cada ronda y R178 pone rojo un
+    documento nuevo por encima del umbral de vocabulario (R170).
+    """
     cabecera = (
-        f"| ítem | peso | estado | margen (estado) | antig. | margen {POR} antigüedad "
-        f"| margen (puntos) | fuente |"
+        f"| item | weight | state | margin (state) | age | margin {POR} age "
+        f"| margin (points) | source |"
     )
     lineas = [cabecera, "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |"]
     for f in filas:
@@ -178,19 +182,19 @@ def _aviso_de_unidad(filas: list[dict[str, object]]) -> str:
         key=lambda f: -float(f["puntos"]),
     )
     if not con_puntos or con_puntos[0]["clave"] == cabeza_estado["clave"]:
-        return "**Este tablero ordena por el margen de estado que publica la fórmula.**"
+        return "**This board orders by the state margin the formula publishes.**"
     primera = con_puntos[0]
     return (
-        f"**La cabeza por estado no es la cabeza por puntos, y este tablero no las iguala.** El "
-        f"primer puesto por `margen {POR} antigüedad` es `{cabeza_estado['clave']}`, con "
-        f"{float(cabeza_estado['margen']):.4f} de estado; en puntos aporta "
-        f"**{float(cabeza_estado['puntos'] or 0.0):.4f}**, y su techo son 0,0656: no paga un minor "
-        f"ni siendo perfecto (ADR 0217). El primero **con su margen reclamable** es "
-        f"`{primera['clave']}`, con **{float(primera['puntos']):.4f} puntos**. Atacar el primero "
-        f"de esta tabla porque está arriba es el error de lectura que costó cinco rondas.\n\n"
-        f"**Este tablero ordena; no decide.** La condición de cada ítem —comprar hardware, una "
-        f"firma humana, un control negativo que lo retira— vive en "
-        f"`examples/margenes-v{RONDA}.json`, con su `disponible` y su `motivo`."
+        f"**The head by state is not the head by points, and this board does not equate them.** "
+        f"The first place by `margin {POR} age` is `{cabeza_estado['clave']}`, with "
+        f"{float(cabeza_estado['margen']):.4f} of state; in points it contributes "
+        f"**{float(cabeza_estado['puntos'] or 0.0):.4f}**, and its ceiling is 0.0656: it does not "
+        f"pay for a minor even if perfect (ADR 0217). The first one **with a claimable margin** "
+        f"is `{primera['clave']}`, with **{float(primera['puntos']):.4f} points**. Attacking the "
+        f"top of this table because it is on top is the reading error that cost five rounds.\n\n"
+        f"**This board orders; it does not decide.** Each item's condition —buying hardware, a "
+        f"human signature, a negative control that retires it— lives in "
+        f"`examples/margenes-v{RONDA}.json`, with its `disponible` and its `motivo`."
     )
 
 
@@ -209,57 +213,55 @@ def main() -> int:
         # El numero de ronda del titulo sale de `RONDA` y no de una constante: clavado producia un
         # tablero `-v97.md` con «versión de la ronda 96» dentro, que es el defecto del sufijo del
         # acta otra vez (R159: un artefacto que existe y dice otra cosa).
-        f"# El tablero ordenado por margen {POR} antigüedad · versión de la ronda {RONDA}",
+        f"# The board ordered by margin {POR} age · round {RONDA}",
         "",
         (
-            f"- **Ronda**: {RONDA} · **Regla**: R135 · **Sustituye a**: `tablero-v90.md` "
+            f"- **Round**: {RONDA} · **Rule**: R135 · **Replaces**: `tablero-v90.md` "
             "(`superado_por`)"
         ),
         "",
-        "**El orden de ataque es el producto, no el margen.** Un ítem con margen 0 no sube por",
-        "viejo, y un ítem viejo con margen enorme no es recuperable si nadie lo ha vuelto a medir.",
-        "El producto exige **las dos cosas**.",
+        "**The order of attack is the product, not the margin.** An item with margin 0 does not",
+        "rise for being old, and an old item with a huge margin is not recoverable if nobody has",
+        "measured it again. The product demands **both things**.",
         "",
         _aviso_de_unidad(filas),
         "",
-        "**La unidad se declara, porque las dos columnas de margen no son la misma magnitud.**",
-        "La columna `margen (estado)` es la que publica la fórmula, en unidades de estado. La",
-        f"columna `margen (puntos)` es `margen_estado {POR} peso {POR} 100`, y es la que dice",
-        "cuánto sube la capacidad **en puntos**. Confundirlas fue el defecto del ADR 0217: el ítem",
-        "del minor tenía **3,9836 de estado** y **0,0492 de puntos**, 81 veces menos. Esta tabla",
-        "ordena por la primera —lo que la fórmula dice— y publica la segunda para que la",
-        "diferencia se lea.",
+        "**The unit is declared, because the two margin columns are not the same magnitude.**",
+        "The `margin (state)` column is the one the formula publishes, in state units. The",
+        f"`margin (points)` column is `margen_estado {POR} peso {POR} 100`, and it is the one that",
+        "says how much capacity rises **in points**. Confusing them was the ADR 0217 defect: the",
+        "minor item had **3.9836 of state** and **0.0492 of points**, 81 times less. This table",
+        "orders by the first —what the formula says— and publishes the second so the difference",
+        "can be read.",
         "",
     ]
     cuerpo.extend(_tabla(filas))
     cuerpo.extend(
         [
             "",
-            "## La cabecera, comprobada",
+            "## The head, checked",
             "",
-            "- **Producto estrictamente decreciente en los tres primeros**: "
+            "- **Product strictly decreasing in the first three**: "
             + ", ".join(f"`{f['clave']}` {float(f['producto']):.1f}" for f in top)
             + ".",
-            f"- **Ninguno de los tres primeros es una fuente fresca** (antigüedad mayor o igual a "
+            f"- **None of the first three is a fresh source** (age greater than or equal to "
             f"{ANTIGUEDAD_MINIMA}): "
             + ", ".join(f"`{f['clave']}` {int(f['antig'])}" for f in top)
             + ".",
-            "- **Dos de los tres primeros tienen la fuente retirada**, que es lo que dice que su",
-            "  margen es recuperable sin comprar nada: "
-            + ", ".join(f"`{f['clave']}`" for f in top if f["retirada"])
-            + ".",
+            "- **None of the first three has a retired source** (R214): the margin the head "
+            "promises does not come from an instrument the project no longer uses: "
+            + (", ".join(f"`{f['clave']}`" for f in top if f["retirada"]) or "none"),
             "",
-            "## Cómo se regenera",
+            "## How it is regenerated",
             "",
             "```bash",
             ".venv/Scripts/python.exe scripts/build-tablero-v96.py",
             "python scripts/check-rules.py --solo-tablero-ordenado",
             "```",
             "",
-            "El generador **se niega a escribir** un tablero que la puerta rechazaría: comprueba",
-            "el orden, la antigüedad de la cabeza y las fuentes retiradas antes de tocar el",
-            "fichero. Un artefacto que se escribe y luego se rechaza cuesta una corrida de la",
-            "puerta entera.",
+            "The generator **refuses to write** a board the gate would reject: it checks the",
+            "order, the age of the head and the retired sources before touching the file. An",
+            "artifact that is written and then rejected costs a full gate run.",
             "",
         ]
     )

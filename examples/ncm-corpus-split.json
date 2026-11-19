@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 964,
+    "train": 967,
     "validacion": 104,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "02fd10d7c105ec55c929f842991b93b41a0a0cd5f04fdbec6b161afb09db5361",
+      "sha256": "d336567425e341b1fe288a09e97b157b8685f0cd5c25304138191ac6a2554f4e",
       "cubo": 21
     },
     {
@@ -1154,13 +1154,18 @@
       "cubo": 24
     },
     {
+      "ruta": "docs/adr/0266-a-figure-is-charged-with-the-current-instrument-or-not-charged.md",
+      "sha256": "9d494032abc170582c17cab2a3afaedd329412c476f2d8ed7687d730277e42d0",
+      "cubo": 72
+    },
+    {
       "ruta": "docs/adr/0267-an-axis-declares-whether-it-enters-the-formula.md",
       "sha256": "a46e13bafa2bfeb4856d5e5ab7db4117fa910b367e554857c4d39c54663824f9",
       "cubo": 48
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "8c41989e82c8a1594d44f71668f1bb2f944ab89593c4459fa68680e93f0fb07e",
+      "sha256": "0c680dc1f057bd3778581b83453a198360dc8570af6d3003c0915f440fdc533b",
       "cubo": 0
     },
     {
@@ -3804,6 +3809,11 @@
       "cubo": 15
     },
     {
+      "ruta": "docs/operations/instrumento-retirado-v103.md",
+      "sha256": "fc4cc4a2c597b7744910cab95d5e06c564326ac89016a2df258e7b83480f5bf2",
+      "cubo": 91
+    },
+    {
       "ruta": "docs/operations/instrumento-y-r38-v90.md",
       "sha256": "1a310e0e0094411243f9be9445d0f1494d370c867fc2a2f359b93b5b44bf7eb9",
       "cubo": 3
@@ -4265,7 +4275,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "e484e205dab5491ee2d0045e3874760bbe38a7b1d2db9f91bd01b21c5a6a8464",
+      "sha256": "a32d91ce94b0f43b4a64059064a5aa7eecb9820049830a4c6e0087f847944ad8",
       "cubo": 65
     },
     {
@@ -4422,6 +4432,11 @@
       "ruta": "docs/operations/tabla-k-adaptativa-v90.md",
       "sha256": "f8583608d8834861e69a7d54fb3d5653ddbdfdc613621ddace878457eca846da",
       "cubo": 60
+    },
+    {
+      "ruta": "docs/operations/tablero-v103.md",
+      "sha256": "733a9b3c2fb5509f74d44bfb4b643b360c86ef4ad2a641d3a55704c4d7d705e4",
+      "cubo": 19
     },
     {
       "ruta": "docs/operations/tablero-v90.md",
@@ -4820,7 +4835,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "48f6de69af02936db60dfee377fc8dfbe8aa3b3ab1c1f20610ec9794f3c2e344",
+      "sha256": "1468d7dda292ead13cb3d1d8096de5b4423d948bc2b3d2f155bcbbd134e9ac62",
       "cubo": 28
     },
     {
@@ -5347,7 +5362,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "0bc45963eff92437b78e40c0a01b111fbf4e9d2fd1a35dfe0ee19be37b399991",
+      "sha256": "f1d0be11060b1920bf3098d85a2372dae546bbabf57ce6d086c568037678ed57",
       "cubo": 81
     }
   ],

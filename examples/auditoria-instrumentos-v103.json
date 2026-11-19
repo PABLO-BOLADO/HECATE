@@ -1,0 +1,473 @@
+{
+  "_about": "Auditoria de los 25 items contra el instrumento que nombra su fuente (R214). Un item cuyo artefacto declara un juez retirado no se cobra. Se publican los dos instantes: el del artefacto de apertura (`antes`) y el de la formula viva (`ahora`).",
+  "_generated_by": "python scripts/auditoria-instrumentos-v103.py --escribe",
+  "ronda": 103,
+  "jueces_retirados": {
+    "sentence-transformers/all-MiniLM-L6-v2": "R84/R96 · juez de una componente, ADR 0113 lo sustituye"
+  },
+  "antes": {
+    "items_con_juez_retirado": [
+      "calibracion",
+      "robustez_en_dificil"
+    ],
+    "peso_con_juez_retirado": 0.08,
+    "items": [
+      {
+        "item": "calidad_del_banco",
+        "peso": 0.04,
+        "estado": 0.5082,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), nota 0.5082 con el contrato (R152); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "tareas_compuestas_resueltas",
+        "peso": 0.04,
+        "estado": 0.004098,
+        "fuente": "examples/comparador-semantico-v94.json -> resueltas / tareas = 1/61 x 1/4 bancos que confirman (p < 0.05); el `tejido_resuelve` del banco (7) lo midio un comparador lexico y queda superado (ADR 0206)",
+        "artefacto": "comparador-semantico-v94.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "tests_en_verde",
+        "peso": 0.05,
+        "estado": 1.0,
+        "fuente": "bash scripts/verify.sh (si falla, el paso 26 ni se ejecuta)",
+        "artefacto": null,
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "supervivencia_al_fallo",
+        "peso": 0.05,
+        "estado": 0.833333,
+        "fuente": "examples/route-d-failover.json -> peticiones_perdidas / tareas",
+        "artefacto": "route-d-failover.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "estabilidad_de_la_politica",
+        "peso": 0.02,
+        "estado": 0.90375,
+        "fuente": "examples/stability-v41.json -> desviacion",
+        "artefacto": "stability-v41.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "interfaces_de_primera",
+        "peso": 0.07,
+        "estado": 1.0,
+        "fuente": "crates/core/mesh-worker-net/src/ -> interfaces con modulo propio",
+        "artefacto": null,
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "nodos_fisicos",
+        "peso": 0.05,
+        "estado": 0.333333,
+        "fuente": "docs/operations/jetson-formateado.md + laptop-formateado.md (uname -a real)",
+        "artefacto": null,
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "tokens_por_tarea",
+        "peso": 0.03,
+        "estado": 0.380325,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), 39.44 tok/tarea con el contrato (R152); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "latencia_p50",
+        "peso": 0.06,
+        "estado": 1.0,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), p50 940.4 ms con el contrato (R152); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "falsaciones_con_artefacto",
+        "peso": 0.06,
+        "estado": 1.0,
+        "fuente": "scripts/audit-tickets.py -> falsado",
+        "artefacto": null,
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "cero_huerfanos",
+        "peso": 0.06,
+        "estado": 1.0,
+        "fuente": "scripts/audit-tickets.py -> huerfano",
+        "artefacto": null,
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "ttft_p50",
+        "peso": 0.05,
+        "estado": 0.928587,
+        "fuente": "examples/api-latency.json -> numeros.ttft_ms (226 ms)",
+        "artefacto": "api-latency.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "e2e_100",
+        "peso": 0.04,
+        "estado": 1.0,
+        "fuente": "examples/api-latency.json -> numeros.e2e_100_ms (10439 ms)",
+        "artefacto": "api-latency.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "e2e_500",
+        "peso": 0.02,
+        "estado": 1.0,
+        "fuente": "examples/api-latency.json -> numeros.e2e_500_ms (53215 ms)",
+        "artefacto": "api-latency.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "overhead_hecate",
+        "peso": 0.05,
+        "estado": 1.0,
+        "fuente": "examples/api-latency.json -> numeros.overhead_hecate_ms (36 ms)",
+        "artefacto": "api-latency.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "streaming_first",
+        "peso": 0.02,
+        "estado": 0.884369,
+        "fuente": "examples/api-latency.json -> numeros.streaming_first_ms (226 ms)",
+        "artefacto": "api-latency.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "throughput",
+        "peso": 0.02,
+        "estado": 1.0,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), 192.4766 tokens/s con el contrato (R153) desde examples/velocidad-v99.json -> 192.4766 tokens/s sobre 1600 tokens en 8.3127 s, backend `cuda` con 99 capas (R184); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "acierto_del_banco",
+        "peso": 0.02,
+        "estado": 0.35,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), acierto 0.35 con el contrato (R152); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "calibracion",
+        "peso": 0.04,
+        "estado": 0.6701,
+        "fuente": "examples/intelligence-scaling.json -> N=3 (qwen2.5-3b-q4_k_m+qwen2.5-0.5b-q4_k_m+SmolLM2-135M-Instruct-Q4_K_M).calibracion",
+        "artefacto": "intelligence-scaling.json",
+        "juez": "sentence-transformers/all-MiniLM-L6-v2",
+        "juez_retirado": true
+      },
+      {
+        "item": "cobertura_de_categorias",
+        "peso": 0.02,
+        "estado": 0.8571,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), 6 de 7 categorias con al menos una correcta; sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "robustez_en_dificil",
+        "peso": 0.04,
+        "estado": 0.5255,
+        "fuente": "examples/intelligence-scaling.json -> N=3 (qwen2.5-3b-q4_k_m+qwen2.5-0.5b-q4_k_m+SmolLM2-135M-Instruct-Q4_K_M).robustez",
+        "artefacto": "intelligence-scaling.json",
+        "juez": "sentence-transformers/all-MiniLM-L6-v2",
+        "juez_retirado": true
+      },
+      {
+        "item": "capacidad_solo_tejido",
+        "peso": 0.06,
+        "estado": 0.5,
+        "fuente": "examples/eje-capacidad-v95.json [sin flag: cuenta como true] � cobertura 140 de 140 tareas del banco sellado (R167)",
+        "artefacto": "eje-capacidad-v95.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "cobertura_coste",
+        "peso": 0.04,
+        "estado": 0.0,
+        "fuente": "examples/eje-cobertura-v91.json -> RETIRADO por su control: desenlace 'efecto real' (estado medido 0.671403, aporta 0 por R121)",
+        "artefacto": "eje-cobertura-v91.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "coherencia",
+        "peso": 0.03,
+        "estado": 0.0,
+        "fuente": "examples/eje-coherencia-v87.json -> RETIRADO por su control: desenlace 'efecto real (negativo)' (estado medido 0.375, aporta 0 por R121)",
+        "artefacto": "eje-coherencia-v87.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "versatilidad",
+        "peso": 0.02,
+        "estado": 0.0,
+        "fuente": "examples/eje-versatilidad-v87.json -> banco examples/ciego-1-v82.json (sellado) (banco ciego sellado)",
+        "artefacto": "eje-versatilidad-v87.json",
+        "juez": null,
+        "juez_retirado": false
+      }
+    ]
+  },
+  "ahora": {
+    "items_con_juez_retirado": [],
+    "peso_con_juez_retirado": 0,
+    "items": [
+      {
+        "item": "calidad_del_banco",
+        "peso": 0.04,
+        "estado": 0.5082,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), nota 0.5082 con el contrato (R152); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "tareas_compuestas_resueltas",
+        "peso": 0.04,
+        "estado": 0.004098,
+        "fuente": "examples/comparador-semantico-v94.json -> resueltas / tareas = 1/61 x 1/4 bancos que confirman (p < 0.05); el `tejido_resuelve` del banco (7) lo midio un comparador lexico y queda superado (ADR 0206)",
+        "artefacto": "comparador-semantico-v94.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "tests_en_verde",
+        "peso": 0.05,
+        "estado": 1.0,
+        "fuente": "bash scripts/verify.sh (si falla, el paso 26 ni se ejecuta)",
+        "artefacto": null,
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "supervivencia_al_fallo",
+        "peso": 0.05,
+        "estado": 0.833333,
+        "fuente": "examples/route-d-failover.json -> peticiones_perdidas / tareas",
+        "artefacto": "route-d-failover.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "estabilidad_de_la_politica",
+        "peso": 0.02,
+        "estado": 0.90375,
+        "fuente": "examples/stability-v41.json -> desviacion",
+        "artefacto": "stability-v41.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "interfaces_de_primera",
+        "peso": 0.07,
+        "estado": 1.0,
+        "fuente": "crates/core/mesh-worker-net/src/ -> interfaces con modulo propio",
+        "artefacto": null,
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "nodos_fisicos",
+        "peso": 0.05,
+        "estado": 0.333333,
+        "fuente": "docs/operations/jetson-formateado.md + laptop-formateado.md (uname -a real)",
+        "artefacto": null,
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "tokens_por_tarea",
+        "peso": 0.03,
+        "estado": 0.380325,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), 39.44 tok/tarea con el contrato (R152); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "latencia_p50",
+        "peso": 0.06,
+        "estado": 1.0,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), p50 940.4 ms con el contrato (R152); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "falsaciones_con_artefacto",
+        "peso": 0.06,
+        "estado": 1.0,
+        "fuente": "scripts/audit-tickets.py -> falsado",
+        "artefacto": null,
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "cero_huerfanos",
+        "peso": 0.06,
+        "estado": 1.0,
+        "fuente": "scripts/audit-tickets.py -> huerfano",
+        "artefacto": null,
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "ttft_p50",
+        "peso": 0.05,
+        "estado": 0.928587,
+        "fuente": "examples/api-latency.json -> numeros.ttft_ms (226 ms)",
+        "artefacto": "api-latency.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "e2e_100",
+        "peso": 0.04,
+        "estado": 1.0,
+        "fuente": "examples/api-latency.json -> numeros.e2e_100_ms (10439 ms)",
+        "artefacto": "api-latency.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "e2e_500",
+        "peso": 0.02,
+        "estado": 1.0,
+        "fuente": "examples/api-latency.json -> numeros.e2e_500_ms (53215 ms)",
+        "artefacto": "api-latency.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "overhead_hecate",
+        "peso": 0.05,
+        "estado": 1.0,
+        "fuente": "examples/api-latency.json -> numeros.overhead_hecate_ms (36 ms)",
+        "artefacto": "api-latency.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "streaming_first",
+        "peso": 0.02,
+        "estado": 0.884369,
+        "fuente": "examples/api-latency.json -> numeros.streaming_first_ms (226 ms)",
+        "artefacto": "api-latency.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "throughput",
+        "peso": 0.02,
+        "estado": 1.0,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), 192.4766 tokens/s con el contrato (R153) desde examples/velocidad-v99.json -> 192.4766 tokens/s sobre 1600 tokens en 8.3127 s, backend `cuda` con 99 capas (R184); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "acierto_del_banco",
+        "peso": 0.02,
+        "estado": 0.35,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), acierto 0.35 con el contrato (R152); sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "calibracion",
+        "peso": 0.04,
+        "estado": 0.6483,
+        "fuente": "examples/retirados-v102.json -> completo.componentes.calibracion = 0.6483 [0.6192; 0.6783] veredicto no_separable (juez de tres componentes, R214)",
+        "artefacto": "retirados-v102.json",
+        "juez": "{'nombre': 'mesh_quality::TaskJudge (tres componentes, ADR 0113)', 'retirado': 'all-MiniLM-L6-v2, un solo componente (R84/R96)', 'umbral_de_resuelta': 0.7}",
+        "juez_retirado": false
+      },
+      {
+        "item": "cobertura_de_categorias",
+        "peso": 0.02,
+        "estado": 0.8571,
+        "fuente": "examples/calidad-banco-v94-analisis.json -> 140 tareas del banco canonico (contrato v94), 6 de 7 categorias con al menos una correcta; sin instruccion: nota 0.6044, acierto 0.4643, 464.44 tok, p50 31827.7 ms",
+        "artefacto": "calidad-banco-v94-analisis.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "robustez_en_dificil",
+        "peso": 0.04,
+        "estado": 0.5441,
+        "fuente": "examples/retirados-v102.json -> completo.componentes.robustez = 0.5441 [0.4712; 0.6098] veredicto no_separable (juez de tres componentes, R214)",
+        "artefacto": "retirados-v102.json",
+        "juez": "{'nombre': 'mesh_quality::TaskJudge (tres componentes, ADR 0113)', 'retirado': 'all-MiniLM-L6-v2, un solo componente (R84/R96)', 'umbral_de_resuelta': 0.7}",
+        "juez_retirado": false
+      },
+      {
+        "item": "capacidad_solo_tejido",
+        "peso": 0.06,
+        "estado": 0.5,
+        "fuente": "examples/eje-capacidad-v103.json · cobertura 140 de 140 tareas del banco sellado (R167)",
+        "artefacto": "eje-capacidad-v103.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "cobertura_coste",
+        "peso": 0.04,
+        "estado": 0.0,
+        "fuente": "examples/eje-cobertura-v91.json -> RETIRADO por su control: desenlace 'efecto real' (estado medido 0.671403, aporta 0 por R121)",
+        "artefacto": "eje-cobertura-v91.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "coherencia",
+        "peso": 0.03,
+        "estado": 0.0,
+        "fuente": "examples/eje-coherencia-v87.json -> RETIRADO por su control: desenlace 'efecto real (negativo)' (estado medido 0.375, aporta 0 por R121)",
+        "artefacto": "eje-coherencia-v87.json",
+        "juez": null,
+        "juez_retirado": false
+      },
+      {
+        "item": "versatilidad",
+        "peso": 0.02,
+        "estado": 0.0,
+        "fuente": "examples/eje-versatilidad-v103.json -> RETIRADO por su control: desenlace 'fragil' (estado medido 0.0, aporta 0 por R121)",
+        "artefacto": "eje-versatilidad-v103.json",
+        "juez": null,
+        "juez_retirado": false
+      }
+    ]
+  }
+}

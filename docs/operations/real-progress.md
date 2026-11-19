@@ -1,4 +1,4 @@
-# Capacidad demostrada: 70,44 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
+# Capacidad demostrada: 70,43 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
 
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
 > medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
@@ -12,7 +12,34 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 70.44**
+**CAPACIDAD: 70.43**
+
+> **La ronda 103 baja 0,01 puntos publicados, de 70,44 a 70,43, y la bajada se publica porque es
+> cierta.** No es una regresión del producto: es una corrección de instrumento. `calibracion` y
+> `robustez_en_dificil` (0,08 de peso) se cobraban con un juez que R84/R96 retiraron; ahora leen la
+> remedición de la ronda 102, que trae juez de tres componentes, intervalo al 95 % y veredicto
+> `no_separable`. La resta cruda es
+> `0,04·(0,6483−0,6701) + 0,04·(0,5441−0,5255) = −0,000128` — capacidad exacta **70,4393 → 70,4265**
+> —, y el valor publicado cruza una centésima porque la cifra sin redondear estaba a 0,0007 del
+> borde. Queda dentro de la banda **±0,01** declarada al abrir la ronda. Ver
+> [`instrumento-retirado-v103.md`](instrumento-retirado-v103.md) y el ADR 0266.
+>
+> **«No separable» no es un cero.** El valor publicado en la ronda 72 (0,6701 para calibración) cae
+> dentro del intervalo de la remedición [0,6192; 0,6783]: los dos números no se distinguen a esta
+> resolución (R126). Se cobra el de la remedición porque viene del instrumento vivo, no porque sea
+> mejor ni peor.
+>
+> **El reloj de la fórmula ya no está parado.** Hasta esta ronda `compute-capacity.py` decía
+> `RONDA_ACTUAL = 94` con el árbol en la 103, y cada ítem medido en la 94 publicaba `antiguedad: 0`
+> —nueve rondas de menos—. Ahora la ronda se **deriva** de `examples/ronda-vigente.json`, que escribe
+> `scripts/ronda-vigente.py` desde `Cargo.toml` y el ADR de release (ADR 0265). `calidad_del_banco`
+> pasa de edad **0** a **9**, y con `ANTIGUEDAD_STALE = 3` **los 25 ítems quedan `stale`**: la
+> lectura anterior, con ocho fuentes aparentemente frescas, era el artefacto de un reloj parado.
+>
+> **Ningún eje entra por omisión.** El eje de capacidad cobraba **3,00 puntos** porque su artefacto
+> no declaraba `entra_en_la_formula`; `versatilidad` seguía declarándose dentro después de que el ADR
+> 0257 la retirara. Los artefactos v103 declaran el flag, y la ausencia aporta 0 y pone la puerta en
+> rojo con el nombre del fichero (ADR 0267).
 
 > **La ronda 99 sube 1,17 puntos, de 69,27 a 70,44, y sube encendiendo hardware por primera vez.**
 > El binario con CUDA contesta `--list-devices` con `CUDA0: NVIDIA RTX PRO 500 Blackwell

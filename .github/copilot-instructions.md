@@ -24,10 +24,10 @@
 
 ## La puerta, y cómo se paga
 
-**`bash scripts/verify.sh`**, **193 pasos**, local (188 con `SKIP_RUST=1`, 186 con `SKIP_PYTHON=1`,
-181 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es
+**`bash scripts/verify.sh`**, **194 pasos**, local (189 con `SKIP_RUST=1`, 187 con `SKIP_PYTHON=1`,
+182 con las dos). **Los cuatro números viajan juntos**: añadir un paso sin renumerar los cuatro es
 una cifra inventada en la salida que lee el operador. **El cuarto se deriva**
-(`193 − 5 − 7 = 181`) y `count-tests.sh` aborta si `STEP_TOTAL` no cuadra con las invocaciones de
+(`194 − 5 − 7 = 182`) y `count-tests.sh` aborta si `STEP_TOTAL` no cuadra con las invocaciones de
 `section`, así que la resta ya no se escribe a mano en ningún sitio que la puerta lea.
 
 **La ronda 100 añadió seis pasos y no cinco.** El plan decía «R189 a R193, cinco reglas, 165 → 170»;
@@ -87,7 +87,7 @@ se salta es siempre el que hacía falta.
 | [`docs/vision.md`](../docs/vision.md) | qué es esto, qué no es, y qué exige la `v4.0` y la `v5.0` |
 | [`docs/operations/real-progress.md`](../docs/operations/real-progress.md) | la cifra canónica, con fuente por fila |
 | [`docs/adr/0040-non-negotiable-rules.md`](../docs/adr/0040-non-negotiable-rules.md) | las reglas, con su porqué y su comando |
-| [`docs/verify.md`](../docs/verify.md) | los 193 pasos y qué comprueba cada uno |
+| [`docs/verify.md`](../docs/verify.md) | los 194 pasos y qué comprueba cada uno |
 | [`docs/operations/resolucion-ejes-v88.md`](../docs/operations/resolucion-ejes-v88.md) | **cuánto mueve un paso de cada eje** y por qué Σ = 1,79 < 2,00 |
 | [`docs/benchmarks/manifestacion-v88.md`](../docs/benchmarks/manifestacion-v88.md) | los cuatro ejes con nivel, cuello y resolución |
 

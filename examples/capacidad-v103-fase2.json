@@ -504,5 +504,6 @@
     "max_tokens": 512,
     "plantilla": "completion-crudo",
     "sha256_conjunto": "8e8674e0419f2673f97617b64829b590406187d94c6baecc7d742438aa8e444f"
-  }
+  },
+  "superado_por": "examples/capacidad-v103-fase3.json"
 }
