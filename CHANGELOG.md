@@ -86,6 +86,14 @@ When two doors merge what they learnt, records with as many checked answers are 
 they end with the same one. Both came from an outside review of what two real machines would
 break (DeepSeek, 2026-11-19).
 
+**A peer that just answered is not asked whether it is alive.** Before every forward the node
+opened a connection to the peer's `/health`, and then another for the request. Under sustained
+load on one machine (`scripts/measure-load.py`, 20 000 forwarded requests from 32 callers, mock
+engines) that gave 27 400 requests a minute, four `503` and a 95th percentile of 0,15 s. A peer
+heard from in the last five seconds is now forwarded to directly: 166 000 a minute, no failure,
+0,02 s. Each forwarded request still opens a connection of its own; keeping them open is not
+done.
+
 **A review whose result is used.** The review of earlier rounds asked a second cell after
 answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
 low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left

@@ -850,7 +850,25 @@ pub struct PeerReliability {
     /// muestras en dos ejecuciones, o la medición no es comprobable. Ver
     /// [`Self::calidad_muestreada_de`].
     muestreo: std::sync::Mutex<mesh_router::GeneradorLineal>,
+    /// When each peer last answered —a probe or a request—. A peer heard from a moment ago is
+    /// not probed again before the next request ([`PEER_FRESH_FOR`]).
+    heard: std::sync::Mutex<BTreeMap<String, Instant>>,
 }
+
+/// How long a peer that answered is taken to be alive without asking it again.
+///
+/// # Why it exists
+///
+/// Before every forward the node opened a connection to the peer's `/health`, waited for the
+/// answer, closed it, and opened another for the request. Under a sustained load of forwarded
+/// requests, measured on one machine, that was three connections per request and 27 000 sockets
+/// waiting to be released after twenty thousand of them. The probe is there to avoid sending
+/// work to a peer that is gone; a peer that answered within the last few seconds has just shown
+/// it is not.
+///
+/// Short on purpose: it is the longest a peer that just died is still sent a request, which
+/// then fails as any forward to a dead peer does and is retried on another cell.
+pub const PEER_FRESH_FOR: Duration = Duration::from_secs(5);
 
 impl PeerReliability {
     /// Crea el contador. `umbral == 0` deja el mecanismo **apagado**.
@@ -873,6 +891,7 @@ impl PeerReliability {
             muestreo: std::sync::Mutex::new(mesh_router::GeneradorLineal::con_semilla(
                 SEMILLA_MUESTREO,
             )),
+            heard: std::sync::Mutex::new(BTreeMap::new()),
         }
     }
 
@@ -891,7 +910,14 @@ impl PeerReliability {
         });
         entrada.consecutivos = entrada.consecutivos.saturating_add(1);
         entrada.ultimo = Instant::now();
-        entrada.consecutivos
+        let seguidos = entrada.consecutivos;
+        drop(fallos);
+        // A peer that just failed is not "heard from a moment ago" any more.
+        self.heard
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(peer);
+        seguidos
     }
 
     /// Anota un acierto: el par vuelve a estar sano.
@@ -905,6 +931,20 @@ impl PeerReliability {
     /// pérdida de calidad.
     pub fn registrar_exito(&self, peer: &str) {
         self.lock().remove(peer);
+        self.heard
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(peer.to_owned(), Instant::now());
+    }
+
+    /// Whether `peer` answered within the last `within`.
+    #[must_use]
+    pub fn heard_within(&self, peer: &str, within: Duration) -> bool {
+        self.heard
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(peer)
+            .is_some_and(|at| at.elapsed() < within)
     }
 
     /// Anota la nota de una respuesta y devuelve la media suavizada que queda.
@@ -5518,11 +5558,18 @@ impl IngressState {
         let Some(base) = self.peer_ingress_url(node) else {
             return Err(format!("el par {node} no anuncia un ingress utilizable"));
         };
+        // A peer that answered a moment ago is not asked whether it is alive.
+        if self.reliability.heard_within(node.as_str(), PEER_FRESH_FOR) {
+            return Ok(());
+        }
         let Ok(endpoint) = Endpoint::parse(&format!("{base}{HEALTH_PATH}")) else {
             return Err(format!("URL de sondeo inválida: {base}{HEALTH_PATH}"));
         };
         match get(&endpoint, self.forward_timeout.min(PEER_PROBE_TIMEOUT)).await {
-            Ok(response) if response.status < 400 => Ok(()),
+            Ok(response) if response.status < 400 => {
+                self.reliability.registrar_exito(node.as_str());
+                Ok(())
+            }
             Ok(response) => Err(format!("el par {node} respondió {}", response.status)),
             // This node cannot verify the peer's TLS: the peer did nothing wrong, and nothing is
             // counted against it.
@@ -7265,6 +7312,28 @@ mod tests {
     }
 
     // -------------------------------------------- R85 y R163 · el revisor por skill (T31, T32)
+
+    #[test]
+    fn a_peer_that_just_answered_is_not_asked_again_whether_it_is_alive() {
+        let peers = PeerReliability::new(3);
+        assert!(!peers.heard_within("b", PEER_FRESH_FOR), "never heard from");
+        peers.registrar_exito("b");
+        assert!(peers.heard_within("b", PEER_FRESH_FOR));
+        assert!(
+            !peers.heard_within("c", PEER_FRESH_FOR),
+            "another peer is another peer"
+        );
+        assert!(
+            !peers.heard_within("b", Duration::ZERO),
+            "and what was heard goes stale"
+        );
+        // A failure forgets it: the next request probes again.
+        peers.registrar_fallo("b");
+        assert!(
+            !peers.heard_within("b", PEER_FRESH_FOR),
+            "STALE: a peer that just failed is still taken to be alive"
+        );
+    }
 
     #[test]
     fn el_revisor_no_es_siempre_el_primero_por_orden_alfabetico() {
