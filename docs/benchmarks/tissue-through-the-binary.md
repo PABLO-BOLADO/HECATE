@@ -272,10 +272,47 @@ hint and not a result. The other three arms are within chance of the best cell. 
 leaves 23 of the 169 tasks that some cell got right. And "the best cell" is by two tasks:
 `llama-3.2-3b` 132, `qwen2.5-3b` 130.
 
+Three more things this table does not settle, raised by an outside audit of this section
+(DeepSeek, asked to look for flaws, 2026-11-19):
+
+- **The cost is not matched.** "The same room to work" means the same room to reason inside one
+  answer. The tissue paid 2,63 generations per task and the cell one. A cell asked three times
+  with sampling, taking its most frequent answer, might close the gap: until that is measured,
+  the 14 tasks may be the price of more samples and not of a tissue.
+- **The floor is one value.** 0,5 was the default of the option before any bank was asked and was
+  not tuned on this one, but no other value was tried, and with these three cells the floor does
+  one thing: it leaves out `qwen2.5-coder-1.5b`. "A floor helps" and "leaving out that cell
+  helps" cannot be told apart here.
+- **The interval is wide.** 146 of 200 is 73 %, with a 95 % interval of about 66 % to 79 %; the
+  four arms are not distinguishable from each other.
+
 **What was done about it.** The arm that won was declared, alone, as the hypothesis of a
 replication on a fourth bank (`examples/bank-verifiable-test-3.json`, a new seed, no task shared
 with the other three), with the same binary, the same cells and the same teaching. Its result is
 in section 11, whatever it is.
+
+### 6.1 What the replication has to show, written before it finished
+
+Written and committed on 2026-11-19 while the run was in progress and before any of its output
+was read.
+
+- **Hypothesis.** The tissue in `synthesize` mode with a floor of 0,5, taught on the same 104
+  development tasks, is right more often than the best single cell of the same run.
+- **Primary measure.** Tasks right of 200, tissue against the cell with the most tasks right
+  *in that run*, paired by task. The comparison with each of the other cells is reported too.
+- **Analysis.** Exact two-sided sign test on the tasks where exactly one of the two is right.
+- **Decision.** *Replicated* if the tissue is above the best cell with p < 0,05. *Not replicated
+  at this size* if it is above with p ≥ 0,05: the two banks are then pooled and the pooled
+  figure is reported as an estimate, not as a confirmation. *Refuted* if the tissue is level
+  with or below the best cell.
+- **Power, said beforehand.** If the true effect is the one of section 6 (two tasks won for
+  each one lost, on about 40 tasks where they differ), a bank of 200 detects it a little more
+  than half of the time. A failure to replicate at this size would not show the effect is
+  absent. Reaching four chances in five would take 500 to 600 tasks.
+- **The control that is still owed.** After this run, the best cell is asked each task of the
+  same bank three times with sampling and its most frequent answer is taken, so that the tissue
+  is compared with a cell at the same cost. That comparison, not this one, is what says whether
+  the gain belongs to the tissue.
 
 ## 7. A kind of task only one kind of cell can answer
 
@@ -413,7 +450,7 @@ question of the third family, which is chance— and a third vision cell that se
 be where a tissue of vision cells could add something. One seed for learning and one for the
 test, 36 tasks, asked once.
 
-## 10. Can the tissue learn its cells without anybody checking? No, and here is why
+## 10. Can the tissue learn its cells without anybody checking? Not with two families
 
 The tissue learns which cell to defer to from answers that somebody checked (`referencia`). The
 obvious way to do without that somebody is to let agreement stand in for the check: when two model
@@ -427,9 +464,11 @@ tasks, three cells, two families; section 3). Nothing was run for this: the answ
 | `qwen2.5-3b` | qwen | 106 | 107 | 114 |
 | `qwen2.5-coder-1.5b` | qwen | 64 | 60 | 99 |
 
-**As a judge of one answer it works.** A cell that agreed with a cell of another family was right
-in 87 % to 94 % of the cases, against 24 % to 39 % when it did not. That is the rule the tissue
-already uses to take an answer as settled.
+**As a sign that one answer is right, it is strong where it exists.** A cell that agreed with a
+cell of another family was right in 87 % to 94 % of the cases, against 24 % to 39 % when it did
+not. That is the rule the tissue already uses to take an answer as settled. It says nothing on
+the tasks where no two families agree, which are the ones where a judge is needed most: there it
+is silent, not wrong.
 
 **As a way to rank cells it is wrong by construction.** With one cell of a family, every agreement
 between two families includes that cell: `llama-3.2-3b` is labelled right in 125 of 125. It would
