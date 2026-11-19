@@ -480,3 +480,57 @@ So it is not built. The tissue's knowledge of its cells keeps coming from checke
 and a tissue nobody has ever taught takes the first cell recruited when its cells disagree. What
 would fix the bias —three or more families, so that an agreement does not need any one of them—
 has not been measured.
+
+## 11. The replication: the tissue does not beat its best cell
+
+Run on 2026-11-19, as declared in section 6.1 before any of its output was read: one arm
+(`synthesize` with a floor of 0,5), the fourth bank (`examples/bank-verifiable-test-3.json`, 200
+tasks shared with no other bank), the same binary, the same three cells, the same 104 checked
+answers taught first.
+
+| arm | right of 200 | generations per task |
+| --- | --- | --- |
+| `qwen2.5-3b` alone (the best cell of this run) | **146** | 1 |
+| `llama-3.2-3b` alone | 133 | 1 |
+| `qwen2.5-coder-1.5b` alone | 84 | 1 |
+| tissue, `synthesize`, floor | 142 | 2,56 |
+| some cell right | 170 | |
+
+Against the best cell: 12 tasks won, 16 lost, a difference of −4, exact sign test p = 0,57.
+Against `llama-3.2-3b`: +9. Against `qwen2.5-coder-1.5b`: +58.
+
+| how the tissue answered | tasks | tissue right | best cell right on the same tasks |
+| --- | --- | --- | --- |
+| the two cells left said the same | 106 | 102 | 100 |
+| a third voice settled it | 9 | 8 | 8 |
+| they differed and the better-placed cell composed | 85 | 32 | **38** |
+
+**The verdict, by the rule written beforehand: refuted.** The tissue is below its best cell on
+this bank. The 14 tasks of section 6 were not an effect of the tissue; they were what one arm in
+four looks like once.
+
+**What the two banks say together.** 400 tasks: the tissue is right in 288, the best cell of
+each run in 278, `qwen2.5-3b` in 276, `llama-3.2-3b` in 265. Which cell is the best changed
+between the two banks —`llama-3.2-3b` by two tasks in one, `qwen2.5-3b` by thirteen in the
+other— and the tissue was within a few tasks of whichever it was. That is the result five runs
+now agree on: **with three small cells of similar strength, this tissue answers about as well as
+its best cell and not better**, at two and a half times the generations.
+
+**Where it loses.** Where the cells agree the tissue gains two tasks of 115. Where they differ
+and one cell composes, it loses six of 85: the composing cell is one of the two that disagreed,
+it reads the other's working, and it changes its mind for the worse as often as for the better.
+Composition by a peer of the same strength adds no information the tissue did not have.
+
+**What follows from it.**
+
+- The claim "more quality than the best cell" is **not supported** for a tissue of small local
+  cells of similar strength, and this document no longer treats it as pending good news. What
+  would have to be true for it to hold is that the voice that settles a disagreement knows more
+  than the voices that disagreed: a stronger cell held in reserve, or a cell that computes
+  instead of generating. Section 12 measures the first.
+- What the tissue does deliver is in the other sections and does not depend on this one: it is
+  asked as one thing, it covers kinds of question and of answer no single cell has, it does not
+  lose what a failed cell was serving, and under load it spreads requests over its cells.
+- The control at equal cost declared in 6.1 —the best cell asked three times with sampling— is
+  still run, for a different reason than the one it was owed for: if one cell asked three times
+  does better than the tissue, generations are better spent on the best cell than on the others.
