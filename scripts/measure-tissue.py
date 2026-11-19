@@ -33,7 +33,7 @@ Usage
 -----
     python scripts/measure-tissue.py --out examples/tissue-measure.json
     python scripts/measure-tissue.py --limit 14 --out /tmp/smoke.json
-    python scripts/measure-tissue.py --cell a=C:/m/a.gguf --cell b=C:/m/b.gguf,specialist:code
+    python scripts/measure-tissue.py --cell a=models/a.gguf --cell b=models/b.gguf,specialist:code
 
 A cell is `name=path-to-gguf[,role]`. The first cell hosts the three front nodes.
 """
