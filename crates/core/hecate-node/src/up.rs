@@ -245,8 +245,18 @@ pub fn engine_arguments(
     placement: Placement,
     projector: Option<&Path>,
 ) -> Vec<String> {
-    engine_arguments_with_slots(model, port, placement, projector, 1)
+    engine_arguments_with_slots(model, port, placement, projector, DEFAULT_ENGINE_SLOTS)
 }
+
+/// How many answers an engine started by `up` generates at once, unless told otherwise.
+///
+/// Four is what the engine chose by itself when nothing was said, and that is how this was
+/// found: it also **divided** the context it was given among those four, so a cell started with
+/// a context of 4 096 tokens gave each request 1 024, and nobody had decided that. The number
+/// is now said, and each slot has the whole context. Measured on this machine with eight
+/// callers and answers of some fifty tokens (`scripts/measure-load.py --work`): one slot 70
+/// requests a minute, four 150, eight 220, for 2,1, 2,6 and 3,2 GB of the accelerator.
+pub const DEFAULT_ENGINE_SLOTS: u32 = 4;
 
 /// As [`engine_arguments`], with `slots` requests generated at once.
 ///
@@ -283,10 +293,9 @@ pub fn engine_arguments_with_slots(
         // The engine divides its context among its slots: each keeps what one had.
         (CONTEXT_TOKENS * slots).to_string(),
     ];
-    if slots > 1 {
-        arguments.push("--parallel".to_owned());
-        arguments.push(slots.to_string());
-    }
+    // Always said: an engine left to choose divides the context behind the operator's back.
+    arguments.push("--parallel".to_owned());
+    arguments.push(slots.to_string());
     if let Some(projector) = projector {
         arguments.push("--mmproj".to_owned());
         arguments.push(projector.display().to_string());
@@ -929,7 +938,7 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             .ok()
             .filter(|slots| (1..=16).contains(slots))
             .ok_or_else(|| format!("--engine-slots has to be between 1 and 16, not {raw:?}"))?,
-        None => 1,
+        None => DEFAULT_ENGINE_SLOTS,
     };
     let binary = engine_binary(args);
     let port = match crate::value(args, "--engine-port") {
@@ -1226,10 +1235,26 @@ mod tests {
             Some((CONTEXT_TOKENS * 4).to_string()),
             "each slot keeps the context one had"
         );
-        assert!(
-            !on_gpu.iter().any(|arg| arg == "--parallel"),
-            "one slot is the engine's default and is not said"
+        let said = |arguments: &[String], flag: &str| {
+            arguments
+                .iter()
+                .position(|arg| arg == flag)
+                .and_then(|at| arguments.get(at + 1))
+                .cloned()
+        };
+        assert_eq!(
+            said(&on_gpu, "--parallel"),
+            Some(DEFAULT_ENGINE_SLOTS.to_string()),
+            "the number of slots is always said: an engine left to choose divides the context"
         );
+        assert_eq!(
+            said(&on_gpu, "-c"),
+            Some((CONTEXT_TOKENS * DEFAULT_ENGINE_SLOTS).to_string())
+        );
+        let one =
+            engine_arguments_with_slots(Path::new("/m/a.gguf"), 9001, Placement::Gpu, None, 1);
+        assert_eq!(said(&one, "--parallel").as_deref(), Some("1"));
+        assert_eq!(said(&one, "-c"), Some(CONTEXT_TOKENS.to_string()));
         let processor = engine_arguments(Path::new("/m/a.gguf"), 9001, Placement::Cpu, None);
         assert!(processor.windows(2).any(|pair| pair == ["-ngl", "0"]));
     }

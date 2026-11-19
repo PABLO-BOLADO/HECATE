@@ -49,6 +49,12 @@ def question(rng: random.Random) -> tuple[str, str]:
 
 def ask(args: argparse.Namespace, prompt: str) -> dict[str, Any]:
     """One request: when it was answered, when its first piece arrived, what came back."""
+    if args.work:
+        # A longer answer: the question worked out, the number on the last line.
+        prompt = prompt.replace(
+            "Answer with the number only.",
+            "Work it out step by step, then write the final answer alone on the last line.",
+        )
     body: dict[str, Any] = {
         "model": args.model,
         "max_tokens": args.max_tokens,
@@ -124,6 +130,12 @@ def main() -> int:
     parser.add_argument("--max-tokens", type=int, default=48)
     parser.add_argument("--timeout", type=float, default=300.0)
     parser.add_argument("--stream", action="store_true", help="read the answer as it is written")
+    parser.add_argument(
+        "--work",
+        action="store_true",
+        help="ask for the question worked out: answers of a hundred tokens and more, which is "
+        "where an engine that generates several at once shows",
+    )
     parser.add_argument("--token", default="", help="the token of the tissue")
     parser.add_argument("--seed", type=int, default=20261119)
     parser.add_argument("--out", type=Path, default=None)

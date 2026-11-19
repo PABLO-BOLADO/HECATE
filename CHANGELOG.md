@@ -94,6 +94,13 @@ heard from in the last five seconds is now forwarded to directly: 166 000 a minu
 0,02 s. Each forwarded request still opens a connection of its own; keeping them open is not
 done.
 
+**An engine that generates several answers at once, and says how many.** Measuring it showed
+that the engine `up` started was already choosing four slots by itself and dividing among them
+the context it was given: a cell started with 4 096 tokens of context gave each request 1 024,
+and nobody had decided that. `up` now says the number (`--engine-slots`, four by default) and
+gives each slot the whole context. With a real model and eight callers
+(`scripts/measure-load.py --work`): one slot 70 requests a minute, four 150, eight 220.
+
 **A review whose result is used.** The review of earlier rounds asked a second cell after
 answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
 low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left
