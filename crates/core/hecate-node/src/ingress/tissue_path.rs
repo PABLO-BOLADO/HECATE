@@ -265,6 +265,49 @@ impl TissueLedger {
         }
     }
 
+    /// Takes from another cell's record what it knows better than this one.
+    ///
+    /// `rows` is the `competence` list of a `/health`. A row replaces the local one when it
+    /// holds **more checked answers** about the same cell, model and niche: the better-informed
+    /// record wins whole. Counts are never added together —a record that travels round a tissue
+    /// would then count the same answers at every turn—, so what two cells each saw on their own
+    /// is not summed either; the one that saw more is believed. Returns how many rows were taken.
+    pub fn adopt(&self, rows: &Value) -> usize {
+        let Some(rows) = rows.as_array() else {
+            return 0;
+        };
+        let mut checked = self
+            .checked
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut taken = 0;
+        for row in rows {
+            let text = |key: &str| row.get(key).and_then(Value::as_str).map(str::to_owned);
+            let count = |key: &str| {
+                row.get(key)
+                    .and_then(Value::as_u64)
+                    .and_then(|count| u32::try_from(count).ok())
+            };
+            let (Some(node), Some(model), Some(asked), Some(right)) = (
+                text("node"),
+                text("model"),
+                count("checked"),
+                count("right"),
+            ) else {
+                continue;
+            };
+            if node.is_empty() || model.is_empty() || right > asked {
+                continue;
+            }
+            let key = (node, model, text("niche").unwrap_or_default());
+            if checked.get(&key).is_none_or(|own| asked > own.asked) {
+                checked.insert(key, tissue::Checked { asked, right });
+                taken += 1;
+            }
+        }
+        taken
+    }
+
     /// The competence of the cell `node` serving `model` for a task of `niche`: what was checked
     /// in that niche when there is enough of it, what was checked overall otherwise, `None` when
     /// neither is enough.
@@ -497,6 +540,57 @@ impl IngressState {
             self.learn_peer_role(&introduction.node, role);
         }
         Ok(introduction)
+    }
+
+    /// Reads from every cell this node can reach what that cell has learnt of the tissue's
+    /// cells, and keeps what is better informed than its own ([`TissueLedger::adopt`]).
+    ///
+    /// # Why it exists
+    ///
+    /// What a tissue knows of its cells was learnt, and kept, by the one node that was asked the
+    /// checked questions. Asked through any other door, the same tissue knew nothing and took
+    /// the first cell recruited. The state of a tissue that lives in one process is the state of
+    /// a node. This is the first thing of the tissue's own that travels between its cells.
+    ///
+    /// Returns how many rows were taken, over all the cells that answered.
+    pub async fn learn_from_the_others(&self) -> usize {
+        let Ok(snapshot) = self.registry.snapshot() else {
+            return 0;
+        };
+        let mut taken = 0;
+        for peer in snapshot {
+            if peer.node_id == self.node_id {
+                continue;
+            }
+            let Some(base) =
+                self.peer_ingress_url(&mesh_router::NodeId::from(peer.node_id.as_str()))
+            else {
+                continue;
+            };
+            let Ok(endpoint) =
+                crate::par::Endpoint::parse(&format!("{base}{}", super::HEALTH_PATH))
+            else {
+                continue;
+            };
+            let Ok(reply) = crate::par::get(&endpoint, std::time::Duration::from_secs(3)).await
+            else {
+                continue;
+            };
+            if reply.status != 200 {
+                continue;
+            }
+            let Ok(health) = serde_json::from_str::<Value>(&reply.body) else {
+                continue;
+            };
+            taken += self
+                .tissue_ledger
+                .adopt(&health["tissue"]["composition"]["competence"]);
+        }
+        if taken > 0 && self.tissue_ledger.memory.is_some() {
+            let ledger = std::sync::Arc::clone(&self.tissue_ledger);
+            let _ = tokio::task::spawn_blocking(move || ledger.remember()).await;
+        }
+        taken
     }
 
     /// The role declared by or for each known peer.
@@ -1223,6 +1317,51 @@ mod tests {
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
         assert_eq!(published.as_object().map(serde_json::Map::len), Some(13));
+    }
+
+    #[test]
+    fn the_better_informed_record_of_a_cell_is_taken_and_counts_are_never_added() {
+        let ledger = TissueLedger::default();
+        for _ in 0..4 {
+            ledger.record_checked("b", "m", None, true);
+        }
+        let theirs = json!([
+            { "node": "b", "model": "m", "niche": null, "checked": 12, "right": 9 },
+            { "node": "c", "model": "m", "niche": "math", "checked": 20, "right": 20 },
+            { "node": "d", "model": "m", "niche": null, "checked": 3, "right": 5 },
+            { "node": "", "model": "m", "checked": 9, "right": 1 },
+            { "model": "m", "checked": 9, "right": 1 },
+        ]);
+        assert_eq!(
+            ledger.adopt(&theirs),
+            2,
+            "two rows better informed, three that are not rows"
+        );
+        let rows = ledger.checked_to_json();
+        let of = |node: &str| {
+            rows.as_array()
+                .and_then(|rows| rows.iter().find(|row| row["node"] == node))
+                .cloned()
+                .unwrap_or(Value::Null)
+        };
+        assert_eq!(
+            of("b")["checked"],
+            json!(12),
+            "ADDED if this is 16: the same answers twice"
+        );
+        assert_eq!(of("b")["right"], json!(9));
+        assert_eq!(of("c")["niche"], json!("math"));
+        assert_eq!(
+            of("d"),
+            Value::Null,
+            "more right than asked is not a record"
+        );
+
+        // Told the same again, or less, nothing changes: a record that goes round does not grow.
+        assert_eq!(ledger.adopt(&theirs), 0);
+        let less = json!([{ "node": "b", "model": "m", "niche": null, "checked": 5, "right": 5 }]);
+        assert_eq!(ledger.adopt(&less), 0);
+        assert_eq!(ledger.adopt(&json!("not a list")), 0);
     }
 
     #[test]

@@ -34,7 +34,9 @@ A cell declares four things, and they travel in its announcement and in its `/he
 
 What the tissue *learns* of a cell is separate from what the cell declares: a request that
 carries the right answer (`referencia`) is compared with what each cell proposed, per node,
-model and niche. Nothing else moves a cell's competence, and it is kept between runs.
+model and niche. Nothing else moves a cell's competence. It is kept between runs, and it travels:
+every cell reads what the cells it can reach have learnt and keeps the better-informed record,
+so the tissue knows its cells whichever door it is asked through.
 
 ### 0.3 A request, step by step
 
@@ -88,7 +90,8 @@ cell presents it to its peers. TLS between cells is available and off by default
 - **The worker plane** (sections 1 to 9): layer pipelines over raw TCP and gRPC, growth,
   telomerase. Built in earlier phases, tested, not on the path of a question asked today.
 - **The cell bus** (`cableado.rs`) counts five coordination layers inside one process and does
-  not travel between nodes.
+  not travel between nodes. What does travel is what the tissue path itself needs: proposals,
+  the announcement of each cell, and what was learnt of the cells.
 - **The judge** scores an answer without a reference outside its own bank. The tissue does not
   read that score; the single-model router still does.
 - **Token streaming**: the door speaks server-sent events and delivers the answer in one piece.

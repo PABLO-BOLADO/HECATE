@@ -244,6 +244,8 @@ OPCIONES DE `serve`:
   --tissue-spread-after <n>  Con más de n peticiones entre manos, cada petición nueva va a UNA
                           célula, por turno: el tejido sirve lo que sus células sirven juntas.
                           Sin él, toda petición se pregunta a todas
+  --tissue-share-ms <ms>  Cada cuánto lee de las demás células lo que han aprendido de las
+                          células del tejido (30000; 0 lo apaga)
   --tissue-doubt <f>      Confianza por debajo de la cual una célula preguntada sola no se queda
                           sola: se pregunta también a las demás (0.718; 0 lo apaga)
   --tissue-memory <fich>  Dónde guarda el tejido lo que aprende de sus células (las respuestas
@@ -1537,6 +1539,28 @@ async fn serve(args: &[String]) -> CliResult {
                         }
                         tokio::time::sleep(wait).await;
                         wait = (wait * 2).min(Duration::from_secs(30));
+                    }
+                });
+            }
+            // What the other cells have learnt of the tissue's cells is read from them, again
+            // and again: a tissue knows its cells whichever door it is asked through.
+            let share_every = value(args, "--tissue-share-ms")
+                .map(|raw| {
+                    raw.parse::<u64>()
+                        .map_err(|_| format!("--tissue-share-ms has to be a number, not {raw:?}"))
+                })
+                .transpose()?
+                .unwrap_or(30_000);
+            if share_every > 0 {
+                let state = Arc::clone(&state);
+                let own = node_id.clone();
+                tokio::spawn(async move {
+                    loop {
+                        tokio::time::sleep(Duration::from_millis(share_every)).await;
+                        let rows = state.learn_from_the_others().await;
+                        if rows > 0 {
+                            info!(node = %own, rows = rows, "learnt of the cells from the other cells");
+                        }
                     }
                 });
             }

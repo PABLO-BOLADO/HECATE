@@ -965,3 +965,96 @@ async fn a_cell_asked_alone_that_doubts_its_answer_is_not_left_alone() {
         "{informe}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn what_one_door_learnt_of_the_cells_is_known_at_another_door() {
+    let twelve = servidor_falso_que_contesta("b", false, "12".to_owned()).await;
+    let fifteen = servidor_falso_que_contesta("c", false, "15".to_owned()).await;
+    let semilla_b = format!("b=http://{},llama-3.2-3b", twelve.direccion);
+    let semilla_c = format!("c=http://{},qwen2.5-3b", fifteen.direccion);
+
+    // The door that is taught: twelve checked answers, `c` right every time.
+    let taught = arrancar(
+        "door-one",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &semilla_b,
+            "--ingress-seed",
+            &semilla_c,
+        ],
+        &[],
+    )
+    .await;
+    for _ in 0..12 {
+        let (estado, valor) = completar(
+            taught.ingress,
+            &serde_json::json!({ "prompt": "How many?", "referencia": "15" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+
+    // Another door of the same tissue, never taught anything. It knows the first by its address.
+    let one = format!("http://{}", taught.ingress);
+    let other = arrancar(
+        "door-two",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-share-ms",
+            "150",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &semilla_b,
+            "--ingress-seed",
+            &semilla_c,
+            "--ingress-seed",
+            &one,
+        ],
+        &[],
+    )
+    .await;
+    let mut informe = serde_json::Value::Null;
+    for _ in 0..200 {
+        informe = salud(other.ingress, PLAZO).await.expect("/health").1;
+        let learnt = informe["tissue"]["composition"]["competence"]
+            .as_array()
+            .is_some_and(|rows| {
+                rows.iter()
+                    .any(|row| row["node"] == "c" && row["right"] == serde_json::json!(12))
+            });
+        if learnt {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert!(
+        informe["tissue"]["composition"]["competence"]
+            .as_array()
+            .is_some_and(|rows| rows
+                .iter()
+                .any(|row| row["node"] == "c" && row["right"] == serde_json::json!(12))),
+        "ONE DOOR ONLY: what the tissue learnt stayed in the node that was taught: {informe}"
+    );
+    // Asked through the second door, the tissue defers to the cell the first door checked.
+    for _ in 0..3 {
+        let (estado, valor) = completar(
+            other.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(valor["text"], serde_json::json!("15"), "{valor}");
+    }
+}

@@ -57,6 +57,20 @@ qualified, so five cells served as many requests as one. With `--tissue-spread-a
 A request that carries the right answer still examines every cell. The reply and `/health` say
 when it happened. Throughput on real engines has not been measured yet.
 
+**One name for a node and one for its model.** A seed described a peer in the operator's words
+—name, model, role, what it reads— and each was a second copy of something the peer knows about
+itself: a model spelt another way was a model nobody served, a name that was not the peer's own a
+second cell in every list. A seed is now an address (`--ingress-seed http://host:8080`). The cell
+is asked who it is, until it answers, and what it says replaces what was written. A cell behind a
+token says nothing to a cell that does not hold it.
+
+**What the tissue knows travels between its cells.** What a tissue had learnt of its cells lived
+in the one node that was asked the checked questions; asked through any other door, the same
+tissue knew nothing. Every cell now reads, every 30 s, what the cells it can reach have learnt, and
+keeps the record that holds more checked answers. Counts are never added, so a record that goes
+round a tissue does not grow. It is the first state of the tissue that crosses the network; the
+five-layer bus of `cableado.rs` still does not.
+
 **A review whose result is used.** The review of earlier rounds asked a second cell after
 answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
 low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left
