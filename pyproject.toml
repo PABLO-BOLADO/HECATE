@@ -156,6 +156,7 @@ ignore = [
 # literals: a line broken at 100 columns would change the task. Its generator is seeded on purpose
 # (S311): the bank has to come out the same from the same seed.
 "scripts/build-verifiable-bank.py" = ["E501", "S311"]
+"scripts/measure-cells.py" = ["E501"]
 # One function starts the engines and the nodes, asks every task and tears everything down: the
 # teardown has to see every process the function started, whatever fails in between.
 "scripts/measure-tissue.py" = ["PLR0912", "PLR0915", "PERF203"]

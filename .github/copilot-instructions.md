@@ -130,11 +130,12 @@ python scripts/alcance-idioma-v99.py --mide
    does not capture the difference yet. The room is where cells disagree: a stronger voice called
    only then (a `reserve` cell, a larger or remote model), cells that compute instead of generate
    (a calculator, a code runner), and competence learned from answers that were **checked**.
-2. **Milestone 6.** A vision cell answers pictures (`--modality vision`) and a remote cell is
-   built (`--backend remote`, not yet called against a real service). Action, segmentation and
-   concept cells have adapters tested against fakes and have never answered a task. One at a
-   time, each with a task only its type can answer, and a bank of visual tasks with computed
-   answers.
+2. **Milestone 6.** Vision, segmentation and concept cells have answered real tasks through a
+   text cell ([`docs/operations/handler-cells.md`](../docs/operations/handler-cells.md),
+   `scripts/measure-cells.py`). Open: the action cell has never run; the remote cell has not
+   been called against a real service; asked as `hecate` the tissue does not recruit a
+   segmentation or a concept cell (the caller names the model), and an output is not carried
+   when the tissue composes; no bank of visual tasks with computed answers for the vision cell.
 3. **Milestone 7.** Rebuild the ARM64 binary from this tree and run `up` on the board.
 4. **Debt in the node**: the "bus" of `cableado.rs` never leaves the process; the judge scores
    without a reference outside its bank; about fifteen modules are not reached from the request

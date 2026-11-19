@@ -253,3 +253,59 @@ cannot**, and that the caller does not need to know which cell that is. It is si
 it says nothing about how good the vision model is, and a bank of visual tasks with computed
 answers does not exist yet. With one vision cell there is also nobody to disagree with: agreement,
 majority and composition between vision cells have not been exercised.
+
+## 8. Two more kinds of cell: one answers with a mask, one with a vector
+
+Run on 2026-11-19 with real models, on the processor. Three nodes on one machine: `front`, a text
+cell; `seg`, serving `facebook/sam2.1-hiera-tiny` behind the handlers sidecar; `concept`, serving
+`cointegrated/SONAR_200_text_encoder` behind the same sidecar. `front` was told where the other
+two are. Every question was **asked of the text cell**, by the name of the model wanted, through
+the standard chat API, with `scripts/measure-cells.py`.
+
+**Segmentation, answer computed.** Six pictures generated from a seed: one light rectangle on a
+dark ground, 256 × 256, position and size drawn at random. The cell is given the picture and the
+centre of the rectangle; the mask that comes back is compared with the rectangle pixel by pixel.
+
+| rectangle (w × h) | pixels of the rectangle | pixels of the mask | pixels that differ |
+| --- | --- | --- | --- |
+| 111 × 116 | 12 876 | 12 876 | 0 |
+| 128 × 77 | 9 856 | 9 856 | 0 |
+| 122 × 106 | 12 932 | 12 932 | 0 |
+| 85 × 127 | 10 795 | 10 795 | 0 |
+| 73 × 86 | 6 278 | 6 278 | 0 |
+| 114 × 92 | 10 488 | 10 488 | 0 |
+
+Six of six, 4 to 5 s each once the model is loaded.
+
+**Concept.** Six triples of sentences written for the script: one, a paraphrase of it, one about
+something else. The cell returns a vector of 1 024 numbers per sentence.
+
+| sentence | cosine with its paraphrase | cosine with the unrelated one |
+| --- | --- | --- |
+| The cat is sleeping on the sofa. | 0,758 | 0,278 |
+| She bought a new car yesterday. | 0,885 | 0,201 |
+| The meeting was postponed until Monday. | 0,876 | 0,286 |
+| Water boils at one hundred degrees Celsius. | 0,618 | 0,227 |
+| The children are playing in the park. | 0,798 | 0,253 |
+| He forgot his keys at home. | 0,928 | 0,220 |
+
+Six of six, under a second each.
+
+**What had to be repaired to get here.** Neither kind of cell could be asked before this run, and
+the unit tests of each piece were green:
+
+1. the adapter sent the prompt and never the picture, so a segmentation cell answered `400 needs
+   the bytes of an image` to every request;
+2. the answer —the mask, the vector— was dropped in the adapter and only its description
+   travelled;
+3. the sidecar, started the way its own documentation says, closed the socket with a traceback
+   when a model could not be loaded, instead of answering `503` with the reason;
+4. a cell given as a seed and then heard over mDNS lost the address the operator gave it, and
+   two cells of one machine stopped reaching each other a second after starting.
+
+**What this is and is not.** It shows that a tissue whose door is a text cell answers a
+segmentation and a sentence-embedding task, and that the caller gets the mask and the vector.
+The pictures are trivial —a flat rectangle— and say nothing of the model on real images; the
+triples are six, written by the author of the script, not a benchmark of the encoder. The caller
+has to name the model: asked as `hecate`, the tissue does not recruit these cells. The action
+cell has not been run.
