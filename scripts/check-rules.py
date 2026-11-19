@@ -7437,33 +7437,32 @@ def _cota_inferior_del_eje() -> bool:
         pareja = re.search(r'"capacidad_solo_tejido":\s*"([^"]+)"', bloque.group(1))
         if pareja is None:
             problemas.append("ARTEFACTOS_DE_EJE no declara capacidad_solo_tejido")
-        elif pareja.group(1) != "eje-capacidad-v95.json":
-            problemas.append(
-                f"la formula lee '{pareja.group(1)}' para el eje de capacidad y R167 exige el "
-                "artefacto que cubre el banco sellado entero (eje-capacidad-v95.json)"
-            )
-    # El artefacto tiene que declarar la cobertura del banco entero.
-    artefacto = RAIZ / "examples" / "eje-capacidad-v95.json"
-    if not artefacto.is_file():
-        problemas.append("falta examples/eje-capacidad-v95.json (R167)")
-    else:
-        datos = json.loads(artefacto.read_text(encoding="utf-8"))
-        n = datos.get("n")
-        if n != 140:
-            problemas.append(
-                f"eje-capacidad-v95.json declara n = {n} y el banco sellado tiene 140 tareas (R167)"
-            )
-        bancos = datos.get("bancos") or {}
-        if len(bancos) != 2:
-            problemas.append(
-                f"el artefacto cita {len(bancos)} banco(s) y el banco entero son los dos ciegos "
-                "(R167)"
-            )
-        for nombre, info in bancos.items():
-            if not str(info.get("sello") or "").strip():
-                problemas.append(
-                    f"{nombre} no publica su sello: sin sello no es un banco ciego (R72)"
-                )
+        else:
+            # R167 no fija el nombre: comprueba el artefacto que la formula **lee de verdad**, que
+            # desde la ronda 103 es `eje-capacidad-v103.json` (R212 le anadio el flag). Atarlo a un
+            # nombre convertia el control en un ancla que se rompe al recablear sin motivo.
+            elegido = pareja.group(1)
+            artefacto = RAIZ / "examples" / elegido
+            if not artefacto.is_file():
+                problemas.append(f"la formula lee '{elegido}' para el eje de capacidad y no existe")
+            else:
+                datos = json.loads(artefacto.read_text(encoding="utf-8"))
+                n = datos.get("n")
+                if n != 140:
+                    problemas.append(
+                        f"{elegido} declara n = {n} y el banco sellado tiene 140 tareas (R167)"
+                    )
+                bancos = datos.get("bancos") or {}
+                if len(bancos) != 2:
+                    problemas.append(
+                        f"el artefacto cita {len(bancos)} banco(s) y el banco entero son los dos "
+                        "ciegos (R167)"
+                    )
+                for nombre, info in bancos.items():
+                    if not str(info.get("sello") or "").strip():
+                        problemas.append(
+                            f"{nombre} no publica su sello: sin sello no es un banco ciego (R72)"
+                        )
     if problemas:
         return _falla(
             "regla 167", "el eje no se cobra con la cobertura del banco entero", problemas
@@ -11163,6 +11162,115 @@ def _reloj_de_la_formula() -> bool:
     return True
 
 
+def _artefactos_de_eje() -> dict[str, str]:
+    """Item -> artifact filename, read from `compute-capacity.py` (single source, R159)."""
+    texto = _texto("scripts/compute-capacity.py")
+    bloque = re.search(r"ARTEFACTOS_DE_EJE: dict\[str, str\] = \{(.*?)\n\}", texto, re.DOTALL)
+    if bloque is None:
+        return {}
+    return dict(re.findall(r'"(\w+)":\s*"([^"]+)"', bloque.group(1)))
+
+
+def _declaracion_del_eje() -> bool:
+    """R212: no axis enters the formula by omission.
+
+    # El defecto que cierra
+
+    `eje-capacidad-v95.json` no declaraba `entra_en_la_formula`; el lector imprimia
+    `[sin flag: cuenta como true]` y cobraba 3,00 puntos. Una omision no es una declaracion: el dia
+    que alguien copie el artefacto sin el campo, el eje entra otra vez y nadie sabe por que.
+
+    # Que se comprueba
+
+    1. Todo artefacto que `ARTEFACTOS_DE_EJE` lea declara `entra_en_la_formula` como booleano. **La
+       ausencia es rojo** con el nombre del fichero.
+    2. Si el flag es `true`, el artefacto trae `control_negativo` con sus tres campos
+       (`senal_real`, `senal_con_barajado`, `caida`) y un `desenlace` que no sea `artefacto`.
+    """
+    mapa = _artefactos_de_eje()
+    if not mapa:
+        return _falla(
+            "regla 212", "no se encuentra ARTEFACTOS_DE_EJE", ["scripts/compute-capacity.py"]
+        )
+    problemas: list[str] = []
+    campos_control = ("senal_real", "senal_con_barajado", "caida")
+    for clave, fichero in mapa.items():
+        datos = _json_de_ejemplos(fichero)
+        if not datos:
+            problemas.append(f"examples/{fichero}: falta el artefacto que la formula lee")
+            continue
+        if "entra_en_la_formula" not in datos:
+            problemas.append(
+                f"examples/{fichero} no declara entra_en_la_formula: el eje `{clave}` entraria por "
+                "omision (R212)"
+            )
+            continue
+        if not isinstance(datos["entra_en_la_formula"], bool):
+            problemas.append(
+                f"examples/{fichero}: entra_en_la_formula no es booleano "
+                f"({datos['entra_en_la_formula']!r})"
+            )
+            continue
+        if datos["entra_en_la_formula"] is True:
+            control = datos.get("control_negativo") or {}
+            faltan = [c for c in campos_control if c not in control]
+            if faltan:
+                problemas.append(
+                    f"examples/{fichero}: declara entrar y su control_negativo no trae {faltan}"
+                )
+            if str(datos.get("desenlace") or control.get("desenlace") or "") == "artefacto":
+                problemas.append(
+                    f"examples/{fichero}: desenlace `artefacto` y entra_en_la_formula true (R212.2)"
+                )
+    if problemas:
+        return _falla("regla 212", "un eje entra en la formula por omision", problemas)
+    print(f"  . regla 212: {len(mapa)} artefactos de eje declaran entra_en_la_formula")
+    return True
+
+
+def _artefacto_calla_su_retirada() -> bool:
+    """R213: an axis retired by its control is retired in the artifact the formula reads too.
+
+    # El defecto que cierra
+
+    El ADR 0257 retiro `versatilidad` por su control en la ronda 101, y su artefacto seguia
+    declarando `entra_en_la_formula: true`. **R203 no lo caza**: comprueba que un eje retirado no
+    vuelva con un control nuevo, no que el artefacto vigente contradiga el veredicto.
+
+    # Que se comprueba
+
+    Si el artefacto declara `retirada` (con el ADR que la retiro), el flag tiene que ser `false` y
+    el ADR tiene que existir en `docs/adr/`. El cruce es el veredicto publicado contra el flag.
+    """
+    mapa = _artefactos_de_eje()
+    problemas: list[str] = []
+    revisados = 0
+    for clave, fichero in mapa.items():
+        datos = _json_de_ejemplos(fichero)
+        if not datos:
+            continue
+        retirada = datos.get("retirada")
+        if not isinstance(retirada, dict):
+            continue
+        revisados += 1
+        adr = str(retirada.get("adr") or "").strip()
+        if not adr:
+            problemas.append(f"examples/{fichero}: `retirada` sin `adr` (R213)")
+            continue
+        if not any((RAIZ / "docs" / "adr").glob(f"{adr}-*.md")):
+            problemas.append(f"examples/{fichero}: cita el ADR {adr} y no existe (R213)")
+        if datos.get("entra_en_la_formula") is not False:
+            problemas.append(
+                f"examples/{fichero} declara retirada (ADR {adr}) y sigue con "
+                f"entra_en_la_formula={datos.get('entra_en_la_formula')!r}: el `{clave}` se cobra "
+                "aunque su ADR lo retiro (R213)"
+            )
+    if problemas:
+        return _falla("regla 213", "un eje retirado se sigue declarando dentro", problemas)
+    print(f"  . regla 213: {revisados} artefacto(s) con retirada declarada y el flag a false")
+    return True
+
+
 COMPROBACIONES_CELULAS_DUPLICADAS_R204 = (
     ("regla 204 · dos celulas iguales no son dos", _celulas_duplicadas),
 )
@@ -11178,6 +11286,12 @@ COMPROBACIONES_ABLACION_POR_CELULA_R210 = (
 )
 COMPROBACIONES_RELOJ_DE_LA_FORMULA_R211 = (
     ("regla 211 · la ronda de la formula", _reloj_de_la_formula),
+)
+COMPROBACIONES_DECLARACION_DEL_EJE_R212 = (
+    ("regla 212 · la declaracion del eje", _declaracion_del_eje),
+)
+COMPROBACIONES_RETIRADA_EN_EL_ARTEFACTO_R213 = (
+    ("regla 213 · la retirada en el artefacto", _artefacto_calla_su_retirada),
 )
 COMPROBACIONES_POOL_DOCUMENTADO = (("el pool y su documento", _pool_documentado),)
 COMPROBACIONES_CONFIANZA_EN_EL_CONTRATO = (
@@ -11822,6 +11936,14 @@ def main() -> int:
         "--solo-reloj-de-la-formula": (
             COMPROBACIONES_RELOJ_DE_LA_FORMULA_R211,
             "la ronda de la formula se lee del arbol · ADR 0265 (R211)",
+        ),
+        "--solo-declaracion-del-eje": (
+            COMPROBACIONES_DECLARACION_DEL_EJE_R212,
+            "ningun eje entra por omision · ADR 0266 (R212)",
+        ),
+        "--solo-retirada-en-el-artefacto": (
+            COMPROBACIONES_RETIRADA_EN_EL_ARTEFACTO_R213,
+            "un eje retirado se retira en el artefacto · ADR 0267 (R213)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

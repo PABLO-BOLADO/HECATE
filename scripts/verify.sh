@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=191
+STEP_TOTAL=193
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -2126,6 +2126,23 @@ if ! regla_con_hueco reloj-de-la-formula \
   "la ronda se deriva, el literal no existe, y ningun item se mide por delante de la ronda vigente" \
   "declarada con su comando: python scripts/check-rules.py --solo-reloj-de-la-formula"; then
   die "el reloj de la formula esta parado, o un item se mide por delante de la ronda vigente"
+fi
+
+# Ronda 103 · R212. Todo artefacto de eje declara `entra_en_la_formula`; la ausencia es rojo con el
+# nombre del fichero. Cierra los 3,00 puntos que `eje-capacidad-v95` cobraba por no decir nada.
+section "ningun eje entra en la formula por omision (R212)"
+if ! regla_con_hueco declaracion-del-eje \
+  "todo artefacto de eje declara el flag, y un true trae su control negativo" \
+  "declarada con su comando: python scripts/check-rules.py --solo-declaracion-del-eje"; then
+  die "un eje entra por omision: no declara entra_en_la_formula, o lo declara true sin control"
+fi
+
+# Ronda 103 · R213. Un eje retirado por su ADR se retira tambien en el artefacto que la formula lee.
+section "un eje retirado se retira en su artefacto (R213)"
+if ! regla_con_hueco retirada-en-el-artefacto \
+  "si un artefacto declara su retirada, el flag es false y su ADR existe" \
+  "declarada con su comando: python scripts/check-rules.py --solo-retirada-en-el-artefacto"; then
+  die "un eje retirado sigue declarandose dentro del artefacto que la formula lee"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

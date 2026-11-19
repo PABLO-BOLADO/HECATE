@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 963,
+    "train": 964,
     "validacion": 104,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "6dc5157cf84e179e42e969a4b95e37e0262893fa5d285d6567b206c741681862",
+      "sha256": "02fd10d7c105ec55c929f842991b93b41a0a0cd5f04fdbec6b161afb09db5361",
       "cubo": 21
     },
     {
@@ -1154,8 +1154,13 @@
       "cubo": 24
     },
     {
+      "ruta": "docs/adr/0267-an-axis-declares-whether-it-enters-the-formula.md",
+      "sha256": "a46e13bafa2bfeb4856d5e5ab7db4117fa910b367e554857c4d39c54663824f9",
+      "cubo": 48
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "4e81a39b211010469cedf1818b39fca69cf8bf0b5ee1a917c4943ae96c156f1d",
+      "sha256": "8c41989e82c8a1594d44f71668f1bb2f944ab89593c4459fa68680e93f0fb07e",
       "cubo": 0
     },
     {
@@ -4320,7 +4325,7 @@
     },
     {
       "ruta": "docs/operations/reloj-de-la-formula-v103.md",
-      "sha256": "2f23acbcb81de1b38f5546a9127ec04d275f0e9edb63727ab03bad0a006d4849",
+      "sha256": "464e3a7b29e10eb43e98557f5cfda8c452fc44d5f8597095cb943eec31a20c9a",
       "cubo": 11
     },
     {
@@ -4815,7 +4820,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "13fd6bccdf6195c9d7ec8739fa1d2b812a60aeff3a17af53695894ef191c46ed",
+      "sha256": "48f6de69af02936db60dfee377fc8dfbe8aa3b3ab1c1f20610ec9794f3c2e344",
       "cubo": 28
     },
     {
@@ -5342,7 +5347,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "a3701b427a3cf6df41d9959f5d14c6732df1c8bf3ea834dbbef4d9e621972241",
+      "sha256": "0bc45963eff92437b78e40c0a01b111fbf4e9d2fd1a35dfe0ee19be37b399991",
       "cubo": 81
     }
   ],

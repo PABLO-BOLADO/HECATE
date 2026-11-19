@@ -472,27 +472,36 @@ def test_un_eje_con_control_a_favor_si_suma(
     assert _suma_de_coherencia(modulo) == pytest.approx(1.0)
 
 
-def test_un_artefacto_sin_flag_cuenta_como_true_y_lo_dice(
+def test_un_artefacto_sin_flag_no_suma_y_lo_dice_nombrando_el_fichero(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test (c) de R121: sin flag, el eje cuenta — y la fuente lo declara.
+    """Test (c) de R121, reescrito por R212: sin flag, el eje **no** suma y la fuente lo nombra.
 
-    Un artefacto escrito antes de la ronda 87 no trae el campo. Se acepta como `true` para no
-    romper la serie historica, pero **no se calla**: la fuente lo dice con esas palabras, porque una
-    ausencia no es una decision y confundirlas dejaria el control sin efecto retroactivo.
+    # La conducta vieja y por que se cambia
+
+    Hasta la ronda 103 este test exigia lo contrario: un artefacto sin `entra_en_la_formula` contaba
+    como `true` y la fuente decia «sin flag: cuenta como true». Era correcto cuando existian
+    artefactos anteriores al flag y habia que no romper la serie. Hoy **no queda ninguno**, y una
+    clausula de compatibilidad que ya no protege a nadie es una puerta abierta: `eje-capacidad-v95`
+    seguia cobrando 3,00 puntos por esa omision (ADR 0266).
+
+    La conducta nueva: la ausencia aporta **0** y la fuente es un error que **nombra el fichero**,
+    para que quien lea la tabla sepa cual declarar.
     """
     modulo = _modulo()
     monkeypatch.setattr(modulo, "EJEMPLOS", tmp_path)
     _escribir_ejes(tmp_path, estado=0.5, desenlace="efecto real")
-    # `_escribir_ejes` escribe el flag; se borra para simular el artefacto antiguo.
-    ruta = tmp_path / _fila_de_coherencia(_modulo())
+    # `_escribir_ejes` escribe el flag; se borra para simular el artefacto que no lo declara.
+    fichero = _fila_de_coherencia(_modulo())
+    ruta = tmp_path / fichero
     datos = json.loads(ruta.read_text(encoding="utf-8"))
     datos.pop("entra_en_la_formula")
     ruta.write_text(json.dumps(datos), encoding="utf-8")
 
     estado, fuente = modulo.medida_de_manifestacion()["coherencia"]
-    assert estado == pytest.approx(0.5)
-    assert "sin flag" in fuente
+    assert estado == 0.0, "un eje sin flag no puede sumar (R212)"
+    assert fichero in fuente, "la fuente tiene que nombrar el fichero que no declara el flag"
+    assert "entra_en_la_formula" in fuente
 
 
 def test_un_desenlace_negativo_retira_aunque_el_flag_diga_true(
@@ -514,3 +523,32 @@ def test_un_desenlace_negativo_retira_aunque_el_flag_diga_true(
     estado, fuente = modulo.medida_de_manifestacion()["coherencia"]
     assert estado == 0.0
     assert "contradictorio" in fuente
+
+
+def test_los_tres_casos_del_flag_en_una_sola_funcion() -> None:
+    """R212: los tres desenlaces del flag, sobre `estado_de_un_eje` y sin tocar el disco.
+
+    - `true` con estado 1,0 **suma** 1,0 (el eje entra).
+    - `false` con estado 1,0 **no suma** (0,0), aunque el estado diga lo contrario.
+    - **ausente** → **0,0** y la fuente es un error que nombra el fichero.
+
+    Es el criterio de T15 escrito como un solo test: los tres casos juntos son los que impiden que
+    se satisfaga uno devolviendo siempre lo mismo.
+    """
+    modulo = _modulo()
+    base: dict[str, object] = {"estado": 1.0, "desenlace": "efecto real"}
+
+    entra, _ = modulo.estado_de_un_eje(
+        "capacidad_solo_tejido", "eje-x.json", {**base, "entra_en_la_formula": True}
+    )
+    assert entra == pytest.approx(1.0)
+
+    no_entra, _ = modulo.estado_de_un_eje(
+        "capacidad_solo_tejido", "eje-x.json", {**base, "entra_en_la_formula": False}
+    )
+    assert no_entra == 0.0
+
+    ausente, fuente = modulo.estado_de_un_eje("capacidad_solo_tejido", "eje-x.json", base)
+    assert ausente == 0.0
+    assert "eje-x.json" in fuente
+    assert "entra_en_la_formula" in fuente

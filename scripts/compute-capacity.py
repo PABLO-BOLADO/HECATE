@@ -916,12 +916,17 @@ EJES_DE_MANIFESTACION: dict[str, str] = {
 #: la fuente de la cifra publicada de las versiones anteriores.
 ARTEFACTOS_DE_EJE: dict[str, str] = {
     # R167 / ADR 0211: el eje de capacidad se cobra del artefacto que cubre el **banco sellado
-    # entero** (140 tareas), no del que cubría 8. El banco no cambió: `ciego-1-v82.json` y
-    # `ciego-2-v82.json` tienen los mismos dos sellos que cuando se midió sobre 8 tareas.
-    "capacidad_solo_tejido": "eje-capacidad-v95.json",
+    # entero** (140 tareas), no del que cubría 8.
+    #
+    # Ronda 103 / R212: el artefacto que se lee **declara** `entra_en_la_formula`. El v95 no lo
+    # traia y el lector suplia la ausencia con un `true`; el v103 es el mismo artefacto con el flag
+    # escrito y cita al v95 en `origen` (R123: el fechado no se reescribe).
+    "capacidad_solo_tejido": "eje-capacidad-v103.json",
     "cobertura_coste": "eje-cobertura-v91.json",
     "coherencia": "eje-coherencia-v87.json",
-    "versatilidad": "eje-versatilidad-v87.json",
+    # Ronda 103 / R213: el ADR 0257 retiro versatilidad por su control y el v87 seguia diciendo
+    # `true`. El v103 declara `false` y publica la retirada, citando al v87 en `origen`.
+    "versatilidad": "eje-versatilidad-v103.json",
 }
 
 #: Cuantas tareas cubre el banco sellado entero, y las dos piezas que lo componen (R167).
@@ -1217,8 +1222,10 @@ def medida_de_manifestacion() -> dict[str, tuple[float, str]]:
     - `entra_en_la_formula` es `false` -> estado 0 y el motivo escrito.
     - El desenlace esta en `DESENLACES_QUE_RETIRAN` aunque el flag diga `true` -> estado 0 igual:
       manda el control, no el campo.
-    - El flag no existe (artefacto antiguo) -> cuenta como `true` y la fuente lo dice, para que una
-      ausencia no se confunda con una decision.
+    - El flag **no existe** -> estado 0 y la fuente lo dice nombrando el fichero (R212). Antes
+      contaba como `true` para no romper la serie historica; desde la ronda 103 no queda ningun
+      artefacto anterior al flag, y una clausula de compatibilidad que ya no protege a nadie es una
+      puerta abierta: una omision no es una declaracion (ADR 0266).
 
     # Cuando falta el artefacto
 
@@ -1235,39 +1242,59 @@ def medida_de_manifestacion() -> dict[str, tuple[float, str]]:
             resultado[clave] = fuente_ausente(fichero)
             continue
         datos = json.loads(ruta.read_text(encoding="utf-8"))
-        campo = EJES_DE_MANIFESTACION[clave]
         if "estado" not in datos:
             resultado[clave] = fuente_ausente(f"{fichero} sin campo 'estado'")
             continue
-
-        # R121: el control negativo manda sobre el estado medido.
-        retirado_por_flag = datos.get("entra_en_la_formula") is False
-        retirado_por_desenlace = str(datos.get("desenlace") or "") in DESENLACES_QUE_RETIRAN
-        if retirado_por_flag or retirado_por_desenlace:
-            resultado[clave] = fuente_retirada_por_control(fichero, datos)
-            continue
-
-        fuente = f"examples/{fichero}"
-        if datos.get("banco"):
-            fuente += f" -> banco {datos['banco']}"
-        if datos.get("sellado"):
-            fuente += " (sellado)"
-        if datos.get("banco_ciego"):
-            fuente += " (banco ciego sellado)"
-        if "entra_en_la_formula" not in datos:
-            fuente += " [sin flag: cuenta como true]"
-        estado = acotar(float(datos[campo]))
-        # R167: el artefacto del eje tiene que cubrir el banco sellado entero. Si declara menos
-        # tareas de las que el banco tiene, la fuente lo dice y el control de reglas se pone rojo.
-        cobertura = COBERTURA_COMPLETA_DEL_EJE.get(clave)
-        if cobertura is not None:
-            n = datos.get("n")
-            if n is None:
-                fuente += f" [sin n: R167 no puede comprobar la cobertura de {cobertura}]"
-            else:
-                fuente += f" · cobertura {n} de {cobertura} tareas del banco sellado (R167)"
-        resultado[clave] = (estado, fuente)
+        resultado[clave] = estado_de_un_eje(clave, fichero, datos)
     return resultado
+
+
+def estado_de_un_eje(clave: str, fichero: str, datos: dict) -> tuple[float, str]:
+    """Estado de un eje segun su flag y su control, o 0 si no declara el flag (R121, R212, R213).
+
+    Se separa de `medida_de_manifestacion` para poder probar el mecanismo con un artefacto de
+    `tmp_path` sin depender de que la ronda este medida: el test llama a esta funcion con el JSON
+    que quiere.
+
+    Args:
+        clave: nombre del item (`capacidad_solo_tejido`, `versatilidad`...).
+        fichero: nombre del artefacto, para la fuente.
+        datos: contenido ya parseado del artefacto.
+
+    Returns:
+        El par `(estado, fuente)`. `estado` es 0 cuando el eje no suma.
+    """
+    # R212: un eje que no declara el flag no entra. La ausencia **no** es un `true` por omision.
+    if "entra_en_la_formula" not in datos:
+        return (
+            0.0,
+            f"examples/{fichero} no declara entra_en_la_formula: aporta 0 (R212)",
+        )
+    # R121: el control negativo manda sobre el estado medido.
+    retirado_por_flag = datos.get("entra_en_la_formula") is False
+    retirado_por_desenlace = str(datos.get("desenlace") or "") in DESENLACES_QUE_RETIRAN
+    if retirado_por_flag or retirado_por_desenlace:
+        return fuente_retirada_por_control(fichero, datos)
+
+    fuente = f"examples/{fichero}"
+    if datos.get("banco"):
+        fuente += f" -> banco {datos['banco']}"
+    if datos.get("sellado"):
+        fuente += " (sellado)"
+    if datos.get("banco_ciego"):
+        fuente += " (banco ciego sellado)"
+    campo = EJES_DE_MANIFESTACION[clave]
+    estado = acotar(float(datos[campo]))
+    # R167: el artefacto del eje tiene que cubrir el banco sellado entero. Si declara menos
+    # tareas de las que el banco tiene, la fuente lo dice y el control de reglas se pone rojo.
+    cobertura = COBERTURA_COMPLETA_DEL_EJE.get(clave)
+    if cobertura is not None:
+        n = datos.get("n")
+        if n is None:
+            fuente += f" [sin n: R167 no puede comprobar la cobertura de {cobertura}]"
+        else:
+            fuente += f" · cobertura {n} de {cobertura} tareas del banco sellado (R167)"
+    return estado, fuente
 
 
 def medida_de_inteligencia() -> dict[str, tuple[float, str]]:
