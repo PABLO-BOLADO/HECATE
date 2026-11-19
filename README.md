@@ -87,18 +87,27 @@ HECATE is a **pluricellular organism of autonomous local AIs**.
 It is not a router with a pool behind it, not an ensemble that votes, and not an orchestrator with a
 conductor: any node receives the question and any node can be lost.
 
-**Is the tissue better than its best cell?** That is the hypothesis the project exists to test, and
-it is measured through the running nodes, with real engines, on tasks whose answers are computed,
-against the best single cell given the same room to work. The figures, the generations they cost and
-what they do and do not show are in
-[`docs/benchmarks/tissue-through-the-binary.md`](docs/benchmarks/tissue-through-the-binary.md). The
-earlier figures of this section (a mean score on 140 tasks) came from a bank that cannot tell a
-tissue from a cell and from scores computed over stored answers; they are kept in the reports that
-published them and are no longer quoted here.
+**Is the tissue better than its best cell?** That was the hypothesis the project set out to test.
+It was measured through the running nodes, with real engines, on tasks whose answers are computed,
+with the hypothesis and the rule of decision written before each run. The answer has two parts:
 
-**What has not been done:** nothing has run on a second physical machine; of the kinds of cell
-that are not text, a vision, a segmentation and a concept cell have answered real tasks and the
-action cell has not; and no real remote service has been called. They are milestones of
+| | measured on this machine, 2026-11-19 |
+| --- | --- |
+| three small local cells of similar strength | **no.** A pre-declared replication refuted it: 142 of 200 against 146 for the best cell. Over 400 tasks the tissue is about as good as its best cell, at two and a half times the generations; the best cell asked three times does at least as well |
+| two small local cells and a stronger one held in reserve | **yes, against the best local cell**: 192 of 200 against 136 (57 tasks won, one lost). The strong cell is asked on 107 of the 200; on the other 93 nothing leaves the machine. Six tasks below the strong cell alone |
+| a kind of question or of answer one cell cannot give | pictures, masks and sentence vectors are answered through a text cell that cannot |
+| capacity, eight callers | asking every cell, the tissue serves what its slowest cell serves; a busy tissue that spreads serves two to four times that. On one accelerator a second cell buys a second model, not capacity |
+| losing a cell | a real cell killed under load: 64 of 64 questions answered, none an error |
+
+Every table, what each does and does not show, and the output of every run:
+[`docs/benchmarks/tissue-through-the-binary.md`](docs/benchmarks/tissue-through-the-binary.md).
+The earlier figures of this section (a mean score on 140 tasks) came from a bank that cannot tell
+a tissue from a cell and from scores computed over stored answers; they are kept in the reports
+that published them and are no longer quoted here.
+
+**What has not been done:** nothing has run on a second physical machine; the action cell has
+never run (a 7 000-million-parameter model); and what a second machine adds in capacity, which is
+what a tissue is for, has not been seen. They are milestones of
 [ADR 0273](docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md), which lists the state
 of the project as things that can be run.
 
