@@ -1140,3 +1140,59 @@ async fn the_tissue_does_not_wait_for_a_slow_cell_that_cannot_change_the_answer(
         "{valor}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_tissue_still_answers_when_the_cell_held_in_reserve_is_gone() {
+    // Two local cells that disagree, and a reserve —the strong, remote one— at an address
+    // where nobody listens: the network is down, or the service is.
+    let one = servidor_falso_que_contesta("b", false, "12".to_owned()).await;
+    let other = servidor_falso_que_contesta("c", false, "15".to_owned()).await;
+    let nobody = {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        listener.local_addr().expect("address")
+        // dropped here: the port is closed again
+    };
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", one.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", other.direccion),
+            "--ingress-seed",
+            &format!("far=http://{nobody},minimax-m3,role:reserve"),
+        ],
+        &[],
+    )
+    .await;
+    for attempt in 0..3 {
+        let started = std::time::Instant::now();
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("SILENT: with its reserve gone the tissue did not answer at all");
+        assert_eq!(estado, 200, "attempt {attempt}: {valor}");
+        assert!(
+            valor["text"] == serde_json::json!("12") || valor["text"] == serde_json::json!("15"),
+            "one of its own cells' answers: {valor}"
+        );
+        assert_eq!(
+            valor["tissue"]["composition"],
+            serde_json::json!("chosen"),
+            "{valor}"
+        );
+        assert!(
+            started.elapsed() < Duration::from_secs(8),
+            "attempt {attempt}: {:?} — a reserve that is gone must not hold the answer",
+            started.elapsed()
+        );
+    }
+}
