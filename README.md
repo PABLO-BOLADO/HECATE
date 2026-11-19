@@ -551,6 +551,28 @@ which is exactly the point of having it in Rust. Full methodology in
 
 ## 7. Quick start guide
 
+### 7.0 A tissue, asked
+
+With the node built (7.1, 7.2), `llama-server` on the machine and a directory of `.gguf` models:
+
+```bash
+hecate-node up --models-dir <dir> --token "$TOKEN"            # this machine becomes a cell
+hecate-node up --models-dir <dir> --token "$TOKEN" \
+    --ingress-seed http://<address of a cell>:8080           # a second cell joins it
+hecate-node tissue --node http://<any cell>:8080              # what it can be asked for
+hecate-node ask    --node http://<any cell>:8080 "…"          # ask it, as one thing
+hecate-node ask    --node http://<any cell>:8080 --stream --image photo.png "…"
+```
+
+`up` reads the machine, picks the model that fits, starts the engine and says how fast the cell
+generates. Any client of the standard chat API can ask instead of `ask`
+(`POST /v1/chat/completions`, `"model": "hecate"`). A small tissue of two local cells and a
+remote one, step by step: [`docs/operations/mini-tissue.md`](docs/operations/mini-tissue.md). A
+second machine: [`docs/operations/second-node.md`](docs/operations/second-node.md). Cells that
+answer a mask or a vector: [`docs/operations/handler-cells.md`](docs/operations/handler-cells.md).
+
+The subsections below start the layer pipeline of earlier phases, which is still in the tree.
+
 ### 7.1 Requirements
 
 ```bash
