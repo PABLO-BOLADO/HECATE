@@ -730,7 +730,12 @@ impl IngressState {
         if selection.is_local {
             return self
                 .complete_locally(
-                    super::Question::of(request),
+                    // A proposal is compared whole with the others before anything is
+                    // answered: its pieces go nowhere.
+                    super::Question {
+                        pieces: None,
+                        ..super::Question::of(request)
+                    },
                     max_tokens,
                     &model,
                     selection,
@@ -797,6 +802,7 @@ impl IngressState {
                         prompt: task,
                         images,
                         wants: None,
+                        pieces: None,
                     },
                     max_tokens,
                     &model,

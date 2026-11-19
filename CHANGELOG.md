@@ -71,6 +71,12 @@ keeps the record that holds more checked answers. Counts are never added, so a r
 round a tissue does not grow. It is the first state of the tissue that crosses the network; the
 five-layer bus of `cableado.rs` still does not.
 
+**Tokens as they are written.** The chat door spoke server-sent events and delivered the answer
+in one piece: the time to the first token was the time to the whole answer. When one cell of the
+node generates the answer, each piece is now sent when the engine writes it, from the engine's
+socket to the caller's, and `hecate.incremental` says `true`. A tissue of several cells compares
+whole answers before returning one, and says `false`.
+
 **A review whose result is used.** The review of earlier rounds asked a second cell after
 answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
 low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left

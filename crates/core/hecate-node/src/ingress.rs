@@ -1604,6 +1604,11 @@ pub struct PromptRequest {
     /// the tissue for it and say so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wants: Option<String>,
+    /// Where the pieces of the answer go as the engine writes them, when the caller reads a
+    /// stream. It belongs to this node and this connection: it is never serialized, so a
+    /// forwarded request does not carry it and a cell that is asked by another answers whole.
+    #[serde(skip)]
+    pub pieces: Option<tokio::sync::mpsc::UnboundedSender<String>>,
 }
 
 /// What a cell is asked: the text, and the images it is about.
@@ -1618,6 +1623,8 @@ pub struct Question<'a> {
     pub images: &'a [String],
     /// The kind of answer wanted when it is not text.
     pub wants: Option<&'a str>,
+    /// Where the pieces of the answer go as they are written. `None`: the answer is wanted whole.
+    pub pieces: Option<&'a tokio::sync::mpsc::UnboundedSender<String>>,
 }
 
 impl<'a> Question<'a> {
@@ -1628,6 +1635,7 @@ impl<'a> Question<'a> {
             prompt: &request.prompt,
             images: &request.images,
             wants: request.wants.as_deref(),
+            pieces: request.pieces.as_ref(),
         }
     }
 }
@@ -4422,6 +4430,7 @@ impl IngressState {
             prompt,
             images,
             wants,
+            pieces,
         } = question;
         let Some(backend) = self.backend.as_ref() else {
             return error_body(503, "el nodo no tiene motor de inferencia configurado");
@@ -4460,7 +4469,11 @@ impl IngressState {
         let request = CompletionRequest::greedy(prompt, max_tokens)
             .con_sistema(self.instruccion_sistema.as_deref())
             .con_imagenes(images);
-        match backend.complete(request).await {
+        let generated = match pieces {
+            Some(pieces) => backend.complete_streaming(request, pieces.clone()).await,
+            None => backend.complete(request).await,
+        };
+        match generated {
             Ok(response) => {
                 let body = PromptResponse {
                     text: response.text,
@@ -4612,6 +4625,8 @@ impl IngressState {
             )),
             images: request.images.clone(),
             wants: request.wants.clone(),
+            // The cell that is asked answers whole: its pieces are not this connection's.
+            pieces: None,
         };
         let Ok(body) = serde_json::to_string(&payload) else {
             return error_body(500, "no se pudo serializar el reenvío");
@@ -6064,7 +6079,21 @@ where
     // `stream: true` its body is not a JSON value, it is a sequence of server-sent events.
     if request.method == "POST" && ruta_y_query(&request.path).0 == crate::chat::CHAT_PATH {
         let inicio = Instant::now();
-        let (status, body, as_events) = chat_completions(&request, state).await;
+        // A caller that reads a stream is written to while the engine writes. Asked to work
+        // the question out, the message is the conclusion of a working that is not shown, so
+        // there is nothing to show before the end.
+        let asked = match chat_request(&request, state) {
+            Ok(asked) if asked.stream && !asked.work => {
+                let status = chat_stream(stream, asked, state).await?;
+                state.metricas.registrar(inicio.elapsed(), status);
+                return Ok(());
+            }
+            other => other,
+        };
+        let (status, body, as_events) = match asked {
+            Ok(asked) => chat_answer(asked, state).await,
+            Err((status, body)) => (status, body, false),
+        };
         state.metricas.registrar(inicio.elapsed(), status);
         if as_events {
             write_body(
@@ -6503,28 +6532,40 @@ fn unix_seconds() -> u64 {
         .map_or(0, |elapsed| elapsed.as_secs())
 }
 
-/// Serves `POST /v1/chat/completions`: the tissue asked as one model (see [`crate::chat`]).
+/// A request of `POST /v1/chat/completions`, read: what is asked of the node and how the caller
+/// wants it back (see [`crate::chat`]).
 ///
-/// Returns the status, the body and whether the caller asked for server-sent events. The request
-/// becomes a [`PromptRequest`] and takes **the same path** as `/v1/completions` —routing,
-/// recruiting, aggregation, scoring, review—: this is a second door into the same house, not a
-/// second house.
-async fn chat_completions(
+/// The request becomes a [`PromptRequest`] and takes **the same path** as `/v1/completions`
+/// —routing, recruiting, aggregation, scoring—: this is a second door into the same house, not
+/// a second house.
+struct ChatAsked {
+    /// The request as the node serves it.
+    parsed: PromptRequest,
+    /// The model the caller named, or the tissue.
+    asked: String,
+    /// The cells are asked to work the question out; the message is their conclusion.
+    work: bool,
+    /// The caller reads server-sent events.
+    stream: bool,
+}
+
+/// Reads a chat request. The error is the status and the body to answer with.
+fn chat_request(
     request: &HttpRequest,
     state: &Arc<IngressState>,
-) -> (u16, serde_json::Value, bool) {
+) -> Result<ChatAsked, (u16, serde_json::Value)> {
     let raw: serde_json::Value = match serde_json::from_slice(&request.body) {
         Ok(value) => value,
         Err(error) => {
             let (status, body) = error_body(400, &format!("invalid JSON: {error}"));
-            return (status, crate::chat::error(status, &body), false);
+            return Err((status, crate::chat::error(status, &body)));
         }
     };
     let chat = match crate::chat::parse(&raw) {
         Ok(chat) => chat,
         Err(reason) => {
             let (status, body) = error_body(400, &reason);
-            return (status, crate::chat::error(status, &body), false);
+            return Err((status, crate::chat::error(status, &body)));
         }
     };
     let asked = chat
@@ -6548,6 +6589,28 @@ async fn chat_completions(
         model_id: chat.model_id,
         max_tokens,
         ..PromptRequest::default()
+    };
+    Ok(ChatAsked {
+        parsed,
+        asked,
+        work: chat.work,
+        stream: chat.stream,
+    })
+}
+
+/// Serves a chat request that was read, whole.
+async fn chat_answer(chat: ChatAsked, state: &Arc<IngressState>) -> (u16, serde_json::Value, bool) {
+    let ChatAsked {
+        parsed,
+        asked,
+        work,
+        stream,
+    } = chat;
+    let chat = ChatAsked {
+        parsed: PromptRequest::default(),
+        asked: String::new(),
+        work,
+        stream,
     };
     let (status, mut answer) = completar_y_registrar(parsed, state).await;
     if status != 200 {
@@ -6575,6 +6638,157 @@ async fn chat_completions(
         crate::chat::completion(&answer, &asked, &id, unix_seconds()),
         chat.stream,
     )
+}
+
+/// Serves a chat request whose caller reads a stream: every piece the engine writes is sent
+/// when it is written. Returns the status that was answered.
+///
+/// # What is streamed, and what is not
+///
+/// The pieces come from **one cell of this node generating for this request**. That is the case
+/// when the caller names the model of this cell, or when the tissue has one cell. When several
+/// cells propose, their answers are compared whole before one is returned, and nothing can be
+/// sent before that; when another cell serves the request, its answer arrives whole. In both
+/// cases the caller gets the same events as before —the answer in one piece— and
+/// `hecate.incremental` says `false`. It says `true` only when the pieces were sent as written.
+///
+/// # Errors
+/// If the socket does not take what is written.
+async fn chat_stream<S>(
+    stream: &mut S,
+    chat: ChatAsked,
+    state: &Arc<IngressState>,
+) -> Result<u16, IngressError>
+where
+    S: AsyncWrite + Unpin,
+{
+    let ChatAsked {
+        mut parsed, asked, ..
+    } = chat;
+    let (pieces, mut arriving) = tokio::sync::mpsc::unbounded_channel::<String>();
+    parsed.pieces = Some(pieces);
+    let id = format!("chatcmpl-{}-{}", state.node_id(), next_request_sequence());
+    let created = unix_seconds();
+    let chunk = |delta: serde_json::Value| {
+        let event = serde_json::json!({
+            "id": id,
+            "object": "chat.completion.chunk",
+            "created": created,
+            "model": asked,
+            "choices": [{ "index": 0, "delta": delta, "finish_reason": null }],
+        });
+        format!("data: {event}\n\n")
+    };
+
+    let mut sent = String::new();
+    let mut serving = Box::pin(completar_y_registrar(parsed, state));
+    let (status, answer) = loop {
+        tokio::select! {
+            biased;
+            piece = arriving.recv() => {
+                let Some(piece) = piece else {
+                    // Every sender is gone: the request is over, its result is next.
+                    break (&mut serving).await;
+                };
+                if sent.is_empty() {
+                    stream
+                        .write_all(
+                            b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream; charset=utf-8\r\n\
+                              Cache-Control: no-cache\r\nConnection: close\r\n\r\n",
+                        )
+                        .await?;
+                    stream
+                        .write_all(chunk(serde_json::json!({ "role": "assistant" })).as_bytes())
+                        .await?;
+                }
+                stream
+                    .write_all(chunk(serde_json::json!({ "content": piece })).as_bytes())
+                    .await?;
+                stream.flush().await?;
+                sent.push_str(&piece);
+            }
+            outcome = &mut serving => break outcome,
+        }
+    };
+    drop(serving);
+    // What was written while the result was being put together.
+    while let Ok(piece) = arriving.try_recv() {
+        if !sent.is_empty() {
+            stream
+                .write_all(chunk(serde_json::json!({ "content": piece })).as_bytes())
+                .await?;
+        }
+        sent.push_str(&piece);
+    }
+
+    let whole = answer
+        .get("text")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or("")
+        .to_owned();
+    // Nothing was sent as it was written, or what was sent is not what the node answers
+    // (several cells proposed and another answer was taken): the caller gets the finished
+    // answer in one piece, as it always did.
+    let incremental = status == 200 && !sent.is_empty() && sent == whole;
+    if sent.is_empty() || (status == 200 && !incremental && !whole.starts_with(&sent)) {
+        if sent.is_empty() {
+            if status == 200 {
+                let body = crate::chat::completion(&answer, &asked, &id, created);
+                write_body(
+                    stream,
+                    200,
+                    reason_phrase(200),
+                    "text/event-stream; charset=utf-8",
+                    &crate::chat::events(&body),
+                )
+                .await?;
+            } else {
+                let body = crate::chat::error(status, &answer);
+                write_json(stream, status, reason_phrase(status), &body.to_string()).await?;
+            }
+            return Ok(status);
+        }
+        warn!(
+            node = %state.node_id(),
+            "pieces of one cell were sent and the node answers something else: the stream is closed with what the node answers"
+        );
+    }
+    if status != 200 {
+        // The head said 200 before the engine failed: the failure is an event, not a status.
+        let error = crate::chat::error(status, &answer);
+        stream
+            .write_all(format!("data: {error}\n\ndata: [DONE]\n\n").as_bytes())
+            .await?;
+        stream.flush().await?;
+        return Ok(status);
+    }
+    if let Some(rest) = whole
+        .strip_prefix(sent.as_str())
+        .filter(|rest| !rest.is_empty())
+    {
+        stream
+            .write_all(chunk(serde_json::json!({ "content": rest })).as_bytes())
+            .await?;
+    }
+    let mut details = answer.clone();
+    if let Some(map) = details.as_object_mut() {
+        map.remove("text");
+        map.insert("asked_for".to_owned(), serde_json::json!(asked));
+        map.insert("incremental".to_owned(), serde_json::json!(incremental));
+    }
+    let last = serde_json::json!({
+        "id": id,
+        "object": "chat.completion.chunk",
+        "created": created,
+        "model": answer.get("model_id").cloned().unwrap_or_else(|| serde_json::json!(asked)),
+        "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }],
+        "hecate": details,
+    });
+    stream
+        .write_all(format!("data: {last}\n\ndata: [DONE]\n\n").as_bytes())
+        .await?;
+    stream.flush().await?;
+    Ok(200)
 }
 
 /// Atiende `POST /v1/completions`, ya comprobados el método y la ruta.
@@ -7808,6 +8022,7 @@ mod tests {
             protocol_version: Some(VERSION_DEL_PROTOCOLO),
             images: vec!["data:image/png;base64,AAAA".to_owned()],
             wants: Some("mask".to_owned()),
+            pieces: None,
         };
         let valor = serde_json::to_value(&completa).expect("serializar");
         let claves: Vec<&String> = valor.as_object().expect("objeto").keys().collect();

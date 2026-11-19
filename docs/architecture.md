@@ -94,7 +94,9 @@ cell presents it to its peers. TLS between cells is available and off by default
   the announcement of each cell, and what was learnt of the cells.
 - **The judge** scores an answer without a reference outside its own bank. The tissue does not
   read that score; the single-model router still does.
-- **Token streaming**: the door speaks server-sent events and delivers the answer in one piece.
+- **Token streaming across cells**: a cell that generates for its own caller sends each piece
+  as the engine writes it. An answer that another cell serves, or that several cells proposed,
+  arrives whole.
 - Nothing here has run across two machines.
 
 ---

@@ -30,11 +30,12 @@
 //!
 //! # What the streaming is, said plainly
 //!
-//! The events carry the finished answer, not tokens as the engine produces them: the path from
-//! the engine to this socket crosses cells and an aggregation that needs whole answers, and it
-//! does not stream yet. The framing is the standard one, so a client that asks for a stream
-//! works; the time to the first token is the time to the whole answer, and `hecate.incremental`
-//! says `false` so that nobody measures a latency this endpoint does not have.
+//! When **one cell of this node** generates the answer —the caller named its model, or the
+//! tissue has one cell— every piece is sent when the engine writes it, and `hecate.incremental`
+//! says `true`. When several cells propose, their answers are compared whole before one is
+//! returned, and when another cell serves the request its answer arrives whole: the caller then
+//! gets the same framing with the finished answer in one piece, and `hecate.incremental` says
+//! `false`, so that nobody measures a latency this endpoint did not have for that request.
 
 use serde_json::{Value, json};
 
