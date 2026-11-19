@@ -55,10 +55,11 @@ def main() -> int:
         "por_que_baja": (
             "calibracion y robustez_en_dificil dejan de cobrarse con el juez retirado "
             "sentence-transformers/all-MiniLM-L6-v2 (R84/R96) y leen la remedicion de la ronda "
-            "102; el delta sin redondear es -0,000128 y el redondeo cruza una centesima desde "
-            "70,4393"
+            "102; el delta es -0,0128 puntos_de_capacidad (-0,000128 en fraccion: la misma "
+            "cantidad) y el redondeo cruza una centesima desde 70,4393"
         ),
-        "delta_sin_redondear": -0.000128,
+        "delta_puntos_de_capacidad": -0.0128,
+        "delta_en_fraccion": -0.000128,
         "dentro_de_la_banda_declarada": True,
         "banda": 0.01,
         "items": items,

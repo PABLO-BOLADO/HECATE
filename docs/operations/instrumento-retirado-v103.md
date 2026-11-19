@@ -1,6 +1,7 @@
 # The retired instrument · round 103
 
-> Base `v4.3.20` (`e0cefc6`). Capacity **70,44 → 70,43**. Raw Δ **−0,000128**. Release patch.
+> Base `v4.3.20` (`e0cefc6`). Capacity **70,44 → 70,43** (points). Δ **−0,0128 `puntos_de_capacidad`**
+> = **−0,000128** en fracción: son la misma cantidad y la unidad viaja al lado (R168). Release patch.
 
 ## 1 · What was wrong
 
@@ -41,7 +42,8 @@ veredicto no_separable (juez de tres componentes, R214)
 
 $$\Delta = 0{,}04\,(0{,}6483-0{,}6701) + 0{,}04\,(0{,}5441-0{,}5255) = -0{,}000872 + 0{,}000744 = \mathbf{-0{,}000128}$$
 
-The sum before the change was **70,4393**; after, **70,4265**. The raw delta is the −0,000128 the
+The sum before the change was **70,4393**; after, **70,4265**. The delta is the **−0,0128
+`puntos_de_capacidad`** that the
 round declared. The **published** figure crosses a hundredth in the same move (70,44 → 70,43),
 which is within the **±0,01 band declared when the round opened** (§2.4 of the prompt) and is
 published rather than smoothed (R11).

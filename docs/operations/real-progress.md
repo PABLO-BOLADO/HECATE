@@ -19,7 +19,8 @@
 > `robustez_en_dificil` (0,08 de peso) se cobraban con un juez que R84/R96 retiraron; ahora leen la
 > remedición de la ronda 102, que trae juez de tres componentes, intervalo al 95 % y veredicto
 > `no_separable`. La resta cruda es
-> `0,04·(0,6483−0,6701) + 0,04·(0,5441−0,5255) = −0,000128` — capacidad exacta **70,4393 → 70,4265**
+> `0,04·(0,6483−0,6701) + 0,04·(0,5441−0,5255) = −0,0128` **`puntos_de_capacidad`** (ó **−0,000128**
+> en fracción: la misma cantidad) — capacidad exacta **70,4393 → 70,4265**
 > —, y el valor publicado cruza una centésima porque la cifra sin redondear estaba a 0,0007 del
 > borde. Queda dentro de la banda **±0,01** declarada al abrir la ronda. Ver
 > [`instrumento-retirado-v103.md`](instrumento-retirado-v103.md) y el ADR 0266.

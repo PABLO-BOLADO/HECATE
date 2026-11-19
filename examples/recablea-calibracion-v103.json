@@ -1,0 +1,74 @@
+{
+  "ronda": 103,
+  "tickets": [
+    "T19",
+    "T20",
+    "T21",
+    "T22",
+    "T23",
+    "T24"
+  ],
+  "regla": "R214",
+  "adr": "0266",
+  "generado_por": "scripts/recablea-calibracion-v103.py --escribe",
+  "generaciones": 0,
+  "por_que_cero_generaciones": "los dos instantes y la medicion ya existen en disco: se restan, no se genera nada",
+  "items": [
+    {
+      "item": "calibracion",
+      "peso": 0.04,
+      "antes": {
+        "estado": 0.6701,
+        "fuente": "examples/capacidad-v103-apertura.json",
+        "juez": "all-MiniLM-L6-v2, un solo componente (R84/R96)",
+        "estado_del_juez": "retirado (R84/R96); el ADR 0113 lo sustituye"
+      },
+      "ahora": {
+        "estado": 0.6483,
+        "fuente": "examples/retirados-v102.json",
+        "juez": "mesh_quality::TaskJudge (tres componentes, ADR 0113)",
+        "intervalo_95": [
+          0.6192,
+          0.6783
+        ],
+        "resolucion": 0.0591,
+        "veredicto": "no_separable",
+        "publicado_v72_dentro_del_intervalo": true
+      },
+      "delta_estado": -0.0218,
+      "delta_puntos": -0.0872
+    },
+    {
+      "item": "robustez_en_dificil",
+      "peso": 0.04,
+      "antes": {
+        "estado": 0.5255,
+        "fuente": "examples/capacidad-v103-apertura.json",
+        "juez": "all-MiniLM-L6-v2, un solo componente (R84/R96)",
+        "estado_del_juez": "retirado (R84/R96); el ADR 0113 lo sustituye"
+      },
+      "ahora": {
+        "estado": 0.5441,
+        "fuente": "examples/retirados-v102.json",
+        "juez": "mesh_quality::TaskJudge (tres componentes, ADR 0113)",
+        "intervalo_95": [
+          0.4712,
+          0.6098
+        ],
+        "resolucion": 0.1386,
+        "veredicto": "no_separable",
+        "publicado_v72_dentro_del_intervalo": true
+      },
+      "delta_estado": 0.0186,
+      "delta_puntos": 0.0744
+    }
+  ],
+  "delta_total_puntos": -0.0128,
+  "capacidad": {
+    "antes": 70.44,
+    "ahora": 70.43,
+    "banda_declarada": 0.01,
+    "dentro_de_la_banda": true
+  },
+  "lo_que_no_dice": "`no_separable` no es un cero ni una mejora: los dos valores publicados caen dentro del intervalo del instrumento vivo, asi que no se distinguen a esta resolucion (R126). Se cobra el de la remedicion por venir del instrumento vigente, no por ser mejor"
+}

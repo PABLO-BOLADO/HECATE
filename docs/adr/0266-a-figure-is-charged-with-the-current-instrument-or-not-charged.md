@@ -56,11 +56,14 @@ esta retirado (R214)», and the same for `robustez_en_dificil`; green on restore
 
 ## The arithmetic, and the published figure crossing a hundredth
 
-$$\Delta = 0{,}04\,(0{,}6483-0{,}6701) + 0{,}04\,(0{,}5441-0{,}5255) = \mathbf{-0{,}000128}$$
+$$\Delta_{puntos} = 100\left[0{,}04\,(0{,}6483-0{,}6701) + 0{,}04\,(0{,}5441-0{,}5255)\right] = \mathbf{-0{,}0128}$$
 
-The raw capacity goes **70,4393 → 70,4265**. The published two-decimal figure goes **70,44 → 70,43**
-because the raw value crosses a hundredth. This is within the **±0,01 band declared when the round
-opened** and is published rather than smoothed (R11). The 2,48-point shortfall to R38 is not
+The capacity goes **70,4393 → 70,4265**, so the delta is **−0,0128 `puntos_de_capacidad`** —
+equivalently **−0,000128** as a fraction, because the formula publishes percent. The unit travels
+with the figure (R168): publishing «−0,000128» next to a capacity in points is the same defect the
+round is chasing, one order of magnitude smaller. The published two-decimal figure goes **70,44 →
+70,43** because the raw value crosses a hundredth. This is within the **±0,01 band declared when the
+round opened** and is published rather than smoothed (R11). The 2,48-point shortfall to R38 is not
 affected in any material way: this is a correction, not a regression.
 
 ## The clause this replaces: R135's tablero head
