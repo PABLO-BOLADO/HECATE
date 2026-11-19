@@ -2,6 +2,7 @@
 
     python scripts/measure-cells.py segmentation --node http://127.0.0.1:8080
     python scripts/measure-cells.py concept      --node http://127.0.0.1:8080
+    python scripts/measure-cells.py vision       --node http://127.0.0.1:8080
     python scripts/measure-cells.py concept      --node http://127.0.0.1:8080 --model sonar-200-text-encoder
 
 Nothing is started: the node is any node of a tissue that has the cell. The tissue is asked as one
@@ -19,7 +20,13 @@ how to start such a cell.
   about something else. The cell is asked for the vector of each. The vector of the paraphrase
   has to be nearer to the first (cosine) than the vector of the unrelated one.
 
-Neither task can be answered by a cell that writes text: the answer is the mask, or the vector.
+* **vision** — pictures generated from a seed, in three families, each with a **computed**
+  answer that is one word: the colour of a rectangle (five colours), how many squares there are
+  (one to four), and whether a square is on the left or on the right. The reply is right when it
+  says the expected word and none of the other answers of its family.
+
+The first two tasks cannot be answered by a cell that writes text: the answer is the mask, or the
+vector. The third cannot be answered by a cell that does not read pictures.
 """
 
 from __future__ import annotations
@@ -74,6 +81,16 @@ TRIPLES: tuple[tuple[str, str, str], ...] = (
         "The river flows into the sea.",
     ),
 )
+
+
+COLOURS: dict[str, tuple[int, int, int]] = {
+    "red": (220, 30, 30),
+    "green": (30, 170, 50),
+    "blue": (30, 60, 220),
+    "yellow": (240, 220, 30),
+    "white": (250, 250, 250),
+}
+NUMBERS: dict[str, str] = {"1": "one", "2": "two", "3": "three", "4": "four"}
 
 
 def png(rows: list[list[tuple[int, int, int]]]) -> bytes:
@@ -210,6 +227,147 @@ def segmentation(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def painted(boxes: list[tuple[int, int, int, int]], colour: tuple[int, int, int]) -> bytes:
+    """A dark picture with every box `(x, y, width, height)` filled in one colour, as a PNG."""
+    rows = [[GROUND] * SIDE for _ in range(SIDE)]
+    for x0, y0, width, height in boxes:
+        for y in range(y0, y0 + height):
+            rows[y][x0 : x0 + width] = [colour] * width
+    return png(rows)
+
+
+def visual_tasks(seed: int, per_family: int) -> list[dict[str, Any]]:
+    """The visual tasks of a seed: the picture, the question, the answer and its alternatives."""
+    rng = random.Random(seed)  # noqa: S311 - a reproducible bank, not a secret
+    tasks: list[dict[str, Any]] = []
+    names = list(COLOURS)
+    for index in range(per_family):
+        # The colours go round, so that every colour is asked before one repeats.
+        name = names[index % len(names)]
+        width, height = rng.randrange(60, 140), rng.randrange(60, 140)
+        box = (
+            rng.randrange(10, SIDE - width - 10),
+            rng.randrange(10, SIDE - height - 10),
+            width,
+            height,
+        )
+        tasks.append(
+            {
+                "family": "colour",
+                "picture": painted([box], COLOURS[name]),
+                "question": "What colour is the rectangle in this picture? Answer with one word.",
+                "answer": [name],
+                "others": [other for other in names if other != name],
+            }
+        )
+    for index in range(per_family):
+        # One to four squares, each in its own quarter of the picture so that none touches another.
+        count = index % 4 + 1
+        quarters = rng.sample([(0, 0), (1, 0), (0, 1), (1, 1)], count)
+        boxes = []
+        for column, row in quarters:
+            side = rng.randrange(40, 80)
+            half = SIDE // 2
+            boxes.append(
+                (
+                    column * half + rng.randrange(10, half - side - 10),
+                    row * half + rng.randrange(10, half - side - 10),
+                    side,
+                    side,
+                )
+            )
+        digit = str(count)
+        tasks.append(
+            {
+                "family": "count",
+                "picture": painted(boxes, COLOURS["yellow"]),
+                "question": "How many yellow squares are there in this picture? Answer with a number.",
+                "answer": [digit, NUMBERS[digit]],
+                "others": [
+                    word for other in NUMBERS.items() if other[0] != digit for word in other
+                ],
+            }
+        )
+    for index in range(per_family):
+        side_name = ("left", "right")[index % 2]
+        size = rng.randrange(50, 90)
+        x0 = rng.randrange(10, SIDE // 2 - size - 10) + (SIDE // 2 if side_name == "right" else 0)
+        box = (x0, rng.randrange(10, SIDE - size - 10), size, size)
+        tasks.append(
+            {
+                "family": "side",
+                "picture": painted([box], COLOURS["white"]),
+                "question": "Is the square on the left or on the right side of this picture? "
+                "Answer with one word: left or right.",
+                "answer": [side_name],
+                "others": ["right" if side_name == "left" else "left"],
+            }
+        )
+    return tasks
+
+
+def says(reply: str, answer: list[str], others: list[str]) -> bool:
+    """Whether a reply says one of the words of the answer and none of the other answers."""
+    words = set("".join(c if c.isalnum() else " " for c in reply.lower()).split())
+    return any(word in words for word in answer) and not any(word in words for word in others)
+
+
+def vision(args: argparse.Namespace) -> dict[str, Any]:
+    """Ask the visual tasks of the seed and count the replies that say the computed answer."""
+    rows: list[dict[str, Any]] = []
+    for task in visual_tasks(args.seed, args.tasks):
+        url = "data:image/png;base64," + base64.b64encode(task["picture"]).decode()
+        started = time.monotonic()
+        status, reply = ask(
+            args.node,
+            args.token,
+            {
+                "model": args.model,
+                "max_tokens": 24,
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": task["question"]},
+                            {"type": "image_url", "image_url": {"url": url}},
+                        ],
+                    }
+                ],
+            },
+        )
+        choices = reply.get("choices") or [{}]
+        text = str(choices[0].get("message", {}).get("content", "")) if status == 200 else ""
+        detail = reply.get("hecate") if isinstance(reply.get("hecate"), dict) else {}
+        tissue = detail.get("tissue") if isinstance(detail, dict) else None
+        rows.append(
+            {
+                "family": task["family"],
+                "expected": task["answer"][0],
+                "reply": text,
+                "right": says(text, task["answer"], task["others"]),
+                "status": status,
+                "served_by": detail.get("served_by") if isinstance(detail, dict) else None,
+                "composition": tissue.get("composition") if isinstance(tissue, dict) else None,
+                "seconds": round(time.monotonic() - started, 2),
+                "error": None if status == 200 else reply,
+            }
+        )
+        print(json.dumps(rows[-1]), flush=True)
+    by_family = {
+        family: f"{sum(1 for row in rows if row['family'] == family and row['right'])}"
+        f"/{sum(1 for row in rows if row['family'] == family)}"
+        for family in ("colour", "count", "side")
+    }
+    return {
+        "task": "vision",
+        "seed": args.seed,
+        "right": sum(1 for row in rows if row["right"]),
+        "asked": len(rows),
+        "by_family": by_family,
+        "rows": rows,
+    }
+
+
 def cosine(a: list[float], b: list[float]) -> float:
     """The cosine of two vectors."""
     return sum(x * y for x, y in zip(a, b, strict=True)) / (
@@ -258,11 +416,31 @@ def concept(args: argparse.Namespace) -> dict[str, Any]:
     return {"task": "concept", "right": right, "asked": len(rows), "rows": rows}
 
 
+def self_test() -> int:
+    """The bank comes out the same from the same seed, and the judge reads replies as it should."""
+    first, again = visual_tasks(7, 8), visual_tasks(7, 8)
+    assert [task["picture"] for task in first] == [task["picture"] for task in again]
+    assert len(first) == 24
+    assert {task["family"] for task in first} == {"colour", "count", "side"}
+    assert {task["answer"][0] for task in first if task["family"] == "colour"} == set(COLOURS)
+    assert {task["answer"][0] for task in first if task["family"] == "count"} == set(NUMBERS)
+    assert says("The rectangle is red.", ["red"], ["green", "blue"])
+    assert not says("It is red or green.", ["red"], ["green", "blue"]), "two answers are not one"
+    assert not says("A reddish shape.", ["red"], ["green"]), "a word is matched whole"
+    assert says("There are three.", ["3", "three"], ["1", "one", "2", "two", "4", "four"])
+    assert says("3", ["3", "three"], ["1", "one", "2", "two", "4", "four"])
+    assert not says("", ["left"], ["right"])
+    mask = unrolled([[0, 2], [1, 3], [0, 1]])
+    assert mask == [0, 0, 1, 1, 1, 0]
+    print("self-test: ok")
+    return 0
+
+
 def main() -> int:
-    """Run one of the two tasks and say how many answers were right."""
+    """Run one of the tasks and say how many answers were right."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("task", choices=["segmentation", "concept"])
-    parser.add_argument("--node", required=True, help="any node of the tissue that has the cell")
+    parser.add_argument("task", choices=["segmentation", "concept", "vision"])
+    parser.add_argument("--node", default="", help="any node of the tissue that has the cell")
     parser.add_argument(
         "--model",
         default="hecate",
@@ -273,11 +451,23 @@ def main() -> int:
         "--token", default="", help="the token of the tissue, if the nodes ask for one"
     )
     parser.add_argument("--seed", type=int, default=20261119)
-    parser.add_argument("--tasks", type=int, default=6, help="segmentation: how many pictures")
+    parser.add_argument(
+        "--tasks",
+        type=int,
+        default=6,
+        help="segmentation: how many pictures; vision: how many per family",
+    )
+    parser.add_argument("--self-test", action="store_true", help="check the bank and the judge")
     parser.add_argument("--out", type=Path, default=None, help="where to write the report")
     args = parser.parse_args()
-    report = segmentation(args) if args.task == "segmentation" else concept(args)
+    if args.self_test:
+        return self_test()
+    if not args.node:
+        parser.error("--node is required")
+    report = {"segmentation": segmentation, "concept": concept, "vision": vision}[args.task](args)
     print(f"{report['right']}/{report['asked']} right", flush=True)
+    if "by_family" in report:
+        print(json.dumps(report["by_family"]), flush=True)
     if args.out:
         args.out.write_text(json.dumps(report, indent=1), encoding="utf-8")
     return 0 if report["right"] == report["asked"] else 1

@@ -130,6 +130,14 @@ if [[ "$SKIP_PYTHON" != "1" ]]; then
   "$PY" -m mypy
   ok
 
+  # The scripts that measure the tissue carry their own check: the banks come out the same from
+  # the same seed and the judges read an answer as they should. A measurement made with a broken
+  # judge is worse than none.
+  step "the measuring scripts check themselves"
+  "$PY" scripts/build-verifiable-bank.py --self-test
+  "$PY" scripts/measure-cells.py vision --self-test
+  ok
+
   step "pytest"
   JOBS=()
   if [[ -n "${HECATE_JOBS:-}" ]]; then
