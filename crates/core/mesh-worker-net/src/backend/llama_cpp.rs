@@ -5,7 +5,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use serde::Deserialize;
 
-use super::http::{Endpoint, get, post_json};
+use super::http::{Endpoint, get, post_json, post_json_events};
 use super::{
     BackendError, BackendKind, CompletionRequest, CompletionResponse, InferenceBackend,
     confianza_de_logprobs,
@@ -254,6 +254,95 @@ impl InferenceBackend for LlamaCpp {
 
     fn endpoint(&self) -> &str {
         &self.url
+    }
+
+    /// The chat request with `stream: true`: every piece the engine writes goes through
+    /// `pieces` when it is written. A request that does not go by the chat template, or an
+    /// engine behind TLS, is answered whole.
+    async fn complete_streaming(
+        &self,
+        request: CompletionRequest,
+        pieces: tokio::sync::mpsc::UnboundedSender<String>,
+    ) -> Result<CompletionResponse, BackendError> {
+        if !request.pide_plantilla_de_chat() || self.endpoint.tls {
+            let response = self.complete(request).await?;
+            if !response.text.is_empty() {
+                let _ = pieces.send(response.text.clone());
+            }
+            return Ok(response);
+        }
+        let mut mensajes = Vec::with_capacity(2);
+        if let Some(sistema) = request.system.as_deref() {
+            mensajes.push(serde_json::json!({ "role": "system", "content": sistema }));
+        }
+        mensajes.push(serde_json::json!({
+            "role": "user",
+            "content": super::user_content(&request.prompt, &request.images),
+        }));
+        let mut body = serde_json::json!({
+            "messages": mensajes,
+            "max_tokens": request.max_tokens,
+            "temperature": request.temperature,
+            "stream": true,
+            "logprobs": true,
+            "top_logprobs": 1,
+        });
+        if let Some(seed) = request.seed {
+            body["seed"] = serde_json::json!(seed);
+        }
+        let mut text = String::new();
+        let mut logprobs: Vec<f64> = Vec::new();
+        let mut counted: Option<u32> = None;
+        let mut on_event =
+            |event: &str| {
+                let Ok(chunk) = serde_json::from_str::<serde_json::Value>(event) else {
+                    return;
+                };
+                if let Some(piece) = chunk
+                    .pointer("/choices/0/delta/content")
+                    .and_then(serde_json::Value::as_str)
+                    .filter(|piece| !piece.is_empty())
+                {
+                    text.push_str(piece);
+                    let _ = pieces.send(piece.to_owned());
+                }
+                if let Some(tokens) = chunk
+                    .pointer("/choices/0/logprobs/content")
+                    .and_then(serde_json::Value::as_array)
+                {
+                    logprobs.extend(tokens.iter().filter_map(|token| {
+                        token.get("logprob").and_then(serde_json::Value::as_f64)
+                    }));
+                }
+                if let Some(tokens) = chunk
+                    .pointer("/usage/completion_tokens")
+                    .and_then(serde_json::Value::as_u64)
+                {
+                    counted = u32::try_from(tokens).ok();
+                }
+            };
+        let response = post_json_events(
+            &self.endpoint_de_chat(),
+            &body.to_string(),
+            self.timeout,
+            &mut on_event,
+        )
+        .await?;
+        if !response.is_success() {
+            return Err(BackendError::Engine {
+                status: response.status,
+                body: response.body,
+            });
+        }
+        let tokens = counted.or_else(|| u32::try_from(logprobs.len()).ok().filter(|n| *n > 0));
+        Ok(CompletionResponse {
+            text,
+            tokens,
+            latency_ms: None,
+            backend: BackendKind::LlamaCpp,
+            confianza: confianza_de_logprobs(&logprobs),
+            output: None,
+        })
     }
 
     async fn complete(

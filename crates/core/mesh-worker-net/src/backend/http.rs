@@ -331,6 +331,196 @@ pub async fn intercambiar(
     })?
 }
 
+/// Reassembles a `Transfer-Encoding: chunked` body **as it arrives**: bytes go in in whatever
+/// pieces the socket delivers, the payload comes out, and a chunk cut in two by a read is
+/// carried over to the next.
+#[derive(Debug, Default)]
+pub struct Dechunker {
+    /// Bytes of the current chunk still to come. `None` while the size line is being read.
+    remaining: Option<usize>,
+    /// The size line, as far as it has arrived.
+    size_line: Vec<u8>,
+    /// The line break after a chunk's data that is still to be skipped.
+    skip: usize,
+    /// The last chunk (size zero) has been seen.
+    pub finished: bool,
+}
+
+impl Dechunker {
+    /// Feeds bytes off the wire and appends the payload they carry to `out`.
+    ///
+    /// # Errors
+    /// [`BackendError::Protocol`] when a size line is not a hexadecimal number.
+    pub fn feed(&mut self, mut bytes: &[u8], out: &mut Vec<u8>) -> Result<(), BackendError> {
+        while !bytes.is_empty() && !self.finished {
+            if self.skip > 0 {
+                let skipped = self.skip.min(bytes.len());
+                self.skip -= skipped;
+                bytes = &bytes[skipped..];
+                continue;
+            }
+            match self.remaining {
+                None => {
+                    let Some(end) = bytes.iter().position(|byte| *byte == b'\n') else {
+                        self.size_line.extend_from_slice(bytes);
+                        return Ok(());
+                    };
+                    self.size_line.extend_from_slice(&bytes[..end]);
+                    bytes = &bytes[end + 1..];
+                    let line = String::from_utf8_lossy(&self.size_line).into_owned();
+                    self.size_line.clear();
+                    let text = line.split(';').next().unwrap_or("").trim();
+                    let size = usize::from_str_radix(text, 16).map_err(|_| {
+                        BackendError::Protocol(format!("tamaño de bloque ilegible: {text}"))
+                    })?;
+                    if size == 0 {
+                        self.finished = true;
+                    } else {
+                        self.remaining = Some(size);
+                    }
+                }
+                Some(left) => {
+                    let taken = left.min(bytes.len());
+                    out.extend_from_slice(&bytes[..taken]);
+                    bytes = &bytes[taken..];
+                    if taken == left {
+                        self.remaining = None;
+                        self.skip = 2;
+                    } else {
+                        self.remaining = Some(left - taken);
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Posts JSON and hands every event of a server-sent-events reply to `on_event` **as it
+/// arrives**, instead of after the engine has finished.
+///
+/// # Why it exists
+///
+/// Every exchange with an engine read the reply to its end before returning. Asked to stream,
+/// an engine writes each token as it generates it, and all of them sat in this client until the
+/// last: the time to the first token was the time to the whole answer, whatever the caller's
+/// connection could have shown.
+///
+/// `on_event` receives the text after `data:` of each event, without the terminator `[DONE]`.
+/// A reply that is not a `2xx` is read whole and returned with its body, and `on_event` is not
+/// called. A `2xx` returns with an empty body: what it carried went through `on_event`.
+///
+/// Plain TCP only: an engine behind TLS is asked without streaming.
+///
+/// # Errors
+/// [`BackendError::Config`] for a TLS endpoint; [`BackendError::Transport`] if the connection,
+/// the write or a read fail or `timeout` expires; [`BackendError::Protocol`] if the reply is not
+/// HTTP.
+pub async fn post_json_events(
+    endpoint: &Endpoint,
+    body: &str,
+    timeout: Duration,
+    on_event: &mut (dyn FnMut(&str) + Send),
+) -> Result<HttpResponse, BackendError> {
+    if endpoint.tls {
+        return Err(BackendError::Config(
+            "events are read as they arrive over plain TCP only".into(),
+        ));
+    }
+    let request = peticion_post(endpoint, body, &[("Accept", "text/event-stream")]);
+    let exchange = async {
+        let transport = |source: std::io::Error| BackendError::Transport(source.to_string());
+        let mut stream = TcpStream::connect((endpoint.host.as_str(), endpoint.port))
+            .await
+            .map_err(|source| {
+                BackendError::Transport(format!(
+                    "no se pudo conectar a {}:{}: {source}",
+                    endpoint.host, endpoint.port
+                ))
+            })?;
+        stream.set_nodelay(true).map_err(transport)?;
+        stream
+            .write_all(request.as_bytes())
+            .await
+            .map_err(transport)?;
+        stream.flush().await.map_err(transport)?;
+
+        // The head first: the status decides whether what follows is events or an error body.
+        let mut raw: Vec<u8> = Vec::new();
+        let mut buffer = vec![0_u8; 16 * 1024];
+        let head_end = loop {
+            if let Some(at) = raw.windows(4).position(|window| window == b"\r\n\r\n") {
+                break at;
+            }
+            let read = stream.read(&mut buffer).await.map_err(transport)?;
+            if read == 0 {
+                return Err(BackendError::Protocol(
+                    "la respuesta no tiene cabeceras completas".into(),
+                ));
+            }
+            raw.extend_from_slice(&buffer[..read]);
+        };
+        let head = String::from_utf8_lossy(&raw[..head_end]).into_owned();
+        let status = head
+            .split_whitespace()
+            .nth(1)
+            .and_then(|code| code.parse::<u16>().ok())
+            .ok_or_else(|| BackendError::Protocol("estado ilegible".into()))?;
+        if !(200..300).contains(&status) {
+            let _ = stream.read_to_end(&mut raw).await;
+            return parse_response(&raw);
+        }
+        let chunked = head.lines().any(|line| {
+            line.split_once(':').is_some_and(|(name, value)| {
+                name.eq_ignore_ascii_case("transfer-encoding")
+                    && value.trim().eq_ignore_ascii_case("chunked")
+            })
+        });
+        let mut dechunker = Dechunker::default();
+        let mut payload: Vec<u8> = Vec::new();
+        let mut pending: Vec<u8> = raw[head_end + 4..].to_vec();
+        loop {
+            if !pending.is_empty() {
+                if chunked {
+                    dechunker.feed(&pending, &mut payload)?;
+                } else {
+                    payload.extend_from_slice(&pending);
+                }
+                pending.clear();
+                // Whole lines are events; what is left is the start of the next one.
+                while let Some(end) = payload.iter().position(|byte| *byte == b'\n') {
+                    let line: Vec<u8> = payload.drain(..=end).collect();
+                    let line = String::from_utf8_lossy(&line);
+                    if let Some(event) = line.trim().strip_prefix("data:") {
+                        let event = event.trim();
+                        if !event.is_empty() && event != "[DONE]" {
+                            on_event(event);
+                        }
+                    }
+                }
+            }
+            if dechunker.finished {
+                break;
+            }
+            let read = stream.read(&mut buffer).await.map_err(transport)?;
+            if read == 0 {
+                break;
+            }
+            pending.extend_from_slice(&buffer[..read]);
+        }
+        Ok(HttpResponse {
+            status,
+            body: String::new(),
+        })
+    };
+    tokio::time::timeout(timeout, exchange).await.map_err(|_| {
+        BackendError::Transport(format!(
+            "el motor no respondió en {} ms",
+            timeout.as_millis()
+        ))
+    })?
+}
+
 /// Writes an already serialized request on an **open** stream and reads the whole reply.
 ///
 /// The stream is whatever the caller connected: a `TcpStream` here, a TLS stream in the peer
@@ -474,6 +664,32 @@ mod tests {
     #[test]
     fn a_bad_port_is_rejected() {
         assert!(Endpoint::parse("http://motor.local:no/v1").is_err());
+    }
+
+    #[test]
+    fn a_chunked_body_is_reassembled_whatever_pieces_it_arrives_in() {
+        let wire = b"5\r\nhello\r\n1;ext=1\r\n \r\nB\r\nwide world!\r\n0\r\n\r\n";
+        // Every way of cutting the bytes in two, and byte by byte.
+        for cut in 0..=wire.len() {
+            let mut dechunker = Dechunker::default();
+            let mut out = Vec::new();
+            dechunker.feed(&wire[..cut], &mut out).expect("first part");
+            dechunker.feed(&wire[cut..], &mut out).expect("second part");
+            assert_eq!(out, b"hello wide world!", "cut at {cut}");
+            assert!(dechunker.finished, "cut at {cut}");
+        }
+        let mut dechunker = Dechunker::default();
+        let mut out = Vec::new();
+        for byte in wire {
+            dechunker.feed(&[*byte], &mut out).expect("a byte");
+        }
+        assert_eq!(out, b"hello wide world!");
+        assert!(
+            Dechunker::default()
+                .feed(b"zz\r\n", &mut Vec::new())
+                .is_err(),
+            "a size that is not a number"
+        );
     }
 
     #[test]

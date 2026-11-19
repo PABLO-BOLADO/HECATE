@@ -1,0 +1,180 @@
+//! The pieces of an answer reach the caller while the engine is still writing.
+//!
+//! A fake engine speaks the chat dialect with `stream: true`: it writes three events, a pause
+//! between each, in chunks that do not line up with the events. The test reads the pieces as they
+//! come and looks at the clock: the first has to arrive long before the last is written.
+
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use std::time::{Duration, Instant};
+
+use mesh_worker_net::backend::llama_cpp::LlamaCpp;
+use mesh_worker_net::backend::{BackendError, CompletionRequest, InferenceBackend};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpListener;
+
+const PAUSE: Duration = Duration::from_millis(300);
+
+fn event(piece: &str, logprob: f64) -> String {
+    let chunk = serde_json::json!({
+        "choices": [{
+            "delta": { "content": piece },
+            "logprobs": { "content": [{ "token": piece, "logprob": logprob }] },
+        }],
+    });
+    format!("data: {chunk}\n\n")
+}
+
+/// Writes `text` as HTTP chunks of at most `size` bytes: the chunks cut the events anywhere.
+async fn write_chunked(socket: &mut tokio::net::TcpStream, text: &str, size: usize) {
+    for part in text.as_bytes().chunks(size) {
+        let head = format!("{:x}\r\n", part.len());
+        let _ = socket.write_all(head.as_bytes()).await;
+        let _ = socket.write_all(part).await;
+        let _ = socket.write_all(b"\r\n").await;
+        let _ = socket.flush().await;
+    }
+}
+
+async fn read_request(socket: &mut tokio::net::TcpStream) -> String {
+    let mut data = Vec::new();
+    let mut buffer = vec![0_u8; 8192];
+    loop {
+        let read = socket.read(&mut buffer).await.unwrap_or(0);
+        if read == 0 {
+            break;
+        }
+        data.extend_from_slice(&buffer[..read]);
+        let text = String::from_utf8_lossy(&data);
+        if let Some(end) = text.find("\r\n\r\n") {
+            let length = text[..end]
+                .lines()
+                .find_map(|line| line.strip_prefix("Content-Length: "))
+                .and_then(|value| value.trim().parse::<usize>().ok())
+                .unwrap_or(0);
+            if data.len() >= end + 4 + length {
+                break;
+            }
+        }
+    }
+    String::from_utf8_lossy(&data).into_owned()
+}
+
+/// A fake engine. `refuse` makes it answer `500` instead of streaming.
+async fn engine(refuse: bool) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let address = listener.local_addr().expect("address").to_string();
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut socket, _)) = listener.accept().await else {
+                return;
+            };
+            let request = read_request(&mut socket).await;
+            if refuse {
+                let body = r#"{"error":"the model is not loaded"}"#;
+                let reply = format!(
+                    "HTTP/1.1 500 Internal Server Error\r\nContent-Type: application/json\r\n\
+                     Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = socket.write_all(reply.as_bytes()).await;
+                continue;
+            }
+            assert!(
+                request.contains("\"stream\":true"),
+                "the engine was not asked to stream: {request}"
+            );
+            let _ = socket
+                .write_all(
+                    b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\
+                      Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n",
+                )
+                .await;
+            for (piece, logprob) in [("The answer", -0.1), (" is", -0.2), (" 42.", -0.3)] {
+                write_chunked(&mut socket, &event(piece, logprob), 23).await;
+                tokio::time::sleep(PAUSE).await;
+            }
+            write_chunked(&mut socket, "data: [DONE]\n\n", 23).await;
+            let _ = socket.write_all(b"0\r\n\r\n").await;
+            let _ = socket.shutdown().await;
+        }
+    });
+    format!("http://{address}")
+}
+
+fn question() -> CompletionRequest {
+    CompletionRequest::greedy("What is the answer?", 16).con_sistema(Some("Be brief."))
+}
+
+#[tokio::test]
+async fn the_first_piece_arrives_while_the_engine_is_still_writing() {
+    let backend = LlamaCpp::new(&engine(false).await, Duration::from_secs(10)).expect("endpoint");
+    let (pieces, mut arriving) = tokio::sync::mpsc::unbounded_channel();
+    let started = Instant::now();
+    let generation =
+        tokio::spawn(async move { backend.complete_streaming(question(), pieces).await });
+
+    let mut seen: Vec<(String, Duration)> = Vec::new();
+    while let Some(piece) = arriving.recv().await {
+        seen.push((piece, started.elapsed()));
+    }
+    let whole = generation.await.expect("join").expect("the engine answers");
+    let total = started.elapsed();
+
+    let texts: Vec<&str> = seen.iter().map(|(piece, _)| piece.as_str()).collect();
+    assert_eq!(texts, ["The answer", " is", " 42."], "the pieces, in order");
+    assert_eq!(
+        whole.text, "The answer is 42.",
+        "and the whole is their sum"
+    );
+    assert!(
+        seen[0].1 + PAUSE * 2 <= total,
+        "LATE: the first piece arrived at {:?} of {total:?}: it was held until the engine finished",
+        seen[0].1
+    );
+    assert!(
+        seen[2].1 >= seen[0].1 + PAUSE,
+        "the pieces are spread in time as the engine wrote them: {seen:?}"
+    );
+    assert_eq!(whole.tokens, Some(3));
+    let confidence = f64::from(whole.confianza.expect("the engine gave probabilities"));
+    assert!(
+        (confidence - (-0.2_f64).exp()).abs() < 1e-3,
+        "the confidence is that of the whole answer: {confidence}"
+    );
+}
+
+#[tokio::test]
+async fn an_engine_that_refuses_is_an_error_with_its_reason_and_no_piece() {
+    let backend = LlamaCpp::new(&engine(true).await, Duration::from_secs(10)).expect("endpoint");
+    let (pieces, mut arriving) = tokio::sync::mpsc::unbounded_channel();
+    let error = backend
+        .complete_streaming(question(), pieces)
+        .await
+        .expect_err("a 500 is not an answer");
+    match error {
+        BackendError::Engine { status, body } => {
+            assert_eq!(status, 500);
+            assert!(body.contains("not loaded"), "{body}");
+        }
+        other => panic!("expected the engine's error, got {other:?}"),
+    }
+    assert!(
+        arriving.recv().await.is_none(),
+        "nothing was sent as a piece"
+    );
+}
+
+#[tokio::test]
+async fn an_engine_that_cannot_stream_sends_its_whole_answer_as_one_piece() {
+    use mesh_worker_net::backend::{BackendKind, from_kind};
+    let backend = from_kind(BackendKind::Mock, "mock://local", Duration::from_secs(5))
+        .expect("the mock engine");
+    let (pieces, mut arriving) = tokio::sync::mpsc::unbounded_channel();
+    let whole = backend
+        .complete_streaming(CompletionRequest::greedy("hello", 4), pieces)
+        .await
+        .expect("the mock answers");
+    assert_eq!(arriving.recv().await.as_deref(), Some(whole.text.as_str()));
+    assert!(arriving.recv().await.is_none());
+}

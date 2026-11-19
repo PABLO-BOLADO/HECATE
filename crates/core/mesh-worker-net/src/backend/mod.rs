@@ -308,6 +308,28 @@ pub trait InferenceBackend: Send + Sync {
         request: CompletionRequest,
     ) -> Result<CompletionResponse, BackendError>;
 
+    /// Generates a continuation and sends each piece of it through `pieces` as the engine
+    /// writes it. The result is the same as [`InferenceBackend::complete`]: the whole text, and
+    /// what was measured of it.
+    ///
+    /// An engine that cannot stream answers as it always did and sends the whole text as one
+    /// piece: the caller reads `pieces` the same way whichever engine is behind the cell. A
+    /// receiver that was dropped is not an error; the generation goes on.
+    ///
+    /// # Errors
+    /// The same as [`InferenceBackend::complete`].
+    async fn complete_streaming(
+        &self,
+        request: CompletionRequest,
+        pieces: tokio::sync::mpsc::UnboundedSender<String>,
+    ) -> Result<CompletionResponse, BackendError> {
+        let response = self.complete(request).await?;
+        if !response.text.is_empty() {
+            let _ = pieces.send(response.text.clone());
+        }
+        Ok(response)
+    }
+
     /// Comprueba que el motor responde.
     ///
     /// # Errors
