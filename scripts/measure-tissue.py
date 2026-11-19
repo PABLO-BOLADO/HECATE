@@ -235,6 +235,12 @@ def main() -> int:
     parser.add_argument(
         "--token", default="", help="the token of the tissue, if the nodes ask for one"
     )
+    parser.add_argument(
+        "--only",
+        default="",
+        help="the tissue arms to run, by variant (choose, synthesize, choose-floor, "
+        "synthesize-floor), separated by commas; every cell is always asked alone",
+    )
     parser.add_argument("--gpu-layers", type=int, default=99)
     parser.add_argument("--logs", default="", help="directory for engine and node logs")
     args = parser.parse_args()
@@ -398,6 +404,13 @@ def main() -> int:
         arms = {"all": direct + steps, "direct": direct, "steps": steps}[args.arms]
         # With nodes somebody else started, only the arms that have a node are asked.
         arms = [arm for arm in arms if arm.startswith("cell") or arm.partition(":")[2] in front]
+        if args.only:
+            # A replication declares its one arm before the bank is asked: the other tissue
+            # arms are not run, so that nothing is chosen afterwards among several.
+            kept = {name.strip() for name in args.only.split(",") if name.strip()}
+            arms = [arm for arm in arms if arm.startswith("cell") or arm.partition(":")[2] in kept]
+            if not any(arm.startswith("tissue") for arm in arms):
+                raise SystemExit(f"--only {args.only}: no such tissue arm")
         # 3b · the tissue is taught, on another bank, which of its cells get things right.
         calibration: dict[str, Any] = {}
         if args.calibrate:

@@ -10,6 +10,9 @@
 > **Machine:** Core Ultra 7 255H, 64 GB, RTX PRO 500 (6 GB), Windows 11. Engines: `llama.cpp` with
 > CUDA, every layer on the GPU, greedy decoding, context 3 072.
 
+> The output of every run reported here —each task, each arm, what was said and whether it was
+> right— is in [`examples/tissue-runs/`](../../examples/tissue-runs/README.md).
+
 ## 1. Why the earlier figures do not answer the question
 
 Every earlier comparison of tissue against cell (59 against 61 of 140, the "four axes", the capacity
@@ -221,6 +224,58 @@ recruited, which was one of the weak ones.
 
 The two pools say the same thing from two sides. **Who decides, when the cells disagree, is worth
 more than how the decision is made**, and the tissue did not know who should.
+
+## 6. A third bank, with the tissue taught first
+
+Run on 2026-11-19. The two sealed tests of sections 4 and 5 asked a tissue that knew nothing of
+its cells. This one asks a tissue that was taught first, which is how a tissue is meant to be
+used.
+
+**The procedure.** The bank is `examples/bank-verifiable-test-2.json`: 200 tasks from a third
+seed, none shared with the development bank or with the first test. Before it, the tissue was
+asked 104 tasks of the development bank (13 of each family) with the right answer attached. It
+came out knowing, of the answers it had checked: `llama-3.2-3b` right in 62 of 104, `qwen2.5-3b`
+in 67, `qwen2.5-coder-1.5b` in 27. Then the 200 tasks were asked once, of every cell alone and of
+four tissues, all given room to work the task out. The four arms were fixed before the bank was
+asked: `choose` and `synthesize`, each with every cell recruited and with a floor of 0,5 (a cell
+measured below half of the best one is left out).
+
+| arm | right of 200 | generations per task | against the best cell | sign test |
+| --- | --- | --- | --- | --- |
+| `llama-3.2-3b` alone (the best cell here) | 132 | 1 | | |
+| `qwen2.5-3b` alone | 130 | 1 | | |
+| `qwen2.5-coder-1.5b` alone | 72 | 1 | | |
+| tissue, `choose` | 137 | 3,00 | +5 (31 won, 26 lost) | p = 0,60 |
+| tissue, `synthesize` | 136 | 3,42 | +4 (25 won, 21 lost) | p = 0,66 |
+| tissue, `choose`, floor | 139 | 2,15 | +7 (33 won, 26 lost) | p = 0,44 |
+| tissue, `synthesize`, floor | **146** | 2,63 | **+14** (27 won, 13 lost) | **p = 0,039** |
+| some cell right | 169 | | | |
+
+Where the difference of the last arm comes from, by the way the tissue answered:
+
+| | tasks | tissue right | best cell right on the same tasks |
+| --- | --- | --- | --- |
+| the two cells left said the same | 91 | 85 | 84 |
+| a third voice settled it | 13 | 13 | 12 |
+| they differed and the better-placed cell composed | 96 | **48** | 36 |
+
+**What it shows.** For the first time an arm of the tissue is above its best cell by more than
+chance would give once: 146 against 132, 27 tasks won and 13 lost. All four arms are above the
+best cell; in sections 4 and 5 some were below. The gain is where the earlier runs lost: the
+tasks on which the cells disagree. With the weakest cell left out by what was learnt of it, the
+cell that composes has two workings in front of it instead of three, one of them usually wrong,
+and gets 48 of 96 where the best cell alone gets 36. It also costs less than asking every cell.
+
+**What it does not show.** Four arms were asked and one passed 0,05. Corrected for four
+comparisons the bar is 0,0125, and 0,039 does not clear it: taken alone, this table is a strong
+hint and not a result. The other three arms are within chance of the best cell. The tissue still
+leaves 23 of the 169 tasks that some cell got right. And "the best cell" is by two tasks:
+`llama-3.2-3b` 132, `qwen2.5-3b` 130.
+
+**What was done about it.** The arm that won was declared, alone, as the hypothesis of a
+replication on a fourth bank (`examples/bank-verifiable-test-3.json`, a new seed, no task shared
+with the other three), with the same binary, the same cells and the same teaching. Its result is
+in section 11, whatever it is.
 
 ## 7. A kind of task only one kind of cell can answer
 
