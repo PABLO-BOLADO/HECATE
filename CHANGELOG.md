@@ -39,6 +39,16 @@ behind each and what it cost.
 tissue which of its cells to trust, per niche and overall. It is the only source of a cell's
 competence.
 
+**Cells that are not text, and cells that are not here.** A cell declares what it reads besides
+text (`--modality vision`); the chat door accepts images, and a question about one is put only to
+the cells that read them. A real vision model answered six pictures asked of a text cell. A model
+served by an HTTPS API is a cell (`--backend remote`, the key read from an environment variable):
+built and tested against a fake service, not called against a real one.
+
+**The cells work the question out when asked to.** `reasoning_effort` on the chat door, `--think`
+on `hecate-node ask`: the message is the conclusion and the working is kept apart. It doubled the
+score of every cell measured.
+
 **One command starts a cell.** `hecate-node up` reads the machine, chooses the model that fits in
 the share of memory the cell may take, starts the engine and serves; a cell given the address of one
 other joins its tissue.
@@ -60,8 +70,8 @@ favourable: [`docs/benchmarks/tissue-through-the-binary.md`](docs/benchmarks/tis
 is opt-in (`--review`). The weights of the consensus were read by model from a table written by node,
 so every weight was the default. A request body may be one mebibyte.
 
-**Not done.** Nothing has run on a second machine. No cell of a type other than text has answered a
-task. The "bus" of `cableado.rs` still never leaves the process, and the node's judge still scores
+**Not done.** Nothing has run on a second machine. Of the types that are not text, only vision has
+answered a task; action, segmentation and concept cells have not. The "bus" of `cableado.rs` still never leaves the process, and the node's judge still scores
 without a reference outside its own bank.
 
 ## [4.3.21] - 2026-11-19

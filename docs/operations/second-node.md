@@ -65,6 +65,9 @@ hecate-node up --models-dir C:/hecate-engines/models \
     --ingress-seed laptop=http://<laptop-ip>:8080
 ```
 
+A model that has its projector next to it (`mmproj-…gguf`) makes the cell a vision cell: `up`
+starts the engine with it and the cell announces that it reads images.
+
 Each `up` prints the machine it found, the model it chose, where it runs it and when the engine
 answers. Give a cell a role with `--role specialist:<niche>`, `--role reserve`, or leave it
 multipotential. `--memory-share 0.5` is the default: a cell takes half of the free memory.

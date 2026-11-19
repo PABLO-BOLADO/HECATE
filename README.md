@@ -60,6 +60,15 @@ HECATE is a **pluricellular organism of autonomous local AIs**.
   proposes, agreement is taken as it comes, and disagreement is **composed**: the best-placed cell
   works the question out with every proposal in front of it. Nothing caps the number of cells; the
   width is a budget (`--tissue-width`).
+- A cell declares **what it reads** besides text (`--modality vision`). A question about an image
+  is put only to the cells that read images, whichever cell was asked; `hecate-node up` makes a
+  cell a vision cell when the model has its projector next to it.
+- A cell can be **remote**: a model served by an HTTPS API (`--backend remote`, with the key read
+  from an environment variable) is a cell like any other, and the tissue works without it.
+- The tissue **learns its cells**: a request that carries the right answer (`referencia`) teaches
+  it which cell to defer to when they disagree.
+- Asked with `reasoning_effort` (or `hecate-node ask --think`), the cells **work the question
+  out** and the message is their conclusion.
 - A tissue has a **token** (`--token`): every route asks for it and every cell presents it.
 
 It is not a router with a pool behind it, not an ensemble that votes, and not an orchestrator with a
@@ -74,8 +83,9 @@ earlier figures of this section (a mean score on 140 tasks) came from a bank tha
 tissue from a cell and from scores computed over stored answers; they are kept in the reports that
 published them and are no longer quoted here.
 
-**What has not been done:** nothing has run on a second physical machine, and no cell of a type
-other than text has answered a task. Both are milestones of
+**What has not been done:** nothing has run on a second physical machine; of the kinds of cell
+that are not text, only a vision cell has answered a task; and no real remote service has been
+called. They are milestones of
 [ADR 0273](docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md), which lists the state
 of the project as things that can be run.
 
