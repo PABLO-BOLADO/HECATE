@@ -56,6 +56,7 @@ import importlib.util
 import json
 import math
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -81,6 +82,9 @@ DEFAULT_CELLS: Final[list[str]] = [
 ]
 MAX_TOKENS: Final[int] = 256
 CEILING: Final[int] = 512
+# The temperature of the control at equal cost: enough for a cell to answer differently
+# from one draw to the next, and the usual one for taking the most frequent answer.
+RESAMPLE_TEMPERATURE: Final[float] = 0.7
 DIRECT_SUFFIX: Final[str] = " Give only the final answer."
 STEPS_SUFFIX: Final[str] = (
     " Work it out step by step, then write the final answer alone on the last line, in this"
@@ -121,6 +125,30 @@ def _conclusion(text: str) -> str:
         return text
     tail = text[at + len("answer:") :].strip(" *`\n\t")
     return tail or text
+
+
+def _reduced(text: str) -> tuple[str, str]:
+    """An answer reduced to what two answers are compared by: its last number, or its words."""
+    plain = " ".join(re.findall(r"[a-z0-9.\-]+", text.lower().replace(",", "")))
+    numbers = re.findall(r"-?\d+(?:\.\d+)?", plain)
+    if numbers and len(plain.split()) <= 12:
+        return ("number", str(float(numbers[-1])))
+    return ("words", plain)
+
+
+def most_frequent(answers: list[str]) -> str:
+    """The answer given most often among several; the earliest of those that tie.
+
+    It is what a cell asked several times answers with: the control that costs what a tissue
+    costs. Two answers are the same when they end in the same number or reduce to the same
+    words, which is coarser than the node's own comparison and errs towards calling them
+    different.
+    """
+    groups: dict[tuple[str, str], list[int]] = {}
+    for position, answer in enumerate(answers):
+        groups.setdefault(_reduced(answer), []).append(position)
+    best = max(groups.values(), key=lambda positions: (len(positions), -positions[0]))
+    return answers[best[0]]
 
 
 def _free_port() -> int:
@@ -236,10 +264,22 @@ def main() -> int:
         "--token", default="", help="the token of the tissue, if the nodes ask for one"
     )
     parser.add_argument(
+        "--resample",
+        type=int,
+        default=0,
+        help="also ask a cell this many times with sampling and take its most frequent answer: "
+        "the control that costs what a tissue costs",
+    )
+    parser.add_argument(
+        "--resample-cells",
+        default="",
+        help="the cells --resample applies to, separated by commas (default: every cell)",
+    )
+    parser.add_argument(
         "--only",
         default="",
         help="the tissue arms to run, by variant (choose, synthesize, choose-floor, "
-        "synthesize-floor), separated by commas; every cell is always asked alone",
+        "synthesize-floor), separated by commas, or `none`; every cell is always asked alone",
     )
     parser.add_argument("--gpu-layers", type=int, default=99)
     parser.add_argument("--logs", default="", help="directory for engine and node logs")
@@ -404,12 +444,22 @@ def main() -> int:
         arms = {"all": direct + steps, "direct": direct, "steps": steps}[args.arms]
         # With nodes somebody else started, only the arms that have a node are asked.
         arms = [arm for arm in arms if arm.startswith("cell") or arm.partition(":")[2] in front]
+        if args.resample:
+            # The control at equal cost, for the cells named (default: every cell).
+            wanted = {name.strip() for name in args.resample_cells.split(",") if name.strip()}
+            arms += [
+                f"cell-resampled:{cell['name']}"
+                for cell in cells
+                if not wanted or cell["name"] in wanted
+            ]
         if args.only:
             # A replication declares its one arm before the bank is asked: the other tissue
             # arms are not run, so that nothing is chosen afterwards among several.
-            kept = {name.strip() for name in args.only.split(",") if name.strip()}
-            arms = [arm for arm in arms if arm.startswith("cell") or arm.partition(":")[2] in kept]
-            if not any(arm.startswith("tissue") for arm in arms):
+            named = {name.strip() for name in args.only.split(",") if name.strip()}
+            arms = [arm for arm in arms if arm.startswith("cell") or arm.partition(":")[2] in named]
+            if named == {"none"}:
+                pass
+            elif not any(arm.startswith("tissue") for arm in arms):
                 raise SystemExit(f"--only {args.only}: no such tissue arm")
         # 3b · the tissue is taught, on another bank, which of its cells get things right.
         calibration: dict[str, Any] = {}
@@ -475,15 +525,33 @@ def main() -> int:
                     url = front["off"]
                 else:
                     url = front[which]
-                if kind.endswith("-steps"):
+                if kind.endswith("-steps") or kind == "cell-resampled":
                     body["prompt"] = task["prompt"].removesuffix(DIRECT_SUFFIX) + STEPS_SUFFIX
                     body["max_tokens"] = CEILING
-                status, reply = _post(f"{url}/v1/completions", body)
-                text = str(reply.get("text") or "")
-                if kind.endswith("-steps"):
-                    text = _conclusion(text)
-                report = reply.get("tissue") or {}
-                paid = int(report.get("generations", 1 if status == 200 else 0))
+                if kind == "cell-resampled":
+                    # The same cell, asked several times with sampling: what a tissue costs,
+                    # spent on one cell. Its answer is the one it gives most often.
+                    body["model_id"] = which
+                    url = front["off"]
+                    drawn: list[str] = []
+                    status, reply = 0, {}
+                    for draw in range(args.resample):
+                        body["temperature"] = RESAMPLE_TEMPERATURE
+                        body["seed"] = draw + 1
+                        status, reply = _post(f"{url}/v1/completions", body)
+                        if status == 200:
+                            drawn.append(_conclusion(str(reply.get("text") or "")))
+                    text = most_frequent(drawn) if drawn else ""
+                    status = 200 if drawn else status
+                    report: dict[str, Any] = {"composition": f"most frequent of {len(drawn)}"}
+                    paid = args.resample
+                else:
+                    status, reply = _post(f"{url}/v1/completions", body)
+                    text = str(reply.get("text") or "")
+                    if kind.endswith("-steps"):
+                        text = _conclusion(text)
+                    report = reply.get("tissue") or {}
+                    paid = int(report.get("generations", 1 if status == 200 else 0))
                 generations[arm] += paid
                 rows.append(
                     {
@@ -522,7 +590,9 @@ def main() -> int:
         by_task.setdefault(row["task"], {})[row["arm"]] = row["hit"]
     categories = sorted({task["categoria"] for task in tasks})
     category_of = {task["id"]: task["categoria"] for task in tasks}
-    cell_arms = [arm for arm in arms if arm.startswith("cell")]
+    # The cells as a tissue is compared with them: asked once. A cell asked several times is a
+    # control, reported beside them and never taken for "the best cell".
+    cell_arms = [arm for arm in arms if arm.startswith("cell") and "resampled" not in arm]
 
     def hits(arm: str, category: str | None = None) -> int:
         return sum(

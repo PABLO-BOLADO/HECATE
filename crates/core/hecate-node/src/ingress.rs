@@ -1480,9 +1480,11 @@ pub const fn version_que_exige(con_imagenes: bool, wants: bool) -> u32 {
 /// Every field of [`PromptRequest`]. A key of a request that is not here is an unknown field.
 ///
 /// A unit test serializes a full request and fails if a field of the struct is missing here.
-pub const CAMPOS_DE_LA_PETICION: [&str; 10] = [
+pub const CAMPOS_DE_LA_PETICION: [&str; 12] = [
     "images",
     "wants",
+    "temperature",
+    "seed",
     "prompt",
     "model_id",
     "max_tokens",
@@ -1604,6 +1606,15 @@ pub struct PromptRequest {
     /// the tissue for it and say so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wants: Option<String>,
+    /// The sampling temperature the caller asks for. Absent: the cell answers greedily, as it
+    /// always did, and the request is byte for byte what it was. A caller that wants several
+    /// different answers to one question —to take the most frequent, say— asks with a
+    /// temperature above zero and a different `seed` each time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub temperature: Option<f64>,
+    /// The seed of the sampling, when the engine takes one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seed: Option<u64>,
     /// Where the pieces of the answer go as the engine writes them, when the caller reads a
     /// stream. It belongs to this node and this connection: it is never serialized, so a
     /// forwarded request does not carry it and a cell that is asked by another answers whole.
@@ -1625,6 +1636,8 @@ pub struct Question<'a> {
     pub wants: Option<&'a str>,
     /// Where the pieces of the answer go as they are written. `None`: the answer is wanted whole.
     pub pieces: Option<&'a tokio::sync::mpsc::UnboundedSender<String>>,
+    /// The temperature and the seed the caller asked for. `None`: greedy.
+    pub sampling: (Option<f64>, Option<u64>),
 }
 
 impl<'a> Question<'a> {
@@ -1636,6 +1649,7 @@ impl<'a> Question<'a> {
             images: &request.images,
             wants: request.wants.as_deref(),
             pieces: request.pieces.as_ref(),
+            sampling: (request.temperature, request.seed),
         }
     }
 }
@@ -4431,6 +4445,7 @@ impl IngressState {
             images,
             wants,
             pieces,
+            sampling: (temperature, seed),
         } = question;
         let Some(backend) = self.backend.as_ref() else {
             return error_body(503, "el nodo no tiene motor de inferencia configurado");
@@ -4466,9 +4481,15 @@ impl IngressState {
         // y agregación Skill-MoE) acaban en esta función, así que insertarlo aquí cubre los cuatro.
         // Insertarlo al parsear la petición HTTP habría duplicado el mensaje en cada salto de
         // reenvío, y un nodo a dos saltos habría mandado la instrucción dos veces.
-        let request = CompletionRequest::greedy(prompt, max_tokens)
+        let mut request = CompletionRequest::greedy(prompt, max_tokens)
             .con_sistema(self.instruccion_sistema.as_deref())
             .con_imagenes(images);
+        // Greedy unless the caller asked otherwise. A temperature outside what an engine takes
+        // is brought inside it instead of being handed on to fail there.
+        if let Some(temperature) = temperature.filter(|value| value.is_finite()) {
+            request.temperature = temperature.clamp(0.0, 2.0);
+        }
+        request.seed = seed;
         let generated = match pieces {
             Some(pieces) => backend.complete_streaming(request, pieces.clone()).await,
             None => backend.complete(request).await,
@@ -4627,6 +4648,8 @@ impl IngressState {
             wants: request.wants.clone(),
             // The cell that is asked answers whole: its pieces are not this connection's.
             pieces: None,
+            temperature: request.temperature,
+            seed: request.seed,
         };
         let Ok(body) = serde_json::to_string(&payload) else {
             return error_body(500, "no se pudo serializar el reenvío");
@@ -6585,6 +6608,8 @@ fn chat_request(
     let parsed = PromptRequest {
         images: chat.images,
         wants: chat.wants,
+        temperature: chat.temperature,
+        seed: chat.seed,
         prompt,
         model_id: chat.model_id,
         max_tokens,
@@ -8023,6 +8048,8 @@ mod tests {
             images: vec!["data:image/png;base64,AAAA".to_owned()],
             wants: Some("mask".to_owned()),
             pieces: None,
+            temperature: Some(0.7),
+            seed: Some(3),
         };
         let valor = serde_json::to_value(&completa).expect("serializar");
         let claves: Vec<&String> = valor.as_object().expect("objeto").keys().collect();

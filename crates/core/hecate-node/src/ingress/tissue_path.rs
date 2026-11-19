@@ -803,6 +803,8 @@ impl IngressState {
                         images,
                         wants: None,
                         pieces: None,
+                        // The cell that composes is asked for its one best answer.
+                        sampling: (None, None),
                     },
                     max_tokens,
                     &model,

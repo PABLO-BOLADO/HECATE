@@ -49,7 +49,7 @@ pub const MODELS_PATH: &str = "/v1/models";
 pub const TISSUE_MODEL: &str = "hecate";
 
 /// A chat request, reduced to what the node needs to serve it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct ChatRequest {
     /// The conversation rendered as one prompt.
     pub prompt: String,
@@ -61,6 +61,10 @@ pub struct ChatRequest {
     pub stream: bool,
     /// The images of the conversation, each as the URL the caller gave (`data:` or an address).
     pub images: Vec<String>,
+    /// The sampling temperature asked for (`temperature`). `None`: the cells answer greedily.
+    pub temperature: Option<f64>,
+    /// The seed of the sampling (`seed`).
+    pub seed: Option<u64>,
     /// The kind of answer asked for when it is not text (`"modalities": ["mask"]`): `mask`,
     /// `vector` or `action`. `None` for an answer in words.
     pub wants: Option<String>,
@@ -243,6 +247,8 @@ pub fn parse(body: &Value) -> Result<ChatRequest, String> {
 
     Ok(ChatRequest {
         wants,
+        temperature: object.get("temperature").and_then(Value::as_f64),
+        seed: object.get("seed").and_then(Value::as_u64),
         prompt: render(&messages),
         model_id,
         max_tokens,
@@ -471,6 +477,17 @@ mod tests {
             parse(&json!({ "modalities": kinds, "messages": [{ "role": "user", "content": "x" }] }))
         };
         assert_eq!(request.wants, None, "nobody asked for anything but words");
+        assert_eq!(
+            (request.temperature, request.seed),
+            (None, None),
+            "greedy unless asked"
+        );
+        let sampled = parse(&json!({
+            "temperature": 0.7, "seed": 11,
+            "messages": [{ "role": "user", "content": "x" }],
+        }))
+        .expect("a sampled request");
+        assert_eq!((sampled.temperature, sampled.seed), (Some(0.7), Some(11)));
         assert_eq!(asks(json!(["text"])).expect("text").wants, None);
         assert_eq!(
             asks(json!(["mask"])).expect("a mask").wants.as_deref(),

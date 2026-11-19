@@ -285,3 +285,64 @@ async fn asked_to_reason_the_cell_works_the_question_out_and_the_message_is_its_
         serde_json::json!("How much is 17 + 25?")
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_sampling_a_caller_asks_for_reaches_the_engine_and_greedy_is_the_default() {
+    let engine = servidor_falso_que_contesta("engine", false, "ok".to_owned()).await;
+    let endpoint = format!("http://{}", engine.direccion);
+    let cell = bis_comun::arrancar_sin_motor(
+        "cell",
+        "sampled-model",
+        &["--backend", "llama_cpp", "--backend-endpoint", &endpoint],
+        &[],
+    )
+    .await;
+    let ask = |extra: serde_json::Value| {
+        let mut body = serde_json::json!({
+            "model": "sampled-model",
+            "messages": [{ "role": "user", "content": "Pick a number." }],
+        });
+        if let (Some(body), Some(extra)) = (body.as_object_mut(), extra.as_object()) {
+            body.extend(extra.clone());
+        }
+        let ingress = cell.ingress;
+        async move {
+            pedir(
+                ingress,
+                "POST",
+                "/v1/chat/completions",
+                Some(&body.to_string()),
+                PLAZO,
+            )
+            .await
+            .expect("the node answers")
+            .0
+        }
+    };
+    assert_eq!(ask(serde_json::json!({})).await, 200);
+    assert_eq!(
+        ask(serde_json::json!({ "temperature": 0.7, "seed": 11 })).await,
+        200
+    );
+    assert_eq!(ask(serde_json::json!({ "temperature": 9.0 })).await, 200);
+
+    let received = engine.cuerpos("/v1/chat/completions");
+    assert_eq!(received.len(), 3, "{received:?}");
+    assert_eq!(
+        received[0]["temperature"],
+        serde_json::json!(0.0),
+        "greedy unless asked"
+    );
+    assert!(received[0].get("seed").is_none(), "{}", received[0]);
+    assert_eq!(
+        (&received[1]["temperature"], &received[1]["seed"]),
+        (&serde_json::json!(0.7), &serde_json::json!(11)),
+        "IGNORED: the caller asked for sampling and the engine was asked greedily: {}",
+        received[1]
+    );
+    assert_eq!(
+        received[2]["temperature"],
+        serde_json::json!(2.0),
+        "a temperature no engine takes is brought inside what it takes"
+    );
+}
