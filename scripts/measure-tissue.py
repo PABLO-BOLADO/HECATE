@@ -15,6 +15,11 @@ per cell, and three front nodes that share the first cell's engine and differ on
   and step by step (then its cells propose worked answers and are compared by their
   conclusions).
 
+With `--calibrate <bank>`, the tissue nodes are first asked the tasks of **another** bank with
+the right answer attached (`referencia`), which is how a tissue learns which of its cells to
+trust; the bank that is measured is then asked without it. The two banks must differ: a tissue
+calibrated on the tasks it is measured on has been shown the answers.
+
 The tissue is compared with the best single-cell arm of either kind. Comparing it only with
 cells that were told to answer in one line would credit the tissue with the working.
 
@@ -185,6 +190,13 @@ def main() -> int:
     parser.add_argument("--out", required=True, help="where the JSON goes")
     parser.add_argument("--bank", default=str(BANK), help="the bank of tasks (JSON with `tareas`)")
     parser.add_argument("--limit", type=int, default=0, help="first N tasks of each category")
+    parser.add_argument("--calibrate", default="", help="a bank asked first, with its answers")
+    parser.add_argument(
+        "--calibrate-per-family",
+        type=int,
+        default=0,
+        help="first N tasks of each family of the calibration bank (default: all)",
+    )
     parser.add_argument(
         "--arms",
         choices=["all", "direct", "steps"],
@@ -320,6 +332,58 @@ def main() -> int:
             "tissue-steps:synthesize",
         ]
         arms = {"all": direct + steps, "direct": direct, "steps": steps}[args.arms]
+        # 3b · the tissue is taught, on another bank, which of its cells get things right.
+        calibration: dict[str, Any] = {}
+        if args.calibrate:
+            taught = json.loads(Path(args.calibrate).read_text(encoding="utf-8"))["tareas"]
+            measured_prompts = {task["prompt"] for task in tasks}
+            if any(task["prompt"] in measured_prompts for task in taught):
+                raise SystemExit(
+                    "--calibrate shares tasks with --bank: that is showing the answers"
+                )
+            if args.calibrate_per_family:
+                seen_families: dict[str, int] = {}
+                first: list[dict[str, Any]] = []
+                for task in taught:
+                    seen_families[task["categoria"]] = seen_families.get(task["categoria"], 0) + 1
+                    if seen_families[task["categoria"]] <= args.calibrate_per_family:
+                        first.append(task)
+                taught = first
+            paid = 0
+            began = time.monotonic()
+            for position, task in enumerate(taught, 1):
+                body = {
+                    "prompt": task["prompt"].removesuffix(DIRECT_SUFFIX) + STEPS_SUFFIX,
+                    "max_tokens": CEILING,
+                    "referencia": str(task["answer"]),
+                }
+                for mode in ("choose", "synthesize"):
+                    _, reply = _post(f"{front[mode]}/v1/completions", body)
+                    paid += int((reply.get("tissue") or {}).get("generations", 0))
+                if position % 20 == 0 or position == len(taught):
+                    print(
+                        f"calibrated {position}/{len(taught)}, {time.monotonic() - began:.0f} s",
+                        flush=True,
+                    )
+            learnt = {}
+            for mode in ("choose", "synthesize"):
+                _, health = _get(f"{front[mode]}/health", timeout=10)
+                with_report = json.loads(health or "{}")
+                learnt[mode] = ((with_report.get("tissue") or {}).get("composition") or {}).get(
+                    "competence"
+                )
+            calibration = {
+                "bank": Path(args.calibrate).as_posix(),
+                "tasks": len(taught),
+                "generations": paid,
+                "seconds": round(time.monotonic() - began, 1),
+                "competence_learnt": learnt,
+            }
+            print(
+                json.dumps(calibration["competence_learnt"]["choose"], ensure_ascii=False),
+                flush=True,
+            )
+
         rows: list[dict[str, Any]] = []
         generations = dict.fromkeys(arms, 0)
         started = time.monotonic()
@@ -435,6 +499,7 @@ def main() -> int:
         "union_of_the_cells": union,
         "solved_by_no_cell": len(tasks) - union,
         "generations": generations,
+        "calibration": calibration,
         "tissue_against_best_cell": paired,
         "seconds": round(time.monotonic() - started, 1),
         "rows": rows,

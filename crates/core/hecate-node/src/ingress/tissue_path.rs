@@ -103,11 +103,68 @@ pub struct TissueLedger {
     pub reserve_called: AtomicU64,
     /// Requests in which the reserve was called because the active cells could not settle.
     pub reserve_on_disagreement: AtomicU64,
+    /// What is known of each cell from answers that were checked against a reference, by
+    /// `(node, niche)`. The niche `""` is every task, whatever its niche.
+    pub checked: std::sync::Mutex<std::collections::BTreeMap<(String, String), tissue::Checked>>,
 }
 
 impl TissueLedger {
     fn add(counter: &AtomicU64, amount: u64) {
         counter.fetch_add(amount, Ordering::Relaxed);
+    }
+
+    /// Counts one proposal of `node` that was compared with a reference, under the niche of the
+    /// task and under "every task".
+    pub fn record_checked(&self, node: &str, niche: Option<&str>, was_right: bool) {
+        let mut checked = self
+            .checked
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        for key in [Some(""), niche].into_iter().flatten() {
+            checked
+                .entry((node.to_owned(), key.to_owned()))
+                .or_default()
+                .record(was_right);
+        }
+    }
+
+    /// The competence of `node` for a task of `niche`: what was checked in that niche when
+    /// there is enough of it, what was checked overall otherwise, `None` when neither is enough.
+    #[must_use]
+    pub fn competence(&self, node: &str, niche: Option<&str>) -> Option<f32> {
+        let checked = self
+            .checked
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let of = |key: &str| {
+            checked
+                .get(&(node.to_owned(), key.to_owned()))
+                .and_then(|counts| counts.competence())
+        };
+        niche.and_then(of).or_else(|| of(""))
+    }
+
+    /// What was checked, as it is published: one row per cell and niche.
+    #[must_use]
+    pub fn checked_to_json(&self) -> Value {
+        let checked = self
+            .checked
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        Value::Array(
+            checked
+                .iter()
+                .map(|((node, niche), counts)| {
+                    json!({
+                        "node": node,
+                        "niche": if niche.is_empty() { Value::Null } else { json!(niche) },
+                        "checked": counts.asked,
+                        "right": counts.right,
+                        "competence": counts.competence(),
+                    })
+                })
+                .collect(),
+        )
     }
 
     /// The ledger as it is published.
@@ -208,11 +265,15 @@ impl IngressState {
             "min_cells": self.tissue_policy.min_cells,
             "relative_floor": self.tissue_policy.relative_floor,
             "ledger": self.tissue_ledger.to_json(),
+            // What each cell is known to get right, from answers that were checked. It is what
+            // orders the cells and decides whom the tissue defers to when they disagree.
+            "competence": self.tissue_ledger.checked_to_json(),
         })
     }
 
-    /// Every cell this node can ask, with the selection that reaches it.
-    fn tissue_cells(&self) -> (Vec<Cell>, Vec<ExpertSelection>) {
+    /// Every cell this node can ask, with the selection that reaches it and what is known of
+    /// it for a task of `niche`.
+    fn tissue_cells(&self, niche: Option<&str>) -> (Vec<Cell>, Vec<ExpertSelection>) {
         let registry = self.build_registry();
         // An empty model is the router's wildcard and no skill is asked for: the roles decide
         // who answers, not the router's filter.
@@ -236,14 +297,14 @@ impl IngressState {
                     roles.get(&node).cloned().unwrap_or_default()
                 };
                 Cell {
-                    // No cell carries a measured competence yet, on purpose. The table of
-                    // quality the node keeps is filled by a judge that, for any prompt outside
-                    // its bank, scores without a reference: asked through the binary on 200
+                    // The competence of a cell comes from answers that were **checked** against
+                    // a reference the caller sent, and from nothing else. The table of quality
+                    // the node keeps for routing is filled, outside its judge's own bank, by a
+                    // judge that scores without a reference: asked through the binary on 200
                     // tasks, that figure put one of three cells below the floor and the tissue
-                    // recruited two cells in 199 of 200 requests. A competence that decides who
-                    // is asked has to come from answers that were checked; until one does, every
-                    // cell that qualifies by role is asked.
-                    competence: None,
+                    // recruited two cells in 199 of 200 requests. A cell nobody checked is
+                    // unmeasured, and an unmeasured cell is always asked.
+                    competence: self.tissue_ledger.competence(&node, niche),
                     model: selection.handle.model_id.clone(),
                     is_local: selection.is_local,
                     node,
@@ -391,10 +452,14 @@ impl IngressState {
         max_tokens: u32,
         started: Instant,
     ) -> Option<(u16, Value)> {
-        let (cells, selections) = self.tissue_cells();
         let niche = resolve_skill(&request.prompt).map(|skill| skill.as_str().to_lowercase());
+        let (cells, selections) = self.tissue_cells(niche.as_deref());
         let recruitment = tissue::recruit(&cells, niche.as_deref(), &self.tissue_policy);
-        if recruitment.proposers.len() < 2 {
+        // A tissue of one cell is a cell: the single-expert path serves it. But a tissue of
+        // several cells of which **one** qualifies —the others are outside their niche, or were
+        // checked and found far below it— still answers as a tissue, through that cell: falling
+        // back to the router here would hand the request to a cell the tissue had just set aside.
+        if cells.len() < 2 || recruitment.proposers.is_empty() {
             return None;
         }
         TissueLedger::add(&self.tissue_ledger.requests, 1);
@@ -458,6 +523,21 @@ impl IngressState {
                 proposals = proposals_of(&mut replies, &recruitment.proposers, &called_up);
             }
         }
+        // What the caller knows to be right teaches the tissue which of its cells to trust.
+        // The reference is compared with what each cell proposed and is used for nothing else:
+        // it never reaches the decision of which answer is returned.
+        if let Some(reference) = request.referencia.as_deref() {
+            for proposal in &proposals {
+                if let Some(cell) = cells.get(proposal.cell) {
+                    self.tissue_ledger.record_checked(
+                        &cell.node,
+                        niche.as_deref(),
+                        tissue::same_answer(&proposal.text, reference),
+                    );
+                }
+            }
+        }
+
         let reply_of = |cell: usize| {
             replies
                 .iter()
@@ -691,5 +771,33 @@ mod tests {
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
         assert_eq!(published.as_object().map(serde_json::Map::len), Some(11));
+    }
+
+    #[test]
+    fn the_ledger_learns_a_competence_from_checked_answers_by_niche_and_overall() {
+        let ledger = TissueLedger::default();
+        assert_eq!(
+            ledger.competence("b", Some("math")),
+            None,
+            "nobody was checked"
+        );
+        for _ in 0..10 {
+            ledger.record_checked("b", Some("math"), true);
+            ledger.record_checked("b", None, false);
+        }
+        // In its niche: ten right of ten. Overall: ten right of twenty.
+        let in_niche = ledger.competence("b", Some("math")).expect("measured");
+        let overall = ledger.competence("b", None).expect("measured");
+        assert!((in_niche - 11.0 / 12.0).abs() < 1e-6, "{in_niche}");
+        assert!((overall - 0.5).abs() < 1e-6, "{overall}");
+        // A niche that was never checked falls back to what is known overall.
+        assert_eq!(ledger.competence("b", Some("code")), Some(overall));
+        assert_eq!(ledger.competence("c", None), None);
+        let published = ledger.checked_to_json();
+        assert_eq!(published.as_array().map(Vec::len), Some(2), "{published}");
+        assert_eq!(published[0]["niche"], Value::Null);
+        assert_eq!(published[0]["checked"], json!(20));
+        assert_eq!(published[1]["niche"], json!("math"));
+        assert_eq!(published[1]["right"], json!(10));
     }
 }

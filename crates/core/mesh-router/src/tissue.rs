@@ -106,6 +106,49 @@ pub struct Cell {
     pub competence: Option<f32>,
 }
 
+/// Fewest checked answers before a competence counts as measured.
+///
+/// Below it the cell is "unmeasured", which is not "bad": a cell that was right twice out of two
+/// has not been shown to be better than one that was right six times out of ten.
+pub const MIN_CHECKED_ANSWERS: u32 = 10;
+
+/// What is known of a cell from answers that were **checked** against a reference.
+///
+/// This is the only source of [`Cell::competence`]. A caller that knows the right answer sends
+/// it with the request; the tissue compares each proposal with it ([`same_answer`]) and keeps
+/// the count. A score given without a reference is not evidence of who is right, and using one
+/// to decide who is asked left a cell out of 199 requests in 200.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Checked {
+    /// Proposals that were compared with a reference.
+    pub asked: u32,
+    /// Of those, how many said the same as the reference.
+    pub right: u32,
+}
+
+impl Checked {
+    /// Counts one more checked answer.
+    pub fn record(&mut self, was_right: bool) {
+        self.asked = self.asked.saturating_add(1);
+        if was_right {
+            self.right = self.right.saturating_add(1);
+        }
+    }
+
+    /// The competence these counts support, or `None` below [`MIN_CHECKED_ANSWERS`].
+    ///
+    /// One right and one wrong answer are added before dividing (Laplace's rule), so that a cell
+    /// with ten right out of ten is not held to be infallible.
+    #[must_use]
+    pub fn competence(self) -> Option<f32> {
+        if self.asked < MIN_CHECKED_ANSWERS {
+            return None;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        Some((self.right as f32 + 1.0) / (self.asked as f32 + 2.0))
+    }
+}
+
 /// How wide the tissue recruits.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RecruitPolicy {
@@ -317,7 +360,9 @@ fn words(text: &str) -> Vec<String> {
             'ó' | 'ò' | 'ö' | 'ô' => 'o',
             'ú' | 'ù' | 'ü' | 'û' => 'u',
             'ñ' => 'n',
-            c if c.is_alphanumeric() || c == '.' || c == ',' || c == '-' => c,
+            // `:` is kept so that a time (`07:05`) stays one word instead of becoming the two
+            // numbers 07 and 05, of which only the last would be compared.
+            c if c.is_alphanumeric() || matches!(c, '.' | ',' | '-' | ':') => c,
             _ => ' ',
         })
         .collect();
@@ -654,38 +699,80 @@ pub fn split_conclusion(reply: &str) -> (String, Option<String>) {
     )
 }
 
-/// Chooses one proposal without composing: the fallback when no cell can synthesize.
+/// Chooses one proposal without composing.
 ///
-/// Each group of coinciding proposals weighs the sum, over its members, of the cell's measured
-/// competence times the confidence the engine reported. An unmeasured cell and an answer without
-/// confidence both count one half: unknown, not zero. The heaviest group wins and its
-/// best-placed member is returned; a tie goes to the group that appeared first.
+/// Each group of coinciding proposals weighs the checked competence of the cells behind it, one
+/// voice per model family (the most competent cell of the family speaks for it). A cell that was
+/// never checked counts one half: unknown, not zero. The heaviest group wins and its most
+/// competent member is returned. Between groups of equal weight, the engines' own confidence
+/// decides, and then the order in which the cells were recruited.
 ///
-/// This is a weighted vote and has a vote's weakness. It is here so that the tissue always
-/// answers, and the reply says which of the two paths produced the answer.
+/// # What this does when the cells disagree
+///
+/// It defers to the cell that has been right most often. Measured on a test bank that was not
+/// looked at, with three cells that had worked each task out: where the cells disagreed and no
+/// answer had two voices, the tissue that composed was right in 28 of 75, the tissue that chose
+/// without knowing its cells in 36, and the best single cell in 44. The tissue was not composing
+/// badly so much as asking the wrong cell: it did not know which of its cells to trust.
+///
+/// The engine's confidence is **not** multiplied in. Models of different families report
+/// confidences on different scales, and a product would let the most self-assured model outweigh
+/// the one that is most often right.
 #[must_use]
 pub fn choose(cells: &[Cell], proposals: &[Proposal], groups: &[Vec<usize>]) -> Option<usize> {
-    let weight = |position: &usize| -> f32 {
-        proposals.get(*position).map_or(0.0, |proposal| {
-            let competence = cells
-                .get(proposal.cell)
-                .and_then(|cell| cell.competence)
-                .unwrap_or(0.5);
-            competence.clamp(0.0, 1.0) * proposal.confidence.unwrap_or(0.5).clamp(0.0, 1.0)
-        })
+    let competence = |position: usize| -> f32 {
+        proposals
+            .get(position)
+            .and_then(|proposal| cells.get(proposal.cell))
+            .and_then(|cell| cell.competence)
+            .unwrap_or(0.5)
+            .clamp(0.0, 1.0)
     };
-    let mut best: Option<(&Vec<usize>, f32)> = None;
+    let confidence = |position: usize| -> f32 {
+        proposals
+            .get(position)
+            .and_then(|proposal| proposal.confidence)
+            .unwrap_or(0.5)
+            .clamp(0.0, 1.0)
+    };
+    // One voice per family: the best competence the family shows in this group.
+    let weight = |group: &Vec<usize>| -> f32 {
+        let mut by_family: BTreeMap<String, f32> = BTreeMap::new();
+        for position in group {
+            let Some(cell) = proposals
+                .get(*position)
+                .and_then(|proposal| cells.get(proposal.cell))
+            else {
+                continue;
+            };
+            let voice = by_family.entry(family(&cell.model)).or_insert(0.0);
+            *voice = voice.max(competence(*position));
+        }
+        by_family.values().sum()
+    };
+    let best_confidence = |group: &Vec<usize>| -> f32 {
+        group
+            .iter()
+            .map(|position| confidence(*position))
+            .fold(0.0, f32::max)
+    };
+    let mut best: Option<&Vec<usize>> = None;
     for group in groups {
-        let total: f32 = group.iter().map(weight).sum();
-        if best.is_none_or(|(_, current)| total > current) {
-            best = Some((group, total));
+        let better = best.is_none_or(|current| {
+            weight(group)
+                .total_cmp(&weight(current))
+                .then_with(|| best_confidence(group).total_cmp(&best_confidence(current)))
+                .is_gt()
+        });
+        if better {
+            best = Some(group);
         }
     }
-    let (group, _) = best?;
-    group
-        .iter()
-        .copied()
-        .max_by(|a, b| weight(a).total_cmp(&weight(b)).then_with(|| b.cmp(a)))
+    best?.iter().copied().max_by(|a, b| {
+        competence(*a)
+            .total_cmp(&competence(*b))
+            .then_with(|| b.cmp(a))
+    })
 }
 
 /// Counts cells by role, for `/health`.
@@ -967,41 +1054,96 @@ mod tests {
     }
 
     #[test]
-    fn choosing_weighs_competence_and_confidence_not_heads() {
-        let cells = [
-            cell("strong", CellRole::Multipotential, Some(0.9)),
-            cell("weak1", CellRole::Multipotential, Some(0.2)),
-            cell("weak2", CellRole::Multipotential, Some(0.2)),
+    fn a_competence_exists_only_after_enough_checked_answers() {
+        let mut checked = Checked::default();
+        for _ in 0..(MIN_CHECKED_ANSWERS - 1) {
+            checked.record(true);
+        }
+        assert_eq!(
+            checked.competence(),
+            None,
+            "nine right out of nine is not yet a measure"
+        );
+        checked.record(true);
+        let ten_of_ten = checked.competence().expect("measured");
+        assert!(
+            (ten_of_ten - 11.0 / 12.0).abs() < 1e-6,
+            "not held to be infallible"
+        );
+        for _ in 0..10 {
+            checked.record(false);
+        }
+        let ten_of_twenty = checked.competence().expect("measured");
+        assert!((ten_of_twenty - 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn choosing_defers_to_the_cell_that_has_been_right_most_often() {
+        // Three families, three different answers: nothing is settled, and the answer taken is
+        // the one of the cell with the best checked competence, however sure the others are.
+        let mut cells = [
+            named("a", "llama-3.2-3b"),
+            named("b", "qwen2.5-3b"),
+            named("c", "granite-3.0-3b"),
         ];
-        let proposals = [
-            Proposal {
-                cell: 0,
-                text: "right".to_owned(),
-                confidence: Some(0.9),
-                working: None,
-            },
-            Proposal {
-                cell: 1,
-                text: "wrong".to_owned(),
-                confidence: Some(0.9),
-                working: None,
-            },
-            Proposal {
-                cell: 2,
-                text: "wrong".to_owned(),
-                confidence: Some(0.9),
-                working: None,
-            },
-        ];
+        cells[0].competence = Some(0.66);
+        cells[1].competence = Some(0.75);
+        cells[2].competence = Some(0.43);
+        let mut proposals = [proposal(0, "12"), proposal(1, "15"), proposal(2, "9")];
+        proposals[0].confidence = Some(0.99);
+        proposals[1].confidence = Some(0.40);
         let Agreement::Divided(groups) = agreement(&proposals) else {
-            panic!("two different answers");
+            panic!("three different answers");
         };
         assert_eq!(
             choose(&cells, &proposals, &groups),
-            Some(0),
-            "two weak cells do not outvote a strong one: 0.81 against 0.36"
+            Some(1),
+            "the most competent cell, not the most self-assured"
         );
         assert_eq!(choose(&cells, &proposals, &[]), None);
+    }
+
+    #[test]
+    fn a_family_weighs_once_when_choosing_and_confidence_only_breaks_a_tie() {
+        // Two Qwen cells of competence 0.4 agree against a Llama cell of 0.6: one voice of 0.4
+        // against one of 0.6. Summed as heads it would be 0.8 against 0.6.
+        let mut cells = [
+            named("a", "llama-3.2-3b"),
+            named("b", "qwen2.5-3b"),
+            named("c", "qwen2.5-coder-1.5b"),
+        ];
+        cells[0].competence = Some(0.6);
+        cells[1].competence = Some(0.4);
+        cells[2].competence = Some(0.4);
+        let proposals = [proposal(0, "12"), proposal(1, "15"), proposal(2, "15")];
+        let Agreement::Divided(groups) = agreement(&proposals) else {
+            panic!("two different answers");
+        };
+        assert_eq!(choose(&cells, &proposals, &groups), Some(0));
+
+        // Nobody was ever checked: every voice is one half, and the engine's confidence decides.
+        let unknown = [named("a", "llama-3.2-3b"), named("b", "qwen2.5-3b")];
+        let mut proposals = [proposal(0, "12"), proposal(1, "15")];
+        proposals[1].confidence = Some(0.9);
+        proposals[0].confidence = Some(0.3);
+        let Agreement::Divided(groups) = agreement(&proposals) else {
+            panic!("two different answers");
+        };
+        assert_eq!(choose(&unknown, &proposals, &groups), Some(1));
+    }
+
+    #[test]
+    fn a_time_is_one_word_and_two_times_are_compared_whole() {
+        assert!(same_answer("07:05", "It will be 07:05."));
+        assert!(
+            !same_answer("07:05", "08:05"),
+            "the hour counts, not only the minutes"
+        );
+        assert!(!same_answer("07:05", "07:50"));
+        assert!(
+            same_answer("Answer: 12", "12"),
+            "a colon after a word is punctuation"
+        );
     }
 
     #[test]

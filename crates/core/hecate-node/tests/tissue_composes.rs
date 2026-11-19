@@ -545,3 +545,93 @@ async fn two_families_that_agree_settle_it_and_two_cells_of_one_family_do_not() 
     );
     assert_eq!(valor["tissue"]["generations"], serde_json::json!(4));
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn checked_answers_teach_the_tissue_which_cell_to_defer_to() {
+    // Two cells of two families that never agree. The local cell is a specialist of another
+    // niche and stays out, so the answer is always one of theirs.
+    let twelve = servidor_falso_que_contesta("b", false, "12".to_owned()).await;
+    let fifteen = servidor_falso_que_contesta("c", false, "15".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", twelve.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", fifteen.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let preguntar = |referencia: Option<&'static str>| {
+        let mut cuerpo = serde_json::json!({ "prompt": "How many?" });
+        if let Some(referencia) = referencia {
+            cuerpo["referencia"] = serde_json::json!(referencia);
+        }
+        async move {
+            let (estado, valor) = completar(nodo.ingress, &cuerpo, PLAZO)
+                .await
+                .expect("the tissue answers");
+            assert_eq!(estado, 200, "{valor}");
+            valor
+        }
+    };
+
+    // Nothing is known of either cell: the first recruited is taken.
+    let antes = preguntar(None).await;
+    assert_eq!(antes["text"], serde_json::json!("12"), "{antes}");
+    assert_eq!(antes["tissue"]["composition"], serde_json::json!("chosen"));
+
+    // The caller knows the answer of sixteen questions: six times 12, ten times 15.
+    for _ in 0..6 {
+        preguntar(Some("12")).await;
+    }
+    for _ in 0..10 {
+        let valor = preguntar(Some("15")).await;
+        assert!(
+            valor.get("referencia").is_none(),
+            "the reference is not echoed back: {valor}"
+        );
+    }
+
+    // What the tissue learnt, published.
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    let aprendido = informe["tissue"]["composition"]["competence"]
+        .as_array()
+        .expect("a list")
+        .clone();
+    let de = |nodo: &str| {
+        aprendido
+            .iter()
+            .find(|fila| fila["node"] == serde_json::json!(nodo))
+            .cloned()
+            .unwrap_or_default()
+    };
+    assert_eq!(de("b")["checked"], serde_json::json!(16), "{informe}");
+    assert_eq!(de("b")["right"], serde_json::json!(6));
+    assert_eq!(de("c")["right"], serde_json::json!(10));
+    assert!(
+        de("c")["competence"].as_f64() > de("b")["competence"].as_f64(),
+        "{aprendido:?}"
+    );
+
+    // Asked again with no reference: the cells still disagree, and the tissue now defers to the
+    // one that was right more often.
+    let despues = preguntar(None).await;
+    assert_eq!(
+        despues["text"],
+        serde_json::json!("15"),
+        "COMPETENCE WITHOUT EFFECT: the tissue learnt who is right and still took the other: \
+         {despues}"
+    );
+    assert_eq!(
+        nodos(&despues["tissue"]["proposers"]),
+        vec!["c", "b"],
+        "and it asks the more competent cell first: {despues}"
+    );
+}
