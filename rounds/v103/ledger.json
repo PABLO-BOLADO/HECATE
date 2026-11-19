@@ -5,7 +5,7 @@
  "tickets_declarados": 52,
  "fases_declaradas": 9,
  "presupuesto_declarado": 40,
- "siguiente_fase": 3,
+ "siguiente_fase": 4,
  "cerrada": false,
  "nota_de_generaciones": "40 declared, all in T43 (the confianza probe): 2 cells x 20 tasks. The rest of the round is instrumentation and buys 0 generations (R138). Any block returned needs `devuelta_por`; without it the row is pending and counts toward the 500 ceiling (R124).",
  "fases": [
@@ -74,9 +74,12 @@
     "T23",
     "T24"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "est_h": 6.0,
-   "real_h": 0.0
+   "real_h": 1.1,
+   "sha": "fa11961",
+   "artefacto": "docs/operations/instrumento-retirado-v103.md",
+   "verificado_con": "bash scripts/preflight.sh"
   },
   {
    "id": 4,
@@ -282,42 +285,42 @@
   {
    "id": "T19",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/auditoria-instrumentos-v103.json",
    "comando": "python scripts/auditoria-instrumentos-v103.py"
   },
   {
    "id": "T20",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/recablea-calibracion-v103.json",
    "comando": "python scripts/recablea-calibracion-v103.py"
   },
   {
    "id": "T21",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/compute-capacity.py",
    "comando": "grep -n 'calibracion' -A6 scripts/compute-capacity.py"
   },
   {
    "id": "T22",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "scripts/verify.sh",
    "comando": "bash scripts/verify.sh --solo-194"
   },
   {
    "id": "T23",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/instrumento-retirado-v103.md",
    "comando": "ls docs/operations/instrumento-retirado-v103.md"
   },
   {
    "id": "T24",
    "fase": 3,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/adr/0266-a-figure-is-charged-with-the-current-instrument-or-not-charged.md",
    "comando": "ls docs/adr/0266-*"
   },
