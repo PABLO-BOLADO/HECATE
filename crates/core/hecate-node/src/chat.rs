@@ -1,0 +1,455 @@
+//! The front door of the tissue: an OpenAI-compatible chat API.
+//!
+//! # The defect it closes
+//!
+//! The tissue had no way in and no way out of its own. A node answered `POST /v1/completions`
+//! with a dialect only HECATE speaks, so nothing that already exists —an editor, a chat client,
+//! an SDK— could call it, and "calling the tissue" meant writing a client for one node. An
+//! organism that cannot be asked a question as one organism is, from outside, a set of processes.
+//!
+//! # What this module is
+//!
+//! Three things every client of a language model already knows how to use:
+//!
+//! * `POST /v1/chat/completions` — a conversation in, an answer out, in the shape the OpenAI API
+//!   made a de facto standard. **Any node** serves it, and the node decides which cells answer:
+//!   the caller names the tissue, not a machine.
+//! * `GET /v1/models` — what the tissue can be asked for: itself (`hecate`) and every model a
+//!   reachable cell serves.
+//! * `stream: true` — the answer as server-sent events.
+//!
+//! The functions here are pure: they translate bodies. The sockets and the routing stay in
+//! `ingress.rs`, and that is what lets every rule below be tested without starting a node.
+//!
+//! # The model name is how the caller chooses between the tissue and a cell
+//!
+//! `"model": "hecate"` (or no model at all) asks **the tissue**: the node is free to route, to
+//! recruit several cells and to compose. Any other name asks for **that model**, wherever it
+//! lives, and the node does not substitute another one: swapping models behind the caller's back
+//! would be disobeying it.
+//!
+//! # What the streaming is, said plainly
+//!
+//! The events carry the finished answer, not tokens as the engine produces them: the path from
+//! the engine to this socket crosses cells and an aggregation that needs whole answers, and it
+//! does not stream yet. The framing is the standard one, so a client that asks for a stream
+//! works; the time to the first token is the time to the whole answer, and `hecate.incremental`
+//! says `false` so that nobody measures a latency this endpoint does not have.
+
+use serde_json::{Value, json};
+
+/// Path of the chat endpoint.
+pub const CHAT_PATH: &str = "/v1/chat/completions";
+
+/// Path of the model listing.
+pub const MODELS_PATH: &str = "/v1/models";
+
+/// The name under which the whole tissue is asked, instead of one model.
+pub const TISSUE_MODEL: &str = "hecate";
+
+/// A chat request, reduced to what the node needs to serve it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChatRequest {
+    /// The conversation rendered as one prompt.
+    pub prompt: String,
+    /// The model the caller named, or `None` when it asked the tissue.
+    pub model_id: Option<String>,
+    /// Upper bound of new tokens, if the caller gave one.
+    pub max_tokens: Option<u32>,
+    /// Whether the caller wants server-sent events.
+    pub stream: bool,
+}
+
+/// Whether a model name means "the tissue decides".
+#[must_use]
+pub fn asks_the_tissue(model: &str) -> bool {
+    let model = model.trim();
+    model.is_empty() || model.eq_ignore_ascii_case(TISSUE_MODEL) || model == "auto"
+}
+
+/// Reads the text of one message's `content`.
+///
+/// The standard allows a string or a list of typed parts. Text parts are joined; a part of any
+/// other type is refused **by name**, because dropping an image in silence and answering about
+/// the text alone would be answering a different question.
+fn content_text(content: &Value) -> Result<String, String> {
+    match content {
+        Value::Null => Ok(String::new()),
+        Value::String(text) => Ok(text.clone()),
+        Value::Array(parts) => {
+            let mut pieces: Vec<&str> = Vec::new();
+            for part in parts {
+                let kind = part.get("type").and_then(Value::as_str).unwrap_or("");
+                if kind != "text" {
+                    return Err(format!(
+                        "a content part of type `{kind}` cannot be served yet: no cell of this \
+                         tissue declares that it reads it"
+                    ));
+                }
+                let Some(text) = part.get("text").and_then(Value::as_str) else {
+                    return Err("a `text` content part has no `text` string".to_owned());
+                };
+                pieces.push(text);
+            }
+            Ok(pieces.join("\n"))
+        }
+        other => Err(format!(
+            "`content` has to be a string or a list of parts, not {other}"
+        )),
+    }
+}
+
+/// Renders a conversation as the single prompt a cell receives.
+///
+/// One user message travels **verbatim**: it is the overwhelmingly common case, and wrapping it
+/// in a transcript would change what every cell is asked and therefore every measurement taken
+/// through this door. A longer conversation becomes a transcript that ends with the turn the
+/// model has to take.
+fn render(messages: &[(String, String)]) -> String {
+    if let [(role, text)] = messages
+        && role == "user"
+    {
+        return text.clone();
+    }
+    let mut prompt = String::new();
+    for (role, text) in messages {
+        let speaker = match role.as_str() {
+            "system" | "developer" => "System",
+            "assistant" => "Assistant",
+            "tool" => "Tool",
+            _ => "User",
+        };
+        prompt.push_str(speaker);
+        prompt.push_str(": ");
+        prompt.push_str(text);
+        prompt.push_str("\n\n");
+    }
+    prompt.push_str("Assistant:");
+    prompt
+}
+
+/// Parses the body of `POST /v1/chat/completions`.
+///
+/// # Errors
+/// A sentence for the caller when the body is not a chat request this node can serve.
+pub fn parse(body: &Value) -> Result<ChatRequest, String> {
+    let Some(object) = body.as_object() else {
+        return Err("the body has to be a JSON object".to_owned());
+    };
+    let Some(raw) = object.get("messages").and_then(Value::as_array) else {
+        return Err("`messages` is required and has to be a list".to_owned());
+    };
+    let mut messages: Vec<(String, String)> = Vec::with_capacity(raw.len());
+    for (index, message) in raw.iter().enumerate() {
+        let Some(role) = message.get("role").and_then(Value::as_str) else {
+            return Err(format!("messages[{index}] has no `role`"));
+        };
+        let text = content_text(message.get("content").unwrap_or(&Value::Null))
+            .map_err(|reason| format!("messages[{index}]: {reason}"))?;
+        if text.trim().is_empty() {
+            // An assistant turn that only called a tool has no text. It adds nothing to a prompt.
+            continue;
+        }
+        messages.push((role.to_owned(), text));
+    }
+    if messages.is_empty() {
+        return Err("`messages` carries no text to answer".to_owned());
+    }
+
+    let model_id = object
+        .get("model")
+        .and_then(Value::as_str)
+        .filter(|model| !asks_the_tissue(model))
+        .map(|model| model.trim().to_owned());
+    // `max_completion_tokens` is the current name and `max_tokens` the one most clients still
+    // send. A value beyond `u32` is clamped: the node applies its own ceiling afterwards.
+    let max_tokens = object
+        .get("max_completion_tokens")
+        .or_else(|| object.get("max_tokens"))
+        .and_then(Value::as_u64)
+        .map(|tokens| u32::try_from(tokens).unwrap_or(u32::MAX));
+    let stream = object
+        .get("stream")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+
+    Ok(ChatRequest {
+        prompt: render(&messages),
+        model_id,
+        max_tokens,
+        stream,
+    })
+}
+
+/// Wraps what the node answered in the standard chat shape.
+///
+/// Everything HECATE says about **how** the answer was produced —which cell served it, whether it
+/// was forwarded, how many were recruited, the quality note— travels under `hecate`, untouched.
+/// A standard client ignores the key; an operator reads in it what the tissue did.
+///
+/// `usage` is not published: the node knows how many tokens were generated and reports them under
+/// `hecate.tokens`, but it does not count the prompt's, and a `prompt_tokens: 0` would be a
+/// measurement nobody made.
+#[must_use]
+pub fn completion(answer: &Value, asked_model: &str, id: &str, created: u64) -> Value {
+    let text = answer.get("text").and_then(Value::as_str).unwrap_or("");
+    let model = answer
+        .get("model_id")
+        .and_then(Value::as_str)
+        .unwrap_or(asked_model);
+    let mut details = answer.clone();
+    if let Some(map) = details.as_object_mut() {
+        // The text is the message; carrying it twice doubles the body for nothing.
+        map.remove("text");
+        map.insert("asked_for".to_owned(), json!(asked_model));
+    }
+    json!({
+        "id": id,
+        "object": "chat.completion",
+        "created": created,
+        "model": model,
+        "choices": [{
+            "index": 0,
+            "message": { "role": "assistant", "content": text },
+            "finish_reason": "stop",
+        }],
+        "hecate": details,
+    })
+}
+
+/// Translates the node's error body into the standard one.
+///
+/// The standard nests `message`, `type` and `code` under `error`; clients read `error.message`
+/// and branch on the HTTP status. The node's own status is kept as `code`.
+#[must_use]
+pub fn error(status: u16, answer: &Value) -> Value {
+    let message = answer
+        .pointer("/error/message")
+        .and_then(Value::as_str)
+        .unwrap_or("the node could not serve the request");
+    let kind = if (400..500).contains(&status) {
+        "invalid_request_error"
+    } else {
+        "server_error"
+    };
+    json!({ "error": { "message": message, "type": kind, "code": status } })
+}
+
+/// Serializes a finished chat completion as server-sent events.
+///
+/// Two chunks and the terminator: the first carries the role and the whole text, the second
+/// closes the choice and carries the `hecate` details. See the module note on what this
+/// streaming is and is not.
+#[must_use]
+pub fn events(finished: &Value) -> String {
+    let text = finished
+        .pointer("/choices/0/message/content")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let head = |delta: Value, finish: Value| {
+        json!({
+            "id": finished.get("id").cloned().unwrap_or(Value::Null),
+            "object": "chat.completion.chunk",
+            "created": finished.get("created").cloned().unwrap_or(Value::Null),
+            "model": finished.get("model").cloned().unwrap_or(Value::Null),
+            "choices": [{ "index": 0, "delta": delta, "finish_reason": finish }],
+        })
+    };
+    let first = head(json!({ "role": "assistant", "content": text }), Value::Null);
+    let mut last = head(json!({}), json!("stop"));
+    if let Some(map) = last.as_object_mut() {
+        let mut details = finished.get("hecate").cloned().unwrap_or_else(|| json!({}));
+        if let Some(inner) = details.as_object_mut() {
+            inner.insert("incremental".to_owned(), json!(false));
+        }
+        map.insert("hecate".to_owned(), details);
+    }
+    format!("data: {first}\n\ndata: {last}\n\ndata: [DONE]\n\n")
+}
+
+/// The body of `GET /v1/models`.
+///
+/// `cells` is `(model, node)` for every cell this node can reach, itself included. The tissue is
+/// listed first under [`TISSUE_MODEL`]; each model appears once, with the nodes that serve it,
+/// because the caller chooses a model and the tissue chooses the node.
+#[must_use]
+pub fn models(cells: &[(String, String)], created: u64) -> Value {
+    let mut data = vec![json!({
+        "id": TISSUE_MODEL,
+        "object": "model",
+        "created": created,
+        "owned_by": "hecate",
+        "description": "the tissue: the node routes, recruits and composes across its cells",
+        "cells": cells.len(),
+    })];
+    let mut seen: Vec<&str> = Vec::new();
+    for (model, _) in cells {
+        if seen.contains(&model.as_str()) {
+            continue;
+        }
+        seen.push(model);
+        let nodes: Vec<&str> = cells
+            .iter()
+            .filter(|(other, _)| other == model)
+            .map(|(_, node)| node.as_str())
+            .collect();
+        data.push(json!({
+            "id": model,
+            "object": "model",
+            "created": created,
+            "owned_by": "hecate",
+            "served_by": nodes,
+        }));
+    }
+    json!({ "object": "list", "data": data })
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::*;
+
+    #[test]
+    fn one_user_message_travels_verbatim() {
+        let body =
+            json!({ "model": "hecate", "messages": [{ "role": "user", "content": "2+2?" }] });
+        let request = parse(&body).expect("a chat request");
+        assert_eq!(request.prompt, "2+2?");
+        assert_eq!(
+            request.model_id, None,
+            "`hecate` asks the tissue, not a model"
+        );
+        assert!(!request.stream);
+    }
+
+    #[test]
+    fn a_conversation_becomes_a_transcript_that_ends_on_the_models_turn() {
+        let body = json!({
+            "model": "qwen2.5-3b",
+            "max_tokens": 40,
+            "stream": true,
+            "messages": [
+                { "role": "system", "content": "Be brief." },
+                { "role": "user", "content": [{ "type": "text", "text": "Hi" }] },
+                { "role": "assistant", "content": "Hello." },
+                { "role": "user", "content": "And now?" },
+            ],
+        });
+        let request = parse(&body).expect("a chat request");
+        assert_eq!(
+            request.prompt,
+            "System: Be brief.\n\nUser: Hi\n\nAssistant: Hello.\n\nUser: And now?\n\nAssistant:"
+        );
+        assert_eq!(request.model_id.as_deref(), Some("qwen2.5-3b"));
+        assert_eq!(request.max_tokens, Some(40));
+        assert!(request.stream);
+    }
+
+    #[test]
+    fn the_current_name_of_the_token_bound_wins_and_a_huge_value_is_clamped() {
+        let body = json!({
+            "max_tokens": 5,
+            "max_completion_tokens": 9_000_000_000_u64,
+            "messages": [{ "role": "user", "content": "x" }],
+        });
+        assert_eq!(parse(&body).expect("request").max_tokens, Some(u32::MAX));
+    }
+
+    #[test]
+    fn a_part_that_is_not_text_is_refused_by_name_and_not_dropped() {
+        let body = json!({ "messages": [{ "role": "user", "content": [
+            { "type": "text", "text": "what is this?" },
+            { "type": "image_url", "image_url": { "url": "data:image/png;base64,AAAA" } },
+        ] }] });
+        let reason = parse(&body).expect_err("an image cannot be served yet");
+        assert!(reason.contains("image_url"), "{reason}");
+        assert!(reason.contains("messages[0]"), "{reason}");
+    }
+
+    #[test]
+    fn a_body_without_text_to_answer_is_refused() {
+        for body in [
+            json!([]),
+            json!({}),
+            json!({ "messages": [] }),
+            json!({ "messages": [{ "role": "user", "content": "   " }] }),
+            json!({ "messages": [{ "content": "no role" }] }),
+        ] {
+            assert!(parse(&body).is_err(), "{body} has nothing to answer");
+        }
+    }
+
+    #[test]
+    fn the_answer_keeps_what_the_tissue_did_under_its_own_key() {
+        let answer = json!({
+            "text": "4", "model_id": "llama-3.2-3b", "served_by": "cell-b", "tokens": 1,
+            "forwarded": true,
+        });
+        let wrapped = completion(&answer, TISSUE_MODEL, "chatcmpl-1", 7);
+        assert_eq!(wrapped["choices"][0]["message"]["content"], json!("4"));
+        assert_eq!(wrapped["choices"][0]["message"]["role"], json!("assistant"));
+        assert_eq!(
+            wrapped["model"],
+            json!("llama-3.2-3b"),
+            "the model that answered"
+        );
+        assert_eq!(wrapped["hecate"]["served_by"], json!("cell-b"));
+        assert_eq!(wrapped["hecate"]["asked_for"], json!(TISSUE_MODEL));
+        assert!(
+            wrapped["hecate"].get("text").is_none(),
+            "the text travels once"
+        );
+        assert!(
+            wrapped.get("usage").is_none(),
+            "no token count nobody measured"
+        );
+    }
+
+    #[test]
+    fn the_events_carry_the_text_then_close_and_say_they_are_not_incremental() {
+        let answer = json!({ "text": "hola", "model_id": "m", "served_by": "a" });
+        let stream = events(&completion(&answer, "m", "chatcmpl-9", 3));
+        let frames: Vec<&str> = stream.split("\n\n").filter(|f| !f.is_empty()).collect();
+        assert_eq!(frames.len(), 3, "{stream}");
+        assert_eq!(frames[2], "data: [DONE]");
+        let first: Value = serde_json::from_str(frames[0].trim_start_matches("data: ")).unwrap();
+        let last: Value = serde_json::from_str(frames[1].trim_start_matches("data: ")).unwrap();
+        assert_eq!(first["object"], json!("chat.completion.chunk"));
+        assert_eq!(first["choices"][0]["delta"]["content"], json!("hola"));
+        assert!(first["choices"][0]["finish_reason"].is_null());
+        assert_eq!(last["choices"][0]["finish_reason"], json!("stop"));
+        assert_eq!(last["hecate"]["incremental"], json!(false));
+        assert_eq!(last["hecate"]["served_by"], json!("a"));
+    }
+
+    #[test]
+    fn an_error_takes_the_standard_shape_and_keeps_the_status() {
+        let node = json!({ "error": { "status": 503, "message": "ingress saturado" } });
+        let translated = error(503, &node);
+        assert_eq!(translated["error"]["message"], json!("ingress saturado"));
+        assert_eq!(translated["error"]["type"], json!("server_error"));
+        assert_eq!(translated["error"]["code"], json!(503));
+        assert_eq!(
+            error(400, &json!({}))["error"]["type"],
+            json!("invalid_request_error")
+        );
+    }
+
+    #[test]
+    fn the_listing_names_the_tissue_first_and_each_model_once_with_its_nodes() {
+        let cells = vec![
+            ("llama-3.2-3b".to_owned(), "laptop".to_owned()),
+            ("qwen2.5-3b".to_owned(), "jetson".to_owned()),
+            ("llama-3.2-3b".to_owned(), "jetson".to_owned()),
+        ];
+        let listing = models(&cells, 1);
+        let data = listing["data"].as_array().expect("a list");
+        assert_eq!(data.len(), 3);
+        assert_eq!(data[0]["id"], json!(TISSUE_MODEL));
+        assert_eq!(data[0]["cells"], json!(3));
+        assert_eq!(data[1]["id"], json!("llama-3.2-3b"));
+        assert_eq!(data[1]["served_by"], json!(["laptop", "jetson"]));
+        assert_eq!(data[2]["served_by"], json!(["jetson"]));
+    }
+}

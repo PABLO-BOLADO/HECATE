@@ -13,7 +13,9 @@
 // puntuar esas veinte preguntas, así que no puede ser el juez del camino de la petición. Vive en
 // `mesh_quality`, fuera de este binario, para que `tests/rust/` pueda usarlo (fila 25); el binario
 // no lo importa en ninguna parte salvo en sus propios tests.
+mod ask;
 mod cableado;
+mod chat;
 mod ingress;
 mod par;
 mod tap;
@@ -103,6 +105,8 @@ async fn main() -> ExitCode {
 async fn run(args: &[String]) -> CliResult {
     match args.first().map(String::as_str) {
         Some("serve") => serve(&args[1..]).await,
+        Some("ask") => ask::ask(&args[1..]).await,
+        Some("tissue") => ask::tissue(&args[1..]).await,
         Some("orchestrate") => orchestrate(&args[1..]).await,
         Some("plan") => plan(&args[1..]),
         Some("swarm") => swarm(&args[1..]),
@@ -144,6 +148,8 @@ USO:
 
 SUBCOMANDOS:
   serve        Arranca un nodo del pipeline (control en Rust, datos por gRPC)
+  ask          Pregunta al tejido por cualquiera de sus nodos (--node URL o HECATE_NODE)
+  tissue       Lista lo que el tejido sirve, visto desde un nodo
   orchestrate  Levanta un clúster completo desde un fichero JSON de topología
   plan         Imprime el plan de reparto de una topología
   swarm        Planifica N pipelines concurrentes y decide el crecimiento

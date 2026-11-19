@@ -5706,6 +5706,27 @@ where
         }
     }
 
+    // The chat door is served before `dispatch` for the same reason as the tap: with
+    // `stream: true` its body is not a JSON value, it is a sequence of server-sent events.
+    if request.method == "POST" && ruta_y_query(&request.path).0 == crate::chat::CHAT_PATH {
+        let inicio = Instant::now();
+        let (status, body, as_events) = chat_completions(&request, state).await;
+        state.metricas.registrar(inicio.elapsed(), status);
+        if as_events {
+            write_body(
+                stream,
+                status,
+                reason_phrase(status),
+                "text/event-stream; charset=utf-8",
+                &crate::chat::events(&body),
+            )
+            .await?;
+        } else {
+            write_json(stream, status, reason_phrase(status), &body.to_string()).await?;
+        }
+        return Ok(());
+    }
+
     let (status, body) = dispatch(&request, state).await;
     let reason = reason_phrase(status);
     write_json(stream, status, reason, &body.to_string()).await?;
@@ -6034,6 +6055,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
     if request.method == "GET" && request.path == METRICS_AGGREGATE_PATH {
         return (200, state.metricas_agregadas().await);
     }
+    if request.method == "GET" && request.path == crate::chat::MODELS_PATH {
+        return (200, crate::chat::models(&state.cells(), unix_seconds()));
+    }
     if request.method != "POST" {
         return (405, error_body(405, "sólo se admite POST").1);
     }
@@ -6084,6 +6108,85 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
     let (status, cuerpo) = completions(request, state).await;
     state.metricas.registrar(inicio.elapsed(), status);
     (status, cuerpo)
+}
+
+impl IngressState {
+    /// Every cell this node can ask, as `(model, node)`: itself if it has an engine, then each
+    /// known peer that announces an ingress and a model.
+    ///
+    /// It is what `GET /v1/models` publishes. It reads the same registry [`Self::build_registry`]
+    /// routes on, so the listing cannot name a model the router would not find.
+    #[must_use]
+    pub fn cells(&self) -> Vec<(String, String)> {
+        let mut cells = Vec::new();
+        if self.backend.is_some() {
+            cells.push((self.model.clone(), self.node_id.clone()));
+        }
+        if let Ok(nodes) = self.registry.snapshot() {
+            for node in nodes {
+                if node.node_id == self.node_id || !node.capacities.contains_key(INGRESS_PORT_KEY) {
+                    continue;
+                }
+                for model in &node.local_models {
+                    cells.push((model.clone(), node.node_id.clone()));
+                }
+            }
+        }
+        cells
+    }
+}
+
+/// Seconds since the Unix epoch, for the `created` field of the chat API.
+fn unix_seconds() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs())
+}
+
+/// Serves `POST /v1/chat/completions`: the tissue asked as one model (see [`crate::chat`]).
+///
+/// Returns the status, the body and whether the caller asked for server-sent events. The request
+/// becomes a [`PromptRequest`] and takes **the same path** as `/v1/completions` —routing,
+/// recruiting, aggregation, scoring, review—: this is a second door into the same house, not a
+/// second house.
+async fn chat_completions(
+    request: &HttpRequest,
+    state: &Arc<IngressState>,
+) -> (u16, serde_json::Value, bool) {
+    let raw: serde_json::Value = match serde_json::from_slice(&request.body) {
+        Ok(value) => value,
+        Err(error) => {
+            let (status, body) = error_body(400, &format!("invalid JSON: {error}"));
+            return (status, crate::chat::error(status, &body), false);
+        }
+    };
+    let chat = match crate::chat::parse(&raw) {
+        Ok(chat) => chat,
+        Err(reason) => {
+            let (status, body) = error_body(400, &reason);
+            return (status, crate::chat::error(status, &body), false);
+        }
+    };
+    let asked = chat
+        .model_id
+        .clone()
+        .unwrap_or_else(|| crate::chat::TISSUE_MODEL.to_owned());
+    let parsed = PromptRequest {
+        prompt: chat.prompt,
+        model_id: chat.model_id,
+        max_tokens: chat.max_tokens,
+        ..PromptRequest::default()
+    };
+    let (status, answer) = completar_y_registrar(parsed, state).await;
+    if status != 200 {
+        return (status, crate::chat::error(status, &answer), false);
+    }
+    let id = format!("chatcmpl-{}-{}", state.node_id(), next_request_sequence());
+    (
+        200,
+        crate::chat::completion(&answer, &asked, &id, unix_seconds()),
+        chat.stream,
+    )
 }
 
 /// Atiende `POST /v1/completions`, ya comprobados el método y la ruta.
