@@ -113,6 +113,8 @@ pub struct TissueLedger {
     pub in_hand: AtomicU64,
     /// Whose turn it is when a request is put to one cell.
     pub turn: AtomicU64,
+    /// How many requests each cell has in hand because this node put them to it alone.
+    pub busy: std::sync::Mutex<std::collections::BTreeMap<String, u64>>,
     /// What is known of each cell from answers that were checked against a reference, by
     /// `(node, model, niche)`. The niche `""` is every task, whatever its niche.
     ///
@@ -123,6 +125,43 @@ pub struct TissueLedger {
     /// Where what was checked is kept between runs (`--tissue-memory`). `None`: it is forgotten
     /// when the node stops.
     pub memory: Option<std::path::PathBuf>,
+}
+
+/// One request a cell was given alone: counted against the cell until it is dropped.
+struct GivenTo<'a> {
+    ledger: &'a TissueLedger,
+    node: String,
+}
+
+impl<'a> GivenTo<'a> {
+    fn new(ledger: &'a TissueLedger, node: &str) -> Self {
+        *ledger
+            .busy
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry(node.to_owned())
+            .or_default() += 1;
+        Self {
+            ledger,
+            node: node.to_owned(),
+        }
+    }
+}
+
+impl Drop for GivenTo<'_> {
+    fn drop(&mut self) {
+        let mut busy = self
+            .ledger
+            .busy
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(count) = busy.get_mut(&self.node) {
+            *count = count.saturating_sub(1);
+            if *count == 0 {
+                busy.remove(&self.node);
+            }
+        }
+    }
 }
 
 /// One request the tissue has in hand: counted on entering, discounted when dropped.
@@ -667,6 +706,11 @@ impl IngressState {
             "min_cells": self.tissue_policy.min_cells,
             "relative_floor": self.tissue_policy.relative_floor,
             "spread_after": self.tissue_spread_after,
+            "in_hand_by_cell": *self
+                .tissue_ledger
+                .busy
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
             "doubt": self.tissue_doubt,
             "ledger": self.tissue_ledger.to_json(),
             "memory": self
@@ -1001,13 +1045,48 @@ impl IngressState {
         let recruitment = if spread {
             held.clone_from(&recruitment.proposers);
             TissueLedger::add(&self.tissue_ledger.spread_under_load, 1);
-            let turn = self.tissue_ledger.turn.fetch_add(1, Ordering::Relaxed);
-            let one = tissue::spread(recruitment, usize::try_from(turn).unwrap_or(0));
+            // To the cell with the fewest requests in hand, and by turn among those that tie.
+            //
+            // By turn alone, a cell three times slower than the other was given half of the
+            // work: measured on two real engines sharing one accelerator, the slow one held
+            // every second request and set the pace of the tissue. A cell that is slow keeps
+            // its requests longer, has more in hand, and is given fewer.
+            let turn = usize::try_from(self.tissue_ledger.turn.fetch_add(1, Ordering::Relaxed))
+                .unwrap_or(0);
+            let count = recruitment.proposers.len();
+            let position = {
+                let busy = self
+                    .tissue_ledger
+                    .busy
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                (0..count)
+                    .map(|offset| (turn + offset) % count)
+                    .min_by_key(|position| {
+                        cells
+                            .get(recruitment.proposers[*position])
+                            .and_then(|cell| busy.get(&cell.node))
+                            .copied()
+                            .unwrap_or(0)
+                    })
+                    .unwrap_or(0)
+            };
+            let one = tissue::spread(recruitment, position);
             held.retain(|index| !one.proposers.contains(index));
             one
         } else {
             recruitment
         };
+        // Counted against the cell from here to the end of the request.
+        let _given = spread
+            .then(|| {
+                recruitment
+                    .proposers
+                    .first()
+                    .and_then(|index| cells.get(*index))
+            })
+            .flatten()
+            .map(|cell| GivenTo::new(&self.tissue_ledger, &cell.node));
 
         // 1 · every recruited cell proposes, at once. The tissue stops waiting when the cells
         // still to answer cannot change which answer is taken. A request that carries the right

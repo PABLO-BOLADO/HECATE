@@ -1196,3 +1196,73 @@ async fn the_tissue_still_answers_when_the_cell_held_in_reserve_is_gone() {
         );
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_busy_tissue_gives_a_slow_cell_fewer_requests_than_a_fast_one() {
+    // One cell does not answer until released; the other answers at once.
+    let slow = servidor_falso_que_contesta("b", true, "42".to_owned()).await;
+    let fast = servidor_falso_que_contesta("c", false, "42".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-spread-after",
+            "0",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", slow.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", fast.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let asked = |fake: &ServidorFalso| fake.cuerpos("/v1/completions").len();
+    let ingress = nodo.ingress;
+    let ask = move || {
+        tokio::spawn(async move {
+            completar(
+                ingress,
+                &serde_json::json!({ "prompt": "How many?" }),
+                PLAZO,
+            )
+            .await
+        })
+    };
+    // Requests are sent until one is in the hands of the slow cell and stays there.
+    let mut pending = Vec::new();
+    for _ in 0..4 {
+        pending.push(ask());
+        for _ in 0..200 {
+            if asked(&slow) >= 1 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        if asked(&slow) >= 1 {
+            break;
+        }
+    }
+    assert_eq!(asked(&slow), 1, "the slow cell holds one request");
+    let before = asked(&fast);
+
+    // Six more while it is held: every one goes to the cell that has nothing in hand.
+    for _ in 0..6 {
+        let (estado, valor) = ask().await.expect("join").expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(valor["served_by"], serde_json::json!("c"), "{valor}");
+    }
+    assert_eq!(
+        (asked(&slow), asked(&fast) - before),
+        (1, 6),
+        "BY TURN: the cell that was still busy was handed more work"
+    );
+    slow.soltar();
+    for held in pending {
+        let (estado, valor) = held.await.expect("join").expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+}
