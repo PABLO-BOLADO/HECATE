@@ -27,9 +27,9 @@ step it skips is always the one that was needed.**
 | fase | tickets | work | est. h | real h | sha | preflight (ms) |
 | --- | --- | --- | ---: | ---: | --- | ---: |
 | **Fase 0** | 6 | open without believing anything: inventory, frozen capacity, sealed predictions, ledger | 5 | 0.01 | `4858c41` | 3222 |
-| **Fase 1** | 6 | the formula reads the round from the tree: derived round, constant removed, age republished | 6 | 0.0 | | |
-| **Fase 2** | 6 | no axis enters by omission: capability and versatility artifacts declare the flag, absence is red | 6 | 0.0 | | |
-| **Fase 3** | 6 | the 0,08 charged with a retired judge: audit, rewire to round 102, publish the drop | 6 | 0.0 | | |
+| **Fase 1** | 6 | the formula reads the round from the tree: derived round, constant removed, age republished | 6 | 0.9 | `c69c892` | 3105 |
+| **Fase 2** | 6 | no axis enters by omission: capability and versatility artifacts declare the flag, absence is red | 6 | 0.7 | `622e56d` | 3289 |
+| **Fase 3** | 6 | the 0,08 charged with a retired judge: audit, rewire to round 102, publish the drop | 6 | 1.1 | `b23dc26` | 3347 |
 | **Fase 4** | 5 | the item that counts machines, not documents: tuple by `uname -a`, source names only real files | 4 | 0.0 | | |
 | **Fase 5** | 7 | the document a new agent reads: rewrite, step 196, its red, the shape, `docs/verify.md` | 8 | 0.0 | | |
 | **Fase 6** | 6 | superseded, orphan and the split: reasons, frozen artifacts, reusable ledger, the nine open items | 6 | 0.0 | | |

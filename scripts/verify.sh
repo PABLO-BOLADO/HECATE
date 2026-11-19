@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=194
+STEP_TOTAL=195
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -2152,6 +2152,17 @@ if ! regla_con_hueco instrumento-retirado \
   "ningun item cobra con un juez retirado, y la remedicion cita intervalo y veredicto" \
   "declarada con su comando: python scripts/check-rules.py --solo-instrumento-retirado"; then
   die "una cifra se cobra con un instrumento retirado, o la remedicion no cita su intervalo"
+fi
+
+# R215 · el item de maquinas cuenta maquinas, no documentos. La prueba copia un documento con un
+# `uname -a` real en un directorio temporal y exige que el recuento **no** suba: es lo que separa
+# un recuento de hardware de un recuento de ficheros, y por eso el paso no se conforma con leer el
+# JSON de hoy.
+section "el item de maquinas cuenta maquinas, no documentos (R215)"
+if ! regla_con_hueco maquina-cuenta-maquinas \
+  "copiar un documento con el mismo uname -a no sube el recuento, y la fuente solo nombra ficheros que existen" \
+  "declarada con su comando: python scripts/check-rules.py --solo-maquina-cuenta-maquinas"; then
+  die "nodos_fisicos cuenta documentos, la fuente nombra un fichero inexistente, o copiar no sube"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

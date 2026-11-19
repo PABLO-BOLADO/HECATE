@@ -552,3 +552,130 @@ def test_los_tres_casos_del_flag_en_una_sola_funcion() -> None:
     assert ausente == 0.0
     assert "eje-x.json" in fuente
     assert "entra_en_la_formula" in fuente
+
+
+# --------------------------------------------------------------------------------------------
+# R215 · el item de maquinas cuenta maquinas, no documentos (ADR 0268)
+# --------------------------------------------------------------------------------------------
+
+#: Dos salidas reales de `uname -a`, con sus dos maquinas distintas. La de la Jetson es la forma
+#: que publica el kernel de Tegra; la del portatil, la de un Windows con WSL. Ninguna lleva la
+#: version completa: al parser le basta `Linux <hostname> <release> ... <machine> ...`, y una linea
+#: recortada sigue siendo una salida real, que es lo que R10 exige distinguir de una inventada.
+UNAME_ORIN = "Linux orin 5.10.104-tegra #1 SMP PREEMPT aarch64 aarch64 aarch64 GNU/Linux"
+UNAME_LAPTOP = "Linux thinkpad 6.6.87.2-microsoft-standard-WSL2 #1 SMP x86_64 GNU/Linux"
+
+
+def test_dos_documentos_de_la_misma_maquina_cuentan_una(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """La clave es la tupla `(hostname, machine)`: el mismo `uname -a` en dos ficheros es un nodo.
+
+    Es el defecto que R215 cierra. Antes, copiar la linea en un segundo documento subia la cifra
+    sin que existiera una segunda placa — R10 por la puerta de atras.
+    """
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "OPERACIONES", tmp_path)
+    monkeypatch.setattr(modulo, "DOCUMENTOS_DE_PLACA", ("a.md", "b.md"))
+    (tmp_path / "a.md").write_text(f"# placa\n\n{UNAME_ORIN}\n", encoding="utf-8")
+    (tmp_path / "b.md").write_text(f"# copia\n\n{UNAME_ORIN}\n", encoding="utf-8")
+
+    censo = modulo.censo_de_maquinas()
+    assert censo["documentos"] == 2
+    assert censo["documentadas"] == 1
+    # 1 documentada + esta maquina, donde corre la puerta.
+    assert censo["maquinas"] == 2
+
+
+def test_dos_maquinas_distintas_cuentan_dos(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Dos `uname -a` con hostname distinto son dos placas, y se ven en el detalle."""
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "OPERACIONES", tmp_path)
+    monkeypatch.setattr(modulo, "DOCUMENTOS_DE_PLACA", ("a.md", "b.md"))
+    (tmp_path / "a.md").write_text(UNAME_ORIN, encoding="utf-8")
+    (tmp_path / "b.md").write_text(UNAME_LAPTOP, encoding="utf-8")
+
+    censo = modulo.censo_de_maquinas()
+    assert censo["maquinas"] == 3
+    assert censo["detalle"] == [("orin", "aarch64"), ("thinkpad", "x86_64")]
+
+
+def test_un_documento_que_dice_pendiente_no_cuenta(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Un documento que promete la salida y no la trae vale cero, no uno (R10, R15).
+
+    Es el estado real de `jetson-formateado.md`: la placa no se ha formateado y el fichero lo dice.
+    """
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "OPERACIONES", tmp_path)
+    monkeypatch.setattr(modulo, "DOCUMENTOS_DE_PLACA", ("jetson.md",))
+    (tmp_path / "jetson.md").write_text(
+        "# pendiente\n\n| `uname -a` del Orin | la placa no se ha formateado |\nuname -a\n",
+        encoding="utf-8",
+    )
+
+    censo = modulo.censo_de_maquinas()
+    assert censo["documentos"] == 0
+    assert censo["maquinas"] == 1
+
+
+def test_un_uname_inventado_no_cuenta(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Una linea sin hostname no es una salida: `Linux aarch64 GNU/Linux` es una plantilla.
+
+    Sin esta comprobacion, escribir los dos campos que uno recuerda subiria la cifra, y el check
+    no distinguiria «documentado» de «inventado».
+    """
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "OPERACIONES", tmp_path)
+    monkeypatch.setattr(modulo, "DOCUMENTOS_DE_PLACA", ("a.md",))
+    (tmp_path / "a.md").write_text(
+        "Linux aarch64 GNU/Linux\nLinux <hostname> 6.1.0 #1 SMP x86_64 GNU/Linux\n",
+        encoding="utf-8",
+    )
+
+    assert modulo.maquinas_de_un_documento((tmp_path / "a.md").read_text(encoding="utf-8")) == set()
+    assert modulo.censo_de_maquinas()["maquinas"] == 1
+
+
+def test_la_fuente_nombra_solo_lo_que_existe(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """La fuente se construye: el candidato ausente se dice ausente, no se lista como fuente.
+
+    El defecto del ADR 0268 es que la fuente publicaba `laptop-formateado.md`, un fichero que no
+    estaba en el arbol: quien la leia no podia distinguir un candidato de una medicion.
+    """
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "OPERACIONES", tmp_path)
+    monkeypatch.setattr(modulo, "DOCUMENTOS_DE_PLACA", ("a.md", "fantasma.md"))
+    (tmp_path / "a.md").write_text(UNAME_ORIN, encoding="utf-8")
+
+    fuente = str(modulo.censo_de_maquinas()["fuente"])
+    assert "a.md" in fuente
+    assert "candidatos ausentes: fantasma.md" in fuente
+    # El ausente aparece **solo** en la lista de ausentes, nunca como documento medido.
+    assert fuente.index("a.md") < fuente.index("ausentes")
+
+
+def test_nodos_fisicos_devuelve_maquinas_y_no_documentos(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`nodos_fisicos()` es la lectura que hace la formula, y tiene que ser `maquinas`.
+
+    El test fija el contrato entre las dos funciones: si alguien vuelve a contar documentos en la
+    que la formula lee, los dos numeros se separan y este test lo dice. Con el mismo `uname -a`
+    copiado en dos ficheros, `documentos` vale 2 y `nodos_fisicos()` sigue valiendo 2 (una placa
+    mas esta), no 3.
+    """
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "OPERACIONES", tmp_path)
+    monkeypatch.setattr(modulo, "DOCUMENTOS_DE_PLACA", ("a.md", "b.md"))
+    (tmp_path / "a.md").write_text(UNAME_ORIN, encoding="utf-8")
+    (tmp_path / "b.md").write_text(UNAME_ORIN, encoding="utf-8")
+
+    censo = modulo.censo_de_maquinas()
+    assert censo["documentos"] == 2
+    assert modulo.nodos_fisicos() == censo["maquinas"] == 2

@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -128,6 +127,16 @@ INTERFAZ_FICHERO: dict[str, str] = {
 INTERFACES_EXIGIDAS = tuple(INTERFAZ_FICHERO)
 #: Nodos físicos que la visión a corto plazo declara.
 NODOS_OBJETIVO = 3
+
+#: Los valores que un `uname -a` real puede publicar en su campo `machine`, mientras este proyecto
+#: siga siendo de dos arquitecturas. Si algun dia aparece una tercera, entra aqui y su documento
+#: empieza a contar: lo que **no** puede pasar es que una linea inventada se cuele en la lista.
+MAQUINAS_DE_UN_UNAME: tuple[str, ...] = ("aarch64", "x86_64")
+
+#: Los documentos donde una placa puede dejar su `uname -a`. **Se declaran todos los candidatos,
+#: existan o no**, porque un candidato ausente es informacion util («el de la laptop no esta») y un
+#: candidato inventado en la fuente es lo contrario: la prueba de que nadie lo abrio.
+DOCUMENTOS_DE_PLACA: tuple[str, ...] = ("jetson-formateado.md", "laptop-formateado.md")
 
 #: Bancos compuestos que cuentan para `tareas_compuestas_resueltas` (R67, ADR 0092).
 #:
@@ -430,8 +439,11 @@ PROCEDENCIA: dict[str, Procedencia] = {
         instrumento="arbol de fuentes: impl TransportStream por interfaz",
     ),
     "nodos_fisicos": Procedencia(
-        ronda_de_medicion=90,
-        instrumento="uname -a real documentado por placa (R15)",
+        ronda_de_medicion=103,
+        instrumento=(
+            "recuento de maquinas por la tupla (hostname, machine) del `uname -a` real "
+            "documentado, mas esta maquina; dos documentos de la misma placa cuentan una (R215)"
+        ),
     ),
     "tokens_por_tarea": Procedencia(
         ronda_de_medicion=94,
@@ -1425,19 +1437,97 @@ def interfaces_presentes() -> list[str]:
     return presentes
 
 
-def nodos_fisicos() -> int:
-    """Placas con un `uname -a` real documentado, mas esta maquina.
+def maquinas_de_un_documento(texto: str) -> set[tuple[str, str]]:
+    """Las maquinas que un documento documenta, como tuplas `(hostname, machine)` del `uname -a`.
 
-    Una placa cuenta si su documento de operaciones guarda la salida literal de `uname -a`. Un
-    documento que dice «pendiente» no cuenta: la Regla 15 prohibe dar por medido lo que no se midio.
+    # El defecto que cierra (R215, ADR 0268)
+
+    La version anterior contaba **documentos**: cualquier fichero con una linea que empezara por
+    `Linux` y contuviera `aarch64` o `x86_64` sumaba un nodo. Dos consecuencias, las dos medidas:
+    copiar la linea en un segundo documento subia la cifra sin comprar una placa (R10 por la puerta
+    de atras), y dos documentos de la misma maquina contaban dos.
+
+    # Que exige una linea para contar
+
+    1. Empieza por `Linux` y trae **hostname** y **release** — un `uname -a` de verdad, no una
+       frase que mencione el kernel.
+    2. El hostname no puede ser el propio nombre de la maquina: `Linux aarch64 GNU/Linux` es la
+       forma que toma un `uname -a` **inventado** cuando alguien escribe los dos campos que
+       recuerda, y ese caso tiene que ser cero, no uno.
+    3. El token de maquina tiene que ser uno de `MAQUINAS_DE_UN_UNAME`, y tiene que venir
+       **despues** del release: en un `uname -a` real, `machine` es el penultimo campo, no el
+       segundo.
     """
-    nodos = 1  # esta maquina, donde corre la puerta
-    patron = re.compile(r"^\s*Linux \S+ \S+ .*(aarch64|x86_64)", re.MULTILINE)
-    for nombre in ("jetson-formateado.md", "laptop-formateado.md"):
+    encontradas: set[tuple[str, str]] = set()
+    for linea in texto.splitlines():
+        limpia = linea.strip()
+        if not limpia.startswith("Linux "):
+            continue
+        campos = limpia.split()
+        if len(campos) < 4:  # `Linux host release machine` es el minimo real
+            continue
+        hostname, release = campos[1], campos[2]
+        maquina = next((c for c in reversed(campos[3:]) if c in MAQUINAS_DE_UN_UNAME), None)
+        if maquina is None:
+            continue
+        # El hostname de una maquina real no se llama como su arquitectura, y no lleva los
+        # marcadores de plantilla que deja quien escribe un ejemplo en vez de una salida.
+        if hostname in MAQUINAS_DE_UN_UNAME or set(hostname) & set("<>{}$*") or "..." in hostname:
+            continue
+        if not release or release == maquina:
+            continue
+        encontradas.add((hostname, maquina))
+    return encontradas
+
+
+def censo_de_maquinas() -> dict[str, object]:
+    """Cuantas maquinas documenta el arbol, y cuantos documentos lo hacen (R215).
+
+    Publica **dos** numeros porque son dos cosas distintas y confundirlas es el defecto: `maquinas`
+    es lo que lee la formula, `documentos` es cuantos ficheros traen una linea valida. La `fuente`
+    se construye con los tres datos y **solo nombra los ficheros que existen**; los candidatos
+    ausentes se dicen ausentes.
+    """
+    documentos_con_linea: list[str] = []
+    maquinas: set[tuple[str, str]] = set()
+    ausentes: list[str] = []
+    for nombre in DOCUMENTOS_DE_PLACA:
         ruta = OPERACIONES / nombre
-        if ruta.is_file() and patron.search(ruta.read_text(encoding="utf-8")):
-            nodos += 1
-    return nodos
+        if not ruta.is_file():
+            ausentes.append(nombre)
+            continue
+        del_documento = maquinas_de_un_documento(ruta.read_text(encoding="utf-8"))
+        if del_documento:
+            documentos_con_linea.append(nombre)
+            maquinas |= del_documento
+    # Esta maquina, donde corre la puerta: es un nodo real aunque no tenga documento, y es el
+    # unico que el proyecto puede afirmar sin pedirle nada a nadie.
+    total = 1 + len(maquinas)
+    fuente = (
+        f"{total} maquina(s) · esta + {len(maquinas)} documentada(s) en "
+        f"{len(documentos_con_linea)} documento(s) con uname -a"
+    )
+    if documentos_con_linea:
+        fuente += " (" + ", ".join(documentos_con_linea) + ")"
+    fuente += " · candidatos ausentes: " + (", ".join(ausentes) if ausentes else "ninguno")
+    return {
+        "maquinas": total,
+        "documentadas": len(maquinas),
+        "documentos": len(documentos_con_linea),
+        "detalle": sorted(maquinas),
+        "ausentes": ausentes,
+        "fuente": fuente,
+    }
+
+
+def nodos_fisicos() -> int:
+    """Las maquinas del proyecto: esta, mas las que tengan un `uname -a` real documentado.
+
+    Cuenta **maquinas** y no documentos (R215): dos documentos de la misma placa, o el mismo
+    documento copiado, dan el mismo numero. Un documento que dice «pendiente» no aporta ninguna
+    tupla, asi que no suma: la Regla 15 prohibe dar por medido lo que no se midio.
+    """
+    return int(str(censo_de_maquinas()["maquinas"]))
 
 
 def recuento_de_tickets() -> dict:
@@ -1513,7 +1603,9 @@ def calcular() -> list[Item]:
         ),
         "nodos_fisicos": (
             nodos_fisicos() / NODOS_OBJETIVO,
-            "docs/operations/jetson-formateado.md + laptop-formateado.md (uname -a real)",
+            # La fuente se **construye**: escrita a mano nombraba `laptop-formateado.md`, que no
+            # existe, y esa es la prueba de que nadie la abrio (R215.3, ADR 0268).
+            str(censo_de_maquinas()["fuente"]),
         ),
         "tokens_por_tarea": (
             estado_por_meta(float(activa["tokens"]), META_TOKENS),

@@ -25,6 +25,7 @@ sin anadir no se revisa, y eso se declara en vez de disimularse.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import pathlib
@@ -33,6 +34,7 @@ import runpy
 import shutil
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from collections import Counter
 from itertools import pairwise
@@ -11372,6 +11374,160 @@ COMPROBACIONES_RETIRADA_EN_EL_ARTEFACTO_R213 = (
 COMPROBACIONES_INSTRUMENTO_RETIRADO_R214 = (
     ("regla 214 · el instrumento retirado", _instrumento_retirado),
 )
+
+
+def _recuento_de_maquinas(carpeta: Path, documentos: tuple[str, ...]) -> tuple[int, int, int]:
+    """Cuenta con la **misma funcion** que la formula, sobre una carpeta cualquiera.
+
+    Devuelve `(nodos_fisicos, maquinas, documentos)`. Los **tres** numeros, y no solo el primero,
+    porque el defecto que R215 cierra se esconde justo en la diferencia: `nodos_fisicos` es lo que
+    la formula cobra y `documentos` es lo que contaba antes. Un helper que devolviera solo
+    `nodos_fisicos` daria verde sobre una implementacion que siguiera contando ficheros, porque el
+    check no tendria con que compararlo — medido: la primera version de esta regla se quedo en
+    verde al inyectarle exactamente ese defecto.
+
+    Se importa el script como modulo en vez de copiar su parser: una copia del criterio dentro del
+    check mediria la copia, y el dia que la formula cambie el check seguiria de acuerdo consigo
+    mismo. Es lo que hace `tests/python/test_capacity.py`, y funciona porque el script no ejecuta
+    nada al importarse.
+    """
+    especificacion = importlib.util.spec_from_file_location(
+        "compute_capacity_r215", RAIZ / "scripts" / "compute-capacity.py"
+    )
+    if especificacion is None or especificacion.loader is None:
+        return (0, 0, 0)
+    modulo = importlib.util.module_from_spec(especificacion)
+    # `dataclasses` exige el modulo en `sys.modules` **antes** de ejecutarlo, o revienta buscando
+    # `cls.__module__` en el diccionario de modulos cargados. Medido: sin esta linea, la regla
+    # muere con `AttributeError: 'NoneType' object has no attribute '__dict__'` dentro de
+    # `dataclasses._is_type`, un error que no menciona ni el check ni el fichero.
+    sys.modules["compute_capacity_r215"] = modulo
+    especificacion.loader.exec_module(modulo)
+    modulo.OPERACIONES = carpeta
+    modulo.DOCUMENTOS_DE_PLACA = documentos
+    censo = modulo.censo_de_maquinas()
+    return (
+        int(str(modulo.nodos_fisicos())),
+        int(str(censo["maquinas"])),
+        int(str(censo["documentos"])),
+    )
+
+
+def _maquina_cuenta_maquinas() -> bool:
+    """R215: the item counts machines, not documents; its source names only real files.
+
+    # El defecto que cierra
+
+    `nodos_fisicos()` devolvia `1 + numero de documentos de operaciones con una linea de uname`.
+    Dos consecuencias, las dos medidas en el arbol: `docs/operations/laptop-formateado.md` **no
+    existe** y la fuente publicada lo nombraba igualmente, y copiar la linea en un segundo
+    documento subia la cifra sin comprar una placa — R10 por la puerta de atras.
+
+    # Que se comprueba, y por que se comprueba con una copia
+
+    1. La fuente publica cuantas maquinas estan **documentadas**, para que el recuento de maquinas
+       se pueda distinguir del recuento de ficheros (R215.2).
+    2. **Copiar el documento en un segundo fichero no sube el recuento.** Es la comprobacion que
+       convierte la regla en una medicion: se copia en un directorio temporal y se recalcula con la
+       misma funcion. Un check que solo leyera el JSON de hoy estaria de acuerdo con cualquier
+       implementacion, incluida la rota.
+    3. La fuente **solo nombra ficheros que existen**: cada nombre de antes del marcador de
+       ausentes tiene que estar en disco, y cada nombre de despues no puede estar.
+
+    # Por que la copia va a un directorio temporal
+
+    El arbol lo comparten dos sesiones y R93 prohibe tocarlo mientras corre la puerta. La regla mide
+    la **funcion**, no el estado del repositorio en ese instante.
+    """
+    proceso = subprocess.run(
+        [sys.executable, str(RAIZ / "scripts" / "compute-capacity.py"), "--json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        cwd=RAIZ,
+        check=False,
+    )
+    if proceso.returncode != 0:
+        return _falla("regla 215", "compute-capacity.py --json no corre", [])
+    datos = json.loads(proceso.stdout)
+    item = next((i for i in datos["items"] if i["clave"] == "nodos_fisicos"), None)
+    if item is None:
+        return _falla("regla 215", "la formula no publica `nodos_fisicos`", [])
+
+    problemas: list[str] = []
+    fuente = str(item["fuente"])
+    antes, _, despues = fuente.partition("ausentes:")
+    problemas.extend(
+        f"la fuente de `nodos_fisicos` nombra `{nombre}`, que no existe en "
+        "docs/operations/ y no esta declarado como ausente (R215.3)"
+        for nombre in re.findall(r"[A-Za-z0-9_.-]+\.md", antes)
+        if not (RAIZ / "docs" / "operations" / nombre).is_file()
+    )
+    problemas.extend(
+        f"la fuente de `nodos_fisicos` declara ausente `{nombre}`, que si existe (R215.3)"
+        for nombre in re.findall(r"[A-Za-z0-9_.-]+\.md", despues)
+        if (RAIZ / "docs" / "operations" / nombre).is_file()
+    )
+    if "documentada" not in fuente:
+        problemas.append(
+            "la fuente de `nodos_fisicos` no publica cuantas maquinas estan documentadas, asi que "
+            "no se puede distinguir un recuento de maquinas de un recuento de ficheros (R215.2)"
+        )
+
+    # La prueba se hace sobre un **fixture**: un documento con un `uname -a` real escrito en un
+    # directorio temporal. No en el arbol, por dos motivos. El primero es R10: un documento con una
+    # salida de placa que no existe seria exactamente lo que la regla prohibe, y escribirlo en
+    # `docs/operations/` seria convertir el check en el defecto. El segundo es que hoy **ningun**
+    # documento del arbol trae una linea valida, asi que copiar el de la Jetson no cambiaria nada y
+    # la prueba pasaria sin medir — medido: la primera version copiaba ese fichero y se quedaba
+    # verde con el defecto inyectado.
+    fixture = (
+        "# placa de prueba\n\n"
+        "Linux orin 5.10.104-tegra #1 SMP PREEMPT aarch64 aarch64 aarch64 GNU/Linux\n"
+    )
+    with tempfile.TemporaryDirectory() as temporal:
+        carpeta = Path(temporal)
+        (carpeta / "una-placa.md").write_text(fixture, encoding="utf-8")
+        antes_de_copiar = _recuento_de_maquinas(carpeta, ("una-placa.md",))
+        (carpeta / "copia-de-la-misma-placa.md").write_text(fixture, encoding="utf-8")
+        despues_de_copiar = _recuento_de_maquinas(
+            carpeta, ("una-placa.md", "copia-de-la-misma-placa.md")
+        )
+        nodos, maquinas, documentos = despues_de_copiar
+        # (2a) La lectura que la formula cobra tiene que ser el recuento de maquinas. Si alguien
+        # hace que `nodos_fisicos()` cuente documentos, aqui se ve: `documentos` vale 2 y
+        # `maquinas` 1, y los dos numeros se separan.
+        if nodos != maquinas:
+            problemas.append(
+                f"`nodos_fisicos()` devuelve {nodos} y el censo dice {maquinas} maquinas "
+                f"({documentos} documentos): la formula no cobra el recuento de maquinas (R215.1)"
+            )
+        if despues_de_copiar[0] > antes_de_copiar[0]:
+            problemas.append(
+                f"copiar un documento con el mismo `uname -a` sube `nodos_fisicos` de "
+                f"{antes_de_copiar[0]} a {despues_de_copiar[0]}: el item cuenta documentos "
+                "(R215.1)"
+            )
+        if documentos != 2:  # los dos ficheros del fixture, ni uno ni tres
+            problemas.append(
+                f"el censo no ve los dos documentos del fixture (vio {documentos}): la prueba no "
+                "esta midiendo lo que cree medir (R215)"
+            )
+
+    if problemas:
+        return _falla("regla 215", "el item de maquinas cuenta documentos", problemas)
+    print(
+        "  . regla 215: `nodos_fisicos` cuenta maquinas; copiar el documento no sube y la fuente "
+        "solo nombra ficheros que existen"
+    )
+    return True
+
+
+COMPROBACIONES_MAQUINA_CUENTA_MAQUINAS_R215 = (
+    ("regla 215 · el item de maquinas", _maquina_cuenta_maquinas),
+)
 COMPROBACIONES_POOL_DOCUMENTADO = (("el pool y su documento", _pool_documentado),)
 COMPROBACIONES_CONFIANZA_EN_EL_CONTRATO = (
     ("la confianza en el contrato", _confianza_en_el_contrato),
@@ -12027,6 +12183,10 @@ def main() -> int:
         "--solo-instrumento-retirado": (
             COMPROBACIONES_INSTRUMENTO_RETIRADO_R214,
             "una cifra se cobra con el instrumento vigente · ADR 0266 (R214)",
+        ),
+        "--solo-maquina-cuenta-maquinas": (
+            COMPROBACIONES_MAQUINA_CUENTA_MAQUINAS_R215,
+            "el item de maquinas cuenta maquinas · ADR 0268 (R215)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)
