@@ -1,0 +1,365 @@
+"""Measure the tissue through the binary, with real engines: does it beat its best cell?
+
+What this is
+------------
+Every earlier comparison of "tissue against cell" was computed in Python over answers that had
+been stored by other scripts: the rule under test was a Python function, not what the node does.
+This script asks the **running nodes**. It starts one `llama-server` per cell, one `hecate-node`
+per cell, and three front nodes that share the first cell's engine and differ only in `--tissue`
+(off, choose, synthesize). Each task of the bank is then answered:
+
+* by every cell alone (the front node with `--tissue off`, asked for that cell's model);
+* by the tissue that chooses;
+* by the tissue that synthesizes.
+
+A task is right under the same comparison the published figures use (`acierta`, from
+`scripts/measure-pool-v89.py`). Nothing is stored and reused: every number comes from a
+generation made during the run, and the count of generations is published with it.
+
+What it reports
+---------------
+Hits per arm and per category, the union of the cells (what an oracle that always picked the
+right cell would score), how the tissue produced each answer, the generations it paid, and the
+paired comparison of each tissue arm against the best single cell: the tasks only one of the two
+got right, and the exact two-sided sign test on them.
+
+Usage
+-----
+    python scripts/measure-tissue.py --out examples/tissue-measure.json
+    python scripts/measure-tissue.py --limit 14 --out /tmp/smoke.json
+    python scripts/measure-tissue.py --cell a=C:/m/a.gguf --cell b=C:/m/b.gguf,specialist:code
+
+A cell is `name=path-to-gguf[,role]`. The first cell hosts the three front nodes.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import math
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any, Final
+
+ROOT: Final[Path] = Path(__file__).resolve().parent.parent
+BANK: Final[Path] = ROOT / "examples" / "judge-tasks.json"
+MODELS: Final[Path] = Path(os.environ.get("HECATE_MODELS", "C:/hecate-engines/models"))
+ENGINE: Final[Path] = Path(
+    os.environ.get(
+        "HECATE_LLAMA_SERVER",
+        "C:/hecate-engines/llama.cpp/build-gpu/bin/Release/llama-server.exe",
+    )
+)
+DEFAULT_CELLS: Final[list[str]] = [
+    f"llama-3.2-3b={MODELS / 'Llama-3.2-3B-Instruct-Q4_K_M.gguf'}",
+    f"qwen2.5-3b={MODELS / 'qwen2.5-3b-instruct-q4_k_m.gguf'}",
+    f"qwen2.5-coder-1.5b={MODELS / 'qwen2.5-coder-1.5b-instruct-q4_k_m.gguf'}",
+]
+MAX_TOKENS: Final[int] = 256
+CONTEXT: Final[int] = 3072
+REQUEST_TIMEOUT_S: Final[int] = 240
+
+
+def _load(script: str) -> Any:
+    spec = importlib.util.spec_from_file_location("_judge", ROOT / "scripts" / script)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"scripts/{script} cannot be loaded: no judge")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_judge(tasks: list[dict[str, Any]]) -> tuple[Any, str]:
+    """The comparison that goes with the bank: the one it declares, or the published one."""
+    if all("answer_type" in task for task in tasks):
+        verifiable = _load("build-verifiable-bank.py").judge
+        return verifiable, "judge (scripts/build-verifiable-bank.py): by the answer_type of each task"
+    acierta = _load("measure-pool-v89.py").acierta
+    return (
+        lambda task, text: acierta(text, str(task.get("referencia") or "")),
+        "acierta (scripts/measure-pool-v89.py): last number, or containment either way",
+    )
+
+
+def _free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return int(probe.getsockname()[1])
+
+
+def _get(url: str, timeout: float = 3.0) -> tuple[int, str]:
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as reply:  # noqa: S310
+            return reply.status, reply.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as error:
+        return error.code, error.read().decode("utf-8", "replace")
+    except (urllib.error.URLError, OSError, TimeoutError):
+        return 0, ""
+
+
+def _post(url: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    request = urllib.request.Request(  # noqa: S310
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_S) as reply:  # noqa: S310
+            return reply.status, json.loads(reply.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as error:
+        try:
+            return error.code, json.loads(error.read().decode("utf-8", "replace"))
+        except json.JSONDecodeError:
+            return error.code, {}
+    except (urllib.error.URLError, OSError, TimeoutError, json.JSONDecodeError) as error:
+        return 0, {"error": {"message": str(error)}}
+
+
+def _wait(url: str, what: str, seconds: int, process: subprocess.Popen[bytes]) -> None:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise SystemExit(f"{what} exited with {process.returncode} before it answered")
+        status, _ = _get(url)
+        if status == 200:
+            return
+        time.sleep(0.5)
+    raise SystemExit(f"{what} did not answer {url} in {seconds} s")
+
+
+def _sign_test(only_a: int, only_b: int) -> float:
+    """Exact two-sided sign test on the discordant pairs."""
+    n = only_a + only_b
+    if n == 0:
+        return 1.0
+    k = min(only_a, only_b)
+    tail = sum(math.comb(n, i) for i in range(k + 1)) / 2**n
+    return min(1.0, 2 * tail)
+
+
+def _parse_cell(raw: str) -> dict[str, str]:
+    name, _, rest = raw.partition("=")
+    path, _, role = rest.partition(",")
+    if not name or not path:
+        raise SystemExit(f"--cell {raw!r}: expected name=path[,role]")
+    if not Path(path).is_file():
+        raise SystemExit(f"--cell {raw!r}: {path} is not a file")
+    return {"name": name, "path": path, "role": role or "multipotential"}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser.add_argument("--cell", action="append", default=[], help="name=gguf[,role]")
+    parser.add_argument("--out", required=True, help="where the JSON goes")
+    parser.add_argument("--bank", default=str(BANK), help="the bank of tasks (JSON with `tareas`)")
+    parser.add_argument("--limit", type=int, default=0, help="first N tasks of each category")
+    parser.add_argument("--node", default="", help="hecate-node binary (default: release, then debug)")
+    parser.add_argument("--gpu-layers", type=int, default=99)
+    parser.add_argument("--logs", default="", help="directory for engine and node logs")
+    args = parser.parse_args()
+
+    cells = [_parse_cell(raw) for raw in (args.cell or DEFAULT_CELLS)]
+    if len(cells) < 2:
+        raise SystemExit("a tissue needs at least two cells")
+    if not ENGINE.is_file():
+        raise SystemExit(f"{ENGINE} is not there: set HECATE_LLAMA_SERVER")
+    target = Path(os.environ.get("CARGO_TARGET_DIR", "C:/Users/josep/Projects/hecate-target"))
+    node_binary = Path(args.node) if args.node else None
+    if node_binary is None:
+        for profile in ("release", "debug"):
+            candidate = target / profile / "hecate-node.exe"
+            if candidate.is_file():
+                node_binary = candidate
+                break
+    if node_binary is None or not node_binary.is_file():
+        raise SystemExit("no hecate-node binary: build it or pass --node")
+
+    bank = Path(args.bank)
+    tasks = json.loads(bank.read_text(encoding="utf-8"))["tareas"]
+    judge, judge_name = _load_judge(tasks)
+    if args.limit:
+        seen: dict[str, int] = {}
+        kept = []
+        for task in tasks:
+            seen[task["categoria"]] = seen.get(task["categoria"], 0) + 1
+            if seen[task["categoria"]] <= args.limit:
+                kept.append(task)
+        tasks = kept
+
+    logs = Path(args.logs) if args.logs else Path(args.out).resolve().parent
+    logs.mkdir(parents=True, exist_ok=True)
+    processes: list[subprocess.Popen[bytes]] = []
+    handles: list[Any] = []
+
+    def spawn(name: str, command: list[str]) -> subprocess.Popen[bytes]:
+        log = (logs / f"measure-tissue-{name}.log").open("wb")
+        handles.append(log)
+        process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)  # noqa: S603
+        processes.append(process)
+        return process
+
+    try:
+        # 1 · one engine per cell.
+        for cell in cells:
+            cell["engine_port"] = str(_free_port())
+            process = spawn(
+                f"engine-{cell['name']}",
+                [
+                    str(ENGINE), "-m", cell["path"], "--host", "127.0.0.1",
+                    "--port", cell["engine_port"], "-ngl", str(args.gpu_layers),
+                    "-c", str(CONTEXT), "--parallel", "1",
+                ],
+            )
+            _wait(f"http://127.0.0.1:{cell['engine_port']}/health", f"engine {cell['name']}", 240, process)
+            print(f"engine up: {cell['name']} on {cell['engine_port']}", flush=True)
+
+        def node(name: str, cell: dict[str, str], extra: list[str]) -> str:
+            ingress = _free_port()
+            process = spawn(
+                f"node-{name}",
+                [
+                    str(node_binary), "serve", "--node-id", name, "--model", cell["name"],
+                    "--listen", f"127.0.0.1:{_free_port()}", "--ingress", f"127.0.0.1:{ingress}",
+                    "--layers", "0-11", "--no-guard", "--no-discovery",
+                    "--backend", "llama_cpp",
+                    "--backend-endpoint", f"http://127.0.0.1:{cell['engine_port']}",
+                    "--ingress-max-tokens", str(MAX_TOKENS), "--role", cell["role"], *extra,
+                ],
+            )
+            _wait(f"http://127.0.0.1:{ingress}/health", f"node {name}", 60, process)
+            return f"http://127.0.0.1:{ingress}"
+
+        # 2 · one node per cell that is not the first.
+        seeds: list[str] = []
+        for cell in cells[1:]:
+            url = node(cell["name"], cell, [])
+            seeds += ["--ingress-seed", f"{cell['name']}={url},{cell['name']},role:{cell['role']}"]
+        # 3 · three front nodes on the first cell: same engine, same peers, one flag apart.
+        front = {
+            mode: node(f"{cells[0]['name']}", cells[0], ["--tissue", mode, *seeds])
+            for mode in ("off", "choose", "synthesize")
+        }
+        print(f"nodes up: {front}", flush=True)
+
+        # 4 · every task, every arm.
+        arms = [f"cell:{cell['name']}" for cell in cells] + ["tissue:choose", "tissue:synthesize"]
+        rows: list[dict[str, Any]] = []
+        generations = {arm: 0 for arm in arms}
+        started = time.monotonic()
+        for position, task in enumerate(tasks, 1):
+            for arm in arms:
+                kind, _, which = arm.partition(":")
+                body: dict[str, Any] = {"prompt": task["prompt"], "max_tokens": MAX_TOKENS}
+                if kind == "cell":
+                    body["model_id"] = which
+                    url = front["off"]
+                else:
+                    url = front[which]
+                status, reply = _post(f"{url}/v1/completions", body)
+                text = str(reply.get("text") or "")
+                report = reply.get("tissue") or {}
+                paid = int(report.get("generations", 1 if status == 200 else 0))
+                generations[arm] += paid
+                rows.append(
+                    {
+                        "task": task["id"],
+                        "category": task["categoria"],
+                        "arm": arm,
+                        "status": status,
+                        "hit": bool(status == 200 and judge(task, text)),
+                        "text": text,
+                        "tokens": reply.get("tokens"),
+                        "latency_ms": reply.get("latency_ms"),
+                        "served_by": reply.get("served_by"),
+                        "composition": report.get("composition"),
+                        "distinct_answers": report.get("distinct_answers"),
+                        "synthesizer": (report.get("synthesizer") or {}).get("node"),
+                        "generations": paid,
+                    }
+                )
+            if position % 10 == 0 or position == len(tasks):
+                elapsed = time.monotonic() - started
+                print(f"{position}/{len(tasks)} tasks, {elapsed:.0f} s", flush=True)
+    finally:
+        for process in reversed(processes):
+            process.terminate()
+        for process in processes:
+            try:
+                process.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                process.kill()
+        for handle in handles:
+            handle.close()
+
+    # 5 · the figures.
+    by_task: dict[str, dict[str, bool]] = {}
+    for row in rows:
+        by_task.setdefault(row["task"], {})[row["arm"]] = row["hit"]
+    categories = sorted({task["categoria"] for task in tasks})
+    category_of = {task["id"]: task["categoria"] for task in tasks}
+    cell_arms = [arm for arm in arms if arm.startswith("cell:")]
+
+    def hits(arm: str, category: str | None = None) -> int:
+        return sum(
+            1
+            for task, result in by_task.items()
+            if result.get(arm) and (category is None or category_of[task] == category)
+        )
+
+    union = sum(1 for result in by_task.values() if any(result.get(arm) for arm in cell_arms))
+    best = max(cell_arms, key=hits)
+    paired = {}
+    for arm in ("tissue:choose", "tissue:synthesize"):
+        only_tissue = sorted(t for t, r in by_task.items() if r.get(arm) and not r.get(best))
+        only_cell = sorted(t for t, r in by_task.items() if r.get(best) and not r.get(arm))
+        compositions: dict[str, int] = {}
+        for row in rows:
+            if row["arm"] == arm:
+                key = str(row["composition"])
+                compositions[key] = compositions.get(key, 0) + 1
+        paired[arm] = {
+            "hits": hits(arm),
+            "best_cell": best,
+            "best_cell_hits": hits(best),
+            "difference": hits(arm) - hits(best),
+            "only_tissue": only_tissue,
+            "only_best_cell": only_cell,
+            "sign_test_p": round(_sign_test(len(only_tissue), len(only_cell)), 4),
+            "captured_of_union": f"{hits(arm)}/{union}",
+            "composition": compositions,
+            "generations": generations[arm],
+            "generations_per_task": round(generations[arm] / max(1, len(tasks)), 2),
+        }
+    summary = {
+        "_about": "the tissue against its cells, asked through the running nodes",
+        "_generated_by": "python scripts/measure-tissue.py " + " ".join(sys.argv[1:]),
+        "bank": bank.resolve().relative_to(ROOT).as_posix() if bank.resolve().is_relative_to(ROOT) else str(bank),
+        "tasks": len(tasks),
+        "judge": judge_name,
+        "contract": {"max_tokens": MAX_TOKENS, "context": CONTEXT, "temperature": "greedy"},
+        "node_binary": str(node_binary),
+        "cells": [{"name": c["name"], "role": c["role"], "gguf": Path(c["path"]).name} for c in cells],
+        "hits": {arm: hits(arm) for arm in arms},
+        "hits_by_category": {c: {arm: hits(arm, c) for arm in arms} for c in categories},
+        "union_of_the_cells": union,
+        "solved_by_no_cell": len(tasks) - union,
+        "generations": generations,
+        "tissue_against_best_cell": paired,
+        "seconds": round(time.monotonic() - started, 1),
+        "rows": rows,
+    }
+    Path(args.out).write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps({k: v for k, v in summary.items() if k != "rows"}, ensure_ascii=False, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

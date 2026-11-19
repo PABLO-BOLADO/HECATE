@@ -294,19 +294,147 @@ pub struct Proposal {
     pub confidence: Option<f32>,
 }
 
-/// Reduces an answer to what has to coincide for two cells to be saying the same thing.
+/// Reduces an answer to plain words: lower case, no accents, no punctuation.
 ///
-/// Case, surrounding punctuation and runs of whitespace are not disagreement. Anything else is:
-/// this is deliberately strict, because calling two different answers "the same" would skip the
-/// composition exactly where it is needed.
+/// It is what two answers are compared on. Markdown fences, quotes and final stops are
+/// presentation, and so is `á` against `a` in a model that drops accents.
 #[must_use]
 pub fn normalize(text: &str) -> String {
-    let lowered = text.to_lowercase();
-    let collapsed: Vec<&str> = lowered.split_whitespace().collect();
-    collapsed
-        .join(" ")
-        .trim_matches(|c: char| c.is_ascii_punctuation() || c.is_whitespace())
-        .to_owned()
+    words(text).join(" ")
+}
+
+/// The words of an answer, as [`normalize`] joins them.
+fn words(text: &str) -> Vec<String> {
+    let plain: String = text
+        .to_lowercase()
+        .chars()
+        .map(|c| match c {
+            'á' | 'à' | 'ä' | 'â' => 'a',
+            'é' | 'è' | 'ë' | 'ê' => 'e',
+            'í' | 'ì' | 'ï' | 'î' => 'i',
+            'ó' | 'ò' | 'ö' | 'ô' => 'o',
+            'ú' | 'ù' | 'ü' | 'û' => 'u',
+            'ñ' => 'n',
+            c if c.is_alphanumeric() || c == '.' || c == ',' || c == '-' => c,
+            _ => ' ',
+        })
+        .collect();
+    plain
+        .split_whitespace()
+        .map(|word| word.trim_matches(|c: char| !c.is_alphanumeric() && c != '-'))
+        // A dash that is not a minus sign in front of a digit is punctuation.
+        .map(|word| {
+            if word.starts_with('-') && !word[1..].starts_with(|c: char| c.is_ascii_digit()) {
+                word.trim_matches('-')
+            } else {
+                word
+            }
+        })
+        .filter(|word| !word.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Longest answer, in words, that is still read as "a value with a sentence around it".
+///
+/// Beyond it —or when the answer carries code— the last number of a text is a detail of the
+/// text and not its conclusion, and two answers are compared as text.
+pub const MAX_WORDS_FOR_A_VALUE: usize = 40;
+
+/// Longest answer, in words, that a one-word answer may be found inside.
+///
+/// `Paris` is the same answer as `The capital of France is Paris`. It is not the same answer as
+/// a paragraph that happens to mention Paris.
+pub const MAX_WORDS_AROUND_ONE_WORD: usize = 8;
+
+/// The number an answer concludes with, canonical: `4`, `-2.5`. `None` if it states none.
+///
+/// A comma between digits is read as a decimal comma. Trailing zeros of the fraction are
+/// dropped, so `4.0` and `4` are the same value.
+fn final_number(plain: &[String]) -> Option<String> {
+    plain.iter().rev().find_map(|word| {
+        let candidate = word.replace(',', ".");
+        let digits = candidate.strip_prefix('-').unwrap_or(&candidate);
+        let mut parts = digits.splitn(2, '.');
+        let whole = parts.next()?;
+        let fraction = parts.next().unwrap_or("");
+        if whole.is_empty()
+            || !whole.chars().all(|c| c.is_ascii_digit())
+            || !fraction.chars().all(|c| c.is_ascii_digit())
+        {
+            return None;
+        }
+        let whole = whole.trim_start_matches('0');
+        let fraction = fraction.trim_end_matches('0');
+        let mut canonical = String::new();
+        if candidate.starts_with('-') && !(whole.is_empty() && fraction.is_empty()) {
+            canonical.push('-');
+        }
+        canonical.push_str(if whole.is_empty() { "0" } else { whole });
+        if !fraction.is_empty() {
+            canonical.push('.');
+            canonical.push_str(fraction);
+        }
+        Some(canonical)
+    })
+}
+
+/// Whether one sequence of words appears, contiguous, inside another.
+fn contains(longer: &[String], shorter: &[String]) -> bool {
+    !shorter.is_empty()
+        && shorter.len() <= longer.len()
+        && longer
+            .windows(shorter.len())
+            .any(|window| window == shorter)
+}
+
+/// Whether two answers say the same thing.
+///
+/// # The rule
+///
+/// 1. Identical once reduced to plain words: the same answer.
+/// 2. Both are short, carry no code and conclude with a number: the same answer when the two
+///    numbers are equal. `2 + 2 = 4`, `It is 4.` and `4` agree; `4` and `5` do not.
+/// 3. Otherwise, the same answer when the shorter is found whole inside the longer —
+///    `Socrates is mortal` inside `It follows that Socrates is mortal`—, with one guard: a
+///    one-word answer is only looked for inside a short sentence
+///    ([`MAX_WORDS_AROUND_ONE_WORD`]), because a single word turns up in any paragraph.
+///
+/// # What it is not
+///
+/// It is not a judgement of correctness, and it does not see paraphrase: two right answers in
+/// different words are *different* here, and the tissue composes them. Erring on that side
+/// costs a generation; erring on the other would skip the composition where it is needed.
+#[must_use]
+pub fn same_answer(a: &str, b: &str) -> bool {
+    let (plain_a, plain_b) = (words(a), words(b));
+    if plain_a.is_empty() || plain_b.is_empty() {
+        return false;
+    }
+    if plain_a == plain_b {
+        return true;
+    }
+    let reads_as_a_value = |text: &str, plain: &[String]| {
+        plain.len() <= MAX_WORDS_FOR_A_VALUE
+            && !text.contains("```")
+            && !text.contains('{')
+            && !text.contains('(')
+    };
+    if reads_as_a_value(a, &plain_a)
+        && reads_as_a_value(b, &plain_b)
+        && let (Some(value_a), Some(value_b)) = (final_number(&plain_a), final_number(&plain_b))
+    {
+        return value_a == value_b;
+    }
+    let (shorter, longer) = if plain_a.len() <= plain_b.len() {
+        (&plain_a, &plain_b)
+    } else {
+        (&plain_b, &plain_a)
+    };
+    if shorter.len() == 1 && longer.len() > MAX_WORDS_AROUND_ONE_WORD {
+        return false;
+    }
+    contains(longer, shorter)
 }
 
 /// What the proposals say when put side by side.
@@ -324,21 +452,30 @@ pub enum Agreement {
 /// Groups the proposals by what they say. Positions index into `proposals`.
 #[must_use]
 pub fn agreement(proposals: &[Proposal]) -> Agreement {
-    let mut groups: Vec<(String, Vec<usize>)> = Vec::new();
+    // Each group is represented by its first member. `same_answer` is not transitive —`4`
+    // agrees with `it is 4` and with `4 apples`, which need not agree with each other—, so a
+    // proposal joins the first group whose representative it agrees with, and the order of
+    // recruitment, best placed first, decides the representatives.
+    let mut groups: Vec<Vec<usize>> = Vec::new();
     for (position, proposal) in proposals.iter().enumerate() {
-        let key = normalize(&proposal.text);
-        if key.is_empty() {
+        if normalize(&proposal.text).is_empty() {
             continue;
         }
-        match groups.iter_mut().find(|(other, _)| *other == key) {
-            Some((_, members)) => members.push(position),
-            None => groups.push((key, vec![position])),
+        let joined = groups.iter_mut().find(|members| {
+            members
+                .first()
+                .and_then(|first| proposals.get(*first))
+                .is_some_and(|first| same_answer(&first.text, &proposal.text))
+        });
+        match joined {
+            Some(members) => members.push(position),
+            None => groups.push(vec![position]),
         }
     }
     match groups.len() {
         0 => Agreement::Empty,
-        1 => Agreement::Unanimous(groups[0].1[0]),
-        _ => Agreement::Divided(groups.into_iter().map(|(_, members)| members).collect()),
+        1 => Agreement::Unanimous(groups[0][0]),
+        _ => Agreement::Divided(groups),
     }
 }
 
@@ -583,17 +720,57 @@ mod tests {
     }
 
     #[test]
-    fn agreement_ignores_case_and_punctuation_and_nothing_else() {
-        let same = [
-            proposal(0, " The answer is 4. "),
-            proposal(1, "the answer   is 4"),
-        ];
+    fn the_same_value_in_different_sentences_is_the_same_answer() {
+        // Taken from three real cells answering "Cuanto es 2 + 2?".
+        assert!(same_answer("2 + 2 = 4", "2 + 2 es 4."));
+        assert!(same_answer("2 + 2 es 4.", "4"));
+        assert!(same_answer("4.0", "4"));
+        assert!(same_answer("El resultado es 1,50", "1.5"));
+        assert!(!same_answer("4", "5"));
+        assert!(!same_answer("7 dividido por 6 es 1.1667", "42"));
+        assert!(same_answer("-3", "the answer is -3"));
+        assert!(!same_answer("3", "-3"));
+    }
+
+    #[test]
+    fn a_short_answer_inside_a_sentence_is_the_same_answer() {
+        assert!(same_answer(
+            "Socrates es mortal.",
+            "Se deduce que Sócrates es mortal."
+        ));
+        assert!(same_answer("París", "La capital de Francia es Paris."));
+        assert!(same_answer("```python\nprint(x)\n```", "print(x)"));
+        assert!(!same_answer("Paris", "Rome"));
+        assert!(!same_answer("", "Paris"));
+        // One word is not looked for inside a paragraph: it would turn up in any.
+        assert!(!same_answer(
+            "no",
+            "It is no simple matter to decide, because the premises do not settle it at all."
+        ));
+        assert!(!same_answer("Roma es la capital", "La capital es Roma"));
+    }
+
+    #[test]
+    fn code_is_compared_as_text_and_not_by_its_last_number() {
+        assert!(!same_answer(
+            "for i in range(10): print(i)",
+            "print(list(range(10)))"
+        ));
+        assert!(same_answer(
+            "for i in range(10):\n    print(i)",
+            "for i in range(10): print(i)"
+        ));
+    }
+
+    #[test]
+    fn proposals_group_by_what_they_say() {
+        let same = [proposal(0, " The answer is 4. "), proposal(1, "4")];
         assert_eq!(agreement(&same), Agreement::Unanimous(0));
 
         let different = [
             proposal(0, "4"),
             proposal(1, "5"),
-            proposal(2, "4."),
+            proposal(2, "It is 4."),
             proposal(3, "   "),
         ];
         assert_eq!(
