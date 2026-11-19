@@ -1368,7 +1368,7 @@ async fn serve(args: &[String]) -> CliResult {
             warn!(
                 node = %node_id,
                 "el anuncio de gossip publica 127.0.0.1: ningún par de otra máquina podrá \
-                 alcanzar este nodo. Usa --gossip-host <ip>"
+                 alcanzar este nodo. Escucha en 0.0.0.0 o usa --gossip-host <ip>"
             );
         }
         let interval = Duration::from_millis(
@@ -1679,16 +1679,39 @@ fn parse_kv_cache_type(
     }
 }
 
-/// Dirección que se publica en el anuncio de gossip a partir de la de `--listen`.
-/// Con `0.0.0.0` no se puede anunciar nada útil: un par que reciba `0.0.0.0` no sabe a dónde
-/// llamar. En ese caso se publica `127.0.0.1`, que sólo sirve para pares de la misma máquina, y
-/// el arranque lo avisa para que se pase `--gossip-host` explícito.
-fn advertised_host(listen: &SocketAddr) -> String {
-    match listen.ip() {
-        IpAddr::V4(v4) if v4.is_unspecified() => "127.0.0.1".to_owned(),
-        IpAddr::V6(v6) if v6.is_unspecified() => "127.0.0.1".to_owned(),
-        ip => ip.to_string(),
+/// The address of this machine on the network it would use to reach others, if it has one.
+///
+/// A UDP socket is "connected" to an address outside the machine. Connecting a UDP socket sends
+/// nothing: it only asks the routing table which local address would be used, and that address
+/// is the one a peer on the same network can reach. No packet leaves, and the destination —a
+/// documentation address, 192.0.2.1— does not need to exist.
+///
+/// `None` when the machine has no route (no network), or when the route is loopback.
+fn lan_address() -> Option<IpAddr> {
+    let socket = std::net::UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).ok()?;
+    socket.connect((Ipv4Addr::new(192, 0, 2, 1), 9)).ok()?;
+    let address = socket.local_addr().ok()?.ip();
+    (!address.is_loopback() && !address.is_unspecified()).then_some(address)
+}
+
+/// The address published to the peers, from the one the node listens on.
+///
+/// A node that listens on a concrete address publishes it. A node that listens on **every**
+/// interface (`0.0.0.0`) cannot publish that: a peer that receives `0.0.0.0` has nowhere to
+/// call. It used to publish `127.0.0.1` and warn, which made a node started the obvious way
+/// —listening on everything— reachable only from its own machine. It now publishes the address
+/// of this machine on its network (`lan`), and falls back to loopback only when there is none.
+/// `--gossip-host` still overrides all of it.
+fn advertised_host_from(listen: &SocketAddr, lan: Option<IpAddr>) -> String {
+    if listen.ip().is_unspecified() {
+        return lan.map_or_else(|| "127.0.0.1".to_owned(), |address| address.to_string());
     }
+    listen.ip().to_string()
+}
+
+/// [`advertised_host_from`] with the address of this machine looked up.
+fn advertised_host(listen: &SocketAddr) -> String {
+    advertised_host_from(listen, lan_address())
 }
 
 /// Parámetros del emisor de anuncios por gossip.
@@ -3561,6 +3584,31 @@ mod tests {
     )]
 
     use super::*;
+
+    #[test]
+    fn a_node_that_listens_everywhere_publishes_where_it_can_be_reached() {
+        let everywhere: SocketAddr = "0.0.0.0:17010".parse().expect("address");
+        let lan: IpAddr = "192.168.1.20".parse().expect("address");
+        assert_eq!(
+            advertised_host_from(&everywhere, Some(lan)),
+            "192.168.1.20",
+            "DEFECT REPRODUCED if this is 127.0.0.1: a node on every interface told its peers \
+             to call loopback"
+        );
+        assert_eq!(advertised_host_from(&everywhere, None), "127.0.0.1");
+        let fixed: SocketAddr = "10.0.0.7:17010".parse().expect("address");
+        assert_eq!(advertised_host_from(&fixed, Some(lan)), "10.0.0.7");
+        let local: SocketAddr = "127.0.0.1:17010".parse().expect("address");
+        assert_eq!(
+            advertised_host_from(&local, Some(lan)),
+            "127.0.0.1",
+            "a node told to listen on loopback is not published on the network"
+        );
+        // Whatever the machine has, the lookup never returns an address nobody can call.
+        if let Some(found) = lan_address() {
+            assert!(!found.is_loopback() && !found.is_unspecified(), "{found}");
+        }
+    }
     #[test]
     fn parses_layer_ranges() {
         let ranges = parse_layers("0-3,4-7,9").expect("válido");

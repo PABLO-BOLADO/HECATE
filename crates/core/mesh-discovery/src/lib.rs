@@ -493,17 +493,7 @@ impl MdnsDiscovery {
         }
         let daemon = mdns_sd::ServiceDaemon::new()
             .map_err(|error| DiscoveryError::Unavailable(error.to_string()))?;
-        let properties = self.announcement_properties();
-        let host_name = format!("{}.local.", self.node_id);
-        let service = mdns_sd::ServiceInfo::new(
-            SERVICE_TYPE,
-            &self.node_id,
-            &host_name,
-            host,
-            self.port,
-            &properties[..],
-        )
-        .map_err(|error| DiscoveryError::Config(error.to_string()))?;
+        let service = self.service_info(host)?;
         let fullname = service.get_fullname().to_owned();
         daemon
             .register(service)
@@ -511,6 +501,47 @@ impl MdnsDiscovery {
         self.fullname = Some(fullname);
         self.daemon = Some(Arc::new(daemon));
         Ok(())
+    }
+
+    /// The service this node announces when it listens on `host`.
+    ///
+    /// # The defect it closes
+    ///
+    /// A node that listens on every interface was announced with the address it listens on,
+    /// `0.0.0.0`. That is not an address anybody can connect to: the library drops it, because
+    /// it belongs to no interface, and the announcement went out naming a node and no way to
+    /// reach it. Every test passed `--no-discovery`, so nothing ever looked.
+    ///
+    /// For the unspecified address the service is announced with **no** address of its own and
+    /// the library is asked to fill in, and keep up to date, the addresses of the interfaces the
+    /// machine really has. A concrete address is announced as it is.
+    ///
+    /// # Errors
+    /// [`DiscoveryError::Config`] if the library rejects the name, the port or the properties.
+    pub fn service_info(&self, host: IpAddr) -> Result<mdns_sd::ServiceInfo, DiscoveryError> {
+        let properties = self.announcement_properties();
+        let host_name = format!("{}.local.", self.node_id);
+        let service = if host.is_unspecified() {
+            mdns_sd::ServiceInfo::new(
+                SERVICE_TYPE,
+                &self.node_id,
+                &host_name,
+                (),
+                self.port,
+                &properties[..],
+            )
+            .map(mdns_sd::ServiceInfo::enable_addr_auto)
+        } else {
+            mdns_sd::ServiceInfo::new(
+                SERVICE_TYPE,
+                &self.node_id,
+                &host_name,
+                host,
+                self.port,
+                &properties[..],
+            )
+        };
+        service.map_err(|error| DiscoveryError::Config(error.to_string()))
     }
 
     /// Retira el anuncio y detiene el navegador. Es idempotente.
@@ -554,6 +585,37 @@ impl MdnsDiscovery {
     }
 }
 
+/// Of the addresses a node was resolved to, the one to connect to.
+///
+/// The addresses arrive as a set, and the first of a set is whichever the hasher puts first: the
+/// same node could be recorded under its LAN address on one run and under a link-local IPv6
+/// address —which cannot be written in a URL without its scope— on the next. The order of
+/// preference is fixed instead: a private IPv4 address, then any other IPv4 that is not loopback,
+/// then a routable IPv6, then loopback. An unspecified or link-local address is never chosen
+/// while anything else exists, and among equals the lowest address wins so that two runs agree.
+#[must_use]
+pub fn reachable_address(addresses: impl IntoIterator<Item = IpAddr>) -> Option<String> {
+    let rank = |address: &IpAddr| -> u8 {
+        match address {
+            IpAddr::V4(v4) if v4.is_unspecified() => 9,
+            IpAddr::V4(v4) if v4.is_loopback() => 4,
+            IpAddr::V4(v4) if v4.is_link_local() => 5,
+            IpAddr::V4(v4) if v4.is_private() => 0,
+            IpAddr::V4(_) => 1,
+            IpAddr::V6(v6) if v6.is_unspecified() => 9,
+            IpAddr::V6(v6) if v6.is_loopback() => 4,
+            // fe80::/10, link-local: needs a scope to be used.
+            IpAddr::V6(v6) if (v6.segments()[0] & 0xffc0) == 0xfe80 => 6,
+            IpAddr::V6(_) => 2,
+        }
+    };
+    addresses
+        .into_iter()
+        .filter(|address| rank(address) < 9)
+        .min_by_key(|address| (rank(address), *address))
+        .map(|address| address.to_string())
+}
+
 fn node_from_service(info: &mdns_sd::ResolvedService) -> Option<DiscoveredNode> {
     let node_id = info.get_property_val_str("node_id").map_or_else(
         || info.fullname.split('.').next().unwrap_or("").to_owned(),
@@ -570,7 +632,7 @@ fn node_from_service(info: &mdns_sd::ResolvedService) -> Option<DiscoveredNode> 
         .get_property_val_str("models")
         .and_then(|raw| serde_json::from_str::<Vec<String>>(raw).ok())
         .unwrap_or_default();
-    let host = info.addresses.iter().next().map(ToString::to_string)?;
+    let host = reachable_address(info.addresses.iter().map(mdns_sd::ScopedIp::to_ip_addr))?;
     let requires_auth = info
         .get_property_val_str("auth")
         .is_some_and(|raw| raw == "1" || raw.eq_ignore_ascii_case("true"));
@@ -592,6 +654,64 @@ mod tests {
     )]
 
     use super::*;
+
+    #[test]
+    fn a_node_on_every_interface_announces_the_addresses_of_the_machine() {
+        let discovery =
+            MdnsDiscovery::new("cell-a", 17010, BTreeMap::new(), NodeRegistry::default())
+                .expect("discovery");
+        let everywhere = discovery
+            .service_info(IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED))
+            .expect("service");
+        assert!(
+            everywhere.is_addr_auto(),
+            "DEFECT REPRODUCED: 0.0.0.0 announced as if it were an address"
+        );
+        assert!(
+            everywhere.get_addresses().is_empty(),
+            "no address of its own: {:?}",
+            everywhere.get_addresses()
+        );
+
+        let fixed: IpAddr = "192.168.1.20".parse().expect("address");
+        let there = discovery.service_info(fixed).expect("service");
+        assert!(!there.is_addr_auto());
+        assert!(there.get_addresses().contains(&fixed));
+    }
+
+    #[test]
+    fn the_address_to_connect_to_does_not_depend_on_the_order_of_a_set() {
+        let parse = |raw: &[&str]| -> Vec<IpAddr> {
+            raw.iter().map(|a| a.parse().expect("address")).collect()
+        };
+        let mixed = parse(&[
+            "fe80::1",
+            "0.0.0.0",
+            "127.0.0.1",
+            "192.168.1.20",
+            "10.0.0.7",
+            "8.8.8.8",
+        ]);
+        assert_eq!(
+            reachable_address(mixed.clone()).as_deref(),
+            Some("10.0.0.7")
+        );
+        let mut reversed = mixed;
+        reversed.reverse();
+        assert_eq!(reachable_address(reversed).as_deref(), Some("10.0.0.7"));
+
+        assert_eq!(
+            reachable_address(parse(&["fe80::1", "2001:db8::5"])).as_deref(),
+            Some("2001:db8::5"),
+            "a routable IPv6 before a link-local one"
+        );
+        assert_eq!(
+            reachable_address(parse(&["127.0.0.1", "fe80::1"])).as_deref(),
+            Some("127.0.0.1")
+        );
+        assert_eq!(reachable_address(parse(&["0.0.0.0", "::"])), None);
+        assert_eq!(reachable_address(Vec::new()), None);
+    }
 
     fn capacities() -> BTreeMap<String, f64> {
         BTreeMap::from([("vram_gb".to_owned(), 6.0), ("ram_gb".to_owned(), 32.0)])
