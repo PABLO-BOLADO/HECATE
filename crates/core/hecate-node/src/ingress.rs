@@ -4647,7 +4647,11 @@ impl IngressState {
                 .get(index)
                 .and_then(|selection| selection.node.as_ref())
                 .map_or_else(|| "un par".to_owned(), ToString::to_string);
-            if status < 500 {
+            // A cell wins the race with an **answer**. A refusal (`4xx`: it does not serve that
+            // model, it asks for a token) used to win it too, because only `5xx` counted as a
+            // failure: the first cell to say "not me" closed the race against cells that were
+            // about to answer. It is now remembered like any other failure and the race goes on.
+            if status < 400 {
                 if self.skill_aggregate.collects_all() {
                     // No se cancela a los demás: se les espera. Es el coste declarado de agregar.
                     recogidas.push((index, status, value));
@@ -5148,7 +5152,8 @@ impl IngressState {
                 .get(index)
                 .and_then(|selection| selection.node.as_ref())
                 .map_or_else(|| "un par".to_owned(), ToString::to_string);
-            if status < 500 {
+            // As in the recruitment above: a refusal does not win the race.
+            if status < 400 {
                 let local = self.cancel_losers(candidates);
                 let remote = self.cancel_remotes(replicas, &ids, index);
                 let resumen = if local == 0 && remote == 0 {
