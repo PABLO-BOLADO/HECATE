@@ -82,6 +82,22 @@ pub struct DiscoveredNode {
     /// autenticación. El token se precomparte fuera de banda (configuración o entorno).
     #[serde(default)]
     pub requires_auth: bool,
+    /// Where the operator said this node is, when it was given as a seed: the address, the port
+    /// and the capacities of the seed. What is heard of the node afterwards does not move it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seeded: Option<Box<SeededAddress>>,
+}
+
+/// The address an operator gave for a node (`--ingress-seed`), kept apart from what is heard.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SeededAddress {
+    /// The host of the seed.
+    pub host: String,
+    /// The port of the seed.
+    pub port: u16,
+    /// The capacities the seed carried: the port of the ingress, whether it speaks TLS, a
+    /// declared latency.
+    pub capacities: BTreeMap<String, f64>,
 }
 
 impl DiscoveredNode {
@@ -103,6 +119,7 @@ impl DiscoveredNode {
             has_telomerase: false,
             local_models: Vec::new(),
             requires_auth: false,
+            seeded: None,
         }
     }
 
@@ -204,9 +221,41 @@ impl NodeRegistry {
     ///
     /// # Errors
     /// Devuelve [`DiscoveryError::Registry`] si el mutex está envenenado.
+    ///
+    /// # A seed is not moved by what is heard
+    ///
+    /// A node given as a seed and then heard on the network —mDNS, gossip— was replaced whole by
+    /// the announcement, address included. Two cells of one machine, each bound to the loopback
+    /// address and one told where the other is, stopped reaching each other a second after
+    /// starting: the announcement named an address of another interface, where nobody listens,
+    /// and every request ended in `no peer confirmed it is alive`. The operator had said where
+    /// the node is; that was thrown away for something overheard.
+    ///
+    /// The announcement still brings what only the node knows —its models, whether it asks for
+    /// a token, its other capacities—. The address, the port and the capacities of the seed stay.
     pub fn upsert(&self, mut node: DiscoveredNode) -> Result<DiscoveredNode, DiscoveryError> {
         node.last_seen = now_secs();
         let mut guard = self.lock()?;
+        if node.source == "seed" {
+            node.seeded = Some(Box::new(SeededAddress {
+                host: node.host.clone(),
+                port: node.port,
+                capacities: node.capacities.clone(),
+            }));
+        } else if let Some(seeded) = guard
+            .get(&node.node_id)
+            .and_then(|known| known.seeded.clone())
+        {
+            node.host.clone_from(&seeded.host);
+            node.port = seeded.port;
+            node.capacities.extend(seeded.capacities.clone());
+            if node.local_models.is_empty()
+                && let Some(known) = guard.get(&node.node_id)
+            {
+                node.local_models.clone_from(&known.local_models);
+            }
+            node.seeded = Some(seeded);
+        }
         guard.insert(node.node_id.clone(), node.clone());
         Ok(node)
     }
@@ -654,6 +703,66 @@ mod tests {
     )]
 
     use super::*;
+
+    #[test]
+    fn what_is_heard_of_a_seeded_node_does_not_move_it() {
+        let registry = NodeRegistry::new(Duration::from_secs(60));
+        let mut seed_capacities = BTreeMap::new();
+        seed_capacities.insert("ingress_port".to_owned(), 8080.0);
+        let mut seed = DiscoveredNode::new("b", "127.0.0.1", 8080, seed_capacities)
+            .with_local_models(vec!["model-b".to_owned()]);
+        "seed".clone_into(&mut seed.source);
+        registry.upsert(seed).expect("the seed");
+
+        // The same node, heard on the network at an address of another interface.
+        let mut heard_capacities = BTreeMap::new();
+        heard_capacities.insert("ingress_port".to_owned(), 9999.0);
+        heard_capacities.insert("vram_gb".to_owned(), 8.0);
+        registry
+            .upsert(
+                DiscoveredNode::new("b", "172.29.0.1", 17010, heard_capacities)
+                    .with_requires_auth(true),
+            )
+            .expect("the announcement");
+
+        let known = registry.get("b").expect("registry").expect("the node");
+        assert_eq!(
+            (known.host.as_str(), known.port),
+            ("127.0.0.1", 8080),
+            "MOVED: what was overheard replaced where the operator said the node is"
+        );
+        assert_eq!(known.capacities.get("ingress_port"), Some(&8080.0));
+        assert_eq!(
+            known.capacities.get("vram_gb"),
+            Some(&8.0),
+            "what only it knows is kept"
+        );
+        assert!(known.requires_auth);
+        assert_eq!(known.local_models, vec!["model-b".to_owned()]);
+        assert_eq!(known.source, "mdns", "and the entry says it was heard");
+
+        // A node nobody seeded is where its announcement says.
+        registry
+            .upsert(DiscoveredNode::new(
+                "c",
+                "192.168.1.7",
+                17010,
+                BTreeMap::new(),
+            ))
+            .expect("first");
+        registry
+            .upsert(DiscoveredNode::new(
+                "c",
+                "192.168.1.9",
+                17010,
+                BTreeMap::new(),
+            ))
+            .expect("second");
+        assert_eq!(
+            registry.get("c").expect("registry").expect("c").host,
+            "192.168.1.9"
+        );
+    }
 
     #[test]
     fn a_node_on_every_interface_announces_the_addresses_of_the_machine() {
