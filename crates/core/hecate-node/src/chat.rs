@@ -60,6 +60,9 @@ pub struct ChatRequest {
     pub stream: bool,
     /// The images of the conversation, each as the URL the caller gave (`data:` or an address).
     pub images: Vec<String>,
+    /// The kind of answer asked for when it is not text (`"modalities": ["mask"]`): `mask`,
+    /// `vector` or `action`. `None` for an answer in words.
+    pub wants: Option<String>,
     /// Whether the cells are to work the question out before answering (`reasoning_effort`).
     pub work: bool,
 }
@@ -210,7 +213,35 @@ pub fn parse(body: &Value) -> Result<ChatRequest, String> {
         .and_then(Value::as_bool)
         .unwrap_or(false);
 
+    // `modalities` is the standard's name for the kinds of output a caller asks for. `text` is
+    // what every request asks for; one other kind asks the tissue for the cell that produces it.
+    let mut wants: Option<String> = None;
+    if let Some(asked) = object.get("modalities").filter(|value| !value.is_null()) {
+        let Some(kinds) = asked.as_array() else {
+            return Err("`modalities` has to be a list of kinds of answer".to_owned());
+        };
+        for kind in kinds {
+            let Some(kind) = kind.as_str() else {
+                return Err("`modalities` has to be a list of names".to_owned());
+            };
+            let Some(kind) = mesh_router::tissue::parse_wanted(kind)
+                .map_err(|why| format!("`modalities`: {why}"))?
+            else {
+                continue;
+            };
+            if wants.as_ref().is_some_and(|already| *already != kind) {
+                return Err(
+                    "`modalities` asks for more than one kind of answer besides text: ask once \
+                     for each"
+                        .to_owned(),
+                );
+            }
+            wants = Some(kind);
+        }
+    }
+
     Ok(ChatRequest {
+        wants,
         prompt: render(&messages),
         model_id,
         max_tokens,

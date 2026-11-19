@@ -132,10 +132,10 @@ python scripts/alcance-idioma-v99.py --mide
    (a calculator, a code runner), and competence learned from answers that were **checked**.
 2. **Milestone 6.** Vision, segmentation and concept cells have answered real tasks through a
    text cell ([`docs/operations/handler-cells.md`](../docs/operations/handler-cells.md),
-   `scripts/measure-cells.py`). Open: the action cell has never run; the remote cell has not
-   been called against a real service; asked as `hecate` the tissue does not recruit a
-   segmentation or a concept cell (the caller names the model), and an output is not carried
-   when the tissue composes; no bank of visual tasks with computed answers for the vision cell.
+   `scripts/measure-cells.py`); the tissue is asked for the kind of answer wanted
+   (`"modalities": ["mask"]`) and finds the cell. Open: the action cell has never run; the
+   remote cell has not been called against a real service; two cells of one non-text kind have
+   never disagreed for real; no bank of visual tasks with computed answers for the vision cell.
 3. **Milestone 7.** Rebuild the ARM64 binary from this tree and run `up` on the board.
 4. **Debt in the node**: the "bus" of `cableado.rs` never leaves the process; the judge scores
    without a reference outside its bank; about fifteen modules are not reached from the request

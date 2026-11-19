@@ -259,8 +259,10 @@ majority and composition between vision cells have not been exercised.
 Run on 2026-11-19 with real models, on the processor. Three nodes on one machine: `front`, a text
 cell; `seg`, serving `facebook/sam2.1-hiera-tiny` behind the handlers sidecar; `concept`, serving
 `cointegrated/SONAR_200_text_encoder` behind the same sidecar. `front` was told where the other
-two are. Every question was **asked of the text cell**, by the name of the model wanted, through
-the standard chat API, with `scripts/measure-cells.py`.
+two are, or heard their announcement. Every question was **asked of the text cell**, through the
+standard chat API, with `scripts/measure-cells.py`: first by the name of the model wanted, and
+then —once the tissue could do it— as `"model": "hecate"` with the kind of answer wanted
+(`"modalities": ["mask"]`, `["vector"]`), without naming a model. Both gave the same answers.
 
 **Segmentation, answer computed.** Six pictures generated from a seed: one light rectangle on a
 dark ground, 256 × 256, position and size drawn at random. The cell is given the picture and the
@@ -301,11 +303,14 @@ the unit tests of each piece were green:
 3. the sidecar, started the way its own documentation says, closed the socket with a traceback
    when a model could not be loaded, instead of answering `503` with the reason;
 4. a cell given as a seed and then heard over mDNS lost the address the operator gave it, and
-   two cells of one machine stopped reaching each other a second after starting.
+   two cells of one machine stopped reaching each other a second after starting;
+5. the tissue had no way to be asked for a mask or a vector: the caller had to know which model
+   makes them, and only a niche label kept a segmentation cell out of a question in words.
 
 **What this is and is not.** It shows that a tissue whose door is a text cell answers a
 segmentation and a sentence-embedding task, and that the caller gets the mask and the vector.
 The pictures are trivial —a flat rectangle— and say nothing of the model on real images; the
-triples are six, written by the author of the script, not a benchmark of the encoder. The caller
-has to name the model: asked as `hecate`, the tissue does not recruit these cells. The action
-cell has not been run.
+triples are six, written by the author of the script, not a benchmark of the encoder. With one
+cell of each kind there is nobody to disagree with: what the tissue does when two segmentation
+cells return different masks has only been exercised with fakes. The action cell has not been
+run.

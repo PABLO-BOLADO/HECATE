@@ -22,31 +22,35 @@ PYTHONPATH=python python -m hecate.handlers.sidecar --port 8791
 
 hecate-node serve --node-id seg --model sam2.1-hiera-tiny \
     --backend py_torch --backend-endpoint http://127.0.0.1:8791/SAM \
-    --modality vision --role specialist:segmentation \
     --ingress 0.0.0.0:8090 --listen 127.0.0.1:17090 --layers 0-11 --timeout-ms 600000
 
 hecate-node serve --node-id concept --model sonar-200-text-encoder \
     --backend py_torch --backend-endpoint http://127.0.0.1:8791/LCM \
-    --role specialist:concept \
     --ingress 0.0.0.0:8092 --listen 127.0.0.1:17092 --layers 0-11 --timeout-ms 600000
 ```
 
-The last segment of `--backend-endpoint` is the type. `--timeout-ms` is long because the first
-request loads the model. Any other cell learns of these two the usual way: a seed
-(`--ingress-seed seg=http://host:8090,sam2.1-hiera-tiny,role:specialist:segmentation,modality:vision`)
-or their announcement.
+The last segment of `--backend-endpoint` is the type, and the cell declares by it what it reads
+and what it answers: a segmentation cell reads pictures and answers a `mask`, a concept cell
+answers a `vector`, an action cell reads pictures and answers an `action`. Nothing else has to be
+said. `--timeout-ms` is long because the first request loads the model. Any other cell learns of
+these the usual way: their announcement, or a seed that says the same
+(`--ingress-seed seg=http://host:8090,sam2.1-hiera-tiny,modality:mask+vision`).
 
 ## Ask
 
-A cell of this kind is asked for **by the name of its model**, through any node, with the
-standard chat API. A segmentation is asked with a picture and a point (`x, y` as fractions of
-the picture; the centre when no point is given):
+The tissue is asked as one thing, through any node, for **the kind of answer wanted**:
+`"modalities": ["mask"]`, `["vector"]` or `["action"]` in the standard chat request. It finds the
+cell that produces it; the caller does not name a model. A segmentation is asked with a picture
+and a point (`x, y` as fractions of the picture; the centre when no point is given):
 
 ```json
-{"model": "sam2.1-hiera-tiny", "messages": [{"role": "user", "content": [
+{"model": "hecate", "modalities": ["mask"], "messages": [{"role": "user", "content": [
     {"type": "text", "text": "0.5, 0.5"},
     {"type": "image_url", "image_url": {"url": "data:image/png;base64,…"}}]}]}
 ```
+
+From a terminal, for a kind that needs no picture: `hecate-node ask --want vector "A sentence."`
+The name of a model instead of `hecate` asks for that model, as for any cell.
 
 The message of the reply is a sentence about the answer (`The mask covers 12876 of 65536
 pixels …`). The answer itself is beside it, under `hecate.output`:
@@ -57,17 +61,21 @@ pixels …`). The answer itself is beside it, under `hecate.output`:
 | concept | `{"kind": "vector", "vector": […]}` — the mean vector of the sentences sent |
 | action | `{"kind": "accion", "action": [dx, dy, dz, droll, dpitch, dyaw, gripper]}` |
 
-`python scripts/measure-cells.py segmentation|concept --node … --model …` asks tasks whose
+`python scripts/measure-cells.py segmentation|concept --node …` asks the tissue tasks whose
 answer is known and counts the right ones.
+
+A question in words is never sent to one of these cells, and a request for a mask is never sent
+to a cell that writes: the reply lists who was left out and why (`cannot_read`,
+`cannot_produce`). A tissue with no cell that produces what is wanted answers `422` and says so.
 
 ## Limits
 
 - **The picture has to travel inside the request** (a `data:` URL). A handler cell does not go
   out to fetch an address, and says so.
-- **`"model": "hecate"` does not reach these cells.** They are specialists of a niche no question
-  is classified into, so the tissue never recruits them on its own: the caller names the model.
-- **When the tissue composes an answer, an output is not carried.** It travels only when a cell
-  is asked for by its model.
+- **A mask, a vector or an action is not composed.** When several cells produce the kind
+  wanted and disagree, the tissue defers to one of them; it does not merge two masks.
+- **A request that wants something other than text speaks version 3 of the contract between
+  nodes.** A node of an earlier version refuses it instead of answering in words.
 - **The action cell has not been run**: a 7 000-million-parameter model on the processor of this
   laptop, and code published with the model that the holder has to accept first.
 - **One sidecar holds every model it has loaded in memory**, and serves one request of a type at

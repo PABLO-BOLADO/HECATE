@@ -9,7 +9,11 @@
 //! * the reply carries the sentence as the message and the **mask itself** beside it, relayed
 //!   untouched by the cell that was asked;
 //! * the vector of a concept cell arrives the same way;
-//! * a text reply carries no `output` at all.
+//! * a text reply carries no `output` at all;
+//! * asked as one thing (`"model": "hecate"`) for a mask, the tissue finds the cell that
+//!   produces masks without the caller naming a model or the operator declaring a modality, and
+//!   a question in words is never sent to that cell;
+//! * a tissue with no cell that produces what is wanted says so, and no cell is asked.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -220,4 +224,115 @@ async fn the_mask_and_the_vector_of_a_cell_reach_whoever_asked_the_tissue() {
     .await;
     assert_eq!(status, 200, "{reply}");
     assert!(reply["hecate"].get("output").is_none(), "{reply}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn asked_as_one_thing_the_tissue_finds_the_cell_that_produces_what_is_wanted() {
+    let (sidecar, bodies) = fake_sidecar().await;
+    let segmentation_engine = format!("http://{sidecar}/SAM");
+    // No `--modality` and no `--role`: the cell says what it reads and answers by its type.
+    let segments = arrancar_sin_motor(
+        "segments",
+        "segmentation-model",
+        &[
+            "--backend",
+            "py_torch",
+            "--backend-endpoint",
+            &segmentation_engine,
+        ],
+        &[],
+    )
+    .await;
+    let seed = format!(
+        "segments=http://{},segmentation-model,modality:mask+vision",
+        segments.ingress
+    );
+    let words = arrancar(
+        "words",
+        "text-model",
+        &["--tissue", "choose", "--ingress-seed", &seed],
+        &[],
+    )
+    .await;
+    let picture = serde_json::json!([
+        { "type": "text", "text": "0.5, 0.5" },
+        { "type": "image_url", "image_url": { "url": format!("data:image/png;base64,{PIXELS}") } },
+    ]);
+
+    // A mask is wanted, of the tissue: nobody names the model that makes masks.
+    let (status, reply) = chat(
+        words.ingress,
+        &serde_json::json!({
+            "model": "hecate",
+            "modalities": ["mask"],
+            "messages": [{ "role": "user", "content": picture }],
+        }),
+    )
+    .await;
+    assert_eq!(status, 200, "{reply}");
+    assert_eq!(reply["hecate"]["served_by"], "segments", "{reply}");
+    assert_eq!(
+        reply["hecate"]["output"]["mask"],
+        serde_json::json!([[0, 1], [1, 3]]),
+        "NOT FOUND: the tissue has a cell that makes masks and did not hand the request to it: {reply}"
+    );
+    let excluded = reply["hecate"]["tissue"]["excluded"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    assert!(
+        excluded
+            .iter()
+            .any(|cell| cell["node"] == "words" && cell["reason"] == "cannot_read"),
+        "the reply says the text cell was left out —it does not read the picture—: {reply}"
+    );
+    assert_eq!(bodies.lock().expect("lock").len(), 1);
+
+    // A question in words, of the tissue: the cell that answers masks is not asked.
+    let (status, reply) = chat(
+        words.ingress,
+        &serde_json::json!({
+            "model": "hecate",
+            "messages": [{ "role": "user", "content": "Say hello." }],
+        }),
+    )
+    .await;
+    assert_eq!(status, 200, "{reply}");
+    assert_eq!(reply["hecate"]["served_by"], "words", "{reply}");
+    assert_eq!(
+        bodies.lock().expect("lock").len(),
+        1,
+        "SENT: a question in words reached the cell that answers with a mask"
+    );
+
+    // A vector is wanted and no cell of this tissue produces one: said, and nobody is asked.
+    let (status, reply) = chat(
+        words.ingress,
+        &serde_json::json!({
+            "model": "hecate",
+            "modalities": ["text", "vector"],
+            "messages": [{ "role": "user", "content": "A tissue is asked as one thing." }],
+        }),
+    )
+    .await;
+    assert_eq!(status, 422, "{reply}");
+    assert!(
+        reply["error"]["message"]
+            .as_str()
+            .is_some_and(|why| why.contains("produces a vector")),
+        "{reply}"
+    );
+    assert_eq!(bodies.lock().expect("lock").len(), 1);
+
+    // A kind of answer nobody knows is refused at the door.
+    let (status, reply) = chat(
+        words.ingress,
+        &serde_json::json!({
+            "model": "hecate",
+            "modalities": ["hologram"],
+            "messages": [{ "role": "user", "content": "x" }],
+        }),
+    )
+    .await;
+    assert_eq!(status, 400, "{reply}");
 }

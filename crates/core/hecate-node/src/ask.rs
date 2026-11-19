@@ -52,6 +52,8 @@ pub struct AskArgs {
     pub token: Option<String>,
     /// Ask the cells to work the question out before answering (`--think`).
     pub think: bool,
+    /// The kind of answer wanted when it is not text (`--want vector`).
+    pub want: Option<String>,
     /// The prompt. Empty means "read it from standard input".
     pub prompt: String,
 }
@@ -72,6 +74,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
     let mut json = false;
     let mut token = None;
     let mut think = false;
+    let mut want = None;
     let mut words: Vec<&str> = Vec::new();
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
@@ -104,6 +107,10 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
             }
             "--json" => json = true,
             "--think" => think = true,
+            "--want" => {
+                want = mesh_router::tissue::parse_wanted(take("--want")?)
+                    .map_err(|why| format!("--want: {why}"))?;
+            }
             word => words.push(word),
         }
     }
@@ -121,6 +128,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
         json,
         token,
         think,
+        want,
         prompt: words.join(" "),
     })
 }
@@ -137,6 +145,9 @@ pub fn request_body(args: &AskArgs, prompt: &str) -> Value {
     }
     if let (true, Some(map)) = (args.think, body.as_object_mut()) {
         map.insert("reasoning_effort".to_owned(), json!("medium"));
+    }
+    if let (Some(kind), Some(map)) = (args.want.as_deref(), body.as_object_mut()) {
+        map.insert("modalities".to_owned(), json!([kind]));
     }
     body
 }
@@ -177,6 +188,17 @@ pub fn provenance(reply: &Value) -> String {
     }
     if let Some(tokens) = details.get("tokens").and_then(Value::as_u64) {
         let _ = write!(line, " · {tokens} tokens");
+    }
+    // What came beside the text: the answer itself is in `--json`, here it is only named.
+    let output = &details["output"];
+    for (key, unit) in [
+        ("mask", "runs"),
+        ("vector", "numbers"),
+        ("action", "numbers"),
+    ] {
+        if let Some(values) = output.get(key).and_then(Value::as_array) {
+            let _ = write!(line, " · {key} of {} {unit} (see --json)", values.len());
+        }
     }
     line.push(']');
     line
@@ -346,6 +368,24 @@ mod tests {
         assert!(
             body.get("reasoning_effort").is_none(),
             "nobody asked to think"
+        );
+        let wanting = parse_args(&words("--node http://a:1 --want vector hi"), None).expect("args");
+        assert_eq!(
+            wanting.prompt, "hi",
+            "the kind wanted is not part of the prompt"
+        );
+        assert_eq!(
+            request_body(&wanting, "hi")["modalities"],
+            json!(["vector"])
+        );
+        assert!(
+            body.get("modalities").is_none(),
+            "nobody asked for anything but text"
+        );
+        assert!(parse_args(&words("--node http://a:1 --want hologram hi"), None).is_err());
+        assert!(
+            provenance(&json!({ "hecate": { "output": { "vector": [0.1, 0.2, 0.3] } } }))
+                .contains("vector of 3 numbers")
         );
         let thinking = parse_args(&words("--node http://a:1 --think hi"), None).expect("args");
         assert_eq!(

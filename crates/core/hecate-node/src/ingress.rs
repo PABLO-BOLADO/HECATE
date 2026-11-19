@@ -1454,7 +1454,7 @@ pub fn resolve_skill(prompt: &str) -> Option<SkillTag> {
 ///   **listed** in the reply under `ignored_fields`. It is not refused: an optional extension
 ///   must not take a peer down. It is not silent either.
 /// * A field that changes the meaning of an existing one raises this number.
-pub const VERSION_DEL_PROTOCOLO: u32 = 2;
+pub const VERSION_DEL_PROTOCOLO: u32 = 3;
 
 /// The version a request has to be sent with: the lowest that carries what it carries.
 ///
@@ -1462,16 +1462,27 @@ pub const VERSION_DEL_PROTOCOLO: u32 = 2;
 /// alone and say `200`: that is a change of meaning, so a request **with** images says 2 and an
 /// older node refuses it. A request without images still says 1 and every node serves it, which
 /// is what lets nodes of the two versions share a tissue.
+///
+/// Version 3 added `wants`, the kind of answer asked for. A node that does not know the field
+/// would answer in words a request that asked for a mask: the same change of meaning, so a
+/// request that **wants** something other than text says 3.
 #[must_use]
-pub const fn version_que_exige(con_imagenes: bool) -> u32 {
-    if con_imagenes { 2 } else { 1 }
+pub const fn version_que_exige(con_imagenes: bool, wants: bool) -> u32 {
+    if wants {
+        3
+    } else if con_imagenes {
+        2
+    } else {
+        1
+    }
 }
 
 /// Every field of [`PromptRequest`]. A key of a request that is not here is an unknown field.
 ///
 /// A unit test serializes a full request and fails if a field of the struct is missing here.
-pub const CAMPOS_DE_LA_PETICION: [&str; 9] = [
+pub const CAMPOS_DE_LA_PETICION: [&str; 10] = [
     "images",
+    "wants",
     "prompt",
     "model_id",
     "max_tokens",
@@ -1585,6 +1596,14 @@ pub struct PromptRequest {
     /// the others are left out of the tissue for it and say so.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub images: Vec<String>,
+    /// The kind of answer asked for when it is not text: `mask`, `vector` or `action`
+    /// ([`mesh_router::tissue::PRODUCTS`]). Absent for an answer in words, and then the request
+    /// is byte for byte what it was before the field existed.
+    ///
+    /// Only a cell that produces that kind answers such a request; the others are left out of
+    /// the tissue for it and say so.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wants: Option<String>,
 }
 
 /// What a cell is asked: the text, and the images it is about.
@@ -1597,6 +1616,8 @@ pub struct Question<'a> {
     pub prompt: &'a str,
     /// The images it is about. Empty for a question that is only text.
     pub images: &'a [String],
+    /// The kind of answer wanted when it is not text.
+    pub wants: Option<&'a str>,
 }
 
 impl<'a> Question<'a> {
@@ -1606,6 +1627,7 @@ impl<'a> Question<'a> {
         Self {
             prompt: &request.prompt,
             images: &request.images,
+            wants: request.wants.as_deref(),
         }
     }
 }
@@ -3832,7 +3854,7 @@ impl IngressState {
             prompt: pregunta.to_owned(),
             hops: 1,
             es_revision: true,
-            protocol_version: Some(version_que_exige(false)),
+            protocol_version: Some(version_que_exige(false, false)),
             ..PromptRequest::default()
         };
         let (Ok(cuerpo), Ok(endpoint)) = (
@@ -4376,7 +4398,11 @@ impl IngressState {
         routing_note: String,
         started: Instant,
     ) -> (u16, serde_json::Value) {
-        let Question { prompt, images } = question;
+        let Question {
+            prompt,
+            images,
+            wants,
+        } = question;
         let Some(backend) = self.backend.as_ref() else {
             return error_body(503, "el nodo no tiene motor de inferencia configurado");
         };
@@ -4390,6 +4416,18 @@ impl IngressState {
                 &format!(
                     "the cell {} does not read images: its model is text only (a cell that does \
                      is started with --modality vision)",
+                    self.node_id
+                ),
+            );
+        }
+        // The same for a kind of answer: a cell that writes text is not asked for a mask.
+        if let Some(kind) = wants
+            && !self.modalities.iter().any(|own| own == kind)
+        {
+            return error_body(
+                422,
+                &format!(
+                    "the cell {} does not produce a {kind}: its model answers something else",
                     self.node_id
                 ),
             );
@@ -4548,8 +4586,12 @@ impl IngressState {
             hops: request.hops + 1,
             request_id,
             es_revision: request.es_revision,
-            protocol_version: Some(version_que_exige(!request.images.is_empty())),
+            protocol_version: Some(version_que_exige(
+                !request.images.is_empty(),
+                request.wants.is_some(),
+            )),
             images: request.images.clone(),
+            wants: request.wants.clone(),
         };
         let Ok(body) = serde_json::to_string(&payload) else {
             return error_body(500, "no se pudo serializar el reenvío");
@@ -6481,6 +6523,7 @@ async fn chat_completions(
     };
     let parsed = PromptRequest {
         images: chat.images,
+        wants: chat.wants,
         prompt,
         model_id: chat.model_id,
         max_tokens,
@@ -7744,6 +7787,7 @@ mod tests {
             es_revision: true,
             protocol_version: Some(VERSION_DEL_PROTOCOLO),
             images: vec!["data:image/png;base64,AAAA".to_owned()],
+            wants: Some("mask".to_owned()),
         };
         let valor = serde_json::to_value(&completa).expect("serializar");
         let claves: Vec<&String> = valor.as_object().expect("objeto").keys().collect();

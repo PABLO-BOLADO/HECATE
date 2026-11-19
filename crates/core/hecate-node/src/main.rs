@@ -224,7 +224,9 @@ OPCIONES DE `serve`:
                           tareas de su nicho: code, math, creative), `multipotential` (cualquier
                           tarea; por omisión) o `reserve` (espera, y entra si faltan células o
                           una falla). Viaja en cada anuncio de gossip
-  --modality <tipos>      Lo que esta célula lee además de texto: `vision` (varios con comas).
+  --modality <tipos>      Lo que esta célula lee además de texto: `vision` (varios con comas),
+                          y lo que contesta si no es texto: `mask`, `vector`, `action`. Una
+                          célula `py_torch` lo declara sola por el tipo de su modelo.
                           Una pregunta con imagen sólo se hace a las células que lo declaran; el
                           motor tiene que ser un modelo de visión (llama.cpp con --mmproj)
   --tissue <m>            Cómo se contesta una petición que no nombra modelo: `off` (un experto,
@@ -960,10 +962,20 @@ async fn serve(args: &[String]) -> CliResult {
     let mut peer_modalities: BTreeMap<String, Vec<String>> = BTreeMap::new();
     // What this cell reads besides text. Declared, like its role: the node does not look inside
     // its engine, and a cell that claims to read images and does not is found out by its answers.
-    let cell_modalities = match value(args, "--modality") {
+    let mut cell_modalities = match value(args, "--modality") {
         Some(raw) => mesh_router::tissue::parse_modalities(raw)?,
         None => Vec::new(),
     };
+    // A cell behind the handlers sidecar says what it reads and what it answers by the type of
+    // its model: that is in its endpoint, and an operator who forgot `--modality` would have a
+    // segmentation cell nobody is ever sent a picture for.
+    for kind in kinds_of_a_handler_cell(value(args, "--backend"), value(args, "--backend-endpoint"))
+    {
+        if !cell_modalities.iter().any(|own| own == kind) {
+            cell_modalities.push((*kind).to_owned());
+        }
+    }
+    cell_modalities.sort();
     for seed in parse_seeds(args)? {
         let mut capacities = BTreeMap::new();
         capacities.insert(ingress::INGRESS_PORT_KEY.to_owned(), f64::from(seed.port));
@@ -1626,6 +1638,27 @@ struct DiscoveryConfig {
     controller: HecateModeController,
     /// Bandera de parada cooperativa.
     stop: Arc<AtomicBool>,
+}
+
+/// What a cell behind the handlers sidecar reads besides text and what it answers, from the
+/// type its endpoint names: a segmentation model reads a picture and answers a mask, an action
+/// model reads a picture and answers an action, a concept model answers a vector. Nothing for
+/// any other engine, whose cell writes text.
+fn kinds_of_a_handler_cell(
+    backend: Option<&str>,
+    endpoint: Option<&str>,
+) -> &'static [&'static str] {
+    use mesh_router::tissue::{ACTION, MASK, VECTOR, VISION};
+    if !matches!(backend, Some("py_torch" | "py-torch" | "pytorch")) {
+        return &[];
+    }
+    let endpoint = endpoint.unwrap_or_else(|| default_backend_endpoint(BackendKind::PyTorch));
+    match endpoint.trim_end_matches('/').rsplit('/').next() {
+        Some("SAM") => &[MASK, VISION],
+        Some("LAM") => &[ACTION, VISION],
+        Some("LCM") => &[VECTOR],
+        _ => &[],
+    }
 }
 
 /// Whether a peer on the network could reach the ingress of this node.
@@ -3732,6 +3765,28 @@ mod tests {
     )]
 
     use super::*;
+
+    #[test]
+    fn a_handler_cell_declares_what_it_reads_and_answers_by_its_type() {
+        use mesh_router::tissue::{ACTION, MASK, VECTOR, VISION};
+        let nothing: [&str; 0] = [];
+        let of = |endpoint: &str| kinds_of_a_handler_cell(Some("py_torch"), Some(endpoint));
+        assert_eq!(of("http://127.0.0.1:8791/SAM"), [MASK, VISION]);
+        assert_eq!(of("http://127.0.0.1:8791/LAM/"), [ACTION, VISION]);
+        assert_eq!(of("http://127.0.0.1:8791/LCM"), [VECTOR]);
+        assert_eq!(
+            kinds_of_a_handler_cell(Some("py_torch"), None),
+            [VECTOR],
+            "the default endpoint names the concept type"
+        );
+        assert_eq!(of("http://127.0.0.1:8791/other"), nothing);
+        assert_eq!(
+            kinds_of_a_handler_cell(Some("llama_cpp"), Some("http://127.0.0.1:8080/SAM")),
+            nothing,
+            "an engine that writes text declares nothing, whatever its address ends in"
+        );
+        assert_eq!(kinds_of_a_handler_cell(None, None), nothing);
+    }
 
     #[test]
     fn a_node_only_the_machine_can_reach_is_not_announced_on_the_network() {

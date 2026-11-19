@@ -36,8 +36,10 @@ working in front of it. The reply says who proposed, how the answers grouped, ho
 behind each and what it cost.
 
 **Cells that do not write text.** A segmentation cell and a concept cell, each a real model
-behind the handlers sidecar, answer through any node when asked for by model name: the picture a
-request carries reaches the cell, and the mask or the vector comes back beside the sentence, under
+behind the handlers sidecar, answer through any node. The tissue is asked for the kind of answer
+wanted (`"modalities": ["mask"]`, `hecate-node ask --want vector`) and finds the cell that
+produces it; a cell declares what it answers by the type of its model. The picture a request
+carries reaches the cell, and the mask or the vector comes back beside the sentence, under
 `hecate.output` ([how](docs/operations/handler-cells.md),
 [what was measured](docs/benchmarks/tissue-through-the-binary.md)). Getting there repaired four
 defects no unit test saw: the adapter never sent the picture, the answer was dropped for its

@@ -407,6 +407,7 @@ impl IngressState {
         &self,
         niche: Option<&str>,
         needs: &[&str],
+        wanted: Option<&str>,
     ) -> (Vec<Cell>, Vec<ExpertSelection>) {
         let registry = self.build_registry();
         // An empty model is the router's wildcard and no skill is asked for: the roles decide
@@ -439,7 +440,7 @@ impl IngressState {
                     // recruited two cells in 199 of 200 requests. A cell nobody checked is
                     // unmeasured, and an unmeasured cell is always asked.
                     competence: self.tissue_ledger.competence(&node, niche),
-                    can_serve: tissue::reads_all(&self.reads(&node, selection.is_local), needs),
+                    unable: tissue::serves(&self.reads(&node, selection.is_local), needs, wanted),
                     model: selection.handle.model_id.clone(),
                     is_local: selection.is_local,
                     node,
@@ -528,6 +529,7 @@ impl IngressState {
                     super::Question {
                         prompt: task,
                         images,
+                        wants: None,
                     },
                     max_tokens,
                     &model,
@@ -551,7 +553,7 @@ impl IngressState {
             hops: 1,
             // And it does not ask for a review of a synthesis.
             es_revision: true,
-            protocol_version: Some(version_que_exige(!images.is_empty())),
+            protocol_version: Some(version_que_exige(!images.is_empty(), false)),
             // The cell that composes sees what the cells that proposed saw.
             images: images.to_vec(),
             ..PromptRequest::default()
@@ -604,7 +606,9 @@ impl IngressState {
         } else {
             &[tissue::VISION]
         };
-        let (cells, selections) = self.tissue_cells(niche.as_deref(), needs);
+        // And the kind of answer it wants, when that is not text.
+        let wanted = request.wants.as_deref();
+        let (cells, selections) = self.tissue_cells(niche.as_deref(), needs, wanted);
         // A request that carries the right answer is an occasion to learn, and every cell that
         // qualifies by role is asked: the floor is not applied. Otherwise a cell that was wrong
         // on its first ten checked tasks was left out for good and never checked again. Seen in
@@ -629,15 +633,23 @@ impl IngressState {
             return None;
         }
         if recruitment.proposers.is_empty() {
-            if needs.is_empty() {
+            if needs.is_empty() && wanted.is_none() {
                 return None;
             }
-            // Several cells and none reads what the task carries: the tissue says so, with the
-            // cells it considered, instead of letting the router hand an image to a text model.
-            let (status, mut value) = error_body(
-                422,
-                "no cell of this tissue reads images: start one with --modality vision",
-            );
+            // Several cells and none reads what the task carries, or none produces what it
+            // wants: the tissue says so, with the cells it considered, instead of letting the
+            // router hand an image to a text model or a request for a mask to a cell that writes.
+            let nobody_reads = cells
+                .iter()
+                .all(|cell| cell.unable == Some(tissue::Exclusion::CannotRead));
+            let reason = match wanted {
+                Some(kind) if !nobody_reads => {
+                    format!("no cell of this tissue produces a {kind} for this request")
+                }
+                _ => "no cell of this tissue reads images: start one with --modality vision"
+                    .to_owned(),
+            };
+            let (status, mut value) = error_body(422, &reason);
             if let Some(map) = value.as_object_mut() {
                 map.insert(
                     "tissue".to_owned(),
@@ -645,9 +657,16 @@ impl IngressState {
                         "composition": "unanswered",
                         "cells_considered": cells.len(),
                         "needs": needs,
+                        "wants": wanted,
                         "excluded": cells
                             .iter()
-                            .map(|cell| json!({ "node": cell.node, "model": cell.model, "reason": "cannot_read" }))
+                            .map(|cell| {
+                                json!({
+                                    "node": cell.node,
+                                    "model": cell.model,
+                                    "reason": cell.unable.map(tissue::Exclusion::label),
+                                })
+                            })
                             .collect::<Vec<_>>(),
                     }),
                 );
@@ -790,7 +809,10 @@ impl IngressState {
             }
             Agreement::Divided(divided) => {
                 let mut composed: Option<(u16, Value)> = None;
+                // A mask, a vector or an action is not composed out of sentences about it:
+                // when the answer wanted is not text, the tissue chooses between the cells.
                 if self.tissue == TissueMode::Synthesize
+                    && wanted.is_none()
                     && let Some(cell) = tissue::synthesizer(&cells, &proposals, niche.as_deref())
                     && let Some(selection) = selections.get(cell)
                 {

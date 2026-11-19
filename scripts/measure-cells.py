@@ -1,10 +1,12 @@
 """Ask the cells whose model does not write text, through a running node, tasks whose answer is known.
 
-    python scripts/measure-cells.py segmentation --node http://127.0.0.1:8080 --model sam2.1-hiera-tiny
+    python scripts/measure-cells.py segmentation --node http://127.0.0.1:8080
+    python scripts/measure-cells.py concept      --node http://127.0.0.1:8080
     python scripts/measure-cells.py concept      --node http://127.0.0.1:8080 --model sonar-200-text-encoder
 
-Nothing is started: the node is any node of a tissue that has the cell, and the cell is asked for
-by the name of its model, through the standard chat API. `docs/operations/handler-cells.md` says
+Nothing is started: the node is any node of a tissue that has the cell. The tissue is asked as one
+thing for a mask or a vector (`"modalities": ["mask"]`) and finds the cell that produces it;
+`--model` asks for one model by name instead. Both go through the standard chat API. `docs/operations/handler-cells.md` says
 how to start such a cell.
 
 # What each task checks
@@ -158,6 +160,7 @@ def segmentation(args: argparse.Namespace) -> dict[str, Any]:
             args.token,
             {
                 "model": args.model,
+                "modalities": ["mask"],
                 "messages": [
                     {
                         "role": "user",
@@ -221,7 +224,11 @@ def concept(args: argparse.Namespace) -> dict[str, Any]:
         status, reply = ask(
             args.node,
             args.token,
-            {"model": args.model, "messages": [{"role": "user", "content": sentence}]},
+            {
+                "model": args.model,
+                "modalities": ["vector"],
+                "messages": [{"role": "user", "content": sentence}],
+            },
         )
         detail = reply.get("hecate") if isinstance(reply.get("hecate"), dict) else {}
         output = detail.get("output") if isinstance(detail, dict) else None
@@ -257,7 +264,10 @@ def main() -> int:
     parser.add_argument("task", choices=["segmentation", "concept"])
     parser.add_argument("--node", required=True, help="any node of the tissue that has the cell")
     parser.add_argument(
-        "--model", required=True, help="the model of the cell, as the tissue lists it"
+        "--model",
+        default="hecate",
+        help="`hecate` (the default) asks the tissue, which finds the cell that produces the kind "
+        "of answer wanted; the name of a model asks for that model",
     )
     parser.add_argument(
         "--token", default="", help="the token of the tissue, if the nodes ask for one"

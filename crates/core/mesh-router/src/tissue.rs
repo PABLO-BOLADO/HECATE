@@ -104,9 +104,11 @@ pub struct Cell {
     pub is_local: bool,
     /// Measured quality of its answers, in `[0, 1]`. `None` is "never measured", not zero.
     pub competence: Option<f32>,
-    /// Whether the cell can take this task at all: whether it reads every kind of input the task
-    /// carries. A text model cannot answer a question about an image, whatever its role.
-    pub can_serve: bool,
+    /// Why the cell cannot take this task at all, if it cannot ([`serves`]): it does not read a
+    /// kind of input the task carries, or it does not produce the kind of answer that is wanted.
+    /// A text model cannot answer a question about an image, nor return a mask, whatever its
+    /// role. `None`: it can.
+    pub unable: Option<Exclusion>,
 }
 
 /// The kind of input every cell reads.
@@ -114,6 +116,66 @@ pub const TEXT: &str = "text";
 
 /// The kind of input a vision cell reads besides text.
 pub const VISION: &str = "vision";
+
+/// A kind of answer that is not text: the mask of a segmentation.
+pub const MASK: &str = "mask";
+
+/// A kind of answer that is not text: the vector of a concept.
+pub const VECTOR: &str = "vector";
+
+/// A kind of answer that is not text: the numbers of an action.
+pub const ACTION: &str = "action";
+
+/// Every kind of answer a cell can produce that is not text. A cell that declares one of them
+/// produces that, and not text.
+pub const PRODUCTS: [&str; 3] = [MASK, VECTOR, ACTION];
+
+/// The kind of answer a request asks for, from what its caller wrote: `None` for text —said or
+/// not—, one of [`PRODUCTS`] otherwise.
+///
+/// # Errors
+/// A sentence for the caller when the kind is none the tissue knows.
+pub fn parse_wanted(raw: &str) -> Result<Option<String>, String> {
+    let kind = raw.trim().to_ascii_lowercase();
+    if kind.is_empty() || kind == TEXT {
+        return Ok(None);
+    }
+    if PRODUCTS.contains(&kind.as_str()) {
+        return Ok(Some(kind));
+    }
+    Err(format!(
+        "{raw:?} is not a kind of answer this tissue knows: text, {}",
+        PRODUCTS.join(", ")
+    ))
+}
+
+/// Why a cell that declares `declared` cannot take a task that carries `needs` and wants an
+/// answer of kind `wanted` (`None`: text). `None` when it can.
+///
+/// # Why what a cell produces is declared like what it reads
+///
+/// A segmentation cell and a concept cell could only be asked for by the name of their model:
+/// the caller had to know which cell of the tissue holds which model, which is the one thing a
+/// tissue exists to spare it. And nothing but a niche label kept such a cell out of a question
+/// in words, which it would have answered with a sentence about a mask. A request now says the
+/// kind of answer it wants, and a cell is a candidate for it when it reads what the request
+/// carries **and** produces what it wants.
+#[must_use]
+pub fn serves(declared: &[String], needs: &[&str], wanted: Option<&str>) -> Option<Exclusion> {
+    if !reads_all(declared, needs) {
+        return Some(Exclusion::CannotRead);
+    }
+    let produces = |kind: &str| declared.iter().any(|own| own == kind);
+    let fits = match wanted {
+        Some(kind) => produces(kind),
+        None => !PRODUCTS.iter().any(|kind| produces(kind)),
+    };
+    if fits {
+        None
+    } else {
+        Some(Exclusion::CannotProduce)
+    }
+}
 
 /// Parses the kinds of input a cell declares besides text: `vision`, or several separated by
 /// commas. Lower case, without repeats, and never `text`, which every cell reads.
@@ -228,6 +290,8 @@ impl Default for RecruitPolicy {
 pub enum Exclusion {
     /// The task carries a kind of input the cell does not read.
     CannotRead,
+    /// The task wants a kind of answer the cell does not produce.
+    CannotProduce,
     /// A specialist, and the task is outside its niche.
     OutsideNiche,
     /// Measured well below the best cell for this task.
@@ -242,6 +306,7 @@ impl Exclusion {
     pub const fn label(self) -> &'static str {
         match self {
             Self::CannotRead => "cannot_read",
+            Self::CannotProduce => "cannot_produce",
             Self::OutsideNiche => "outside_niche",
             Self::BelowFloor => "below_floor",
             Self::OverBudget => "over_budget",
@@ -305,12 +370,12 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
     let mut active: Vec<usize> = Vec::new();
     let mut reserve: Vec<usize> = Vec::new();
     let mut outside: Vec<usize> = Vec::new();
-    let mut unable: Vec<usize> = Vec::new();
+    let mut unable: Vec<(usize, Exclusion)> = Vec::new();
     for (index, cell) in cells.iter().enumerate() {
         // Before any role: a cell that cannot read the task is not a candidate for it, not as a
         // specialist, not as a generalist and not as a reserve.
-        if !cell.can_serve {
-            unable.push(index);
+        if let Some(why) = cell.unable {
+            unable.push((index, why));
             continue;
         }
         match &cell.role {
@@ -332,10 +397,7 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
     order(&mut reserve);
     order(&mut outside);
 
-    let mut excluded: Vec<(usize, Exclusion)> = unable
-        .into_iter()
-        .map(|index| (index, Exclusion::CannotRead))
-        .collect();
+    let mut excluded: Vec<(usize, Exclusion)> = unable;
     if active.is_empty() && reserve.is_empty() {
         // Nobody in the niche and no generalist: the out-of-niche specialists are all there is.
         active = std::mem::take(&mut outside);
@@ -873,7 +935,7 @@ mod tests {
             role,
             is_local: node == "local",
             competence,
-            can_serve: true,
+            unable: None,
         }
     }
 
@@ -897,7 +959,7 @@ mod tests {
             role: CellRole::Multipotential,
             is_local: false,
             competence: None,
-            can_serve: true,
+            unable: None,
         }
     }
 
@@ -1237,7 +1299,7 @@ mod tests {
         ];
         // A task with an image: only `eyes` reads it.
         for index in [0, 1, 3] {
-            cells[index].can_serve = false;
+            cells[index].unable = Some(Exclusion::CannotRead);
         }
         let recruited = recruit(&cells, Some("code"), &RecruitPolicy::default());
         assert_eq!(recruited.proposers, vec![2], "the only cell that reads it");
@@ -1255,6 +1317,63 @@ mod tests {
             ]
         );
         assert_eq!(Exclusion::CannotRead.label(), "cannot_read");
+    }
+
+    #[test]
+    fn a_cell_is_a_candidate_when_it_produces_the_kind_of_answer_wanted() {
+        let words: Vec<String> = Vec::new();
+        let eyes = vec![VISION.to_owned()];
+        let segments = vec![MASK.to_owned(), VISION.to_owned()];
+        let concepts = vec![VECTOR.to_owned()];
+
+        // A question in words: the cells that write text, and no cell that answers a mask.
+        assert_eq!(serves(&words, &[], None), None);
+        assert_eq!(serves(&eyes, &[VISION], None), None);
+        assert_eq!(
+            serves(&segments, &[VISION], None),
+            Some(Exclusion::CannotProduce)
+        );
+        assert_eq!(serves(&concepts, &[], None), Some(Exclusion::CannotProduce));
+
+        // A mask is wanted of a picture: the segmentation cell, and nobody else.
+        assert_eq!(serves(&segments, &[VISION], Some(MASK)), None);
+        assert_eq!(
+            serves(&eyes, &[VISION], Some(MASK)),
+            Some(Exclusion::CannotProduce)
+        );
+        assert_eq!(
+            serves(&concepts, &[VISION], Some(MASK)),
+            Some(Exclusion::CannotRead),
+            "what it cannot read comes first"
+        );
+        assert_eq!(serves(&concepts, &[], Some(VECTOR)), None);
+        assert_eq!(
+            serves(&words, &[], Some(VECTOR)),
+            Some(Exclusion::CannotProduce)
+        );
+
+        // Recruiting: the cell that produces it proposes, whatever niche it was given, and the
+        // others are named with the reason.
+        let mut cells = [
+            cell("local", CellRole::Multipotential, Some(0.9)),
+            specialist("seg", "segmentation"),
+            cell("spare", CellRole::Reserve, None),
+        ];
+        cells[0].unable = Some(Exclusion::CannotProduce);
+        cells[2].unable = Some(Exclusion::CannotProduce);
+        let recruited = recruit(&cells, None, &RecruitPolicy::default());
+        assert_eq!(recruited.proposers, vec![1]);
+        assert_eq!(recruited.reserve, Vec::<usize>::new());
+        assert_eq!(
+            recruited.excluded,
+            vec![(0, Exclusion::CannotProduce), (2, Exclusion::CannotProduce)]
+        );
+        assert_eq!(Exclusion::CannotProduce.label(), "cannot_produce");
+
+        assert_eq!(parse_wanted("text"), Ok(None));
+        assert_eq!(parse_wanted(""), Ok(None));
+        assert_eq!(parse_wanted(" Mask "), Ok(Some("mask".to_owned())));
+        assert!(parse_wanted("audio").is_err());
     }
 
     #[test]
