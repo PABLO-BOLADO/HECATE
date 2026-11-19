@@ -35,7 +35,7 @@ The **before** column is `examples/capacidad-v103-apertura.json`; the **after** 
 `python scripts/compute-capacity.py --json` on the same tree after the fix.
 
 | item | age after | age before | stale | state |
-|---|---:|---:|:--:|---:|
+| --- | ---: | ---: | :--: | ---: |
 | `latencia_p50` | 52 | 43 | yes | 1.0 |
 | `estabilidad_de_la_politica` | 32 | 23 | yes | 0.90375 |
 | `acierto_del_banco` | 31 | 22 | yes | 0.35 |
