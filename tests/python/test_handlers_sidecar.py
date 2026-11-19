@@ -225,10 +225,16 @@ def test_started_as_its_command_a_model_that_cannot_load_is_a_503_and_not_a_clos
             data=json.dumps({"tipo": "LAM", "texto": "pick it up", "imagen_b64": "AAAA"}).encode(),
             headers={"Content-Type": "application/json"},
         )
-        with pytest.raises(urllib.error.HTTPError) as refused:
-            urllib.request.urlopen(request, timeout=10)
-        assert refused.value.code == 503
-        reason = json.loads(refused.value.read())["error"]
+        # The refusal is read and closed here: an error left open is collected later, inside
+        # whatever test happens to be running, and fails that one.
+        try:
+            urllib.request.urlopen(request, timeout=10).close()
+            status, reason = 200, ""
+        except urllib.error.HTTPError as refused:
+            with refused:
+                status = refused.code
+                reason = json.loads(refused.read())["error"]
+        assert status == 503
         assert "HECATE_HANDLER_TRUST_REMOTE_CODE" in reason, reason
         with urllib.request.urlopen(f"{base}/health", timeout=5) as health:
             assert json.loads(health.read())["tipos"]["LAM"].startswith("no_disponible")
