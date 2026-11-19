@@ -51,6 +51,14 @@ dev = [
     # laboratorio tiene que funcionar en una máquina sin motor de contenedores.
     "pyyaml>=6.0",
 ]
+# The cells whose model does not write text (segmentation, concept, action) run behind the
+# handlers sidecar. These are the libraries its real runners load; nothing else needs them, and a
+# machine without them still runs every text cell. `pip install -e ".[cells]"`.
+cells = [
+    "transformers>=4.56",
+    "torchvision>=0.19",
+    "pillow>=10.0",
+]
 all = ["hecate[dev]"]
 
 [project.scripts]

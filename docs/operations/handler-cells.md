@@ -12,7 +12,8 @@ node, as to any other cell. Run on this laptop on 2026-11-19, on the processor.
 | concept (`LCM`) | `cointegrated/SONAR_200_text_encoder`, 3 GB | `torch`, `transformers` |
 | action (`LAM`) | `openvla/openvla-7b`, about 15 GB | the same as segmentation, and the holder's acceptance of the model's own code (`HECATE_HANDLER_TRUST_REMOTE_CODE=1`) |
 
-A model is downloaded the first time its type is asked for. `HECATE_HANDLER_SAM`,
+`pip install -e ".[cells]"` installs the libraries. A model is downloaded the first time its type
+is asked for. `HECATE_HANDLER_SAM`,
 `HECATE_HANDLER_LCM` and `HECATE_HANDLER_LAM` name another model of the same type.
 
 ## Start the sidecar, then one node per type
