@@ -118,3 +118,64 @@ answer without a synthesis; the synthesizer is shown how each candidate got ther
 What the table also says and no rule fixes: **the three cells together know 173 of the 200 answers
 and the best of them knows 135.** That gap is the room a tissue has. Most of it is in the tasks
 where the cells disagree and one of them is right.
+
+### 3.3 The corrected path, still on the development bank (five arms, 4 039 s)
+
+Three cells proposing, one voice per family, the workings shown to the synthesizer:
+
+| arm | right of 200 | generations per task |
+| --- | ---: | ---: |
+| best cell (`qwen2.5-3b`) | 137 | 1,00 |
+| tissue that chooses | 139 | 3,00 |
+| tissue that synthesizes | 138 | 3,38 |
+| union of the three cells | 171 | — |
+
+Still no difference. Two runs of the same cells on the same tasks differ by a couple of answers
+(131 and 132, 135 and 137): the engines are not bit-reproducible on the GPU, and a difference of
+that size means nothing here.
+
+## 4. The sealed test
+
+Rules frozen at commit `c9eb0f5`. `examples/bank-verifiable-test.json`, asked **once**. Same pool,
+every cell working each task out (3 866 s, 1 875 generations).
+
+| arm | right of 200 | against the best cell | sign test |
+| --- | ---: | ---: | ---: |
+| `llama-3.2-3b` | 132 | | |
+| `qwen2.5-3b` — the best cell | **150** | | |
+| `qwen2.5-coder-1.5b` | 86 | | |
+| tissue that chooses | **152** | +2 (13 gained, 11 lost) | p = 0,84 |
+| tissue that synthesizes | **144** | −6 (21 gained, 27 lost) | p = 0,47 |
+| union of the three cells | 175 | | |
+
+**The tissue does not beat its best cell.** At three generations per task against one, it is the
+same score.
+
+### 4.1 Where it is better and where it is worse
+
+The same rows, split by how the tissue reached its answer, with the best cell on the same tasks:
+
+| how the answer was reached | tasks | tissue right | best cell right |
+| --- | ---: | ---: | ---: |
+| every cell agreed | 45 | 44 | 44 |
+| two families agreed against the third | 80 | **72** | 62 |
+| the cells disagreed — one proposal chosen | 75 | 36 | **44** |
+| the cells disagreed — composed by a cell | 75 | 28 | **44** |
+
+Two things, and they point the same way.
+
+**When two families agree, the tissue is right in 116 of 125 (93 %) and the best cell alone in 106
+(85 %).** That is ten tasks the tissue gets and its best cell does not, on five tasks in eight. And
+the tissue *knows* it is on that ground before anyone checks: the reply says `unanimous` or
+`majority`, and `tissue.voices` says how many independent voices stand behind the answer. A single
+cell cannot tell its 85 % from its 59 %.
+
+**When the cells disagree, the tissue is worse than its best cell, because it does not know which
+of its cells is the best.** Nothing was known of any cell, so the tissue that chooses took the first
+recruited and the tissue that synthesizes let the local cell compose; in both cases that was
+`llama-3.2-3b`, not `qwen2.5-3b`. Had it deferred to its best cell on those 75 tasks it would have
+scored 116 + 44 = 160.
+
+So the missing piece is not a better way of composing. It is **knowing the cells**: a competence per
+cell that comes from answers that were checked. That is what commit `6cc0b1c` adds, and §6 measures
+it on a bank neither of the two above.
