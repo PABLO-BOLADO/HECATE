@@ -534,3 +534,36 @@ Composition by a peer of the same strength adds no information the tissue did no
 - The control at equal cost declared in 6.1 —the best cell asked three times with sampling— is
   still run, for a different reason than the one it was owed for: if one cell asked three times
   does better than the tissue, generations are better spent on the best cell than on the others.
+
+## 12. Small local cells and one strong cell held in reserve
+
+Section 11 ended on what would have to be true for a tissue to answer better than its best local
+cell: the voice that settles a disagreement has to know more than the voices that disagreed. This
+section measures that, with the one strong cell at hand: a remote model.
+
+### 12.1 What is measured, written before the run
+
+Written and committed on 2026-11-19 before the tissue was asked any task of this bank.
+
+- **The tissue.** Two local cells on this machine, `llama-3.2-3b` and `qwen2.5-3b`, each a node
+  with its own engine, both `multipotential`. A third cell, `minimax-m3`, is a node whose engine
+  is a remote API (`MiniMax-M3`), with the role `reserve`: it is asked only when the two local
+  cells do not give the same answer, or when one fails. Mode `choose`.
+- **The teaching.** The same 104 development tasks as in sections 6 and 11, with the right answer
+  attached.
+- **The bank.** `examples/bank-verifiable-test-4.json`, a fifth seed, 200 tasks shared with no
+  other bank. One thing was already seen of it: while checking that the remote cell could be
+  asked at all, `minimax-m3` alone was asked 96 of its tasks and was right in 94. No tissue and
+  no local cell has been asked any of them.
+- **The arms.** Each of the three cells alone, and the tissue. All given room to work.
+- **What would count.**
+  1. *The tissue is better than its best local cell*: tasks right, paired, exact two-sided sign
+     test, p < 0,05. This is the claim of section 11 in the form that might hold.
+  2. *It does so without leaning on the remote cell for everything*: the share of the 200 tasks
+     on which the remote cell was asked. Reported as it comes; below one half would mean most
+     questions never left the machine.
+  3. *How far it stays from the strong cell alone*: reported, with its sign test. The tissue is
+     expected to be **below** `minimax-m3` alone, which answers nearly everything; what the
+     tissue offers against it is the calls it does not make and an answer when the network is
+     gone, and the second is tested apart.
+- **What is not claimed.** That this tissue beats its best cell: its best cell is the remote one.
