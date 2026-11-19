@@ -50,6 +50,8 @@ pub struct AskArgs {
     pub json: bool,
     /// The token of the tissue, when the node asks for one.
     pub token: Option<String>,
+    /// Ask the cells to work the question out before answering (`--think`).
+    pub think: bool,
     /// The prompt. Empty means "read it from standard input".
     pub prompt: String,
 }
@@ -69,6 +71,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
     let mut timeout = DEFAULT_TIMEOUT;
     let mut json = false;
     let mut token = None;
+    let mut think = false;
     let mut words: Vec<&str> = Vec::new();
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
@@ -100,6 +103,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
                 timeout = Duration::from_secs(seconds);
             }
             "--json" => json = true,
+            "--think" => think = true,
             word => words.push(word),
         }
     }
@@ -116,6 +120,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
         timeout,
         json,
         token,
+        think,
         prompt: words.join(" "),
     })
 }
@@ -129,6 +134,9 @@ pub fn request_body(args: &AskArgs, prompt: &str) -> Value {
     });
     if let (Some(tokens), Some(map)) = (args.max_tokens, body.as_object_mut()) {
         map.insert("max_tokens".to_owned(), json!(tokens));
+    }
+    if let (true, Some(map)) = (args.think, body.as_object_mut()) {
+        map.insert("reasoning_effort".to_owned(), json!("medium"));
     }
     body
 }
@@ -335,6 +343,19 @@ mod tests {
         assert_eq!(body["model"], json!("hecate"));
         assert_eq!(body["messages"][0]["content"], json!("hi"));
         assert!(body.get("max_tokens").is_none());
+        assert!(
+            body.get("reasoning_effort").is_none(),
+            "nobody asked to think"
+        );
+        let thinking = parse_args(&words("--node http://a:1 --think hi"), None).expect("args");
+        assert_eq!(
+            thinking.prompt, "hi",
+            "the flag is not part of the question"
+        );
+        assert_eq!(
+            request_body(&thinking, "hi")["reasoning_effort"],
+            json!("medium")
+        );
     }
 
     #[test]

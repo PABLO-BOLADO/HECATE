@@ -222,3 +222,66 @@ async fn the_binary_asks_the_tissue_from_a_terminal() {
         String::from_utf8_lossy(&nadie.stderr)
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn asked_to_reason_the_cell_works_the_question_out_and_the_message_is_its_conclusion() {
+    // A cell that shows its working and marks its conclusion.
+    let par = servidor_falso_que_contesta(
+        "cell-b",
+        false,
+        "17 + 25: 7 + 5 = 12, carry 1, 1 + 2 + 1 = 4.\nAnswer: 42".to_owned(),
+    )
+    .await;
+    let semilla = format!("cell-b=http://{},model-b", par.direccion);
+    let nodo = arrancar("cell-a", "model-a", &["--ingress-seed", &semilla], &[]).await;
+
+    let (estado, texto) = chat(
+        nodo.ingress,
+        &serde_json::json!({
+            "model": "model-b",
+            "reasoning_effort": "medium",
+            "messages": [{ "role": "user", "content": "How much is 17 + 25?" }],
+        }),
+    )
+    .await;
+    let valor: serde_json::Value = serde_json::from_str(&texto).expect("JSON");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["choices"][0]["message"]["content"],
+        serde_json::json!("42"),
+        "the message is the conclusion: {valor}"
+    );
+    assert!(
+        valor["hecate"]["reasoning"]
+            .as_str()
+            .is_some_and(|working| working.contains("carry 1")),
+        "the working is kept, apart: {valor}"
+    );
+
+    // What the cell was asked: to work it out, with the room to do it.
+    let recibidas = par.cuerpos("/v1/completions");
+    assert_eq!(recibidas.len(), 1);
+    let pregunta = recibidas[0]["prompt"].as_str().expect("a prompt");
+    assert!(pregunta.starts_with("How much is 17 + 25?"), "{pregunta}");
+    assert!(pregunta.contains("step by step") && pregunta.ends_with("Answer: <final answer>"));
+    assert_eq!(
+        recibidas[0]["max_tokens"],
+        serde_json::json!(512),
+        "the whole ceiling of the node, not the bound of a one-line answer"
+    );
+
+    // Not asked to reason: the question travels as it was written.
+    let _ = chat(
+        nodo.ingress,
+        &serde_json::json!({
+            "model": "model-b",
+            "messages": [{ "role": "user", "content": "How much is 17 + 25?" }],
+        }),
+    )
+    .await;
+    let recibidas = par.cuerpos("/v1/completions");
+    assert_eq!(
+        recibidas[1]["prompt"],
+        serde_json::json!("How much is 17 + 25?")
+    );
+}

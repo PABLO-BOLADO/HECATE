@@ -6459,16 +6459,42 @@ async fn chat_completions(
         .model_id
         .clone()
         .unwrap_or_else(|| crate::chat::TISSUE_MODEL.to_owned());
+    // Asked to work the question out, the cells are told how to, and given the room: a working
+    // cut short by a bound sized for a one-line answer has no conclusion.
+    let (prompt, max_tokens) = if chat.work {
+        (
+            format!("{}{}", chat.prompt, mesh_router::tissue::WORK_IT_OUT),
+            Some(chat.max_tokens.unwrap_or(state.max_tokens_cap)),
+        )
+    } else {
+        (chat.prompt, chat.max_tokens)
+    };
     let parsed = PromptRequest {
         images: chat.images,
-        prompt: chat.prompt,
+        prompt,
         model_id: chat.model_id,
-        max_tokens: chat.max_tokens,
+        max_tokens,
         ..PromptRequest::default()
     };
-    let (status, answer) = completar_y_registrar(parsed, state).await;
+    let (status, mut answer) = completar_y_registrar(parsed, state).await;
     if status != 200 {
         return (status, crate::chat::error(status, &answer), false);
+    }
+    if chat.work {
+        // The message is the conclusion. The working that led to it is kept, apart, under
+        // `hecate.reasoning`, as the tissue does when one of its cells composes.
+        let written = answer
+            .get("text")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("")
+            .to_owned();
+        let (conclusion, working) = mesh_router::tissue::split_conclusion(&written);
+        if let Some(map) = answer.as_object_mut() {
+            map.insert("text".to_owned(), serde_json::json!(conclusion));
+            if let Some(working) = working {
+                map.insert("reasoning".to_owned(), serde_json::json!(working));
+            }
+        }
     }
     let id = format!("chatcmpl-{}-{}", state.node_id(), next_request_sequence());
     (

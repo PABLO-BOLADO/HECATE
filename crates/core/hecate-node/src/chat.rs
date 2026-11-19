@@ -60,6 +60,21 @@ pub struct ChatRequest {
     pub stream: bool,
     /// The images of the conversation, each as the URL the caller gave (`data:` or an address).
     pub images: Vec<String>,
+    /// Whether the cells are to work the question out before answering (`reasoning_effort`).
+    pub work: bool,
+}
+
+/// Whether a `reasoning_effort` asks the cells to work the question out.
+///
+/// It is the parameter the standard API already has for this. Absent, `none` and `minimal` are
+/// "answer directly"; anything else —`low`, `medium`, `high`— is "work it out". The cells here
+/// have one way of working a question out, so the three are the same request.
+#[must_use]
+pub fn asks_to_work(effort: Option<&str>) -> bool {
+    effort.is_some_and(|effort| {
+        let effort = effort.trim().to_ascii_lowercase();
+        !effort.is_empty() && effort != "none" && effort != "minimal"
+    })
 }
 
 /// Whether a model name means "the tissue decides".
@@ -201,6 +216,7 @@ pub fn parse(body: &Value) -> Result<ChatRequest, String> {
         max_tokens,
         stream,
         images,
+        work: asks_to_work(object.get("reasoning_effort").and_then(Value::as_str)),
     })
 }
 
@@ -367,6 +383,26 @@ mod tests {
         assert_eq!(request.model_id.as_deref(), Some("qwen2.5-3b"));
         assert_eq!(request.max_tokens, Some(40));
         assert!(request.stream);
+    }
+
+    #[test]
+    fn a_reasoning_effort_asks_the_cells_to_work_the_question_out() {
+        for (effort, work) in [
+            (Some("medium"), true),
+            (Some("high"), true),
+            (Some(" Low "), true),
+            (Some("none"), false),
+            (Some("minimal"), false),
+            (Some(""), false),
+            (None, false),
+        ] {
+            assert_eq!(asks_to_work(effort), work, "{effort:?}");
+        }
+        let body = json!({
+            "reasoning_effort": "medium",
+            "messages": [{ "role": "user", "content": "17 + 25?" }],
+        });
+        assert!(parse(&body).expect("request").work);
     }
 
     #[test]

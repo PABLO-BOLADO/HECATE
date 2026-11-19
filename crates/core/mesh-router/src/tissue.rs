@@ -667,6 +667,14 @@ pub fn synthesizer(cells: &[Cell], proposals: &[Proposal], niche: Option<&str>) 
 /// Longest working of a candidate shown to the synthesizer, in characters.
 pub const MAX_WORKING_CHARS: usize = 1200;
 
+/// What is added to a question when the cell is to work it out before answering.
+///
+/// Measured through the binary on 200 tasks with computed answers: asked in one line, three
+/// cells were right in 69, 41 and 35; asked this way, in 131, 135 and 84. The conclusion is
+/// marked so that it can be told from the working ([`split_conclusion`]).
+pub const WORK_IT_OUT: &str = " Work it out step by step, then write the final answer alone on \
+                               the last line, in this form:\nAnswer: <final answer>";
+
 /// The marker a synthesizer puts in front of its final answer. See [`synthesis_prompt`].
 pub const ANSWER_MARKER: &str = "Answer:";
 
