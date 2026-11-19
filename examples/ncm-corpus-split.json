@@ -1155,7 +1155,7 @@
     },
     {
       "ruta": "docs/adr/0266-a-figure-is-charged-with-the-current-instrument-or-not-charged.md",
-      "sha256": "9d494032abc170582c17cab2a3afaedd329412c476f2d8ed7687d730277e42d0",
+      "sha256": "13b1d5ba73173ccfdf3e1f6d3b8352236f4aa30e45ac58e0c230dc1fe96eec5c",
       "cubo": 72
     },
     {
@@ -3810,7 +3810,7 @@
     },
     {
       "ruta": "docs/operations/instrumento-retirado-v103.md",
-      "sha256": "fc4cc4a2c597b7744910cab95d5e06c564326ac89016a2df258e7b83480f5bf2",
+      "sha256": "10f35bb1db5498d07a2774f6cc2d07b3a7fbe59d84a5711edb04a4fd4b97546a",
       "cubo": 91
     },
     {
@@ -4275,7 +4275,7 @@
     },
     {
       "ruta": "docs/operations/real-progress.md",
-      "sha256": "a32d91ce94b0f43b4a64059064a5aa7eecb9820049830a4c6e0087f847944ad8",
+      "sha256": "dca1099428069c44159c0f7b96c2dfd11581377b23329317d6e03ef3e17a6fd5",
       "cubo": 65
     },
     {
