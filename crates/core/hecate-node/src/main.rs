@@ -1047,6 +1047,7 @@ async fn serve(args: &[String]) -> CliResult {
             model: model.clone(),
             worker_port: address.port(),
             ingress_port,
+            announce: reachable_from_the_network(ingress_addr),
             // The two flags go together or not at all, so both present means the ingress serves TLS.
             ingress_tls: value(args, "--tls-cert").is_some() && value(args, "--tls-key").is_some(),
             window: discovery_window,
@@ -1615,6 +1616,8 @@ struct DiscoveryConfig {
     ingress_port: Option<u16>,
     /// Whether that ingress serves TLS, to announce the scheme with the port.
     ingress_tls: bool,
+    /// Whether the node is announced, or only listens ([`reachable_from_the_network`]).
+    announce: bool,
     /// Ventana de escucha de cada ciclo de descubrimiento.
     window: Duration,
     /// Registro compartido con el ingress: lo que se descubre se publica ahí.
@@ -1623,6 +1626,19 @@ struct DiscoveryConfig {
     controller: HecateModeController,
     /// Bandera de parada cooperativa.
     stop: Arc<AtomicBool>,
+}
+
+/// Whether a peer on the network could reach the ingress of this node.
+///
+/// # The defect it closes
+///
+/// A node was announced over mDNS whatever its ingress was bound to, with the addresses of
+/// every interface of the machine. With the ingress on `127.0.0.1` none of them is an address
+/// the node listens on: a second cell on the same machine heard the announcement, took one of
+/// those addresses and waited two seconds on it for every request. A node that cannot be
+/// reached from the network is not announced on it.
+fn reachable_from_the_network(ingress: Option<SocketAddr>) -> bool {
+    ingress.is_none_or(|address| !address.ip().is_loopback())
 }
 
 /// Anuncia el nodo por mDNS y traduce lo observado en latidos para el controlador.
@@ -1658,6 +1674,7 @@ fn spawn_discovery(
         worker_port,
         ingress_port,
         ingress_tls,
+        announce,
         window,
         registry,
         controller,
@@ -1677,7 +1694,17 @@ fn spawn_discovery(
     discovery = discovery.with_local_models(vec![model]);
     let host = IpAddr::V4(Ipv4Addr::UNSPECIFIED);
     let handle = tokio::task::spawn_blocking(move || {
-        if let Err(error) = discovery.start(host) {
+        let started = if announce {
+            discovery.start(host)
+        } else {
+            info!(
+                node = %node_id,
+                "the ingress is bound to the loopback address: this node listens for others and \
+                 is not announced, because nobody on the network could reach it"
+            );
+            discovery.start_listening()
+        };
+        if let Err(error) = started {
             warn!(node = %node_id, %error, "mDNS no disponible; el nodo sirve en local");
             return;
         }
@@ -3705,6 +3732,19 @@ mod tests {
     )]
 
     use super::*;
+
+    #[test]
+    fn a_node_only_the_machine_can_reach_is_not_announced_on_the_network() {
+        let at = |raw: &str| Some(raw.parse::<SocketAddr>().expect("address"));
+        assert!(!reachable_from_the_network(at("127.0.0.1:8080")));
+        assert!(!reachable_from_the_network(at("[::1]:8080")));
+        assert!(reachable_from_the_network(at("0.0.0.0:8080")));
+        assert!(reachable_from_the_network(at("192.168.1.20:8080")));
+        assert!(
+            reachable_from_the_network(None),
+            "a worker without an ingress is announced as before: its frames port is its own matter"
+        );
+    }
 
     #[test]
     fn a_node_that_listens_everywhere_publishes_where_it_can_be_reached() {

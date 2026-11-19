@@ -103,9 +103,13 @@ a few seconds `hecate-node tissue` lists it.
 
 - **The token travels in clear on the network** unless both cells are given certificates
   (`--tls-cert`, `--tls-key`, `--peer-ca`). On a home network that is the usual trade.
-- **Discovery without a seed has not been seen working.** The cells above find each other because
-  one is told the address of the other and announces itself. mDNS is on by default and its
-  announcement was fixed by reading the code, not by watching two machines.
+- **Discovery without a seed has been seen on one machine, not across two.** Two nodes started
+  with no seed, each with its ingress on `0.0.0.0`, listed each other within seconds and one
+  answered a request for the model of the other (2026-11-19). A node whose ingress is on
+  `127.0.0.1` hears the others and is not announced: nobody could reach it. An address given as
+  a seed is kept whatever is heard afterwards. Whether the announcement crosses a real network
+  between a laptop and a board is the first thing to look at; the seed above does not depend on
+  it.
 - **A node that is killed leaves its engine running**; the next `up` of the same cell stops it.
 - **What a cell learnt of the others is kept by cell name**, in `~/.hecate/<node-id>-competence.json`.
   Delete the file when the models of the tissue change: the counts are by node, not by model.

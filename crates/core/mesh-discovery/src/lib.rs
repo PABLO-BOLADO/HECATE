@@ -552,6 +552,32 @@ impl MdnsDiscovery {
         Ok(())
     }
 
+    /// Starts listening for the announcements of others **without announcing this node**.
+    ///
+    /// For a node nobody on the network can reach —its ingress is bound to the loopback
+    /// address—: an announcement would name addresses of the machine where the node does not
+    /// listen, and every peer that believed it would wait on a dead address. Such a node still
+    /// hears the others and can ask them. Idempotent, like [`MdnsDiscovery::start`].
+    ///
+    /// # Errors
+    /// [`DiscoveryError::Unavailable`] if the daemon does not start.
+    pub fn start_listening(&mut self) -> Result<(), DiscoveryError> {
+        if self.daemon.is_some() {
+            return Ok(());
+        }
+        let daemon = mdns_sd::ServiceDaemon::new()
+            .map_err(|error| DiscoveryError::Unavailable(error.to_string()))?;
+        self.daemon = Some(Arc::new(daemon));
+        Ok(())
+    }
+
+    /// Whether this node is announced on the network (`false` before a start and after
+    /// [`MdnsDiscovery::start_listening`]).
+    #[must_use]
+    pub fn is_announced(&self) -> bool {
+        self.fullname.is_some()
+    }
+
     /// The service this node announces when it listens on `host`.
     ///
     /// # The defect it closes
@@ -703,6 +729,26 @@ mod tests {
     )]
 
     use super::*;
+
+    #[test]
+    fn a_node_that_only_listens_is_not_announced() {
+        let registry = NodeRegistry::new(Duration::from_secs(60));
+        let mut discovery =
+            MdnsDiscovery::new("quiet", 17010, BTreeMap::new(), registry).expect("discovery");
+        assert!(!discovery.is_announced());
+        if discovery.start_listening().is_err() {
+            // A machine without multicast: there is nothing to listen on, and nothing to assert.
+            return;
+        }
+        assert!(
+            !discovery.is_announced(),
+            "ANNOUNCED: a node that only listens put itself on the network"
+        );
+        discovery
+            .discover(Duration::from_millis(50))
+            .expect("it can still hear the others");
+        discovery.stop().expect("stop");
+    }
 
     #[test]
     fn what_is_heard_of_a_seeded_node_does_not_move_it() {
