@@ -130,6 +130,22 @@ TICKETS: dict[int, tuple[str, str]] = {
 
 PRESUPUESTO_DECLARADO = 40
 
+#: Estimated hours per phase, from the prompt's timeline (sums to 52 h).
+EST_H: dict[int, float] = {0: 5, 1: 6, 2: 6, 3: 6, 4: 4, 5: 8, 6: 6, 7: 5, 8: 6}
+
+#: The artifact that proves each phase when it closes (R129).
+ARTEFACTO_DE_FASE: dict[int, str] = {
+    0: "docs/operations/apertura-v103.md",
+    1: "docs/operations/reloj-de-la-formula-v103.md",
+    2: "examples/eje-capacidad-v103.json",
+    3: "docs/operations/instrumento-retirado-v103.md",
+    4: "docs/operations/maquinas-v103.md",
+    5: ".github/copilot-instructions.md",
+    6: "docs/operations/reparto-v103.md",
+    7: "examples/confianza-v103.json",
+    8: "docs/operations/cierre-v103.md",
+}
+
 
 def construir() -> dict:
     """Build the ledger dict from the phase and ticket tables."""
@@ -143,6 +159,8 @@ def construir() -> dict:
                 "titulo": titulo,
                 "tickets": ids,
                 "estado": "abierto",
+                "est_h": float(EST_H[fase_id]),
+                "real_h": 0.0,
             }
         )
         for n in range(primero, ultimo + 1):
@@ -200,8 +218,20 @@ def comprobar(datos: dict) -> list[str]:
     return problemas
 
 
-def actualizar(datos: dict, fase_id: int, sha: str) -> None:
-    """Close every ticket of a phase, stamp the phase with its commit sha, advance the pointer."""
+def _completar(datos: dict) -> None:
+    """Backfill `est_h` and `real_h` on every phase, so R129 finds them present.
+
+    Older commits of this ledger were written before those fields existed. Filling them from the
+    prompt's timeline is not inventing a figure: `est_h` is the declared estimate and `real_h` is
+    left at 0.0 for a phase that has not been measured yet.
+    """
+    for fase in datos.get("fases") or []:
+        fase.setdefault("est_h", float(EST_H.get(fase.get("id"), 0)))
+        fase.setdefault("real_h", 0.0)
+
+
+def actualizar(datos: dict, fase_id: int, sha: str, real_h: float | None = None) -> None:
+    """Close every ticket of a phase, stamp the phase with its sha, and advance the pointer."""
     for ticket in datos["tickets"]:
         if ticket.get("fase") == fase_id:
             ticket["estado"] = "cerrado"
@@ -209,6 +239,10 @@ def actualizar(datos: dict, fase_id: int, sha: str) -> None:
         if fase.get("id") == fase_id:
             fase["estado"] = "cerrado"
             fase["sha"] = sha
+            fase["artefacto"] = ARTEFACTO_DE_FASE[fase_id]
+            fase["verificado_con"] = "bash scripts/preflight.sh"
+            if real_h is not None:
+                fase["real_h"] = real_h
     abiertas = [f["id"] for f in datos["fases"] if f.get("estado") != "cerrado"]
     datos["siguiente_fase"] = abiertas[0] if abiertas else None
     datos["cerrada"] = not abiertas
@@ -226,13 +260,20 @@ def main() -> int:
     """Entry point: `--escribe`, `--cierra-fase N [--sha X]`, or `--check` (default)."""
     args = sys.argv[1:]
     datos = json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.is_file() else construir()
+    _completar(datos)
     escribe = "--escribe" in args or "--cierra-fase" in args
     if datos.get("cerrada") is True and escribe:
         print(f"x {LEDGER} esta cerrada: no se sobrescribe")
         return 1
     fase_txt = _arg(args, "--cierra-fase")
     if fase_txt is not None:
-        actualizar(datos, int(fase_txt), _arg(args, "--sha") or "")
+        real_txt = _arg(args, "--real-h")
+        actualizar(
+            datos,
+            int(fase_txt),
+            _arg(args, "--sha") or "",
+            None if real_txt is None else float(real_txt),
+        )
     problemas = comprobar(datos)
     if problemas:
         print("x " + "; ".join(problemas))

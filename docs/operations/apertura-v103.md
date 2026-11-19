@@ -8,7 +8,7 @@ Round: **103**. Base commit: **`e0cefc6`**. Capacity at opening: **70,44**.
 ## 1. The six values (T1)
 
 | what | value | command |
-|---|---|---|
+| --- | --- | --- |
 | `HEAD` | `e0cefc69faebc16c71c10f0727b4f77b90a4914e` | `git rev-parse HEAD` |
 | `origin/main` | `e0cefc69faebc16c71c10f0727b4f77b90a4914e` | `git ls-remote origin refs/heads/main` |
 | tag | `v4.3.20` | `git describe --tags` |
@@ -43,7 +43,7 @@ $ git status --porcelain
 ## 2. `examples/metrics.json`
 
 | field | value |
-|---|---:|
+| --- | ---: |
 | `version` | `4.3.20` |
 | `next_version` | `4.4.0` |
 | `rust_tests` | 1487 |
@@ -70,7 +70,7 @@ n_items = 25
 The five items this round touches, exactly as the formula charges them:
 
 | item | weight | state | contributes | fuente |
-|---|---:|---:|---:|---|
+| --- | ---: | ---: | ---: | --- |
 | `capacidad_solo_tejido` | 0,06 | 0,5000 | 0,0300 | `examples/eje-capacidad-v95.json` — **`[sin flag: cuenta como true]`** |
 | `nodos_fisicos` | 0,05 | 0,3333 | 0,016667 | `docs/operations/jetson-formateado.md + laptop-formateado.md (uname -a real)` |
 | `calibracion` | 0,04 | 0,6701 | 0,026804 | `examples/intelligence-scaling.json -> N=3 …calibracion` |
@@ -108,7 +108,7 @@ $$190 \;;\quad 190-5=185 \;;\quad 190-7=183 \;;\quad 190-5-7=\mathbf{178}$$
 Each is reproduced with its command; the evidence is in `docs/operations/hallazgos-v103.md`.
 
 | fact | reproduced | evidence |
-|---|---|---|
+| --- | --- | --- |
 | **H1** the formula's clock is stopped at 94 | yes | `scripts/compute-capacity.py:302` → `RONDA_ACTUAL = 94`; `--json` → `ronda_actual: 94` |
 | **H2** an axis enters the formula by omission | yes | `eje-capacidad-v95.json` has no `entra_en_la_formula`; source prints `[sin flag: cuenta como true]`; `eje-versatilidad-v87.json` declares `true` with `desenlace: fragil` |
 | **H3** the machine item counts documents, and names a file that does not exist | yes | `nodos_fisicos()` counts `jetson-formateado.md + laptop-formateado.md`; `laptop-formateado.md` does not exist; `jetson-formateado.md` has 0 `uname -a` matches; state is 1 of 3 |

@@ -70,7 +70,7 @@ control, not that the live artifact contradicts the verdict.
 ## H3 · The item that counts machines counts documents, and its source names a file that does not exist
 
 `nodos_fisicos` is **0,3333 (1 of 3)**, margin **3,3333** points. `scripts/compute-capacity.py:1282`
-returns `1 + number of operations documents containing the literal `uname -a` line`:
+returns `1 + number of operations documents containing the literal`uname -a`line`:
 
 ```python
 def nodos_fisicos() -> int:
@@ -98,7 +98,7 @@ document would raise the figure without buying a board: R10 through the back doo
 ## The other five defects named in §5.1, verified at opening
 
 | finding | figure | where | verified |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 0,08 of weight with a retired judge | 0,6701 and 0,5255 from round 72 | `examples/intelligence-scaling.json` | yes — both items cite it; `calibracion` and `robustez_en_dificil` read it |
 | the agent document describes another tree | `4.3.6` / `68,92` / `R179` / «171» | `.github/copilot-instructions.md` | yes — saw `4.3.6` (line 8), `4.3.6` in line 11, `68,92` (lines 10, 116), `R179` (line 166), `171` (line 36) |
 | a superseded artifact without a reason | `(sin motivo escrito)` | `examples/eje-cobertura-*.json` | to be located in phase 6 (T37); the literal is not in the current `eje-cobertura-v91.json` |

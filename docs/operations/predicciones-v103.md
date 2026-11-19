@@ -10,7 +10,7 @@ A prediction below its declared resolution is not a confirmed prediction (R126):
 `cumplida`, `falsada`, or `indeterminada`, and the falsation is never re-measured (R14).
 
 | # | prediction | falsation |
-|---|---|---|
+| --- | --- | --- |
 | **P1** | Deriving the round yields **103**, the age of `calidad_del_banco` goes from **0** to **9**, and **no** `estado` changes | any `estado` moves — the derivation reads another artifact |
 | **P2** | With the explicit flag, capacity is **70,44** exactly (Δ **0,00**) and the weight sum stays **1,00** | Δ ≠ 0,00, or sum ≠ 1,00 |
 | **P3** | Rewiring the two retired-judge items moves capacity **≤ 0,001** points and with a **negative** sign: **−0,000128** | \|Δ\| ≥ 0,01, or a positive sign without an explanation |
