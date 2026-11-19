@@ -336,7 +336,11 @@ impl IngressState {
                 )
                 .await;
         }
-        let id = format!("tissue-{}-{}", self.node_id, next_request_sequence());
+        let id = format!(
+            "tissue-{:016x}-{}",
+            super::process_salt(),
+            next_request_sequence()
+        );
         self.forward_once(request, selection, max_tokens, &model, Some(id))
             .await
     }

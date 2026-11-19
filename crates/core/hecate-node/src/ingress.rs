@@ -4618,7 +4618,10 @@ impl IngressState {
         let total = expertos.len();
         let batch = next_request_sequence();
         let ids: Vec<String> = (0..total)
-            .map(|index| format!("moe-{batch}-{index}"))
+            // Salted like the hedge ids: two nodes that have just started both count their
+            // batches from zero, and an id that is only `moe-0-1` on both lets one node's
+            // cancellation hit the other's request on a peer they share.
+            .map(|index| format!("moe-{:016x}-{batch}-{index}", process_salt()))
             .collect();
         let modelos: Vec<String> = expertos
             .iter()
