@@ -241,12 +241,16 @@ const OWN_FLAGS_WITH_VALUE: [&str; 5] = [
 ///
 /// A flag the operator gave wins over the default `up` would add, so `--ingress 127.0.0.1:9000`
 /// keeps a cell off the network and `--node-id` names it. The flags of `up` itself are dropped.
+///
+/// `lan` is the address of this machine on its network, when it has one. It is what the cell
+/// tells its peers to call.
 #[must_use]
 pub fn serve_arguments(
     args: &[String],
     node_id: &str,
     model: &str,
     engine_port: u16,
+    lan: Option<&str>,
 ) -> Vec<String> {
     let mut passed: Vec<String> = Vec::new();
     let mut rest = args.iter();
@@ -266,18 +270,31 @@ pub fn serve_arguments(
         }
     };
     default("--node-id", node_id);
-    // On every interface: a cell is started to be part of a tissue. `--token` is what keeps
-    // that from meaning "open to anyone", and `serve` warns when there is none.
-    default("--listen", "0.0.0.0:17010");
+    // The door of the tissue is opened on every interface: a cell is started to be part of a
+    // tissue. `--token` is what keeps that from meaning "open to anyone", and `serve` warns when
+    // there is none.
     default("--ingress", "0.0.0.0:8080");
+    // The worker plane (the tensor pipeline of earlier phases) stays on loopback. Cells talk to
+    // each other through the ingress; opening a second port on the network that the tissue does
+    // not use would be exposure with nothing bought.
+    default("--listen", "127.0.0.1:17010");
     default("--layers", "0-11");
+    // Asked for `hecate`, a cell started with `up` answers as a tissue.
+    default("--tissue", "synthesize");
+    // What the peers are told to call. `serve` derives it from `--listen`, which is loopback
+    // here, so the address of the machine on its network is given explicitly.
+    if let Some(lan) = lan {
+        default("--gossip-host", lan);
+    }
     serve.push("--model".to_owned());
     serve.push(model.to_owned());
     serve.push("--backend".to_owned());
     serve.push("llama_cpp".to_owned());
     serve.push("--backend-endpoint".to_owned());
     serve.push(format!("http://127.0.0.1:{engine_port}"));
-    for flag in ["--gossip-ingest", "--no-guard"] {
+    // A cell announces itself to the cells it knows and accepts their announcements: given the
+    // address of one cell of a tissue, it becomes known to that cell, and through it to the rest.
+    for flag in ["--gossip-ingest", "--gossip-emit", "--no-guard"] {
         if !given(flag) {
             serve.push(flag.to_owned());
         }
@@ -624,7 +641,8 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     }
 
     // The node. The engine lives exactly as long as this call.
-    let serve = serve_arguments(args, &node_id, &model.name, port);
+    let lan = crate::lan_address().map(|address| address.to_string());
+    let serve = serve_arguments(args, &node_id, &model.name, port, lan.as_deref());
     let outcome = Box::pin(crate::serve(&serve)).await;
     drop(engine);
     outcome
@@ -790,7 +808,13 @@ mod tests {
             "--model llama --models-dir /m --memory-share 0.3 --role specialist:code \
              --token s3cret --ingress 127.0.0.1:9000 --ingress-seed b=http://10.0.0.2:8080,qwen",
         );
-        let serve = serve_arguments(&args, "laptop", "llama-3.2-3b-instruct", 9001);
+        let serve = serve_arguments(
+            &args,
+            "laptop",
+            "llama-3.2-3b-instruct",
+            9001,
+            Some("192.168.1.20"),
+        );
         let pair = |flag: &str| {
             serve
                 .iter()
@@ -806,7 +830,17 @@ mod tests {
         );
         assert_eq!(pair("--backend"), Some("llama_cpp"));
         assert_eq!(pair("--backend-endpoint"), Some("http://127.0.0.1:9001"));
-        assert_eq!(pair("--listen"), Some("0.0.0.0:17010"));
+        assert_eq!(
+            pair("--listen"),
+            Some("127.0.0.1:17010"),
+            "the worker plane stays local"
+        );
+        assert_eq!(
+            pair("--gossip-host"),
+            Some("192.168.1.20"),
+            "what the peers are told to call"
+        );
+        assert_eq!(pair("--tissue"), Some("synthesize"));
         assert_eq!(
             pair("--ingress"),
             Some("127.0.0.1:9000"),
@@ -817,9 +851,34 @@ mod tests {
         assert_eq!(pair("--token"), Some("s3cret"));
         assert_eq!(pair("--ingress-seed"), Some("b=http://10.0.0.2:8080,qwen"));
         assert!(serve.contains(&"--gossip-ingest".to_owned()));
+        assert!(
+            serve.contains(&"--gossip-emit".to_owned()),
+            "a cell announces itself"
+        );
         for own in ["--models-dir", "--memory-share", "/m", "0.3"] {
             assert!(!serve.contains(&own.to_owned()), "{own} is a flag of `up`");
         }
         assert_eq!(serve.iter().filter(|arg| *arg == "--model").count(), 1);
+
+        // What the operator says about the tissue and the address wins, and a machine without a
+        // network adds no address.
+        let own = serve_arguments(
+            &words("--tissue off --gossip-host 10.0.0.9"),
+            "laptop",
+            "m",
+            9001,
+            Some("192.168.1.20"),
+        );
+        let pair = |flag: &str| {
+            own.iter()
+                .position(|arg| arg == flag)
+                .and_then(|at| own.get(at + 1))
+                .map(String::as_str)
+        };
+        assert_eq!(pair("--tissue"), Some("off"));
+        assert_eq!(pair("--gossip-host"), Some("10.0.0.9"));
+        assert_eq!(own.iter().filter(|arg| *arg == "--gossip-host").count(), 1);
+        let offline = serve_arguments(&[], "laptop", "m", 9001, None);
+        assert!(!offline.contains(&"--gossip-host".to_owned()));
     }
 }

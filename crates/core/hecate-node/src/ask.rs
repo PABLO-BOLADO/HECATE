@@ -145,6 +145,19 @@ pub fn provenance(reply: &Value) -> String {
         text("served_by").unwrap_or("?"),
         reply.get("model").and_then(Value::as_str).unwrap_or("?")
     );
+    // What the tissue did, when the answer came from more than one cell.
+    let tissue = &details["tissue"];
+    if let Some(path) = tissue.get("composition").and_then(Value::as_str) {
+        let cells = tissue["proposers"].as_array().map_or(0, Vec::len);
+        let generations = tissue
+            .get("generations")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
+        let _ = write!(
+            line,
+            " · tissue: {path}, {cells} cells, {generations} generations"
+        );
+    }
     if let Some(cells) = details.get("skill_moe").and_then(Value::as_u64) {
         let _ = write!(line, " · {cells} cells recruited");
     }
@@ -336,6 +349,17 @@ mod tests {
             "[jetson · qwen2.5-3b · 3 cells recruited · forwarded · 812 ms · 17 tokens]"
         );
         assert_eq!(provenance(&json!({})), "[? · ?]");
+        let composed = json!({
+            "model": "llama-3.2-3b",
+            "hecate": { "served_by": "laptop", "tissue": {
+                "composition": "majority", "generations": 3,
+                "proposers": [{}, {}, {}],
+            } },
+        });
+        assert_eq!(
+            provenance(&composed),
+            "[laptop · llama-3.2-3b · tissue: majority, 3 cells, 3 generations]"
+        );
     }
 
     #[test]
