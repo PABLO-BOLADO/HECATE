@@ -8,8 +8,8 @@
 //!
 //! * three generalists that disagree → all three propose, one composes, four generations;
 //! * specialists → the one in the niche proposes and composes, the one outside receives nothing;
-//! * a reserve cell → receives nothing while the tissue has enough cells, and replaces a cell
-//!   that fails;
+//! * a reserve cell → receives nothing while the active cells settle the answer, is called when
+//!   they cannot, and replaces a cell that fails;
 //! * cells that agree → no composition is paid for;
 //! * a request that names a model → one cell, no tissue;
 //! * `/health` publishes the mode, the roles and what the path has done.
@@ -208,53 +208,141 @@ async fn a_specialist_answers_and_composes_in_its_niche_and_the_other_receives_n
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn the_reserve_is_not_asked_until_a_cell_fails() {
-    let b = servidor_falso_que_contesta("cell-b", false, "Forty-two.".to_owned()).await;
-    let spare = servidor_falso_que_contesta("spare", false, "Forty-two.".to_owned()).await;
-    let semilla_b = format!("cell-b=http://{},model-b", b.direccion);
-    let semilla_reserva = format!("spare=http://{},model-s,role:reserve", spare.direccion);
+async fn the_reserve_waits_while_the_active_cells_settle_it_and_is_called_when_they_cannot() {
+    // The local cell is a specialist of another niche, so for these questions it stays out and
+    // every request a cell receives can be counted on a fake.
+    let llama = servidor_falso_que_contesta("b", false, "It is 42.".to_owned()).await;
+    let qwen_agrees = servidor_falso_que_contesta("c", false, "42".to_owned()).await;
+    let spare = servidor_falso_que_contesta("spare", false, "42".to_owned()).await;
+    let reserva = format!(
+        "spare=http://{},granite-3.0-3b,role:reserve",
+        spare.direccion
+    );
 
-    // Enough active cells: the reserve receives nothing.
-    let sano = arrancar(
+    // 1 · the two active cells agree: the reserve receives nothing.
+    let nodo = arrancar(
         "cell-a",
         "model-a",
         &[
             "--tissue",
-            "choose",
+            "synthesize",
+            "--role",
+            "specialist:creative",
             "--ingress-seed",
-            &semilla_b,
+            &format!("b=http://{},llama-3.2-3b", llama.direccion),
             "--ingress-seed",
-            &semilla_reserva,
+            &format!("c=http://{},qwen2.5-3b", qwen_agrees.direccion),
+            "--ingress-seed",
+            &reserva,
         ],
         &[],
     )
     .await;
     let (estado, valor) = completar(
-        sano.ingress,
-        &serde_json::json!({ "prompt": "Answer?" }),
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
         PLAZO,
     )
     .await
     .expect("the tissue answers");
     assert_eq!(estado, 200, "{valor}");
     assert_eq!(
+        valor["tissue"]["composition"],
+        serde_json::json!("unanimous"),
+        "{valor}"
+    );
+    assert_eq!(
         valor["tissue"]["reserve_held"],
         serde_json::json!(1),
         "{valor}"
     );
     assert_eq!(
-        valor["tissue"]["composition"],
-        serde_json::json!("chosen"),
-        "{valor}"
+        valor["tissue"]["voices"],
+        serde_json::json!([2]),
+        "two families, one answer"
     );
     assert_eq!(
         spare.cuerpos("/v1/completions").len(),
         0,
-        "the reserve was left alone"
+        "RESERVE WITHOUT EFFECT if this is not zero: it was asked when nobody needed it"
     );
-    drop(sano);
+    drop(nodo);
 
-    // A cell that is not there: the reserve takes its place.
+    // 2 · the two active cells disagree: the reserve is the voice that settles it.
+    let qwen_differs = servidor_falso_que_contesta("c", false, "41".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "synthesize",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", llama.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", qwen_differs.direccion),
+            "--ingress-seed",
+            &reserva,
+        ],
+        &[],
+    )
+    .await;
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        spare.cuerpos("/v1/completions").len(),
+        1,
+        "the reserve was called up"
+    );
+    assert_eq!(
+        valor["tissue"]["composition"],
+        serde_json::json!("majority"),
+        "two families behind 42 once the reserve has spoken: {valor}"
+    );
+    assert_eq!(
+        valor["tissue"]["voices"],
+        serde_json::json!([2, 1]),
+        "{valor}"
+    );
+    assert_eq!(
+        valor["tissue"]["generations"],
+        serde_json::json!(3),
+        "no synthesis was paid"
+    );
+    assert!(
+        valor["text"]
+            .as_str()
+            .is_some_and(|texto| texto.contains("42")),
+        "{valor}"
+    );
+    let de_la_reserva: Vec<&str> = valor["tissue"]["proposers"]
+        .as_array()
+        .expect("a list")
+        .iter()
+        .filter(|entrada| entrada["from_reserve"] == serde_json::json!(true))
+        .filter_map(|entrada| entrada["node"].as_str())
+        .collect();
+    assert_eq!(de_la_reserva, vec!["spare"], "{valor}");
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    let libro = &informe["tissue"]["composition"]["ledger"];
+    assert_eq!(
+        libro["reserve_on_disagreement"],
+        serde_json::json!(1),
+        "{informe}"
+    );
+    assert_eq!(libro["majority"], serde_json::json!(1), "{informe}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_reserve_replaces_a_cell_that_fails() {
+    let spare = servidor_falso_que_contesta("spare", false, "Forty-two.".to_owned()).await;
     let herido = arrancar(
         "cell-a",
         "model-a",
@@ -264,7 +352,7 @@ async fn the_reserve_is_not_asked_until_a_cell_fails() {
             "--ingress-seed",
             "gone=http://127.0.0.1:1,model-gone",
             "--ingress-seed",
-            &semilla_reserva,
+            &format!("spare=http://{},model-s,role:reserve", spare.direccion),
         ],
         &[],
     )
@@ -280,7 +368,7 @@ async fn the_reserve_is_not_asked_until_a_cell_fails() {
     assert_eq!(
         spare.cuerpos("/v1/completions").len(),
         1,
-        "the reserve was called up"
+        "the reserve was called up, once"
     );
     let propusieron = valor["tissue"]["proposers"].as_array().expect("a list");
     let de_la_reserva: Vec<&str> = propusieron

@@ -96,9 +96,9 @@ can be run.
 | --- | --- | --- |
 | 1 | The tissue can be asked as one thing from any node | done (`0a10b43`) |
 | 2 | Roles change who answers; disagreement is composed; no cap on cells | done (`5c10565`), measured below |
-| 3 | The tissue beats its best cell on checkable tasks, through the binary | **open — being measured** |
-| 4 | One command starts a cell: it detects the hardware and launches its engine | open |
-| 5 | Nodes find and trust each other on a real network (discovery, authentication, a dead peer does not stall a request) | open |
+| 3 | The tissue beats its best cell on checkable tasks, through the binary | **open.** Measured; no difference shown yet ([report](../benchmarks/tissue-through-the-binary.md)) |
+| 4 | One command starts a cell: it detects the hardware and launches its engine | done (`892640d`, `6f284a3`); run with real engines on this machine, not on a board |
+| 5 | Nodes find and trust each other on a real network (discovery, authentication, a dead peer does not stall a request) | built and tested on one machine (`c605e19`, `0971786`, `07777ee`); **not run across two machines** |
 | 6 | Every model type the pool declares answers a task inside the tissue (VLM, action, segmentation, concept, remote) | open: declared, never run |
 | 7 | Two physical nodes form a tissue and it survives the loss of one | open |
 | 8 | Performance: persistent connections, token streaming, batching, the Python sidecars | open |
@@ -106,18 +106,21 @@ can be run.
 ## What has to be closed before the second node is connected
 
 This is the list that replaces condition A. It is short on purpose, and every item is a defect
-found by reading the code, not a score.
+found by reading the code, not a score. State on 2026-11-19:
 
-1. The mDNS announcement registers the service on `0.0.0.0` and very likely announces no
-   address; every test passes `--no-discovery`.
-2. `--listen` and the gossip host default to `127.0.0.1`.
-3. `/v1/completions` and the chat door have no authentication; gossip is always sent in plain
-   HTTP.
-4. A dead peer is probed with the 60 s forward timeout, and 32 idle connections stop the node,
-   `/health` included.
-5. The judge's sidecar path is fixed at compile time; a cross-compiled binary falls back to
-   Jaccard in silence.
-6. The ARM64 binary on disk predates the two-node fixes and has never been run.
+| # | defect | state |
+| --- | --- | --- |
+| 1 | The mDNS announcement registered the service on `0.0.0.0` and announced no address; every test passes `--no-discovery` | closed in code (`07777ee`): the interfaces' addresses are announced. Not seen working across two machines |
+| 2 | `--listen` and the gossip host defaulted to `127.0.0.1` | closed (`07777ee`, `6f284a3`): a cell started with `up` opens its door on the network and tells its peers the machine's address |
+| 3 | `/v1/completions` and the chat door had no authentication | closed (`0971786`): one token, asked on every route, presented to every peer |
+| 4 | A dead peer was probed with the 60 s forward timeout, and 32 idle connections stopped the node | closed (`c605e19`), with tests that measure time to an answer |
+| 5 | The judge's sidecar path was fixed at compile time | closed (`38b600f`): looked for where the node runs |
+| 6 | The ARM64 binary on disk predates all of the above and has never been run | **open**: rebuild from this tree, copy, run `--version` and `up` on the board |
+
+What the list does not cover and the first day with two machines will: the gossip is sent in plain
+HTTP unless both nodes are given certificates (`--tls-cert`, `--peer-ca`); the token then travels
+in the clear on the local network. On a home network that is the usual trade; it is said here so
+that it is a decision and not a surprise.
 
 ## What this record does not do
 
