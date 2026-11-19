@@ -31,8 +31,8 @@
    "existe": true,
    "umbral": 0.0005,
    "secuencias": 18,
-   "versionados": 1101,
-   "abre": 1101,
+   "versionados": 1102,
+   "abre": 1102,
    "por_que": "`_idioma_por_vocabulario()` llama a `_documentos_en_espanol()`, que recorre `git ls-files *.md` entero: la regla NO se limita al baseline (D99-L1)",
    "por_encima_del_umbral": 939,
    "nuevos_fuera_del_baseline": 0,
@@ -41,7 +41,7 @@
  },
  "documentos_abiertos_por_el_check": {
   "R170": 1,
-  "R178": 1101,
+  "R178": 1102,
   "por_que_dos_y_no_uno": "publicar un solo numero para `el control del idioma` repetiria el defecto que el campo existe para cerrar: los dos checks abren conjuntos distintos (R159, R180.1)"
  },
  "documentos_declarados_traducidos": {
@@ -49,14 +49,14 @@
   "por_que": "R170 trabaja sobre lo que el artefacto declara traducido, y hoy declara un documento de la ronda 96 (D99-L2)"
  },
  "los_dos_denominadores": {
-  "censo_md_versionados": 1101,
-  "metrics_docs_count": 1089,
+  "censo_md_versionados": 1102,
+  "metrics_docs_count": 1090,
   "divergencia": 12,
   "por_que_no_coinciden": "`docs_count` cuenta `docs/**/*.md`; el censo cuenta todo `.md` versionado. Forzar la igualdad seria elegir el denominador despues de ver el numerador (R176)"
  },
  "banderas_unicas": {
-  "unicas": 97,
-  "suelo": 97,
+  "unicas": 98,
+  "suelo": 98,
   "por_que_el_suelo_es_este": "es el recuento de hoy: anadir una regla sube el suelo, perder una lo baja y la puerta lo dice (R182.3)",
   "banderas": [
    "ablacion-nombrada",
@@ -140,6 +140,7 @@
    "resolucion-eje",
    "retirada-en-el-artefacto",
    "ruta-con-fecha",
+   "superado-con-motivo",
    "tablero-ordenado",
    "tamano-del-lote",
    "tasa-de-disparo",
@@ -166,5 +167,5 @@
   "que_faltaba_y_que_se_publica": "El MECANISMO de R178 ya abria los 1 008; lo que no existia era el CAMPO que lo publica. R180.1 no se cumple por abrir mas documentos, se cumple por declarar cuantos abre cada check. Este artefacto lo declara por primera vez (D99-L1).",
   "lo_que_sigue_faltando": "R170 abre 1, y lo abre de `traduccion-v96.json`: su censo es de la ronda 96 (D99-L2, D99-L3). Eso no lo arregla R180, lo arregla un `traduccion-v99.json`."
  },
- "sello": "a74850750cf9d889202a8e0b948906dc3ccb2e171f2ef05dc74dad05537badf3"
+ "sello": "97f0cfb7799ad19b8a6b330bba05be02359fdf8ea0aeeb2b6ac6a63f1d91ab76"
 }

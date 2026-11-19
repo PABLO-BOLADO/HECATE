@@ -159,5 +159,6 @@
   "desenlace": "efecto real",
   "entra_en_la_formula": true,
   "denominador_declarado_antes_de_medir": "resueltas / (tokens/1000), con el router de una sola celula como referencia. Declarado en el ADR de la ronda antes de medir: es la defensa contra el cociente elegido despues de ver el numerador",
-  "superado_por": "eje-cobertura-v91.json"
+  "superado_por": "eje-cobertura-v91.json",
+  "superado_motivo": "cubre 80 tareas y el v91 cubre las 140 del banco canonico, con el denominador declarado antes de medir. El estado no cambia (0,6714) porque la medicion nueva reproduce la vieja sobre el banco entero: se supera por cobertura, no por cifra. Ver ADR 0149 y R179."
 }

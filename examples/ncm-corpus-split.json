@@ -3,7 +3,7 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 970,
+    "train": 971,
     "validacion": 104,
     "test": 16
   },
@@ -1174,8 +1174,13 @@
       "cubo": 13
     },
     {
+      "ruta": "docs/adr/0270-a-superseded-artifact-says-why.md",
+      "sha256": "c88e4a31837ba2b948512ac42fb016442f7c006a7ff55c83cd61e0bc35cebb68",
+      "cubo": 17
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "153152d402952326f65813d9bad2a51def2bb8db366dcddc024687dfb714939f",
+      "sha256": "7722170300a3970bca17a23d78d3689918cd0e2b53ffdb01f3fb92e81fd79c41",
       "cubo": 0
     },
     {
@@ -2595,7 +2600,7 @@
     },
     {
       "ruta": "docs/operations/cadencia-v103.md",
-      "sha256": "f5d0f95281a1e1c73bc59fca2de043b5ea3ed254d4427202e69ba45f5cfce948",
+      "sha256": "ad7c06797665ccd860f3be95d0609b52903bcb5e8f803299466bf8528e4565d7",
       "cubo": 45
     },
     {
@@ -5377,7 +5382,7 @@
     },
     {
       "ruta": "docs/verify.md",
-      "sha256": "728c064cee03c782d6c56c6cb331972ebbc35a7dd4058e52d83209b0e05a3cdb",
+      "sha256": "15ebc8a120d17584e899a3eb59cf1694bd1fafc816280c989f0385272daec15f",
       "cubo": 81
     }
   ],

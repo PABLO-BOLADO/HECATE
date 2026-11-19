@@ -11699,6 +11699,89 @@ def _documento_del_agente() -> bool:  # noqa: PLR0912, PLR0915
 COMPROBACIONES_DOCUMENTO_DEL_AGENTE_R216 = (
     ("regla 216 · el documento del agente", _documento_del_agente),
 )
+
+
+def _superado_con_motivo() -> bool:
+    """R217: a superseded artifact without a written reason is red.
+
+    # El defecto que cierra
+
+    La formula publicaba `superados[0].motivo = "(sin motivo escrito)"` para `cobertura_coste`: el
+    artefacto que deja atras un eje se marcaba superado y no decia por que. Un artefacto que se
+    marca sin motivo obliga al siguiente lector a adivinarlo, y la trazabilidad vacia se lee como
+    «no paso nada» — que es justo lo contrario de lo que ocurrio.
+
+    # Que se comprueba
+
+    1. Todo `examples/eje-*.json` que declare `superado_por` declara `superado_motivo` no vacio.
+    2. Ese motivo no es el literal `(sin motivo escrito)`, que es el centinela del lector y no un
+       motivo.
+    3. La formula **recalculada** no publica el literal en ninguna parte de su salida.
+
+    El tercero es el que convierte la regla en una medicion del producto: los dos primeros se
+    pueden satisfacer rellenando un campo, pero si el lector sigue emitiendo el centinela es que hay
+    un artefacto que el censo de arriba no vio —uno fuera de `eje-*.json`, por ejemplo—.
+
+    # Por que se anade el campo en vez de reescribir el fechado
+
+    R123 prohibe reescribir un documento fechado. Anadir `superado_motivo` **no** reescribe la
+    medicion: declara lo que ya ocurrio y no estaba escrito. `eje-capacidad-v87.json` ya tenia la
+    frase en `por_que_superado`, con otro nombre; se copia al campo que la formula lee.
+    """
+    centinela = "(sin motivo escrito)"
+    problemas: list[str] = []
+    censados = 0
+    for ruta in sorted((RAIZ / "examples").glob("eje-*.json")):
+        try:
+            datos = json.loads(ruta.read_text(encoding="utf-8", errors="replace"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(datos, dict) or "superado_por" not in datos:
+            continue
+        censados += 1
+        motivo = str(datos.get("superado_motivo") or "").strip()
+        if not motivo:
+            problemas.append(
+                f"`examples/{ruta.name}` declara `superado_por` sin `superado_motivo`: el "
+                "siguiente lector tiene que adivinar por que (R217)"
+            )
+        elif motivo == centinela:
+            problemas.append(
+                f"`examples/{ruta.name}` publica el centinela `{centinela}` como motivo (R217)"
+            )
+
+    proceso = subprocess.run(
+        [sys.executable, str(RAIZ / "scripts" / "compute-capacity.py"), "--json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        cwd=RAIZ,
+        check=False,
+    )
+    if proceso.returncode != 0:
+        return _falla("regla 217", "compute-capacity.py --json no corre", [])
+    if centinela in proceso.stdout:
+        problemas.append(
+            f"la formula sigue publicando `{centinela}`: hay un artefacto superado que el censo no "
+            "vio, o el lector no lee `superado_motivo` (R217)"
+        )
+
+    if problemas:
+        return _falla("regla 217", "un artefacto superado no dice por que", problemas)
+    print(
+        f"  . regla 217: {censados} artefactos superados, todos con su motivo escrito, y la "
+        "formula no publica el centinela"
+    )
+    return True
+
+
+COMPROBACIONES_SUPERADO_CON_MOTIVO_R217 = (
+    ("regla 217 · el superado con motivo", _superado_con_motivo),
+)
+
+
 COMPROBACIONES_POOL_DOCUMENTADO = (("el pool y su documento", _pool_documentado),)
 COMPROBACIONES_CONFIANZA_EN_EL_CONTRATO = (
     ("la confianza en el contrato", _confianza_en_el_contrato),
@@ -12362,6 +12445,10 @@ def main() -> int:
         "--solo-documento-del-agente": (
             COMPROBACIONES_DOCUMENTO_DEL_AGENTE_R216,
             "el documento del agente se comprueba contra el arbol · ADR 0269 (R216)",
+        ),
+        "--solo-superado-con-motivo": (
+            COMPROBACIONES_SUPERADO_CON_MOTIVO_R217,
+            "un artefacto superado dice por que · ADR 0270 (R217)",
         ),
     }
     elegido = next((clave for clave in solos if clave in sys.argv[1:]), None)

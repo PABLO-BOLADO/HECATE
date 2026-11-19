@@ -105,7 +105,7 @@ else
   C_RESET=""; C_BOLD=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""
 fi
 
-STEP_TOTAL=196
+STEP_TOTAL=197
 # Los tres totales de los modos parciales se recuentan con la misma regla que el total. La regla
 # que **siempre** funciona: un paso incondicional suma 1 a los CUATRO numeros. Mover uno solo hace
 # que el guardian del final aborte con «se anunciaron N pasos y se ejecutaron M», que es
@@ -2174,6 +2174,17 @@ if ! regla_con_hueco documento-del-agente \
   "version, capacidad, los cuatro numeros de la puerta, la ultima regla y los ejes retirados coinciden con el arbol" \
   "declarada con su comando: python scripts/check-rules.py --solo-documento-del-agente"; then
   die "el documento que lee un agente nuevo describe otro arbol, o pasa de 14 KiB"
+fi
+
+# R217 · un artefacto superado dice por que. La formula publicaba `(sin motivo escrito)` para
+# `cobertura_coste`, que es un centinela del lector y no un motivo. El paso censa los `eje-*.json`
+# que declaran `superado_por` y ademas **recalcula** la formula: si el centinela sigue saliendo, hay
+# un artefacto que el censo no vio. Los dos rojos son distintos y los dos importan.
+section "un artefacto superado dice por que (R217)"
+if ! regla_con_hueco superado-con-motivo \
+  "todo artefacto con superado_por declara superado_motivo, y la formula no publica el centinela" \
+  "declarada con su comando: python scripts/check-rules.py --solo-superado-con-motivo"; then
+  die "un artefacto superado no dice por que, o la formula sigue publicando el centinela"
 fi
 
 # El total que se anuncia tiene que ser el que se ha ejecutado. Un `[7/23]` cuando quedan

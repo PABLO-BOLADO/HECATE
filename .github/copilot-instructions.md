@@ -3,8 +3,8 @@
 <!-- estado
 version = 4.3.20
 capacidad = 70.43
-puerta = 196/191/189/184
-ultima_regla = R216
+puerta = 197/192/190/185
+ultima_regla = R217
 ejes_retirados = cobertura_coste, coherencia, versatilidad
 -->
 
@@ -34,9 +34,9 @@ ejes_retirados = cobertura_coste, coherencia, versatilidad
 
 ## The gate, and how it is paid
 
-**`bash scripts/verify.sh`**, **196 steps**, local: **196 / 191 / 189 / 184** (the last three omit Rust, Python, and both: −5, −7 and −5−7). **The four figures travel together**: adding a step
+**`bash scripts/verify.sh`**, **197 steps**, local: **197 / 192 / 190 / 185** (the last three omit Rust, Python, and both: −5, −7 and −5−7). **The four figures travel together**: adding a step
 without renumbering all four is an invented figure in the output the operator reads. The fourth is
-**derived**: `196 − 5 − 7 = 184`, and `count-tests.sh` aborts if `STEP_TOTAL` disagrees with the
+**derived**: `197 − 5 − 7 = 185`, and `count-tests.sh` aborts if `STEP_TOTAL` disagrees with the
 `section` calls, so the subtraction is no longer written by hand anywhere the gate reads.
 
 From round 88 the process changed **cadence**, not content (R127, ADR 0158): one commit per ticket,
@@ -113,7 +113,7 @@ and does not consume** them:
 - `docs/vision.md` — what this is, what it is not, what `v4.0` and `v5.0` demand.
 - `docs/operations/real-progress.md` — the canonical figure, a source per row.
 - `docs/adr/0040-non-negotiable-rules.md` — the rules, their reason, their command.
-- `docs/verify.md` — the 196 steps and what each one checks.
+- `docs/verify.md` — the 197 steps and what each one checks.
 - `docs/operations/resolucion-ejes-v88.md` — how much one step of each axis moves, why Σ < 2,00.
 - `docs/operations/maquinas-v103.md` — what a second machine buys, and who owns it.
 
@@ -177,6 +177,7 @@ R213 · **An axis retired by its control is retired in the artifact too.**
 R214 · **A figure is charged with the current instrument or not charged.**
 R215 · **The machine item counts machines, not documents.**
 R216 · **The document a new agent reads is checked against the tree.**
+R217 · **A superseded artifact without a written reason is red.**
 
 Every one of them has its check in `scripts/check-rules.py`, which is step 23 of `verify.sh`.
 

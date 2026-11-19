@@ -56,11 +56,11 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 ./scripts/verify.sh
 ```
 
-**196 pasos**, en orden y con aborto al primer fallo:
+**197 pasos**, en orden y con aborto al primer fallo:
 
-> **Los cuatro números viajan juntos y el cuarto se deriva**: **196 / 191 / 189 / 184**.
+> **Los cuatro números viajan juntos y el cuarto se deriva**: **197 / 192 / 190 / 185**.
 > `SKIP_RUST=1` resta los 5 del plano de control, `SKIP_PYTHON=1` los 7 del plano de datos, y el
-> cuarto es `196 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
+> cuarto es `197 − 5 − 7`. Escrito a mano se quedó atrás tres rondas seguidas; ahora lo calcula
 > `verify.sh` (líneas de `STEPS_DE_RUST` / `STEPS_DE_PYTHON`) y el guardián del final aborta con
 > «se anunciaron N pasos y se ejecutaron M» si alguno se mueve solo.
 
@@ -262,6 +262,7 @@ datos (útil para editar documentación o el modelo). El hook `pre-push` **no** 
 | 194 | **A figure is charged with the current instrument or not charged** (Rule 214). | `python scripts/check-rules.py --solo-instrumento-retirado` recomputes the formula, reads the `juez` of each item's source artifact, and refuses any item charged with a retired judge; an item citing `examples/retirados-v102.json` must publish its interval and its verdict in the source. |
 | 195 | **The machine item counts machines, not documents** (Rule 215). | `python scripts/check-rules.py --solo-maquina-cuenta-maquinas` writes a document with a real `uname -a` into a temporary directory, copies it, and requires `nodos_fisicos()` **not** to rise; it also requires `nodos_fisicos()` to equal the census's `maquinas` (not its `documentos`) and every file the source names to exist, with absent candidates declared as absent. |
 | 196 | **The document a new agent reads is checked against the tree** (Rule 216). | `python scripts/check-rules.py --solo-documento-del-agente` reads the `<!-- estado -->` block of `.github/copilot-instructions.md` and compares its version, capacity, four gate numbers, last rule and retired axes with `metrics.json`, `real-progress.md`, `verify.sh` and the axis artifacts, naming both figures on any mismatch; it also requires the rules to be one per line and ascending, and the file to stay under 14 KiB. |
+| 197 | **A superseded artifact without a written reason is red** (Rule 217). | `python scripts/check-rules.py --solo-superado-con-motivo` requires every `examples/eje-*.json` that declares `superado_por` to declare a non-empty `superado_motivo` other than the `(sin motivo escrito)` sentinel, **and** recomputes the formula to prove it no longer publishes that sentinel — the second clause catches a superseded artifact the census did not see. |
 
 Los pasos **158–161** son las cuatro reglas de la ronda 99, y las cuatro se demuestran en rojo a la vez
 con `python scripts/rojo-reglas-v99.py`: rompe el artefacto, exige el rojo, restaura y exige la vuelta a
@@ -430,8 +431,8 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `CARGO` | `cargo` (con `~/.cargo/bin` añadido al `PATH`) | Forzar un `cargo` concreto. |
 | `COVERAGE_MIN` | `70` | Umbral de cobertura exigido por pytest. |
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
-| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **191**. |
-| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **189**. Con los dos a `1`, quedan **184** (196 − 5 − 7, derivado por `verify.sh`). |
+| `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **192**. |
+| `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **190**. Con los dos a `1`, quedan **185** (197 − 5 − 7, derivado por `verify.sh`). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:

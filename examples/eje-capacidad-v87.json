@@ -35,5 +35,6 @@
  "entra_en_la_formula": true,
  "lectura_del_banco": "medido sobre un banco ciego: las tareas se sellaron con sha256 antes de medir y la medicion cita el sello. Es la condicion de R91 para poder declarar manifiesta.",
  "superado_por": "examples/eje-capacidad-v95.json",
- "por_que_superado": "se midio sobre 80 tareas (solo el banco ciego 1) y hay 140 disponibles desde la ronda 79; sobre las 140 da 0,5000 con p = 1,0. Ver ADR 0211."
+ "por_que_superado": "se midio sobre 80 tareas (solo el banco ciego 1) y hay 140 disponibles desde la ronda 79; sobre las 140 da 0,5000 con p = 1,0. Ver ADR 0211.",
+ "superado_motivo": "se midio sobre 80 tareas (solo el banco ciego 1) y hay 140 disponibles desde la ronda 79; sobre las 140 da 0,5000 con p = 1,0. Ver ADR 0211."
 }
