@@ -774,3 +774,96 @@ async fn a_node_that_restarts_still_knows_which_cell_to_defer_to() {
     .expect("a broken memory is said, not ignored");
     assert!(motivo.contains("--tissue-memory"), "{motivo}");
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_busy_tissue_puts_each_request_to_one_cell_in_turn() {
+    // The cells hold every answer until they are released, so the requests pile up in the node.
+    let b = servidor_falso_que_contesta("b", true, "42".to_owned()).await;
+    let c = servidor_falso_que_contesta("c", true, "42".to_owned()).await;
+    let semilla_b = format!("b=http://{},llama-3.2-3b", b.direccion);
+    let semilla_c = format!("c=http://{},qwen2.5-3b", c.direccion);
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-spread-after",
+            "1",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &semilla_b,
+            "--ingress-seed",
+            &semilla_c,
+        ],
+        &[],
+    )
+    .await;
+    let asked = |fake: &ServidorFalso| fake.cuerpos("/v1/completions").len();
+    let ingress = nodo.ingress;
+    let ask = move |body: serde_json::Value| {
+        tokio::spawn(async move { completar(ingress, &body, PLAZO).await })
+    };
+    let until = |wanted: usize| {
+        let (b, c) = (&b, &c);
+        async move {
+            for _ in 0..400 {
+                if asked(b) + asked(c) >= wanted {
+                    return;
+                }
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        }
+    };
+
+    // The first request finds the tissue idle: both cells are asked.
+    let first = ask(serde_json::json!({ "prompt": "How many?" }));
+    until(2).await;
+    assert_eq!((asked(&b), asked(&c)), (1, 1), "idle: at full width");
+
+    // Two more arrive while it is in hand: each goes to one cell, and not to the same one.
+    let second = ask(serde_json::json!({ "prompt": "How many?" }));
+    until(3).await;
+    let third = ask(serde_json::json!({ "prompt": "How many?" }));
+    until(4).await;
+    tokio::time::sleep(Duration::from_millis(150)).await;
+    assert_eq!(
+        (asked(&b), asked(&c)),
+        (2, 2),
+        "NOT SPREAD: three requests in hand cost six generations if this is (3, 3)"
+    );
+
+    // One that carries the right answer examines every cell, however busy the tissue is.
+    let taught = ask(serde_json::json!({ "prompt": "How many?", "referencia": "42" }));
+    until(6).await;
+    assert_eq!(
+        (asked(&b), asked(&c)),
+        (3, 3),
+        "an examination is never spread"
+    );
+
+    b.soltar();
+    c.soltar();
+    for (name, pending) in [
+        ("first", first),
+        ("second", second),
+        ("third", third),
+        ("taught", taught),
+    ] {
+        let (estado, valor) = pending.await.expect("join").expect("the tissue answers");
+        assert_eq!(estado, 200, "{name}: {valor}");
+        assert_eq!(valor["text"], serde_json::json!("42"), "{name}: {valor}");
+        assert_eq!(
+            valor["tissue"]["spread_under_load"],
+            serde_json::json!(name == "second" || name == "third"),
+            "{name}: {valor}"
+        );
+    }
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["spread_under_load"],
+        serde_json::json!(2),
+        "{informe}"
+    );
+}

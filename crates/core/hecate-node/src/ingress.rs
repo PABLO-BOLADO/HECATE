@@ -1738,6 +1738,8 @@ pub struct IngressState {
     tissue: TissueMode,
     /// How wide it recruits. See [`IngressConfig::tissue_policy`].
     tissue_policy: mesh_router::tissue::RecruitPolicy,
+    /// See [`IngressConfig::tissue_spread_after`].
+    tissue_spread_after: Option<u64>,
     /// What the tissue path has done since the node started, and what it knows of its cells.
     tissue_ledger: Arc<TissueLedger>,
     /// What this cell reads besides text. See [`IngressConfig::modalities`].
@@ -2025,6 +2027,10 @@ pub struct IngressConfig {
     pub tissue: TissueMode,
     /// How wide the tissue recruits (`--tissue-width`, `--tissue-min-cells`).
     pub tissue_policy: mesh_router::tissue::RecruitPolicy,
+    /// How many requests the tissue answers at full width at once (`--tissue-spread-after`).
+    /// Beyond that many in hand, each new request is put to one cell, in turn, so that the
+    /// tissue serves what its cells can serve together. `None`: always at full width.
+    pub tissue_spread_after: Option<u64>,
     /// The ledger the tissue starts from: `Some` when what it learnt is kept in a file
     /// (`--tissue-memory`) and was read from it. `None`: it starts knowing nothing.
     pub tissue_ledger: Option<Arc<TissueLedger>>,
@@ -2231,6 +2237,7 @@ impl IngressConfig {
             peer_roles: BTreeMap::new(),
             tissue: TissueMode::Off,
             tissue_policy: mesh_router::tissue::RecruitPolicy::default(),
+            tissue_spread_after: None,
             tissue_ledger: None,
             modalities: Vec::new(),
             peer_modalities: BTreeMap::new(),
@@ -2298,6 +2305,7 @@ impl IngressState {
             peer_roles: RwLock::new(config.peer_roles),
             tissue: config.tissue,
             tissue_policy: config.tissue_policy,
+            tissue_spread_after: config.tissue_spread_after,
             tissue_ledger: config.tissue_ledger.unwrap_or_default(),
             modalities: config.modalities,
             peer_modalities: RwLock::new(config.peer_modalities),

@@ -239,6 +239,9 @@ OPCIONES DE `serve`:
   --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
                           no un límite del tejido)
   --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
+  --tissue-spread-after <n>  Con más de n peticiones entre manos, cada petición nueva va a UNA
+                          célula, por turno: el tejido sirve lo que sus células sirven juntas.
+                          Sin él, toda petición se pregunta a todas
   --tissue-memory <fich>  Dónde guarda el tejido lo que aprende de sus células (las respuestas
                           comprobadas de cada una). Sin él, un nodo que se reinicia vuelve a no
                           saber nada de ellas
@@ -1209,6 +1212,11 @@ async fn serve(args: &[String]) -> CliResult {
                     .ok()
                     .filter(|floor| (0.0..=1.0).contains(floor))
                     .ok_or_else(|| format!("--tissue-floor has to be in [0, 1], not {raw:?}"))?;
+            }
+            if let Some(raw) = value(args, "--tissue-spread-after") {
+                ingress_config.tissue_spread_after = Some(raw.parse::<u64>().map_err(|_| {
+                    format!("--tissue-spread-after has to be a number of requests, not {raw:?}")
+                })?);
             }
             if let Some(raw) = value(args, "--tissue-min-cells") {
                 ingress_config.tissue_policy.min_cells = raw

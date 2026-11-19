@@ -325,6 +325,34 @@ pub struct Recruitment {
     pub excluded: Vec<(usize, Exclusion)>,
 }
 
+/// The recruitment of a tissue that is busy: one proposer, taken in turn, and the others held.
+///
+/// # Why it exists
+///
+/// Asked a question, a tissue puts it to every cell that qualifies. That buys agreement and
+/// costs capacity: five cells answering every request serve as many requests as one cell does.
+/// A tissue was meant to add the capacity of its cells as well, and under load it did the
+/// opposite of that.
+///
+/// When the node has more requests in hand than it was told to carry at full width, each new
+/// request goes to **one** of its proposers —`turn` walks them, so the load is spread and not
+/// piled on the best-placed cell— and the rest move to the front of the reserve: they still
+/// replace the cell if it fails. With one proposer or none there is nothing to spread.
+#[must_use]
+pub fn spread(mut recruitment: Recruitment, turn: usize) -> Recruitment {
+    if recruitment.proposers.len() < 2 {
+        return recruitment;
+    }
+    let chosen = recruitment
+        .proposers
+        .remove(turn % recruitment.proposers.len());
+    let mut held = std::mem::take(&mut recruitment.proposers);
+    held.append(&mut recruitment.reserve);
+    recruitment.reserve = held;
+    recruitment.proposers = vec![chosen];
+    recruitment
+}
+
 /// Where a cell stands for a task: lower sorts first.
 ///
 /// A specialist inside its niche goes before a generalist: it is what the role means. Among
@@ -1317,6 +1345,38 @@ mod tests {
             ]
         );
         assert_eq!(Exclusion::CannotRead.label(), "cannot_read");
+    }
+
+    #[test]
+    fn a_busy_tissue_asks_one_cell_in_turn_and_holds_the_others_in_reserve() {
+        let full = || Recruitment {
+            proposers: vec![4, 1, 7],
+            reserve: vec![9],
+            excluded: vec![(2, Exclusion::OutsideNiche)],
+        };
+        let asked: Vec<usize> = (0..6)
+            .map(|turn| spread(full(), turn).proposers[0])
+            .collect();
+        assert_eq!(asked, [4, 1, 7, 4, 1, 7], "every cell takes its turn");
+        let second = spread(full(), 1);
+        assert_eq!(second.proposers, vec![1]);
+        assert_eq!(
+            second.reserve,
+            vec![4, 7, 9],
+            "the cells that were not asked stand before the reserve: they replace a failure"
+        );
+        assert_eq!(second.excluded, full().excluded);
+
+        let alone = Recruitment {
+            proposers: vec![3],
+            reserve: vec![5],
+            excluded: Vec::new(),
+        };
+        assert_eq!(
+            spread(alone.clone(), 4),
+            alone,
+            "one proposer: nothing to spread"
+        );
     }
 
     #[test]

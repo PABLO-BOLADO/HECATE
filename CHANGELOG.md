@@ -51,6 +51,12 @@ the sidecar and serves, as `up` does for a model file. A request that wants a ma
 through recruitment whatever the node's mode, and stopping a cell stops its engine with the
 processes it started.
 
+**A busy tissue spreads its load.** Asked a question, a tissue put it to every cell that
+qualified, so five cells served as many requests as one. With `--tissue-spread-after <n>`, beyond
+`n` requests in hand each new one goes to one cell, in turn; the others replace it if it fails.
+A request that carries the right answer still examines every cell. The reply and `/health` say
+when it happened. Throughput on real engines has not been measured yet.
+
 **Pictures from the terminal, and a visual bank.** `hecate-node ask --image photo.png "…"` shows
 a picture to the tissue. `scripts/measure-cells.py vision` generates pictures whose answer is one
 computed word and compares a tissue of vision cells with its best cell: with two real vision

@@ -103,6 +103,12 @@ pub struct TissueLedger {
     pub reserve_called: AtomicU64,
     /// Requests in which the reserve was called because the active cells could not settle.
     pub reserve_on_disagreement: AtomicU64,
+    /// Requests put to one cell because the tissue was busy (`--tissue-spread-after`).
+    pub spread_under_load: AtomicU64,
+    /// Requests the tissue has in hand right now.
+    pub in_hand: AtomicU64,
+    /// Whose turn it is when a request is put to one cell.
+    pub turn: AtomicU64,
     /// What is known of each cell from answers that were checked against a reference, by
     /// `(node, model, niche)`. The niche `""` is every task, whatever its niche.
     ///
@@ -113,6 +119,26 @@ pub struct TissueLedger {
     /// Where what was checked is kept between runs (`--tissue-memory`). `None`: it is forgotten
     /// when the node stops.
     pub memory: Option<std::path::PathBuf>,
+}
+
+/// One request the tissue has in hand: counted on entering, discounted when dropped.
+struct InHand<'a> {
+    counter: &'a AtomicU64,
+    /// How many the tissue has in hand, this one included.
+    count: u64,
+}
+
+impl<'a> InHand<'a> {
+    fn enter(counter: &'a AtomicU64) -> Self {
+        let count = counter.fetch_add(1, Ordering::Relaxed) + 1;
+        Self { counter, count }
+    }
+}
+
+impl Drop for InHand<'_> {
+    fn drop(&mut self) {
+        self.counter.fetch_sub(1, Ordering::Relaxed);
+    }
 }
 
 /// A cell and a niche: the node, the model it serves, and the niche (`""`: every task).
@@ -294,6 +320,7 @@ impl TissueLedger {
             "proposer_failures": read(&self.proposer_failures),
             "reserve_called": read(&self.reserve_called),
             "reserve_on_disagreement": read(&self.reserve_on_disagreement),
+            "spread_under_load": read(&self.spread_under_load),
         })
     }
 }
@@ -403,6 +430,7 @@ impl IngressState {
             "width": self.tissue_policy.width,
             "min_cells": self.tissue_policy.min_cells,
             "relative_floor": self.tissue_policy.relative_floor,
+            "spread_after": self.tissue_spread_after,
             "ledger": self.tissue_ledger.to_json(),
             "memory": self
                 .tissue_ledger
@@ -693,6 +721,23 @@ impl IngressState {
         }
         TissueLedger::add(&self.tissue_ledger.requests, 1);
 
+        // 0 · a busy tissue spreads. Counted from here to the end of the request, whatever way
+        // it ends. A request that carries the right answer is an examination of every cell and
+        // is never spread.
+        let in_hand = InHand::enter(&self.tissue_ledger.in_hand);
+        let spread = request.referencia.is_none()
+            && recruitment.proposers.len() > 1
+            && self
+                .tissue_spread_after
+                .is_some_and(|limit| in_hand.count > limit);
+        let recruitment = if spread {
+            TissueLedger::add(&self.tissue_ledger.spread_under_load, 1);
+            let turn = self.tissue_ledger.turn.fetch_add(1, Ordering::Relaxed);
+            tissue::spread(recruitment, usize::try_from(turn).unwrap_or(0))
+        } else {
+            recruitment
+        };
+
         // 1 · every recruited cell proposes, at once.
         let mut replies = self
             .ask_cells(
@@ -928,6 +973,8 @@ impl IngressState {
             .collect();
         let report = json!({
             "composition": path,
+            // The tissue was busy and put this request to one cell, in turn.
+            "spread_under_load": spread,
             "niche": niche,
             "cells_considered": cells.len(),
             "proposers": proposers,
