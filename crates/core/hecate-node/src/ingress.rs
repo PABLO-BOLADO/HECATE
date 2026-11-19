@@ -3803,7 +3803,8 @@ impl IngressState {
         let calidades = self.reliability.calidades();
         let candidatas: Vec<(String, f32)> = calidades
             .iter()
-            .filter(|(celula, _)| celula.as_str() != self.model)
+            // The table is keyed by node: the cell to leave out is this node, not its model.
+            .filter(|(celula, _)| celula.as_str() != self.node_id)
             .map(|(celula, nota)| (celula.clone(), *nota))
             .collect();
         if candidatas.is_empty() {
@@ -4690,9 +4691,19 @@ impl IngressState {
                 // Las confianzas salen de la medida histórica por par: es la misma cifra que
                 // ordena el reparto, así que el consenso pesa con lo que el nodo ya sabe.
                 let calidades = self.reliability.calidades();
-                let confianzas: Vec<f64> = modelos
+                // The table is written by **node** (`medir_calidad` records the peer that
+                // answered), and it used to be read here by **model**: the two names only
+                // coincide by accident, so every weight was the default 0.5 and the "weighted"
+                // consensus was a head count. Each expert is looked up by the node it lives on.
+                let confianzas: Vec<f64> = expertos
                     .iter()
-                    .map(|modelo| f64::from(calidades.get(modelo).copied().unwrap_or(0.5)))
+                    .map(|experto| {
+                        experto
+                            .node
+                            .as_ref()
+                            .and_then(|nodo| calidades.get(nodo.as_str()))
+                            .map_or(0.5, |calidad| f64::from(*calidad))
+                    })
                     .collect();
                 return Self::agregar_por_voto(
                     &recogidas,
