@@ -314,3 +314,46 @@ triples are six, written by the author of the script, not a benchmark of the enc
 cell of each kind there is nobody to disagree with: what the tissue does when two segmentation
 cells return different masks has only been exercised with fakes. The action cell has not been
 run.
+
+## 9. A tissue of two vision cells, on pictures whose answer is computed
+
+Run on 2026-11-19, on the processor. Section 7 asked one vision cell six flat colours; it said so
+itself: no bank with computed answers, and nobody to disagree with. Both are now there.
+
+**The bank.** `scripts/measure-cells.py vision` generates pictures from a seed in three families,
+each with an answer that is one computed word: the colour of a rectangle (five colours), how many
+squares there are (one to four), and whether a square is on the left or on the right. A reply is
+right when it says that word and none of the other answers of its family.
+
+**The cells.** `eyes`, serving `SmolVLM-500M-Instruct`, and `eyes2`, serving
+`Qwen2-VL-2B-Instruct` —two families—, behind `words`, a text cell, in `choose` mode. Every
+question was asked of the text cell.
+
+**The procedure.** The tissue was first asked the 18 tasks of seed 20261119 with the right answer
+attached, which is how it learns its cells: it came out knowing `eyes` right in 9 of 18 and `eyes2`
+in 15 of 18. Then the 36 tasks of seed 20261121 were asked once, of the tissue and of each cell
+alone by the name of its model.
+
+| | right of 36 | colour | count | side | generations |
+| --- | --- | --- | --- | --- | --- |
+| `SmolVLM-500M` alone | 20 | 8/12 | 11/12 | 1/12 | 36 |
+| `Qwen2-VL-2B` alone | 30 | 12/12 | 12/12 | 6/12 | 36 |
+| the tissue | **30** | 12/12 | 12/12 | 6/12 | 72 |
+| some cell right | 30 | | | | |
+
+| how the tissue answered | tasks | tissue right | best cell right on the same tasks |
+| --- | --- | --- | --- |
+| both cells said the same | 25 | 23 | 23 |
+| they differed, and the tissue deferred to the cell it had learnt to trust | 11 | 7 | 7 |
+
+**What it shows.** The tissue equals its best cell, 30 against 30, with no task won or lost
+(sign test p = 1), at twice the generations. On the 11 tasks where the cells differed it deferred
+to `eyes2` every time, which is what the 18 checked answers had taught it; without that it takes
+the first cell recruited. It lost nothing the best cell had.
+
+**What it does not show.** That the tissue is better. It could not be on this pair: there is no
+task the smaller model got right and the larger got wrong, so the best a tissue of these two can
+do is what it did. The bank is harder than it looks —`Qwen2-VL-2B` answers "left" to every
+question of the third family, which is chance— and a third vision cell that sees position would
+be where a tissue of vision cells could add something. One seed for learning and one for the
+test, 36 tasks, asked once.

@@ -23,7 +23,9 @@ how to start such a cell.
 * **vision** — pictures generated from a seed, in three families, each with a **computed**
   answer that is one word: the colour of a rectangle (five colours), how many squares there are
   (one to four), and whether a square is on the left or on the right. The reply is right when it
-  says the expected word and none of the other answers of its family.
+  says the expected word and none of the other answers of its family. With `--also a,b` every
+  task is also asked of those models alone and the tissue is compared with the best of them
+  (paired, exact sign test); with `--calibrate-seed` the tissue is first taught on another seed.
 
 The first two tasks cannot be answered by a cell that writes text: the answer is the mask, or the
 vector. The third cannot be answered by a cell that does not read pictures.
@@ -312,60 +314,157 @@ def says(reply: str, answer: list[str], others: list[str]) -> bool:
     return any(word in words for word in answer) and not any(word in words for word in others)
 
 
-def vision(args: argparse.Namespace) -> dict[str, Any]:
-    """Ask the visual tasks of the seed and count the replies that say the computed answer."""
-    rows: list[dict[str, Any]] = []
-    for task in visual_tasks(args.seed, args.tasks):
-        url = "data:image/png;base64," + base64.b64encode(task["picture"]).decode()
-        started = time.monotonic()
-        status, reply = ask(
-            args.node,
-            args.token,
-            {
-                "model": args.model,
-                "max_tokens": 24,
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": [
-                            {"type": "text", "text": task["question"]},
-                            {"type": "image_url", "image_url": {"url": url}},
-                        ],
-                    }
-                ],
-            },
-        )
-        choices = reply.get("choices") or [{}]
-        text = str(choices[0].get("message", {}).get("content", "")) if status == 200 else ""
-        detail = reply.get("hecate") if isinstance(reply.get("hecate"), dict) else {}
-        tissue = detail.get("tissue") if isinstance(detail, dict) else None
-        rows.append(
-            {
-                "family": task["family"],
-                "expected": task["answer"][0],
-                "reply": text,
-                "right": says(text, task["answer"], task["others"]),
-                "status": status,
-                "served_by": detail.get("served_by") if isinstance(detail, dict) else None,
-                "composition": tissue.get("composition") if isinstance(tissue, dict) else None,
-                "seconds": round(time.monotonic() - started, 2),
-                "error": None if status == 200 else reply,
-            }
-        )
-        print(json.dumps(rows[-1]), flush=True)
-    by_family = {
-        family: f"{sum(1 for row in rows if row['family'] == family and row['right'])}"
-        f"/{sum(1 for row in rows if row['family'] == family)}"
-        for family in ("colour", "count", "side")
+def teach(node: str, token: str, task: dict[str, Any]) -> int:
+    """Ask the tissue one task with its right answer attached, so that it learns its cells."""
+    url = "data:image/png;base64," + base64.b64encode(task["picture"]).decode()
+    body = {
+        "prompt": task["question"],
+        "images": [url],
+        "max_tokens": 24,
+        "referencia": task["answer"][0],
     }
-    return {
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(
+        f"{node.rstrip('/')}/v1/completions", data=json.dumps(body).encode(), headers=headers
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=900) as reply:
+            return int(reply.status)
+    except urllib.error.HTTPError as error:
+        return int(error.code)
+
+
+def sign_test(wins: int, losses: int) -> float:
+    """The exact two-sided sign test: how likely a split this uneven is when neither is better."""
+    n = wins + losses
+    if n == 0:
+        return 1.0
+    tail = sum(math.comb(n, k) for k in range(min(wins, losses) + 1)) / 2**n
+    return float(min(1.0, 2 * tail))
+
+
+def vision(args: argparse.Namespace) -> dict[str, Any]:
+    """Ask the visual tasks of the seed and count the replies that say the computed answer.
+
+    With `--also`, every task is also asked of each named model alone, and the tissue is compared
+    with the best of them on the same tasks. With `--calibrate-seed`, the tissue is first asked
+    the tasks of another seed with the right answers attached.
+    """
+    taught: list[int] = []
+    if args.calibrate_seed is not None:
+        if args.calibrate_seed == args.seed:
+            raise SystemExit("--calibrate-seed has to differ from --seed: the bank would be seen")
+        taught = [
+            teach(args.node, args.token, task)
+            for task in visual_tasks(args.calibrate_seed, args.calibrate_tasks)
+        ]
+        print(f"taught on {len(taught)} tasks of seed {args.calibrate_seed}", flush=True)
+    arms = [args.model, *[name.strip() for name in args.also.split(",") if name.strip()]]
+    rows: list[dict[str, Any]] = []
+    for number, task in enumerate(visual_tasks(args.seed, args.tasks)):
+        url = "data:image/png;base64," + base64.b64encode(task["picture"]).decode()
+        for arm in arms:
+            started = time.monotonic()
+            status, reply = ask(
+                args.node,
+                args.token,
+                {
+                    "model": arm,
+                    "max_tokens": 24,
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": [
+                                {"type": "text", "text": task["question"]},
+                                {"type": "image_url", "image_url": {"url": url}},
+                            ],
+                        }
+                    ],
+                },
+            )
+            choices = reply.get("choices") or [{}]
+            text = str(choices[0].get("message", {}).get("content", "")) if status == 200 else ""
+            detail = reply.get("hecate") if isinstance(reply.get("hecate"), dict) else {}
+            tissue = detail.get("tissue") if isinstance(detail, dict) else None
+            rows.append(
+                {
+                    "task": number,
+                    "arm": arm,
+                    "family": task["family"],
+                    "expected": task["answer"][0],
+                    "reply": text,
+                    "right": says(text, task["answer"], task["others"]),
+                    "status": status,
+                    "served_by": detail.get("served_by") if isinstance(detail, dict) else None,
+                    "composition": tissue.get("composition") if isinstance(tissue, dict) else None,
+                    "generations": tissue.get("generations") if isinstance(tissue, dict) else 1,
+                    "seconds": round(time.monotonic() - started, 2),
+                    "error": None if status == 200 else reply,
+                }
+            )
+            print(json.dumps(rows[-1]), flush=True)
+
+    def hits(arm: str, family: str | None = None) -> int:
+        return sum(
+            1
+            for row in rows
+            if row["arm"] == arm and row["right"] and family in (None, row["family"])
+        )
+
+    families = ("colour", "count", "side")
+    per_family = sum(1 for row in rows if row["arm"] == args.model) // len(families)
+    by_arm = {
+        arm: {
+            "right": hits(arm),
+            **{family: f"{hits(arm, family)}/{per_family}" for family in families},
+            "generations": sum(int(row["generations"] or 1) for row in rows if row["arm"] == arm),
+        }
+        for arm in arms
+    }
+    report: dict[str, Any] = {
         "task": "vision",
         "seed": args.seed,
-        "right": sum(1 for row in rows if row["right"]),
-        "asked": len(rows),
-        "by_family": by_family,
+        "calibrated_on": args.calibrate_seed,
+        "taught": len(taught),
+        "right": hits(args.model),
+        "asked": sum(1 for row in rows if row["arm"] == args.model),
+        "by_family": {family: by_arm[args.model][family] for family in families},
+        "by_arm": by_arm,
         "rows": rows,
     }
+    if len(arms) > 1:
+        best = max(arms[1:], key=hits)
+        of = {(row["task"], row["arm"]): row for row in rows}
+        tasks = sorted({row["task"] for row in rows})
+        only_tissue = sum(
+            1 for t in tasks if of[(t, args.model)]["right"] and not of[(t, best)]["right"]
+        )
+        only_best = sum(
+            1 for t in tasks if of[(t, best)]["right"] and not of[(t, args.model)]["right"]
+        )
+        strata: dict[str, list[int]] = {}
+        for t in tasks:
+            row = of[(t, args.model)]
+            stratum = strata.setdefault(str(row["composition"]), [0, 0, 0])
+            stratum[0] += 1
+            stratum[1] += int(row["right"])
+            stratum[2] += int(of[(t, best)]["right"])
+        report["against_the_best_cell"] = {
+            "best_cell": best,
+            "best_cell_right": hits(best),
+            "tissue_right": hits(args.model),
+            "only_the_tissue": only_tissue,
+            "only_the_best_cell": only_best,
+            "sign_test_p": round(sign_test(only_tissue, only_best), 4),
+            "some_cell_right": sum(
+                1 for t in tasks if any(of[(t, arm)]["right"] for arm in arms[1:])
+            ),
+            # Per way the tissue answered: tasks, tissue right, best cell right on the same tasks.
+            "by_composition": strata,
+        }
+    return report
 
 
 def cosine(a: list[float], b: list[float]) -> float:
@@ -430,6 +529,9 @@ def self_test() -> int:
     assert says("There are three.", ["3", "three"], ["1", "one", "2", "two", "4", "four"])
     assert says("3", ["3", "three"], ["1", "one", "2", "two", "4", "four"])
     assert not says("", ["left"], ["right"])
+    assert sign_test(0, 0) == 1.0
+    assert sign_test(5, 5) == 1.0
+    assert abs(sign_test(8, 0) - 2 / 256) < 1e-12
     mask = unrolled([[0, 2], [1, 3], [0, 1]])
     assert mask == [0, 0, 1, 1, 1, 0]
     print("self-test: ok")
@@ -457,6 +559,20 @@ def main() -> int:
         default=6,
         help="segmentation: how many pictures; vision: how many per family",
     )
+    parser.add_argument(
+        "--also",
+        default="",
+        help="vision: models to ask alone as well, separated by commas; the tissue is then "
+        "compared with the best of them",
+    )
+    parser.add_argument(
+        "--calibrate-seed",
+        type=int,
+        default=None,
+        help="vision: first ask the tissue the tasks of this other seed with the right answers "
+        "attached, so that it learns which of its cells to defer to",
+    )
+    parser.add_argument("--calibrate-tasks", type=int, default=6, help="per family")
     parser.add_argument("--self-test", action="store_true", help="check the bank and the judge")
     parser.add_argument("--out", type=Path, default=None, help="where to write the report")
     args = parser.parse_args()
@@ -466,8 +582,9 @@ def main() -> int:
         parser.error("--node is required")
     report = {"segmentation": segmentation, "concept": concept, "vision": vision}[args.task](args)
     print(f"{report['right']}/{report['asked']} right", flush=True)
-    if "by_family" in report:
-        print(json.dumps(report["by_family"]), flush=True)
+    for key in ("by_family", "by_arm", "against_the_best_cell"):
+        if key in report:
+            print(key, json.dumps(report[key]), flush=True)
     if args.out:
         args.out.write_text(json.dumps(report, indent=1), encoding="utf-8")
     return 0 if report["right"] == report["asked"] else 1

@@ -61,8 +61,9 @@ HECATE is a **pluricellular organism of autonomous local AIs**.
   works the question out with every proposal in front of it. Nothing caps the number of cells; the
   width is a budget (`--tissue-width`).
 - A cell declares **what it reads** besides text (`--modality vision`). A question about an image
-  is put only to the cells that read images, whichever cell was asked; `hecate-node up` makes a
-  cell a vision cell when the model has its projector next to it.
+  is put only to the cells that read images, whichever cell was asked
+  (`hecate-node ask --image photo.png "…"`); `hecate-node up` makes a cell a vision cell when the
+  model has its projector next to it.
 - A cell can **answer something that is not text**: the mask of a segmentation, the vector of a
   sentence. The tissue is asked for the kind of answer wanted (`"modalities": ["mask"]`,
   `hecate-node ask --want vector`) and finds the cell that produces it; the answer comes back

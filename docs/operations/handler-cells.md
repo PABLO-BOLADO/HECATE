@@ -49,7 +49,8 @@ and a point (`x, y` as fractions of the picture; the centre when no point is giv
     {"type": "image_url", "image_url": {"url": "data:image/png;base64,…"}}]}]}
 ```
 
-From a terminal, for a kind that needs no picture: `hecate-node ask --want vector "A sentence."`
+From a terminal: `hecate-node ask --want vector "A sentence."`, and with a picture
+`hecate-node ask --image photo.png --want mask "0.5, 0.5"` (`--json` shows the mask).
 The name of a model instead of `hecate` asks for that model, as for any cell.
 
 The message of the reply is a sentence about the answer (`The mask covers 12876 of 65536

@@ -10,6 +10,8 @@
 //! ```text
 //! hecate-node ask --node http://192.168.1.20:8080 "Explain what a mutex is"
 //! hecate-node tissue --node http://192.168.1.20:8080
+//! hecate-node ask --image photo.png "What is in this picture?"
+//! hecate-node ask --image photo.png --want mask "0.5, 0.5"
 //! ```
 //!
 //! `--node` is **any** node of the tissue: the one that receives the question decides which cells
@@ -54,6 +56,8 @@ pub struct AskArgs {
     pub think: bool,
     /// The kind of answer wanted when it is not text (`--want vector`).
     pub want: Option<String>,
+    /// Files of the pictures the question is about (`--image`, once per picture).
+    pub images: Vec<String>,
     /// The prompt. Empty means "read it from standard input".
     pub prompt: String,
 }
@@ -75,6 +79,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
     let mut token = None;
     let mut think = false;
     let mut want = None;
+    let mut images = Vec::new();
     let mut words: Vec<&str> = Vec::new();
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
@@ -107,6 +112,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
             }
             "--json" => json = true,
             "--think" => think = true,
+            "--image" => images.push(take("--image")?.to_owned()),
             "--want" => {
                 want = mesh_router::tissue::parse_wanted(take("--want")?)
                     .map_err(|why| format!("--want: {why}"))?;
@@ -129,6 +135,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
         token,
         think,
         want,
+        images,
         prompt: words.join(" "),
     })
 }
@@ -149,6 +156,66 @@ pub fn request_body(args: &AskArgs, prompt: &str) -> Value {
     if let (Some(kind), Some(map)) = (args.want.as_deref(), body.as_object_mut()) {
         map.insert("modalities".to_owned(), json!([kind]));
     }
+    body
+}
+
+/// A picture as it travels in a request: the bytes of its file inside a `data:` URL.
+///
+/// # Why the terminal carries pictures
+///
+/// The tissue answers questions about pictures and returns masks, and from a terminal neither
+/// could be asked: `ask` sent words and nothing else, so the only way to show a cell a picture
+/// was to write the base64 and the JSON of the chat dialect by hand.
+///
+/// # Errors
+/// A sentence for the operator when the file is not a picture this command knows how to name.
+pub fn picture_url(path: &str, bytes: &[u8]) -> Result<String, String> {
+    let extension = std::path::Path::new(path)
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .map(str::to_ascii_lowercase);
+    let kind = match extension.as_deref() {
+        Some("png") => "image/png",
+        Some("jpg" | "jpeg") => "image/jpeg",
+        Some("webp") => "image/webp",
+        Some("gif") => "image/gif",
+        Some("bmp") => "image/bmp",
+        _ => {
+            return Err(format!(
+                "--image {path}: not a picture this command can name (png, jpg, webp, gif, bmp)"
+            ));
+        }
+    };
+    if bytes.is_empty() {
+        return Err(format!("--image {path}: the file is empty"));
+    }
+    Ok(format!(
+        "data:{kind};base64,{}",
+        mesh_worker_net::backend::pytorch::base64(bytes)
+    ))
+}
+
+/// The same request, about these pictures: the user turn becomes the text followed by one part
+/// per picture, which is how the chat dialect carries them.
+#[must_use]
+pub fn with_pictures(mut body: Value, pictures: &[String]) -> Value {
+    if pictures.is_empty() {
+        return body;
+    }
+    let text = body["messages"][0]["content"]
+        .as_str()
+        .unwrap_or("")
+        .to_owned();
+    let mut parts = Vec::with_capacity(pictures.len() + 1);
+    if !text.is_empty() {
+        parts.push(json!({ "type": "text", "text": text }));
+    }
+    parts.extend(
+        pictures
+            .iter()
+            .map(|url| json!({ "type": "image_url", "image_url": { "url": url } })),
+    );
+    body["messages"][0]["content"] = Value::Array(parts);
     body
 }
 
@@ -238,15 +305,22 @@ pub async fn ask(args: &[String]) -> crate::CliResult {
     let fallback = std::env::var(NODE_VARIABLE).ok();
     let parsed = parse_args(args, fallback.as_deref())?;
     present_token(&parsed);
+    let mut pictures = Vec::with_capacity(parsed.images.len());
+    for path in &parsed.images {
+        let bytes = std::fs::read(path).map_err(|error| format!("--image {path}: {error}"))?;
+        pictures.push(picture_url(path, &bytes)?);
+    }
     let mut prompt = parsed.prompt.clone();
-    if prompt.trim().is_empty() {
+    // A picture alone is a question; words are read from standard input only when there is
+    // neither.
+    if prompt.trim().is_empty() && pictures.is_empty() {
         std::io::stdin().read_to_string(&mut prompt)?;
     }
-    if prompt.trim().is_empty() {
+    if prompt.trim().is_empty() && pictures.is_empty() {
         return Err("nothing to ask: write the prompt after the flags, or pipe it in".into());
     }
     let endpoint = Endpoint::parse(&format!("{}{}", parsed.node, crate::chat::CHAT_PATH))?;
-    let body = request_body(&parsed, prompt.trim()).to_string();
+    let body = with_pictures(request_body(&parsed, prompt.trim()), &pictures).to_string();
     let outcome = par::post_json(&endpoint, &body, parsed.timeout)
         .await
         .map(|response| (response.status, response.body))
@@ -386,6 +460,38 @@ mod tests {
         assert!(
             provenance(&json!({ "hecate": { "output": { "vector": [0.1, 0.2, 0.3] } } }))
                 .contains("vector of 3 numbers")
+        );
+        let showing = parse_args(
+            &words("--node http://a:1 --image a.png --image b.JPG what is this"),
+            None,
+        )
+        .expect("args");
+        assert_eq!(showing.images, ["a.png", "b.JPG"]);
+        assert_eq!(
+            showing.prompt, "what is this",
+            "a file is not part of the prompt"
+        );
+        let url = picture_url("b.JPG", &[1, 2, 3]).expect("a jpeg");
+        assert_eq!(url, "data:image/jpeg;base64,AQID");
+        assert!(picture_url("notes.txt", &[1]).is_err(), "not a picture");
+        assert!(picture_url("a.png", &[]).is_err(), "an empty file");
+        let shown = with_pictures(request_body(&showing, "what is this"), &[url.clone()]);
+        assert_eq!(
+            shown["messages"][0]["content"],
+            json!([
+                { "type": "text", "text": "what is this" },
+                { "type": "image_url", "image_url": { "url": url } },
+            ])
+        );
+        assert_eq!(
+            with_pictures(request_body(&showing, ""), &[url.clone()])["messages"][0]["content"],
+            json!([{ "type": "image_url", "image_url": { "url": url } }]),
+            "a picture alone is a question"
+        );
+        assert_eq!(
+            with_pictures(body.clone(), &[])["messages"][0]["content"],
+            json!("hi"),
+            "without pictures the request is what it was"
         );
         let thinking = parse_args(&words("--node http://a:1 --think hi"), None).expect("args");
         assert_eq!(

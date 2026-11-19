@@ -135,7 +135,8 @@ python scripts/alcance-idioma-v99.py --mide
    `scripts/measure-cells.py`); the tissue is asked for the kind of answer wanted
    (`"modalities": ["mask"]`) and finds the cell. Open: the action cell has never run; the
    remote cell has not been called against a real service; two cells of one non-text kind have
-   never disagreed for real; no bank of visual tasks with computed answers for the vision cell.
+   never disagreed for real. Two vision cells of two families were measured on generated
+   pictures with computed answers (report §9): the tissue equals its best cell, 30 of 36.
 3. **Milestone 7.** Rebuild the ARM64 binary from this tree and run `up` on the board.
 4. **Debt in the node**: the "bus" of `cableado.rs` never leaves the process; the judge scores
    without a reference outside its bank; about fifteen modules are not reached from the request

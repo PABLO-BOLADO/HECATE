@@ -46,6 +46,12 @@ defects no unit test saw: the adapter never sent the picture, the answer was dro
 description, the sidecar started as its own command crashed instead of answering `503`, and a
 seeded peer lost its address to an mDNS announcement. The action cell has not been run.
 
+**Pictures from the terminal, and a visual bank.** `hecate-node ask --image photo.png "…"` shows
+a picture to the tissue. `scripts/measure-cells.py vision` generates pictures whose answer is one
+computed word and compares a tissue of vision cells with its best cell: with two real vision
+models of two families the tissue equals the best, 30 of 36, deferring on every disagreement to
+the cell it had learnt to trust.
+
 **The tissue learns its cells.** A request that carries the right answer (`referencia`) teaches the
 tissue which of its cells to trust, per niche and overall. It is the only source of a cell's
 competence. With `--tissue-memory <file>` what was learnt is kept between runs
