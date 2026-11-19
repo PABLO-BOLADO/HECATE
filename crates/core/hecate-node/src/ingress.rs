@@ -488,6 +488,21 @@ pub const MAX_CONCURRENT_REQUESTS: usize = 32;
 /// `1` desactiva la replicación y deja el reenvío simple.
 pub const REPLICATED_READ_FANOUT: usize = 2;
 
+/// How long a peer has to answer the liveness probe sent before a request is forwarded to it.
+///
+/// The probe is a `GET /health`: a live node answers it in milliseconds. It used to wait the
+/// whole forward timeout —60 s by default—, so a request whose only destination was a dead peer
+/// held its client for a minute before it learnt anything. The probe never waits longer than the
+/// forward timeout either, for an operator who sets a shorter one.
+pub const PEER_PROBE_TIMEOUT: Duration = Duration::from_secs(2);
+
+/// How long a client has to send a complete request once it has connected.
+///
+/// Without a bound, a connection that sends nothing holds one of the
+/// [`MAX_CONCURRENT_REQUESTS`] permits for ever: thirty-two idle sockets were enough to stop a
+/// node from answering anything, `/health` included. `--read-timeout-ms` changes it.
+pub const REQUEST_READ_TIMEOUT: Duration = Duration::from_secs(15);
+
 /// Cuánto se espera a que el gossip traiga al experto que falta, por omisión.
 ///
 /// Doscientos milisegundos es un compromiso, no una medida: por encima se nota como lentitud en un
@@ -1651,6 +1666,8 @@ pub struct IngressState {
     tissue_ledger: TissueLedger,
     /// Whether layer 5 runs. See [`IngressConfig::review`].
     review: bool,
+    /// How long a client has to send its request. See [`IngressConfig::read_timeout`].
+    read_timeout: Duration,
     /// Si se acepta `POST /v1/gossip`.
     gossip_ingest: bool,
     /// Token exigido en `POST /v1/gossip`. `None` = ruta abierta (se avisa al arrancar).
@@ -1934,6 +1951,8 @@ pub struct IngressConfig {
     /// not a capability, so it runs only when an operator asks for it —to measure it— and never
     /// on an answer the tissue already composed from several cells.
     pub review: bool,
+    /// How long a client has to send its request. See [`REQUEST_READ_TIMEOUT`].
+    pub read_timeout: Duration,
     /// Si se acepta `POST /v1/gossip`.
     ///
     /// Desactivado por defecto: el endpoint muta el enrutado sin autenticación, así que se
@@ -2115,6 +2134,7 @@ impl IngressConfig {
             tissue: TissueMode::Off,
             tissue_policy: mesh_router::tissue::RecruitPolicy::default(),
             review: false,
+            read_timeout: REQUEST_READ_TIMEOUT,
             gossip_ingest: false,
             gossip_token: None,
             require_signed_gossip: false,
@@ -2178,6 +2198,7 @@ impl IngressState {
             tissue_policy: config.tissue_policy,
             tissue_ledger: TissueLedger::default(),
             review: config.review,
+            read_timeout: config.read_timeout,
             gossip_ingest: config.gossip_ingest,
             gossip_token: config.gossip_token,
             require_signed_gossip: config.require_signed_gossip,
@@ -4107,8 +4128,15 @@ impl IngressState {
         // petición (lo cazó `la_lectura_replicada_devuelve_la_del_par_rapido`). Con un solo
         // destino, en cambio, no hay plan B y el sondeo es la única forma de no mandar el trabajo
         // a un nodo muerto.
-        let hay_carrera = self.replicated_read_fanout > 1 || top_k > 1;
-        let selection = if selection.is_local || hay_carrera {
+        // A race needs two runners. The flags alone used to count as one: with the default
+        // fan-out of 2 and a single candidate, the probe was skipped and the request went
+        // straight to a peer nobody had checked, to wait the whole forward timeout if it was
+        // dead.
+        let hay_carrera = selections.len() > 1 && (self.replicated_read_fanout > 1 || top_k > 1);
+        // A request that has no hops left is not going to be forwarded: it is answered `508`
+        // further down, and probing a peer it will never be sent to would be a wasted round trip.
+        let sin_saltos = request.hops >= MAX_FORWARD_HOPS;
+        let selection = if selection.is_local || hay_carrera || sin_saltos {
             selection
         } else {
             match self.confirmar_par(&selection).await {
@@ -5267,10 +5295,21 @@ impl IngressState {
         let Ok(endpoint) = Endpoint::parse(&format!("{base}{HEALTH_PATH}")) else {
             return Err(format!("URL de sondeo inválida: {base}{HEALTH_PATH}"));
         };
-        match get(&endpoint, self.forward_timeout).await {
+        match get(&endpoint, self.forward_timeout.min(PEER_PROBE_TIMEOUT)).await {
             Ok(response) if response.status < 400 => Ok(()),
             Ok(response) => Err(format!("el par {node} respondió {}", response.status)),
-            Err(error) => Err(format!("el par {node} no responde: {error}")),
+            // This node cannot verify the peer's TLS: the peer did nothing wrong, and nothing is
+            // counted against it.
+            Err(error @ mesh_worker_net::backend::BackendError::Config(_)) => {
+                Err(format!("el par {node} no se puede sondear: {error}"))
+            }
+            Err(error) => {
+                // A probe that gets no answer is a failure of the peer like any other. It used
+                // to count for nothing, so the circuit breaker never opened on this path and
+                // every request paid the probe again.
+                self.reliability.registrar_fallo(node.as_str());
+                Err(format!("el par {node} no responde: {error}"))
+            }
         }
     }
 
@@ -5642,9 +5681,29 @@ where
                 };
                 let Ok(permit) = Arc::clone(&permits).try_acquire_owned() else {
                     debug!(%peer, "ingress saturado: conexión rechazada");
-                    let mut stream = stream;
-                    let _ = write_json(&mut stream, 503, "Service Unavailable",
-                        &error_body(503, "ingress saturado").1.to_string()).await;
+                    // Answered from a task of its own, so that telling one client "busy" never
+                    // delays accepting the next, and after draining what the client already
+                    // sent: closing a socket with unread data resets the connection on Windows
+                    // and the reset discards the `503` that was just written. The client then
+                    // saw a node that says nothing, which is what a dead node looks like.
+                    tokio::spawn(async move {
+                        let mut stream = stream;
+                        let mut sobrante = [0u8; 1024];
+                        for _ in 0..8 {
+                            match tokio::time::timeout(
+                                Duration::from_millis(20),
+                                stream.read(&mut sobrante),
+                            )
+                            .await
+                            {
+                                Ok(Ok(0) | Err(_)) | Err(_) => break,
+                                Ok(Ok(_)) => {}
+                            }
+                        }
+                        let _ = write_json(&mut stream, 503, "Service Unavailable",
+                            &error_body(503, "ingress saturado").1.to_string()).await;
+                        let _ = stream.shutdown().await;
+                    });
                     continue;
                 };
                 let state = Arc::clone(&state);
@@ -5751,7 +5810,20 @@ async fn atender<S>(stream: &mut S, state: &Arc<IngressState>) -> Result<(), Ing
 where
     S: AsyncRead + AsyncWrite + Unpin,
 {
-    let request = match read_request(stream).await {
+    let Ok(leida) = tokio::time::timeout(state.read_timeout, read_request(stream)).await else {
+        // The client connected and did not finish its request in time. It is told so, and the
+        // permit goes back: an idle socket must not be able to hold a node.
+        let (_, body) = error_body(
+            408,
+            &format!(
+                "the request was not received within {} ms",
+                state.read_timeout.as_millis()
+            ),
+        );
+        let _ = write_json(stream, 408, reason_phrase(408), &body.to_string()).await;
+        return Ok(());
+    };
+    let request = match leida {
         Ok(request) => request,
         Err(error) => {
             // Se intenta contestar con el motivo; si el socket ya no acepta escritura, no hay nada
@@ -6353,6 +6425,7 @@ const fn reason_phrase(status: u16) -> &'static str {
         401 => "Unauthorized",
         404 => "Not Found",
         405 => "Method Not Allowed",
+        408 => "Request Timeout",
         411 => "Length Required",
         413 => "Content Too Large",
         499 => "Client Closed Request",

@@ -225,6 +225,8 @@ OPCIONES DE `serve`:
   --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
                           no un límite del tejido)
   --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
+  --read-timeout-ms <ms>  Plazo para que un cliente termine de mandar su petición (15000). Una
+                          conexión que no manda nada deja de ocupar sitio al vencer
   --review                Enciende la capa 5: pide a otra célula que revise una respuesta con señal
                           baja. Apagada por omisión: cuesta una generación en el par y su
                           respuesta no se usa; sirve para medirla, no para servir
@@ -1042,6 +1044,13 @@ async fn serve(args: &[String]) -> CliResult {
             // The tissue: what this cell is, what its peers were declared to be, and how a
             // request that names no model is answered.
             ingress_config.review = flag(args, "--review");
+            if let Some(raw) = value(args, "--read-timeout-ms") {
+                let ms: u64 =
+                    raw.parse().ok().filter(|ms| *ms > 0).ok_or_else(|| {
+                        format!("--read-timeout-ms has to be positive, not {raw:?}")
+                    })?;
+                ingress_config.read_timeout = Duration::from_millis(ms);
+            }
             ingress_config.role = cell_role.clone();
             ingress_config.peer_roles = peer_roles;
             ingress_config.tissue = match value(args, "--tissue") {
