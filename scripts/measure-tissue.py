@@ -319,9 +319,20 @@ def main() -> int:
             url = node(cell["name"], cell, [])
             seeds += ["--ingress-seed", f"{cell['name']}={url},{cell['name']},role:{cell['role']}"]
         # 3 · three front nodes on the first cell: same engine, same peers, one flag apart.
+        # The plain tissue nodes ask every cell that qualifies; the `-floor` ones leave out a
+        # cell checked below half of the best. They exist only when the tissue is calibrated:
+        # without checked answers no cell has a competence and the floor does nothing.
+        variants: dict[str, list[str]] = {"off": [], "choose": [], "synthesize": []}
+        if args.calibrate:
+            variants["choose-floor"] = ["--tissue-floor", "0.5"]
+            variants["synthesize-floor"] = ["--tissue-floor", "0.5"]
         front = {
-            mode: node(f"{cells[0]['name']}", cells[0], ["--tissue", mode, *seeds])
-            for mode in ("off", "choose", "synthesize")
+            name: node(
+                f"{cells[0]['name']}",
+                cells[0],
+                ["--tissue", name.removesuffix("-floor"), *extra, *seeds],
+            )
+            for name, extra in variants.items()
         }
         print(f"nodes up: {front}", flush=True)
 
@@ -331,6 +342,8 @@ def main() -> int:
             "tissue-steps:choose",
             "tissue-steps:synthesize",
         ]
+        if args.calibrate:
+            steps += ["tissue-steps:choose-floor", "tissue-steps:synthesize-floor"]
         arms = {"all": direct + steps, "direct": direct, "steps": steps}[args.arms]
         # 3b · the tissue is taught, on another bank, which of its cells get things right.
         calibration: dict[str, Any] = {}
@@ -357,7 +370,7 @@ def main() -> int:
                     "max_tokens": CEILING,
                     "referencia": str(task["answer"]),
                 }
-                for mode in ("choose", "synthesize"):
+                for mode in (name for name in front if name != "off"):
                     _, reply = _post(f"{front[mode]}/v1/completions", body)
                     paid += int((reply.get("tissue") or {}).get("generations", 0))
                 if position % 20 == 0 or position == len(taught):
@@ -366,7 +379,7 @@ def main() -> int:
                         flush=True,
                     )
             learnt = {}
-            for mode in ("choose", "synthesize"):
+            for mode in (name for name in front if name != "off"):
                 _, health = _get(f"{front[mode]}/health", timeout=10)
                 with_report = json.loads(health or "{}")
                 learnt[mode] = ((with_report.get("tissue") or {}).get("composition") or {}).get(

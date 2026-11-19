@@ -647,6 +647,8 @@ async fn a_cell_under_the_floor_is_not_asked_blind_and_is_still_examined_when_th
         &[
             "--tissue",
             "choose",
+            "--tissue-floor",
+            "0.5",
             "--role",
             "specialist:creative",
             "--ingress-seed",

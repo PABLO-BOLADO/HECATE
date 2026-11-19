@@ -159,6 +159,14 @@ pub struct RecruitPolicy {
     /// The tissue wants at least this many proposers before it leaves the reserve alone.
     pub min_cells: usize,
     /// A cell **measured** below this fraction of the best measured competence is not asked.
+    /// `0.0`, the default, asks every cell that qualifies by role.
+    ///
+    /// It is off by default because being right less often is not the same as contributing
+    /// nothing. Measured on a sealed bank, the tissue was ten tasks better than its best cell
+    /// exactly where two families agreed against the third, and one of the two was often the
+    /// weakest cell of the pool: a cell that is right 43 % of the time still settles an answer
+    /// when it agrees with a cell of another family. What it costs to ask it is a generation,
+    /// and the budget for that is [`Self::width`], which keeps the most competent cells.
     ///
     /// It never excludes an unmeasured cell: not knowing is a reason to ask, or the cell would
     /// stay unmeasured forever.
@@ -170,7 +178,7 @@ impl Default for RecruitPolicy {
         Self {
             width: None,
             min_cells: 2,
-            relative_floor: 0.5,
+            relative_floor: 0.0,
         }
     }
 }
@@ -922,13 +930,22 @@ mod tests {
             cell("new", CellRole::Multipotential, None),
             cell("fair", CellRole::Multipotential, Some(0.5)),
         ];
-        let recruited = recruit(&cells, None, &RecruitPolicy::default());
+        let with_a_floor = RecruitPolicy {
+            relative_floor: 0.5,
+            ..RecruitPolicy::default()
+        };
+        let recruited = recruit(&cells, None, &with_a_floor);
         assert_eq!(
             recruited.proposers,
             vec![0, 3, 2],
             "by competence; unmeasured in the middle"
         );
         assert_eq!(recruited.excluded, vec![(1, Exclusion::BelowFloor)]);
+
+        // Without a floor, which is the default, the weak cell is asked too, last.
+        let everyone = recruit(&cells, None, &RecruitPolicy::default());
+        assert_eq!(everyone.proposers, vec![0, 3, 2, 1]);
+        assert_eq!(everyone.excluded, vec![]);
     }
 
     #[test]

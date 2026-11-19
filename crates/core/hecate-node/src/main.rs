@@ -229,6 +229,10 @@ OPCIONES DE `serve`:
   --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
                           no un límite del tejido)
   --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
+  --tissue-floor <f>      No preguntar a una célula cuya competencia comprobada esté por debajo de
+                          esta fracción de la mejor (0 = preguntar a todas; por omisión). Una
+                          célula que acierta menos sigue zanjando respuestas cuando coincide con
+                          otra familia: el presupuesto es --tissue-width
   --token <secreto>       Token del tejido (o HECATE_TOKEN). Con él, toda ruta exige
                           `Authorization: Bearer <secreto>` y el nodo lo presenta a sus pares;
                           `/health` sin token sólo dice que el nodo está vivo. Sin él, el nodo
@@ -1082,6 +1086,13 @@ async fn serve(args: &[String]) -> CliResult {
                     .filter(|width| *width >= 2)
                     .ok_or_else(|| format!("--tissue-width has to be 2 or more, not {raw:?}"))?;
                 ingress_config.tissue_policy.width = Some(width);
+            }
+            if let Some(raw) = value(args, "--tissue-floor") {
+                ingress_config.tissue_policy.relative_floor = raw
+                    .parse::<f32>()
+                    .ok()
+                    .filter(|floor| (0.0..=1.0).contains(floor))
+                    .ok_or_else(|| format!("--tissue-floor has to be in [0, 1], not {raw:?}"))?;
             }
             if let Some(raw) = value(args, "--tissue-min-cells") {
                 ingress_config.tissue_policy.min_cells = raw
