@@ -345,6 +345,56 @@ impl<'a> Cursor<'a> {
     }
 }
 
+/// Where the sidecar script lives, relative to the root of a HECATE tree.
+const SIDECAR_SCRIPT: [&str; 2] = ["scripts", "embedding_judge_sidecar.py"];
+
+/// The first of `candidates` that holds the sidecar script.
+///
+/// It is a function of the list so that the order of the search can be tested without moving
+/// the binary around.
+fn first_root_with_the_sidecar(candidates: &[PathBuf]) -> Option<PathBuf> {
+    candidates
+        .iter()
+        .find(|root| {
+            root.join(SIDECAR_SCRIPT[0])
+                .join(SIDECAR_SCRIPT[1])
+                .is_file()
+        })
+        .cloned()
+}
+
+/// The root of the tree the sidecar is looked for in, decided **when the node runs**.
+///
+/// # The defect it closes
+///
+/// The root was the directory the binary had been **compiled** in
+/// (`env!("CARGO_MANIFEST_DIR")`). A binary cross-compiled on one machine and copied to another
+/// —which is how a node reaches a board— looked for the script at a path of the build machine,
+/// did not find it, and scored with the Jaccard fallback. `/health` says which judge is scoring,
+/// but nothing made the right one be found.
+///
+/// # The order
+///
+/// 1. next to the executable and up to four directories above it: a binary shipped beside its
+///    `scripts/`, or run from `target/release` inside a checkout;
+/// 2. the working directory: a node started from the root of a checkout;
+/// 3. the directory it was compiled in, as before: a developer's machine.
+///
+/// The first that holds the script wins. If none does, the compile-time root is returned and
+/// the caller finds no file there, which is the fallback to Jaccard that `/health` reports.
+fn raiz_del_arbol() -> PathBuf {
+    let compiled = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(executable) = std::env::current_exe() {
+        candidates.extend(executable.ancestors().skip(1).take(5).map(PathBuf::from));
+    }
+    if let Ok(working) = std::env::current_dir() {
+        candidates.push(working);
+    }
+    candidates.push(compiled.clone());
+    first_root_with_the_sidecar(&candidates).unwrap_or(compiled)
+}
+
 /// Las rutas del sidecar, resueltas en **tiempo de ejecucion** y por plataforma.
 ///
 /// # Ronda 101, ADR 0260
@@ -364,7 +414,7 @@ impl<'a> Cursor<'a> {
 /// Y hay **una** copia de este criterio, no tres: tres copias del mismo criterio divergen a la
 /// primera correccion.
 fn rutas_del_sidecar() -> (PathBuf, PathBuf) {
-    let raiz = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let raiz = raiz_del_arbol();
     let script = std::env::var_os("HECATE_JUDGE_SIDECAR").map_or_else(
         || raiz.join("scripts").join("embedding_judge_sidecar.py"),
         PathBuf::from,
@@ -998,6 +1048,42 @@ mod pruebas {
             0.0,
             "la parafrasis vale 0,0: el juez esta midiendo palabras, no sentido"
         );
+    }
+
+    #[test]
+    fn the_sidecar_is_looked_for_where_the_node_runs_and_the_first_root_wins() {
+        let base = std::env::temp_dir().join(format!("hecate-raiz-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (empty, shipped, checkout) =
+            (base.join("empty"), base.join("shipped"), base.join("src"));
+        for root in [&shipped, &checkout] {
+            let scripts = root.join(SIDECAR_SCRIPT[0]);
+            std::fs::create_dir_all(&scripts).expect("directory");
+            std::fs::write(scripts.join(SIDECAR_SCRIPT[1]), "# sidecar").expect("script");
+        }
+        std::fs::create_dir_all(&empty).expect("directory");
+
+        assert_eq!(
+            first_root_with_the_sidecar(&[empty.clone(), shipped.clone(), checkout.clone()]),
+            Some(shipped.clone()),
+            "a root without the script is skipped, and the first with it wins"
+        );
+        assert_eq!(
+            first_root_with_the_sidecar(&[checkout.clone(), shipped]),
+            Some(checkout)
+        );
+        assert_eq!(first_root_with_the_sidecar(&[empty]), None);
+        // In this checkout the search finds the real script, whatever directory the test runs in.
+        let found = raiz_del_arbol();
+        assert!(
+            found
+                .join(SIDECAR_SCRIPT[0])
+                .join(SIDECAR_SCRIPT[1])
+                .is_file(),
+            "{}",
+            found.display()
+        );
+        let _ = std::fs::remove_dir_all(&base);
     }
 
     /// El intérprete del proyecto, por la **misma** resolución que el camino de producción.
