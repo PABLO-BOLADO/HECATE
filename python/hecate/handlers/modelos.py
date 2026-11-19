@@ -10,7 +10,7 @@ run says why and the sidecar answers 503.
 
 | type | model | needs |
 | --- | --- | --- |
-| SAM | ``facebook/sam2.1-hiera-tiny`` | ``torch``, ``torchvision``, ``transformers`` with SAM 2, ``Pillow`` |
+| SAM | ``facebook/sam2.1-hiera-tiny`` | ``torch``, ``torchvision``, ``transformers``, ``Pillow`` |
 | LAM | ``openvla/openvla-7b`` | ``torch``, ``transformers`` running the model's code, ``Pillow`` |
 | LCM | ``cointegrated/SONAR_200_text_encoder`` | ``torch``, ``transformers`` (M2M100 encoder) |
 
