@@ -121,8 +121,11 @@ TICKETS: dict[int, tuple[str, str]] = {
     48: ("examples/metrics.json", "python scripts/check_metrics.py"),
     49: ("examples/alcance-idioma-v99.json", "python scripts/alcance-idioma-v99.py --mide"),
     50: ("docs/operations/cierre-v103.md", "git ls-remote origin refs/heads/main"),
+    # The ADR number moved while the round ran: 0268 is the machine rule, and the release decision
+    # was written as 0272. A ledger that keeps pointing at the number it guessed at phase 0 declares
+    # an artifact the tree never produced, and R129 reads the disk, not the intention.
     51: (
-        "docs/adr/0268-release-decision-v103-a-patch-because-the-capacity-did-not-move.md",
+        "docs/adr/0272-release-decision-v103-a-patch-because-the-capacity-went-down-0-01.md",
         "git describe --tags",
     ),
     52: ("docs/operations/cierre-v103.md", "ls docs/operations/cierre-v103.md"),

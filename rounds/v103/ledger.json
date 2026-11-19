@@ -5,8 +5,8 @@
  "tickets_declarados": 52,
  "fases_declaradas": 9,
  "presupuesto_declarado": 40,
- "siguiente_fase": 8,
- "cerrada": false,
+ "siguiente_fase": null,
+ "cerrada": true,
  "nota_de_generaciones": "40 declared, all in T43 (the confianza probe): 2 cells x 20 tasks. The rest of the round is instrumentation and buys 0 generations (R138). Any block returned needs `devuelta_por`; without it the row is pending and counts toward the 500 ceiling (R124).",
  "fases": [
   {
@@ -162,9 +162,12 @@
     "T51",
     "T52"
    ],
-   "estado": "abierto",
+   "estado": "cerrado",
    "est_h": 6.0,
-   "real_h": 0.0
+   "real_h": 0.35,
+   "sha": "b53dd1b",
+   "artefacto": "docs/operations/cierre-v103.md",
+   "verificado_con": "bash scripts/preflight.sh"
   }
  ],
  "tickets": [
@@ -500,35 +503,35 @@
   {
    "id": "T48",
    "fase": 8,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/metrics.json",
    "comando": "python scripts/check_metrics.py"
   },
   {
    "id": "T49",
    "fase": 8,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "examples/alcance-idioma-v99.json",
    "comando": "python scripts/alcance-idioma-v99.py --mide"
   },
   {
    "id": "T50",
    "fase": 8,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/cierre-v103.md",
    "comando": "git ls-remote origin refs/heads/main"
   },
   {
    "id": "T51",
    "fase": 8,
-   "estado": "no_iniciado",
-   "artefacto": "docs/adr/0268-release-decision-v103-a-patch-because-the-capacity-did-not-move.md",
+   "estado": "cerrado",
+   "artefacto": "docs/adr/0272-release-decision-v103-a-patch-because-the-capacity-went-down-0-01.md",
    "comando": "git describe --tags"
   },
   {
    "id": "T52",
    "fase": 8,
-   "estado": "no_iniciado",
+   "estado": "cerrado",
    "artefacto": "docs/operations/cierre-v103.md",
    "comando": "ls docs/operations/cierre-v103.md"
   }
