@@ -136,6 +136,10 @@ thing a cell needs: the accelerator, the engine, the model that would be served 
 doors, and whether the cells it is told about answer and say who they are. Each failure says
 what to do.
 
+**A cell killed under load costs time, not answers.** Two real cells, eight callers, 64
+questions, one cell and its engine killed nine seconds in: 64 answers, all right, no failure seen
+by a caller; the slowest took 10,8 s.
+
 **A review whose result is used.** The review of earlier rounds asked a second cell after
 answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
 low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left

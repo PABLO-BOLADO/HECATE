@@ -703,6 +703,30 @@ So, for capacity alone and on one machine, the answer is one cell with several s
 second cell on the same machine buys is a second model: agreement, and the kinds of question
 only it answers. What a second **machine** buys is the capacity this section could not show.
 
+### 13.2 A cell is killed while the tissue is under load
+
+The same two cells on the accelerator, the door told to spread, eight callers and 64 questions.
+Nine seconds in, the node of `qwen2.5-3b` and its engine were killed outright, with questions in
+their hands.
+
+| | |
+| --- | --- |
+| questions asked | 64 |
+| answered | **64**, all right |
+| failures seen by a caller | **none** |
+| answered by the cell that was killed, before it was | 4 |
+| answered by the cell that was left | 60 |
+| seconds to an answer: median, 95th percentile, worst | 4,3 · 7,4 · 10,8 |
+| requests a minute over the whole run | 94 |
+
+The questions the dead cell was holding were asked again of the cell that was left: the cells
+that are not asked when a busy tissue gives a question to one stand first in its reserve, and
+the reserve replaces a cell that fails. The callers saw a slower answer, not an error. The cell
+that was left then served alone at about its own pace.
+
+This is one machine. That a tissue survives the loss of a **machine** —its power, its network—
+is the same path with a different failure in front of it, and has not been seen.
+
 ## 14. Can the engine's confidence tell a wrong agreement from a right one? Barely
 
 Section 12 lost five tasks the same way: the two small cells agreed on a wrong answer, so the
