@@ -331,6 +331,163 @@ pub async fn intercambiar(
     })?
 }
 
+/// How long a connection that is not in use is kept before it is thrown away unused.
+pub const POOL_IDLE: Duration = Duration::from_secs(15);
+
+/// Connections kept open per destination.
+pub const POOL_PER_DESTINATION: usize = 8;
+
+/// The connections this process keeps open towards other nodes, by `host:port`.
+type Pool = std::sync::Mutex<
+    std::collections::HashMap<(String, u16), Vec<(TcpStream, std::time::Instant)>>,
+>;
+
+fn pool() -> &'static Pool {
+    static POOL: std::sync::OnceLock<Pool> = std::sync::OnceLock::new();
+    POOL.get_or_init(Pool::default)
+}
+
+/// A connection to `endpoint` that was kept from an earlier exchange, if there is a fresh one.
+fn pooled(endpoint: &Endpoint) -> Option<TcpStream> {
+    let mut pool = pool()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let kept = pool.get_mut(&(endpoint.host.clone(), endpoint.port))?;
+    while let Some((stream, since)) = kept.pop() {
+        if since.elapsed() < POOL_IDLE {
+            return Some(stream);
+        }
+    }
+    None
+}
+
+/// Puts a connection back for the next exchange with `endpoint`.
+fn keep(endpoint: &Endpoint, stream: TcpStream) {
+    let mut pool = pool()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let kept = pool
+        .entry((endpoint.host.clone(), endpoint.port))
+        .or_default();
+    if kept.len() < POOL_PER_DESTINATION {
+        kept.push((stream, std::time::Instant::now()));
+    }
+}
+
+/// Reads one whole reply off a connection that stays open: the head, then exactly the body the
+/// head announces. Returns the reply and whether the connection can be used again.
+async fn read_framed(stream: &mut TcpStream) -> Result<(HttpResponse, bool), BackendError> {
+    let transport = |source: std::io::Error| BackendError::Transport(source.to_string());
+    let mut raw: Vec<u8> = Vec::new();
+    let mut buffer = vec![0_u8; 16 * 1024];
+    let head_end = loop {
+        if let Some(at) = raw.windows(4).position(|window| window == b"\r\n\r\n") {
+            break at;
+        }
+        let read = stream.read(&mut buffer).await.map_err(transport)?;
+        if read == 0 {
+            return Err(BackendError::Protocol(
+                "la respuesta no tiene cabeceras completas".into(),
+            ));
+        }
+        raw.extend_from_slice(&buffer[..read]);
+    };
+    let head = String::from_utf8_lossy(&raw[..head_end]).into_owned();
+    let header = |name: &str| {
+        head.lines().skip(1).find_map(|line| {
+            line.split_once(':')
+                .filter(|(key, _)| key.trim().eq_ignore_ascii_case(name))
+                .map(|(_, value)| value.trim().to_ascii_lowercase())
+        })
+    };
+    let length = header("content-length").and_then(|value| value.parse::<usize>().ok());
+    let chunked = header("transfer-encoding").is_some_and(|value| value == "chunked");
+    let stays = header("connection").is_some_and(|value| value.contains("keep-alive"));
+    if let (Some(length), false) = (length, chunked) {
+        let wanted = head_end + 4 + length;
+        while raw.len() < wanted {
+            let read = stream.read(&mut buffer).await.map_err(transport)?;
+            if read == 0 {
+                return Err(BackendError::Protocol("la respuesta llegó cortada".into()));
+            }
+            raw.extend_from_slice(&buffer[..read]);
+        }
+        raw.truncate(wanted);
+        return Ok((parse_response(&raw)?, stays));
+    }
+    // No length to count: the reply ends when the peer closes, and the connection with it.
+    let _ = stream.read_to_end(&mut raw).await;
+    Ok((parse_response(&raw)?, false))
+}
+
+/// As [`intercambiar`], on a connection that is kept open for the next exchange with the same
+/// destination, when the destination agrees to keep it.
+///
+/// `request` has to ask for it (`Connection: keep-alive`); a peer that answers `close`, or
+/// without a length, is not kept. A kept connection the peer closed in the meantime is found
+/// out on its first use and the exchange is made once more on a new one: nothing had been sent
+/// that the peer could have acted on. Plain TCP only; over TLS the exchange is the usual one.
+///
+/// # Errors
+/// The same as [`intercambiar`].
+pub async fn intercambiar_persistente(
+    endpoint: &Endpoint,
+    request: &str,
+    timeout: Duration,
+) -> Result<HttpResponse, BackendError> {
+    if endpoint.tls {
+        return intercambiar(endpoint, request, timeout).await;
+    }
+    let exchange = async {
+        let transport = |source: std::io::Error| BackendError::Transport(source.to_string());
+        let mut reused = pooled(endpoint);
+        loop {
+            let was_kept = reused.is_some();
+            let mut stream = if let Some(stream) = reused.take() {
+                stream
+            } else {
+                let stream = TcpStream::connect((endpoint.host.as_str(), endpoint.port))
+                    .await
+                    .map_err(|source| {
+                        BackendError::Transport(format!(
+                            "no se pudo conectar a {}:{}: {source}",
+                            endpoint.host, endpoint.port
+                        ))
+                    })?;
+                stream.set_nodelay(true).map_err(transport)?;
+                stream
+            };
+            let outcome = async {
+                stream
+                    .write_all(request.as_bytes())
+                    .await
+                    .map_err(transport)?;
+                stream.flush().await.map_err(transport)?;
+                read_framed(&mut stream).await
+            }
+            .await;
+            match outcome {
+                Ok((response, stays)) => {
+                    if stays {
+                        keep(endpoint, stream);
+                    }
+                    return Ok(response);
+                }
+                // A connection that was kept and turned out to be closed: once more, on a new
+                // one. A new connection that fails is the peer failing.
+                Err(_) if was_kept => {}
+                Err(error) => return Err(error),
+            }
+        }
+    };
+    tokio::time::timeout(timeout, exchange).await.map_err(|_| {
+        BackendError::Transport(format!(
+            "el motor no respondió en {} ms",
+            timeout.as_millis()
+        ))
+    })?
+}
+
 /// Reassembles a `Transfer-Encoding: chunked` body **as it arrives**: bytes go in in whatever
 /// pieces the socket delivers, the payload comes out, and a chunk cut in two by a read is
 /// carried over to the next.

@@ -84,6 +84,9 @@ JSON over HTTP, versioned by what a request carries: version 1 is text, 2 adds `
 not know in a request of a version it speaks. A request of an older shape is byte for byte what
 it was: each new field is absent unless used.
 
+Cells keep the connection between them open and reuse it: a request to a peer that answered
+in the last seconds goes straight out on a connection that is already there.
+
 A tissue has one token. Every route asks for it except a `/health` that says only `alive`; every
 cell presents it to its peers. TLS between cells is available and off by default.
 

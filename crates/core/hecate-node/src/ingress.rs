@@ -472,6 +472,37 @@ pub const MAX_FORWARD_HOPS: u32 = 1;
 /// Peticiones simultáneas que el ingress admite.
 pub const MAX_CONCURRENT_REQUESTS: usize = 32;
 
+/// How long a connection a peer asked to keep is held open with nothing on it.
+///
+/// Longer than the caller keeps its side ([`mesh_worker_net::backend::http::POOL_IDLE`]), so
+/// that a caller does not pick up a connection this node is about to close. If it does anyway,
+/// it finds out on the first write and asks again on a new one.
+pub const KEEP_ALIVE_IDLE: Duration = Duration::from_secs(20);
+
+tokio::task_local! {
+    /// What the connection this task serves may do when its request is answered:
+    /// `0` it closes, whatever was asked; `1` it may be kept and was not asked to; `2` it is
+    /// kept. Set by [`atender`] from the request, read by [`write_body`] and by the loop that
+    /// serves the connection.
+    static KEEP_OPEN: std::cell::Cell<u8>;
+}
+
+/// Whether the reply being written leaves its connection open.
+fn kept_open() -> bool {
+    KEEP_OPEN
+        .try_with(|state| state.get() == 2)
+        .unwrap_or(false)
+}
+
+/// Marks the connection of this task as kept, if it may be, or as closing.
+fn keep_open(wanted: bool) {
+    let _ = KEEP_OPEN.try_with(|state| {
+        if state.get() != 0 {
+            state.set(if wanted { 2 } else { 1 });
+        }
+    });
+}
+
 /// Réplicas a las que se pide a la vez cuando el modelo lo sirven varios pares.
 ///
 /// **Qué gana:** la latencia de cola. Si cada par responde con una distribución `F` y las
@@ -1848,6 +1879,9 @@ pub struct IngressState {
     /// local. Sin un contador, la cancelación depende de que la variable se salga de ámbito y nadie
     /// puede comprobar que ocurre; con él, hay un test que la mide.
     hedges_cancelled: Arc<std::sync::atomic::AtomicU64>,
+    /// Connections this node has accepted. Beside the requests it served, it says whether its
+    /// callers keep their connections or open one for every request.
+    connections_accepted: std::sync::atomic::AtomicU64,
     /// Peticiones en vuelo cancelables, por `request_id`.
     ///
     /// Guarda el `AbortHandle` de la tarea que está computando cada petición. Es un `std::sync`
@@ -2390,6 +2424,7 @@ impl IngressState {
             replicated_read_fanout: config.replicated_read_fanout.max(1),
             gossip_relay: config.gossip_relay,
             hedges_cancelled: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            connections_accepted: std::sync::atomic::AtomicU64::new(0),
             in_flight: Arc::new(std::sync::Mutex::new(BTreeMap::new())),
             remote_cancels_sent: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             discovery_wait: config.discovery_wait,
@@ -5981,9 +6016,14 @@ where
                 };
                 let state = Arc::clone(&state);
                 let acceptor = acceptor.clone();
+                let turns = Arc::clone(&permits);
+                state
+                    .connections_accepted
+                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 tokio::spawn(async move {
-                    let _permit = permit;
-                    if let Err(error) = handle_connection(stream, state, acceptor).await {
+                    if let Err(error) =
+                        handle_connection(stream, state, acceptor, (permit, turns)).await
+                    {
                         debug!(%peer, %error, "conexión de ingress terminada con error");
                     }
                 });
@@ -6011,10 +6051,59 @@ async fn handle_connection(
     mut stream: TcpStream,
     state: Arc<IngressState>,
     acceptor: Option<tokio_rustls::TlsAcceptor>,
+    (permit, turns): (tokio::sync::OwnedSemaphorePermit, Arc<Semaphore>),
 ) -> Result<(), IngressError> {
-    // Sin TLS, el flujo es el socket tal cual y todo sigue como antes.
+    // The turn this connection was accepted with. It is held while a request is being served
+    // and given back while a kept connection has nothing on it: an idle connection must not be
+    // able to keep a busy node from serving somebody else.
+    let mut permit = Some(permit);
+    // Without TLS the stream is the socket as it is. A caller that asks to keep the connection
+    // is served request after request on it, until it stops asking, closes, or says nothing for
+    // [`KEEP_ALIVE_IDLE`].
+    //
+    // # Why
+    //
+    // Every request between two cells opened a connection and closed it. Under sustained load,
+    // measured on one machine, twenty thousand forwarded requests left 27 000 sockets waiting
+    // to be released, which is what runs a machine out of ports; and over TLS every one of them
+    // would pay a handshake.
     let Some(acceptor) = acceptor else {
-        return atender(&mut stream, &state).await;
+        return KEEP_OPEN
+            .scope(std::cell::Cell::new(1), async {
+                let mut first = true;
+                loop {
+                    if !first {
+                        // The next request, or the end of the connection: nothing is written
+                        // to a caller that simply went away or went quiet.
+                        permit = None;
+                        let mut one = [0u8; 1];
+                        match tokio::time::timeout(KEEP_ALIVE_IDLE, stream.peek(&mut one)).await {
+                            Ok(Ok(read)) if read > 0 => {}
+                            _ => return Ok(()),
+                        }
+                        // A request arrived: it needs a turn like any other. Without one the
+                        // node is saturated and says so, as it does to a new connection.
+                        permit = Arc::clone(&turns).try_acquire_owned().ok();
+                        if permit.is_none() {
+                            let _ = write_json(
+                                &mut stream,
+                                503,
+                                "Service Unavailable",
+                                &error_body(503, "ingress saturado").1.to_string(),
+                            )
+                            .await;
+                            return Ok(());
+                        }
+                    }
+                    keep_open(false);
+                    atender(&mut stream, &state).await?;
+                    if !kept_open() {
+                        return Ok(());
+                    }
+                    first = false;
+                }
+            })
+            .await;
     };
 
     // Se mira el primer byte **sin consumirlo** (`peek`): si no parece TLS, se contesta en claro y
@@ -6111,6 +6200,13 @@ where
         }
     };
 
+    // A caller that asked to keep the connection gets it kept, on a connection that can be.
+    keep_open(
+        request
+            .header("connection")
+            .is_some_and(|value| value.to_ascii_lowercase().contains("keep-alive")),
+    );
+
     // The token of the tissue is asked for here, before any route: one check for every door,
     // so that a route added later is closed by default instead of open by oversight.
     if let Some(expected) = state.api_token.as_deref()
@@ -6154,6 +6250,8 @@ where
         // there is nothing to show before the end.
         let asked = match chat_request(&request, state) {
             Ok(asked) if asked.stream && !asked.work => {
+                // A stream ends when the connection does: it cannot be kept.
+                keep_open(false);
                 let status = chat_stream(stream, asked, state).await?;
                 state.metricas.registrar(inicio.elapsed(), status);
                 return Ok(());
@@ -6439,6 +6537,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // cada nodo con `--ingress-seed …,skill:valor`, que es lo que gana en el enrutado.
                 "peer_skills": state.peer_skills(),
                 "hedges_cancelled": state.hedges_cancelled(),
+                "connections_accepted": state
+                    .connections_accepted
+                    .load(std::sync::atomic::Ordering::Relaxed),
                 "remote_cancels_sent": state.remote_cancels_sent(),
                 "in_flight": state.in_flight_len(),
                 "discovery_waits": state.discovery_waits(),
@@ -6997,11 +7098,12 @@ async fn write_body<S>(
 where
     S: AsyncWrite + Unpin,
 {
+    let connection = if kept_open() { "keep-alive" } else { "close" };
     let response = format!(
         "HTTP/1.1 {status} {reason}\r\n\
          Content-Type: {content_type}\r\n\
          Content-Length: {}\r\n\
-         Connection: close\r\n\
+         Connection: {connection}\r\n\
          \r\n{body}",
         body.len()
     );

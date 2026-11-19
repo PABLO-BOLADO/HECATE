@@ -91,8 +91,14 @@ opened a connection to the peer's `/health`, and then another for the request. U
 load on one machine (`scripts/measure-load.py`, 20 000 forwarded requests from 32 callers, mock
 engines) that gave 27 400 requests a minute, four `503` and a 95th percentile of 0,15 s. A peer
 heard from in the last five seconds is now forwarded to directly: 166 000 a minute, no failure,
-0,02 s. Each forwarded request still opens a connection of its own; keeping them open is not
-done.
+0,02 s.
+
+**Cells keep the connection between them.** Every request from one cell to another opened a
+connection and closed it; twenty thousand of them left 27 000 sockets waiting to be released,
+which is how a machine runs out of ports. A cell now asks to keep the connection and the other
+serves request after request on it: the same 22 000 forwarded requests arrive on 22 connections,
+at 177 000 a minute. A kept connection with nothing on it does not hold one of the node's 32
+turns, and one the peer closed in the meantime costs a new connection and nothing else.
 
 **An engine that generates several answers at once, and says how many.** Measuring it showed
 that the engine `up` started was already choosing four slots by itself and dividing among them

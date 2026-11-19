@@ -201,7 +201,10 @@ impl ClienteDePares {
         if destino.tls || self.se_sabe_que_habla_tls(destino) {
             return self.enviar_por_tls(destino, peticion, plazo).await;
         }
-        let respuesta = http::intercambiar(&destino.destino, peticion, plazo).await?;
+        // Between cells the connection is kept for the next request: the request says so, and
+        // a peer that does not keep connections answers `close` and is asked as before.
+        let peticion = &peticion.replacen("Connection: close\r\n", "Connection: keep-alive\r\n", 1);
+        let respuesta = http::intercambiar_persistente(&destino.destino, peticion, plazo).await?;
         if respuesta.status == 400 && respuesta.body.contains(AVISO_DE_TLS) {
             // The peer is healthy and speaks TLS; this node was told `http://`, or nothing.
             self.recordar_que_habla_tls(destino);
