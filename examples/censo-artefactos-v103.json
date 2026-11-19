@@ -1,0 +1,697 @@
+{
+  "ronda": 103,
+  "tickets": [
+    "T38",
+    "T40"
+  ],
+  "generado_por": "scripts/censo-artefactos-v103.py --escribe",
+  "generaciones": 0,
+  "por_que_cero_generaciones": "lee el arbol y el indice de git; no ejecuta ningun modelo",
+  "pools": {
+    "pools": {
+      "pool-v81.json": {
+        "existe": true,
+        "ficheros_que_lo_mencionan": 26,
+        "donde": [
+          "scripts/ablacion-tejido-v96.py",
+          "scripts/analiza-ejes-cortos-v91.py",
+          "scripts/backend-v99.py",
+          "scripts/build-eje-capacidad-v90.py",
+          "scripts/build-eje-cobertura-v86.py",
+          "scripts/build-eje-cobertura-v90.py",
+          "scripts/build-round-closure-v81.py",
+          "scripts/candidato-v97.py",
+          "scripts/check-rules.py",
+          "scripts/composicion-v99.py",
+          "scripts/diagnostico-empate-v96.py",
+          "scripts/measure-calidad-v90.py",
+          "scripts/measure-capacity-v81.py",
+          "scripts/measure-cascada-v82.py",
+          "scripts/measure-coherencia-v83.py",
+          "scripts/measure-composicion-v82.py",
+          "scripts/measure-curva-eje-v91.py",
+          "scripts/measure-eje-v95.py",
+          "scripts/measure-ejes-v82.py",
+          "scripts/measure-fragmentos-v85.py",
+          "scripts/measure-fragmentos-v86.py",
+          "scripts/measure-juez-final-v86.py",
+          "scripts/measure-specialist-v81.py",
+          "scripts/pool-v97.py",
+          "scripts/preservacion-v97.py",
+          "scripts/test-negative-control-r81.py"
+        ],
+        "decision": "congelado_por_decision",
+        "motivo": "superado por la ronda 103-bis y congelado: no se mueve ni se reescribe (R123), y su lector vigente es pool-v103.json. La decision se publica aqui para que el siguiente lector no tenga que adivinar si el fichero esta vivo"
+      },
+      "pool-v90.json": {
+        "existe": true,
+        "ficheros_que_lo_mencionan": 1,
+        "donde": [
+          "scripts/build-pool-v90.py"
+        ],
+        "decision": "congelado_por_decision",
+        "motivo": "superado por la ronda 103-bis y congelado: no se mueve ni se reescribe (R123), y su lector vigente es pool-v103.json. La decision se publica aqui para que el siguiente lector no tenga que adivinar si el fichero esta vivo"
+      },
+      "pool-v97.json": {
+        "existe": true,
+        "ficheros_que_lo_mencionan": 8,
+        "donde": [
+          "scripts/check-rules.py",
+          "scripts/decision-v97.py",
+          "scripts/ejes-v97.py",
+          "scripts/inicia-ledger.py",
+          "scripts/pool-v97.py",
+          "scripts/predicciones-resultado-v97.py",
+          "scripts/predicciones-v97.py",
+          "scripts/rojo-reglas-v97.py"
+        ],
+        "decision": "congelado_por_decision",
+        "motivo": "superado por la ronda 103-bis y congelado: no se mueve ni se reescribe (R123), y su lector vigente es pool-v103.json. La decision se publica aqui para que el siguiente lector no tenga que adivinar si el fichero esta vivo"
+      },
+      "pool-v101.json": {
+        "existe": true,
+        "ficheros_que_lo_mencionan": 2,
+        "donde": [
+          "scripts/pool-v103.py",
+          "scripts/versatilidad-v101.py"
+        ],
+        "decision": "congelado_por_decision",
+        "motivo": "superado por la ronda 103-bis y congelado: no se mueve ni se reescribe (R123), y su lector vigente es pool-v103.json. La decision se publica aqui para que el siguiente lector no tenga que adivinar si el fichero esta vivo"
+      },
+      "pool-marginal-v89.json": {
+        "existe": true,
+        "ficheros_que_lo_mencionan": 5,
+        "donde": [
+          "scripts/build-pool-v90.py",
+          "scripts/consulta-v103.py",
+          "scripts/contraste-p3-v90.py",
+          "scripts/measure-consulta-adaptativa-v90.py",
+          "scripts/measure-pool-v89.py"
+        ],
+        "decision": "congelado_por_decision",
+        "motivo": "superado por la ronda 103-bis y congelado: no se mueve ni se reescribe (R123), y su lector vigente es pool-v103.json. La decision se publica aqui para que el siguiente lector no tenga que adivinar si el fichero esta vivo"
+      },
+      "pool-celula-1.5b-v89.json": {
+        "existe": true,
+        "ficheros_que_lo_mencionan": 5,
+        "donde": [
+          "scripts/ab-v103.py",
+          "scripts/decide-pool-1.5b-v89.py",
+          "scripts/measure-celula-1.5b-v89.py",
+          "scripts/moe-v103.py",
+          "scripts/solapamiento-v103.py"
+        ],
+        "decision": "congelado_por_decision",
+        "motivo": "superado por la ronda 103-bis y congelado: no se mueve ni se reescribe (R123), y su lector vigente es pool-v103.json. La decision se publica aqui para que el siguiente lector no tenga que adivinar si el fichero esta vivo"
+      },
+      "pool-decision-1.5b-v89.json": {
+        "existe": true,
+        "ficheros_que_lo_mencionan": 2,
+        "donde": [
+          "scripts/contraste-p3-v90.py",
+          "scripts/decide-pool-1.5b-v89.py"
+        ],
+        "decision": "congelado_por_decision",
+        "motivo": "superado por la ronda 103-bis y congelado: no se mueve ni se reescribe (R123), y su lector vigente es pool-v103.json. La decision se publica aqui para que el siguiente lector no tenga que adivinar si el fichero esta vivo"
+      },
+      "pool-fallo-v89.json": {
+        "existe": true,
+        "ficheros_que_lo_mencionan": 1,
+        "donde": [
+          "scripts/measure-pool-v89.py"
+        ],
+        "decision": "congelado_por_decision",
+        "motivo": "superado por la ronda 103-bis y congelado: no se mueve ni se reescribe (R123), y su lector vigente es pool-v103.json. La decision se publica aqui para que el siguiente lector no tenga que adivinar si el fichero esta vivo"
+      }
+    },
+    "vigente": "pool-v103.json",
+    "union_de_ficheros": 44,
+    "suma_de_menciones": 50,
+    "lo_que_no_dice": "un fichero que menciona dos pools cuenta una vez en `union_de_ficheros` y dos en `suma_de_menciones`: lo que hay que congelar o dar ruta es el FICHERO, no la mencion"
+  },
+  "scripts": {
+    "scripts": [
+      {
+        "script": "scripts/ab-v103.py",
+        "lectores": 2,
+        "donde": [
+          "examples/ab-v103.json",
+          "scripts/consulta-v103.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/abre-libro-v100.py",
+        "lectores": 0,
+        "donde": [],
+        "estado": "sin_lector"
+      },
+      {
+        "script": "scripts/arnes-v100.py",
+        "lectores": 20,
+        "donde": [
+          "docs/adr/0249-a-bottleneck-carries-its-idle-resource.md",
+          "docs/adr/0252-the-bottleneck-is-serialisation.md",
+          "docs/operations/desacuerdo-p101.md",
+          "docs/operations/fase-0-closures-v101.md",
+          "docs/operations/fase-2-closures-v100.md",
+          "docs/operations/plan-v100.md"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/arnes_v100_helpers.py",
+        "lectores": 0,
+        "donde": [],
+        "estado": "sin_lector"
+      },
+      {
+        "script": "scripts/auditoria-instrumentos-v103.py",
+        "lectores": 3,
+        "donde": [
+          "docs/operations/instrumento-retirado-v103.md",
+          "examples/auditoria-instrumentos-v103.json",
+          "scripts/ronda-v103-ledger.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/auditoria-v100.py",
+        "lectores": 13,
+        "donde": [
+          "docs/adr/0248-a-zero-declares-its-class.md",
+          "docs/adr/0251-the-audit-publishes-the-orphan-census.md",
+          "docs/operations/auditoria-v100.md",
+          "docs/operations/fase-2-closures-v100.md",
+          "examples/ceros-v100.json",
+          "examples/huerfanos-v100.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/autoprueba-reglas-v103.py",
+        "lectores": 3,
+        "donde": [
+          "docs/adr/0263-three-architectures-answer-the-same-tasks-and-seven-rules-say-how-a-pool-is-read.md",
+          "examples/autoprueba-reglas-v103.json",
+          "scripts/check-rules.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/bis-fallback-v101ter.py",
+        "lectores": 1,
+        "donde": [
+          "examples/bis-fallback-v101ter.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/bis-juez-v101bis.py",
+        "lectores": 5,
+        "donde": [
+          "docs/operations/bitacora-v101bis.md",
+          "examples/bis-juez-repeticion-v101ter.json",
+          "examples/bis-juez-v101bis.json",
+          "scripts/bis-notas-v101ter.py",
+          "scripts/bis-revision-v101ter.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/bis-logprob-v101bis.py",
+        "lectores": 7,
+        "donde": [
+          "docs/operations/bitacora-v101bis.md",
+          "docs/operations/decisiones-v101bis.md",
+          "examples/bis-logprob-min-v101ter.json",
+          "examples/bis-logprob-v101bis.json",
+          "examples/bis-predicciones-v101bis-resultado.json",
+          "scripts/bis-cierra.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/bis-notas-v101ter.py",
+        "lectores": 1,
+        "donde": [
+          "examples/bis-notas-v101ter.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/bis-predicciones-v101bis.py",
+        "lectores": 1,
+        "donde": [
+          "docs/operations/bitacora-v101bis.md"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/bis-predicciones-v101ter.py",
+        "lectores": 0,
+        "donde": [],
+        "estado": "sin_lector"
+      },
+      {
+        "script": "scripts/bis-revision-v101ter.py",
+        "lectores": 1,
+        "donde": [
+          "examples/bis-revision-v101ter.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/bis-rojos-v101bis.py",
+        "lectores": 3,
+        "donde": [
+          "docs/operations/bitacora-v101bis.md",
+          "examples/bis-rojos-v101bis.json",
+          "scripts/bis-cierra.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/build-ledger-v102.py",
+        "lectores": 1,
+        "donde": [
+          "docs/operations/fase-4-closures-v102.md"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/capacidad-v103-fase3.py",
+        "lectores": 1,
+        "donde": [
+          "examples/capacidad-v103-fase3.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/censo-artefactos-v103.py",
+        "lectores": 0,
+        "donde": [],
+        "estado": "sin_lector"
+      },
+      {
+        "script": "scripts/check-presupuesto-v100.py",
+        "lectores": 4,
+        "donde": [
+          "docs/operations/cierre-v100.md",
+          "docs/operations/fase-3-closures-v100.md",
+          "examples/presupuesto-v100.json",
+          "scripts/abre-libro-v100.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/check-presupuesto-v101.py",
+        "lectores": 2,
+        "donde": [
+          "docs/operations/desacuerdo-p101.md",
+          "examples/presupuesto-v101.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/check-presupuesto-v102.py",
+        "lectores": 3,
+        "donde": [
+          "examples/predicciones-v102-resultado.json",
+          "examples/presupuesto-v102.json",
+          "scripts/cierre-v102.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/cierre-v102.py",
+        "lectores": 2,
+        "donde": [
+          "examples/predicciones-v102-resultado.json",
+          "examples/release-v102.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/concurrencia-v101.py",
+        "lectores": 8,
+        "donde": [
+          "docs/operations/fase-6-closures-v101.md",
+          "docs/operations/integracion-p102.md",
+          "examples/concurrencia-v101.json",
+          "examples/presupuesto-v101.json",
+          "examples/presupuesto-v102.json",
+          "scripts/check-presupuesto-v101.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/consulta-v103.py",
+        "lectores": 1,
+        "donde": [
+          "examples/consulta-v103.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/corridas-puerta-v100.py",
+        "lectores": 8,
+        "donde": [
+          "docs/adr/0244-the-gate-publishes-its-runs.md",
+          "docs/operations/fase-2-closures-v100.md",
+          "docs/operations/plan-v100.md",
+          "examples/corridas-puerta-v100.json",
+          "examples/plan-v100.json",
+          "examples/plan-v101.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/deuda-v100.py",
+        "lectores": 6,
+        "donde": [
+          "docs/operations/auditoria-v100.md",
+          "docs/operations/fase-2-closures-v100.md",
+          "examples/deuda-v100.json",
+          "scripts/abre-libro-v100.py",
+          "scripts/auditoria-v100.py",
+          "scripts/plan-v100.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/eficiencia-v100.py",
+        "lectores": 12,
+        "donde": [
+          "docs/operations/plan-v100.md",
+          "examples/compuesto-v100.json",
+          "examples/deuda-v100.json",
+          "examples/eficiencia-v100.json",
+          "examples/plan-v100.json",
+          "examples/plan-v101.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/ejes-v103.py",
+        "lectores": 2,
+        "donde": [
+          "docs/adr/0267-an-axis-declares-whether-it-enters-the-formula.md",
+          "scripts/ronda-v103-ledger.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/expertos-v103.py",
+        "lectores": 3,
+        "donde": [
+          "docs/operations/expertos-tejido-v103.md",
+          "docs/operations/pool-v103.md",
+          "examples/expertos-v103.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/idioma-v100.py",
+        "lectores": 14,
+        "donde": [
+          "docs/operations/cierre-v100.md",
+          "docs/operations/fase-1-closures-v100.md",
+          "docs/operations/lote1-closures-v100.md",
+          "docs/operations/plan-v100.md",
+          "examples/idioma-v100-baseline.json",
+          "examples/idioma-v100-censo.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/juez-v101.py",
+        "lectores": 5,
+        "donde": [
+          "docs/operations/fase-2-closures-v101.md",
+          "docs/operations/integracion-p102.md",
+          "examples/juez-v101.json",
+          "examples/rutas-fuera-del-repo.json",
+          "scripts/check-rules.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/laboratorio-v100.py",
+        "lectores": 24,
+        "donde": [
+          "docs/adr/0250-the-laboratory-declares-its-split.md",
+          "docs/adr/0252-the-bottleneck-is-serialisation.md",
+          "docs/operations/fase-2-closures-v100.md",
+          "docs/operations/fase-2-closures-v102.md",
+          "docs/operations/plan-v100.md",
+          "examples/capas-v100.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/logprob-v101.py",
+        "lectores": 4,
+        "donde": [
+          "docs/operations/fase-3-closures-v101.md",
+          "docs/operations/fase-6-closures-v101.md",
+          "docs/operations/integracion-p102.md",
+          "examples/logprob-v101.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/lote-v100.py",
+        "lectores": 7,
+        "donde": [
+          "docs/adr/0247-a-lot-counts-by-crossings.md",
+          "docs/operations/fase-1-closures-v100.md",
+          "docs/operations/lote1-closures-v100.md",
+          "examples/lotes-v100.json",
+          "scripts/abre-libro-v100.py",
+          "scripts/check-rules.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/moe-v103.py",
+        "lectores": 3,
+        "donde": [
+          "examples/moe-v103-raw.json",
+          "examples/moe-v103.json",
+          "examples/presupuesto-v103bis.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/multiconjunto-v100.py",
+        "lectores": 2,
+        "donde": [
+          "docs/operations/lote1-closures-v100.md",
+          "examples/lotes-v100.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/plan-v100.py",
+        "lectores": 7,
+        "donde": [
+          "docs/operations/plan-v100.md",
+          "examples/deuda-v100.json",
+          "examples/plan-v100.json",
+          "examples/plan-v101.json",
+          "scripts/abre-libro-v100.py",
+          "scripts/deuda-v100.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/plan-v101.py",
+        "lectores": 4,
+        "donde": [
+          "docs/operations/desacuerdo-p101.md",
+          "docs/operations/fase-0-closures-v101.md",
+          "docs/operations/plan-v101.md",
+          "examples/plan-v101.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/pool-v103.py",
+        "lectores": 4,
+        "donde": [
+          "docs/operations/bitacora-v103bis.md",
+          "docs/operations/pool-v103.md",
+          "examples/pool-v103.json",
+          "examples/predicciones-v103bis-resultado.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/predicciones-v100-resultado.py",
+        "lectores": 0,
+        "donde": [],
+        "estado": "sin_lector"
+      },
+      {
+        "script": "scripts/predicciones-v100.py",
+        "lectores": 4,
+        "donde": [
+          "examples/predicciones-v100-resultado.json",
+          "examples/predicciones-v100.json",
+          "scripts/abre-libro-v100.py",
+          "scripts/predicciones-v100-resultado.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/predicciones-v101.py",
+        "lectores": 4,
+        "donde": [
+          "docs/operations/fase-6-closures-v101.md",
+          "examples/predicciones-v101-resultado.json",
+          "examples/predicciones-v101.json",
+          "scripts/check-rules.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/predicciones-v102.py",
+        "lectores": 1,
+        "donde": [
+          "examples/predicciones-v102.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/prompt-final-v102.py",
+        "lectores": 1,
+        "donde": [
+          "docs/operations/fase-4-closures-v102.md"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/recablea-calibracion-v103.py",
+        "lectores": 2,
+        "donde": [
+          "examples/recablea-calibracion-v103.json",
+          "scripts/ronda-v103-ledger.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/release-v100.py",
+        "lectores": 1,
+        "donde": [
+          "examples/release-v100.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/retirados-v102.py",
+        "lectores": 5,
+        "donde": [
+          "docs/adr/0261-the-two-retired-judge-items-reproduce-under-the-live-judge.md",
+          "docs/operations/desacuerdo-p102.md",
+          "examples/predicciones-v102-resultado.json",
+          "examples/retirados-v102.json",
+          "scripts/cierre-v102.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/rojo-reglas-v100.py",
+        "lectores": 4,
+        "donde": [
+          "docs/operations/auditoria-v100.md",
+          "docs/operations/hallazgos-apertura-v100.md",
+          "examples/rojo-reglas-v100.json",
+          "scripts/auditoria-v100.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/rojo-reglas-v101.py",
+        "lectores": 6,
+        "donde": [
+          "docs/operations/fase-0-closures-v101.md",
+          "docs/operations/fase-1-closures-v101.md",
+          "docs/operations/fase-3-closures-v101.md",
+          "docs/operations/fase-5-closures-v101.md",
+          "docs/operations/fase-6-closures-v101.md",
+          "examples/rojo-reglas-v101.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/ronda-v103-ledger.py",
+        "lectores": 0,
+        "donde": [],
+        "estado": "sin_lector"
+      },
+      {
+        "script": "scripts/solapamiento-v103.py",
+        "lectores": 1,
+        "donde": [
+          "examples/solapamiento-v103.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/techos-v101.py",
+        "lectores": 3,
+        "donde": [
+          "docs/operations/desacuerdo-p101.md",
+          "docs/operations/desacuerdo-p102.md",
+          "examples/techos-v101.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/techos-v102.py",
+        "lectores": 1,
+        "donde": [
+          "examples/techos-v102.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/tests-v101.py",
+        "lectores": 2,
+        "donde": [
+          "docs/operations/desacuerdo-p101.md",
+          "examples/tests-v101.json"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/umbral-v102.py",
+        "lectores": 4,
+        "donde": [
+          "examples/predicciones-v102-resultado.json",
+          "examples/umbral-v102.json",
+          "scripts/check-rules.py",
+          "scripts/cierre-v102.py"
+        ],
+        "estado": "con_lector"
+      },
+      {
+        "script": "scripts/versatilidad-v101.py",
+        "lectores": 11,
+        "donde": [
+          "docs/adr/0257-the-versatility-axis-is-retired-by-its-own-control.md",
+          "docs/operations/integracion-p102.md",
+          "examples/generaciones-matematicas-v101.json",
+          "examples/generaciones-razonamiento-v101.json",
+          "examples/nicho-v101.json",
+          "examples/pool-v101.json"
+        ],
+        "estado": "con_lector"
+      }
+    ],
+    "total": 56,
+    "con_lector": 50,
+    "sin_lector": 6
+  }
+}

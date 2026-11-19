@@ -13,6 +13,12 @@ One commit per ticket (R4), the gate from a worktree over the commit (R122), `pr
 every commit (R127), and a `sha` in the ledger written **after** the push (R129, obligation 5).
 Three pushes: after phase 3, after phase 6, and the release push.
 
+**The ledger is written by a declared generator, not by hand.** `rounds/v103/ledger.json` is written
+by `scripts/ronda-v103-ledger.py` (`--escribe`, `--cierra-fase N --sha X --real-h H`, `--check`) and
+read by `scripts/estado-ronda.py --ronda 103`, which prints the phase, the ticket and the literal
+next command. **The ledger wins over memory**: when the context runs out, §6.15 of the round says to
+update the ledger before committing and then ask the reader, not to remember.
+
 **`HECATE_FAST=1` is legitimate locally and `verify.sh` aborts if it runs with `VERIFY_HOOK=1`: the
 step it skips is always the one that was needed.**
 

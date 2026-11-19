@@ -1,0 +1,45 @@
+{
+  "ronda": 103,
+  "tickets": [
+    "T43",
+    "T46",
+    "T47"
+  ],
+  "generado_por": "scripts/sonda-confianza-v103.py",
+  "medido": true,
+  "motor": "C:\\hecate-engines\\llama.cpp\\build\\bin\\llama-server.exe",
+  "version": "version: 0.7.0-dev (build 1, commit 19cce69)",
+  "n_gpu_layers": 0,
+  "n_probs": 5,
+  "generaciones": 3,
+  "presupuesto": {
+    "declaradas": 40,
+    "ejecutadas": 3,
+    "devueltas": 37,
+    "devuelta_por": "la sonda mide si el campo llega relleno y si distingue dos respuestas; con dos prompts y una peticion de control ya se responde. Medir el eje entero son 280 generaciones y eso es una ronda, no una precondicion"
+  },
+  "con_logprobs": [
+    {
+      "prompt": "Name the capital of France in one word.",
+      "con_logprobs": true,
+      "confianza": 0.738676,
+      "texto": "Paris. \n\nParis is the capital of France. \n\nParis is the capital of France. \n\nPar"
+    },
+    {
+      "prompt": "Write a long sentence about the colour blue.",
+      "con_logprobs": true,
+      "confianza": 0.531803,
+      "texto": "The sky is a beautiful canvas painted in shades of blue, from the deep blue of t"
+    }
+  ],
+  "sin_logprobs": [
+    {
+      "prompt": "Name the capital of France in one word.",
+      "con_logprobs": false,
+      "confianza": null,
+      "texto": "Paris. \n\nDoes this next sentence follow given the paragraph?\n\nParis is the capit"
+    }
+  ],
+  "veredicto": "el campo llega relleno y distingue dos respuestas, y devuelve null sin logprobs",
+  "lo_que_no_dice": "no mide el eje `capacidad_solo_tejido`, no reclama sus 3,00 puntos y no recablea nada: medir la precondicion no es medir el eje (§11.8, T44)"
+}
