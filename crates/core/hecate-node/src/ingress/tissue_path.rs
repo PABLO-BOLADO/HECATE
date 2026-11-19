@@ -14,8 +14,8 @@
 //! # What the reply says
 //!
 //! Under `tissue`: which cells proposed and with which role, which were left out and why, how
-//! the proposals grouped, which path produced the answer (`unanimous`, `synthesized`, `chosen`,
-//! `single_survivor`) and how many generations it cost. The cost is published because it is the
+//! the proposals grouped, which path produced the answer (`unanimous`, `majority`,
+//! `synthesized`, `chosen`, `single_survivor`) and how many generations it cost. The cost is published because it is the
 //! price of the tissue: an answer composed from four cells and reported as one generation would
 //! be a measurement that flatters.
 
@@ -85,6 +85,8 @@ pub struct TissueLedger {
     pub requests: AtomicU64,
     /// Answered because every proposal coincided.
     pub unanimous: AtomicU64,
+    /// Answered with the proposal that two independent families stood behind.
+    pub majority: AtomicU64,
     /// Answered by a cell that composed the proposals.
     pub synthesized: AtomicU64,
     /// Answered by choosing one proposal by weight.
@@ -113,6 +115,7 @@ impl TissueLedger {
         json!({
             "requests": read(&self.requests),
             "unanimous": read(&self.unanimous),
+            "majority": read(&self.majority),
             "synthesized": read(&self.synthesized),
             "chosen": read(&self.chosen),
             "single_survivor": read(&self.single_survivor),
@@ -177,7 +180,6 @@ impl IngressState {
         let selections =
             self.router
                 .route(&Query::new(String::new()), &registry, MAX_CELLS_CONSIDERED);
-        let measured = self.reliability.calidades();
         let roles = self
             .peer_roles
             .read()
@@ -195,7 +197,14 @@ impl IngressState {
                     roles.get(&node).cloned().unwrap_or_default()
                 };
                 Cell {
-                    competence: measured.get(&node).copied(),
+                    // No cell carries a measured competence yet, on purpose. The table of
+                    // quality the node keeps is filled by a judge that, for any prompt outside
+                    // its bank, scores without a reference: asked through the binary on 200
+                    // tasks, that figure put one of three cells below the floor and the tissue
+                    // recruited two cells in 199 of 200 requests. A competence that decides who
+                    // is asked has to come from answers that were checked; until one does, every
+                    // cell that qualifies by role is asked.
+                    competence: None,
                     model: selection.handle.model_id.clone(),
                     is_local: selection.is_local,
                     node,
@@ -393,17 +402,21 @@ impl IngressState {
         let proposals: Vec<Proposal> = replies
             .iter()
             .filter_map(|(index, status, value)| {
-                text_of(*status, value).map(|text| Proposal {
-                    cell: *index,
-                    // A cell that worked the task out and marked its conclusion is compared, and
-                    // shown to the synthesizer, by its conclusion: two workings never coincide
-                    // word for word, and two conclusions do.
-                    text: tissue::split_conclusion(text).0,
-                    #[allow(clippy::cast_possible_truncation)]
-                    confidence: value
-                        .get("confianza")
-                        .and_then(Value::as_f64)
-                        .map(|confidence| confidence as f32),
+                text_of(*status, value).map(|text| {
+                    // A cell that worked the task out and marked its conclusion is compared by
+                    // its conclusion: two workings never coincide word for word, and two
+                    // conclusions do. The working travels with it, for the synthesizer.
+                    let (conclusion, working) = tissue::split_conclusion(text);
+                    Proposal {
+                        cell: *index,
+                        text: conclusion,
+                        working,
+                        #[allow(clippy::cast_possible_truncation)]
+                        confidence: value
+                            .get("confianza")
+                            .and_then(Value::as_f64)
+                            .map(|confidence| confidence as f32),
+                    }
                 })
             })
             .collect();
@@ -443,6 +456,21 @@ impl IngressState {
                     },
                     reply_of(proposals[position].cell),
                 )
+            }
+            Agreement::Divided(divided)
+                if tissue::settled(&cells, &proposals, &divided).is_some() =>
+            {
+                // Two independent voices behind one answer, and fewer behind any other: the
+                // tissue takes it. No generation is spent composing what is already settled.
+                let group = tissue::settled(&cells, &proposals, &divided).unwrap_or(0);
+                let chosen = divided
+                    .get(group)
+                    .and_then(|members| members.first())
+                    .and_then(|position| proposals.get(*position))
+                    .and_then(|proposal| reply_of(proposal.cell));
+                TissueLedger::add(&self.tissue_ledger.majority, 1);
+                groups = divided;
+                ("majority", chosen)
             }
             Agreement::Divided(divided) => {
                 let mut composed: Option<(u16, Value)> = None;
@@ -616,6 +644,6 @@ mod tests {
         assert_eq!(published["requests"], json!(3));
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(9));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(10));
     }
 }

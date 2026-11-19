@@ -392,3 +392,68 @@ async fn a_bad_role_or_mode_stops_the_node_at_start() {
         assert!(motivo.contains("exited"), "{extra:?}: {motivo}");
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn two_families_that_agree_settle_it_and_two_cells_of_one_family_do_not() {
+    // The local cell (`model-a`) always says something else. What changes between the two
+    // tissues is only **who** the two agreeing cells are.
+    let ask = |seeds: Vec<String>| async move {
+        let mut banderas = vec!["--tissue".to_owned(), "synthesize".to_owned()];
+        for seed in seeds {
+            banderas.push("--ingress-seed".to_owned());
+            banderas.push(seed);
+        }
+        let referencias: Vec<&str> = banderas.iter().map(String::as_str).collect();
+        let nodo = arrancar("cell-a", "model-a", &referencias, &[]).await;
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        valor
+    };
+
+    // Two families behind "42": settled, and no synthesis is paid for.
+    let llama = servidor_falso_que_contesta("b", false, "It is 42.".to_owned()).await;
+    let granite = servidor_falso_que_contesta("c", false, "42".to_owned()).await;
+    let valor = ask(vec![
+        format!("b=http://{},llama-3.2-3b", llama.direccion),
+        format!("c=http://{},granite-3.0-3b", granite.direccion),
+    ])
+    .await;
+    assert_eq!(
+        valor["tissue"]["composition"],
+        serde_json::json!("majority"),
+        "{valor}"
+    );
+    assert_eq!(
+        valor["tissue"]["generations"],
+        serde_json::json!(3),
+        "three proposals, no more"
+    );
+    assert!(valor["tissue"]["synthesizer"].is_null(), "{valor}");
+    assert!(
+        valor["text"]
+            .as_str()
+            .is_some_and(|texto| texto.contains("42")),
+        "the answer is the one two families gave: {valor}"
+    );
+
+    // The same two answers from two cells of ONE family: one voice said twice. Not settled.
+    let qwen = servidor_falso_que_contesta("b", false, "It is 42.".to_owned()).await;
+    let coder = servidor_falso_que_contesta("c", false, "42".to_owned()).await;
+    let valor = ask(vec![
+        format!("b=http://{},qwen2.5-3b", qwen.direccion),
+        format!("c=http://{},qwen2.5-coder-1.5b", coder.direccion),
+    ])
+    .await;
+    assert_eq!(
+        valor["tissue"]["composition"],
+        serde_json::json!("synthesized"),
+        "ONE FAMILY COUNTED TWICE if this is `majority`: {valor}"
+    );
+    assert_eq!(valor["tissue"]["generations"], serde_json::json!(4));
+}

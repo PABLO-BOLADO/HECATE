@@ -186,6 +186,12 @@ def main() -> int:
     parser.add_argument("--bank", default=str(BANK), help="the bank of tasks (JSON with `tareas`)")
     parser.add_argument("--limit", type=int, default=0, help="first N tasks of each category")
     parser.add_argument(
+        "--arms",
+        choices=["all", "direct", "steps"],
+        default="all",
+        help="ask in one line, step by step, or both ways (default)",
+    )
+    parser.add_argument(
         "--node", default="", help="hecate-node binary (default: release, then debug)"
     )
     parser.add_argument("--gpu-layers", type=int, default=99)
@@ -308,12 +314,12 @@ def main() -> int:
         print(f"nodes up: {front}", flush=True)
 
         # 4 · every task, every arm.
-        arms = (
-            [f"cell:{cell['name']}" for cell in cells]
-            + [f"cell-steps:{cell['name']}" for cell in cells]
-            + ["tissue:choose", "tissue:synthesize"]
-            + ["tissue-steps:choose", "tissue-steps:synthesize"]
-        )
+        direct = [f"cell:{cell['name']}" for cell in cells] + ["tissue:choose", "tissue:synthesize"]
+        steps = [f"cell-steps:{cell['name']}" for cell in cells] + [
+            "tissue-steps:choose",
+            "tissue-steps:synthesize",
+        ]
+        arms = {"all": direct + steps, "direct": direct, "steps": steps}[args.arms]
         rows: list[dict[str, Any]] = []
         generations = dict.fromkeys(arms, 0)
         started = time.monotonic()
