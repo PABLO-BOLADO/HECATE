@@ -16,26 +16,32 @@ node, as to any other cell. Run on this laptop on 2026-11-19, on the processor.
 is asked for. `HECATE_HANDLER_SAM`,
 `HECATE_HANDLER_LCM` and `HECATE_HANDLER_LAM` name another model of the same type.
 
-## Start the sidecar, then one node per type
+## Start a cell
+
+```bash
+hecate-node up --cell segmentation --token "$TOKEN" --ingress-seed laptop=http://<ip>:8080
+hecate-node up --cell concept      --token "$TOKEN" --ingress-seed laptop=http://<ip>:8080
+```
+
+One command, as for a text cell: it starts the sidecar with the Python of the repository's
+environment (`--python` or `HECATE_PYTHON` names another; `HECATE_TREE` says where the repository
+is when the binary is not inside it), waits for it, and serves. The cell declares by its kind what
+it reads and what it answers: a segmentation cell reads pictures and answers a `mask`, a concept
+cell answers a `vector`, an action cell reads pictures and answers an `action`. It announces
+itself to the cell it was given the address of, like any other.
+
+Stopping the cell stops the sidecar. A cell that is killed leaves it running; the next `up` of
+the same cell stops it first.
+
+By hand it is two commands, and a second cell of another type can share the sidecar:
 
 ```bash
 PYTHONPATH=python python -m hecate.handlers.sidecar --port 8791
-
-hecate-node serve --node-id seg --model sam2.1-hiera-tiny \
-    --backend py_torch --backend-endpoint http://127.0.0.1:8791/SAM \
-    --ingress 0.0.0.0:8090 --listen 127.0.0.1:17090 --layers 0-11 --timeout-ms 600000
-
-hecate-node serve --node-id concept --model sonar-200-text-encoder \
-    --backend py_torch --backend-endpoint http://127.0.0.1:8791/LCM \
-    --ingress 0.0.0.0:8092 --listen 127.0.0.1:17092 --layers 0-11 --timeout-ms 600000
+hecate-node serve --node-id seg --model sam2.1-hiera-tiny     --backend py_torch --backend-endpoint http://127.0.0.1:8791/SAM     --ingress 0.0.0.0:8090 --listen 127.0.0.1:17090 --layers 0-11
 ```
 
-The last segment of `--backend-endpoint` is the type, and the cell declares by it what it reads
-and what it answers: a segmentation cell reads pictures and answers a `mask`, a concept cell
-answers a `vector`, an action cell reads pictures and answers an `action`. Nothing else has to be
-said. `--timeout-ms` is long because the first request loads the model. Any other cell learns of
-these the usual way: their announcement, or a seed that says the same
-(`--ingress-seed seg=http://host:8090,sam2.1-hiera-tiny,modality:mask+vision`).
+The last segment of `--backend-endpoint` is the type. A seed that describes such a cell says
+what it answers: `--ingress-seed seg=http://host:8090,sam2.1-hiera-tiny,modality:mask+vision`.
 
 ## Ask
 

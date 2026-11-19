@@ -269,7 +269,9 @@ pub fn engine_arguments(
 }
 
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 6] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 8] = [
+    "--cell",
+    "--python",
     "--mmproj",
     "--model",
     "--models-dir",
@@ -293,6 +295,27 @@ pub fn serve_arguments(
     node_id: &str,
     model: &str,
     engine_port: u16,
+    lan: Option<&str>,
+    reads_images: bool,
+) -> Vec<String> {
+    serve_arguments_for(
+        args,
+        node_id,
+        model,
+        ("llama_cpp", &format!("http://127.0.0.1:{engine_port}")),
+        lan,
+        reads_images,
+    )
+}
+
+/// As [`serve_arguments`], for any engine: `engine` is the kind `serve` knows it by and the
+/// address it answers on.
+#[must_use]
+pub fn serve_arguments_for(
+    args: &[String],
+    node_id: &str,
+    model: &str,
+    engine: (&str, &str),
     lan: Option<&str>,
     reads_images: bool,
 ) -> Vec<String> {
@@ -344,9 +367,9 @@ pub fn serve_arguments(
     serve.push("--model".to_owned());
     serve.push(model.to_owned());
     serve.push("--backend".to_owned());
-    serve.push("llama_cpp".to_owned());
+    serve.push(engine.0.to_owned());
     serve.push("--backend-endpoint".to_owned());
-    serve.push(format!("http://127.0.0.1:{engine_port}"));
+    serve.push(engine.1.to_owned());
     // A cell announces itself to the cells it knows and accepts their announcements: given the
     // address of one cell of a tissue, it becomes known to that cell, and through it to the rest.
     for flag in ["--gossip-ingest", "--gossip-emit", "--no-guard"] {
@@ -464,6 +487,17 @@ struct Engine {
 
 impl Drop for Engine {
     fn drop(&mut self) {
+        // The process this cell started may not be the engine itself. The Python of a virtual
+        // environment on Windows is a launcher that starts the real interpreter as its child:
+        // stopping the launcher alone left the sidecar running with its models in memory, seen
+        // the first time a handler cell was stopped. The whole tree is stopped.
+        if cfg!(windows) {
+            let _ = Command::new("taskkill")
+                .args(["/T", "/F", "/PID", &self.child.id().to_string()])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
         let _ = self.child.kill();
         let _ = self.child.wait();
         let _ = std::fs::remove_file(&self.record);
@@ -524,6 +558,8 @@ fn stop_leftover_engine(record: &Path, binary: &Path) {
         };
         Command::new("taskkill")
             .args([
+                // With its children: see `Engine::drop`.
+                "/T",
                 "/F",
                 "/FI",
                 &format!("PID eq {pid}"),
@@ -550,6 +586,186 @@ fn stop_leftover_engine(record: &Path, binary: &Path) {
     let _ = std::fs::remove_file(record);
 }
 
+/// A kind of cell whose model does not write text, as `--cell` names it: the type the handlers
+/// sidecar knows it by, the variable that names another model of the type, and the default model.
+///
+/// # Errors
+/// A sentence for the operator when the kind is none of the three.
+pub fn handler_cell(kind: &str) -> Result<(&'static str, &'static str, &'static str), String> {
+    match kind.trim().to_ascii_lowercase().as_str() {
+        "segmentation" => Ok(("SAM", "HECATE_HANDLER_SAM", "facebook/sam2.1-hiera-tiny")),
+        "concept" => Ok((
+            "LCM",
+            "HECATE_HANDLER_LCM",
+            "cointegrated/SONAR_200_text_encoder",
+        )),
+        "action" => Ok(("LAM", "HECATE_HANDLER_LAM", "openvla/openvla-7b")),
+        other => Err(format!(
+            "--cell {other}: the kinds are segmentation, concept and action (a text or a vision \
+             cell needs no --cell: it is a .gguf model)"
+        )),
+    }
+}
+
+/// The name a handler cell serves its model under: the last part of the model's identifier, in
+/// lower case. `facebook/sam2.1-hiera-tiny` is `sam2.1-hiera-tiny`.
+#[must_use]
+pub fn handler_model_name(identifier: &str) -> String {
+    identifier
+        .trim()
+        .trim_end_matches('/')
+        .rsplit('/')
+        .next()
+        .unwrap_or(identifier)
+        .to_lowercase()
+        .replace('_', "-")
+}
+
+/// The first directory of `candidates` that holds the data plane (`python/hecate/handlers`).
+fn tree_with_the_handlers(candidates: &[PathBuf]) -> Option<PathBuf> {
+    candidates
+        .iter()
+        .find(|root| {
+            root.join("python")
+                .join("hecate")
+                .join("handlers")
+                .join("sidecar.py")
+                .is_file()
+        })
+        .cloned()
+}
+
+/// Where the data plane is, looked for at run time: `HECATE_TREE`, then beside the binary and
+/// above it, then the working directory, then where the binary was compiled.
+fn data_plane_root() -> Option<PathBuf> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Some(named) = std::env::var_os("HECATE_TREE") {
+        candidates.push(PathBuf::from(named));
+    }
+    if let Ok(executable) = std::env::current_exe() {
+        candidates.extend(executable.ancestors().skip(1).take(5).map(PathBuf::from));
+    }
+    if let Ok(working) = std::env::current_dir() {
+        candidates.push(working);
+    }
+    candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.."));
+    tree_with_the_handlers(&candidates)
+}
+
+/// The Python that runs the sidecar: `--python`, `HECATE_PYTHON`, the environment of the tree,
+/// or the one on the path.
+fn python_for(args: &[String], root: &Path) -> PathBuf {
+    if let Some(named) = crate::value(args, "--python") {
+        return PathBuf::from(named);
+    }
+    if let Some(named) = std::env::var_os("HECATE_PYTHON") {
+        return PathBuf::from(named);
+    }
+    let own = if cfg!(windows) {
+        root.join(".venv").join("Scripts").join("python.exe")
+    } else {
+        root.join(".venv").join("bin").join("python")
+    };
+    if own.is_file() {
+        own
+    } else {
+        PathBuf::from("python")
+    }
+}
+
+/// `hecate-node up --cell <kind>`: this machine becomes a cell whose model answers a mask, a
+/// vector or an action.
+///
+/// # Why it exists
+///
+/// One command started a text or a vision cell. A segmentation or a concept cell took three by
+/// hand —the sidecar with its `PYTHONPATH`, then a node told the sidecar's address and type—, so
+/// "any kind of cell joins the tissue the same way" was true of two kinds out of five.
+async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
+    let (tipo, variable, default_model) = handler_cell(kind)?;
+    let identifier = std::env::var(variable)
+        .ok()
+        .filter(|named| !named.trim().is_empty())
+        .unwrap_or_else(|| default_model.to_owned());
+    let root = data_plane_root().ok_or(
+        "the data plane (python/hecate/handlers) was not found beside the binary: set \
+         HECATE_TREE to the directory of the repository",
+    )?;
+    let python = python_for(args, &root);
+    let port = match crate::value(args, "--engine-port") {
+        Some(raw) => raw
+            .parse::<u16>()
+            .map_err(|_| format!("--engine-port has to be a port, not {raw:?}"))?,
+        None => free_port()?,
+    };
+    let node_id = crate::value(args, "--node-id").map_or_else(default_node_id, str::to_owned);
+    let record = engine_record(&node_id);
+    stop_leftover_engine(&record, &python);
+    info!(
+        kind,
+        model = %identifier,
+        python = %python.display(),
+        "the model this cell serves, behind the handlers sidecar"
+    );
+    let child = Command::new(&python)
+        .args(["-m", "hecate.handlers.sidecar", "--port", &port.to_string()])
+        .env("PYTHONPATH", root.join("python"))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|error| {
+            format!(
+                "the sidecar did not start with {} ({error}): pass --python <interpreter> or \
+                 set HECATE_PYTHON",
+                python.display()
+            )
+        })?;
+    let _ = std::fs::write(&record, child.id().to_string());
+    let mut engine = Engine { child, record };
+    let health = mesh_worker_net::backend::http::Endpoint::parse(&format!(
+        "http://127.0.0.1:{port}/health"
+    ))?;
+    let started = Instant::now();
+    loop {
+        if let Some(status) = engine.child.try_wait()? {
+            return Err(format!(
+                "the sidecar exited with {status}: run it by hand to see why (PYTHONPATH={} {} \
+                 -m hecate.handlers.sidecar), and install its libraries with pip install -e \
+                 \".[cells]\"",
+                root.join("python").display(),
+                python.display()
+            )
+            .into());
+        }
+        let answered = mesh_worker_net::backend::http::get(&health, Duration::from_secs(2)).await;
+        if answered.is_ok_and(|response| response.status == 200) {
+            break;
+        }
+        if started.elapsed() > ENGINE_START_TIMEOUT {
+            return Err("the sidecar did not answer in time".into());
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+    }
+    info!(
+        port,
+        "the sidecar answers; the model is loaded on the first request"
+    );
+    let lan = crate::lan_address().map(|address| address.to_string());
+    let serve = serve_arguments_for(
+        args,
+        &node_id,
+        &handler_model_name(&identifier),
+        ("py_torch", &format!("http://127.0.0.1:{port}/{tipo}")),
+        lan.as_deref(),
+        false,
+    );
+    let outcome = Box::pin(crate::serve(&serve)).await;
+    drop(engine);
+    outcome
+}
+
 /// A port nobody is listening on right now.
 fn free_port() -> Result<u16, std::io::Error> {
     Ok(std::net::TcpListener::bind(("127.0.0.1", 0))?
@@ -562,6 +778,9 @@ fn free_port() -> Result<u16, std::io::Error> {
 /// # Errors
 /// When no model fits, the engine is not found or does not start, or `serve` fails.
 pub async fn up(args: &[String]) -> crate::CliResult {
+    if let Some(kind) = crate::value(args, "--cell") {
+        return up_handler_cell(args, kind).await;
+    }
     let share = match crate::value(args, "--memory-share") {
         Some(raw) => raw
             .parse::<f64>()
@@ -1038,6 +1257,51 @@ mod tests {
         assert_eq!(pair("--tissue"), Some("off"));
         assert_eq!(pair("--gossip-host"), Some("10.0.0.9"));
         assert_eq!(own.iter().filter(|arg| *arg == "--gossip-host").count(), 1);
+        // A cell whose model is behind the handlers sidecar: the same defaults, its own engine.
+        let handler = serve_arguments_for(
+            &words("--cell segmentation --python /usr/bin/python3 --token s3cret"),
+            "seg",
+            "sam2.1-hiera-tiny",
+            ("py_torch", "http://127.0.0.1:9100/SAM"),
+            None,
+            false,
+        );
+        let at = |flag: &str| {
+            handler
+                .iter()
+                .position(|arg| arg == flag)
+                .and_then(|index| handler.get(index + 1))
+                .map(String::as_str)
+        };
+        assert_eq!(at("--backend"), Some("py_torch"));
+        assert_eq!(at("--backend-endpoint"), Some("http://127.0.0.1:9100/SAM"));
+        assert_eq!(at("--model"), Some("sam2.1-hiera-tiny"));
+        assert_eq!(
+            at("--token"),
+            Some("s3cret"),
+            "what the operator passed goes on"
+        );
+        assert!(
+            !handler
+                .iter()
+                .any(|arg| arg == "--cell" || arg == "--python"),
+            "the flags of `up` are not passed to `serve`: {handler:?}"
+        );
+        assert_eq!(handler_cell("Segmentation").map(|found| found.0), Ok("SAM"));
+        assert_eq!(handler_cell("concept").map(|found| found.0), Ok("LCM"));
+        assert_eq!(handler_cell("action").map(|found| found.0), Ok("LAM"));
+        assert!(
+            handler_cell("vision").is_err(),
+            "a vision cell is a .gguf model"
+        );
+        assert_eq!(
+            handler_model_name("cointegrated/SONAR_200_text_encoder"),
+            "sonar-200-text-encoder"
+        );
+        assert_eq!(
+            handler_model_name("facebook/sam2.1-hiera-tiny"),
+            "sam2.1-hiera-tiny"
+        );
         let offline = serve_arguments(&[], "laptop", "m", 9001, None, false);
         assert!(!offline.contains(&"--gossip-host".to_owned()));
         assert!(

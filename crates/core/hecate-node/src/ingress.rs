@@ -4102,8 +4102,11 @@ impl IngressState {
         // question to one reviewer: neither starts a tissue of its own. With fewer than two cells
         // that qualify, `tissue_answer` returns `None` and the single-expert path below serves.
         // A question about an image takes this path whatever the mode: which cell answers is
-        // decided by who can read it, and that is recruitment, not routing.
-        if (self.tissue != TissueMode::Off || !request.images.is_empty())
+        // decided by who can read it, and that is recruitment, not routing. The same holds for
+        // a request that wants a mask or a vector: who produces it is recruitment too. Found by
+        // running it: a node started without `--tissue` sent a request for a vector to its own
+        // text model, with the cell that makes vectors one hop away.
+        if (self.tissue != TissueMode::Off || !request.images.is_empty() || request.wants.is_some())
             && !modelo_explicito
             && request.hops == 0
             && !request.es_revision

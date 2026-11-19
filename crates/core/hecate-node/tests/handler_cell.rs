@@ -265,7 +265,7 @@ async fn asked_as_one_thing_the_tissue_finds_the_cell_that_produces_what_is_want
         &serde_json::json!({
             "model": "hecate",
             "modalities": ["mask"],
-            "messages": [{ "role": "user", "content": picture }],
+            "messages": [{ "role": "user", "content": picture.clone() }],
         }),
     )
     .await;
@@ -305,6 +305,25 @@ async fn asked_as_one_thing_the_tissue_finds_the_cell_that_produces_what_is_want
         "SENT: a question in words reached the cell that answers with a mask"
     );
 
+    // The same from a node that was not told to answer as a tissue: who makes a mask is
+    // recruitment whatever the mode.
+    let plain = arrancar("plain", "text-model", &["--ingress-seed", &seed], &[]).await;
+    let (status, reply) = chat(
+        plain.ingress,
+        &serde_json::json!({
+            "model": "hecate",
+            "modalities": ["mask"],
+            "messages": [{ "role": "user", "content": picture }],
+        }),
+    )
+    .await;
+    assert_eq!(status, 200, "{reply}");
+    assert_eq!(
+        reply["hecate"]["served_by"], "segments",
+        "KEPT: a node without --tissue kept for its own text model a request for a mask: {reply}"
+    );
+    assert_eq!(bodies.lock().expect("lock").len(), 2);
+
     // A vector is wanted and no cell of this tissue produces one: said, and nobody is asked.
     let (status, reply) = chat(
         words.ingress,
@@ -322,7 +341,7 @@ async fn asked_as_one_thing_the_tissue_finds_the_cell_that_produces_what_is_want
             .is_some_and(|why| why.contains("produces a vector")),
         "{reply}"
     );
-    assert_eq!(bodies.lock().expect("lock").len(), 1);
+    assert_eq!(bodies.lock().expect("lock").len(), 2);
 
     // A kind of answer nobody knows is refused at the door.
     let (status, reply) = chat(

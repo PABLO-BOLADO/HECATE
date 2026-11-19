@@ -46,6 +46,11 @@ defects no unit test saw: the adapter never sent the picture, the answer was dro
 description, the sidecar started as its own command crashed instead of answering `503`, and a
 seeded peer lost its address to an mDNS announcement. The action cell has not been run.
 
+**One command for any kind of cell.** `hecate-node up --cell segmentation|concept|action` starts
+the sidecar and serves, as `up` does for a model file. A request that wants a mask or a vector goes
+through recruitment whatever the node's mode, and stopping a cell stops its engine with the
+processes it started.
+
 **Pictures from the terminal, and a visual bank.** `hecate-node ask --image photo.png "…"` shows
 a picture to the tissue. `scripts/measure-cells.py vision` generates pictures whose answer is one
 computed word and compares a tissue of vision cells with its best cell: with two real vision
