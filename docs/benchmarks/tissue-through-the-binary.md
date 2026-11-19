@@ -221,3 +221,35 @@ recruited, which was one of the weak ones.
 
 The two pools say the same thing from two sides. **Who decides, when the cells disagree, is worth
 more than how the decision is made**, and the tissue did not know who should.
+
+## 7. A kind of task only one kind of cell can answer
+
+Answering better is one of the four things the tissue has to do. Another is covering kinds of task
+no single cell can. This is the first one that was run, on 2026-11-19, with real engines.
+
+Two cells started with `hecate-node up` and one shared token: `words`, serving `smollm2-360m` (text),
+and `eyes`, serving `SmolVLM-500M` with its projector (text and images). `eyes` was given the
+address of `words` and nothing else; it announced what it reads and `words` learnt it.
+
+Six pictures were generated (a 96 × 96 square of one colour each) and **asked of the text cell**,
+through the standard chat API, as "What colour is this image?":
+
+| picture | answered by | answer | |
+| --- | --- | --- | --- |
+| red | `eyes` | "The image is a red background." | right |
+| blue | `eyes` | "The image is a simple blue background." | right |
+| green | `eyes` | "The image is a simple green background." | right |
+| yellow | `eyes` | "The image is a simple, bright yellow background. …" | right |
+| white | `eyes` | "The image is a photograph of a white, rectangular … object." | right |
+| black | `eyes` | "The image is a black background." | right |
+
+Six of six, each reply saying that `words` was left out because it `cannot_read`. A text question
+asked of the same cell was answered by `words`. Alone, `words` answers such a picture with a `422`
+that says it does not read images; before this, the chat door refused the request and no path
+existed from a picture to a cell that could see it.
+
+What this is and is not. It shows that **the tissue covers a kind of input that one of its cells
+cannot**, and that the caller does not need to know which cell that is. It is six trivial pictures:
+it says nothing about how good the vision model is, and a bank of visual tasks with computed
+answers does not exist yet. With one vision cell there is also nobody to disagree with: agreement,
+majority and composition between vision cells have not been exercised.
