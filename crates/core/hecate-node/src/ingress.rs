@@ -421,7 +421,12 @@ pub const PEER_LATENCY_KEY: &str = "latency_ms";
 pub const MAX_HEADER_BYTES: usize = 8 * 1024;
 
 /// Techo del cuerpo de una petición.
-pub const MAX_BODY_BYTES: usize = 64 * 1024;
+///
+/// One mebibyte. It was 64 KiB, sized for a single prompt; the chat door receives a whole
+/// conversation in every request, and a client with a few long turns was answered `413` by a
+/// node that had no trouble serving it. The bound still exists so that a peer cannot make a
+/// node hold an arbitrary amount of memory per connection.
+pub const MAX_BODY_BYTES: usize = 1024 * 1024;
 
 /// Tokens nuevos por defecto si el cliente no los pide.
 pub const DEFAULT_MAX_TOKENS: u32 = 64;
