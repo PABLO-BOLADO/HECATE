@@ -1,0 +1,17 @@
+{
+  "_about": "Seal of the seven predictions of prompt 103 (R12, R72). The verdicts live outside this file, in examples/predicciones-v103-resultado.json, which cites this seal.",
+  "ronda": "103",
+  "fecha_del_sello": "2026-11-19",
+  "documento": "docs/operations/predicciones-v103.md",
+  "sha256": "47c2504f73f6f81c4a843e376e86e6b1cca60dc1944b612718dd6c9a151f989e",
+  "como_se_calcula": "sha256 of the document with CRLF normalised to LF",
+  "base": "e0cefc69faebc16c71c10f0727b4f77b90a4914e",
+  "ya_observadas_al_sellar": [],
+  "selladas_antes_de_editar_codigo": [
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7"
+  ]
+}

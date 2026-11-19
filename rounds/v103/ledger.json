@@ -1,0 +1,494 @@
+{
+ "ronda": 103,
+ "base": "v4.3.20",
+ "disparo": "no figure is charged by omission or with a retired instrument, and the round the formula believes it lives in is the one the tree publishes",
+ "tickets_declarados": 52,
+ "fases_declaradas": 9,
+ "presupuesto_declarado": 40,
+ "siguiente_fase": 0,
+ "cerrada": false,
+ "nota_de_generaciones": "40 declared, all in T43 (the confianza probe): 2 cells x 20 tasks. The rest of the round is instrumentation and buys 0 generations (R138). Any block returned needs `devuelta_por`; without it the row is pending and counts toward the 500 ceiling (R124).",
+ "fases": [
+  {
+   "id": 0,
+   "titulo": "Open without believing anything",
+   "tickets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6"
+   ],
+   "estado": "abierto"
+  },
+  {
+   "id": 1,
+   "titulo": "The formula knows which round it lives in",
+   "tickets": [
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11",
+    "T12"
+   ],
+   "estado": "abierto"
+  },
+  {
+   "id": 2,
+   "titulo": "No axis enters the formula by omission",
+   "tickets": [
+    "T13",
+    "T14",
+    "T15",
+    "T16",
+    "T17",
+    "T18"
+   ],
+   "estado": "abierto"
+  },
+  {
+   "id": 3,
+   "titulo": "The 0,08 charged with a retired judge",
+   "tickets": [
+    "T19",
+    "T20",
+    "T21",
+    "T22",
+    "T23",
+    "T24"
+   ],
+   "estado": "abierto"
+  },
+  {
+   "id": 4,
+   "titulo": "The item that counts machines",
+   "tickets": [
+    "T25",
+    "T26",
+    "T27",
+    "T28",
+    "T29"
+   ],
+   "estado": "abierto"
+  },
+  {
+   "id": 5,
+   "titulo": "The document a new agent reads",
+   "tickets": [
+    "T30",
+    "T31",
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T36"
+   ],
+   "estado": "abierto"
+  },
+  {
+   "id": 6,
+   "titulo": "Superseded, orphan and the split",
+   "tickets": [
+    "T37",
+    "T38",
+    "T39",
+    "T40",
+    "T41",
+    "T42"
+   ],
+   "estado": "abierto"
+  },
+  {
+   "id": 7,
+   "titulo": "Does the engine return confidence?",
+   "tickets": [
+    "T43",
+    "T44",
+    "T45",
+    "T46",
+    "T47"
+   ],
+   "estado": "abierto"
+  },
+  {
+   "id": 8,
+   "titulo": "Close",
+   "tickets": [
+    "T48",
+    "T49",
+    "T50",
+    "T51",
+    "T52"
+   ],
+   "estado": "abierto"
+  }
+ ],
+ "tickets": [
+  {
+   "id": "T1",
+   "fase": 0,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/apertura-v103.md",
+   "comando": "git status --porcelain"
+  },
+  {
+   "id": "T2",
+   "fase": 0,
+   "estado": "no_iniciado",
+   "artefacto": "examples/capacidad-v103-apertura.json",
+   "comando": "python scripts/compute-capacity.py --json"
+  },
+  {
+   "id": "T3",
+   "fase": 0,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/apertura-v103.md",
+   "comando": "grep -nE 'STEP_TOTAL=' scripts/verify.sh"
+  },
+  {
+   "id": "T4",
+   "fase": 0,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/hallazgos-v103.md",
+   "comando": "python scripts/ronda-v103-ledger.py --check"
+  },
+  {
+   "id": "T5",
+   "fase": 0,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/apertura-v103.md",
+   "comando": "ls docs/adr | tail -5"
+  },
+  {
+   "id": "T6",
+   "fase": 0,
+   "estado": "no_iniciado",
+   "artefacto": "rounds/v103/ledger.json",
+   "comando": "python scripts/estado-ronda.py --ronda 103"
+  },
+  {
+   "id": "T7",
+   "fase": 1,
+   "estado": "no_iniciado",
+   "artefacto": "examples/ronda-vigente.json",
+   "comando": "python scripts/ronda-vigente.py --escribe"
+  },
+  {
+   "id": "T8",
+   "fase": 1,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/compute-capacity.py",
+   "comando": "python -m pytest tests/python/test_capacity.py -k reloj -q"
+  },
+  {
+   "id": "T9",
+   "fase": 1,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/reloj-de-la-formula-v103.md",
+   "comando": "python scripts/compute-capacity.py --json"
+  },
+  {
+   "id": "T10",
+   "fase": 1,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/check-fase.py",
+   "comando": "python scripts/check-fase.py 103"
+  },
+  {
+   "id": "T11",
+   "fase": 1,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/verify.sh",
+   "comando": "bash scripts/verify.sh --solo-191"
+  },
+  {
+   "id": "T12",
+   "fase": 1,
+   "estado": "no_iniciado",
+   "artefacto": "docs/adr/0265-the-formula-reads-the-round-from-the-tree.md",
+   "comando": "ls docs/adr/0265-*"
+  },
+  {
+   "id": "T13",
+   "fase": 2,
+   "estado": "no_iniciado",
+   "artefacto": "examples/eje-capacidad-v103.json",
+   "comando": "python scripts/ejes-v103.py --escribe-capacidad"
+  },
+  {
+   "id": "T14",
+   "fase": 2,
+   "estado": "no_iniciado",
+   "artefacto": "examples/eje-versatilidad-v103.json",
+   "comando": "python scripts/ejes-v103.py --escribe-versatilidad"
+  },
+  {
+   "id": "T15",
+   "fase": 2,
+   "estado": "no_iniciado",
+   "artefacto": "tests/python/test_capacity.py",
+   "comando": "python -m pytest tests/python/test_capacity.py -q"
+  },
+  {
+   "id": "T16",
+   "fase": 2,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/verify.sh",
+   "comando": "bash scripts/verify.sh --solo-192"
+  },
+  {
+   "id": "T17",
+   "fase": 2,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/verify.sh",
+   "comando": "bash scripts/verify.sh --solo-193"
+  },
+  {
+   "id": "T18",
+   "fase": 2,
+   "estado": "no_iniciado",
+   "artefacto": "examples/capacidad-v103-fase2.json",
+   "comando": "python scripts/compute-capacity.py --json"
+  },
+  {
+   "id": "T19",
+   "fase": 3,
+   "estado": "no_iniciado",
+   "artefacto": "examples/auditoria-instrumentos-v103.json",
+   "comando": "python scripts/auditoria-instrumentos-v103.py"
+  },
+  {
+   "id": "T20",
+   "fase": 3,
+   "estado": "no_iniciado",
+   "artefacto": "examples/recablea-calibracion-v103.json",
+   "comando": "python scripts/recablea-calibracion-v103.py"
+  },
+  {
+   "id": "T21",
+   "fase": 3,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/compute-capacity.py",
+   "comando": "grep -n 'calibracion' -A6 scripts/compute-capacity.py"
+  },
+  {
+   "id": "T22",
+   "fase": 3,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/verify.sh",
+   "comando": "bash scripts/verify.sh --solo-194"
+  },
+  {
+   "id": "T23",
+   "fase": 3,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/instrumento-retirado-v103.md",
+   "comando": "ls docs/operations/instrumento-retirado-v103.md"
+  },
+  {
+   "id": "T24",
+   "fase": 3,
+   "estado": "no_iniciado",
+   "artefacto": "docs/adr/0266-a-figure-is-charged-with-the-current-instrument-or-not-charged.md",
+   "comando": "ls docs/adr/0266-*"
+  },
+  {
+   "id": "T25",
+   "fase": 4,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/compute-capacity.py",
+   "comando": "python -m pytest tests/python/test_capacity.py -k nodos -q"
+  },
+  {
+   "id": "T26",
+   "fase": 4,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/compute-capacity.py",
+   "comando": "python scripts/compute-capacity.py --json"
+  },
+  {
+   "id": "T27",
+   "fase": 4,
+   "estado": "no_iniciado",
+   "artefacto": "tests/python/test_capacity.py",
+   "comando": "python -m pytest tests/python/test_capacity.py -k maquina -q"
+  },
+  {
+   "id": "T28",
+   "fase": 4,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/verify.sh",
+   "comando": "bash scripts/verify.sh --solo-195"
+  },
+  {
+   "id": "T29",
+   "fase": 4,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/maquinas-v103.md",
+   "comando": "ls docs/operations/maquinas-v103.md"
+  },
+  {
+   "id": "T30",
+   "fase": 5,
+   "estado": "no_iniciado",
+   "artefacto": ".github/copilot-instructions.md",
+   "comando": "grep -nE '4\\.3\\.|70,44|R211' .github/copilot-instructions.md"
+  },
+  {
+   "id": "T31",
+   "fase": 5,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/verify.sh",
+   "comando": "bash scripts/verify.sh --solo-196"
+  },
+  {
+   "id": "T32",
+   "fase": 5,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/verify.sh",
+   "comando": "bash scripts/verify.sh --solo-196"
+  },
+  {
+   "id": "T33",
+   "fase": 5,
+   "estado": "no_iniciado",
+   "artefacto": ".github/copilot-instructions.md",
+   "comando": "python scripts/check-rules.py --solo-documento-del-agente"
+  },
+  {
+   "id": "T34",
+   "fase": 5,
+   "estado": "no_iniciado",
+   "artefacto": "examples/metrics.json",
+   "comando": "python scripts/check_metrics.py"
+  },
+  {
+   "id": "T35",
+   "fase": 5,
+   "estado": "no_iniciado",
+   "artefacto": "docs/verify.md",
+   "comando": "grep -c '^| *[0-9]' docs/verify.md"
+  },
+  {
+   "id": "T36",
+   "fase": 5,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/cadencia-v103.md",
+   "comando": "ls docs/operations/cadencia-v103.md"
+  },
+  {
+   "id": "T37",
+   "fase": 6,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/verify.sh",
+   "comando": "bash scripts/verify.sh --solo-197"
+  },
+  {
+   "id": "T38",
+   "fase": 6,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/artefactos-superados-v103.md",
+   "comando": "ls docs/operations/artefactos-superados-v103.md"
+  },
+  {
+   "id": "T39",
+   "fase": 6,
+   "estado": "no_iniciado",
+   "artefacto": "scripts/estado-ronda.py",
+   "comando": "python scripts/estado-ronda.py --ronda 103 --json"
+  },
+  {
+   "id": "T40",
+   "fase": 6,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/scripts-sin-lector-v103.md",
+   "comando": "ls docs/operations/scripts-sin-lector-v103.md"
+  },
+  {
+   "id": "T41",
+   "fase": 6,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/reparto-v103.md",
+   "comando": "ls docs/operations/reparto-v103.md"
+  },
+  {
+   "id": "T42",
+   "fase": 6,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/confianza-v103.md",
+   "comando": "ls docs/operations/confianza-v103.md"
+  },
+  {
+   "id": "T43",
+   "fase": 7,
+   "estado": "no_iniciado",
+   "artefacto": "examples/confianza-v103.json",
+   "comando": "python scripts/sonda-confianza-v103.py"
+  },
+  {
+   "id": "T44",
+   "fase": 7,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/confianza-v103.md",
+   "comando": "ls docs/operations/confianza-v103.md"
+  },
+  {
+   "id": "T45",
+   "fase": 7,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/confianza-v103.md",
+   "comando": "ls docs/operations/confianza-v103.md"
+  },
+  {
+   "id": "T46",
+   "fase": 7,
+   "estado": "no_iniciado",
+   "artefacto": "examples/confianza-v103.json",
+   "comando": "python scripts/sonda-confianza-v103.py --valida"
+  },
+  {
+   "id": "T47",
+   "fase": 7,
+   "estado": "no_iniciado",
+   "artefacto": "examples/presupuesto-v103.json",
+   "comando": "python scripts/check-rules.py --solo-presupuesto"
+  },
+  {
+   "id": "T48",
+   "fase": 8,
+   "estado": "no_iniciado",
+   "artefacto": "examples/metrics.json",
+   "comando": "python scripts/check_metrics.py"
+  },
+  {
+   "id": "T49",
+   "fase": 8,
+   "estado": "no_iniciado",
+   "artefacto": "examples/alcance-idioma-v99.json",
+   "comando": "python scripts/alcance-idioma-v99.py --mide"
+  },
+  {
+   "id": "T50",
+   "fase": 8,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/cierre-v103.md",
+   "comando": "git ls-remote origin refs/heads/main"
+  },
+  {
+   "id": "T51",
+   "fase": 8,
+   "estado": "no_iniciado",
+   "artefacto": "docs/adr/0268-release-decision-v103-a-patch-because-the-capacity-did-not-move.md",
+   "comando": "git describe --tags"
+  },
+  {
+   "id": "T52",
+   "fase": 8,
+   "estado": "no_iniciado",
+   "artefacto": "docs/operations/cierre-v103.md",
+   "comando": "ls docs/operations/cierre-v103.md"
+  }
+ ]
+}

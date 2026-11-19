@@ -152,6 +152,9 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ARG001", "ARG002", "S101", "PLR0915", "PLR2004"]
 "scripts/*" = ["ARG"]
+# The round-103 ledger generator writes one (artefacto, comando) pair per line so the table can be
+# read as a table: splitting a pair at 100 columns hides which command proves which ticket.
+"scripts/ronda-v103-ledger.py" = ["E501"]
 # Los generadores de documentos de la ronda 82 escriben **prosa markdown en español dentro de
 # literales**. Partir esas líneas a 100 columnas metería un salto de línea en mitad de una frase del
 # documento publicado, que es peor que una línea larga en el script: el artefacto que lee el operador
