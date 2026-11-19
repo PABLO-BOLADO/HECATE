@@ -1,7 +1,7 @@
 <!-- R216 · the gate reads this block. The keys are not translated (R170.2): a translated search
      string does not turn a step red, it leaves the step blind. -->
 <!-- estado
-version = 4.3.20
+version = 4.3.21
 capacidad = 70.43
 puerta = 197/192/190/185
 ultima_regla = R217
@@ -16,7 +16,7 @@ ejes_retirados = cobertura_coste, coherencia, versatilidad
 
 ## State in five lines
 
-1. Version **`4.3.20`** in `Cargo.toml`; 10 crates. Rust + Tokio is the control plane, Python +
+1. Version **`4.3.21`** in `Cargo.toml`; 10 crates. Rust + Tokio is the control plane, Python +
    PyTorch the data plane, Protobuf the contract.
 2. Capacity **`70.43 %`**. R38's base is 68,92, its target **70,92**, so **0,49 is missing**. Round
    103 moved it by **−0,0128 `puntos_de_capacidad`** and published the drop: a retired judge stopped

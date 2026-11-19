@@ -7,6 +7,57 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [4.3.21] - 2026-11-19
+
+### Five instruments stopped lying, and the capacity went down 0,01 published
+
+Prompt 103 did not add capability; it made the formula honest. Capacity **70,4393 → 70,4265** exact,
+which publishes as **70,44 → 70,43**: a **−0,0128 `puntos_de_capacidad`** drop, published because it
+is true ([ADR 0272](docs/adr/0272-release-decision-v103-a-patch-because-the-capacity-went-down-0-01.md)).
+R38 asks for +2,00, so the release is a **patch**.
+
+**The formula now reads the round from the tree** ([ADR 0265](docs/adr/0265-the-formula-reads-the-round-from-the-tree.md)).
+`RONDA_ACTUAL = 94` is gone; the round comes from `examples/ronda-vigente.json`, written by a
+declared generator from `Cargo.toml` and the release-decision ADR that names that version. All 25
+items now read `stale`, because the previous reading measured against a stopped clock.
+
+**No axis enters the formula by omission** ([ADR 0267](docs/adr/0267-an-axis-declares-whether-it-enters-the-formula.md)).
+An artifact that does not declare `entra_en_la_formula` contributes **0** and turns step 192 red
+naming the file; `versatilidad`, retired by its own control in round 101, now says `false` in the
+artifact the formula reads instead of only in its ADR.
+
+**A figure is charged with the current instrument or not charged** ([ADR 0266](docs/adr/0266-a-figure-is-charged-with-the-current-instrument-or-not-charged.md)).
+`calibracion` and `robustez_en_dificil` (0,08 of weight) were charged with a judge R84/R96 retired;
+they now read the round-102 remeasurement, which carries an interval and a `no_separable` verdict.
+That verdict is a verdict, not a zero.
+
+**The machine item counts machines, not documents** ([ADR 0268](docs/adr/0268-a-machine-is-a-tuple-not-a-file.md)).
+`nodos_fisicos` identifies a machine by the `(hostname, machine)` tuple of a real `uname -a`, so
+copying a line into a second file no longer buys 1,6667 points with no board; and its `fuente` stops
+naming `laptop-formateado.md`, which has never existed. The count stays **1 of 3**.
+
+**The document a new agent reads is checked against the tree** ([ADR 0269](docs/adr/0269-the-agent-document-is-checked-against-the-tree.md)).
+`.github/copilot-instructions.md` declared `4.3.6`, `68,92 %` and R179 while the tree was at
+`4.3.20`, 70,43 and R215. Step 196 now compares every figure with `metrics.json`,
+`real-progress.md`, `verify.sh` and the axis artifacts, naming both on any mismatch.
+
+**A superseded artifact says why** ([ADR 0270](docs/adr/0270-a-superseded-artifact-says-why.md)).
+The `(sin motivo escrito)` sentinel is red; five artifacts now carry their reason.
+
+### The confidence contract: the engine does return it
+
+The probe measured, on `llama-server` 0.7.0-dev, that the field **arrives filled**: two prompts give
+**0,738676** and **0,531803**, and the same prompt without the flag gives **`null`**, not a zero.
+That is a **precondition**, not the axis: `capacidad_solo_tejido` needs 83 of 140 and has 11, so
+**the 3,00 are not claimed** and the route is filed for round 104
+([ADR 0271](docs/adr/0271-the-confidence-route-for-round-104.md)). **3 generations** spent of the
+40 declared; 37 returned with their reason.
+
+### The gate
+
+**197 steps**, local: **197 / 192 / 190 / 185**. Seven new rules, **R211 to R217**, each one shown
+red on the defect it targets before being left green. `docs/verify.md` documents all 197.
+
 ## [4.3.20] - 2026-11-18
 
 ### Three architectures answer the same tasks
