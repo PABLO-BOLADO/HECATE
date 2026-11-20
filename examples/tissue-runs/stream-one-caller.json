@@ -1,0 +1,203 @@
+{
+ "node": "http://127.0.0.1:18900",
+ "model": "qwen2.5-3b-instruct",
+ "clients": 1,
+ "requests": 12,
+ "served": 12,
+ "failed_by_status": {},
+ "right": 12,
+ "seconds": 16.72,
+ "requests_per_minute": 43.1,
+ "tokens_per_second": 42.1,
+ "seconds_to_answer": {
+  "median": 1.31,
+  "p95": 1.6,
+  "worst": 2.21
+ },
+ "seconds_to_first_piece": {
+  "median": 0.06,
+  "p95": 0.07
+ },
+ "incremental": {
+  "True": 12
+ },
+ "served_by": {
+  "st": 12
+ },
+ "composition": {
+  "None": 12
+ },
+ "generations": 12,
+ "spread_under_load": 0,
+ "not_waited_for": 0,
+ "rows": [
+  {
+   "status": 200,
+   "seconds": 2.2080950000017765,
+   "first_piece": 0.06038580000313232,
+   "text": "First, calculate 73 plus 78:\n\\[ 73 + 78 = 151 \\]\n\nNext, multiply the result by 7:\n\\[ 151 \\times 7 = 1057 \\]\n\nThe final answer is:\n\\[ 1057 \\]",
+   "tokens": 65,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  },
+  {
+   "status": 200,
+   "seconds": 1.594790399998601,
+   "first_piece": 0.07019279999803985,
+   "text": "First, calculate 90 plus 39:\n\\[ 90 + 39 = 129 \\]\n\nNext, multiply the result by 8:\n\\[ 129 \\times 8 = 1032 \\]\n\nThe final answer is:\n\\[ 1032 \\]",
+   "tokens": 65,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  },
+  {
+   "status": 200,
+   "seconds": 1.3136642999961623,
+   "first_piece": 0.06577719999768306,
+   "text": "First, calculate 14 plus 44:\n14 + 44 = 58\n\nNext, multiply the result by 6:\n58 * 6 = 348\n\nThe final answer is 348.",
+   "tokens": 51,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  },
+  {
+   "status": 200,
+   "seconds": 1.309755000002042,
+   "first_piece": 0.05109870000160299,
+   "text": "First, calculate 68 plus 58:\n68 + 58 = 126\n\nNext, multiply the result by 8:\n126 * 8 = 1008\n\nThe final answer is 1008.",
+   "tokens": 55,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  },
+  {
+   "status": 200,
+   "seconds": 1.2694000999981654,
+   "first_piece": 0.07079549999616574,
+   "text": "First, calculate 19 plus 47:\n19 + 47 = 66\n\nNext, multiply the result by 6:\n66 * 6 = 396\n\nThe final answer is 396.",
+   "tokens": 51,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  },
+  {
+   "status": 200,
+   "seconds": 1.5760130000053323,
+   "first_piece": 0.06813140000303974,
+   "text": "First, calculate 18 plus 98:\n\\[ 18 + 98 = 116 \\]\n\nNext, multiply the result by 7:\n\\[ 116 \\times 7 = 812 \\]\n\nThe final answer is:\n\\[ 812 \\]",
+   "tokens": 63,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  },
+  {
+   "status": 200,
+   "seconds": 1.2847074000019347,
+   "first_piece": 0.06002260000241222,
+   "text": "First, calculate 35 plus 48:\n35 + 48 = 83\n\nNext, multiply the result by 2:\n83 * 2 = 166\n\nThe final answer is 166.",
+   "tokens": 51,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  },
+  {
+   "status": 200,
+   "seconds": 1.600240699997812,
+   "first_piece": 0.06434699999954319,
+   "text": "First, calculate 89 plus 74:\n\\[ 89 + 74 = 163 \\]\n\nNext, multiply the result by 6:\n\\[ 163 \\times 6 = 978 \\]\n\nThe final answer is:\n\\[ 978 \\]",
+   "tokens": 63,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  },
+  {
+   "status": 200,
+   "seconds": 1.4263515999991796,
+   "first_piece": 0.057771599997067824,
+   "text": "First, calculate 54 plus 50:\n\\[ 54 + 50 = 104 \\]\n\nNext, multiply the result by 8:\n\\[ 104 \\times 8 = 832 \\]\n\nThe final answer is:\n\\[ 832 \\]",
+   "tokens": 63,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  },
+  {
+   "status": 200,
+   "seconds": 1.1619713999971282,
+   "first_piece": 0.055146099999547005,
+   "text": "First, calculate 83 plus 82:\n\\[ 83 + 82 = 165 \\]\n\nNext, multiply the result by 3:\n\\[ 165 \\times 3 = 495 \\]\n\nThe final answer is:\n\\[ 495 \\]",
+   "tokens": 63,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  },
+  {
+   "status": 200,
+   "seconds": 0.9009359999981825,
+   "first_piece": 0.06707479999749921,
+   "text": "First, calculate 19 plus 12: \n19 + 12 = 31\n\nNext, multiply the result by 3:\n31 * 3 = 93\n\nThe final answer is 93.",
+   "tokens": 50,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  },
+  {
+   "status": 200,
+   "seconds": 1.0682952999995905,
+   "first_piece": 0.05621050000627292,
+   "text": "First, calculate 40 plus 73:\n\\[ 40 + 73 = 113 \\]\n\nNext, multiply the result by 2:\n\\[ 113 \\times 2 = 226 \\]\n\nThe final answer is:\n\\[ 226 \\]",
+   "tokens": 63,
+   "served_by": "st",
+   "incremental": true,
+   "composition": null,
+   "generations": 1,
+   "spread": false,
+   "not_waited_for": 0,
+   "right": true
+  }
+ ]
+}

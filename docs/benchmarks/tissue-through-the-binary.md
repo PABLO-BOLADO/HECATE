@@ -796,3 +796,23 @@ left of the wait is the patience itself, and a silence of a minute would now cos
 **What it is not.** A relay on one machine is not a network: it delays and breaks what crosses
 it, and knows nothing of a radio link, of a router that drops multicast, or of two clocks. It is
 the part of the first day with two machines that could be rehearsed.
+
+## 16. How soon the first piece of an answer arrives
+
+One real cell (`qwen2.5-3b` on the accelerator, four engine slots), asked for its model through
+its own door with `stream: true`, by `scripts/measure-load.py --stream --work`. The script reads
+the events off the socket and notes when the first piece of text arrives.
+
+| | first piece, median | whole answer, median | requests a minute |
+| --- | --- | --- | --- |
+| one caller, read as a stream | **0,06 s** | 1,31 s | 43 |
+| eight callers, read as a stream | 1,92 s | 3,71 s | 128 |
+| eight callers, read whole | — | 3,39 s | 135 |
+
+Every reply said `incremental: true`. With one caller the first piece is there in six
+hundredths of a second, where before this the caller saw nothing for 1,3 s. With eight callers
+and four slots a question waits for a slot first, and its first piece arrives when its turn
+does. Reading a stream costs about a twentieth of the throughput.
+
+This is one cell answering for itself. An answer that several cells proposed, or that another
+cell serves, still arrives whole, and says so.
