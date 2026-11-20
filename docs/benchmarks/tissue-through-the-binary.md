@@ -1176,6 +1176,21 @@ about half the time, with either rule:
 
 Where the cells agree, or two families settle it, the tissue is right nearly always. Where it has
 to choose between voices it is tossing a coin, and that is 60 to 80 questions in 200. Neither the
-record of each cell nor its own sureness tells it which voice is right. Asking every cell answered
-151 here, above the best cell alone (145), of 182 the four cells know between them: the 31 that are
-missing are in those chosen answers.
+record of each cell nor its own sureness tells it which voice is right.
+
+**What is not claimed** (an independent audit of this result by another model asked for both
+corrections). Asking every cell answered 151 where the best cell alone answered 145: on 200 tasks
+that difference is inside what chance gives, and what can be said is that the tissue was not worse.
+And the 182 that at least one of the four cells answers is a ceiling nobody knows how to reach, not
+a capacity of the tissue: it counts a cell as right without anybody knowing which cell that is.
+
+**Three defects seen in the chosen answers**, to be worked on before another rule is tried:
+
+- A cell sometimes writes a long working and never the final `Answer:` line (17 of 200 answers for
+  `llama-3.2-3b`, 20 for the code cell, 15 for the MoE cell), often because it wrote in Spanish or
+  ran out of room. Its conclusion cannot be compared with the others and its voice is lost.
+- A cell does not always answer inside the tissue what it answers alone: the engine advances
+  several answers at once and is not exact to the bit. Of 12 chosen tasks on which both
+  generalists were right alone, the tissue was right on 9.
+- The code cell and `qwen2.5-3b` are one family and count as one voice, so their agreement never
+  settles an answer.
