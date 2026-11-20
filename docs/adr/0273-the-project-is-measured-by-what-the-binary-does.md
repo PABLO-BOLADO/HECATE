@@ -6,7 +6,7 @@ date: 2026-11-19
 round: 104
 rules: [R38, R41, R82]
 supersedes: "0061 (condition A), 0111 (the wording of the thesis)"
-superseded_by: null
+superseded_by: "0274 (point 3 and the milestone table)"
 ---
 
 # 0273 · The project is measured by what the binary does
@@ -21,7 +21,7 @@ whatever caused the drift (2026-11-19). Four things change:
    (below), by the holder's decision.
 2. **R38 is retired.** A release is no longer granted or denied by "+2,00 points of capacity".
    A release says what the binary does now that it did not do before, and how that was measured.
-3. **R82 is rewritten.** "The superiority of the tissue is a theorem" is replaced by: *the
+3. **R82 is rewritten.** *Withdrawn by [ADR 0274](0274-the-holders-vision-and-r82-restored.md): the rewording was made without the holder's consent; R82 stands as ADR 0111 wrote it.* "The superiority of the tissue is a theorem" is replaced by: *the
    superiority of the tissue is a hypothesis, measured against its best cell on tasks whose
    answers can be checked, and a negative result is published as a negative result.*
 4. **The gate is split.** `scripts/gate.sh` answers "does the product work?" and runs on every
@@ -88,6 +88,8 @@ correction rides with the product change that needed it.
 - A negative result is a result. It is published with its table, and it decides the next step.
 
 ## The milestones, in order
+
+> Superseded by [ADR 0274](0274-the-holders-vision-and-r82-restored.md): the milestones are now those of `docs/vision.md` §3. This table is kept as it was on 2026-11-19.
 
 These replace the capacity figure as the statement of where the project is. Each is a thing that
 can be run.

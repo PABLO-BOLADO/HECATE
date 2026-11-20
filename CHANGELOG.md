@@ -9,6 +9,16 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### The holder's vision, in sixteen points, and R82 restored
+
+`docs/vision.md` §1 is now the holder's vision, approved by him point by point on 2026-11-20:
+HECATE adds local AIs together into a larger AI, the tissue, asked from any node while every node
+keeps answering locally; it activates only the experts and models each question needs, learns with
+federated adapters, and is superior by construction (R82: sum and interstice; how much of it shows
+is measured). The milestones derive from those points. ADR 0274 records it, restores R82 as
+ADR 0111 wrote it, and withdraws the rewording of ADR 0273, which had turned the objective into
+"beat the best cell" without the holder's consent.
+
 ### The project is measured by what the binary does
 
 An audit of rounds 86 to 103 found that eighteen rounds had moved the capacity figure by 0,05 and put

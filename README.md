@@ -5,9 +5,10 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B%20%7C%20PyTorch-3776AB.svg?logo=python)](pyproject.toml)
 ![Local verification](docs/badges/local-verify.svg)
 
-**A pluricellular organism of autonomous local AIs. Every node is a cell with its own AI, chosen
-for the hardware it runs on and with a declared role; cells that connect form a tissue that is
-asked as one thing, from any of its nodes.**
+**HECATE adds local AIs together into a larger AI: the tissue.** Every piece of hardware has its
+own local AI, fitted to its machine; when they connect they form one larger AI that is asked from
+any node, while every node keeps answering locally. The holder's vision, in sixteen points:
+[`docs/vision.md`](docs/vision.md).
 
 ```text
 hecate-node up                                   # this machine becomes a cell
@@ -15,8 +16,8 @@ hecate-node ask --node http://host:8080 "…"      # ask the tissue, through any
 hecate-node tissue --node http://host:8080       # what the tissue can be asked for
 ```
 
-What it is, what it is not and where it stands: [`docs/vision.md`](docs/vision.md). Whether the
-tissue beats its best cell, measured through the running nodes:
+What it is, what it is not and where it stands: [`docs/vision.md`](docs/vision.md). What the
+tissue answers against each of its cells, measured through the running nodes:
 [`docs/benchmarks/tissue-through-the-binary.md`](docs/benchmarks/tissue-through-the-binary.md).
 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in

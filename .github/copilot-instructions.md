@@ -16,11 +16,11 @@ ejes_retirados = cobertura_coste, coherencia, versatilidad
 
 ## What HECATE is
 
-A **pluricellular organism of autonomous local AIs**. Every node is a **cell**: a machine with its
-own AI, chosen for its hardware, with a declared role (`specialist:<niche>`, `multipotential`,
-`reserve`). Cells that connect form a **tissue** that is asked as one thing from any node. It is not
-a router, not an ensemble that votes, not an orchestrator with a conductor. Full statement:
-[`docs/vision.md`](../docs/vision.md).
+**HECATE adds local AIs together into a larger AI: the tissue.** The objective is the sixteen
+points of [`docs/vision.md`](../docs/vision.md) §1, approved by the holder point by point on
+2026-11-20 ([ADR 0274](../docs/adr/0274-the-holders-vision-and-r82-restored.md)). Read them before
+anything else. **They are never reworded, shortened or reinterpreted without the holder's explicit
+consent**; if a prompt, a rule or this file contradicts them, they win and you say so.
 
 ## The one question of every round
 
@@ -38,25 +38,27 @@ eighteen rounds moved the capacity figure by 0,05 and put **2 %** of the lines t
   and a test could not hold it.
 - **Do not chase the capacity figure.** `scripts/compute-capacity.py` is a historical instrument.
   Nothing is gated on it: R38 and R41 are retired.
-- **The tissue's superiority is a hypothesis.** A negative result is published as a negative
-  result, with its table. Never reinterpret one as "the instrument lied" without showing it.
+- **The tissue's superiority is by construction (R82, restored by ADR 0274):** by sum and by
+  interstice. What is measured is how much of it shows. A negative result is published with its
+  table and names the bottleneck; it never becomes a new objective.
 - **Do not inherit conclusions as limits.** "The best score is at two cells" was a property of
   majority voting. The tissue path does not vote, and the number of cells is a budget.
 
 ## Where the project is
 
-The state is a list of things that can be run. ADR 0273 keeps the state of each.
+The state is a list of things that can be run. ADR 0274 keeps the state of each.
 
-| # | milestone |
-| --- | --- |
-| 1 | The tissue can be asked as one thing from any node |
-| 2 | Roles change who answers; disagreement is composed; no cap on cells |
-| 3 | The tissue beats its best cell on checkable tasks, through the binary |
-| 4 | One command starts a cell: it reads the hardware and launches its engine |
-| 5 | Nodes find and trust each other on a real network |
-| 6 | Every model type the pool declares answers a task inside the tissue |
-| 7 | Two physical nodes form a tissue and it survives the loss of one |
-| 8 | Performance: token streaming, batching, the Python sidecars |
+| # | milestone | points of the vision |
+| --- | --- | --- |
+| 1 | The tissue is asked from any node, and every node keeps its own local output | 4, 5 |
+| 2 | Roles change who answers | 8 |
+| 3 | The tissue activates only the experts and models each question needs | 12 |
+| 4 | A heterogeneous pool of every type, a remote API included, and adding a cell does not make the tissue worse | 9, 10 |
+| 5 | Federated adapters on the tissue's path | 13 |
+| 6 | One command starts a cell that gets the most out of GPU, CPU and NPU, with headroom | 1, 2 |
+| 7 | Nodes find and trust each other over any network | 7 |
+| 8 | Frontier: compression between nodes, speculative decoding, streaming | 15 |
+| 9 | Two physical nodes; more hardware gives more | 6, 16 |
 
 Order: software first (make it work, measure it, then make it faster); new technology last;
 hardware when the holder decides, not when a score is reached.
@@ -86,7 +88,8 @@ tissue against cell that count are made this way:
 - **through the running nodes**, never by a Python function over stored answers;
 - on a bank whose **answers are computed** (`scripts/build-verifiable-bank.py`);
   `examples/judge-tasks.json` cannot tell a tissue from a cell and is not used for this;
-- against the **best single cell given the same room to work**;
+- compared with **each of its cells asked alone, given the same room to work**, to measure how
+  much of the tissue's superiority shows (vision, point 14);
 - with the **generations paid** and a **paired test**;
 - rules chosen on the development bank and reported on the test bank, **asked once**.
 
@@ -129,10 +132,12 @@ python scripts/alcance-idioma-v99.py --mide
 
 Read the report before proposing an experiment: five of these were ideas that looked obvious.
 
-- **A tissue of small cells of similar strength does not beat its best cell** (refuted by a
-  pre-declared replication, report §11), and at equal cost the best cell asked three times does
-  at least as well (§11.1). Composition by a peer of the same strength adds nothing.
-- **A stronger cell held in reserve does** (§12): 192 of 200 against 136 for the best local cell.
+- **Asking every similar small cell every question and composing shows nothing yet** (report
+  §11): the same answers right as one of them, at two and a half times the work, and the same
+  cell asked three times does as well (§11.1). It is a bottleneck to remove (vision, point 10),
+  not a limit: the tissue has to activate what each question needs (point 12), not ask everyone.
+- **A denser cell kept for what the others cannot settle shows a lot** (§12): 192 of 200 where
+  the local cells answer 136 alone; asked only when a cell doubts (§17), 163 with 17 % sent out.
 - **Agreement cannot rank cells** (§10) and **the engine's confidence barely tells a wrong
   agreement from a right one** (§14). Neither is built.
 - **Asking every cell costs capacity** (§13): a tissue serves what its slowest cell serves unless
@@ -140,7 +145,13 @@ Read the report before proposing an experiment: five of these were ideas that lo
 
 ## What is open, most valuable first
 
-1. **Milestone 7: the second machine.** Everything that can be done without it is done:
+The order is the vision's: software first (point 16), then hardware.
+
+0. **Milestone 3 of the vision: activate only the experts and models each question needs**
+   (point 12). Never built; asked by the holder twice. Then milestone 5 (federated adapters on the
+   tissue's path) and milestone 8 (speculative decoding and compression between nodes): their
+   pieces exist in the tree and are not on the path of a question.
+1. **The second machine.** Everything that can be done without it is done:
    `hecate-node check` on the board, then `up`, by
    [`docs/operations/second-node.md`](../docs/operations/second-node.md). What a second machine
    adds in capacity, and that a tissue survives the loss of a machine, have not been seen.

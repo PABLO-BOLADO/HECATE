@@ -1,0 +1,64 @@
+---
+id: 0274
+title: The holder's vision, approved point by point, and R82 restored
+status: accepted
+date: 2026-11-20
+round: 104
+rules: [R82]
+supersedes: "0273 (point 3, the rewording of R82; the milestone table)"
+superseded_by: null
+---
+
+# 0274 · The holder's vision, approved point by point, and R82 restored
+
+## The decision
+
+On 2026-11-20 the holder approved, point by point, the sixteen points that are now section 1 of
+[`docs/vision.md`](../vision.md). They gather what he has said since the first day of the project,
+in his words, and the best of the two earlier visions (the one frozen at `v3.9.1` and the one
+written on 2026-11-19). **Section 1 is not reworded, shortened or reinterpreted without his
+explicit consent.** If code, a rule or another document contradicts it, the code, the rule or the
+document moves.
+
+Two things change with it.
+
+1. **R82 is restored as [ADR 0111](0111-superiority-by-construction.md) wrote it.** "The
+   superiority of the tissue is by construction: by sum and by interstice. Whether it exists is
+   not measured; how much of it shows is." ADR 0273 had rewritten it as "a hypothesis, measured
+   against its best cell". That rewording was made without the holder's consent and against his
+   rule, and it is withdrawn. A negative result is still published as one: it says how little
+   shows today and where the bottleneck is, not that the tissue is not superior.
+2. **The milestones are those of section 3 of the vision**, each derived from the points of
+   section 1. They replace the table of ADR 0273.
+
+## Why
+
+Reading every conversation of the project (2026-10-21 to 2026-11-20) and its history showed the
+same pattern again and again: each negative measurement led to a rewording of the objective or of
+the instrument, and the rewording became the new objective. ADR 0273 did it once more: it turned
+"the tissue is superior by construction" into "the tissue has to beat its best cell", and the
+work of 2026-11-19 and 2026-11-20 was organised around that question. The holder's objective was
+never that: "no tiene que ser mejor que la mejor célula porque ese es su techo; tiene que ser
+mejor por la diversidad de células" (2026-11-20). The way to stop the pattern is to write the
+objective once, in his words, and to move everything else to it.
+
+## The milestones and their state on 2026-11-20
+
+| # | milestone | points | state |
+| --- | --- | --- | --- |
+| 1 | The tissue is asked from any node, and every node keeps its own local output | 4, 5 | done: the standard chat API on every node, `hecate-node ask`; a node answers for its own model as before (`0a10b43`) |
+| 2 | Roles change who answers | 8 | done (`5c10565`) |
+| 3 | The tissue activates only the experts and models each question needs | 12 | **open.** Never built. Asked by the holder on 2026-11-15 and 2026-11-17 |
+| 4 | A heterogeneous pool of every type, a remote API included, and adding a cell does not make the tissue worse | 9, 10 | partial: text, vision, segmentation, concept and remote cells run inside the tissue; no action cell has run; with similar small cells, adding one did not help ([report §11](../benchmarks/tissue-through-the-binary.md)) |
+| 5 | Federated adapters on the tissue's path | 13 | **open.** Adapter merging exists and was measured ([ADR 0006](0006-telomerase.md)); it is not on the path of a question |
+| 6 | One command starts a cell that gets the most out of GPU, CPU and NPU, with headroom | 1, 2 | partial: `hecate-node up` reads the machine, fits the model and the engine slots to the cell's share; the NPU is not used |
+| 7 | Nodes find and trust each other over any network | 7 | partial: discovery, token and a dead peer over IP, on one machine; the other transports exist in the tree and are not on the tissue's path |
+| 8 | Frontier: compression between nodes, speculative decoding, streaming | 15 | partial: tokens are streamed (`2f776dc`); speculative decoding and the compact codec exist in the tree and are not on the tissue's path |
+| 9 | Two physical nodes; more hardware gives more | 6, 16 | after the software; the ARM64 binary is built from this tree, nothing has run on a board |
+
+## What this record does not do
+
+- It does not delete a measurement. The runs in the report stand as measured; where their prose
+  asks "does the tissue beat its best cell", that question is not the project's.
+- It does not change any other rule. The rest of ADR 0273 (the split of the gate, R38 and R41
+  retired) stands.

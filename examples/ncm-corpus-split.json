@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 981,
+    "train": 982,
     "validacion": 107,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "71d064712236a158fe70f855e80768f3735f2d9dc6cf199083ac967c7c684b63",
+      "sha256": "22d3830b9a47a15733809b72ec887ac85173c77bf5dcf7a6f3ce500beff3463f",
       "cubo": 21
     },
     {
@@ -1190,12 +1190,17 @@
     },
     {
       "ruta": "docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md",
-      "sha256": "643987d2372187e4ec61a0204d1507828cfc4fb59f1a051ddb2669662ba70eeb",
+      "sha256": "881fb51fe7954121dd94ccae86bba144f1c038aafb4aaf764be75cf3de7c4af0",
       "cubo": 90
     },
     {
+      "ruta": "docs/adr/0274-the-holders-vision-and-r82-restored.md",
+      "sha256": "d3535cd81f2eefbbff6fe1ca527a4151f63d12f02e671f853577d6a3177a13eb",
+      "cubo": 7
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "4388f2f118775dd8271b9076d591604db7e798755371a64289b2b43082235bf1",
+      "sha256": "731ab945908715c986fd8569a319e02b93794964dd8e8e269b7e54513ec83216",
       "cubo": 0
     },
     {
@@ -4910,7 +4915,7 @@
     },
     {
       "ruta": "docs/vision.md",
-      "sha256": "38a80b53617edbd0354523d60df5074b32f1b32ea05f8f8b6275a7a3675eb92d",
+      "sha256": "55f1f5a8c7f2b12cddd628aaa35ea95eb0aecd51fac352da4d4d9c594886995e",
       "cubo": 31
     }
   ],
