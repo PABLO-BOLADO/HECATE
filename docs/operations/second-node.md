@@ -37,6 +37,11 @@ Three things that are new since this guide was written, and matter on the board:
 What has never been seen and the day will show: anything at all running on ARM64; the speed of a
 cell on the board; discovery and the token across two real machines; what a second machine adds.
 
+Two things worth writing down on the day, because nothing else can give them: what the laptop's own
+cell does while the tissue is using it (its tokens per second asked alone, and asked while the
+board's questions arrive), and what the second machine adds or takes away on a few questions with
+a known answer (right answers, generations, how often the cells disagreed).
+
 ## What has to be true first
 
 | | |

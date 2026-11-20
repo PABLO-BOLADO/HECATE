@@ -1,7 +1,7 @@
 {
   "_about": "The round the tree is in, derived from Cargo.toml and the release-decision ADR that names that version (R211). Written by scripts/ronda-vigente.py; never edited by hand.",
   "ronda": 104,
-  "version": "4.4.0",
-  "fuente": "docs/adr/0275-release-decision-v104-a-minor-for-what-the-binary-does-now.md",
+  "version": "4.4.1",
+  "fuente": "docs/adr/0276-release-decision-v104-a-patch-for-the-day-with-the-board.md",
   "generado_por": "scripts/ronda-vigente.py --escribe"
 }

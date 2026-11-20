@@ -1274,3 +1274,32 @@ decisive and took `qwen2.5-3b` every one of the 75 times it had to choose. That 
 point 10 failing in the open —adding cells to the best one made it worse— and choosing by a
 record cannot repair it: it would need to know which cell is right on this question, which is
 what reconciling asks the cells themselves. A cell started with `up` now reconciles by default.
+
+### 21.3 What an independent auditor said of it, and what stands
+
+The result was given to an outside model (`deepseek-flash`) with the vision's sixteen points and
+the order to be critical. What it objected, and is right about:
+
+- **One run, one bank.** 200 tasks asked once; the cells are not bit-deterministic inside the
+  tissue; p = 0,023 is one paired test, uncorrected, in a report that has made other comparisons.
+  It is a result to replicate on another unseen bank, not a settled one.
+- **The budget is not equal.** `reconcile` spends 717 generations against 521. No cell alone was
+  given 3,6 answers a question and a vote among them; until that is measured, part of the gain may
+  be the extra generations and not the cells seeing each other.
+- **The rule written beforehand only said when to withdraw it** (five or more below `fixed`). It
+  did not say reconciling had to pass the best cell, and it does not: **165 is below 167**.
+  "Level with" is within the noise of this bank, and it is still not above.
+- **Point 10 of the vision is not met by this.** Making `reconcile` what `up` starts is choosing
+  the better of two measured modes of the tissue; it is not the work point 10 orders, which is to
+  gather the strengths of the cells until adding them does not make the tissue worse than the best
+  of them. That work is open. Nothing in the vision is reworded for it.
+- **The record that decides a disagreement is 80 checks** in which `qwen2.5-3b` was right 65 times
+  and `llama-3.2-3b` 60: a difference of five treated as if it settled who is stronger. The
+  auditor's test, to run through the binary before changing anything: the same bank with the
+  record as it is, with no record, and with the record turned round. If the tissue with the record
+  does not beat the tissue without it, deferring by record is refuted.
+
+What stands: with these four cells, started as the product starts them, the tissue that reconciles
+answered more than the tissue that chooses on the same tasks, and neither answered more than its
+best cell.
+

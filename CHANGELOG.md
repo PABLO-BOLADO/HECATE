@@ -9,6 +9,8 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.4.1] - 2026-11-20
+
 ### Cells that disagree look again, and a working without its last line keeps its voice
 
 `--tissue reconcile`: when the cells disagree and nothing settles it, each is shown what all of
