@@ -10,7 +10,7 @@
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "89223ee28687595294ce78a8f1207011d7ab83ab81c0be9e574038bbfae63f63",
+      "sha256": "5dbb179b8851834a1b83c3f9e1a38e6623c3675f0c2cd4d328900f560d1d9f1f",
       "cubo": 21
     },
     {
@@ -1190,7 +1190,7 @@
     },
     {
       "ruta": "docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md",
-      "sha256": "964cf2b6e08966b955c24da02523822b598b51dda8e2268fc883971b3b9b5eb1",
+      "sha256": "643987d2372187e4ec61a0204d1507828cfc4fb59f1a051ddb2669662ba70eeb",
       "cubo": 90
     },
     {
@@ -2405,7 +2405,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "6ad2ff84c044e39fea566c1716edf86afc2dc3ff8aebf598e32f35558633509a",
+      "sha256": "3a717fdd6400817903ca7810fa929d2ce23015763b3eb19b3edb936fc7e44c85",
       "cubo": 76
     },
     {
@@ -4470,7 +4470,7 @@
     },
     {
       "ruta": "docs/operations/second-node.md",
-      "sha256": "b5f87f22c02f9209268d1dab65f554bb8527fefb2e4e8ca705c7d9494268f755",
+      "sha256": "e4fbcc731549dd1fb6578d6d4fc2a206abd8dfe5dbc28ac78a833e6c7b163a70",
       "cubo": 30
     },
     {
@@ -4905,7 +4905,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "08cc653f58aa041afaa36d16538e27d6f8b3e32b6ef3e9ab44912a0b38d102bc",
+      "sha256": "378905be784eb97e3445b5651967dbfc1f9b0dd37b302f16035b1986f8126274",
       "cubo": 28
     },
     {
