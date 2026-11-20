@@ -1,12 +1,41 @@
 # Connecting the second node: a laptop and a Jetson
 
 > **Not executed.** Nothing in this document has been run on a board. It is the procedure the
-> tree supports on 2026-11-19, written so that the first run is a matter of following it and
+> tree supports on 2026-11-20, written so that the first run is a matter of following it and
 > writing down what differs. Every command of the laptop half has been run on the laptop.
 >
 > It replaces `deploy-radxa-jetson.md` and `jetson-formateado.md` for this pair of machines: those
 > were written for another pair, before `hecate-node up` existed, and one of them puts the engine
 > and the node on the same port.
+
+## The day, on one page
+
+State of the tree on 2026-11-20 (version 4.4.0 and what followed it). The ARM64 binary was rebuilt
+from this tree that day; it has never been run.
+
+| # | where | do | it is right when |
+| --- | --- | --- | --- |
+| 1 | laptop | plug it in; `hecate-node check --models-dir <dir> --engine <llama-server>` | no line says `FAIL`, and none says `power … on battery` |
+| 2 | laptop | copy the ARM64 `hecate-node`, a model file and build `llama.cpp` on the board (steps 1 and 2 below) | `~/hecate-node --version` answers on the board |
+| 3 | Jetson | `~/hecate-node check --models-dir ~/models --engine ~/llama.cpp/build/bin/llama-server --ingress-seed http://<laptop-ip>:8080 --token "$TOKEN"` | every line `ok`; the seed line names the laptop's cell |
+| 4 | both | `hecate-node up …` as in step 3 below | each prints `the cell generates tokens_per_second=…` |
+| 5 | either | `hecate-node tissue --node http://<ip>:8080 --token "$TOKEN"` | both cells are listed, each with its model |
+| 6 | either | `hecate-node ask --node http://<ip>:8080 --token "$TOKEN" "…"` | the line under the answer says which cells proposed |
+| 7 | — | stop one cell and ask again (step 5 below) | the other answers |
+
+Three things that are new since this guide was written, and matter on the board:
+
+- **A cell started with `up` reconciles**: when the cells disagree each sees what the others
+  concluded and works the question out once more. It costs more generations; `--tissue choose`
+  is the cheaper mode.
+- **`up` drafts speculatively** when a smaller model of the same series sits beside the cell's
+  model. The engine has to know `--spec-draft-model`; **with an older `llama-server`, or if the
+  engine does not start, pass `--draft none`.**
+- **Start cells with `up`, not `serve`**: `serve` alone keeps an old instruction to the model, in
+  Spanish, and cells started that way answered worse (report §21.2).
+
+What has never been seen and the day will show: anything at all running on ARM64; the speed of a
+cell on the board; discovery and the token across two real machines; what a second machine adds.
 
 ## What has to be true first
 
