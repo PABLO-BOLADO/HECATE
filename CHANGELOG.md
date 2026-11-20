@@ -9,13 +9,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
-### A disagreement is weighed by how sure each cell is for itself
+### Weighing a disagreement by each cell's own sureness: tried, measured, withdrawn
 
-When cells disagree, each voice now weighs its cell's checked competence times how sure the cell
-is of this answer compared with its own last answers. Read over the kept answers of report §18,
-the loss was there and not in who is asked: where exactly one of two cells was right, deferring to
-the better record answered 135 per 200 and taking the surer cell 147, of 169 there were to get.
-Report §20.1 states what an unseen bank has to show.
+Read over kept answers, taking the cell surer of its answer than it usually is settled a
+disagreement between two cells better than deferring to the better record (147 against 135 per
+200). Through the binary, on an unseen bank and four cells, it did nothing: 146 against 151 asking
+every cell, 133 against 132 asking only what is needed (23 tasks gained and 27 lost in all). The
+change was withdrawn, as its own pre-declared rule required. What the run found instead: when the
+tissue has to choose between disagreeing voices it is right about half the time with either rule
+(report §20).
 
 ## [4.4.0] - 2026-11-20
 

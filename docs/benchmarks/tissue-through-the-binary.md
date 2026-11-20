@@ -1126,3 +1126,56 @@ the development bank with their answers:
    done with the answers, not in how many are asked for.
 4. If a `-sure` door answers five or more fewer than its `-before` door, weighing by sureness is
    withdrawn.
+
+### 20.2 What it showed: nothing, and it was withdrawn
+
+Asked once, 200 tasks, every answer checked, in two passes of two doors so that the cells on the
+processor were not starved (`examples/tissue-runs/test-7-sure-all.json`,
+`test-7-sure-needed.json`). A first attempt with the four doors at once was stopped during the
+warm-up; a second was stopped after some twenty questions, unread, because the machine was running
+on its battery with the processor held back; what is reported is the third, complete, on mains.
+
+| | right, of 200 | generations |
+| --- | --- | --- |
+| `llama-3.2-3b` alone | 134 | 200 |
+| `qwen2.5-3b` alone | 145 | 200 |
+| `qwen2.5-coder-1.5b` alone | 84 | 200 |
+| `granite-3.0-3b-a800m` alone | 84 | 200 |
+| at least one of the four | **182** | — |
+| `all-before` | **151** | 524 |
+| `all-sure` | 146 | 529 |
+| `needed-before` | 132 | 445 |
+| `needed-sure` | 133 | 441 |
+
+| what was written before | what happened |
+| --- | --- |
+| 1 · `all-sure` answers 5 to 12 more than `all-before` | **refuted**: five fewer (13 gained, 18 lost, p = 0,47) |
+| 2 · `needed-sure` answers more than `needed-before` | one more (10 gained, 9 lost, p = 1,0): nothing |
+| 3 · no more generations | held: 529 against 524, 441 against 445 |
+| 4 · five or more fewer in a `-sure` door withdraws it | **reached, at the limit**: `all-sure` is five under `all-before` |
+
+Over the two doors together: 23 tasks gained, 27 lost. **Weighing a disagreement by how sure each
+cell is for itself does nothing that this bank can see, and it is withdrawn**: `choose` is as it
+was.
+
+**Why the replay was wrong.** Section 20.1 replayed two cells and asked which of the two to
+believe. Through the binary four cells propose, a disagreement calls the reserve, and the choice is
+between groups of voices. What a figure computed over stored answers promised did not survive the
+product; the vision's rule for judging work says exactly that, and this is the second time in this
+report that it had to be learnt (section 14 was the first).
+
+**What the run does say.** When the cells disagree and the tissue has to choose, it chooses right
+about half the time, with either rule:
+
+| | chosen | right among them |
+| --- | --- | --- |
+| `all-before` | 79 | 41 |
+| `all-sure` | 81 | 42 |
+| `needed-before` | 66 | 28 |
+| `needed-sure` | 61 | 27 |
+
+Where the cells agree, or two families settle it, the tissue is right nearly always. Where it has
+to choose between voices it is tossing a coin, and that is 60 to 80 questions in 200. Neither the
+record of each cell nor its own sureness tells it which voice is right. Asking every cell answered
+151 here, above the best cell alone (145), of 182 the four cells know between them: the 31 that are
+missing are in those chosen answers.
