@@ -760,3 +760,39 @@ the middle of an older bank asked for one-line answers. Asked to work a task out
 never went under 0,731 on 107 agreements: at its default the option does nothing for answers of
 this kind, and a threshold that would do something has to be measured on the kind of answer it
 is used for. Six wrong agreements are few; the direction is clear and the figures are not fine.
+
+## 15. Two cells with a network between them that behaves like one
+
+Everything above crossed the loopback interface: no delay, no loss, a connection that never
+breaks. `scripts/bad-network.py` is a relay that puts back what a network has. One cell is told
+the relay's address as the address of the other, and every byte between them is held 60 ms, give
+or take 40, each way; of what travels back, 8 % is cut half-way and 4 % goes silent for twenty
+seconds and then breaks —a board that hangs, a cable that is pulled—. Two real cells on the
+accelerator, 60 questions each run, every answer checked.
+
+| | every cell asked every question | busy: one cell a question |
+| --- | --- | --- |
+| replies the relay cut | 3 | 3 |
+| replies the relay silenced | 2 | 3 |
+| questions answered | **60 of 60** | **60 of 60** |
+| failures seen by a caller | **none** | **none** |
+| seconds to an answer: median, 95th percentile | 5,4 · 7,5 | 4,6 · 6,9 |
+| slowest answer, as the tissue was before this section | 28,9 s | 27,3 s |
+| slowest answer, now | **10,0 s** | **20,9 s** |
+
+**What it found.** No question was lost in either mode, before or after: a reply that is cut is
+a cell that failed, and the tissue already answered from the cell that was left. What a bad
+network cost was time. A cell that goes silent does not fail, it simply does not answer, and the
+tissue waited for it: twenty seconds here because that is how long the relay kept silent, a
+minute against a board that really hangs.
+
+**What was changed.** A silent cell cannot be told from a slow one by looking at it, but it can
+be compared. Once one cell has answered, the others are waited for three times as long as it
+took and at least ten seconds; a cell asked alone, with nobody to be compared with, is waited
+for three times what it usually takes itself, and then another cell is asked. The slowest answer
+went from 28,9 to 10,0 seconds with every cell asked, and from 27,3 to 20,9 with one: what is
+left of the wait is the patience itself, and a silence of a minute would now cost the same.
+
+**What it is not.** A relay on one machine is not a network: it delays and breaks what crosses
+it, and knows nothing of a radio link, of a router that drops multicast, or of two clocks. It is
+the part of the first day with two machines that could be rehearsed.

@@ -140,6 +140,13 @@ what to do.
 questions, one cell and its engine killed nine seconds in: 64 answers, all right, no failure seen
 by a caller; the slowest took 10,8 s.
 
+**A cell that goes silent is not waited for a minute.** Through a relay that delays every byte
+between two real cells, cuts 8 % of the replies and silences 4 % (`scripts/bad-network.py`), no
+question was lost; what a bad network cost was time, because a silent cell does not fail and the
+tissue waited for it. The others are now waited for three times as long as the first that
+answered took, a cell asked alone three times its own usual pace, and then another is asked.
+The slowest answer fell from 28,9 to 10,0 seconds.
+
 **A review whose result is used.** The review of earlier rounds asked a second cell after
 answering and threw away what it said. Now a cell that was asked alone and whose engine gives a
 low confidence to what it wrote (`--tissue-doubt`, the median of the bank by default) is not left
