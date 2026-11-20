@@ -7,6 +7,16 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
+## [Unreleased]
+
+### A disagreement is weighed by how sure each cell is for itself
+
+When cells disagree, each voice now weighs its cell's checked competence times how sure the cell
+is of this answer compared with its own last answers. Read over the kept answers of report §18,
+the loss was there and not in who is asked: where exactly one of two cells was right, deferring to
+the better record answered 135 per 200 and taking the surer cell 147, of 169 there were to get.
+Report §20.1 states what an unseen bank has to show.
+
 ## [4.4.0] - 2026-11-20
 
 ### A cell decodes speculatively when a small model of its series is beside it

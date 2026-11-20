@@ -1074,3 +1074,55 @@ tokens a second for one caller and 20 % more for four. Three things were learnt 
 with `up` it was seen to start, to draft and to answer; the gain through the tissue, and with the
 other pairs, has not been measured. A model with no smaller model of its series beside it
 (`llama-3.2-3b` here) does not speculate.
+
+## 20. When cells disagree: the one that is surer than it usually is
+
+### 20.1 What was found in answers already kept, and what it has to show
+
+Section 18 left the tissue at 138 of 200 where its cells knew 177 between them. The holder's next
+step was for the tissue to catalogue its models and use the strengths of each. Before building it,
+the kept answers of section 18 were read for where the answers are lost
+(an independent audit of the design by another model asked for exactly this check first).
+
+**It is not who is asked.** A team of the two cells strongest for the kind of task, of different
+families, could reach 167 per 200 if a disagreement were always settled rightly; the same two
+generalists for every question, 169. The catalogue by kind of task changes almost nothing about
+the team in this pool.
+
+**It is what happens when they disagree.** The two generalists gave the same answer on 110 of the
+200 tasks. On 66 exactly one of them was right, and there everything is decided:
+
+| a disagreement between the two is settled by | right, per 200 |
+| --- | --- |
+| the cell right most often (what the tissue did) | 135,0 |
+| the cell measured stronger for that kind of task | 144,3 |
+| the cell surer of this answer than it usually is | 146,6 |
+| both together | 147,7 |
+| always rightly | 169,4 |
+
+(Half of each kind used to measure the cells, the other half to score; 300 splits.) Knowing the
+kind of task needs somebody to say it —`llama-3.2-3b` names the kind of 166 of 200 tasks rightly,
+`qwen2.5-3b` 82, a 0,5B model fewer— and costs a generation. How sure a cell is for itself costs
+nothing, means the same for every model, and is what the doubt rule of section 17 already reads.
+
+Since this commit a voice in a disagreement weighs its cell's checked competence times
+`0,5 + sureness`, where sureness is the share of the cell's own last answers it is surer than.
+
+**What it has to show**, on an eighth bank (`examples/bank-verifiable-test-7.json`, seed 20261126,
+200 tasks, shared with no other), over the pool of section 18, each door first asked 80 tasks of
+the development bank with their answers:
+
+| door | binary | what it does |
+| --- | --- | --- |
+| `all-before` | commit `8bf49de` | every cell asked, a disagreement settled by the record |
+| `all-sure` | this commit | the same, a disagreement weighed by sureness as well |
+| `needed-before` | commit `8bf49de` | only what is needed, settled by the record |
+| `needed-sure` | this commit | only what is needed, weighed by sureness as well |
+
+1. **`all-sure` answers more than `all-before`**, between 5 and 12 tasks more. With gains of that
+   size the sign test on 200 tasks will often not reach 0,05; it is reported whatever it gives.
+2. `needed-sure` answers more than `needed-before`.
+3. Neither `-sure` door pays more generations than its `-before` door: the change is in what is
+   done with the answers, not in how many are asked for.
+4. If a `-sure` door answers five or more fewer than its `-before` door, weighing by sureness is
+   withdrawn.

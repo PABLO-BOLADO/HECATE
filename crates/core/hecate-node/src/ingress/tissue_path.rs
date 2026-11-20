@@ -390,6 +390,23 @@ impl TissueLedger {
         )
     }
 
+    /// Where `confidence` stands among the last answers of `node`, in `[0, 1]`: the share of
+    /// them it is surer than. `None` while there are too few to say. It reads and notes nothing.
+    #[must_use]
+    pub fn sureness_of(&self, node: &str, confidence: f32) -> Option<f32> {
+        let sureness = self
+            .sureness
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let history = sureness.get(node)?;
+        if history.len() < SURENESS_NEEDED {
+            return None;
+        }
+        let below = history.iter().filter(|seen| **seen < confidence).count();
+        #[allow(clippy::cast_precision_loss)]
+        Some(below as f32 / history.len() as f32)
+    }
+
     /// How long a cell asked alone is waited for: several times what it usually takes, and
     /// never less than `least`. A cell with no record yet is given four times `least`: nothing
     /// is known of its pace, and a first answer that is slow is not a silence.
@@ -615,6 +632,7 @@ fn proposals_of(
                     cell: *index,
                     text: conclusion,
                     working,
+                    sureness: None,
                     #[allow(clippy::cast_possible_truncation)]
                     confidence: value
                         .get("confianza")
@@ -1583,6 +1601,16 @@ impl IngressState {
                 let ledger = std::sync::Arc::clone(&self.tissue_ledger);
                 let _ = tokio::task::spawn_blocking(move || ledger.remember()).await;
             }
+        }
+
+        // How sure each cell is of this answer for itself: what a disagreement is weighed by.
+        for proposal in &mut proposals {
+            proposal.sureness = match (proposal.confidence, cells.get(proposal.cell)) {
+                (Some(confidence), Some(cell)) => {
+                    self.tissue_ledger.sureness_of(&cell.node, confidence)
+                }
+                _ => None,
+            };
         }
 
         let reply_of = |cell: usize| {

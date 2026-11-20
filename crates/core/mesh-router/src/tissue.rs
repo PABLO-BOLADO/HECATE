@@ -532,6 +532,10 @@ pub struct Proposal {
     pub text: String,
     /// The engine's own confidence in the answer, in `[0, 1]`, when it reports one.
     pub confidence: Option<f32>,
+    /// Where that confidence stands among the cell's own answers, in `[0, 1]`: `0` its least
+    /// sure, `1` its surest. `None` while the cell has too few answers to say. Unlike the raw
+    /// confidence it means the same for every model.
+    pub sureness: Option<f32>,
     /// How the cell got there, when it showed its working. The synthesizer reads it.
     pub working: Option<String>,
 }
@@ -942,10 +946,11 @@ pub fn split_conclusion(reply: &str) -> (String, Option<String>) {
 /// Chooses one proposal without composing.
 ///
 /// Each group of coinciding proposals weighs the checked competence of the cells behind it, one
-/// voice per model family (the most competent cell of the family speaks for it). A cell that was
-/// never checked counts one half: unknown, not zero. The heaviest group wins and its most
-/// competent member is returned. Between groups of equal weight, the engines' own confidence
-/// decides, and then the order in which the cells were recruited.
+/// voice per model family (the heaviest cell of the family speaks for it), and each voice counts
+/// for more when its cell is surer of this answer than it usually is. A cell that was never
+/// checked counts one half: unknown, not zero. The heaviest group wins and its most competent
+/// member is returned. Between groups of equal weight, the engines' own confidence decides, and
+/// then the order in which the cells were recruited.
 ///
 /// # What this does when the cells disagree
 ///
@@ -955,9 +960,19 @@ pub fn split_conclusion(reply: &str) -> (String, Option<String>) {
 /// without knowing its cells in 36, and the best single cell in 44. The tissue was not composing
 /// badly so much as asking the wrong cell: it did not know which of its cells to trust.
 ///
-/// The engine's confidence is **not** multiplied in. Models of different families report
+/// The engine's raw confidence is **not** multiplied in. Models of different families report
 /// confidences on different scales, and a product would let the most self-assured model outweigh
 /// the one that is most often right.
+///
+/// # What is multiplied in: how sure the cell is for itself
+///
+/// Where a cell's confidence stands among its own answers ([`Proposal::sureness`]) means the same
+/// for every model, and it tells a right answer from a wrong one. Replayed over 200 kept tasks
+/// on which two cells of two families had each answered, with exactly one of them right on 66:
+/// deferring to the cell right most often answered 135 per 200, taking the surer of the two for
+/// itself 147, and 169 was the most there was to get. So a voice weighs its competence times
+/// `0,5 + sureness`: half again when the cell is at its surest, half when it is at its least
+/// sure, and its competence alone when nothing is known of how sure it is.
 #[must_use]
 pub fn choose(cells: &[Cell], proposals: &[Proposal], groups: &[Vec<usize>]) -> Option<usize> {
     let competence = |position: usize| -> f32 {
@@ -985,8 +1000,12 @@ pub fn choose(cells: &[Cell], proposals: &[Proposal], groups: &[Vec<usize>]) -> 
             else {
                 continue;
             };
+            let sure = proposals
+                .get(*position)
+                .and_then(|proposal| proposal.sureness)
+                .map_or(1.0, |sureness| 0.5 + sureness.clamp(0.0, 1.0));
             let voice = by_family.entry(family(&cell.model)).or_insert(0.0);
-            *voice = voice.max(competence(*position));
+            *voice = voice.max(competence(*position) * sure);
         }
         by_family.values().sum()
     };
@@ -1123,8 +1142,76 @@ mod tests {
             cell,
             text: text.to_owned(),
             confidence: None,
+            sureness: None,
             working: None,
         }
+    }
+
+    #[test]
+    fn a_cell_surer_than_usual_outweighs_a_better_record_that_is_unsure() {
+        // Two families that disagree. `b` has the better record; `c` is at its surest and `b` at
+        // its least sure.
+        let cells = [
+            Cell {
+                competence: Some(0.70),
+                ..named("b", "qwen2.5-3b")
+            },
+            Cell {
+                competence: Some(0.65),
+                ..named("c", "llama-3.2-3b")
+            },
+        ];
+        let with = |sure_b: Option<f32>, sure_c: Option<f32>| {
+            let proposals = [
+                Proposal {
+                    sureness: sure_b,
+                    ..proposal(0, "12")
+                },
+                Proposal {
+                    sureness: sure_c,
+                    ..proposal(1, "15")
+                },
+            ];
+            choose(&cells, &proposals, &[vec![0], vec![1]])
+        };
+        assert_eq!(
+            with(None, None),
+            Some(0),
+            "nothing known of sureness: the better record"
+        );
+        assert_eq!(
+            with(Some(0.5), Some(0.5)),
+            Some(0),
+            "both as sure as usual: the better record"
+        );
+        assert_eq!(
+            with(Some(0.05), Some(0.95)),
+            Some(1),
+            "DEAF: the cell with the better record was at its least sure and was still believed"
+        );
+        assert_eq!(with(Some(0.95), Some(0.05)), Some(0));
+        // A record far better is not overturned by sureness alone: 0,9 x 0,5 against 0,2 x 1,5.
+        let far = [
+            Cell {
+                competence: Some(0.90),
+                ..named("b", "qwen2.5-3b")
+            },
+            Cell {
+                competence: Some(0.20),
+                ..named("c", "llama-3.2-3b")
+            },
+        ];
+        let proposals = [
+            Proposal {
+                sureness: Some(0.0),
+                ..proposal(0, "12")
+            },
+            Proposal {
+                sureness: Some(1.0),
+                ..proposal(1, "15")
+            },
+        ];
+        assert_eq!(choose(&far, &proposals, &[vec![0], vec![1]]), Some(0));
     }
 
     fn named(node: &str, model: &str) -> Cell {
