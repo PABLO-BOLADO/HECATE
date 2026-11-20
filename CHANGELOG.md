@@ -140,6 +140,12 @@ what to do.
 questions, one cell and its engine killed nine seconds in: 64 answers, all right, no failure seen
 by a caller; the slowest took 10,8 s.
 
+**A cell doubts when it is less sure than it usually is.** The fixed threshold of
+`--tissue-doubt` fired once in 400 worked answers: each model uses its own stretch of the
+confidence range. The tissue now keeps each cell's last confidences and treats as doubtful an
+answer under the cell's own least sure 30 % (`--tissue-doubt-share`); in the kept answers those
+were wrong twice as often as the rest, for both models.
+
 **A cell that goes silent is not waited for a minute.** Through a relay that delays every byte
 between two real cells, cuts 8 % of the replies and silences 4 % (`scripts/bad-network.py`), no
 question was lost; what a bad network cost was time, because a silent cell does not fail and the

@@ -121,6 +121,10 @@ pub struct TissueLedger {
     pub pace: std::sync::Mutex<std::collections::BTreeMap<String, f64>>,
     /// Cells that were asked alone and said nothing for several times their usual pace.
     pub silent: AtomicU64,
+    /// The confidence each cell's engine gave its last answers, by cell: what "unsure" means
+    /// for that cell. Bounded to [`SURENESS_KEPT`] answers a cell.
+    pub sureness:
+        std::sync::Mutex<std::collections::BTreeMap<String, std::collections::VecDeque<f32>>>,
     /// What is known of each cell from answers that were checked against a reference, by
     /// `(node, model, niche)`. The niche `""` is every task, whatever its niche.
     ///
@@ -146,6 +150,12 @@ struct Asking {
     /// How long a cell asked alone is waited for. `None`: it is not alone.
     alone_for: Option<std::time::Duration>,
 }
+
+/// How many of a cell's last confidences are kept to know what is low for it.
+pub const SURENESS_KEPT: usize = 256;
+
+/// Fewest confidences of a cell before "low for this cell" means anything.
+pub const SURENESS_NEEDED: usize = 20;
 
 /// One request a cell was given alone: counted against the cell until it is dropped.
 struct GivenTo<'a> {
@@ -309,6 +319,42 @@ impl TissueLedger {
         if let Err(error) = written {
             warn!(path = %path.display(), %error, "what the tissue learnt could not be written");
         }
+    }
+
+    /// Whether `confidence` is doubtful **for the cell that gave it**, and notes it.
+    ///
+    /// # Why it is relative to the cell
+    ///
+    /// The engine's confidence in what it wrote is a number between zero and one, and each
+    /// model uses its own stretch of that range: measured on 200 worked tasks, one model's
+    /// right answers had a median of 0,85 and another's of 0,94. A fixed threshold either never
+    /// fires for the second or fires on most of the first. What carries over from model to
+    /// model is the rank: for **both**, the least sure fifth of their own answers were wrong in
+    /// 68 % of the cases, against 32 % and 37 % overall.
+    ///
+    /// So an answer is doubtful when its confidence falls in the cell's own least sure `share`.
+    /// Until the cell has given [`SURENESS_NEEDED`] answers there is nothing to rank against
+    /// and the fixed threshold `absolute` is used.
+    pub fn doubts(&self, node: &str, confidence: f32, share: f64, absolute: f64) -> bool {
+        let mut sureness = self
+            .sureness
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let history = sureness.entry(node.to_owned()).or_default();
+        let doubtful = if share > 0.0 && history.len() >= SURENESS_NEEDED {
+            let mut ordered: Vec<f32> = history.iter().copied().collect();
+            ordered.sort_by(f32::total_cmp);
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let rank = ((ordered.len() as f64 * share) as usize).min(ordered.len() - 1);
+            confidence < ordered[rank]
+        } else {
+            f64::from(confidence) < absolute
+        };
+        if history.len() == SURENESS_KEPT {
+            history.pop_front();
+        }
+        history.push_back(confidence);
+        doubtful
     }
 
     /// How long a cell asked alone is waited for: several times what it usually takes, and
@@ -765,6 +811,7 @@ impl IngressState {
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner),
             "doubt": self.tissue_doubt,
+            "doubt_share": self.tissue_doubt_share,
             "ledger": self.tissue_ledger.to_json(),
             "memory": self
                 .tissue_ledger
@@ -1287,14 +1334,25 @@ impl IngressState {
         // confidence in what it wrote, the second opinion is asked **before** answering, and
         // what it says enters the answer by the same rules as any other proposal.
         let mut doubted = false;
-        if spread
-            && self.tissue_doubt > 0.0
-            && !held.is_empty()
-            && let [only] = proposals.as_slice()
-            && only
-                .confidence
-                .is_some_and(|confidence| f64::from(confidence) < self.tissue_doubt)
-        {
+        // Every confidence a cell gives is noted, so that what is low for it is known when it
+        // matters; the question is only acted on for a cell that was asked alone.
+        let unsure: Vec<bool> = proposals
+            .iter()
+            .map(
+                |proposal| match (proposal.confidence, cells.get(proposal.cell)) {
+                    (Some(confidence), Some(cell)) if self.tissue_doubt > 0.0 => {
+                        self.tissue_ledger.doubts(
+                            &cell.node,
+                            confidence,
+                            self.tissue_doubt_share,
+                            self.tissue_doubt,
+                        )
+                    }
+                    _ => false,
+                },
+            )
+            .collect();
+        if spread && !held.is_empty() && proposals.len() == 1 && unsure.first() == Some(&true) {
             TissueLedger::add(&self.tissue_ledger.doubted, 1);
             doubted = true;
             let extra = self
@@ -1601,6 +1659,41 @@ mod tests {
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
         assert_eq!(published.as_object().map(serde_json::Map::len), Some(15));
+    }
+
+    #[test]
+    fn what_is_doubtful_is_what_is_low_for_the_cell_that_said_it() {
+        let ledger = TissueLedger::default();
+        // Before there is anything to rank against, the fixed threshold decides.
+        assert!(ledger.doubts("timid", 0.60, 0.3, 0.718));
+        assert!(!ledger.doubts("timid", 0.80, 0.3, 0.718));
+        // One cell whose answers run from 0,80 to 0,90, another from 0,90 to 0,99.
+        for step in 0..100_u8 {
+            let _ = ledger.doubts("timid", 0.80 + f32::from(step) * 0.001, 0.3, 0.718);
+            let _ = ledger.doubts("bold", 0.90 + f32::from(step) * 0.0009, 0.3, 0.718);
+        }
+        // 0,82 is among the least sure third of the first cell, and so is 0,91 for the second,
+        // although 0,91 is higher than anything the first ever gave.
+        assert!(ledger.doubts("timid", 0.82, 0.3, 0.718));
+        assert!(!ledger.doubts("timid", 0.88, 0.3, 0.718));
+        assert!(
+            ledger.doubts("bold", 0.91, 0.3, 0.718),
+            "FIXED: a threshold that suits one model never fires for a surer one"
+        );
+        assert!(!ledger.doubts("bold", 0.97, 0.3, 0.718));
+        // A share of zero keeps the fixed threshold, whatever the history.
+        assert!(!ledger.doubts("timid", 0.80, 0.0, 0.718));
+        // The history does not grow without bound.
+        for _ in 0..1000 {
+            let _ = ledger.doubts("timid", 0.85, 0.3, 0.718);
+        }
+        let kept = ledger
+            .sureness
+            .lock()
+            .unwrap()
+            .get("timid")
+            .map_or(0, std::collections::VecDeque::len);
+        assert_eq!(kept, SURENESS_KEPT);
     }
 
     #[test]

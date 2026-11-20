@@ -816,3 +816,67 @@ does. Reading a stream costs about a twentieth of the throughput.
 
 This is one cell answering for itself. An answer that several cells proposed, or that another
 cell serves, still arrives whole, and says so.
+
+## 17. A cell that is less sure than it usually is
+
+### 17.1 What was found in answers already kept
+
+Section 14 ended on a fixed threshold that does nothing. The same 400 kept answers (200 worked
+tasks, two cells, each answer with the confidence its engine gave it) say why, and what does
+work.
+
+| | `llama-3.2-3b` | `qwen2.5-3b` |
+| --- | --- | --- |
+| wrong answers | 74 of 200 | 63 of 200 |
+| confidence, median | 0,85 | 0,94 |
+| answers under the fixed threshold of 0,718 | 1 | 0 |
+
+Each model uses its own stretch of the range: a threshold that suits one never fires for the
+other. What carries over is the **rank within the cell**. The rule that was built keeps each
+cell's last 256 confidences and calls an answer doubtful when it falls under the cell's own
+least sure 30 % (`--tissue-doubt-share`); until a cell has given 20 answers the fixed threshold
+stands. Replayed over the kept answers in 200 random orders:
+
+| least sure share | answers doubted, of 200 | wrong among the doubted | wrong among the rest |
+| --- | --- | --- | --- |
+| 20 %, `llama-3.2-3b` | 37 | 67 % | 30 % |
+| 20 %, `qwen2.5-3b` | 37 | 67 % | 24 % |
+| 30 %, `llama-3.2-3b` | 55 | 61 % | 28 % |
+| 30 %, `qwen2.5-3b` | 55 | 58 % | 21 % |
+
+A doubted answer is wrong twice as often as the others, for both models, with one number
+that was not tuned for either.
+
+**Two things the replay also says, against the rule.** Asked in the order of the bank, one
+family after another, the rule doubts 97 and 94 answers, not 55: what is low is read from the
+last answers, and a run of easy questions followed by a run of hard ones looks like a cell
+losing its nerve. And knowing that an answer is doubtful is not having a better one. With only
+the other small cell to ask, the replay gains two answers in 200 for a quarter more work: the
+second cell is wrong on many of the same questions.
+
+### 17.2 What it has to show, written before it is asked
+
+A fifth bank, `examples/bank-verifiable-test-5.json` (seed 20261124, 200 tasks, none shared
+with the other five), not looked at. Two local cells and, at two of the doors, MiniMax-M3 held
+in reserve. Every door is a busy tissue (`--tissue-spread-after 0`) except the last. Each door
+is first asked 80 tasks of the development bank with their answers, as a tissue that has been
+running would have been; the questions are asked in a drawn order, by `scripts/measure-doubt.py`.
+
+| door | what it does |
+| --- | --- |
+| `alone` | one cell a question, never a second opinion (`--tissue-doubt 0`) |
+| `doubt` | one cell a question; the other local cell when it is less sure than usual |
+| `doubt-reserve` | the same, and the reserve when the two local cells then disagree |
+| `full-reserve` | every local cell every question, the reserve when they disagree (section 12) |
+
+What the replay of 17.1 predicts on the development bank: `alone` 131, `doubt` 134,
+`doubt-reserve` 162 with the remote cell asked on 41 questions and 1,27 local generations a
+question, `full-reserve` 194 with the remote cell asked on 98 and two local generations.
+
+1. **`doubt-reserve` answers more than `alone`**, by fifteen tasks or more, exact sign test
+   under 0,01. If it does not beat `alone` at 0,05, the rule is refuted and its default goes
+   back to off.
+2. `doubt` against `alone`: no difference that the sign test tells from chance is expected.
+3. A second cell is asked on 20 % to 40 % of the questions; the remote cell on 12 % to 30 %.
+4. `full-reserve` answers more than `doubt-reserve`, and asks the remote cell about twice as
+   often.

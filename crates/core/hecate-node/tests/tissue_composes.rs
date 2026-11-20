@@ -966,6 +966,101 @@ async fn a_cell_asked_alone_that_doubts_its_answer_is_not_left_alone() {
     );
 }
 
+/// A fake cell whose engine is always fairly sure, and once, after twenty answers, a little
+/// less so than it usually is: still far above any fixed threshold.
+async fn cell_that_is_sure_by_habit() -> ServidorFalso {
+    let answered = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
+    bis_comun::servidor_falso_programable(
+        false,
+        std::sync::Arc::new(move |path, _| {
+            // Only what it is asked to answer counts as a turn, not the looks at its health.
+            let turn = if path.starts_with("/v1/completions") {
+                answered.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
+            } else {
+                0
+            };
+            let confidence = match turn {
+                0..=19 => 0.92 + f64::from(turn) * 0.003,
+                20 => 0.90,
+                _ => 0.99,
+            };
+            serde_json::json!({
+                "text": "42", "backend": "mock", "model_id": "m", "served_by": "peer",
+                "served_by_local": true, "mode": "normal", "expert": "peer",
+                "estimated_latency_ms": 1.0, "latency_ms": 1.0, "tokens": 1,
+                "forwarded": false, "routing_note": "fake", "confianza": confidence,
+            })
+        }),
+    )
+    .await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_doubts_when_it_is_less_sure_than_it_usually_is() {
+    let habitual = cell_that_is_sure_by_habit().await;
+    let other = cell_that_is_sure("42", 0.99).await;
+    let semilla_b = format!("b=http://{},llama-3.2-3b", habitual.direccion);
+    let semilla_c = format!("c=http://{},qwen2.5-3b", other.direccion);
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-spread-after",
+            "0",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &semilla_b,
+            "--ingress-seed",
+            &semilla_c,
+        ],
+        &[],
+    )
+    .await;
+    let asked = |fake: &ServidorFalso| fake.cuerpos("/v1/completions").len();
+    let mut doubted_at = Vec::new();
+    for _ in 0..80 {
+        let before = asked(&habitual);
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        if valor["tissue"]["doubted"] == serde_json::json!(true) {
+            doubted_at.push(before);
+        }
+        if asked(&habitual) > 24 {
+            break;
+        }
+    }
+    assert!(
+        asked(&habitual) > 24,
+        "the cell was given its share of turns"
+    );
+    assert_eq!(
+        doubted_at,
+        vec![20],
+        "DEAF: 0,90 is above the fixed threshold and below what this cell usually gives; it is \
+         the only answer that should have been doubted"
+    );
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["doubted"],
+        serde_json::json!(1),
+        "{informe}"
+    );
+    assert_eq!(
+        informe["tissue"]["composition"]["doubt_share"],
+        serde_json::json!(0.3),
+        "{informe}"
+    );
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn what_one_door_learnt_of_the_cells_is_known_at_another_door() {
     let twelve = servidor_falso_que_contesta("b", false, "12".to_owned()).await;

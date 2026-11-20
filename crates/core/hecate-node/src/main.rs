@@ -284,6 +284,8 @@ OPCIONES DE `serve`:
   --tissue-patience-ms <ms>  Lo mínimo que el tejido espera a las células que no han contestado
                           una vez que otra lo ha hecho (10000). Espera hasta tres veces lo que
                           tardó la primera, y nunca menos que esto
+  --tissue-doubt-share <f>  Qué parte de las respuestas de una célula cuenta como dudosa: las
+                          menos seguras de las suyas (0.3). Con 0 sólo vale el umbral fijo
   --tissue-doubt <f>      Confianza por debajo de la cual una célula preguntada sola no se queda
                           sola: se pregunta también a las demás (0.718; 0 lo apaga)
   --tissue-memory <fich>  Dónde guarda el tejido lo que aprende de sus células (las respuestas
@@ -1292,6 +1294,15 @@ async fn serve(args: &[String]) -> CliResult {
                             format!("--tissue-patience-ms has to be positive, not {raw:?}")
                         })?,
                 );
+            }
+            if let Some(raw) = value(args, "--tissue-doubt-share") {
+                ingress_config.tissue_doubt_share = raw
+                    .parse::<f64>()
+                    .ok()
+                    .filter(|share| (0.0..1.0).contains(share))
+                    .ok_or_else(|| {
+                        format!("--tissue-doubt-share has to be in [0, 1), not {raw:?}")
+                    })?;
             }
             if let Some(raw) = value(args, "--tissue-doubt") {
                 ingress_config.tissue_doubt = raw
