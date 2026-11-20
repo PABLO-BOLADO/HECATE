@@ -144,7 +144,12 @@ by a caller; the slowest took 10,8 s.
 `--tissue-doubt` fired once in 400 worked answers: each model uses its own stretch of the
 confidence range. The tissue now keeps each cell's last confidences and treats as doubtful an
 answer under the cell's own least sure 30 % (`--tissue-doubt-share`); in the kept answers those
-were wrong twice as often as the rest, for both models.
+were wrong twice as often as the rest, for both models. On a bank that had not been looked
+at, with a strong cell in reserve, a busy tissue that does this answered 163 of 200 against 144
+left alone (p = 0,0005), asking the remote cell on 17 % of the questions; all four predictions
+written beforehand held. With only one other small cell to ask it gained nothing, so a second
+opinion is now asked for only when two more voices are left. `/health` publishes what is low
+for each cell.
 
 **A cell that goes silent is not waited for a minute.** Through a relay that delays every byte
 between two real cells, cuts 8 % of the replies and silences 4 % (`scripts/bad-network.py`), no

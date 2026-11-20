@@ -880,3 +880,62 @@ question, `full-reserve` 194 with the remote cell asked on 98 and two local gene
 3. A second cell is asked on 20 % to 40 % of the questions; the remote cell on 12 % to 30 %.
 4. `full-reserve` answers more than `doubt-reserve`, and asks the remote cell about twice as
    often.
+
+### 17.3 What it showed
+
+Asked once, 200 tasks, every answer checked (`examples/tissue-runs/test-5-doubt.json`).
+
+| | right, of 200 | local generations a question | questions the remote cell was asked |
+| --- | --- | --- | --- |
+| `llama-3.2-3b` by itself | 134 | 1 | — |
+| `qwen2.5-3b` by itself | 139 | 1 | — |
+| `alone` | 144 | 1,02 | — |
+| `doubt` | 139 | 1,38 | — |
+| `doubt-reserve` | **163** | 1,35 | 34 (17 %) |
+| `full-reserve` | **185** | 2 | 85 (42 %) |
+
+| what was written before | what happened |
+| --- | --- |
+| 1 · `doubt-reserve` beats `alone` by fifteen or more, p under 0,01 | **held**: 163 against 144; 24 gained, 5 lost, p = 0,0005 |
+| 2 · `doubt` and `alone` cannot be told apart | **held**: 139 against 144; 9 gained, 14 lost, p = 0,40 |
+| 3 · a second cell asked on 20–40 %, the remote one on 12–30 % | **held**: 33 % and 17 % |
+| 4 · `full-reserve` beats `doubt-reserve`, remote asked about twice as often | **held**: 185 against 163, p = 0,0002; 85 questions against 34 |
+
+The replay of 17.1 had said 162 for `doubt-reserve`. It was 163.
+
+**Where the gain comes from.** `doubt-reserve` doubted 65 answers. On 31 the other local cell
+gave the same answer and that was the end of it: 24 right, where the cell left alone had 22. On
+34 the two disagreed and the remote cell was asked: **32 right, where the cell left alone had
+15.** The doubt does not improve the answer. It finds the questions worth sending out.
+
+**What the doubt is worth as a signal, on a bank it was not built on.** The answers that
+`doubt-reserve` doubted were wrong 43 % of the time when left alone, the others 21 %: twice as
+often, as in the kept answers, with a smaller gap than the 60 % seen there.
+
+**What a second small cell is worth by itself: nothing.** `doubt` paid a third more
+generations than `alone` and answered five fewer, within chance. When the two disagree the
+tissue defers to the cell with the better record, and that is right about as often as the
+first cell was. Since this run the tissue asks for a second opinion only when two more voices
+are left to ask —another cell and somebody to settle it—: with one, a cell that doubts is left
+alone, as `alone` was.
+
+**What it costs to be cheap.** There are now three measured points for two small cells with a
+strong cell behind them:
+
+| | right | local work | sent out |
+| --- | --- | --- | --- |
+| one cell a question | 144 | 1 | nothing |
+| one cell, and more when it doubts | 163 | 1,35 | 17 % |
+| every cell, and the reserve when they disagree | 185 | 2 | 42 % |
+
+A tissue that is busy gives up 22 answers in 200 against one that is not, and keeps 19 of the
+41 that separate it from a cell left alone, for a third more local work and one question in six
+sent out.
+
+**What this run does not say.** The five arms were asked at once, on engines sharing one
+accelerator: cells asked alone went silent past their patience 4 to 9 times a door and were
+replaced, which is why `alone` paid 204 generations and not 200. `alone` answered more than
+either cell by itself (144 against 134 and 139); it is each cell on half of the questions and
+no more than luck is claimed for it. It is one run on one bank. The order of the questions was
+drawn; a caller who sends its hard questions together will see more doubts than these (17.1).
+Three or more local cells without a reserve were not measured.

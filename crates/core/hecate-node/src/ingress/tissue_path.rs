@@ -157,6 +157,19 @@ pub const SURENESS_KEPT: usize = 256;
 /// Fewest confidences of a cell before "low for this cell" means anything.
 pub const SURENESS_NEEDED: usize = 20;
 
+/// The confidence under which an answer falls in the least sure `share` of `history`, once
+/// there is enough of it to say.
+fn low_for(history: &std::collections::VecDeque<f32>, share: f64) -> Option<f32> {
+    if share <= 0.0 || history.len() < SURENESS_NEEDED {
+        return None;
+    }
+    let mut ordered: Vec<f32> = history.iter().copied().collect();
+    ordered.sort_by(f32::total_cmp);
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let rank = ((ordered.len() as f64 * share) as usize).min(ordered.len() - 1);
+    ordered.get(rank).copied()
+}
+
 /// One request a cell was given alone: counted against the cell until it is dropped.
 struct GivenTo<'a> {
     ledger: &'a TissueLedger,
@@ -341,20 +354,38 @@ impl TissueLedger {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let history = sureness.entry(node.to_owned()).or_default();
-        let doubtful = if share > 0.0 && history.len() >= SURENESS_NEEDED {
-            let mut ordered: Vec<f32> = history.iter().copied().collect();
-            ordered.sort_by(f32::total_cmp);
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-            let rank = ((ordered.len() as f64 * share) as usize).min(ordered.len() - 1);
-            confidence < ordered[rank]
-        } else {
-            f64::from(confidence) < absolute
+        let doubtful = match low_for(history, share) {
+            Some(low) => confidence < low,
+            None => f64::from(confidence) < absolute,
         };
         if history.len() == SURENESS_KEPT {
             history.pop_front();
         }
         history.push_back(confidence);
         doubtful
+    }
+
+    /// What is known of each cell's confidence: how many of its answers are kept and under
+    /// what an answer of its is doubtful (`null` while there are too few to say). Published so
+    /// that whoever runs the tissue can see why a cell was or was not left alone.
+    #[must_use]
+    pub fn sureness_to_json(&self, share: f64) -> Value {
+        let sureness = self
+            .sureness
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        Value::Object(
+            sureness
+                .iter()
+                .map(|(node, history)| {
+                    let low = low_for(history, share);
+                    (
+                        node.clone(),
+                        json!({ "answers": history.len(), "doubtful_under": low }),
+                    )
+                })
+                .collect(),
+        )
     }
 
     /// How long a cell asked alone is waited for: several times what it usually takes, and
@@ -812,6 +843,7 @@ impl IngressState {
                 .unwrap_or_else(std::sync::PoisonError::into_inner),
             "doubt": self.tissue_doubt,
             "doubt_share": self.tissue_doubt_share,
+            "sureness": self.tissue_ledger.sureness_to_json(self.tissue_doubt_share),
             "ledger": self.tissue_ledger.to_json(),
             "memory": self
                 .tissue_ledger
@@ -1352,7 +1384,17 @@ impl IngressState {
                 },
             )
             .collect();
-        if spread && !held.is_empty() && proposals.len() == 1 && unsure.first() == Some(&true) {
+        // A second opinion is only worth asking for if a disagreement can then be settled by
+        // somebody: measured on 200 tasks (section 17.3 of the report), a cell that doubted and
+        // had one other small cell to ask got 139 right against 144 left alone, for a third
+        // more work; with a third voice behind them it got 163.
+        let voices_left = recruitment.reserve.len().saturating_sub(called_up.len());
+        if spread
+            && !held.is_empty()
+            && voices_left >= 2
+            && proposals.len() == 1
+            && unsure.first() == Some(&true)
+        {
             TissueLedger::add(&self.tissue_ledger.doubted, 1);
             doubted = true;
             let extra = self
@@ -1681,6 +1723,22 @@ mod tests {
             "FIXED: a threshold that suits one model never fires for a surer one"
         );
         assert!(!ledger.doubts("bold", 0.97, 0.3, 0.718));
+        // What is low for each cell is published.
+        let published = ledger.sureness_to_json(0.3);
+        assert!(
+            published["timid"]["doubtful_under"]
+                .as_f64()
+                .is_some_and(|low| low < 0.85)
+        );
+        assert!(
+            published["bold"]["doubtful_under"]
+                .as_f64()
+                .is_some_and(|low| low > 0.9)
+        );
+        assert_eq!(
+            ledger.sureness_to_json(0.0)["bold"]["doubtful_under"],
+            Value::Null
+        );
         // A share of zero keeps the fixed threshold, whatever the history.
         assert!(!ledger.doubts("timid", 0.80, 0.0, 0.718));
         // The history does not grow without bound.

@@ -134,7 +134,7 @@ a few seconds `hecate-node tissue` lists it.
 | `--engine-slots <n>` | answers the engine generates at once (4 by default, each with the whole context). On the laptop: one slot 70 requests a minute, four 150, eight 220. A board short of memory may want 1 or 2 |
 | `--tissue-spread-after <n>` | beyond `n` requests in hand, each new one goes to one cell in turn: the two machines then add their capacity instead of both answering everything |
 | `--tissue-doubt <f>` | a cell asked alone whose engine gives its answer a low confidence makes the tissue ask the other too (0,718 by default; 0 turns it off) |
-| `--tissue-doubt-share <f>` | in a busy tissue, the share of a cell's own answers after which another cell is asked too: its least sure ones (0.3). `0`: only the fixed threshold of `--tissue-doubt` |
+| `--tissue-doubt-share <f>` | in a busy tissue, the share of a cell's own answers after which another cell is asked too: its least sure ones (0.3). Only when two more cells are left to ask: with one, nobody could settle a disagreement. `0`: only the fixed threshold of `--tissue-doubt` |
 | `--tissue-patience-ms <ms>` | the least the tissue waits for a cell that has not answered once another has (10 000). A board that hangs is not waited for a minute |
 | `--role reserve` | a cell that is asked only when the others do not agree or one fails. It is the role for the stronger or the dearer cell |
 | `--tissue-memory <file>` | where what was learnt of the cells is kept (`up` sets it under `~/.hecate/`) |
