@@ -196,6 +196,9 @@ def main() -> int:
             "served_by": reply.get("served_by"),
             "composition": report.get("composition"),
             "doubted": bool(report.get("doubted")),
+            "niche": report.get("niche"),
+            "niche_by": report.get("niche_by"),
+            "held_back": report.get("held_back"),
             "generations": int(report.get("generations", 1 if status == 200 else 0)),
         }
 

@@ -939,3 +939,47 @@ either cell by itself (144 against 134 and 139); it is each cell on half of the 
 no more than luck is claimed for it. It is one run on one bank. The order of the questions was
 drawn; a caller who sends its hard questions together will see more doubts than these (17.1).
 Three or more local cells without a reserve were not measured.
+
+## 18. Activating only what a question needs
+
+The vision's point 12: the tissue activates only the experts and models each question needs,
+without asking all of them and without duplicating them. Since commit `54b11d8` a question in a
+specialist's niche goes to that specialist, the generalists wait behind it, and otherwise one cell
+of each model family proposes; the cells held are called when the one that answered doubts, when
+the active cells cannot settle it, or when one fails. Since `8bf49de` the tissue's fastest cell
+says what kind of question it is, among the niches its specialists declare.
+
+### 18.1 What it has to show, written before it is asked
+
+A seventh bank, `examples/bank-verifiable-test-6.json` (seed 20261125, 200 tasks, none shared with
+the other six), not looked at. A varied pool on this machine:
+
+| cell | model | type | role | where |
+| --- | --- | --- | --- | --- |
+| `llama` | `llama-3.2-3b` | dense | multipotential | accelerator |
+| `qwen` | `qwen2.5-3b` | dense | multipotential | accelerator |
+| `coder` | `qwen2.5-coder-1.5b` | dense, code | `specialist:code` | CPU |
+| `granite` | `granite-3.0-3b-a800m` | MoE | `specialist:math` | CPU |
+| the door | `qwen2.5-0.5b` | dense, small | reserve; the fastest cell, asked for the kind | CPU |
+
+Three doors over the same cells, each first asked 80 tasks of the development bank with their
+answers, then the 200 tasks in a drawn order (`scripts/measure-doubt.py`):
+
+| door | what it does |
+| --- | --- |
+| `all` | every cell that qualifies proposes (`--tissue-activate all`), kind by keywords |
+| `needed-words` | only what the question needs, kind by keywords |
+| `needed-cell` | only what the question needs, kind said by the fastest cell |
+
+Each cell is also asked alone, as the reference for how much the tissue shows.
+
+1. **`needed-words` pays at least a quarter fewer generations a question than `all`.**
+2. **Right answers, `needed-words` against `all`:** no direction is predicted. Reported with the
+   paired sign test. If `needed-words` answers five or more fewer at p < 0,05, that is a defect of
+   the activation against the vision's point 10 (adding a cell, or holding one, must not make the
+   tissue worse); it is published and is the next thing to work on, and the default is kept until
+   the holder decides.
+3. **The kind said by the fastest cell agrees more often than the keywords** with what the bank's
+   families are (`code_trace` is code; `arithmetic`, `number_theory` and `word_problem` are math;
+   the rest general), at the price of one generation a question.
+4. `needed-cell` answers at least as many as `needed-words`; no size is predicted.
