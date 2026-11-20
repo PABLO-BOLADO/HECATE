@@ -9,6 +9,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Cells that disagree look again, and a working without its last line keeps its voice
+
+`--tissue reconcile`: when the cells disagree and nothing settles it, each is shown what all of
+them concluded and works the question out once more; if they then agree, that is the answer. A
+long working that never wrote its final `Answer:` line now concludes on its last line, instead of
+being compared whole with the other cells' answers and matching none. Report §21.1 states what an
+unseen bank has to show, and records that every earlier measurement started its cells with the old
+Spanish instruction of `serve` and not with the one `up` gives a cell.
+
 ### Weighing a disagreement by each cell's own sureness: tried, measured, withdrawn
 
 Read over kept answers, taking the cell surer of its answer than it usually is settled a

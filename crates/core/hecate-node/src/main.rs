@@ -275,7 +275,9 @@ OPCIONES DE `serve`:
                           por omisión), `choose` (proponen todas las células reclutadas y, si
                           discrepan, se elige por competencia medida y confianza) o `synthesize`
                           (si discrepan, la célula mejor situada compone una respuesta con todas
-                          las propuestas). El coste en generaciones se publica en la respuesta
+                          las propuestas) o `reconcile` (si discrepan, cada célula ve lo que
+                          concluyeron las demás y lo resuelve una vez más; si entonces coinciden,
+                          esa es la respuesta). El coste en generaciones se publica en la respuesta
   --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
                           no un límite del tejido)
   --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)

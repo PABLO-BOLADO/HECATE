@@ -49,10 +49,14 @@ pub enum TissueMode {
     Choose,
     /// The recruited cells propose; when they disagree, the best-placed cell composes.
     Synthesize,
+    /// The recruited cells propose; when they disagree, every one of them is shown what the
+    /// others concluded and works the question out once more. If they then agree, or two
+    /// families do, that is the answer; otherwise one of the first proposals is chosen.
+    Reconcile,
 }
 
 impl TissueMode {
-    /// Parses `off`, `choose` or `synthesize`.
+    /// Parses `off`, `choose`, `synthesize` or `reconcile`.
     ///
     /// # Errors
     /// A sentence for the operator when the text is none of the three.
@@ -61,8 +65,9 @@ impl TissueMode {
             "off" => Ok(Self::Off),
             "choose" => Ok(Self::Choose),
             "synthesize" | "synthesise" => Ok(Self::Synthesize),
+            "reconcile" => Ok(Self::Reconcile),
             other => Err(format!(
-                "--tissue {other:?} is not a mode: use `off`, `choose` or `synthesize`"
+                "--tissue {other:?} is not a mode: use `off`, `choose`, `synthesize` or `reconcile`"
             )),
         }
     }
@@ -74,6 +79,7 @@ impl TissueMode {
             Self::Off => "off",
             Self::Choose => "choose",
             Self::Synthesize => "synthesize",
+            Self::Reconcile => "reconcile",
         }
     }
 }
@@ -89,6 +95,8 @@ pub struct TissueLedger {
     pub majority: AtomicU64,
     /// Answered by a cell that composed the proposals.
     pub synthesized: AtomicU64,
+    /// Answered after the cells that disagreed saw each other's conclusions and came to agree.
+    pub reconciled: AtomicU64,
     /// Answered by choosing one proposal by weight.
     pub chosen: AtomicU64,
     /// Answered by the only cell that produced text.
@@ -537,6 +545,7 @@ impl TissueLedger {
             "unanimous": read(&self.unanimous),
             "majority": read(&self.majority),
             "synthesized": read(&self.synthesized),
+            "reconciled": read(&self.reconciled),
             "chosen": read(&self.chosen),
             "single_survivor": read(&self.single_survivor),
             "unanswered": read(&self.unanswered),
@@ -1680,7 +1689,74 @@ impl IngressState {
                         );
                     }
                 }
-                let outcome = if composed.is_some() {
+                // Reconciling: the cells that disagreed are each shown every conclusion and
+                // work the question out once more. It is mutual correction, not a judge: no
+                // cell is put above the others, and what counts is whether they then agree.
+                let mut reconciled: Option<(u16, Value)> = None;
+                if self.tissue == TissueMode::Reconcile && wanted.is_none() {
+                    let task = tissue::synthesis_prompt(&request.prompt, &proposals, &divided);
+                    let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
+                    for proposal in &proposals {
+                        if let Some(selection) = selections.get(proposal.cell) {
+                            pending.push((
+                                proposal.cell,
+                                Box::pin(self.ask_to_synthesize(
+                                    &task,
+                                    &request.images,
+                                    selection,
+                                    self.max_tokens_cap,
+                                    started,
+                                )),
+                            ));
+                        }
+                    }
+                    let mut second: Vec<(usize, u16, Value)> = Vec::new();
+                    loop {
+                        let Some((index, (status, value), rest)) = race_first(pending).await else {
+                            break;
+                        };
+                        second.push((index, status, value));
+                        pending = rest;
+                    }
+                    generations += second.len();
+                    let revised: Vec<Proposal> = second
+                        .iter()
+                        .filter_map(|(index, status, value)| {
+                            text_of(*status, value).map(|text| {
+                                let (conclusion, working) = tissue::split_conclusion(text);
+                                Proposal {
+                                    cell: *index,
+                                    text: conclusion,
+                                    working,
+                                    confidence: None,
+                                }
+                            })
+                        })
+                        .collect();
+                    // One voice that came back is not an agreement.
+                    let agreed = match tissue::agreement(&revised) {
+                        Agreement::Unanimous(position) if revised.len() > 1 => Some(position),
+                        Agreement::Divided(again) => tissue::settled(&cells, &revised, &again)
+                            .and_then(|group| again.get(group))
+                            .and_then(|members| members.first().copied()),
+                        _ => None,
+                    };
+                    if let Some(proposal) = agreed.and_then(|position| revised.get(position))
+                        && let Some((_, status, value)) =
+                            second.iter().find(|(index, ..)| *index == proposal.cell)
+                    {
+                        let mut value = value.clone();
+                        if let Some(map) = value.as_object_mut() {
+                            map.insert("text".to_owned(), json!(proposal.text));
+                        }
+                        reasoning.clone_from(&proposal.working);
+                        reconciled = Some((*status, value));
+                    }
+                }
+                let outcome = if reconciled.is_some() {
+                    TissueLedger::add(&self.tissue_ledger.reconciled, 1);
+                    ("reconciled", reconciled)
+                } else if composed.is_some() {
                     TissueLedger::add(&self.tissue_ledger.synthesized, 1);
                     ("synthesized", composed)
                 } else {
@@ -1809,7 +1885,12 @@ mod tests {
 
     #[test]
     fn the_mode_survives_its_own_name_and_refuses_anything_else() {
-        for mode in [TissueMode::Off, TissueMode::Choose, TissueMode::Synthesize] {
+        for mode in [
+            TissueMode::Off,
+            TissueMode::Choose,
+            TissueMode::Synthesize,
+            TissueMode::Reconcile,
+        ] {
             assert_eq!(TissueMode::parse(mode.label()), Ok(mode));
         }
         assert_eq!(
@@ -1837,7 +1918,7 @@ mod tests {
         assert_eq!(published["requests"], json!(3));
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(16));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(17));
     }
 
     #[test]

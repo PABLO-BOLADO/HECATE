@@ -1194,3 +1194,40 @@ a capacity of the tissue: it counts a cell as right without anybody knowing whic
   generalists were right alone, the tissue was right on 9.
 - The code cell and `qwen2.5-3b` are one family and count as one voice, so their agreement never
   settles an answer.
+
+## 21. The lost voices, and cells that look again when they disagree
+
+### 21.1 What changed, and what it has to show, written before it is asked
+
+Section 20 left three defects and one fact: when the tissue has to choose between disagreeing
+voices it is right about half the time. Three things change before the next run.
+
+1. **The cells are started as the product starts them.** Every measurement of this report started
+   its cells with `serve`, whose default instruction to the model is the one of the old generation
+   contract, in Spanish; `hecate-node up`, which is how a cell is started for use, tells the model
+   to answer in the language of the question. Asked in English under a Spanish instruction, cells
+   often worked the task out in Spanish and never wrote the final `Answer:` line. From here on the
+   cells of a measurement carry the instruction of `up`.
+2. **A long working without its final line concludes on its last line.** Before, the whole working
+   was compared with the other cells' one-word answers, matched none, and the voice was lost.
+3. **`--tissue reconcile`.** When the cells disagree and nothing settles it, each of them is shown
+   what all of them concluded and works the question out once more. If they then agree, or two
+   families do, that is the answer; otherwise the tissue chooses among the first proposals as
+   before. No cell is put above the others: it is the mutual correction the vision's point 14
+   calls the interstice, and it is not a figure computed over stored answers.
+
+**The run.** A ninth bank, `examples/bank-verifiable-test-8.json` (seed 20261127, 200 tasks, shared
+with no other), the pool of section 18, every door asking every cell, each first asked 80 tasks of
+the development bank with their answers. Two passes over the same tasks in the same order:
+
+| pass | cells | door |
+| --- | --- | --- |
+| 1 | started as before (binary of commit `8bf49de`, the old instruction) | `before`: disagreement chosen by record |
+| 2 | this commit, the instruction of `up` | `fixed`: the same rule; and `reconcile` |
+
+1. **`fixed` answers at least as many as `before`.** No size is predicted; the cells alone are
+   reported under both instructions, because the instruction changes them too.
+2. **`reconcile` answers more than `fixed`.** If it answers five or more fewer, it is not adopted.
+3. **Of the disagreements that are reconciled, more than half are right** — more than the coin of
+   section 20. Reported with how many disagreements were reconciled at all.
+4. `reconcile` pays more generations than `fixed`; how many is reported, not predicted.

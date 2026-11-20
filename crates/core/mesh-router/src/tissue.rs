@@ -914,18 +914,37 @@ pub fn synthesis_prompt(question: &str, proposals: &[Proposal], groups: &[Vec<us
     prompt
 }
 
+/// More words than this, without the answer marker, and a reply is read as a working whose
+/// last line concludes it ([`split_conclusion`]).
+pub const WORDS_OF_A_BARE_ANSWER: usize = 40;
+
 /// Splits what a synthesizer wrote into its conclusion and its working.
 ///
 /// Returns `(answer, working)`. The answer is what follows the **last** [`ANSWER_MARKER`]; the
-/// working is everything before it, or `None` if there was none. A reply without the marker is
-/// returned whole as the answer: the model did not follow the form, and guessing where its
-/// conclusion starts would be inventing one.
+/// working is everything before it, or `None` if there was none.
+///
+/// A short reply without the marker is returned whole as the answer. A **long** one without it
+/// is a working whose author forgot the form, and its last line is taken as what it concludes:
+/// measured on 200 tasks through the binary, a cell left its final line out in 15 to 20 of its
+/// answers, the whole working was then compared with the other cells' one-word answers, it
+/// matched none, and the cell's voice was lost although it had the same answer. The last line of
+/// a working is where it concludes; a reply cut short before concluding ends in something that
+/// agrees with nobody, which is what it should do.
 #[must_use]
 pub fn split_conclusion(reply: &str) -> (String, Option<String>) {
     let lower = reply.to_ascii_lowercase();
     let marker = ANSWER_MARKER.to_ascii_lowercase();
     let Some(at) = lower.rfind(&marker) else {
-        return (reply.trim().to_owned(), None);
+        let whole = reply.trim();
+        if whole.split_whitespace().count() > WORDS_OF_A_BARE_ANSWER
+            && let Some((before, last)) = whole.rsplit_once('\n')
+        {
+            let last = last.trim_matches(|c: char| c == '*' || c == '`' || c.is_whitespace());
+            if !last.is_empty() {
+                return (last.to_owned(), Some(before.trim().to_owned()));
+            }
+        }
+        return (whole.to_owned(), None);
     };
     let answer = reply[at + marker.len()..]
         .trim_matches(|c: char| c == '*' || c == '`' || c.is_whitespace());
@@ -1112,6 +1131,31 @@ mod tests {
         let one_family = recruit(&kin, None, &needed);
         assert_eq!(one_family.proposers, vec![0, 2]);
         assert_eq!(one_family.held, vec![1]);
+    }
+
+    #[test]
+    fn a_long_working_without_its_marker_concludes_on_its_last_line() {
+        let working = format!(
+            "{}\nPor lo tanto, el código imprime 43.",
+            "Primero se filtra la lista y quedan los pares. ".repeat(12)
+        );
+        let (answer, rest) = split_conclusion(&working);
+        assert_eq!(answer, "Por lo tanto, el código imprime 43.");
+        assert!(rest.is_some_and(|rest| rest.starts_with("Primero")));
+        assert!(
+            same_answer(&answer, "43"),
+            "VOICE LOST: a cell that concluded 43 without the marker agreed with nobody"
+        );
+        // A short reply without the marker is still the answer, whole.
+        assert_eq!(
+            split_conclusion("It is 43.\nI am sure."),
+            ("It is 43.\nI am sure.".to_owned(), None)
+        );
+        // A long reply on one line has no last line to take.
+        let one_line = "word ".repeat(60);
+        assert_eq!(split_conclusion(&one_line).1, None);
+        // With the marker nothing changes.
+        assert_eq!(split_conclusion(&format!("{working}\nAnswer: 44")).0, "44");
     }
 
     fn specialist(node: &str, niche: &str) -> Cell {

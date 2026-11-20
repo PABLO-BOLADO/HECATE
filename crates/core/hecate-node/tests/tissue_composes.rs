@@ -1693,3 +1693,132 @@ async fn one_cell_of_each_family_proposes_and_the_kin_waits_until_they_disagree(
         "DUPLICATED: two cells of one family were asked a question two families settled: {valor}"
     );
 }
+
+/// A fake cell that proposes `first`, and, shown what the others concluded, writes `then`.
+async fn cell_that_reconsiders(first: &'static str, then: &'static str) -> ServidorFalso {
+    bis_comun::servidor_falso_programable(
+        false,
+        std::sync::Arc::new(move |_, body| {
+            let text = if body.contains("Candidate") {
+                then
+            } else {
+                first
+            };
+            serde_json::json!({
+                "text": text, "backend": "mock", "model_id": "m", "served_by": "peer",
+                "served_by_local": true, "mode": "normal", "expert": "peer",
+                "estimated_latency_ms": 1.0, "latency_ms": 1.0, "tokens": 1,
+                "forwarded": false, "routing_note": "fake",
+            })
+        }),
+    )
+    .await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn cells_that_disagree_see_each_others_conclusions_and_come_to_agree() {
+    // `b` says 12 and `c` says 15. Shown both, `b` finds its slip and both conclude 15.
+    let b = cell_that_reconsiders(
+        "12",
+        "I had dropped a term.
+Answer: 15",
+    )
+    .await;
+    let c = cell_that_reconsiders(
+        "15",
+        "Checked both.
+Answer: 15",
+    )
+    .await;
+    let arrancar_con = |modo: &'static str| {
+        let semilla_b = format!("b=http://{},llama-3.2-3b", b.direccion);
+        let semilla_c = format!("c=http://{},qwen2.5-3b", c.direccion);
+        async move {
+            arrancar(
+                "cell-a",
+                "model-a",
+                &[
+                    "--tissue-classify",
+                    "words",
+                    "--tissue",
+                    modo,
+                    "--role",
+                    "specialist:creative",
+                    "--ingress-seed",
+                    &semilla_b,
+                    "--ingress-seed",
+                    &semilla_c,
+                ],
+                &[],
+            )
+            .await
+        }
+    };
+    let nodo = arrancar_con("reconcile").await;
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["tissue"]["composition"],
+        serde_json::json!("reconciled"),
+        "TOSSED A COIN: two cells that would have agreed on a second look were not given one: {valor}"
+    );
+    assert_eq!(valor["text"], serde_json::json!("15"), "{valor}");
+    assert_eq!(
+        valor["tissue"]["generations"],
+        serde_json::json!(4),
+        "two proposals and two second looks: {valor}"
+    );
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["reconciled"],
+        serde_json::json!(1),
+        "{informe}"
+    );
+    drop(nodo);
+
+    // Cells that still disagree after the second look: the tissue chooses, as before.
+    let stubborn_b = cell_that_reconsiders("12", "Answer: 12").await;
+    let stubborn_c = cell_that_reconsiders("15", "Answer: 15").await;
+    let otro = arrancar(
+        "cell-z",
+        "model-z",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "reconcile",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", stubborn_b.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", stubborn_c.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let (estado, valor) = completar(
+        otro.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["tissue"]["composition"],
+        serde_json::json!("chosen"),
+        "{valor}"
+    );
+    assert_eq!(
+        valor["tissue"]["generations"],
+        serde_json::json!(4),
+        "{valor}"
+    );
+}
