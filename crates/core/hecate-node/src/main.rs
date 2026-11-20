@@ -189,6 +189,9 @@ OPTIONS OF `up` (everything else is passed on to `serve`):
   --engine-port <port>    Port of the engine (a free one by default)
   --engine-slots <n>      Answers the engine generates at once, each with the whole context
                           (4; fewer when the model and that many contexts do not fit)
+  --draft <auto|none|file>  The small model that drafts for the cell's model (speculative
+                          decoding): the smallest of the same series beside it, when it fits
+                          (auto), none, or a file
   --cell <kind>           segmentation | concept | action: a model behind the handlers
                           sidecar. remote: a model at a service (with --backend-endpoint,
                           --backend-model and --backend-key-env)

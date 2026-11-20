@@ -1037,3 +1037,40 @@ this evidence: the kind of question goes back to the keywords (`--tissue-classif
 the small cell was worse at it and cost a generation a question; and holding cells stays, because
 it lost no answers that the test can tell from chance and it is the vision's point 12, with the
 loss of eight answers named here as the first thing level 2 has to recover.
+
+## 19. A small model of the same series drafts for the cell's model
+
+The vision's point 15 asks for speculative decoding, and for the accelerator and the processor to
+work at once. `hecate-node up` now looks beside the cell's model for the smallest model of the
+same series (`qwen2.5-0.5b` for `qwen2.5-3b`, `qwen2.5-coder-0.5b` for `qwen2.5-coder-1.5b`) and,
+when it fits, starts the engine with it as a draft: the small model proposes a few tokens and the
+cell's model checks them in one pass. `--draft none` turns it off, `--draft <file>` names one.
+
+Measured at the engine before it was wired (`examples/tissue-runs/speculative-engine.json`): one
+`llama-server`, `qwen2.5-3b` on the accelerator with four slots, 40 worked tasks, greedy.
+
+| draft | tokens a second, one caller | four callers | drafted tokens accepted | right of 40 |
+| --- | --- | --- | --- | --- |
+| none | 68,9 | 170,1 | — | 20 · 21 |
+| given, kind of speculation not said | 70,4 | — | none drafted | 20 |
+| on the accelerator, 3 tokens at a time | **75,6** | **204,3** | 80 % | 21 · 23 |
+| on the accelerator, 8 tokens at a time | 92,3 | 193,8 | 64 % | 19 · 17 |
+| on the processor, 3 tokens at a time | 44,5 | 94,6 | 81 % | 21 · 19 |
+
+**What it shows.** With the draft beside the model on the accelerator the engine writes 10 % more
+tokens a second for one caller and 20 % more for four. Three things were learnt on the way:
+
+- Given only the draft, the engine loads it and does not use it: the kind of speculation has to be
+  said (`--spec-type draft-simple`). `up` says it.
+- **The draft on the processor is slower than no draft at all** (44,5 against 68,9). "The small
+  model on the CPU, the large one on the GPU" does not pay on this machine: the draft goes where
+  the model goes. Using the processor and the accelerator at once has to come from somewhere else
+  (another cell on the processor, as in section 18).
+- The answers are not the same text: about half are worded differently, because the checking pass
+  rounds differently from the pass that writes one token at a time. They are right as often,
+  within what 40 tasks can tell.
+
+**What it is not.** A figure of the engine, on one model pair and 40 tasks. Through a cell started
+with `up` it was seen to start, to draft and to answer; the gain through the tissue, and with the
+other pairs, has not been measured. A model with no smaller model of its series beside it
+(`llama-3.2-3b` here) does not speculate.

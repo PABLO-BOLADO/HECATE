@@ -1,0 +1,76 @@
+{
+ "_about": "one engine (llama-server, qwen2.5-3b on the accelerator, four slots), 40 worked tasks of examples/bank-verifiable.json asked greedy, with and without qwen2.5-0.5b drafting",
+ "machine": "Core Ultra 7 255H, RTX PRO 500 (6 GB)",
+ "rows": [
+  {
+   "draft": "none",
+   "callers": 1,
+   "tokens_per_s": 68.9,
+   "median_answer_s": 3.62,
+   "right_of_40": 20
+  },
+  {
+   "draft": "none",
+   "callers": 4,
+   "tokens_per_s": 170.1,
+   "median_answer_s": 5.42,
+   "right_of_40": 21
+  },
+  {
+   "draft": "given, kind of speculation not said",
+   "callers": 1,
+   "tokens_per_s": 70.4,
+   "median_answer_s": 3.56,
+   "right_of_40": 20,
+   "draft_acceptance": null
+  },
+  {
+   "draft": "accelerator, 3 tokens",
+   "callers": 1,
+   "tokens_per_s": 75.6,
+   "median_answer_s": 3.04,
+   "right_of_40": 21,
+   "draft_acceptance": 0.804
+  },
+  {
+   "draft": "accelerator, 3 tokens",
+   "callers": 4,
+   "tokens_per_s": 204.3,
+   "median_answer_s": 4.46,
+   "right_of_40": 23,
+   "draft_acceptance": 0.806
+  },
+  {
+   "draft": "accelerator, 8 tokens",
+   "callers": 1,
+   "tokens_per_s": 92.3,
+   "median_answer_s": 2.36,
+   "right_of_40": 19,
+   "draft_acceptance": 0.638
+  },
+  {
+   "draft": "accelerator, 8 tokens",
+   "callers": 4,
+   "tokens_per_s": 193.8,
+   "median_answer_s": 4.38,
+   "right_of_40": 17,
+   "draft_acceptance": 0.648
+  },
+  {
+   "draft": "processor, 3 tokens",
+   "callers": 1,
+   "tokens_per_s": 44.5,
+   "median_answer_s": 5.1,
+   "right_of_40": 21,
+   "draft_acceptance": 0.81
+  },
+  {
+   "draft": "processor, 3 tokens",
+   "callers": 4,
+   "tokens_per_s": 94.6,
+   "median_answer_s": 9.72,
+   "right_of_40": 19,
+   "draft_acceptance": 0.805
+  }
+ ]
+}

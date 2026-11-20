@@ -9,6 +9,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### A cell decodes speculatively when a small model of its series is beside it
+
+The vision's point 15. `hecate-node up` looks for the smallest model of the same series as the
+cell's (`qwen2.5-0.5b` for `qwen2.5-3b`) and starts the engine with it as a draft when it fits;
+`--draft none` turns it off. Measured at the engine on 40 worked tasks: 75,6 tokens a second
+against 68,9 for one caller and 204,3 against 170,1 for four, with eight drafted tokens in ten
+accepted and as many right answers. The draft on the processor, with the model on the
+accelerator, was slower than no draft (44,5), so the draft goes where the model goes.
+
 ### The tissue activates only the cells a question needs
 
 The vision's point 12. A question in the niche of a specialist goes to that specialist, and the

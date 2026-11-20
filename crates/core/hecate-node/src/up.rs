@@ -388,8 +388,78 @@ pub fn engine_arguments_with_slots(
     arguments
 }
 
+/// Whether one dash-separated part of a model's name is its size: `3b`, `0.5b`, `135m`.
+fn is_size(part: &str) -> bool {
+    let Some(number) = part.strip_suffix(['b', 'm']) else {
+        return false;
+    };
+    number.starts_with(|c: char| c.is_ascii_digit())
+        && number.chars().all(|c| c.is_ascii_digit() || c == '.')
+}
+
+/// The name of a model without its size: the models of one series share it.
+///
+/// `qwen2.5-3b-instruct` and `qwen2.5-0.5b-instruct` are both `qwen2.5-instruct`;
+/// `qwen2.5-coder-1.5b-instruct` is `qwen2.5-coder-instruct`, another series.
+#[must_use]
+pub fn series(name: &str) -> String {
+    name.split('-')
+        .filter(|part| !is_size(part))
+        .collect::<Vec<_>>()
+        .join("-")
+}
+
+/// The model that drafts for `model` in speculative decoding, among `models`: the smallest of
+/// its own series that is less than half its size.
+///
+/// # Why it exists
+///
+/// The vision asks for speculative decoding and for the GPU and the processor to work at once.
+/// A small model of the same series proposes several tokens and the cell's model checks them in
+/// one pass: what it accepts costs one step of the large model instead of several, and the
+/// answer is the one the large model would have written. It only works when the two models read
+/// and write the same tokens, and a series shares its vocabulary, so the draft is looked for in
+/// the series and nowhere else. No candidate, no speculation: the cell serves as it did.
+#[must_use]
+pub fn draft_for(model: &ModelFile, models: &[ModelFile]) -> Option<ModelFile> {
+    let wanted = series(&model.name);
+    models
+        .iter()
+        .filter(|candidate| candidate.path != model.path)
+        .filter(|candidate| candidate.gib < model.gib / 2.0)
+        .filter(|candidate| series(&candidate.name) == wanted)
+        .min_by(|a, b| a.gib.total_cmp(&b.gib))
+        .cloned()
+}
+
+/// What the engine is told to draft with `draft`, kept where the cell's model is.
+///
+/// The kind of speculation is said: given only the draft, the engine loads it and does not use
+/// it. And the draft goes where the model goes. Measured on this machine with `qwen2.5-3b` on
+/// the accelerator and `qwen2.5-0.5b` drafting (40 worked tasks, greedy): 68,9 tokens a second
+/// without a draft and 75,6 with the draft on the accelerator (170,1 and 204,3 with four
+/// callers; eight drafted tokens in ten accepted), and 44,5 with the draft on the processor,
+/// which is slower than not drafting at all. The answers are worded differently in about half
+/// of the tasks and are right as often (20 and 21 of 40).
+#[must_use]
+pub fn draft_arguments(draft: &Path, placement: Placement) -> Vec<String> {
+    let layers = match placement {
+        Placement::Gpu => "99",
+        Placement::Cpu => "0",
+    };
+    vec![
+        "--spec-draft-model".to_owned(),
+        draft.display().to_string(),
+        "--spec-type".to_owned(),
+        "draft-simple".to_owned(),
+        "--spec-draft-ngl".to_owned(),
+        layers.to_owned(),
+    ]
+}
+
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 9] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 10] = [
+    "--draft",
     "--engine-slots",
     "--cell",
     "--python",
@@ -1126,6 +1196,42 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         info!(projector = %projector.display(), "this cell reads images");
     }
 
+    // The draft for speculative decoding: one the operator names, none, or the smallest model
+    // of the same series beside the cell's model, when it fits in what is left.
+    let draft: Option<PathBuf> = match crate::value(args, "--draft") {
+        Some("none") => None,
+        Some(path) if path != "auto" => {
+            if !Path::new(path).is_file() {
+                return Err(format!("--draft {path}: no such file").into());
+            }
+            Some(PathBuf::from(path))
+        }
+        _ => {
+            let siblings = model.path.parent().map(models_in).unwrap_or_default();
+            draft_for(&model, &siblings).filter(|candidate| {
+                let needed = required_gib_with(&model, slots) + required_gib(candidate);
+                let room = match (placement, accelerator) {
+                    (Placement::Gpu, Accelerator::Dedicated(free)) => free,
+                    _ => hardware.ram_available_gb * share,
+                };
+                let fits = needed <= room;
+                if !fits {
+                    info!(
+                        draft = %candidate.name,
+                        needs_gib = format!("{needed:.1}"),
+                        room_gib = format!("{room:.1}"),
+                        "a draft model exists and does not fit beside the cell's: no speculation"
+                    );
+                }
+                fits
+            })
+            .map(|candidate| candidate.path)
+        }
+    };
+    if let Some(draft) = draft.as_deref() {
+        info!(draft = %draft.display(), "this cell decodes speculatively");
+    }
+
     // The engine.
     let binary = engine_binary(args);
     let port = match crate::value(args, "--engine-port") {
@@ -1145,6 +1251,12 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             projector.as_deref(),
             slots,
         ))
+        .args(
+            draft
+                .as_deref()
+                .map(|draft| draft_arguments(draft, placement))
+                .unwrap_or_default(),
+        )
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -1786,6 +1898,80 @@ mod tests {
         assert!(
             !offline.contains(&"--modality".to_owned()),
             "a text cell declares nothing"
+        );
+    }
+
+    #[test]
+    fn a_draft_is_the_smallest_model_of_the_same_series() {
+        let file = |name: &str, gib: f64| ModelFile {
+            path: PathBuf::from(format!("/m/{name}.gguf")),
+            name: name.to_owned(),
+            gib,
+            shape: None,
+        };
+        assert_eq!(series("qwen2.5-3b-instruct"), "qwen2.5-instruct");
+        assert_eq!(series("qwen2.5-0.5b-instruct"), "qwen2.5-instruct");
+        assert_eq!(
+            series("qwen2.5-coder-1.5b-instruct"),
+            "qwen2.5-coder-instruct"
+        );
+        assert_eq!(series("smollm2-135m-instruct"), "smollm2-instruct");
+        assert_eq!(
+            series("granite-3.0-3b-a800m-instruct"),
+            "granite-3.0-a800m-instruct",
+            "a version and an active size are not a size"
+        );
+        let models = vec![
+            file("qwen2.5-3b-instruct", 2.0),
+            file("qwen2.5-0.5b-instruct", 0.46),
+            file("qwen2.5-coder-0.5b-instruct", 0.46),
+            file("qwen2.5-coder-1.5b-instruct", 1.04),
+            file("llama-3.2-3b-instruct", 1.9),
+            file("smollm2-135m-instruct", 0.1),
+            file("smollm2-360m-instruct", 0.25),
+        ];
+        let draft = |target: &str| {
+            let model = models.iter().find(|model| model.name == target).unwrap();
+            draft_for(model, &models).map(|draft| draft.name)
+        };
+        assert_eq!(
+            draft("qwen2.5-3b-instruct").as_deref(),
+            Some("qwen2.5-0.5b-instruct")
+        );
+        assert_eq!(
+            draft("qwen2.5-coder-1.5b-instruct").as_deref(),
+            Some("qwen2.5-coder-0.5b-instruct"),
+            "the coder's own series, not the general one"
+        );
+        assert_eq!(
+            draft("smollm2-360m-instruct").as_deref(),
+            Some("smollm2-135m-instruct")
+        );
+        assert_eq!(
+            draft("llama-3.2-3b-instruct"),
+            None,
+            "no small llama: no speculation"
+        );
+        assert_eq!(
+            draft("qwen2.5-0.5b-instruct"),
+            None,
+            "nothing smaller in its series"
+        );
+        assert_eq!(
+            draft_arguments(Path::new("/m/d.gguf"), Placement::Gpu),
+            vec![
+                "--spec-draft-model",
+                "/m/d.gguf",
+                "--spec-type",
+                "draft-simple",
+                "--spec-draft-ngl",
+                "99"
+            ],
+            "SILENT: given only the draft, the engine loads it and does not use it"
+        );
+        assert_eq!(
+            draft_arguments(Path::new("/m/d.gguf"), Placement::Cpu)[5],
+            "0"
         );
     }
 }
