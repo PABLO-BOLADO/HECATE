@@ -1231,3 +1231,43 @@ the development bank with their answers. Two passes over the same tasks in the s
 3. **Of the disagreements that are reconciled, more than half are right** — more than the coin of
    section 20. Reported with how many disagreements were reconciled at all.
 4. `reconcile` pays more generations than `fixed`; how many is reported, not predicted.
+
+### 21.2 What it showed
+
+Asked once, 200 tasks, every answer checked, on mains power, two passes over the same tasks
+(`examples/tissue-runs/test-8-before.json`, `test-8-reconcile.json`).
+
+| right, of 200 | pass 1: cells as before | pass 2: cells as `up` starts them |
+| --- | --- | --- |
+| `llama-3.2-3b` alone | 131 | **167** |
+| `qwen2.5-3b` alone | 141 | 150 |
+| `qwen2.5-coder-1.5b` alone | 79 | 80 |
+| `granite-3.0-3b-a800m` alone | 83 | 84 |
+| the tissue, a disagreement chosen by record | 145 (`before`, 525 generations) | 149 (`fixed`, 521) |
+| the tissue, cells that disagree look again | — | **165** (`reconcile`, 717) |
+
+| what was written before | what happened |
+| --- | --- |
+| 1 · `fixed` answers at least as many as `before` | held, by nothing that can be told from chance: 149 against 145 (20 gained, 16 lost, p = 0,62) |
+| 2 · `reconcile` answers more than `fixed` | **held**: 165 against 149; 30 gained, 14 lost, **p = 0,023** |
+| 3 · of the disagreements reconciled, more than half are right | **held**: 27 reconciled, 19 right (70 %); the 39 it still had to choose, 20 right |
+| 4 · `reconcile` pays more generations | 717 against 521: 38 % more, 3,6 a question |
+
+**Cells that disagree and look again come to agree, and are then right seven times in ten.** It is
+the first change to how the tissue composes that passes its own test in this report. Where `fixed`
+had to choose 75 times and was right 31, `reconcile` settled 27 of those by agreement and was left
+with 39 to choose.
+
+**The instruction changed the cells more than anything else did.** Told to answer in the language
+of the question, as `up` tells them, `llama-3.2-3b` alone went from 131 to 167 on the same tasks.
+Every earlier figure of this report for a cell alone, and for the tissue made of them, was taken
+under the old instruction and understates those cells.
+
+**What this run says against the tissue, plainly.** In pass 2 the best cell alone answers 167. The
+tissue that chooses by record answers 149: **eighteen fewer than its best cell**, with every cell
+asked. With reconciliation it answers 165, level with that cell and at 3,6 times the generations.
+When its cells disagree the tissue defers to the cell with the better checked record, and the
+record it learnt in the warm-up still puts `qwen2.5-3b` first although `llama-3.2-3b` is now the
+stronger cell by seventeen answers. That is the vision's point 10 failing in the open —adding
+cells to the best one made it worse— and it is the next thing to work on, before anything else is
+tried on the composition.

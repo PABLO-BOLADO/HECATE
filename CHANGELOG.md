@@ -14,9 +14,13 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 `--tissue reconcile`: when the cells disagree and nothing settles it, each is shown what all of
 them concluded and works the question out once more; if they then agree, that is the answer. A
 long working that never wrote its final `Answer:` line now concludes on its last line, instead of
-being compared whole with the other cells' answers and matching none. Report §21.1 states what an
-unseen bank has to show, and records that every earlier measurement started its cells with the old
-Spanish instruction of `serve` and not with the one `up` gives a cell.
+being compared whole with the other cells' answers and matching none. Measured on an unseen bank
+through the binary (report §21): reconciling answered 165 of 200 against 149 without it (30 gained,
+14 lost, p = 0,023), at 38 % more generations; of 27 disagreements reconciled, 19 were right. Every
+earlier measurement had started its cells with the old Spanish instruction of `serve` and not as
+`up` starts a cell; started as the product, `llama-3.2-3b` alone goes from 131 to 167, above the
+tissue that chooses by record (149) and level with the one that reconciles: the tissue still
+defers to a cell that is no longer its strongest, and that is the next defect to fix.
 
 ### Weighing a disagreement by each cell's own sureness: tried, measured, withdrawn
 
