@@ -1266,3 +1266,115 @@ async fn a_busy_tissue_gives_a_slow_cell_fewer_requests_than_a_fast_one() {
         assert_eq!(estado, 200, "{valor}");
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_that_goes_silent_is_not_waited_for_beyond_the_others_several_times_over() {
+    // One cell answers at once. The other never does: a board that hangs.
+    let quick = servidor_falso_que_contesta("b", false, "42".to_owned()).await;
+    let silent = servidor_falso_que_contesta("c", true, "42".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-patience-ms",
+            "400",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", quick.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", silent.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let started = std::time::Instant::now();
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        Duration::from_secs(20),
+    )
+    .await
+    .expect("HELD: the tissue waited for a cell that had gone silent");
+    let took = started.elapsed();
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(valor["text"], serde_json::json!("42"), "{valor}");
+    assert!(
+        took >= Duration::from_millis(350) && took < Duration::from_secs(5),
+        "it waits a little, and not a minute: {took:?}"
+    );
+    assert_eq!(
+        valor["tissue"]["not_waited_for"],
+        serde_json::json!(1),
+        "{valor}"
+    );
+    assert_eq!(
+        valor["tissue"]["composition"],
+        serde_json::json!("single_survivor"),
+        "{valor}"
+    );
+    assert_eq!(silent.cuerpos("/v1/completions").len(), 1, "it was asked");
+    silent.soltar();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_asked_alone_that_goes_silent_is_replaced_by_another() {
+    let quick = servidor_falso_que_contesta("b", false, "42".to_owned()).await;
+    let silent = servidor_falso_que_contesta("c", true, "42".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-spread-after",
+            "0",
+            "--tissue-patience-ms",
+            "250",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", quick.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", silent.direccion),
+        ],
+        &[],
+    )
+    .await;
+    // Enough questions for one to be given to the silent cell, whoever takes the first turn.
+    let mut fell_on_the_silent_one = 0;
+    for _ in 0..3 {
+        let started = std::time::Instant::now();
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            Duration::from_secs(20),
+        )
+        .await
+        .expect("HELD: a question given to a silent cell was never answered");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(valor["text"], serde_json::json!("42"), "{valor}");
+        assert_eq!(valor["served_by"], serde_json::json!("b"), "{valor}");
+        assert!(
+            started.elapsed() < Duration::from_secs(6),
+            "bounded by the cell's own pace, not by a minute: {:?}",
+            started.elapsed()
+        );
+        if valor["tissue"]["not_waited_for"] == serde_json::json!(1) {
+            fell_on_the_silent_one += 1;
+        }
+    }
+    assert!(
+        fell_on_the_silent_one >= 1,
+        "one question at least was given to the silent cell"
+    );
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["silent"],
+        serde_json::json!(fell_on_the_silent_one),
+        "{informe}"
+    );
+    silent.soltar();
+}

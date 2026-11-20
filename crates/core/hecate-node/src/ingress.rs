@@ -472,6 +472,26 @@ pub const MAX_FORWARD_HOPS: u32 = 1;
 /// Peticiones simultáneas que el ingress admite.
 pub const MAX_CONCURRENT_REQUESTS: usize = 32;
 
+/// How many times longer than the first cell that answered a tissue waits for the others.
+///
+/// # Why it exists
+///
+/// A cell that goes silent —a board that hangs, a cable that is pulled— does not fail: it
+/// simply does not answer, and a tissue that waits for every cell waited for it until the
+/// forward timeout, a minute. Measured through a relay that makes one reply in twenty-five go
+/// silent, between two real cells: every question was answered and the slowest took 29 s, of
+/// which 20 were the silence.
+///
+/// A cell cannot be told from a slow one by looking at it. It can be compared with its peers:
+/// once a cell has answered, the others are given this many times what it took, and at least
+/// [`TISSUE_PATIENCE`]. A cell that takes longer than that is not waited for; it is counted as
+/// asked and named as not waited for. A request that carries the right answer waits for every
+/// cell: it is an examination.
+pub const TISSUE_PATIENCE_FACTOR: u32 = 3;
+
+/// The least a tissue waits for the other cells once one has answered.
+pub const TISSUE_PATIENCE: Duration = Duration::from_secs(10);
+
 /// How long a connection a peer asked to keep is held open with nothing on it.
 ///
 /// Longer than the caller keeps its side ([`mesh_worker_net::backend::http::POOL_IDLE`]), so
@@ -1835,6 +1855,8 @@ pub struct IngressState {
     tissue_spread_after: Option<u64>,
     /// See [`IngressConfig::tissue_doubt`].
     tissue_doubt: f64,
+    /// See [`IngressConfig::tissue_patience`].
+    tissue_patience: Duration,
     /// What the tissue path has done since the node started, and what it knows of its cells.
     tissue_ledger: Arc<TissueLedger>,
     /// What this cell reads besides text. See [`IngressConfig::modalities`].
@@ -2134,6 +2156,9 @@ pub struct IngressConfig {
     /// it does any other request. `0` never doubts. It is the engine's own confidence in what
     /// it wrote; a cell whose engine gives none is never doubted, because nothing was measured.
     pub tissue_doubt: f64,
+    /// The least a tissue waits for a cell that has not answered once another has
+    /// (`--tissue-patience-ms`). See [`TISSUE_PATIENCE_FACTOR`].
+    pub tissue_patience: Duration,
     /// The ledger the tissue starts from: `Some` when what it learnt is kept in a file
     /// (`--tissue-memory`) and was read from it. `None`: it starts knowing nothing.
     pub tissue_ledger: Option<Arc<TissueLedger>>,
@@ -2342,6 +2367,7 @@ impl IngressConfig {
             tissue_policy: mesh_router::tissue::RecruitPolicy::default(),
             tissue_spread_after: None,
             tissue_doubt: crate::cableado::UMBRAL_REVISION_CONFIANZA,
+            tissue_patience: TISSUE_PATIENCE,
             tissue_ledger: None,
             modalities: Vec::new(),
             peer_modalities: BTreeMap::new(),
@@ -2411,6 +2437,7 @@ impl IngressState {
             tissue_policy: config.tissue_policy,
             tissue_spread_after: config.tissue_spread_after,
             tissue_doubt: config.tissue_doubt,
+            tissue_patience: config.tissue_patience,
             tissue_ledger: config.tissue_ledger.unwrap_or_default(),
             modalities: config.modalities,
             peer_modalities: RwLock::new(config.peer_modalities),

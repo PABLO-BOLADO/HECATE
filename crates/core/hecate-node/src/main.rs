@@ -281,6 +281,9 @@ OPCIONES DE `serve`:
                           Sin él, toda petición se pregunta a todas
   --tissue-share-ms <ms>  Cada cuánto lee de las demás células lo que han aprendido de las
                           células del tejido (30000; 0 lo apaga)
+  --tissue-patience-ms <ms>  Lo mínimo que el tejido espera a las células que no han contestado
+                          una vez que otra lo ha hecho (10000). Espera hasta tres veces lo que
+                          tardó la primera, y nunca menos que esto
   --tissue-doubt <f>      Confianza por debajo de la cual una célula preguntada sola no se queda
                           sola: se pregunta también a las demás (0.718; 0 lo apaga)
   --tissue-memory <fich>  Dónde guarda el tejido lo que aprende de sus células (las respuestas
@@ -1279,6 +1282,16 @@ async fn serve(args: &[String]) -> CliResult {
                 ingress_config.tissue_spread_after = Some(raw.parse::<u64>().map_err(|_| {
                     format!("--tissue-spread-after has to be a number of requests, not {raw:?}")
                 })?);
+            }
+            if let Some(raw) = value(args, "--tissue-patience-ms") {
+                ingress_config.tissue_patience = Duration::from_millis(
+                    raw.parse::<u64>()
+                        .ok()
+                        .filter(|ms| *ms > 0)
+                        .ok_or_else(|| {
+                            format!("--tissue-patience-ms has to be positive, not {raw:?}")
+                        })?,
+                );
             }
             if let Some(raw) = value(args, "--tissue-doubt") {
                 ingress_config.tissue_doubt = raw

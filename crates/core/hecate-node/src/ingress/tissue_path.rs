@@ -115,6 +115,12 @@ pub struct TissueLedger {
     pub turn: AtomicU64,
     /// How many requests each cell has in hand because this node put them to it alone.
     pub busy: std::sync::Mutex<std::collections::BTreeMap<String, u64>>,
+    /// How long each cell usually takes to answer a request it was given alone, in seconds,
+    /// smoothed. It is what a cell that has gone silent is compared with when no other cell
+    /// was asked the same question.
+    pub pace: std::sync::Mutex<std::collections::BTreeMap<String, f64>>,
+    /// Cells that were asked alone and said nothing for several times their usual pace.
+    pub silent: AtomicU64,
     /// What is known of each cell from answers that were checked against a reference, by
     /// `(node, model, niche)`. The niche `""` is every task, whatever its niche.
     ///
@@ -125,6 +131,20 @@ pub struct TissueLedger {
     /// Where what was checked is kept between runs (`--tissue-memory`). `None`: it is forgotten
     /// when the node stops.
     pub memory: Option<std::path::PathBuf>,
+}
+
+/// How a set of cells is asked: with what room, and how long each kind of silence is borne.
+#[derive(Debug, Clone, Copy)]
+struct Asking {
+    /// Upper bound of new tokens for each cell.
+    max_tokens: u32,
+    /// When the request started, for the times each cell reports.
+    started: Instant,
+    /// The least the others are waited for once one has answered. `None`: every cell is
+    /// waited for, as in an examination.
+    patience: Option<std::time::Duration>,
+    /// How long a cell asked alone is waited for. `None`: it is not alone.
+    alone_for: Option<std::time::Duration>,
 }
 
 /// One request a cell was given alone: counted against the cell until it is dropped.
@@ -291,6 +311,38 @@ impl TissueLedger {
         }
     }
 
+    /// How long a cell asked alone is waited for: several times what it usually takes, and
+    /// never less than `least`. A cell with no record yet is given four times `least`: nothing
+    /// is known of its pace, and a first answer that is slow is not a silence.
+    #[must_use]
+    pub fn wait_alone(&self, node: &str, least: std::time::Duration) -> std::time::Duration {
+        let usual = self
+            .pace
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(node)
+            .copied();
+        match usual {
+            Some(seconds) => std::time::Duration::from_secs_f64(
+                seconds * f64::from(super::TISSUE_PATIENCE_FACTOR),
+            )
+            .max(least),
+            None => least * 4,
+        }
+    }
+
+    /// Notes how long `node` took to answer a request it was given alone.
+    pub fn record_pace(&self, node: &str, took: std::time::Duration) {
+        let mut pace = self
+            .pace
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let seconds = took.as_secs_f64();
+        pace.entry(node.to_owned())
+            .and_modify(|usual| *usual = 0.7 * *usual + 0.3 * seconds)
+            .or_insert(seconds);
+    }
+
     /// Counts one proposal of the cell `node` serving `model` that was compared with a
     /// reference, under the niche of the task and under "every task".
     pub fn record_checked(&self, node: &str, model: &str, niche: Option<&str>, was_right: bool) {
@@ -416,6 +468,7 @@ impl TissueLedger {
             "spread_under_load": read(&self.spread_under_load),
             "doubted": read(&self.doubted),
             "not_waited_for": read(&self.not_waited_for),
+            "silent": read(&self.silent),
         })
     }
 }
@@ -822,9 +875,18 @@ impl IngressState {
         max_tokens: u32,
         started: Instant,
     ) -> Vec<(usize, u16, Value)> {
-        self.ask_cells_until(request, selections, indices, max_tokens, started, |_, _| {
-            false
-        })
+        self.ask_cells_until(
+            request,
+            selections,
+            indices,
+            Asking {
+                max_tokens,
+                started,
+                patience: None,
+                alone_for: None,
+            },
+            |_, _| false,
+        )
         .await
     }
 
@@ -836,10 +898,15 @@ impl IngressState {
         request: &PromptRequest,
         selections: &[ExpertSelection],
         indices: &[usize],
-        max_tokens: u32,
-        started: Instant,
+        asking: Asking,
         enough: impl Fn(&[(usize, u16, Value)], usize) -> bool,
     ) -> Vec<(usize, u16, Value)> {
+        let Asking {
+            max_tokens,
+            started,
+            patience,
+            alone_for,
+        } = asking;
         let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
         for index in indices {
             let Some(selection) = selections.get(*index) else {
@@ -851,7 +918,33 @@ impl IngressState {
             ));
         }
         let mut replies = Vec::with_capacity(pending.len());
-        while let Some((index, (status, value), rest)) = race_first(pending).await {
+        let asked_at = Instant::now();
+        // Until when the cells that have not answered are waited for: set when the first one
+        // answers something, from how long it took. A cell asked alone has nobody to be
+        // compared with and is given `alone_for` from the start.
+        let mut until: Option<Instant> = alone_for.map(|limit| asked_at + limit);
+        let alone = alone_for.is_some();
+        loop {
+            let next = match until {
+                Some(deadline) => {
+                    match tokio::time::timeout_at(deadline.into(), race_first(pending)).await {
+                        Ok(next) => next,
+                        // The cells still to answer took too long beside the ones that did.
+                        Err(_) => break,
+                    }
+                }
+                None => race_first(pending).await,
+            };
+            let Some((index, (status, value), rest)) = next else {
+                break;
+            };
+            if (until.is_none() || alone)
+                && let Some(least) = patience
+                && text_of(status, &value).is_some()
+            {
+                let took = asked_at.elapsed();
+                until = Some(asked_at + (took * super::TISSUE_PATIENCE_FACTOR).max(least));
+            }
             replies.push((index, status, value));
             pending = rest;
             if !pending.is_empty() && enough(&replies, pending.len()) {
@@ -1093,13 +1186,34 @@ impl IngressState {
         // answer waits for all of them: every cell is being examined.
         let asked = recruitment.proposers.len();
         let examining = request.referencia.is_some();
+        // A cell asked alone is compared with its own pace: there is nobody else's to go by.
+        let lone = spread
+            .then(|| {
+                recruitment
+                    .proposers
+                    .first()
+                    .and_then(|index| cells.get(*index))
+            })
+            .flatten()
+            .map(|cell| cell.node.clone());
+        let alone_for = lone
+            .as_deref()
+            .map(|node| self.tissue_ledger.wait_alone(node, self.tissue_patience));
+        let asked_at = Instant::now();
         let mut replies = self
             .ask_cells_until(
                 request,
                 &selections,
                 &recruitment.proposers,
-                max_tokens,
-                started,
+                Asking {
+                    max_tokens,
+                    started,
+                    // An examination waits for every cell; any other request waits for the
+                    // cells that have not answered as long as the first one took, a few times
+                    // over.
+                    patience: (!examining).then_some(self.tissue_patience),
+                    alone_for,
+                },
                 |so_far, waiting| {
                     if examining
                         || so_far
@@ -1122,11 +1236,33 @@ impl IngressState {
         }
         let mut generations = asked;
 
+        // A cell asked alone that answered sets its own pace; one that said nothing for
+        // several times that pace is treated as a cell that failed, and replaced.
+        let mut silent = 0;
+        if let Some(node) = lone.as_deref() {
+            if replies
+                .iter()
+                .any(|(_, status, value)| text_of(*status, value).is_some())
+            {
+                self.tissue_ledger.record_pace(node, asked_at.elapsed());
+            } else if replies.is_empty() {
+                silent = 1;
+                TissueLedger::add(&self.tissue_ledger.silent, 1);
+                warn!(
+                    node = %self.node_id,
+                    cell = %node,
+                    waited_ms = asked_at.elapsed().as_millis(),
+                    "a cell that was asked alone said nothing: another is asked"
+                );
+            }
+        }
+
         // 2 · a cell that failed is replaced from the reserve, once.
-        let failures = replies
-            .iter()
-            .filter(|(_, status, value)| text_of(*status, value).is_none())
-            .count();
+        let failures = silent
+            + replies
+                .iter()
+                .filter(|(_, status, value)| text_of(*status, value).is_none())
+                .count();
         let mut called_up: Vec<usize> = Vec::new();
         if failures > 0 {
             TissueLedger::add(&self.tissue_ledger.proposer_failures, failures as u64);
@@ -1464,7 +1600,38 @@ mod tests {
         assert_eq!(published["requests"], json!(3));
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(14));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(15));
+    }
+
+    #[test]
+    fn a_cell_asked_alone_is_waited_for_by_its_own_pace() {
+        use std::time::Duration;
+        let ledger = TissueLedger::default();
+        let least = Duration::from_secs(10);
+        assert_eq!(
+            ledger.wait_alone("b", least),
+            Duration::from_secs(40),
+            "nothing known of its pace: a slow first answer is not a silence"
+        );
+        ledger.record_pace("b", Duration::from_secs(2));
+        assert_eq!(
+            ledger.wait_alone("b", least),
+            least,
+            "three times two seconds is under the least"
+        );
+        for _ in 0..40 {
+            ledger.record_pace("b", Duration::from_secs(12));
+        }
+        let slow = ledger.wait_alone("b", least);
+        assert!(
+            slow > Duration::from_secs(34) && slow <= Duration::from_secs(36),
+            "a cell that takes twelve seconds is given three times that: {slow:?}"
+        );
+        assert_eq!(
+            ledger.wait_alone("c", least),
+            Duration::from_secs(40),
+            "another cell"
+        );
     }
 
     #[test]
