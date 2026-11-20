@@ -1593,11 +1593,8 @@ async fn a_question_in_a_specialists_niche_is_answered_by_the_specialist_and_the
         "ALL ASKED: the question needed its specialist, not every cell: {valor}"
     );
     assert_eq!(tejido["held_back"], serde_json::json!(2), "{valor}");
-    // The fastest cell (the local one, whose engine here writes `t0 t1…`) was asked what kind
-    // of question it is and said nothing usable: the keywords stood, and the question cost
-    // that generation and the specialist's.
     assert_eq!(tejido["niche_by"], serde_json::json!("words"), "{valor}");
-    assert_eq!(tejido["generations"], serde_json::json!(2), "{valor}");
+    assert_eq!(tejido["generations"], serde_json::json!(1), "{valor}");
     assert_eq!(
         valor["text"],
         serde_json::json!("def f(): return 1"),

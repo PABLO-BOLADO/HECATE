@@ -2167,8 +2167,10 @@ pub struct IngressConfig {
     /// (`--tissue-doubt-share`, 0,3). See [`TissueLedger::doubts`]. `0`: only the fixed
     /// threshold of [`Self::tissue_doubt`] is used.
     pub tissue_doubt_share: f64,
-    /// Whether the fastest cell says what kind of question it is (`--tissue-classify cell`,
-    /// the default), or the list of keywords does (`words`). Only asked when the tissue has
+    /// Whether the fastest cell says what kind of question it is (`--tissue-classify cell`),
+    /// or the list of keywords does (`words`, the default: measured on 200 tasks, a 0,5B cell
+    /// agreed with the kind less often than the keywords and cost a generation a question,
+    /// report §18.2). Only asked when the tissue has
     /// specialists: without them the kind of a question changes nothing about who answers.
     pub tissue_classify_by_cell: bool,
     /// The ledger the tissue starts from: `Some` when what it learnt is kept in a file
@@ -2381,7 +2383,7 @@ impl IngressConfig {
             tissue_doubt: crate::cableado::UMBRAL_REVISION_CONFIANZA,
             tissue_patience: TISSUE_PATIENCE,
             tissue_doubt_share: 0.3,
-            tissue_classify_by_cell: true,
+            tissue_classify_by_cell: false,
             tissue_ledger: None,
             modalities: Vec::new(),
             peer_modalities: BTreeMap::new(),

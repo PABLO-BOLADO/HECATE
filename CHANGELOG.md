@@ -17,11 +17,14 @@ cells of one family were trained alike and their agreement is one opinion said t
 held back are the first called when the cell that answered doubts, when the active cells cannot
 settle it, or when one fails. A request that carries the right answer still examines every cell.
 `--tissue-activate all` asks every cell that qualifies, as before; the reply counts `held_back`.
-What kind of question it is, which decides the specialist it needs, is said by the tissue's
-fastest cell when the tissue has specialists: asked for one word among the niches they declare,
-with a handful of tokens, and counted as a generation. The list of keywords, which knew three
-kinds and lost to chance at telling them apart, stands when the cell says nothing usable, or with
-`--tissue-classify words`. The reply says who decided (`niche_by`).
+With `--tissue-classify cell` the tissue's fastest cell says what kind of question it is, among
+the niches its specialists declare, for one generation; the reply says who decided (`niche_by`).
+Measured on 200 tasks of an unseen bank over a varied pool (report §18): holding cells saved 16 %
+of the generations and answered 130 against 138 (p = 0,24); a 0,5B cell agreed with the kind of
+task less often than the keywords, so the keywords stay the default. The measurement found the
+real bottleneck: the tissue decides by the role a cell declares and by three coarse kinds, not by
+what each model was measured to do well — the code specialist was the weakest of three at code,
+and the cell best at operations on strings was not asked for them.
 
 ### The holder's vision, in sixteen points, and R82 restored
 

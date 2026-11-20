@@ -983,3 +983,57 @@ Each cell is also asked alone, as the reference for how much the tissue shows.
    families are (`code_trace` is code; `arithmetic`, `number_theory` and `word_problem` are math;
    the rest general), at the price of one generation a question.
 4. `needed-cell` answers at least as many as `needed-words`; no size is predicted.
+
+### 18.2 What it showed
+
+Asked once, 200 tasks, every answer checked, 2 841 s (`examples/tissue-runs/test-6-needed.json`).
+
+| | right, of 200 | generations | a question |
+| --- | --- | --- | --- |
+| `llama-3.2-3b` alone | 133 | 200 | 1 |
+| `qwen2.5-3b` alone | 139 | 200 | 1 |
+| `qwen2.5-coder-1.5b` alone | 79 | 200 | 1 |
+| `granite-3.0-3b-a800m` alone | 78 | 200 | 1 |
+| at least one of the four | **177** | — | — |
+| door `all` | 138 | 529 | 2,65 |
+| door `needed-words` | 130 | 444 | 2,22 |
+| door `needed-cell` | 135 | 627 | 3,14 |
+
+| what was written before | what happened |
+| --- | --- |
+| 1 · `needed-words` pays at least a quarter fewer generations than `all` | **not held**: 16 % fewer (444 against 529) |
+| 2 · right answers, `needed-words` against `all` | 130 against 138: 14 gained, 22 lost, p = 0,24. Under the threshold of a defect (five fewer at p < 0,05), and in the wrong direction |
+| 3 · the fastest cell's kind agrees with the bank more often than the keywords | **refuted**: 112 against 131; on 86 of 200 questions the cell said nothing usable |
+| 4 · `needed-cell` answers at least as many as `needed-words` | held: 135 against 130 (p = 0,44), at 627 generations, more than asking every cell |
+
+**Why fewer generations were not saved.** Without a specialist for the question, one cell of each
+family proposes, here `llama` and `qwen`. They disagreed on about half the questions, and a
+disagreement calls every cell that was held (106 times). Holding cells only saves what they cost
+when the active ones agree.
+
+**Why answers were lost: the declared role is not the measured strength.** Each cell's right
+answers by kind of task:
+
+| kind | `llama` | `qwen` | `coder` (declares code) | `granite` (declares math) | door `all` |
+| --- | --- | --- | --- | --- | --- |
+| code trace | 12 | 13 | **9** | 0 | 13 |
+| arithmetic | 25 | 24 | 1 | 24 | 25 |
+| number theory | 17 | 22 | 9 | 14 | 23 |
+| string operations | **16** | 7 | 4 | 4 | 5 |
+| time and units | 13 | 19 | 11 | 4 | 17 |
+| word problem | 20 | 24 | 19 | 15 | 22 |
+
+Sending code to the cell that declares code sent it to the weakest of the three that can read it.
+And the tissue does not know that `llama` is twice as good as `qwen` at operations on strings: it
+knows three kinds of question (code, math, creative), so on everything else it defers to the cell
+that is right most often overall, `qwen`, and answers 5 where `llama` alone answers 16. Between
+them the four cells know 177 of the 200; the best door reaches 138.
+
+**What it means for the work.** The bottleneck is not which cells are held: it is that the tissue
+decides by what a cell **declares** and by three coarse kinds, not by what each model has been
+**measured** to do well. That is the holder's level 2: the tissue has to catalogue the models in
+the network and use each one's strengths, whatever its type. Until then, two defaults change on
+this evidence: the kind of question goes back to the keywords (`--tissue-classify words`), because
+the small cell was worse at it and cost a generation a question; and holding cells stays, because
+it lost no answers that the test can tell from chance and it is the vision's point 12, with the
+loss of eight answers named here as the first thing level 2 has to recover.

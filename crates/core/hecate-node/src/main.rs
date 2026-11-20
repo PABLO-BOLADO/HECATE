@@ -278,7 +278,7 @@ OPCIONES DE `serve`:
   --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
   --tissue-classify <cell|words>  Quién dice de qué tipo es la pregunta, cuando hay
                           especialistas: la célula más rápida (cell) o una lista de palabras
-                          clave (words)
+                          clave (words, por omisión: informe §18.2)
   --tissue-activate <needed|all>  Qué células se activan: sólo las que la pregunta necesita
                           (la especialista de su nicho, o una por familia de modelos; el resto
                           espera y entra si la que contesta duda o no se ponen de acuerdo), o
