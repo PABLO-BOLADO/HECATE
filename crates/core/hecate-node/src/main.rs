@@ -276,6 +276,10 @@ OPCIONES DE `serve`:
   --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
                           no un límite del tejido)
   --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
+  --tissue-activate <needed|all>  Qué células se activan: sólo las que la pregunta necesita
+                          (la especialista de su nicho, o una por familia de modelos; el resto
+                          espera y entra si la que contesta duda o no se ponen de acuerdo), o
+                          todas las que valen (needed)
   --tissue-spread-after <n>  Con más de n peticiones entre manos, cada petición nueva va a UNA
                           célula, por turno: el tejido sirve lo que sus células sirven juntas.
                           Sin él, toda petición se pregunta a todas
@@ -1310,6 +1314,18 @@ async fn serve(args: &[String]) -> CliResult {
                     .ok()
                     .filter(|doubt| (0.0..=1.0).contains(doubt))
                     .ok_or_else(|| format!("--tissue-doubt has to be in [0, 1], not {raw:?}"))?;
+            }
+            if let Some(raw) = value(args, "--tissue-activate") {
+                ingress_config.tissue_policy.needed_only = match raw {
+                    "needed" => true,
+                    "all" => false,
+                    other => {
+                        return Err(format!(
+                            "--tissue-activate takes `needed` or `all`, not {other:?}"
+                        )
+                        .into());
+                    }
+                };
             }
             if let Some(raw) = value(args, "--tissue-min-cells") {
                 ingress_config.tissue_policy.min_cells = raw

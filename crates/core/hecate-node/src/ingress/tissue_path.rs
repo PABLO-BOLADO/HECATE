@@ -1144,9 +1144,11 @@ impl IngressState {
         // arithmetic tasks a bank opens with, fell under the floor and stayed there, although on
         // word problems it is right in 23 of 25. A floor decides who is asked when nobody can
         // check; it must not decide who is examined when somebody can.
+        // For the same reason every cell is examined, not only the ones the task needs.
         let policy = if request.referencia.is_some() {
             mesh_router::tissue::RecruitPolicy {
                 relative_floor: 0.0,
+                needed_only: false,
                 ..self.tissue_policy
             }
         } else {
@@ -1212,10 +1214,11 @@ impl IngressState {
             && self
                 .tissue_spread_after
                 .is_some_and(|limit| in_hand.count > limit);
-        // The cells that are held when the request is put to one: asked after all if it doubts.
-        let mut held: Vec<usize> = Vec::new();
+        // The cells that are held: the ones the task did not need, and, when the request is put
+        // to one, the other proposers. Asked after all if the cell that answered doubts.
+        let mut held: Vec<usize> = recruitment.held.clone();
         let recruitment = if spread {
-            held.clone_from(&recruitment.proposers);
+            held.extend(recruitment.proposers.iter().copied());
             TissueLedger::add(&self.tissue_ledger.spread_under_load, 1);
             // To the cell with the fewest requests in hand, and by turn among those that tie.
             //
@@ -1389,8 +1392,7 @@ impl IngressState {
         // had one other small cell to ask got 139 right against 144 left alone, for a third
         // more work; with a third voice behind them it got 163.
         let voices_left = recruitment.reserve.len().saturating_sub(called_up.len());
-        if spread
-            && !held.is_empty()
+        if !held.is_empty()
             && voices_left >= 2
             && proposals.len() == 1
             && unsure.first() == Some(&true)
@@ -1613,6 +1615,8 @@ impl IngressState {
             "not_waited_for": not_waited_for,
             // Its cell doubted what it wrote, and the cells that were held were asked too.
             "doubted": doubted,
+            // Cells that qualified and were not activated because the task did not need them.
+            "held_back": recruitment.held.len(),
             "niche": niche,
             "cells_considered": cells.len(),
             "proposers": proposers,

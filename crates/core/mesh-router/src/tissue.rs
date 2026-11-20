@@ -273,6 +273,15 @@ pub struct RecruitPolicy {
     /// It never excludes an unmeasured cell: not knowing is a reason to ask, or the cell would
     /// stay unmeasured forever.
     pub relative_floor: f32,
+    /// Activate only the cells the task needs (the vision, point 12), and hold the others.
+    /// `false` asks every cell that qualifies, as the tissue did before.
+    ///
+    /// A specialist of the task's niche is what the task needs, and the generalists wait behind
+    /// it. Without one, one cell of each model family proposes: two cells of one family were
+    /// trained alike, make the same mistakes, and their agreement is one opinion said twice
+    /// ([`independent_support`]). The cells held are not lost: they are the first called when the
+    /// cell that answered doubts, when the cells cannot settle it, or when one fails.
+    pub needed_only: bool,
 }
 
 impl Default for RecruitPolicy {
@@ -281,6 +290,7 @@ impl Default for RecruitPolicy {
             width: None,
             min_cells: 2,
             relative_floor: 0.0,
+            needed_only: true,
         }
     }
 }
@@ -320,7 +330,11 @@ pub struct Recruitment {
     /// The cells that are asked, best placed first.
     pub proposers: Vec<usize>,
     /// Reserve cells that were not needed, best placed first. They replace a proposer that fails.
+    /// The cells [`Self::held`] names come first.
     pub reserve: Vec<usize>,
+    /// Cells that qualified and were not activated because the task did not need them
+    /// ([`RecruitPolicy::needed_only`]). They are also at the front of [`Self::reserve`].
+    pub held: Vec<usize>,
     /// The cells left out, each with its reason.
     pub excluded: Vec<(usize, Exclusion)>,
 }
@@ -388,6 +402,9 @@ fn standing(cell: &Cell, niche: Option<&str>) -> (u8, i32, u8, String) {
 ///   [`RecruitPolicy::min_cells`] proposers.
 /// * A cell *measured* below [`RecruitPolicy::relative_floor`] of the best measured competence is
 ///   left out, as long as that leaves at least one proposer.
+/// * With [`RecruitPolicy::needed_only`] (the default), only what the task needs is activated:
+///   the specialists of its niche when there are any, otherwise one cell per model family. The
+///   others are held at the front of the reserve.
 /// * [`RecruitPolicy::width`], when set, keeps the best-placed cells and names the rest.
 ///
 /// If no multipotential cell and no specialist of the niche exists, the specialists of other
@@ -458,10 +475,37 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
         }
     }
 
-    // The reserve is called up only to reach the minimum.
-    while active.len() < policy.min_cells && !reserve.is_empty() {
-        active.push(reserve.remove(0));
+    // Only what the task needs is activated; the rest is held, best placed first.
+    let mut held: Vec<usize> = Vec::new();
+    let covered_by_specialist = policy.needed_only
+        && active.iter().any(|index| {
+            matches!((&cells[*index].role, niche), (CellRole::Specialist(own), Some(wanted)) if own == wanted)
+        });
+    if policy.needed_only {
+        let mut families: Vec<String> = Vec::new();
+        let mut needed: Vec<usize> = Vec::new();
+        for index in active {
+            let cell = &cells[index];
+            let in_niche = matches!((&cell.role, niche), (CellRole::Specialist(own), Some(wanted)) if own == wanted);
+            let kin = family(&cell.model);
+            if (covered_by_specialist && !in_niche) || families.contains(&kin) {
+                held.push(index);
+            } else {
+                families.push(kin);
+                needed.push(index);
+            }
+        }
+        active = needed;
     }
+
+    // The reserve is called up only to reach the minimum. A specialist of the niche is enough
+    // by itself: that is what declaring a niche means.
+    if !covered_by_specialist {
+        while active.len() < policy.min_cells && !reserve.is_empty() {
+            active.push(reserve.remove(0));
+        }
+    }
+    let reserve: Vec<usize> = held.iter().copied().chain(reserve).collect();
 
     if let Some(width) = policy.width {
         let width = width.max(1);
@@ -474,6 +518,7 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
     Recruitment {
         proposers: active,
         reserve,
+        held,
         excluded,
     }
 }
@@ -1002,6 +1047,73 @@ mod tests {
         }
     }
 
+    /// The policy that asks every cell that qualifies: what most of these tests are about.
+    fn every_cell() -> RecruitPolicy {
+        RecruitPolicy {
+            needed_only: false,
+            ..RecruitPolicy::default()
+        }
+    }
+
+    fn of_model(node: &str, model: &str, role: CellRole) -> Cell {
+        Cell {
+            model: model.to_owned(),
+            ..cell(node, role, None)
+        }
+    }
+
+    #[test]
+    fn only_what_the_task_needs_is_activated_and_the_rest_is_held_first_in_line() {
+        let needed = RecruitPolicy::default();
+        assert!(needed.needed_only, "the vision, point 12: the default");
+        let cells = [
+            of_model("big", "llama-3.2-3b", CellRole::Multipotential),
+            of_model("small", "llama-3.2-1b", CellRole::Multipotential),
+            of_model("other", "qwen2.5-3b", CellRole::Multipotential),
+            of_model(
+                "coder",
+                "qwen2.5-coder-1.5b",
+                CellRole::Specialist("code".to_owned()),
+            ),
+            of_model("spare", "granite-3b", CellRole::Reserve),
+        ];
+        // A task in the coder's niche: the coder, alone; every generalist waits behind it.
+        let code = recruit(&cells, Some("code"), &needed);
+        assert_eq!(code.proposers, vec![3]);
+        assert_eq!(
+            code.held,
+            vec![0, 2, 1],
+            "best placed first, by node name among equals"
+        );
+        assert_eq!(
+            code.reserve,
+            vec![0, 2, 1, 4],
+            "the held cells come before the reserve"
+        );
+        // Any other task: one cell per family; the second llama waits.
+        let other = recruit(&cells, None, &needed);
+        assert_eq!(other.proposers, vec![0, 2]);
+        assert_eq!(other.held, vec![1]);
+        assert_eq!(other.reserve, vec![1, 4]);
+        // Asking every cell is still possible, and asks them all.
+        let all = recruit(&cells, None, &every_cell());
+        assert_eq!(
+            all.proposers,
+            vec![0, 2, 1],
+            "ordered by node name among equals"
+        );
+        assert_eq!(all.held, Vec::<usize>::new());
+        // One family only: one proposer, and the reserve makes up the minimum.
+        let kin = [
+            of_model("a", "llama-3.2-3b", CellRole::Multipotential),
+            of_model("b", "llama-3.2-1b", CellRole::Multipotential),
+            of_model("r", "granite-3b", CellRole::Reserve),
+        ];
+        let one_family = recruit(&kin, None, &needed);
+        assert_eq!(one_family.proposers, vec![0, 2]);
+        assert_eq!(one_family.held, vec![1]);
+    }
+
     fn specialist(node: &str, niche: &str) -> Cell {
         cell(node, CellRole::Specialist(niche.to_owned()), None)
     }
@@ -1051,7 +1163,7 @@ mod tests {
             specialist("coder", "code"),
             specialist("poet", "creative"),
         ];
-        let code = recruit(&cells, Some("code"), &RecruitPolicy::default());
+        let code = recruit(&cells, Some("code"), &every_cell());
         assert_eq!(
             code.proposers,
             vec![1, 0],
@@ -1059,7 +1171,7 @@ mod tests {
         );
         assert_eq!(code.excluded, vec![(2, Exclusion::OutsideNiche)]);
 
-        let unclassified = recruit(&cells, None, &RecruitPolicy::default());
+        let unclassified = recruit(&cells, None, &every_cell());
         assert_eq!(unclassified.proposers, vec![0], "only the generalist");
         assert_eq!(unclassified.excluded.len(), 2);
     }
@@ -1069,13 +1181,13 @@ mod tests {
         let cells: Vec<Cell> = (0..9)
             .map(|index| cell(&format!("n{index}"), CellRole::Multipotential, None))
             .collect();
-        let all = recruit(&cells, None, &RecruitPolicy::default());
+        let all = recruit(&cells, None, &every_cell());
         assert_eq!(all.proposers.len(), 9, "nine cells, nine proposers");
         assert_eq!(all.excluded, vec![]);
 
         let budget = RecruitPolicy {
             width: Some(4),
-            ..RecruitPolicy::default()
+            ..every_cell()
         };
         let four = recruit(&cells, None, &budget);
         assert_eq!(four.proposers.len(), 4);
@@ -1094,7 +1206,7 @@ mod tests {
             cell("b", CellRole::Multipotential, None),
             cell("spare", CellRole::Reserve, None),
         ];
-        let enough = recruit(&cells, None, &RecruitPolicy::default());
+        let enough = recruit(&cells, None, &every_cell());
         assert_eq!(enough.proposers, vec![0, 1]);
         assert_eq!(
             enough.reserve,
@@ -1102,7 +1214,7 @@ mod tests {
             "held, and named, to replace a failure"
         );
 
-        let short = recruit(&cells[1..], None, &RecruitPolicy::default());
+        let short = recruit(&cells[1..], None, &every_cell());
         assert_eq!(
             short.proposers,
             vec![0, 1],
@@ -1121,7 +1233,7 @@ mod tests {
         ];
         let with_a_floor = RecruitPolicy {
             relative_floor: 0.5,
-            ..RecruitPolicy::default()
+            ..every_cell()
         };
         let recruited = recruit(&cells, None, &with_a_floor);
         assert_eq!(
@@ -1132,7 +1244,7 @@ mod tests {
         assert_eq!(recruited.excluded, vec![(1, Exclusion::BelowFloor)]);
 
         // Without a floor, which is the default, the weak cell is asked too, last.
-        let everyone = recruit(&cells, None, &RecruitPolicy::default());
+        let everyone = recruit(&cells, None, &every_cell());
         assert_eq!(everyone.proposers, vec![0, 3, 2, 1]);
         assert_eq!(everyone.excluded, vec![]);
     }
@@ -1140,7 +1252,7 @@ mod tests {
     #[test]
     fn with_only_out_of_niche_specialists_the_tissue_still_answers() {
         let cells = [specialist("coder", "code"), specialist("poet", "creative")];
-        let recruited = recruit(&cells, Some("math"), &RecruitPolicy::default());
+        let recruited = recruit(&cells, Some("math"), &every_cell());
         assert_eq!(recruited.proposers.len(), 2);
         assert_eq!(recruited.excluded, vec![]);
     }
@@ -1364,7 +1476,7 @@ mod tests {
         for index in [0, 1, 3] {
             cells[index].unable = Some(Exclusion::CannotRead);
         }
-        let recruited = recruit(&cells, Some("code"), &RecruitPolicy::default());
+        let recruited = recruit(&cells, Some("code"), &every_cell());
         assert_eq!(recruited.proposers, vec![2], "the only cell that reads it");
         assert_eq!(
             recruited.reserve,
@@ -1423,6 +1535,7 @@ mod tests {
         let full = || Recruitment {
             proposers: vec![4, 1, 7],
             reserve: vec![9],
+            held: Vec::new(),
             excluded: vec![(2, Exclusion::OutsideNiche)],
         };
         let asked: Vec<usize> = (0..6)
@@ -1441,6 +1554,7 @@ mod tests {
         let alone = Recruitment {
             proposers: vec![3],
             reserve: vec![5],
+            held: Vec::new(),
             excluded: Vec::new(),
         };
         assert_eq!(
@@ -1492,7 +1606,7 @@ mod tests {
         ];
         cells[0].unable = Some(Exclusion::CannotProduce);
         cells[2].unable = Some(Exclusion::CannotProduce);
-        let recruited = recruit(&cells, None, &RecruitPolicy::default());
+        let recruited = recruit(&cells, None, &every_cell());
         assert_eq!(recruited.proposers, vec![1]);
         assert_eq!(recruited.reserve, Vec::<usize>::new());
         assert_eq!(

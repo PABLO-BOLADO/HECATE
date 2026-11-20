@@ -56,6 +56,8 @@ async fn three_cells_that_disagree_all_propose_and_one_composes() {
         "cell-a",
         "model-a",
         &[
+            "--tissue-activate",
+            "all",
             "--tissue",
             "synthesize",
             "--ingress-seed",
@@ -135,6 +137,8 @@ async fn a_specialist_answers_and_composes_in_its_niche_and_the_other_receives_n
         "cell-a",
         "model-a",
         &[
+            "--tissue-activate",
+            "all",
             "--tissue",
             "synthesize",
             "--ingress-seed",
@@ -347,6 +351,8 @@ async fn the_reserve_replaces_a_cell_that_fails() {
         "cell-a",
         "model-a",
         &[
+            "--tissue-activate",
+            "all",
             "--tissue",
             "choose",
             "--ingress-seed",
@@ -401,6 +407,8 @@ async fn cells_that_agree_pay_no_composition_and_a_named_model_is_not_widened() 
         "cell-a",
         "model-a",
         &[
+            "--tissue-activate",
+            "all",
             "--tissue",
             "synthesize",
             "--role",
@@ -1533,4 +1541,140 @@ async fn a_cell_asked_alone_that_goes_silent_is_replaced_by_another() {
         "{informe}"
     );
     silent.soltar();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_question_in_a_specialists_niche_is_answered_by_the_specialist_and_the_others_wait() {
+    let coder = servidor_falso_que_contesta("coder", false, "def f(): return 1".to_owned()).await;
+    let other = servidor_falso_que_contesta("other", false, "def f(): return 1".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "synthesize",
+            "--ingress-seed",
+            &format!(
+                "coder=http://{},qwen2.5-coder-1.5b,role:specialist:code",
+                coder.direccion
+            ),
+            "--ingress-seed",
+            &format!("other=http://{},llama-3.2-3b", other.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "Write a python function that returns one." }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    let tejido = &valor["tissue"];
+    assert_eq!(
+        nodos(&tejido["proposers"]),
+        vec!["coder"],
+        "ALL ASKED: the question needed its specialist, not every cell: {valor}"
+    );
+    assert_eq!(tejido["held_back"], serde_json::json!(2), "{valor}");
+    assert_eq!(tejido["generations"], serde_json::json!(1), "{valor}");
+    assert_eq!(
+        valor["text"],
+        serde_json::json!("def f(): return 1"),
+        "{valor}"
+    );
+    assert!(
+        other.cuerpos("/v1/completions").is_empty(),
+        "the generalist was not needed and was not asked"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn one_cell_of_each_family_proposes_and_the_kin_waits_until_they_disagree() {
+    let big = servidor_falso_que_contesta("big", false, "12".to_owned()).await;
+    let small = servidor_falso_que_contesta("small", false, "15".to_owned()).await;
+    let other = servidor_falso_que_contesta("other", false, "15".to_owned()).await;
+    // The local cell is the reserve: the three generalists are the ones that count.
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--role",
+            "reserve",
+            "--ingress-seed",
+            &format!("big=http://{},llama-3.2-3b", big.direccion),
+            "--ingress-seed",
+            &format!("small=http://{},llama-3.2-1b", small.direccion),
+            "--ingress-seed",
+            &format!("other=http://{},qwen2.5-3b", other.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let asked = |fake: &ServidorFalso| fake.cuerpos("/v1/completions").len();
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    let tejido = &valor["tissue"];
+    // One llama and the qwen were activated; the second llama was held. They disagreed, so the
+    // held cells were called: the second llama sided with the qwen.
+    assert_eq!(asked(&other), 1, "{valor}");
+    assert_eq!(
+        asked(&big) + asked(&small),
+        2,
+        "both llamas end up asked: {valor}"
+    );
+    assert!(tejido["held_back"].as_u64() >= Some(1), "{valor}");
+
+    // When the two activated cells agree, the kin is never asked.
+    // Of the two llamas the first in order (`kin`) is activated; the other would disagree.
+    let same = servidor_falso_que_contesta("same", false, "12".to_owned()).await;
+    let agree = servidor_falso_que_contesta("agree", false, "15".to_owned()).await;
+    let kin = servidor_falso_que_contesta("kin", false, "15".to_owned()).await;
+    let otro_nodo = arrancar(
+        "cell-z",
+        "model-z",
+        &[
+            "--tissue",
+            "choose",
+            "--role",
+            "reserve",
+            "--ingress-seed",
+            &format!("same=http://{},llama-3.2-3b", same.direccion),
+            "--ingress-seed",
+            &format!("kin=http://{},llama-3.2-1b", kin.direccion),
+            "--ingress-seed",
+            &format!("agree=http://{},qwen2.5-3b", agree.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let (estado, valor) = completar(
+        otro_nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(valor["text"], serde_json::json!("15"), "{valor}");
+    assert_eq!(
+        valor["tissue"]["generations"],
+        serde_json::json!(2),
+        "{valor}"
+    );
+    assert_eq!(
+        asked(&same) + asked(&kin),
+        1,
+        "DUPLICATED: two cells of one family were asked a question two families settled: {valor}"
+    );
 }

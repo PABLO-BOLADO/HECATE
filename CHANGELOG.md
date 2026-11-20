@@ -9,6 +9,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### The tissue activates only the cells a question needs
+
+The vision's point 12. A question in the niche of a specialist goes to that specialist, and the
+generalists wait behind it; any other question goes to one cell of each model family, because two
+cells of one family were trained alike and their agreement is one opinion said twice. The cells
+held back are the first called when the cell that answered doubts, when the active cells cannot
+settle it, or when one fails. A request that carries the right answer still examines every cell.
+`--tissue-activate all` asks every cell that qualifies, as before; the reply counts `held_back`.
+
 ### The holder's vision, in sixteen points, and R82 restored
 
 `docs/vision.md` §1 is now the holder's vision, approved by him point by point on 2026-11-20:
