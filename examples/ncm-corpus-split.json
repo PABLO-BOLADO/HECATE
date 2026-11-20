@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 982,
+    "train": 984,
     "validacion": 107,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "22d3830b9a47a15733809b72ec887ac85173c77bf5dcf7a6f3ce500beff3463f",
+      "sha256": "59af241e15c3e806fd396b96456df449738bb70a74448e684a68e220ecca0f8a",
       "cubo": 21
     },
     {
@@ -1195,12 +1195,17 @@
     },
     {
       "ruta": "docs/adr/0274-the-holders-vision-and-r82-restored.md",
-      "sha256": "d3535cd81f2eefbbff6fe1ca527a4151f63d12f02e671f853577d6a3177a13eb",
+      "sha256": "729ba2e7936e13b73d7c979b07350501daadbe12f5eb013589ed2db6d4757ed4",
       "cubo": 7
     },
     {
+      "ruta": "docs/adr/0275-release-decision-v104-a-minor-for-what-the-binary-does-now.md",
+      "sha256": "df65dbffaef18d3dbfd2e89de9776a0882dec62644e9fdcbc45318243d3517d4",
+      "cubo": 67
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "731ab945908715c986fd8569a319e02b93794964dd8e8e269b7e54513ec83216",
+      "sha256": "a585ec06e7d8d228141cf1b8d9b7a2f57928f21dc446aa739d1b33aef59f1203",
       "cubo": 0
     },
     {
@@ -2410,7 +2415,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "f5b9ebf7866baea6110793a8f24012155d4ca76850b595d6b38e108c21f0a79f",
+      "sha256": "11765ee0b445c013c0aee141c22d22faf8e3e5e7c9c972e454fcad35581dfcba",
       "cubo": 76
     },
     {
@@ -2627,6 +2632,11 @@
       "ruta": "docs/operations/cadencia-v103.md",
       "sha256": "3644a7e358a21d89181d00c5dd90fa656456a7b6b2ad21bb827ff5b4b46701a5",
       "cubo": 45
+    },
+    {
+      "ruta": "docs/operations/cadencia-v104.md",
+      "sha256": "63bab3d4baec874cf115abc89eb83e01066028240ff525c139b06e518c6b9d15",
+      "cubo": 25
     },
     {
       "ruta": "docs/operations/cadencia-v88.md",
@@ -4475,7 +4485,7 @@
     },
     {
       "ruta": "docs/operations/second-node.md",
-      "sha256": "209047af427085ff149b618b7294b5e47c8d9f92f45beee573fd78b9db9c00f3",
+      "sha256": "7129051311b3586feb781a587d79e1db2fd079f3c17b8a7dd2c7683890678e7c",
       "cubo": 30
     },
     {
@@ -4910,7 +4920,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "99cf18029414a4a391bebd9cd0c0db75b9d1e5781b40c75eee6c5425e415e681",
+      "sha256": "474973dc4ba4eae25860df3295932c0bda73159086ea1386be2126ebd9841d34",
       "cubo": 28
     },
     {
@@ -5442,7 +5452,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "b11d3140eaf6778754cdc29594c260e0274cf52493f28eba38429d410b795897",
+      "sha256": "8ac457fd1e1457f10c2165036fb76cde3cbb9dd2223774639d6041bb1450f825",
       "cubo": 89
     },
     {

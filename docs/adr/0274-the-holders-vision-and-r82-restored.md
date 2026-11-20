@@ -38,8 +38,9 @@ same pattern again and again: each negative measurement led to a rewording of th
 the instrument, and the rewording became the new objective. ADR 0273 did it once more: it turned
 "the tissue is superior by construction" into "the tissue has to beat its best cell", and the
 work of 2026-11-19 and 2026-11-20 was organised around that question. The holder's objective was
-never that: "no tiene que ser mejor que la mejor célula porque ese es su techo; tiene que ser
-mejor por la diversidad de células" (2026-11-20). The way to stop the pattern is to write the
+never that. In his words of 2026-11-20, translated: it does not have to be better than the best
+cell, because that is its ceiling; it has to be better through the diversity of its cells. The way
+to stop the pattern is to write the
 objective once, in his words, and to move everything else to it.
 
 ## The milestones and their state on 2026-11-20

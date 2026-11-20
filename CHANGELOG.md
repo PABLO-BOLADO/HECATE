@@ -7,7 +7,7 @@ versionado sigue [SemVer](https://semver.org/lang/es/). La versión se declara *
 vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee de ahí y
 `scripts/check_versions.py` comprueba que este fichero y `CITATION.cff` no se queden atrás.
 
-## [Unreleased]
+## [4.4.0] - 2026-11-20
 
 ### A cell decodes speculatively when a small model of its series is beside it
 

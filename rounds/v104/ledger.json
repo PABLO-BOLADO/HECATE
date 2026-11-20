@@ -1,0 +1,195 @@
+{
+  "ronda": 104,
+  "base": "v4.3.21",
+  "disparo": "the tissue is asked as one AI from any node and answers through the binary, measured through the binary; the holder's vision is written in his words",
+  "tickets_declarados": 9,
+  "fases_declaradas": 9,
+  "presupuesto_declarado": 0,
+  "siguiente_fase": null,
+  "cerrada": true,
+  "nota_de_generaciones": "This round was not run from a ticketed prompt and declared no generation budget beforehand: est_h is 0.0 for every phase for the same reason. The generations it spent are those of the measurements published in docs/benchmarks/tissue-through-the-binary.md (sections 3 to 19), each with its output kept under examples/tissue-runs/. The phases are the blocks of work as they were pushed, with the hours between their closing commits.",
+  "fases": [
+    {
+      "id": 0,
+      "titulo": "The method: the push runs the product gate, R41 and R38 retired",
+      "tickets": [
+        "T1"
+      ],
+      "estado": "cerrado",
+      "sha": "96e79f8",
+      "est_h": 0.0,
+      "real_h": 1.33,
+      "artefacto": "docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md",
+      "verificado_con": "bash scripts/gate.sh"
+    },
+    {
+      "id": 1,
+      "titulo": "The front door: the standard chat API on every node, ask and tissue",
+      "tickets": [
+        "T2"
+      ],
+      "estado": "cerrado",
+      "sha": "0a10b43",
+      "est_h": 0.0,
+      "real_h": 0.02,
+      "artefacto": "crates/core/hecate-node/src/chat.rs",
+      "verificado_con": "cargo test -p hecate_node --test chat_door"
+    },
+    {
+      "id": 2,
+      "titulo": "The tissue: roles, composition, reserve, competence learnt from checked answers",
+      "tickets": [
+        "T3"
+      ],
+      "estado": "cerrado",
+      "sha": "3648c86",
+      "est_h": 0.0,
+      "real_h": 8.48,
+      "artefacto": "crates/core/mesh-router/src/tissue.rs",
+      "verificado_con": "cargo test -p hecate_node --test tissue_composes"
+    },
+    {
+      "id": 3,
+      "titulo": "One command starts a cell, and one says beforehand what would stop it",
+      "tickets": [
+        "T4"
+      ],
+      "estado": "cerrado",
+      "sha": "8b7c090",
+      "est_h": 0.0,
+      "real_h": 3.87,
+      "artefacto": "crates/core/hecate-node/src/up.rs",
+      "verificado_con": "cargo test -p hecate_node --test check_command"
+    },
+    {
+      "id": 4,
+      "titulo": "Cells that are not text models, and a remote API as a cell",
+      "tickets": [
+        "T5"
+      ],
+      "estado": "cerrado",
+      "sha": "7ff50f9",
+      "est_h": 0.0,
+      "real_h": 0.02,
+      "artefacto": "docs/operations/handler-cells.md",
+      "verificado_con": "cargo test -p hecate_node --test handler_cell"
+    },
+    {
+      "id": 5,
+      "titulo": "Network and load: token, seeds, kept connections, streaming, a silent cell",
+      "tickets": [
+        "T6"
+      ],
+      "estado": "cerrado",
+      "sha": "f3d2a4c",
+      "est_h": 0.0,
+      "real_h": 2.59,
+      "artefacto": "docs/operations/second-node.md",
+      "verificado_con": "cargo test -p hecate_node --test kept_connections"
+    },
+    {
+      "id": 6,
+      "titulo": "A cell that is less sure than it usually is gets a second opinion",
+      "tickets": [
+        "T7"
+      ],
+      "estado": "cerrado",
+      "sha": "3399570",
+      "est_h": 0.0,
+      "real_h": 1.58,
+      "artefacto": "examples/tissue-runs/test-5-doubt.json",
+      "verificado_con": "python scripts/measure-doubt.py --self-test"
+    },
+    {
+      "id": 7,
+      "titulo": "The holder's vision in sixteen points, and R82 restored",
+      "tickets": [
+        "T8"
+      ],
+      "estado": "cerrado",
+      "sha": "1dc3c1b",
+      "est_h": 0.0,
+      "real_h": 7.76,
+      "artefacto": "docs/vision.md",
+      "verificado_con": "SKIP_RUST=1 SKIP_PYTHON=1 bash scripts/verify.sh"
+    },
+    {
+      "id": 8,
+      "titulo": "Only what a question needs is activated; a cell decodes speculatively",
+      "tickets": [
+        "T9"
+      ],
+      "estado": "cerrado",
+      "sha": "b324f26",
+      "est_h": 0.0,
+      "real_h": 2.59,
+      "artefacto": "docs/benchmarks/tissue-through-the-binary.md",
+      "verificado_con": "cargo test -p hecate_node --test tissue_composes"
+    }
+  ],
+  "tickets": [
+    {
+      "id": "T1",
+      "fase": 0,
+      "estado": "cerrado",
+      "artefacto": "docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md",
+      "comando": "bash scripts/gate.sh"
+    },
+    {
+      "id": "T2",
+      "fase": 1,
+      "estado": "cerrado",
+      "artefacto": "crates/core/hecate-node/src/chat.rs",
+      "comando": "cargo test -p hecate_node --test chat_door"
+    },
+    {
+      "id": "T3",
+      "fase": 2,
+      "estado": "cerrado",
+      "artefacto": "crates/core/mesh-router/src/tissue.rs",
+      "comando": "cargo test -p hecate_node --test tissue_composes"
+    },
+    {
+      "id": "T4",
+      "fase": 3,
+      "estado": "cerrado",
+      "artefacto": "crates/core/hecate-node/src/up.rs",
+      "comando": "cargo test -p hecate_node --test check_command"
+    },
+    {
+      "id": "T5",
+      "fase": 4,
+      "estado": "cerrado",
+      "artefacto": "docs/operations/handler-cells.md",
+      "comando": "cargo test -p hecate_node --test handler_cell"
+    },
+    {
+      "id": "T6",
+      "fase": 5,
+      "estado": "cerrado",
+      "artefacto": "docs/operations/second-node.md",
+      "comando": "cargo test -p hecate_node --test kept_connections"
+    },
+    {
+      "id": "T7",
+      "fase": 6,
+      "estado": "cerrado",
+      "artefacto": "examples/tissue-runs/test-5-doubt.json",
+      "comando": "python scripts/measure-doubt.py --self-test"
+    },
+    {
+      "id": "T8",
+      "fase": 7,
+      "estado": "cerrado",
+      "artefacto": "docs/vision.md",
+      "comando": "SKIP_RUST=1 SKIP_PYTHON=1 bash scripts/verify.sh"
+    },
+    {
+      "id": "T9",
+      "fase": 8,
+      "estado": "cerrado",
+      "artefacto": "docs/benchmarks/tissue-through-the-binary.md",
+      "comando": "cargo test -p hecate_node --test tissue_composes"
+    }
+  ]
+}
