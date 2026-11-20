@@ -22,6 +22,10 @@ earlier measurement had started its cells with the old Spanish instruction of `s
 tissue that chooses by record (149) and level with the one that reconciles: the tissue still
 defers to a cell that is no longer its strongest, and that is the next defect to fix.
 
+A cell started with `up` now reconciles by default. `hecate-node check` says when the machine is
+running on its battery: the system then holds the processor back, and a measurement taken that way
+ran a cell at 1,3 tokens a second where it gives 29 on mains.
+
 ### Weighing a disagreement by each cell's own sureness: tried, measured, withdrawn
 
 Read over kept answers, taking the cell surer of its answer than it usually is settled a

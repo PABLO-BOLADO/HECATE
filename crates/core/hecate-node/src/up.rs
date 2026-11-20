@@ -537,8 +537,10 @@ pub fn serve_arguments_for(
     // not use would be exposure with nothing bought.
     default("--listen", "127.0.0.1:17010");
     default("--layers", "0-11");
-    // Asked for `hecate`, a cell started with `up` answers as a tissue.
-    default("--tissue", "synthesize");
+    // Asked for `hecate`, a cell started with `up` answers as a tissue, and cells that disagree
+    // look again: measured on 200 unseen tasks, that answered 165 where choosing by record
+    // answered 149 (report §21.2), for 38 % more generations.
+    default("--tissue", "reconcile");
     // The cell answers in the language it is asked in. `serve` alone keeps the instruction
     // the measurements were made with, which is in Spanish: a cell started for use answered
     // an English question in Spanish, seen the first time the guide was run as written.
@@ -1649,7 +1651,7 @@ mod tests {
             Some("192.168.1.20"),
             "what the peers are told to call"
         );
-        assert_eq!(pair("--tissue"), Some("synthesize"));
+        assert_eq!(pair("--tissue"), Some("reconcile"));
         assert_eq!(
             pair("--ingress"),
             Some("127.0.0.1:9000"),

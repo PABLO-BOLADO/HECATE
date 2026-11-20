@@ -99,6 +99,66 @@ fn door(args: &[String], flag: &str, default: &str) -> Line {
 }
 
 /// What the engine binary says of itself, if it runs at all.
+/// Whether the machine is on mains power, when that can be told: `Some(false)` on a battery.
+///
+/// On Linux it is read from `/sys/class/power_supply`; on Windows the system is asked. A machine
+/// with no battery, or one that does not say, gives `None`.
+fn on_mains() -> Option<bool> {
+    if cfg!(windows) {
+        let output = Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance -Namespace root/wmi -ClassName BatteryStatus).PowerOnline",
+            ])
+            .stdin(Stdio::null())
+            .output()
+            .ok()?;
+        let said = String::from_utf8_lossy(&output.stdout)
+            .trim()
+            .to_lowercase();
+        return match said.lines().next()? {
+            "true" => Some(true),
+            "false" => Some(false),
+            _ => None,
+        };
+    }
+    let supplies = std::fs::read_dir("/sys/class/power_supply").ok()?;
+    let mut battery = false;
+    for supply in supplies.filter_map(Result::ok) {
+        let kind = std::fs::read_to_string(supply.path().join("type")).unwrap_or_default();
+        match kind.trim() {
+            "Mains" | "USB" | "USB_C" | "USB_PD" => {
+                if std::fs::read_to_string(supply.path().join("online"))
+                    .is_ok_and(|online| online.trim() == "1")
+                {
+                    return Some(true);
+                }
+            }
+            "Battery" => battery = true,
+            _ => {}
+        }
+    }
+    battery.then_some(false)
+}
+
+/// The line about power: said only when the machine runs on its battery.
+///
+/// # Why it exists
+///
+/// A measurement of 2026-11-20 ran with the laptop on its battery: the system held the
+/// processor back and a cell on the processor wrote 1,3 tokens a second where it writes 29 on
+/// mains, answers timed out, and nothing said why. A cell is a guest on its machine and has to
+/// say what the machine is giving it.
+fn power() -> Option<Line> {
+    (on_mains() == Some(false)).then(|| {
+        Line::note(
+            "power",
+            "on battery: the system may hold the processor back and the cell will be slow;              plug the machine in before it serves or is measured",
+        )
+    })
+}
+
 fn engine(binary: &Path) -> Line {
     match Command::new(binary)
         .arg("--version")
@@ -305,6 +365,9 @@ pub async fn report(args: &[String]) -> Vec<Line> {
             }
         ),
     )];
+    if let Some(line) = power() {
+        lines.push(line);
+    }
     lines.push(match crate::lan_address() {
         Some(address) => Line::pass(
             "network",

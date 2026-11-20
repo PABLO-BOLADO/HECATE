@@ -1266,8 +1266,11 @@ under the old instruction and understates those cells.
 **What this run says against the tissue, plainly.** In pass 2 the best cell alone answers 167. The
 tissue that chooses by record answers 149: **eighteen fewer than its best cell**, with every cell
 asked. With reconciliation it answers 165, level with that cell and at 3,6 times the generations.
-When its cells disagree the tissue defers to the cell with the better checked record, and the
-record it learnt in the warm-up still puts `qwen2.5-3b` first although `llama-3.2-3b` is now the
-stronger cell by seventeen answers. That is the vision's point 10 failing in the open —adding
-cells to the best one made it worse— and it is the next thing to work on, before anything else is
-tried on the composition.
+When its cells disagree the tissue defers to the cell with the better checked record. The record
+it had was 80 checked answers a cell: 65 right for `qwen2.5-3b` and 60 for `llama-3.2-3b`, a
+difference that 80 answers cannot tell from none, and on the 200 tasks that followed it was
+`llama-3.2-3b` that was stronger, by seventeen. The tissue treated a record that close as
+decisive and took `qwen2.5-3b` every one of the 75 times it had to choose. That is the vision's
+point 10 failing in the open —adding cells to the best one made it worse— and choosing by a
+record cannot repair it: it would need to know which cell is right on this question, which is
+what reconciling asks the cells themselves. A cell started with `up` now reconciles by default.
