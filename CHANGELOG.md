@@ -17,6 +17,11 @@ cells of one family were trained alike and their agreement is one opinion said t
 held back are the first called when the cell that answered doubts, when the active cells cannot
 settle it, or when one fails. A request that carries the right answer still examines every cell.
 `--tissue-activate all` asks every cell that qualifies, as before; the reply counts `held_back`.
+What kind of question it is, which decides the specialist it needs, is said by the tissue's
+fastest cell when the tissue has specialists: asked for one word among the niches they declare,
+with a handful of tokens, and counted as a generation. The list of keywords, which knew three
+kinds and lost to chance at telling them apart, stands when the cell says nothing usable, or with
+`--tissue-classify words`. The reply says who decided (`niche_by`).
 
 ### The holder's vision, in sixteen points, and R82 restored
 

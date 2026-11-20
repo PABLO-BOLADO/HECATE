@@ -228,6 +228,8 @@ async fn the_reserve_waits_while_the_active_cells_settle_it_and_is_called_when_t
         "cell-a",
         "model-a",
         &[
+            "--tissue-classify",
+            "words",
             "--tissue",
             "synthesize",
             "--role",
@@ -278,6 +280,8 @@ async fn the_reserve_waits_while_the_active_cells_settle_it_and_is_called_when_t
         "cell-a",
         "model-a",
         &[
+            "--tissue-classify",
+            "words",
             "--tissue",
             "synthesize",
             "--role",
@@ -904,6 +908,8 @@ async fn a_cell_asked_alone_that_doubts_its_answer_is_not_left_alone() {
         "cell-a",
         "model-a",
         &[
+            "--tissue-classify",
+            "words",
             "--tissue",
             "choose",
             // Every request is put to one cell: the tissue is told it is always busy.
@@ -1017,6 +1023,8 @@ async fn a_cell_that_doubts_is_left_alone_when_only_one_other_could_be_asked() {
         "cell-a",
         "model-a",
         &[
+            "--tissue-classify",
+            "words",
             "--tissue",
             "choose",
             "--tissue-spread-after",
@@ -1072,6 +1080,8 @@ async fn a_cell_doubts_when_it_is_less_sure_than_it_usually_is() {
         "cell-a",
         "model-a",
         &[
+            "--tissue-classify",
+            "words",
             "--tissue",
             "choose",
             "--tissue-spread-after",
@@ -1234,6 +1244,8 @@ async fn the_tissue_does_not_wait_for_a_slow_cell_that_cannot_change_the_answer(
         "cell-a",
         "model-a",
         &[
+            "--tissue-classify",
+            "words",
             "--tissue",
             "choose",
             "--role",
@@ -1370,6 +1382,8 @@ async fn a_busy_tissue_gives_a_slow_cell_fewer_requests_than_a_fast_one() {
         "cell-a",
         "model-a",
         &[
+            "--tissue-classify",
+            "words",
             "--tissue",
             "choose",
             "--tissue-spread-after",
@@ -1579,7 +1593,11 @@ async fn a_question_in_a_specialists_niche_is_answered_by_the_specialist_and_the
         "ALL ASKED: the question needed its specialist, not every cell: {valor}"
     );
     assert_eq!(tejido["held_back"], serde_json::json!(2), "{valor}");
-    assert_eq!(tejido["generations"], serde_json::json!(1), "{valor}");
+    // The fastest cell (the local one, whose engine here writes `t0 t1…`) was asked what kind
+    // of question it is and said nothing usable: the keywords stood, and the question cost
+    // that generation and the specialist's.
+    assert_eq!(tejido["niche_by"], serde_json::json!("words"), "{valor}");
+    assert_eq!(tejido["generations"], serde_json::json!(2), "{valor}");
     assert_eq!(
         valor["text"],
         serde_json::json!("def f(): return 1"),

@@ -276,6 +276,9 @@ OPCIONES DE `serve`:
   --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
                           no un límite del tejido)
   --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
+  --tissue-classify <cell|words>  Quién dice de qué tipo es la pregunta, cuando hay
+                          especialistas: la célula más rápida (cell) o una lista de palabras
+                          clave (words)
   --tissue-activate <needed|all>  Qué células se activan: sólo las que la pregunta necesita
                           (la especialista de su nicho, o una por familia de modelos; el resto
                           espera y entra si la que contesta duda o no se ponen de acuerdo), o
@@ -1314,6 +1317,18 @@ async fn serve(args: &[String]) -> CliResult {
                     .ok()
                     .filter(|doubt| (0.0..=1.0).contains(doubt))
                     .ok_or_else(|| format!("--tissue-doubt has to be in [0, 1], not {raw:?}"))?;
+            }
+            if let Some(raw) = value(args, "--tissue-classify") {
+                ingress_config.tissue_classify_by_cell = match raw {
+                    "cell" => true,
+                    "words" => false,
+                    other => {
+                        return Err(format!(
+                            "--tissue-classify takes `cell` or `words`, not {other:?}"
+                        )
+                        .into());
+                    }
+                };
             }
             if let Some(raw) = value(args, "--tissue-activate") {
                 ingress_config.tissue_policy.needed_only = match raw {

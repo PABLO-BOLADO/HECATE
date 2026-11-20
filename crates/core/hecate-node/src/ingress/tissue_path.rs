@@ -121,6 +121,8 @@ pub struct TissueLedger {
     pub pace: std::sync::Mutex<std::collections::BTreeMap<String, f64>>,
     /// Cells that were asked alone and said nothing for several times their usual pace.
     pub silent: AtomicU64,
+    /// Questions whose kind the fastest cell said, instead of the list of keywords.
+    pub classified_by_cell: AtomicU64,
     /// The confidence each cell's engine gave its last answers, by cell: what "unsure" means
     /// for that cell. Bounded to [`SURENESS_KEPT`] answers a cell.
     pub sureness:
@@ -546,8 +548,35 @@ impl TissueLedger {
             "doubted": read(&self.doubted),
             "not_waited_for": read(&self.not_waited_for),
             "silent": read(&self.silent),
+            "classified_by_cell": read(&self.classified_by_cell),
         })
     }
+}
+
+/// The kind of question a cell said it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Kind {
+    /// One of the niches the tissue's specialists declare.
+    Niche(String),
+    /// None of them.
+    General,
+}
+
+/// Reads the kind a cell said a question is: the first word of its answer, if it is one of
+/// `niches` or `general`. Anything else is `None`: the cell said nothing usable.
+fn kind_said(said: &str, niches: &[String]) -> Option<Kind> {
+    let first = said
+        .to_lowercase()
+        .split(|letter: char| !letter.is_alphanumeric() && letter != '-' && letter != '_')
+        .find(|word| !word.is_empty())?
+        .to_owned();
+    if first == "general" {
+        return Some(Kind::General);
+    }
+    niches
+        .iter()
+        .find(|niche| **niche == first)
+        .map(|niche| Kind::Niche(niche.clone()))
 }
 
 /// The text of a successful reply, if it has any.
@@ -858,6 +887,79 @@ impl IngressState {
 
     /// Every cell this node can ask, with the selection that reaches it and what is known of
     /// it for a task of `niche`.
+    /// Asks the fastest cell what kind of question this is, among `niches` and `general`.
+    ///
+    /// The fastest is the cell whose answers have taken least, by the pace the tissue keeps for
+    /// every cell it asked alone; the local cell when nothing is known, because asking it costs
+    /// no network. It is asked for one word and given a handful of tokens: a decision, not an
+    /// answer. Returns the niche (`None` for `general`), or `None` when the
+    /// cell said nothing usable, and the list of keywords stands. The first value says whether a
+    /// cell was asked at all: that generation is paid either way.
+    async fn what_the_question_needs(
+        &self,
+        request: &PromptRequest,
+        cells: &[Cell],
+        selections: &[ExpertSelection],
+        niches: &[String],
+        started: Instant,
+    ) -> (bool, Option<Kind>) {
+        let Some(fastest) = ({
+            let pace = self
+                .tissue_ledger
+                .pace
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            (0..cells.len())
+                .filter(|index| cells[*index].unable.is_none())
+                .min_by(|a, b| {
+                    let key = |index: usize| {
+                        let cell = &cells[index];
+                        (
+                            pace.get(&cell.node).copied().unwrap_or(f64::MAX),
+                            u8::from(!cell.is_local),
+                        )
+                    };
+                    let (pace_a, remote_a) = key(*a);
+                    let (pace_b, remote_b) = key(*b);
+                    pace_a.total_cmp(&pace_b).then(remote_a.cmp(&remote_b))
+                })
+        }) else {
+            return (false, None);
+        };
+        let kinds = niches
+            .iter()
+            .map(String::as_str)
+            .chain(std::iter::once("general"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let question: String = request.prompt.chars().take(1500).collect();
+        let ask = PromptRequest {
+            prompt: format!(
+                "Which kind of question is this? Kinds: {kinds}.\nAnswer with one word from \
+                 the list and nothing else.\n\nQuestion: {question}\n\nKind:"
+            ),
+            max_tokens: Some(6),
+            temperature: Some(0.0),
+            referencia: None,
+            images: Vec::new(),
+            wants: None,
+            pieces: None,
+            ..request.clone()
+        };
+        let replies = self
+            .ask_cells(&ask, selections, &[fastest], 6, started)
+            .await;
+        let said = replies
+            .iter()
+            .find_map(|(_, status, value)| text_of(*status, value))
+            .unwrap_or_default();
+        let kind = kind_said(said, niches);
+        if kind.is_some() {
+            TissueLedger::add(&self.tissue_ledger.classified_by_cell, 1);
+        }
+        (true, kind)
+    }
+
     fn tissue_cells(
         &self,
         niche: Option<&str>,
@@ -1127,8 +1229,10 @@ impl IngressState {
         max_tokens: u32,
         started: Instant,
     ) -> Option<(u16, Value)> {
-        let niche = resolve_skill(&request.prompt).map(|skill| skill.as_str().to_lowercase());
-        // What the task carries that not every cell reads.
+        let mut niche = resolve_skill(&request.prompt).map(|skill| skill.as_str().to_lowercase());
+        let mut niche_by = "words";
+        // The generation spent asking what kind of question it is, when one was.
+        let mut classifying = 0;
         let needs: &[&str] = if request.images.is_empty() {
             &[]
         } else {
@@ -1136,7 +1240,33 @@ impl IngressState {
         };
         // And the kind of answer it wants, when that is not text.
         let wanted = request.wants.as_deref();
-        let (cells, selections) = self.tissue_cells(niche.as_deref(), needs, wanted);
+        let (mut cells, mut selections) = self.tissue_cells(niche.as_deref(), needs, wanted);
+        // What kind of question it is decides which specialist it needs. The list of keywords
+        // knows three kinds and loses to chance at telling them apart; the tissue asks its
+        // fastest cell instead, among the niches its specialists declare, and only when it has
+        // specialists: without them the kind changes nothing about who answers.
+        if self.tissue_classify_by_cell && request.wants.is_none() {
+            let mut niches: Vec<String> = cells
+                .iter()
+                .filter_map(|cell| cell.role.niche().map(str::to_owned))
+                .collect();
+            niches.sort();
+            niches.dedup();
+            if !niches.is_empty() {
+                let (asked, said) = self
+                    .what_the_question_needs(request, &cells, &selections, &niches, started)
+                    .await;
+                classifying = usize::from(asked);
+                if let Some(kind) = said {
+                    niche = match kind {
+                        Kind::Niche(name) => Some(name),
+                        Kind::General => None,
+                    };
+                    niche_by = "cell";
+                    (cells, selections) = self.tissue_cells(niche.as_deref(), needs, wanted);
+                }
+            }
+        }
         // A request that carries the right answer is an occasion to learn, and every cell that
         // qualifies by role is asked: the floor is not applied. Otherwise a cell that was wrong
         // on its first ten checked tasks was left out for good and never checked again. Seen in
@@ -1316,7 +1446,7 @@ impl IngressState {
         if not_waited_for > 0 {
             TissueLedger::add(&self.tissue_ledger.not_waited_for, not_waited_for as u64);
         }
-        let mut generations = asked;
+        let mut generations = asked + classifying;
 
         // A cell asked alone that answered sets its own pace; one that said nothing for
         // several times that pace is treated as a cell that failed, and replaced.
@@ -1618,6 +1748,9 @@ impl IngressState {
             // Cells that qualified and were not activated because the task did not need them.
             "held_back": recruitment.held.len(),
             "niche": niche,
+            // Who said what kind of question it is: `words` for the list of keywords, or the
+            // cell that was asked.
+            "niche_by": niche_by,
             "cells_considered": cells.len(),
             "proposers": proposers,
             "excluded": excluded,
@@ -1704,7 +1837,37 @@ mod tests {
         assert_eq!(published["requests"], json!(3));
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(15));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(16));
+    }
+
+    #[test]
+    fn the_kind_a_cell_said_is_its_first_word_if_the_tissue_has_it() {
+        let niches = vec!["code".to_owned(), "math".to_owned()];
+        assert_eq!(
+            kind_said("code", &niches),
+            Some(Kind::Niche("code".to_owned()))
+        );
+        assert_eq!(
+            kind_said(" Math.\n", &niches),
+            Some(Kind::Niche("math".to_owned()))
+        );
+        assert_eq!(
+            kind_said("**code** because…", &niches),
+            Some(Kind::Niche("code".to_owned()))
+        );
+        assert_eq!(
+            kind_said("General", &niches),
+            Some(Kind::General),
+            "a known answer: no niche"
+        );
+        assert_eq!(kind_said("poetry", &niches), None, "a kind nobody declared");
+        assert_eq!(kind_said("t0 t1 t2", &niches), None);
+        assert_eq!(kind_said("", &niches), None);
+        assert_eq!(
+            kind_said("the code", &niches),
+            None,
+            "only the first word counts"
+        );
     }
 
     #[test]

@@ -1859,6 +1859,8 @@ pub struct IngressState {
     tissue_patience: Duration,
     /// See [`IngressConfig::tissue_doubt_share`].
     tissue_doubt_share: f64,
+    /// See [`IngressConfig::tissue_classify_by_cell`].
+    tissue_classify_by_cell: bool,
     /// What the tissue path has done since the node started, and what it knows of its cells.
     tissue_ledger: Arc<TissueLedger>,
     /// What this cell reads besides text. See [`IngressConfig::modalities`].
@@ -2165,6 +2167,10 @@ pub struct IngressConfig {
     /// (`--tissue-doubt-share`, 0,3). See [`TissueLedger::doubts`]. `0`: only the fixed
     /// threshold of [`Self::tissue_doubt`] is used.
     pub tissue_doubt_share: f64,
+    /// Whether the fastest cell says what kind of question it is (`--tissue-classify cell`,
+    /// the default), or the list of keywords does (`words`). Only asked when the tissue has
+    /// specialists: without them the kind of a question changes nothing about who answers.
+    pub tissue_classify_by_cell: bool,
     /// The ledger the tissue starts from: `Some` when what it learnt is kept in a file
     /// (`--tissue-memory`) and was read from it. `None`: it starts knowing nothing.
     pub tissue_ledger: Option<Arc<TissueLedger>>,
@@ -2375,6 +2381,7 @@ impl IngressConfig {
             tissue_doubt: crate::cableado::UMBRAL_REVISION_CONFIANZA,
             tissue_patience: TISSUE_PATIENCE,
             tissue_doubt_share: 0.3,
+            tissue_classify_by_cell: true,
             tissue_ledger: None,
             modalities: Vec::new(),
             peer_modalities: BTreeMap::new(),
@@ -2446,6 +2453,7 @@ impl IngressState {
             tissue_doubt: config.tissue_doubt,
             tissue_patience: config.tissue_patience,
             tissue_doubt_share: config.tissue_doubt_share,
+            tissue_classify_by_cell: config.tissue_classify_by_cell,
             tissue_ledger: config.tissue_ledger.unwrap_or_default(),
             modalities: config.modalities,
             peer_modalities: RwLock::new(config.peer_modalities),
