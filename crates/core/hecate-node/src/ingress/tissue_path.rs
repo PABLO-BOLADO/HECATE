@@ -173,11 +173,12 @@ fn low_for(history: &std::collections::VecDeque<f32>, share: f64) -> Option<f32>
     if share <= 0.0 || history.len() < SURENESS_NEEDED {
         return None;
     }
-    let mut ordered: Vec<f32> = history.iter().copied().collect();
-    ordered.sort_by(f32::total_cmp);
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let rank = ((ordered.len() as f64 * share) as usize).min(ordered.len() - 1);
-    ordered.get(rank).copied()
+    // The threshold under which at most `share` of the cell's answers fall. It is the rule the
+    // router's cascade already had (`hybrid_policy`), written once and used here: what is asked
+    // of it is the same, how much of the work may be paid for twice.
+    let confidences: Vec<f64> = history.iter().copied().map(f64::from).collect();
+    #[allow(clippy::cast_possible_truncation)]
+    mesh_router::hybrid_policy::umbral_por_cuantil(&confidences, share).map(|low| low as f32)
 }
 
 /// One request a cell was given alone: counted against the cell until it is dropped.
@@ -386,8 +387,10 @@ impl TissueLedger {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let history = sureness.entry(node.to_owned()).or_default();
         let doubtful = match low_for(history, share) {
-            Some(low) => confidence < low,
-            None => f64::from(confidence) < absolute,
+            Some(low) => {
+                mesh_router::hybrid_policy::debe_escalar(f64::from(confidence), f64::from(low))
+            }
+            None => mesh_router::hybrid_policy::debe_escalar(f64::from(confidence), absolute),
         };
         if history.len() == SURENESS_KEPT {
             history.pop_front();
