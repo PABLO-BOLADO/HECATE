@@ -32,13 +32,15 @@
 //! [`AVISO_DE_TLS`]. The client recognises it, remembers that this host and port speak TLS, and
 //! repeats the request over TLS; the next request goes straight there.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use mesh_worker_net::backend::BackendError;
 use mesh_worker_net::backend::http::{self, HttpResponse};
+use tokio::io::AsyncWriteExt;
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
 use tokio_rustls::rustls::ClientConfig;
@@ -243,25 +245,73 @@ impl ClienteDePares {
             ))
         })?;
         let conector = TlsConnector::from(Arc::clone(config));
+        // The connection is kept for the next request, as the plain one is: the request says
+        // so, and a peer that does not keep connections answers `close` and is asked as before.
+        let peticion = &peticion.replacen("Connection: close\r\n", "Connection: keep-alive\r\n", 1);
+        let clave = (destino.host().to_owned(), destino.port());
         let intercambio = async {
-            let socket = TcpStream::connect((destino.host(), destino.port()))
-                .await
-                .map_err(|error| {
-                    BackendError::Transport(format!(
-                        "no se pudo conectar a {}:{}: {error}",
-                        destino.host(),
-                        destino.port()
-                    ))
-                })?;
-            let _ = socket.set_nodelay(true);
-            let mut flujo = conector.connect(nombre, socket).await.map_err(|error| {
-                BackendError::Transport(format!(
-                    "TLS handshake with {}:{} failed: {error}",
-                    destino.host(),
-                    destino.port()
-                ))
-            })?;
-            http::intercambiar_sobre(&mut flujo, peticion).await
+            let mut guardada = kept(&clave);
+            loop {
+                let era_guardada = guardada.is_some();
+                let mut flujo = if let Some(flujo) = guardada.take() {
+                    flujo
+                } else {
+                    let socket = TcpStream::connect((destino.host(), destino.port()))
+                        .await
+                        .map_err(|error| {
+                            BackendError::Transport(format!(
+                                "no se pudo conectar a {}:{}: {error}",
+                                destino.host(),
+                                destino.port()
+                            ))
+                        })?;
+                    let _ = socket.set_nodelay(true);
+                    let flujo =
+                        conector
+                            .connect(nombre.clone(), socket)
+                            .await
+                            .map_err(|error| {
+                                BackendError::Transport(format!(
+                                    "TLS handshake with {}:{} failed: {error}",
+                                    destino.host(),
+                                    destino.port()
+                                ))
+                            })?;
+                    HANDSHAKES.fetch_add(1, Ordering::Relaxed);
+                    flujo
+                };
+                let escrita = async {
+                    flujo.write_all(peticion.as_bytes()).await?;
+                    flujo.flush().await
+                }
+                .await;
+                let leida = match escrita {
+                    Ok(()) => http::read_framed(&mut flujo).await,
+                    // The request did not go out on a kept connection: the peer had closed it.
+                    Err(_) if era_guardada => continue,
+                    Err(error) => return Err(BackendError::Transport(error.to_string())),
+                };
+                match leida {
+                    Ok((respuesta, sigue)) => {
+                        if era_guardada {
+                            REUSED.fetch_add(1, Ordering::Relaxed);
+                        }
+                        if sigue {
+                            keep(clave, flujo);
+                        } else {
+                            // An orderly end: the peer is told, not left to find out.
+                            let _ = flujo.shutdown().await;
+                        }
+                        return Ok(respuesta);
+                    }
+                    // A kept connection the peer had closed: it never read the request, so it
+                    // goes once more, on a new one. Anything else may be a request the peer
+                    // acted on, and it is not asked twice.
+                    Err(BackendError::Protocol(motivo))
+                        if era_guardada && motivo == http::CLOSED_BEFORE_REPLYING => {}
+                    Err(error) => return Err(error),
+                }
+            }
         };
         tokio::time::timeout(plazo, intercambio)
             .await
@@ -269,6 +319,66 @@ impl ClienteDePares {
                 BackendError::Transport(format!("el par no respondió en {} ms", plazo.as_millis()))
             })?
     }
+}
+
+/// A connection to a peer under TLS.
+type Secured = tokio_rustls::client::TlsStream<TcpStream>;
+
+/// Connections kept, with when each was put back, by `host:port`.
+type KeptByPeer = BTreeMap<(String, u16), Vec<(Secured, Instant)>>;
+
+/// The TLS connections this process keeps open towards its peers, by `host:port`.
+///
+/// # Why they are kept
+///
+/// Between two cells that speak TLS every request opened a socket and paid a handshake: two
+/// round trips and the asymmetric arithmetic of both ends, for a question that may be a line.
+/// The plain connections were already kept (`http::intercambiar_persistente`); the door did
+/// not keep a TLS one and this client did not ask it to.
+static KEPT: Mutex<KeptByPeer> = Mutex::new(BTreeMap::new());
+/// Handshakes this node made with its peers.
+static HANDSHAKES: AtomicU64 = AtomicU64::new(0);
+/// Requests to peers that went out on a connection kept from an earlier one.
+static REUSED: AtomicU64 = AtomicU64::new(0);
+
+/// A connection to that peer kept from an earlier exchange, if there is a fresh one.
+fn kept(clave: &(String, u16)) -> Option<Secured> {
+    let mut todas = KEPT
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let suyas = todas.get_mut(clave)?;
+    let mut hallada = None;
+    while let Some((flujo, desde)) = suyas.pop() {
+        if desde.elapsed() < http::POOL_IDLE {
+            hallada = Some(flujo);
+            break;
+        }
+    }
+    if suyas.is_empty() {
+        todas.remove(clave);
+    }
+    hallada
+}
+
+/// Puts a connection back for the next exchange with that peer.
+fn keep(clave: (String, u16), flujo: Secured) {
+    let mut todas = KEPT
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let suyas = todas.entry(clave).or_default();
+    if suyas.len() < http::POOL_PER_DESTINATION {
+        suyas.push((flujo, Instant::now()));
+    }
+}
+
+/// What the TLS between this node and its peers cost, as `/health` publishes it: the
+/// handshakes made and the requests that needed none.
+#[must_use]
+pub fn published() -> serde_json::Value {
+    serde_json::json!({
+        "tls_handshakes": HANDSHAKES.load(Ordering::Relaxed),
+        "tls_reused": REUSED.load(Ordering::Relaxed),
+    })
 }
 
 /// The client of this process. Set once by `serve`; plain HTTP only until then.

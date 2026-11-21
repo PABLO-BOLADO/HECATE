@@ -197,3 +197,59 @@ async fn sin_autoridad_el_par_con_tls_se_rechaza_con_su_motivo() {
         "and the node says it cannot verify TLS peers"
     );
 }
+
+/// A run of requests to a peer that serves TLS pays a handful of handshakes, not one each: the
+/// connection between two cells is kept under TLS as it is without it.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn una_tanda_hacia_un_par_con_tls_no_paga_un_handshake_por_peticion() {
+    let dir = directorio("tls-guardada");
+    let (cert, clave) = certificado(&dir);
+    let par = par_con_tls(&cert, &clave).await;
+    let semilla = format!(
+        "par-tls=https://127.0.0.1:{},modelo-tls",
+        par.ingress.port()
+    );
+    let origen = intentar_arrancar(
+        "origen",
+        "modelo-a",
+        &[
+            "--mock-backend",
+            "--ingress-seed",
+            &semilla,
+            "--peer-ca",
+            cert.to_str().expect("utf-8"),
+        ],
+        &[],
+    )
+    .await
+    .expect("the origin starts");
+    let coste = |informe: &serde_json::Value| {
+        (
+            informe["peer_connections"]["tls_handshakes"]
+                .as_u64()
+                .unwrap_or(u64::MAX),
+            informe["peer_connections"]["tls_reused"]
+                .as_u64()
+                .unwrap_or(0),
+        )
+    };
+    let (estado, valor) = reenviar(&origen).await;
+    assert_eq!(estado, 200, "{valor}");
+    let (_, antes) = salud(origen.ingress, PLAZO).await.expect("/health");
+    for _ in 0..20 {
+        let (estado, valor) = reenviar(&origen).await;
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(valor["served_by"], serde_json::json!("par-tls"), "{valor}");
+    }
+    let (_, despues) = salud(origen.ingress, PLAZO).await.expect("/health");
+    let (handshakes, reused) = (
+        coste(&despues).0.saturating_sub(coste(&antes).0),
+        coste(&despues).1.saturating_sub(coste(&antes).1),
+    );
+    println!("twenty forwards over TLS: {handshakes} handshakes, {reused} on a kept connection");
+    assert!(
+        handshakes <= 4 && reused >= 16,
+        "ONE EACH: twenty requests to a TLS peer made {handshakes} handshakes and {reused} went \
+         on a kept connection: {despues}"
+    );
+}

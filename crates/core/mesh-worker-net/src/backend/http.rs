@@ -383,11 +383,22 @@ fn keep(endpoint: &Endpoint, stream: TcpStream) {
 }
 
 /// What the peer said when a kept connection turned out to be closed: nothing at all.
-const CLOSED_BEFORE_REPLYING: &str = "the connection was closed before any reply";
+pub const CLOSED_BEFORE_REPLYING: &str = "the connection was closed before any reply";
 
 /// Reads one whole reply off a connection that stays open: the head, then exactly the body the
 /// head announces. Returns the reply and whether the connection can be used again.
-async fn read_framed(stream: &mut TcpStream) -> Result<(HttpResponse, bool), BackendError> {
+///
+/// The stream is whatever carries the connection: the socket, or the socket under TLS (the
+/// client of the peers keeps those too, `hecate-node/src/par.rs`).
+///
+/// # Errors
+/// [`BackendError::Protocol`] with [`CLOSED_BEFORE_REPLYING`] when the peer had closed the
+/// connection and not one byte came back; [`BackendError::Protocol`] or
+/// [`BackendError::Transport`] when the reply is cut or is not HTTP.
+pub async fn read_framed<S>(stream: &mut S) -> Result<(HttpResponse, bool), BackendError>
+where
+    S: tokio::io::AsyncRead + Unpin,
+{
     let transport = |source: std::io::Error| BackendError::Transport(source.to_string());
     let mut raw: Vec<u8> = Vec::new();
     let mut buffer = vec![0_u8; 16 * 1024];

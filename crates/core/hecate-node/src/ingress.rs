@@ -6235,6 +6235,61 @@ where
     }
 }
 
+/// Serves request after request on one connection, with TLS or without it, until the caller
+/// stops asking to keep it, closes, or says nothing for [`KEEP_ALIVE_IDLE`].
+///
+/// The turn the connection was accepted with is held while a request is being served and given
+/// back while the connection has nothing on it: an idle connection must not be able to keep a
+/// busy node from serving somebody else.
+async fn serve_kept<S>(
+    stream: &mut S,
+    state: &Arc<IngressState>,
+    permit: &mut Option<tokio::sync::OwnedSemaphorePermit>,
+    turns: &Arc<Semaphore>,
+) -> Result<(), IngressError>
+where
+    S: tokio::io::AsyncBufRead + AsyncWrite + Unpin,
+{
+    use tokio::io::AsyncBufReadExt;
+    KEEP_OPEN
+        .scope(std::cell::Cell::new(1), async {
+            let mut first = true;
+            loop {
+                if !first {
+                    // The next request, or the end of the connection: nothing is written to a
+                    // caller that simply went away or went quiet.
+                    *permit = None;
+                    match tokio::time::timeout(KEEP_ALIVE_IDLE, stream.fill_buf()).await {
+                        Ok(Ok(waiting)) if !waiting.is_empty() => {}
+                        _ => return Ok(()),
+                    }
+                    // A request arrived: it needs a turn like any other. Without one the node
+                    // is saturated and says so, as it does to a new connection.
+                    *permit = Arc::clone(turns).try_acquire_owned().ok();
+                    if permit.is_none() {
+                        // Said as what it is: this connection closes after the reply.
+                        keep_open(false);
+                        let _ = write_json(
+                            stream,
+                            503,
+                            "Service Unavailable",
+                            &error_body(503, "ingress saturado").1.to_string(),
+                        )
+                        .await;
+                        return Ok(());
+                    }
+                }
+                keep_open(false);
+                atender(stream, state).await?;
+                if !kept_open() {
+                    return Ok(());
+                }
+                first = false;
+            }
+        })
+        .await
+}
+
 /// Primer byte de un `ClientHello` de TLS 1.0 a 1.3.
 ///
 /// Todos los registros de *handshake* usan `0x16`; un `GET` o un `POST` empiezan por letra. Un solo
@@ -6270,44 +6325,8 @@ async fn handle_connection(
     // to be released, which is what runs a machine out of ports; and over TLS every one of them
     // would pay a handshake.
     let Some(acceptor) = acceptor else {
-        return KEEP_OPEN
-            .scope(std::cell::Cell::new(1), async {
-                let mut first = true;
-                loop {
-                    if !first {
-                        // The next request, or the end of the connection: nothing is written
-                        // to a caller that simply went away or went quiet.
-                        permit = None;
-                        let mut one = [0u8; 1];
-                        match tokio::time::timeout(KEEP_ALIVE_IDLE, stream.peek(&mut one)).await {
-                            Ok(Ok(read)) if read > 0 => {}
-                            _ => return Ok(()),
-                        }
-                        // A request arrived: it needs a turn like any other. Without one the
-                        // node is saturated and says so, as it does to a new connection.
-                        permit = Arc::clone(&turns).try_acquire_owned().ok();
-                        if permit.is_none() {
-                            // Said as what it is: this connection closes after the reply.
-                            keep_open(false);
-                            let _ = write_json(
-                                &mut stream,
-                                503,
-                                "Service Unavailable",
-                                &error_body(503, "ingress saturado").1.to_string(),
-                            )
-                            .await;
-                            return Ok(());
-                        }
-                    }
-                    keep_open(false);
-                    atender(&mut stream, &state).await?;
-                    if !kept_open() {
-                        return Ok(());
-                    }
-                    first = false;
-                }
-            })
-            .await;
+        let mut stream = tokio::io::BufReader::new(stream);
+        return serve_kept(&mut stream, &state, &mut permit, &turns).await;
     };
 
     // Se mira el primer byte **sin consumirlo** (`peek`): si no parece TLS, se contesta en claro y
@@ -6347,7 +6366,7 @@ async fn handle_connection(
         Err(error) => return Err(IngressError::Io(error)),
     }
 
-    let mut tls = match acceptor.accept(stream).await {
+    let tls = match acceptor.accept(stream).await {
         Ok(tls) => tls,
         Err(error) => {
             // Un handshake fallido no es un error del servidor: un cliente con un certificado que
@@ -6356,7 +6375,10 @@ async fn handle_connection(
             return Ok(());
         }
     };
-    let resultado = atender(&mut tls, &state).await;
+    // Over TLS the connection is kept as well: a peer that asks for it is served request after
+    // request on it and pays one handshake, not one a question.
+    let mut tls = tokio::io::BufReader::new(tls);
+    let resultado = serve_kept(&mut tls, &state, &mut permit, &turns).await;
     // **Cerrar con `close_notify`.** Sin esto el cliente ve un EOF inesperado en vez de un final
     // ordenado: `rustls` lo trata como un corte de conexión y falla la lectura, así que un cliente
     // correcto recibiría la respuesta completa y aun así un error. Lo destapó la prueba de
@@ -6788,6 +6810,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // The other kind of link this cell's door is open over, if any, and what
                 // crossed it.
                 "link": crate::link::published(),
+                // What the TLS towards the peers cost: handshakes made, and requests that
+                // went out on a connection kept from an earlier one.
+                "peer_connections": crate::par::published(),
                 // The board of the cell bus of this node, as its peers take it: the bus is one
                 // over the tissue, not one a process.
                 "bus_board": state.bus_board(),
