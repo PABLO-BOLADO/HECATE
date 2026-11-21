@@ -296,6 +296,9 @@ OPCIONES DE `serve`:
   --tissue-classify <auto|cell|words>  Who says what kind of question it is, when there
                           are specialists: the fastest cell (cell) or a list of keywords
                           (words; auto, the default, is the same)
+  --tissue-calibration <file>  A curve from a cell's confidence to its probability of being
+                          wrong, fitted on checked answers: a cell asked alone also doubts an
+                          answer the curve holds more likely wrong than right
   --tissue-slots <n>      Answers this cell generates for the tissue at once, always. Without
                           it: one at a time while its own model is being asked at its own
                           door, and no limit the rest of the time
@@ -1283,6 +1286,13 @@ async fn serve(args: &[String]) -> CliResult {
             ingress_config.role = cell_role.clone();
             ingress_config.niche_covers = value(args, "--niche-covers").map(str::to_owned);
             ingress_config.adapter_dir = value(args, "--adapter-dir").map(PathBuf::from);
+            if let Some(path) = value(args, "--tissue-calibration") {
+                let text = std::fs::read_to_string(path)
+                    .map_err(|error| format!("--tissue-calibration {path}: {error}"))?;
+                let curve: mesh_router::CalibradorIsotonico = serde_json::from_str(&text)
+                    .map_err(|error| format!("--tissue-calibration {path}: {error}"))?;
+                ingress_config.tissue_calibration = Some(curve);
+            }
             ingress_config.peer_roles = peer_roles;
             ingress_config.modalities.clone_from(&cell_modalities);
             ingress_config.peer_modalities = peer_modalities;

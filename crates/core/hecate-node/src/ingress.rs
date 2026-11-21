@@ -1903,6 +1903,8 @@ pub struct IngressState {
     niche_covers: RwLock<BTreeMap<String, String>>,
     /// See [`IngressConfig::adapter_dir`].
     adapter_dir: Option<std::path::PathBuf>,
+    /// See [`IngressConfig::tissue_calibration`].
+    tissue_calibration: Option<mesh_router::CalibradorIsotonico>,
     /// What the tissue path has done since the node started, and what it knows of its cells.
     tissue_ledger: Arc<TissueLedger>,
     /// What this cell reads besides text. See [`IngressConfig::modalities`].
@@ -2240,6 +2242,13 @@ pub struct IngressConfig {
     /// in `published/` and is what [`ADAPTER_PATH`] hands to a peer. The data it learnt from is
     /// not there and is never served.
     pub adapter_dir: Option<std::path::PathBuf>,
+    /// A curve that turns a cell's raw confidence into its probability of being wrong, fitted
+    /// on answers that were checked (`--tissue-calibration <file>`, the form
+    /// [`mesh_router::CalibradorIsotonico`] reads). A confidence means what it seems to mean
+    /// only after it is calibrated: measured on 700 answers, a mean confidence of 0,69 went
+    /// with 38 % of right answers. With a curve, a cell asked alone also doubts an answer the
+    /// curve holds more likely wrong than right, and the cells that were held are asked.
+    pub tissue_calibration: Option<mesh_router::CalibradorIsotonico>,
     /// The ledger the tissue starts from: `Some` when what it learnt is kept in a file
     /// (`--tissue-memory`) and was read from it. `None`: it starts knowing nothing.
     pub tissue_ledger: Option<Arc<TissueLedger>>,
@@ -2454,6 +2463,7 @@ impl IngressConfig {
             tissue_classify_by_cell: None,
             niche_covers: None,
             adapter_dir: None,
+            tissue_calibration: None,
             tissue_ledger: None,
             modalities: Vec::new(),
             peer_modalities: BTreeMap::new(),
@@ -2532,6 +2542,7 @@ impl IngressState {
             last_own_output_ms: std::sync::atomic::AtomicU64::new(u64::MAX),
             tissue_classify_by_cell: config.tissue_classify_by_cell,
             adapter_dir: config.adapter_dir.clone(),
+            tissue_calibration: config.tissue_calibration.clone(),
             niche_covers: RwLock::new(
                 match (config.role.niche(), config.niche_covers.as_deref()) {
                     (Some(niche), Some(covers)) if !covers.trim().is_empty() => {

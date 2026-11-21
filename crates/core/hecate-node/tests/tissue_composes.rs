@@ -2150,3 +2150,59 @@ async fn a_conversation_goes_back_to_the_same_cell_of_its_family() {
         "the conversations are shared out between the two cells: {seen:?}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_calibrated_confidence_makes_a_cell_that_sounds_sure_doubt() {
+    // Three cells that all sound very sure. Without a curve none of them doubts. The curve,
+    // fitted on checked answers, says that answers given with that confidence are wrong four
+    // times in five: the cell that was asked alone is not left alone.
+    let b = cell_that_is_sure("41", 0.95).await;
+    let c = cell_that_is_sure("42", 0.95).await;
+    let d = cell_that_is_sure("42", 0.95).await;
+    let curve = std::env::temp_dir().join(format!("hecate-curve-{}.json", std::process::id()));
+    std::fs::write(
+        &curve,
+        r#"{"tramos": [[0.0, 0.9], [0.5, 0.8]], "procedencia": "a test"}"#,
+    )
+    .expect("the curve is written");
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-spread-after",
+            "0",
+            "--tissue-calibration",
+            &curve.display().to_string(),
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", b.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", c.direccion),
+            "--ingress-seed",
+            &format!("d=http://{},phi-3.5-mini", d.direccion),
+        ],
+        &[],
+    )
+    .await;
+    for _ in 0..3 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(
+            valor["tissue"]["doubted"],
+            serde_json::json!(true),
+            "TAKEN AT ITS WORD: a confidence the curve holds wrong four times in five was \
+             believed: {valor}"
+        );
+        assert_eq!(valor["text"], serde_json::json!("42"), "{valor}");
+    }
+    let _ = std::fs::remove_file(&curve);
+}

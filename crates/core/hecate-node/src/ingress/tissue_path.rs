@@ -1933,12 +1933,20 @@ impl IngressState {
             .map(
                 |proposal| match (proposal.confidence, cells.get(proposal.cell)) {
                     (Some(confidence), Some(cell)) if self.tissue_doubt > 0.0 => {
-                        self.tissue_ledger.doubts(
+                        let low_for_the_cell = self.tissue_ledger.doubts(
                             &cell.node,
                             confidence,
                             self.tissue_doubt_share,
                             self.tissue_doubt,
-                        )
+                        );
+                        // With a curve fitted on checked answers, an answer the curve holds
+                        // more likely wrong than right is doubtful too, however sure the
+                        // cell usually sounds.
+                        let more_likely_wrong = self
+                            .tissue_calibration
+                            .as_ref()
+                            .is_some_and(|curve| curve.probabilidad_de_error(confidence) > 0.5);
+                        low_for_the_cell || more_likely_wrong
                     }
                     _ => false,
                 },

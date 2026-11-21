@@ -18,6 +18,11 @@ equal cells then answers that conversation with the same cell, the one `SessionR
 so that the cell finds the conversation already in its engine. Taking a cell away moves only the
 conversations it had. Without a conversation nothing changes.
 
+The second is `isotonic`. `--tissue-calibration <file>` gives a node a curve, fitted on checked
+answers, from a cell's raw confidence to its probability of being wrong. A cell asked alone then
+doubts an answer the curve holds more likely wrong than right, however sure it sounds, and the
+cells that were held are asked. Without a curve nothing changes.
+
 ### The record of a cell is kept by kind of question
 
 Read from two published runs (banks 8 and 9, nothing new asked): the best single cell answered
