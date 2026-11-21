@@ -50,6 +50,25 @@ Added on 2026-11-21, after the ARM64 binary of 4.4.1 was built (**rebuild it bef
 - **`hecate-node up --adapter <file>`** starts a cell with what was learnt (report §24). Not
   needed on the first day.
 
+Added with 4.5.0 and after it (**rebuild the ARM64 binary if the tree has moved since it was
+built**: `bash scripts/build-aarch64.sh`):
+
+- **Every cell of the laptop with one command**: `hecate-node up --cells <file>`
+  ([cells-file.md](cells-file.md)). The board needs no file: it is one cell, started with `up`
+  and the address of any cell of the laptop as `--ingress-seed`.
+- **A cell gives way to its own local AI while it is being used** (report §25): a question asked
+  of a machine's own model is answered first, and the tissue gets one answer at a time from that
+  cell for the next twenty seconds. On one machine the node's own answer was still 3,9 times
+  slower under tissue load, with two cells on one accelerator. **With two machines this is the
+  figure to take again**: `python scripts/measure-local-under-tissue.py --local
+  http://<board>:8080 --model <its model> --tissue http://<laptop>:8080`.
+- **Cells that learn** (`hecate-node up --learn <file>`, report §24.7) need Python, PyTorch and
+  the full weights of their model on the machine. The board is not expected to train on the first
+  day; it can carry an adapter the laptop's cells merged (`up --adapter`), which has not been
+  tried on a board.
+- **A specialist says what its niche covers** (`--role specialist:<niche> --niche-covers "…"`),
+  and `hecate-node tissue --catalogue` shows what was measured of each cell.
+
 What has never been seen and the day will show: anything at all running on ARM64; the speed of a
 cell on the board; discovery and the token across two real machines; what a second machine adds.
 
