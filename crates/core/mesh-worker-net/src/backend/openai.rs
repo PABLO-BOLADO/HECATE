@@ -60,7 +60,19 @@ pub struct OpenAiCompatible {
     /// The service refused the temperature it was sent: it is not sent again. Shared by the
     /// clones of the client, so that what one request learnt the next one knows.
     temperature_refused: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// How many times the room a request asks for this model is given: one, until the model
+    /// spent a whole answer thinking and said nothing ([`ROOM_FOR_A_MODEL_THAT_THINKS`] from
+    /// then on). Zero stands for one. Shared by the clones of the client.
+    room: std::sync::Arc<std::sync::atomic::AtomicU32>,
 }
+
+/// The room a model that thinks before it answers is given, in times what was asked for.
+///
+/// A model that reasons spends tokens nobody reads before the first one of its answer. Asked
+/// for 512 tokens, `kimi-k2.6` used all of them thinking on one question in three and returned
+/// nothing. The cell that asks does not know which models think; the client learns it the first
+/// time it happens and gives the room from then on.
+pub const ROOM_FOR_A_MODEL_THAT_THINKS: u32 = 4;
 
 /// Label a cell publishes when its engine asks for a key and the node has none.
 pub const SIN_CREDENCIAL: &str = "sin_credencial";
@@ -144,6 +156,7 @@ impl OpenAiCompatible {
             model: model.into(),
             credencial: Credencial::NoRequerida,
             temperature_refused: std::sync::Arc::default(),
+            room: std::sync::Arc::default(),
         })
     }
 
@@ -177,7 +190,62 @@ impl OpenAiCompatible {
         }
     }
 
+    /// Sends one request and reads the answer: the text, the thinking that came with it and
+    /// the tokens generated. `None` when the model spent its room and said nothing.
+    async fn exchange(
+        &self,
+        request: &CompletionRequest,
+        cabeceras: &[(&str, &str)],
+    ) -> Result<Option<(String, Option<String>, Option<u32>)>, BackendError> {
+        let body = self.payload(request);
+        let mut response =
+            post_json_with_headers(&self.endpoint, &body.to_string(), cabeceras, self.timeout)
+                .await?;
+        // Some services fix the temperature of a model and refuse any other. The tissue is
+        // agnostic to the model: the refusal is learnt, and the request is sent once more
+        // without it.
+        if response.status == 400
+            && response.body.to_ascii_lowercase().contains("temperature")
+            && !self
+                .temperature_refused
+                .swap(true, std::sync::atomic::Ordering::Relaxed)
+        {
+            let body = self.payload(request);
+            response =
+                post_json_with_headers(&self.endpoint, &body.to_string(), cabeceras, self.timeout)
+                    .await?;
+        }
+        if !response.is_success() {
+            return Err(BackendError::Engine {
+                status: response.status,
+                body: response.body,
+            });
+        }
+        let parsed: OpenAiResponse = serde_json::from_str(&response.body).map_err(|error| {
+            BackendError::Protocol(format!("respuesta de {}: {error}", self.kind.as_str()))
+        })?;
+        let tokens = parsed.usage.and_then(|usage| usage.completion_tokens);
+        let choice = parsed.choices.into_iter().next().ok_or_else(|| {
+            BackendError::Protocol(format!("{} no devolvió ninguna opción", self.kind.as_str()))
+        })?;
+        let written = choice
+            .message
+            .map(|message| message.content)
+            .or(choice.text)
+            .unwrap_or_default();
+        // A model that reasons inside its answer is read by its answer, and one that ran out
+        // of room while reasoning did not answer. The same when nothing at all came back: some
+        // services keep the thinking in a field of its own and return an empty answer when the
+        // room ran out inside it. An empty answer handed on as a success is a cell that seems
+        // to have spoken.
+        Ok(super::without_thinking(&written)
+            .filter(|(text, _)| !text.trim().is_empty())
+            .map(|(text, thinking)| (text, thinking, tokens)))
+    }
+
     fn payload(&self, request: &CompletionRequest) -> serde_json::Value {
+        let room = self.room.load(std::sync::atomic::Ordering::Relaxed).max(1);
+        let max_tokens = request.max_tokens.saturating_mul(room);
         let mut body = if self.chat {
             // El mensaje de sistema viaja **delante** del de usuario cuando lo hay (R149). Sin él
             // el modelo recibe una frase suelta y la continúa; con él recibe una conversación y
@@ -193,13 +261,13 @@ impl OpenAiCompatible {
             serde_json::json!({
                 "model": self.model,
                 "messages": mensajes,
-                "max_tokens": request.max_tokens,
+                "max_tokens": max_tokens,
             })
         } else {
             serde_json::json!({
                 "model": self.model,
                 "prompt": request.prompt,
-                "max_tokens": request.max_tokens,
+                "max_tokens": max_tokens,
             })
         };
         // A service that refused the temperature once is not sent it again: it samples as it
@@ -238,55 +306,26 @@ impl InferenceBackend for OpenAiCompatible {
             .map(|valor| ("Authorization", valor))
             .into_iter()
             .collect();
-        let body = self.payload(&request);
-        let mut response =
-            post_json_with_headers(&self.endpoint, &body.to_string(), &cabeceras, self.timeout)
-                .await?;
-        // Some services fix the temperature of a model and refuse any other. The tissue is
-        // agnostic to the model: the refusal is learnt, and the request is sent once more
-        // without it.
-        if response.status == 400
-            && response.body.to_ascii_lowercase().contains("temperature")
-            && !self
-                .temperature_refused
-                .swap(true, std::sync::atomic::Ordering::Relaxed)
+        let mut answered = self.exchange(&request, &cabeceras).await?;
+        // A model that thinks before it answers and ran out of room is asked once more with
+        // the room such a model needs, and is given it from then on.
+        if answered.is_none()
+            && self.room.swap(
+                ROOM_FOR_A_MODEL_THAT_THINKS,
+                std::sync::atomic::Ordering::Relaxed,
+            ) < ROOM_FOR_A_MODEL_THAT_THINKS
         {
-            let body = self.payload(&request);
-            response =
-                post_json_with_headers(&self.endpoint, &body.to_string(), &cabeceras, self.timeout)
-                    .await?;
+            answered = self.exchange(&request, &cabeceras).await?;
         }
-        if !response.is_success() {
-            return Err(BackendError::Engine {
-                status: response.status,
-                body: response.body,
-            });
-        }
-        let parsed: OpenAiResponse = serde_json::from_str(&response.body).map_err(|error| {
-            BackendError::Protocol(format!("respuesta de {}: {error}", self.kind.as_str()))
-        })?;
-        let choice = parsed.choices.into_iter().next().ok_or_else(|| {
-            BackendError::Protocol(format!("{} no devolvió ninguna opción", self.kind.as_str()))
-        })?;
-        let written = choice
-            .message
-            .map(|message| message.content)
-            .or(choice.text)
-            .unwrap_or_default();
-        // A model that reasons inside its answer is read by its answer, and one that ran out
-        // of room while reasoning did not answer: said as it is, with what to do about it.
-        // The same when nothing at all came back: some services keep the thinking in a field
-        // of its own and return an empty answer when the room ran out inside it. An empty
-        // answer handed on as a success is a cell that seems to have spoken.
-        let answered =
-            super::without_thinking(&written).filter(|(text, _)| !text.trim().is_empty());
-        let Some((text, thinking)) = answered else {
+        let Some((text, thinking, tokens)) = answered else {
             return Err(BackendError::Engine {
                 status: 502,
                 body: format!(
                     "the model used its {} tokens and did not answer: ask with more \
                      room (max_tokens)",
-                    request.max_tokens
+                    request
+                        .max_tokens
+                        .saturating_mul(ROOM_FOR_A_MODEL_THAT_THINKS)
                 ),
             });
         };
@@ -295,7 +334,7 @@ impl InferenceBackend for OpenAiCompatible {
             output: thinking
                 .map(|thinking| serde_json::json!({ "kind": "thinking", "thinking": thinking })),
             text,
-            tokens: parsed.usage.and_then(|usage| usage.completion_tokens),
+            tokens,
             // El dialecto OpenAI no informa de la latencia de generación; medirla aquí sería
             // medir también la red y el encolado del motor, que no es lo que dice el campo.
             latency_ms: None,
@@ -393,6 +432,71 @@ mod tests {
             seen
         });
         (address.to_string(), handle)
+    }
+
+    /// A model that thinks before it answers: with the room it was asked for it spends all of
+    /// it thinking and returns nothing; with four times that it answers. Returns the requests.
+    async fn serve_a_model_that_thinks() -> (String, tokio::task::JoinHandle<Vec<String>>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let address = listener.local_addr().expect("addr");
+        let handle = tokio::spawn(async move {
+            let mut seen = Vec::new();
+            for _ in 0..3 {
+                let (mut socket, _) = listener.accept().await.expect("accept");
+                let mut buffer = vec![0_u8; 8192];
+                let read = socket.read(&mut buffer).await.expect("read");
+                let received = String::from_utf8_lossy(&buffer[..read]).into_owned();
+                let payload = if received.contains("\"max_tokens\":64,") {
+                    r#"{"choices":[{"message":{"role":"assistant","content":""}}]}"#
+                } else {
+                    r#"{"choices":[{"message":{"role":"assistant","content":"155"}}]}"#
+                };
+                let response = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\
+                     Content-Length: {}\r\nConnection: close\r\n\r\n{payload}",
+                    payload.len()
+                );
+                let _ = socket.write_all(response.as_bytes()).await;
+                let _ = socket.shutdown().await;
+                seen.push(received);
+            }
+            seen
+        });
+        (address.to_string(), handle)
+    }
+
+    #[tokio::test]
+    async fn a_model_that_spent_its_room_thinking_is_asked_again_with_more() {
+        let (address, served) = serve_a_model_that_thinks().await;
+        let backend = OpenAiCompatible::new(
+            BackendKind::Remote,
+            &format!("http://{address}"),
+            CHAT_PATH,
+            true,
+            "thinker",
+            Duration::from_secs(5),
+        )
+        .expect("client");
+        let first = backend
+            .complete(CompletionRequest::greedy("How long?", 64))
+            .await
+            .expect("SILENT CELL: a model that thinks first was asked once and given up on");
+        assert_eq!(first.text, "155");
+        let second = backend
+            .clone()
+            .complete(CompletionRequest::greedy("And now?", 64))
+            .await
+            .expect("answered");
+        assert_eq!(second.text, "155");
+        let seen = served.await.expect("server");
+        assert!(seen[0].contains("\"max_tokens\":64,"), "{}", seen[0]);
+        let more = format!("\"max_tokens\":{},", 64 * ROOM_FOR_A_MODEL_THAT_THINKS);
+        assert!(
+            seen[1].contains(&more),
+            "asked again with more room: {}",
+            seen[1]
+        );
+        assert!(seen[2].contains(&more), "and it is remembered: {}", seen[2]);
     }
 
     #[tokio::test]

@@ -9,6 +9,14 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### A remote model that thinks before it answers is given the room it needs
+
+The tissue is agnostic to the type of model (the vision's points 1 and 9). `kimi-k2.6`, asked for
+512 tokens, spent all of them thinking on one question in three and returned nothing; the cell
+counted as failed. A remote cell whose model said nothing after using its room is now asked once
+more with four times the room, and is given it from then on. Seen with the service itself: 16 of
+16 development tasks answered where 10 were before.
+
 ### A cell on the neural processor
 
 The vision's point 2. `hecate-node check` says when the machine has a neural processor the
