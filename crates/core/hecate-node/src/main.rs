@@ -2308,41 +2308,57 @@ async fn deliver(
     };
     let chosen = select_peers(&candidates, "", fanout, seed);
 
-    let mut sent = 0;
-    let mut accepted = 0;
+    // The announcement goes to every chosen peer at once, through the client of the peers.
+    //
+    // # Why
+    //
+    // It went to one peer after another, with the client of the engines and always as plain
+    // HTTP: a peer that serves TLS answered that it speaks TLS and never heard the
+    // announcement, and one peer that did not answer held the round for its whole deadline
+    // before the next was told. The client of the peers learns the scheme from the peer, keeps
+    // the connection and carries the token of the tissue.
     let bearer = config
         .token
         .as_deref()
         .map(|token| format!("Bearer {token}"));
+    let body: Arc<str> = Arc::from(body);
+    let mut deliveries = tokio::task::JoinSet::new();
     for target in chosen {
         let Some((host, port)) = target.rsplit_once(':') else {
             continue;
         };
-        let Ok(endpoint) = mesh_worker_net::backend::http::Endpoint::parse(&format!(
-            "http://{host}:{port}{}",
-            ingress::GOSSIP_PATH
-        )) else {
+        let Ok(endpoint) =
+            par::Endpoint::parse(&format!("http://{host}:{port}{}", ingress::GOSSIP_PATH))
+        else {
             continue;
         };
-        let headers: Vec<(&str, &str)> = match bearer.as_deref() {
-            Some(value) => vec![("Authorization", value)],
-            None => Vec::new(),
-        };
-        sent += 1;
-        match mesh_worker_net::backend::http::post_json_with_headers(
-            &endpoint, &body, &headers, timeout,
-        )
-        .await
-        {
-            Ok(response) if response.is_success() => accepted += 1,
-            Ok(response) => {
-                tracing::debug!(peer = %target, status = response.status, "el par rechazó el anuncio");
+        let (body, bearer) = (Arc::clone(&body), bearer.clone());
+        deliveries.spawn(async move {
+            let headers: Vec<(&str, &str)> = match bearer.as_deref() {
+                Some(value) => vec![("Authorization", value)],
+                None => Vec::new(),
+            };
+            match par::post_json_with_headers(&endpoint, &body, &headers, timeout).await {
+                Ok(response) if response.is_success() => true,
+                Ok(response) => {
+                    tracing::debug!(peer = %target, status = response.status, "el par rechazó el anuncio");
+                    false
+                }
+                Err(error) => {
+                    tracing::debug!(peer = %target, %error, "no se pudo entregar el anuncio");
+                    false
+                }
             }
-            Err(error) => {
-                tracing::debug!(peer = %target, %error, "no se pudo entregar el anuncio");
-            }
+        });
+    }
+    let sent = deliveries.len();
+    let mut accepted = 0;
+    while let Some(delivered) = deliveries.join_next().await {
+        if delivered.unwrap_or(false) {
+            accepted += 1;
         }
     }
+    ingress::count_gossip(sent, accepted);
     (sent, accepted)
 }
 

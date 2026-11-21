@@ -299,6 +299,16 @@ pub const METRICS_AGGREGATE_PATH: &str = "/v1/metrics/aggregate";
 /// quedarse esperando al que peor está.
 pub const PEER_METRICS_TIMEOUT: Duration = Duration::from_secs(2);
 
+/// Announcements this node sent to its peers, and how many of them a peer took.
+static GOSSIP_SENT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static GOSSIP_TAKEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Counts one round of announcements: how many were sent and how many a peer took.
+pub fn count_gossip(sent: usize, taken: usize) {
+    GOSSIP_SENT.fetch_add(sent as u64, std::sync::atomic::Ordering::Relaxed);
+    GOSSIP_TAKEN.fetch_add(taken as u64, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// Ruta que recibe anuncios de gossip (desactivada salvo con `--gossip-ingest`).
 pub const GOSSIP_PATH: &str = "/v1/gossip";
 
@@ -6813,6 +6823,12 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // What the TLS towards the peers cost: handshakes made, and requests that
                 // went out on a connection kept from an earlier one.
                 "peer_connections": crate::par::published(),
+                // The announcements this node sent to its peers and how many were taken: a
+                // node whose announcements nobody takes is a node nobody will find.
+                "gossip": {
+                    "sent": GOSSIP_SENT.load(std::sync::atomic::Ordering::Relaxed),
+                    "taken": GOSSIP_TAKEN.load(std::sync::atomic::Ordering::Relaxed),
+                },
                 // The same towards the engines of this node that are services under TLS.
                 "engine_connections": {
                     "tls_handshakes": mesh_worker_net::backend::http::engine_tls_cost().0,

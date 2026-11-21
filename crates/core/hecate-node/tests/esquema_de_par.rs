@@ -253,3 +253,56 @@ async fn una_tanda_hacia_un_par_con_tls_no_paga_un_handshake_por_peticion() {
          on a kept connection: {despues}"
     );
 }
+
+/// A node announces itself to a peer that serves TLS and the peer takes the announcement: the
+/// gossip goes through the client of the peers, not as plain HTTP to a port that speaks TLS.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn un_par_con_tls_oye_el_anuncio_de_gossip() {
+    let dir = directorio("gossip-tls");
+    let (cert, clave) = certificado(&dir);
+    let par = arrancar(
+        "par-tls",
+        "modelo-tls",
+        &[
+            "--tls-cert",
+            cert.to_str().expect("utf-8"),
+            "--tls-key",
+            clave.to_str().expect("utf-8"),
+            "--gossip-ingest",
+        ],
+        &[],
+    )
+    .await;
+    // The peer is known by host and port only, as a peer learnt from the network is.
+    let semilla = format!("par-tls=http://127.0.0.1:{},modelo-tls", par.ingress.port());
+    let origen = intentar_arrancar(
+        "origen",
+        "modelo-a",
+        &[
+            "--mock-backend",
+            "--ingress-seed",
+            &semilla,
+            "--peer-ca",
+            cert.to_str().expect("utf-8"),
+            "--gossip-emit",
+            "--gossip-interval-ms",
+            "200",
+        ],
+        &[],
+    )
+    .await
+    .expect("the origin starts");
+    let mut ultimo = serde_json::Value::Null;
+    for _ in 0..100 {
+        let (_, informe) = salud(origen.ingress, PLAZO).await.expect("/health");
+        ultimo = informe["gossip"].clone();
+        if ultimo["taken"].as_u64().is_some_and(|taken| taken >= 2) {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    panic!(
+        "DEFECT REPRODUCED: the peer serves TLS and never took an announcement of this node: \
+         {ultimo}"
+    );
+}
