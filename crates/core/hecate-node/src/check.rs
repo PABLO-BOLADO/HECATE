@@ -154,7 +154,57 @@ fn power() -> Option<Line> {
     (on_mains() == Some(false)).then(|| {
         Line::note(
             "power",
-            "on battery: the system may hold the processor back and the cell will be slow;              plug the machine in before it serves or is measured",
+            "on battery: the system may hold the processor back and the cell will be slow; plug the machine in before it serves or is measured",
+        )
+    })
+}
+
+/// The name of the neural processor of this machine, when it has one that says so.
+///
+/// On Windows the system is asked for a device that names itself as one; on Linux a compute
+/// accelerator registers under `/sys/class/accel`. A machine that has none, or does not say,
+/// gives `None`.
+fn neural_processor() -> Option<String> {
+    if cfg!(windows) {
+        let output = Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match 'NPU|AI Boost|Neural Process' } | Select-Object -First 1).Name",
+            ])
+            .stdin(Stdio::null())
+            .output()
+            .ok()?;
+        return first_line(&String::from_utf8_lossy(&output.stdout));
+    }
+    let devices = std::fs::read_dir("/sys/class/accel").ok()?;
+    for device in devices.filter_map(Result::ok) {
+        let about =
+            std::fs::read_to_string(device.path().join("device/uevent")).unwrap_or_default();
+        if let Some(driver) = about.lines().find_map(|line| line.strip_prefix("DRIVER=")) {
+            return Some(driver.trim().to_owned());
+        }
+    }
+    None
+}
+
+/// The first line that says something, trimmed.
+fn first_line(said: &str) -> Option<String> {
+    said.lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty())
+        .map(str::to_owned)
+}
+
+/// The line about the neural processor: said when the machine has one, because the engine of
+/// a text cell does not use it and the operator should know that part of the machine is idle.
+fn npu() -> Option<Line> {
+    neural_processor().map(|name| {
+        Line::note(
+            "npu",
+            format!(
+                "{name} is here and the engine of this cell does not use it: a model served on it by another engine can join the tissue as one more cell (--backend remote)"
+            ),
         )
     })
 }
@@ -365,6 +415,9 @@ pub async fn report(args: &[String]) -> Vec<Line> {
             }
         ),
     )];
+    if let Some(line) = npu() {
+        lines.push(line);
+    }
     if let Some(line) = power() {
         lines.push(line);
     }
@@ -496,5 +549,25 @@ mod tests {
         assert!(failed(&[Line::pass("a", "b"), Line::fail("c", "d")]));
         assert!(!failed(&[Line::pass("a", "b"), Line::note("c", "d")]));
         assert_eq!(Line::fail("door", "shut").render(), "FAIL  door       shut");
+    }
+
+    #[test]
+    fn the_name_of_a_device_is_its_first_line_that_says_something() {
+        assert_eq!(
+            first_line(
+                "
+  Intel(R) AI Boost 
+"
+            ),
+            Some("Intel(R) AI Boost".to_owned())
+        );
+        assert_eq!(
+            first_line(
+                " 
+"
+            ),
+            None,
+            "a machine without one says nothing"
+        );
     }
 }
