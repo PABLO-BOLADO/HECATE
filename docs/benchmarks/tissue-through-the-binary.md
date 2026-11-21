@@ -1744,3 +1744,26 @@ about**: taking a portfolio of different cells for intelligence. Different cells
 whatever coordinates them captures their strengths; the published evidence still fits a tissue
 that is sometimes worse than its best cell, with no interstice shown.
 
+## 25. Does the tissue disturb the local AI of the node it uses?
+
+### 25.1 What is asked, written before it is asked
+
+The vision's point 4: every node is a local AI with its own output and a server of the tissue,
+and the tissue using it does not interrupt the local AI. It had never been measured; both
+auditors of section 23.4 name it among the most neglected.
+
+**The run.** Two cells started with `hecate-node up --cells`, `llama-3.2-3b` and `qwen2.5-3b`,
+both on the accelerator of this machine, each with its engine and four slots.
+`scripts/measure-local-under-tissue.py` asks the first node thirty short questions **of its own
+model** —its local output— one after the other, first with nothing else asked of the tissue and
+then while four callers keep asking the tissue through the second node, which asks both cells.
+
+1. **No local answer fails or is refused while the tissue is asked**: thirty answered of thirty.
+   That is what "does not interrupt" means at the least.
+2. **The local answers are slower while the tissue is asked**; how much is reported, not
+   predicted. Both cells share one accelerator, so some of what is lost is the other cell's work
+   and not the tissue asking this one: it is one machine, and it is said.
+3. If the median local answer takes more than three times as long, the tissue is in the way of
+   whoever is using the machine, and point 2 of the vision ("does not get in the way") is not met
+   on this machine as the cells are started today.
+
