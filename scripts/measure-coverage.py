@@ -1,0 +1,481 @@
+#!/usr/bin/env python3
+"""Ask every kind of work of every cell alone and of the tissue, through one door.
+
+Report section 23.3. The tissue is different cells, each unable to do whole kinds of work. This
+asks the same tasks —reasoning in text, tracing code, reading a picture, cutting a shape out of
+a picture, the meaning of a sentence as a vector, facts only the tissue learnt— of each cell by
+the name of its model and of the tissue as `hecate`, all through the standard chat door of one
+node, and writes who got what right, kind by kind.
+
+    python scripts/measure-coverage.py --node http://127.0.0.1:8080 \\
+        --cells llama-3.2-3b-instruct,qwen2.5-3b-instruct,… --remote deepseek-flash,… \\
+        --bank examples/bank-verifiable-test-10.json --facts work/cell-a.json work/cell-b.json \\
+        --teach examples/bank-verifiable.json --out coverage.json --cases coverage-cases.md
+
+A cell that cannot take a task refuses it; a refusal is a wrong answer of that cell. Nothing is
+started: the cells are already running (`hecate-node up --cells`).
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import importlib.util
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+TISSUE = "hecate"
+OK = 200
+TIMEOUT_S = 900
+AT_ONCE = 6
+KINDS = ("reasoning", "code", "picture", "mask", "vector", "learnt")
+
+
+def _load(name: str) -> Any:
+    spec = importlib.util.spec_from_file_location(
+        "_" + name.replace("-", "_").removesuffix(".py"), ROOT / "scripts" / name
+    )
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"scripts/{name} cannot be loaded")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def post(node: str, path: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    request = urllib.request.Request(
+        f"{node.rstrip('/')}{path}",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_S) as reply:
+            return reply.status, json.loads(reply.read())
+    except urllib.error.HTTPError as error:
+        try:
+            return error.code, json.loads(error.read() or b"{}")
+        except json.JSONDecodeError:
+            return error.code, {}
+    except (urllib.error.URLError, TimeoutError) as error:
+        return 0, {"error": str(error)[:200]}
+
+
+def said(reply: dict[str, Any]) -> str:
+    """The text of a chat reply."""
+    choices = reply.get("choices") or [{}]
+    return str((choices[0].get("message") or {}).get("content") or "")
+
+
+def detail(reply: dict[str, Any]) -> dict[str, Any]:
+    found = reply.get("hecate")
+    return found if isinstance(found, dict) else {}
+
+
+def how(reply: dict[str, Any]) -> dict[str, Any]:
+    """What the tissue did with a task: how it arrived, who proposed, whose answer came back."""
+    about = detail(reply)
+    tissue = about.get("tissue") if isinstance(about.get("tissue"), dict) else {}
+    return {
+        "served_by": about.get("served_by"),
+        "composition": tissue.get("composition"),
+        "niche": tissue.get("niche"),
+        "niche_by": tissue.get("niche_by"),
+        "proposed": [
+            [cell.get("model"), cell.get("group")] for cell in tissue.get("proposers") or []
+        ],
+        "generations": tissue.get("generations"),
+    }
+
+
+def tasks_of(args: argparse.Namespace) -> list[dict[str, Any]]:
+    """Every task of the test, each with its kind and what is needed to ask and judge it."""
+    cells = _load("measure-cells.py")
+    tissue = _load("measure-tissue.py")
+    judge = _load("build-verifiable-bank.py").judge
+    tasks: list[dict[str, Any]] = []
+    bank = json.loads(Path(args.bank).read_text("utf-8"))["tareas"]
+    taken: dict[str, int] = {}
+    for task in bank:
+        family = task["categoria"]
+        if taken.get(family, 0) >= args.per_family:
+            continue
+        taken[family] = taken.get(family, 0) + 1
+        prompt = task["prompt"].removesuffix(tissue.DIRECT_SUFFIX) + tissue.STEPS_SUFFIX
+        tasks.append(
+            {
+                "kind": "code" if family == "code_trace" else "reasoning",
+                "id": task["id"],
+                "question": prompt,
+                "expected": str(task["referencia"]),
+                "body": {
+                    "messages": [{"role": "user", "content": prompt}],
+                    "max_tokens": tissue.CEILING,
+                },
+                "right": lambda reply, task=task: judge(task, tissue._conclusion(said(reply))),  # noqa: SLF001
+            }
+        )
+    for path in args.facts:
+        for index, fact in enumerate(json.loads(Path(path).read_text("utf-8"))):
+            if index % args.facts_taught_every == 0:
+                continue
+            tasks.append(
+                {
+                    "kind": "learnt",
+                    "id": fact["id"],
+                    "question": fact["question"],
+                    "expected": fact["answer"],
+                    "body": {
+                        "messages": [{"role": "user", "content": fact["question"]}],
+                        "max_tokens": 64,
+                    },
+                    "right": lambda reply, fact=fact: (
+                        fact["answer"]
+                        in said(reply).replace(",", "").replace(".", "").replace(" ", "")
+                    ),
+                }
+            )
+    for index, task in enumerate(cells.visual_tasks(args.seed, args.pictures_per_family)):
+        url = "data:image/png;base64," + base64.b64encode(task["picture"]).decode()
+        content = [
+            {"type": "text", "text": task["question"]},
+            {"type": "image_url", "image_url": {"url": url}},
+        ]
+        tasks.append(
+            {
+                "kind": "picture",
+                "id": f"picture-{task['family']}-{index:02d}",
+                "question": task["question"],
+                "expected": task["answer"][0],
+                "body": {"messages": [{"role": "user", "content": content}], "max_tokens": 24},
+                "right": lambda reply, task=task: cells.says(
+                    said(reply), task["answer"], task["others"]
+                ),
+            }
+        )
+    for index, rectangle in enumerate(cells.rectangles(args.seed, args.masks)):
+        image = cells.picture(rectangle)
+        expected = [1 if pixel == cells.FIGURE else 0 for row in image for pixel in row]
+        centre = (
+            round((rectangle["x"] + rectangle["width"] / 2) / cells.SIDE, 4),
+            round((rectangle["y"] + rectangle["height"] / 2) / cells.SIDE, 4),
+        )
+        url = "data:image/png;base64," + base64.b64encode(cells.png(image)).decode()
+        content = [
+            {"type": "text", "text": f"{centre[0]}, {centre[1]}"},
+            {"type": "image_url", "image_url": {"url": url}},
+        ]
+
+        def mask_is_right(reply: dict[str, Any], expected: list[int] = expected) -> bool:
+            output = detail(reply).get("output")
+            mask = output.get("mask") if isinstance(output, dict) else None
+            got = cells.unrolled(mask) if isinstance(mask, list) else []
+            if len(got) != len(expected):
+                return False
+            differing = sum(a != b for a, b in zip(got, expected, strict=True))
+            return differing <= 0.01 * sum(expected)
+
+        tasks.append(
+            {
+                "kind": "mask",
+                "id": f"mask-{index:02d}",
+                "question": f"the shape at {centre[0]}, {centre[1]} of a generated picture",
+                "expected": "the mask of the rectangle",
+                "body": {
+                    "modalities": ["mask"],
+                    "messages": [{"role": "user", "content": content}],
+                },
+                "right": mask_is_right,
+            }
+        )
+    for index, triple in enumerate(cells.TRIPLES):
+        tasks.append(
+            {
+                "kind": "vector",
+                "id": f"vector-{index:02d}",
+                "question": f"is «{triple[1]}» nearer to «{triple[0]}» than «{triple[2]}» is",
+                "expected": "the paraphrase is nearer",
+                "triple": triple,
+            }
+        )
+    return tasks
+
+
+def ask_task(node: str, model: str, task: dict[str, Any]) -> dict[str, Any]:
+    """One task asked of one model (or of the tissue): whether it was right, and how."""
+    started = time.monotonic()
+    if task["kind"] == "vector":
+        cells = _load("measure-cells.py")
+        vectors = []
+        status = OK
+        reply: dict[str, Any] = {}
+        for sentence in task["triple"]:
+            status, reply = post(
+                node,
+                "/v1/chat/completions",
+                {
+                    "model": model,
+                    "modalities": ["vector"],
+                    "messages": [{"role": "user", "content": sentence}],
+                },
+            )
+            output = detail(reply).get("output")
+            vector = output.get("vector") if isinstance(output, dict) else None
+            if status != OK or not isinstance(vector, list):
+                vectors = []
+                break
+            vectors.append(vector)
+        right = len(vectors) == len(task["triple"]) and cells.cosine(
+            vectors[0], vectors[1]
+        ) > cells.cosine(vectors[0], vectors[2])
+        text = "vectors returned" if vectors else ""
+    else:
+        status, reply = post(node, "/v1/chat/completions", {"model": model} | task["body"])
+        right = status == OK and bool(task["right"](reply))
+        text = said(reply)
+    return {
+        "kind": task["kind"],
+        "task": task["id"],
+        "arm": model,
+        "status": status,
+        "right": bool(right),
+        "answer": " ".join(text.split())[:300],
+        "seconds": round(time.monotonic() - started, 2),
+    } | (how(reply) if model == TISSUE else {})
+
+
+def teach(args: argparse.Namespace) -> dict[str, int]:
+    """What a tissue that has been running would know: development tasks, with their answers."""
+    cells = _load("measure-cells.py")
+    tissue = _load("measure-tissue.py")
+    taught = {"text": 0, "learnt": 0, "picture": 0}
+    for task in json.loads(Path(args.teach).read_text("utf-8"))["tareas"][: args.teach_tasks]:
+        prompt = task["prompt"].removesuffix(tissue.DIRECT_SUFFIX) + tissue.STEPS_SUFFIX
+        body = {
+            "prompt": prompt,
+            "max_tokens": tissue.CEILING,
+            "referencia": str(task["referencia"]),
+        }
+        taught["text"] += post(args.node, "/v1/completions", body)[0] == OK
+    for path in args.facts:
+        for index, fact in enumerate(json.loads(Path(path).read_text("utf-8"))):
+            if index % args.facts_taught_every == 0:
+                body = {"prompt": fact["question"], "max_tokens": 64, "referencia": fact["answer"]}
+                taught["learnt"] += post(args.node, "/v1/completions", body)[0] == OK
+    for task in cells.visual_tasks(args.teach_seed, args.teach_pictures):
+        taught["picture"] += cells.teach(args.node, "", task) == OK
+    return taught
+
+
+def table(rows: list[dict[str, Any]], arms: list[str]) -> dict[str, dict[str, dict[str, int]]]:
+    """Right answers of every arm in every kind of work."""
+    out: dict[str, dict[str, dict[str, int]]] = {arm: {} for arm in arms}
+    for row in rows:
+        cell = out[row["arm"]].setdefault(row["kind"], {"right": 0, "of": 0})
+        cell["of"] += 1
+        cell["right"] += int(row["right"])
+    return out
+
+
+def summary(rows: list[dict[str, Any]], cells: list[str], remote: list[str]) -> dict[str, Any]:
+    """The table, the best cell of each kind, and the tissue against it, task by task."""
+    sign = _load("measure-tissue.py")._sign_test  # noqa: SLF001
+    arms = [*cells, TISSUE]
+    counted = table(rows, arms)
+    by: dict[tuple[str, str], dict[str, bool]] = {}
+    for row in rows:
+        by.setdefault((row["arm"], row["kind"]), {})[row["task"]] = row["right"]
+    kinds = [kind for kind in KINDS if any(kind in counted[arm] for arm in arms)]
+    per_kind = {}
+    for kind in kinds:
+        best = max(cells, key=lambda cell: counted[cell].get(kind, {}).get("right", 0))
+        ours, theirs = by.get((TISSUE, kind), {}), by.get((best, kind), {})
+        shared = sorted(ours.keys() & theirs.keys())
+        only_tissue = sum(ours[t] and not theirs[t] for t in shared)
+        only_cell = sum(theirs[t] and not ours[t] for t in shared)
+        best_right = counted[best].get(kind, {}).get("right", 0)
+        tissue_right = counted[TISSUE].get(kind, {}).get("right", 0)
+        p = sign(only_tissue, only_cell)
+        below = p < 0.05 and only_cell > only_tissue
+        per_kind[kind] = {
+            "tasks": len(shared),
+            "best_cell": best,
+            "best_cell_is_remote": best in remote,
+            "best_cell_right": best_right,
+            "tissue_right": tissue_right,
+            "only_the_tissue": only_tissue,
+            "only_the_best_cell": only_cell,
+            "p_sign_test": round(p, 4),
+            "the_tissue_is": "below" if below else ("above" if p < 0.05 else "not told apart"),
+            "a_hole": tissue_right < 0.8 * best_right or below,
+            "cells_with_a_hole_here": [
+                cell
+                for cell in cells
+                if counted[cell].get(kind, {}).get("right", 0)
+                <= 0.1 * counted[cell].get(kind, {}).get("of", 1)
+            ],
+        }
+    overall = {
+        arm: round(
+            sum(
+                counted[arm].get(kind, {}).get("right", 0)
+                / max(1, counted[arm].get(kind, {}).get("of", 1))
+                for kind in kinds
+            )
+            / max(1, len(kinds)),
+            4,
+        )
+        for arm in arms
+    }
+    return {
+        "kinds": kinds,
+        "remote_cells": remote,
+        "table": counted,
+        "per_kind": per_kind,
+        "share_right_over_the_kinds_counted_alike": overall,
+        "cells_without_a_hole": [
+            cell
+            for cell in cells
+            if not any(cell in per_kind[k]["cells_with_a_hole_here"] for k in kinds)
+        ],
+        "kinds_where_the_tissue_has_a_hole": [kind for kind in kinds if per_kind[kind]["a_hole"]],
+    }
+
+
+def _inside(ours: dict[str, Any]) -> str:
+    """What the tissue did with a task it lost, in one line."""
+    did = f"{ours.get('composition')}, proposed by {ours.get('proposed')}"
+    return f"- **Inside the tissue:** {did}, answer of `{ours.get('served_by')}`"
+
+
+def cases(rows: list[dict[str, Any]], tasks: list[dict[str, Any]], cells: list[str]) -> str:
+    """Every task the tissue lost that some cell had, kind by kind, with what was answered."""
+    about = {task["id"]: task for task in tasks}
+    by_task: dict[str, dict[str, dict[str, Any]]] = {}
+    for row in rows:
+        by_task.setdefault(row["task"], {})[row["arm"]] = row
+    out = ["# The tasks the tissue lost that a cell alone had", ""]
+    for kind in KINDS:
+        lost = [
+            (task, arms)
+            for task, arms in sorted(by_task.items())
+            if about[task]["kind"] == kind
+            and TISSUE in arms
+            and not arms[TISSUE]["right"]
+            and any(arms[c]["right"] for c in cells if c in arms)
+        ]
+        if not lost:
+            continue
+        out += [f"## {kind}: {len(lost)}", ""]
+        for task, arms in lost:
+            ours = arms[TISSUE]
+            had = ", ".join(f"`{c}`" for c in cells if c in arms and arms[c]["right"])
+            out += [
+                f"### `{task}`",
+                "",
+                f"- **Asked:** {' '.join(str(about[task]['question']).split())[:300]}",
+                f"- **Expected:** `{about[task]['expected']}`",
+                f"- **Cells that had it alone:** {had}",
+                _inside(ours),
+                f"- **The tissue answered:** {ours['answer']}",
+                "",
+            ]
+    return "\n".join(out) + "\n"
+
+
+def self_test() -> int:
+    """The counting, on rows written by hand."""
+    rows = []
+    for task, (a, b, t) in {
+        "r1": (1, 0, 1),
+        "r2": (1, 0, 1),
+        "p1": (0, 1, 1),
+        "p2": (0, 1, 0),
+    }.items():
+        kind = "reasoning" if task.startswith("r") else "picture"
+        for arm, right in (("a", a), ("b", b), (TISSUE, t)):
+            rows.append({"kind": kind, "task": task, "arm": arm, "right": bool(right)})
+    found = summary(rows, ["a", "b"], ["b"])
+    assert found["table"]["a"] == {
+        "reasoning": {"right": 2, "of": 2},
+        "picture": {"right": 0, "of": 2},
+    }
+    assert found["per_kind"]["picture"]["best_cell"] == "b"
+    assert found["per_kind"]["picture"]["best_cell_is_remote"]
+    assert found["per_kind"]["picture"]["cells_with_a_hole_here"] == ["a"]
+    assert found["cells_without_a_hole"] == []
+    assert found["kinds_where_the_tissue_has_a_hole"] == ["picture"], found["per_kind"]["picture"]
+    assert found["share_right_over_the_kinds_counted_alike"] == {"a": 0.5, "b": 0.5, TISSUE: 0.75}
+    print("self-test: ok")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--node", help="the door: any node of the tissue")
+    parser.add_argument("--cells", default="", help="the models of the cells, by commas")
+    parser.add_argument("--remote", default="", help="of those, the ones reached over a network")
+    parser.add_argument("--bank", default=str(ROOT / "examples" / "bank-verifiable-test-10.json"))
+    parser.add_argument("--per-family", type=int, default=20)
+    parser.add_argument("--facts", nargs="*", default=[])
+    parser.add_argument("--facts-taught-every", type=int, default=4)
+    parser.add_argument("--seed", type=int, default=20261129)
+    parser.add_argument("--pictures-per-family", type=int, default=12)
+    parser.add_argument("--masks", type=int, default=12)
+    parser.add_argument("--teach", help="a development bank the tissue is taught with first")
+    parser.add_argument("--teach-tasks", type=int, default=80)
+    parser.add_argument("--teach-seed", type=int, default=20261119)
+    parser.add_argument("--teach-pictures", type=int, default=6)
+    parser.add_argument("--only", default="", help="kinds of work to ask, by commas (all if empty)")
+    parser.add_argument("--out", default="coverage.json")
+    parser.add_argument("--cases")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test:
+        return self_test()
+    cells = [name for name in args.cells.split(",") if name]
+    remote = [name for name in args.remote.split(",") if name]
+    only = {kind for kind in args.only.split(",") if kind}
+    tasks = [task for task in tasks_of(args) if not only or task["kind"] in only]
+    taught = teach(args) if args.teach else {}
+    print("taught", taught, flush=True)
+    rows: list[dict[str, Any]] = []
+    started = time.monotonic()
+    arms = [*cells, TISSUE]
+    for position, task in enumerate(tasks, 1):
+        with ThreadPoolExecutor(AT_ONCE) as pool:
+            rows.extend(pool.map(lambda arm, task=task: ask_task(args.node, arm, task), arms))
+        if position % 20 == 0 or position == len(tasks):
+            print(f"{position}/{len(tasks)} tasks, {time.monotonic() - started:.0f} s", flush=True)
+    result = {
+        "_generated_by": "python scripts/measure-coverage.py",
+        "bank": Path(args.bank).name,
+        "seed": args.seed,
+        "tasks": len(tasks),
+        "taught": taught,
+        "seconds": round(time.monotonic() - started, 1),
+        **summary(rows, cells, remote),
+        "rows": rows,
+    }
+    Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=1), "utf-8")
+    if args.cases:
+        Path(args.cases).write_text(cases(rows, tasks, cells), "utf-8")
+    shown = (
+        "table",
+        "per_kind",
+        "share_right_over_the_kinds_counted_alike",
+        "kinds_where_the_tissue_has_a_hole",
+    )
+    print(json.dumps({key: result[key] for key in shown}, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

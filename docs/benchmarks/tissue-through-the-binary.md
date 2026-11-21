@@ -1801,3 +1801,23 @@ this run share one accelerator, so the node's own answer also waits for the othe
 on two machines it would not. That is to be measured on the day of the second machine, not
 claimed here.
 
+### 23.5 How it is run, fixed before it is run
+
+`scripts/measure-coverage.py` asks every task of every cell by the name of its model and of the
+tissue as `hecate`, all through the chat door of the first cell; the thirteen cells are started
+with `hecate-node up --cells`. Three things are fixed here because 23.3 left them open:
+
+- **The facts the tissue learnt are split.** Of the 48 facts of section 24, every fourth (12) is
+  what the tissue is taught with, each with its answer; **the other 36 are the test**. The cell
+  that carries the adapter declares `specialist:plant` and what its niche covers ("the access
+  codes of depots, the pressures of valves and the stops of routes of the plant").
+- **What the tissue is taught first**, as a tissue that has been running: 80 tasks of the
+  development bank, the 12 facts, and 18 pictures of seed 20261119, each with its answer. No
+  task of the test is among them.
+- **The tasks of the test**: 140 of reasoning and 20 of code (the first 20 of each family of
+  `bank-verifiable-test-10.json`), 36 pictures and 12 masks of seed 20261129, the 6 triples of
+  sentences, and the 36 facts: 250 tasks, asked once of fourteen arms.
+
+The harness was tried beforehand on a handful of development tasks of every kind, to see that
+every kind of question reaches a cell and comes back judged; nothing of the test was asked.
+
