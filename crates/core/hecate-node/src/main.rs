@@ -197,6 +197,9 @@ OPTIONS OF `up` (everything else is passed on to `serve`):
   --draft <auto|none|file>  The small model that drafts for the cell's model (speculative
                           decoding): the smallest of the same series beside it, when it fits
                           (auto), none, or a file
+  --learn <file>          The cell learns from this file of its own, round after round, and
+                          merges what its peers learnt: adapters cross between the cells, the
+                          file does not (--learn-rounds 20, --learn-passes 2)
   --adapter <file>        An adapter the engine applies over the cell's model: what the cell, or
                           the tissue, learnt (scripts/federated-adapters.py writes one)
   --cell npu --model <dir>  A model in OpenVINO form on the neural processor of the machine
@@ -1279,6 +1282,7 @@ async fn serve(args: &[String]) -> CliResult {
             }
             ingress_config.role = cell_role.clone();
             ingress_config.niche_covers = value(args, "--niche-covers").map(str::to_owned);
+            ingress_config.adapter_dir = value(args, "--adapter-dir").map(PathBuf::from);
             ingress_config.peer_roles = peer_roles;
             ingress_config.modalities.clone_from(&cell_modalities);
             ingress_config.peer_modalities = peer_modalities;

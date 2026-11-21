@@ -273,6 +273,14 @@ fn since_the_node_started_ms() -> u64 {
 /// in use by its owner, and the tissue is given one answer at a time.
 pub const OWN_USE_WINDOW: Duration = Duration::from_secs(20);
 
+/// Where a cell that learns publishes the adapter of its last round: what it learnt from its
+/// own data, which never leaves it ([`IngressState::own_adapter`]).
+pub const ADAPTER_PATH: &str = "/v1/adapter";
+
+/// Where a node hands over the adapters its peers publish: it fetches them itself, with the
+/// token and the transport of the tissue ([`IngressState::peers_adapters`]).
+pub const ADAPTER_PEERS_PATH: &str = "/v1/adapter/peers";
+
 /// Where a node publishes the catalogue of the tissue: every cell it reaches, with what was
 /// measured of each ([`IngressState::catalogue`]).
 pub const CATALOGUE_PATH: &str = "/v1/tissue/catalogue";
@@ -1886,6 +1894,8 @@ pub struct IngressState {
     /// What each niche covers, in the words of the cell that declared it: this cell's own
     /// ([`IngressConfig::niche_covers`]) and what its peers publish. Keyed by niche.
     niche_covers: RwLock<BTreeMap<String, String>>,
+    /// See [`IngressConfig::adapter_dir`].
+    adapter_dir: Option<std::path::PathBuf>,
     /// What the tissue path has done since the node started, and what it knows of its cells.
     tissue_ledger: Arc<TissueLedger>,
     /// What this cell reads besides text. See [`IngressConfig::modalities`].
@@ -2219,6 +2229,10 @@ pub struct IngressConfig {
     /// cannot know a niche somebody made up; the cell that is asked what kind a question is
     /// reads this. Published in `/health` and learnt by the peers.
     pub niche_covers: Option<String>,
+    /// Where this cell keeps what it learns (`--adapter-dir`): the adapter of its last round is
+    /// in `published/` and is what [`ADAPTER_PATH`] hands to a peer. The data it learnt from is
+    /// not there and is never served.
+    pub adapter_dir: Option<std::path::PathBuf>,
     /// The ledger the tissue starts from: `Some` when what it learnt is kept in a file
     /// (`--tissue-memory`) and was read from it. `None`: it starts knowing nothing.
     pub tissue_ledger: Option<Arc<TissueLedger>>,
@@ -2432,6 +2446,7 @@ impl IngressConfig {
             tissue_slots: None,
             tissue_classify_by_cell: None,
             niche_covers: None,
+            adapter_dir: None,
             tissue_ledger: None,
             modalities: Vec::new(),
             peer_modalities: BTreeMap::new(),
@@ -2509,6 +2524,7 @@ impl IngressState {
             while_in_use: Arc::new(Semaphore::new(1)),
             last_own_output_ms: std::sync::atomic::AtomicU64::new(u64::MAX),
             tissue_classify_by_cell: config.tissue_classify_by_cell,
+            adapter_dir: config.adapter_dir.clone(),
             niche_covers: RwLock::new(
                 match (config.role.niche(), config.niche_covers.as_deref()) {
                     (Some(niche), Some(covers)) if !covers.trim().is_empty() => {
@@ -6793,6 +6809,12 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
     }
     if request.method == "GET" && request.path == CATALOGUE_PATH {
         return (200, state.catalogue());
+    }
+    if request.method == "GET" && request.path == ADAPTER_PATH {
+        return state.own_adapter();
+    }
+    if request.method == "GET" && request.path == ADAPTER_PEERS_PATH {
+        return (200, state.peers_adapters().await);
     }
     if request.method == "GET" && request.path == crate::chat::MODELS_PATH {
         return (200, crate::chat::models(&state.cells(), unix_seconds()));

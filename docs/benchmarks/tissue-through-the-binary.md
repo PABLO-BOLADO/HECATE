@@ -1821,3 +1821,29 @@ with `hecate-node up --cells`. Three things are fixed here because 23.3 left the
 The harness was tried beforehand on a handful of development tasks of every kind, to see that
 every kind of question reaches a cell and comes back judged; nothing of the test was asked.
 
+### 24.6 The cells exchange adapters by themselves: written before it is run
+
+Sections 24.2 to 24.4 were run by a script that trained each cell in turn and merged the adapters
+itself. That is not the tissue learning. What is built now:
+
+- `hecate-node up --learn <its own file>` starts, beside the cell, a process that trains an
+  adapter on that file (`scripts/federated-cell.py`); the file is read by that process and by
+  nothing else.
+- The node serves the adapter of the cell's last round at `GET /v1/adapter`, and fetches the
+  adapters its peers publish (`GET /v1/adapter/peers`) with the token and the transport of the
+  tissue. Adapters cross between nodes; data does not.
+- The process averages its adapter with its peers' and writes the result in the form the engine
+  loads; `up` starts the engine again with it. Round after round, with nobody coordinating: each
+  cell waits for its peers to publish the round it is in.
+
+**The run.** Two cells of `qwen2.5-0.5b-instruct` started with one `hecate-node up --cells`,
+each told `--learn` with the file of its own 24 facts (the files of section 24), twenty rounds
+of two passes. Nothing else is run. After the last round each cell is asked the 48 facts through
+its own door.
+
+1. **Both cells complete the twenty rounds, each merged with its peer in every round.**
+2. **Each cell knows at least 18 of the 24 facts of the other cell** — facts it was never given.
+   Section 24.4 reached 22 with the script; fewer than 12 would mean the cells do not carry what
+   the other learnt when they do it by themselves, and that is what would be reported.
+3. Each cell still knows at least 18 of its own 24.
+

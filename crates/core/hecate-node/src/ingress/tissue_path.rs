@@ -1021,6 +1021,73 @@ impl IngressState {
         }
     }
 
+    /// The adapter this cell published in its last round of learning, as it crosses to a peer:
+    /// the round, the configuration and the weights of the adapter in base64. `404` when the
+    /// cell is not learning or has published nothing yet.
+    ///
+    /// What is served is what the cell learnt, not what it learnt from: the directory holds
+    /// adapters and the data file is somewhere else.
+    #[must_use]
+    pub fn own_adapter(&self) -> (u16, Value) {
+        use base64::Engine as _;
+        let Some(published) = self.adapter_dir.as_ref().map(|dir| dir.join("published")) else {
+            return error_body(
+                404,
+                "this cell is not learning: it has no adapter to hand over",
+            );
+        };
+        let round = std::fs::read_to_string(published.join("round.txt"))
+            .ok()
+            .and_then(|text| text.trim().parse::<u64>().ok());
+        let config = std::fs::read_to_string(published.join("adapter_config.json")).ok();
+        let weights = std::fs::read(published.join("adapter_model.safetensors")).ok();
+        let (Some(round), Some(config), Some(weights)) = (round, config, weights) else {
+            return error_body(404, "this cell has not published an adapter yet");
+        };
+        (
+            200,
+            json!({
+                "node": self.node_id,
+                "model": self.model,
+                "round": round,
+                "config": config,
+                "weights": base64::engine::general_purpose::STANDARD.encode(weights),
+            }),
+        )
+    }
+
+    /// The adapters the peers of this cell publish, fetched by the node itself: with the token
+    /// of the tissue and over whatever the cells speak. A peer that is not learning, or does
+    /// not answer, is left out.
+    pub async fn peers_adapters(&self) -> Value {
+        let mut adapters: Vec<Value> = Vec::new();
+        for peer in self.registry.snapshot().unwrap_or_default() {
+            if peer.node_id == self.node_id {
+                continue;
+            }
+            let Some(base) =
+                self.peer_ingress_url(&mesh_router::NodeId::from(peer.node_id.as_str()))
+            else {
+                continue;
+            };
+            let Ok(endpoint) =
+                crate::par::Endpoint::parse(&format!("{base}{}", super::ADAPTER_PATH))
+            else {
+                continue;
+            };
+            let Ok(reply) = crate::par::get(&endpoint, std::time::Duration::from_secs(120)).await
+            else {
+                continue;
+            };
+            if reply.status == 200
+                && let Ok(adapter) = serde_json::from_str::<Value>(&reply.body)
+            {
+                adapters.push(adapter);
+            }
+        }
+        json!({ "adapters": adapters })
+    }
+
     /// The role declared by or for each known peer.
     #[must_use]
     pub fn peer_roles(&self) -> std::collections::BTreeMap<String, String> {

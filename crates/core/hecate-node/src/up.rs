@@ -468,7 +468,10 @@ pub fn adapter_arguments(adapter: &Path) -> Vec<String> {
 }
 
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 12] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 15] = [
+    "--learn",
+    "--learn-rounds",
+    "--learn-passes",
     "--adapter",
     "--device",
     "--draft",
@@ -709,6 +712,56 @@ fn default_node_id() -> String {
 struct Engine {
     child: Child,
     record: PathBuf,
+}
+
+impl Engine {
+    /// Starts the engine again with other arguments, on the same port: what a cell does when
+    /// the tissue hands it a new adapter. The node keeps asking the same address; a question
+    /// that arrives while the engine loads fails, and the tissue goes on with its other cells.
+    fn restart(&mut self, binary: &Path, arguments: &[String]) -> std::io::Result<()> {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+        self.child = Command::new(binary)
+            .args(arguments)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()?;
+        let _ = std::fs::write(&self.record, self.child.id().to_string());
+        Ok(())
+    }
+}
+
+/// The arguments of the process that learns beside a cell (`scripts/federated-cell.py`).
+#[must_use]
+pub fn learner_arguments(
+    script: &Path,
+    data: &Path,
+    directory: &Path,
+    door: &str,
+    rounds: &str,
+    passes: &str,
+) -> Vec<String> {
+    vec![
+        script.display().to_string(),
+        "--data".to_owned(),
+        data.display().to_string(),
+        "--dir".to_owned(),
+        directory.display().to_string(),
+        "--node".to_owned(),
+        door.to_owned(),
+        "--rounds".to_owned(),
+        rounds.to_owned(),
+        "--passes".to_owned(),
+        passes.to_owned(),
+    ]
+}
+
+/// When a file was last written, if it is there.
+fn written_at(path: &Path) -> Option<std::time::SystemTime> {
+    std::fs::metadata(path)
+        .and_then(|data| data.modified())
+        .ok()
 }
 
 impl Drop for Engine {
@@ -1539,20 +1592,18 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     let node_id = crate::value(args, "--node-id").map_or_else(default_node_id, str::to_owned);
     let record = engine_record(&node_id);
     stop_leftover_engine(&record, &binary);
+    // What the engine is started with whatever adapter it carries: kept, because a cell that
+    // learns starts its engine again with the adapter of every round.
+    let mut engine_base =
+        engine_arguments_with_slots(&model.path, port, placement, projector.as_deref(), slots);
+    engine_base.extend(
+        draft
+            .as_deref()
+            .map(|draft| draft_arguments(draft, placement))
+            .unwrap_or_default(),
+    );
     let child = Command::new(&binary)
-        .args(engine_arguments_with_slots(
-            &model.path,
-            port,
-            placement,
-            projector.as_deref(),
-            slots,
-        ))
-        .args(
-            draft
-                .as_deref()
-                .map(|draft| draft_arguments(draft, placement))
-                .unwrap_or_default(),
-        )
+        .args(&engine_base)
         .args(
             adapter
                 .as_deref()
@@ -1651,7 +1702,7 @@ pub async fn up(args: &[String]) -> crate::CliResult {
 
     // The node. The engine lives exactly as long as this call.
     let lan = crate::lan_address().map(|address| address.to_string());
-    let serve = serve_arguments(
+    let mut serve = serve_arguments(
         args,
         &node_id,
         &model.name,
@@ -1659,8 +1710,86 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         lan.as_deref(),
         projector.is_some(),
     );
+    // A cell that learns (`--learn <its own file>`): a process beside it trains an adapter on
+    // that file, the node hands the adapter to its peers and fetches theirs, the process
+    // merges them, and the engine is started again with the result, round after round. The
+    // file is read by that process and by nothing else.
+    let engine = std::sync::Arc::new(std::sync::Mutex::new(engine));
+    let mut learner: Option<Engine> = None;
+    if let Some(data) = crate::value(args, "--learn") {
+        let data = PathBuf::from(data);
+        if !data.is_file() {
+            return Err(format!("--learn {}: no such file", data.display()).into());
+        }
+        let root = data_plane_root().ok_or(
+            "the tree (scripts/federated-cell.py) was not found beside the binary: set \
+             HECATE_TREE to the directory of the repository",
+        )?;
+        let home = std::env::var_os("USERPROFILE")
+            .or_else(|| std::env::var_os("HOME"))
+            .map_or_else(std::env::temp_dir, PathBuf::from);
+        let directory = home.join(".hecate").join(format!("{node_id}-learning"));
+        std::fs::create_dir_all(&directory)?;
+        serve.extend(["--adapter-dir".to_owned(), directory.display().to_string()]);
+        let door = door_of(&serve).unwrap_or_else(|| "http://127.0.0.1:8080".to_owned());
+        let python = python_for(args, &root);
+        let child = Command::new(&python)
+            .args(learner_arguments(
+                &root.join("scripts").join("federated-cell.py"),
+                &data,
+                &directory,
+                &door,
+                crate::value(args, "--learn-rounds").unwrap_or("20"),
+                crate::value(args, "--learn-passes").unwrap_or("2"),
+            ))
+            .env("PYTHONDONTWRITEBYTECODE", "1")
+            .stdin(Stdio::null())
+            .spawn()
+            .map_err(|error| {
+                format!(
+                    "the learner did not start with {}: {error}",
+                    python.display()
+                )
+            })?;
+        let record = std::env::temp_dir().join(format!("hecate-learner-{}.pid", child.id()));
+        learner = Some(Engine { child, record });
+        info!(directory = %directory.display(), "this cell learns from its own data");
+        // The engine takes the adapter of every round: when the learner writes a new one, the
+        // engine is started again with it.
+        let current = directory.join("current.gguf");
+        let (watched, binary, base) = (std::sync::Arc::clone(&engine), binary.clone(), engine_base);
+        std::thread::spawn(move || {
+            let mut seen = written_at(&current);
+            loop {
+                std::thread::sleep(Duration::from_secs(2));
+                let now = written_at(&current);
+                if now.is_some() && now != seen {
+                    seen = now;
+                    let mut arguments = base.clone();
+                    arguments.extend(adapter_arguments(&current));
+                    if let Ok(mut engine) = watched.lock() {
+                        match engine.restart(&binary, &arguments) {
+                            Ok(()) => {
+                                info!(
+                                    "the engine was started again with the adapter of this round"
+                                );
+                            }
+                            Err(error) => warn!(%error, "the engine could not be started again"),
+                        }
+                    }
+                }
+            }
+        });
+    }
     let outcome = Box::pin(crate::serve(&serve)).await;
-    drop(engine);
+    drop(learner);
+    // The engine is stopped here and not when its last owner goes: the thread that watches for
+    // a new adapter holds it for as long as the process lives.
+    if let Ok(mut engine) = engine.lock() {
+        let _ = engine.child.kill();
+        let _ = engine.child.wait();
+        let _ = std::fs::remove_file(&engine.record);
+    }
     outcome
 }
 
@@ -2354,6 +2483,28 @@ mod tests {
                 .windows(2)
                 .any(|pair| pair == ["--backend-key-env", "EXAMPLE_API_KEY"])
         );
+    }
+
+    #[test]
+    fn the_process_that_learns_is_given_the_cells_own_file_and_its_own_door() {
+        let arguments = learner_arguments(
+            Path::new("/t/scripts/federated-cell.py"),
+            Path::new("/data/mine.json"),
+            Path::new("/home/.hecate/a-learning"),
+            "http://127.0.0.1:8080",
+            "20",
+            "2",
+        );
+        assert_eq!(arguments[0], "/t/scripts/federated-cell.py");
+        assert_eq!(arguments[1..3], ["--data", "/data/mine.json"]);
+        assert_eq!(arguments[5..7], ["--node", "http://127.0.0.1:8080"]);
+        assert_eq!(arguments[7..], ["--rounds", "20", "--passes", "2"]);
+        for flag in ["--learn", "--learn-rounds", "--learn-passes"] {
+            assert!(
+                OWN_FLAGS_WITH_VALUE.contains(&flag),
+                "PASSED ON: `serve` would be started with {flag}, which it does not know"
+            );
+        }
     }
 
     #[test]
