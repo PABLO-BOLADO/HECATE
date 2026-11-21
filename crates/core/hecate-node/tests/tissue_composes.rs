@@ -2281,3 +2281,57 @@ async fn a_cell_that_keeps_failing_is_asked_last_until_it_answers() {
     );
     assert_eq!(valor["text"], serde_json::json!("42"), "{valor}");
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_best_cell_is_left_for_another_only_with_evidence_head_to_head() {
+    // Two cells that never agree. Neither has been checked enough for a record: the choice
+    // falls on the first of them. Nine questions on which `c` was right and `b` wrong are
+    // evidence, head to head, and the tissue then takes `c`'s voice.
+    let twelve = servidor_falso_que_contesta("b", false, "12".to_owned()).await;
+    let fifteen = servidor_falso_que_contesta("c", false, "15".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", twelve.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", fifteen.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let ask = |reference: Option<&'static str>| async move {
+        let mut body = serde_json::json!({ "prompt": "How many are there?" });
+        if let Some(reference) = reference {
+            body["referencia"] = serde_json::json!(reference);
+        }
+        let (estado, valor) = completar(nodo.ingress, &body, PLAZO)
+            .await
+            .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        valor
+    };
+    let before = ask(None).await;
+    assert_eq!(before["text"], serde_json::json!("12"), "{before}");
+    assert!(before["tissue"]["left_the_best_for"].is_null(), "{before}");
+    for _ in 0..9 {
+        ask(Some("15")).await;
+    }
+    let after = ask(None).await;
+    assert_eq!(
+        after["tissue"]["left_the_best_for"],
+        serde_json::json!("c"),
+        "{after}"
+    );
+    assert_eq!(
+        after["text"],
+        serde_json::json!("15"),
+        "NO EVIDENCE USED: nine times one cell was right where the other was wrong, and the \
+         tissue still took the other's voice: {after}"
+    );
+}

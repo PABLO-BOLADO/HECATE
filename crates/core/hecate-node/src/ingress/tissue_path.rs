@@ -126,6 +126,15 @@ pub struct TissueLedger {
     /// The cells that have failed several times in a row ([`mesh_orchestrator::CellFailover`]):
     /// they are not asked first again until they answer.
     pub fallen: std::sync::Mutex<mesh_orchestrator::CellFailover>,
+    /// Two cells head to head, by what the question asks for: how often the second was right
+    /// where the first was wrong, and the other way round ([`mesh_router::Evidencia`]). Kept for
+    /// the pair in the order of their names.
+    pub duels: std::sync::Mutex<
+        std::collections::BTreeMap<
+            (mesh_router::Dimension, String, String),
+            mesh_router::Evidencia,
+        >,
+    >,
     /// How long each cell usually takes to answer a request it was given alone, in seconds,
     /// smoothed. It is what a cell that has gone silent is compared with when no other cell
     /// was asked the same question.
@@ -548,6 +557,56 @@ impl TissueLedger {
             .entry((node.to_owned(), model.to_owned(), key.to_owned()))
             .or_default()
             .record(was_right);
+    }
+
+    /// Counts one question on which exactly one of two cells was right.
+    pub fn record_duel(&self, dimension: mesh_router::Dimension, winner: &str, loser: &str) {
+        if winner == loser {
+            return;
+        }
+        let (first, second, second_won) = if winner < loser {
+            (winner, loser, false)
+        } else {
+            (loser, winner, true)
+        };
+        self.duels
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry((dimension, first.to_owned(), second.to_owned()))
+            .or_insert_with(mesh_router::Evidencia::nueva)
+            .registrar(second_won);
+    }
+
+    /// What is known of `other` against `default` on questions that ask for `dimension`: how
+    /// often `other` was right where `default` was wrong, and the other way round.
+    #[must_use]
+    pub fn evidence_against(
+        &self,
+        dimension: mesh_router::Dimension,
+        default: &str,
+        other: &str,
+    ) -> mesh_router::Evidencia {
+        let duels = self
+            .duels
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let (first, second) = if default < other {
+            (default, other)
+        } else {
+            (other, default)
+        };
+        let Some(kept) = duels.get(&(dimension, first.to_owned(), second.to_owned())) else {
+            return mesh_router::Evidencia::nueva();
+        };
+        if default < other {
+            kept.clone()
+        } else {
+            mesh_router::Evidencia {
+                aciertos: kept.fallos,
+                empates: kept.empates,
+                fallos: kept.aciertos,
+            }
+        }
     }
 
     /// Takes out of the proposers the cells that are down, and asks the next in line instead.
@@ -1839,6 +1898,12 @@ impl IngressState {
         // And the kind of answer it wants, when that is not text.
         let wanted = request.wants.as_deref();
         let (mut cells, mut selections) = self.tissue_cells(niche.as_deref(), needs, wanted);
+        // What the question asks for, as the router has always estimated it from its words:
+        // the dimension head-to-head evidence between two cells is kept by.
+        let asks_for = mesh_router::PoliticaDeRepartoConFallback::dimension_dominante(
+            &mesh_router::Requisitos::estimar(&request.prompt),
+        )
+        .unwrap_or(mesh_router::Dimension::Razonamiento);
         // The general kind of the question, by its words: what each cell's record is read by
         // when a cell has been checked enough on that kind. It decides no specialist and keeps
         // no question; it changes which record weighs a voice.
@@ -2145,6 +2210,19 @@ impl IngressState {
                         niche.as_deref(),
                         was_right,
                     );
+                    // And head to head: every other cell that got it wrong where this one got
+                    // it right. It is what says, later, whether to leave the best cell for
+                    // another when the two disagree.
+                    if was_right {
+                        for other in &proposals {
+                            if let Some(loser) = cells.get(other.cell)
+                                && !tissue::same_answer(&other.text, reference)
+                            {
+                                self.tissue_ledger
+                                    .record_duel(asks_for, &cell.node, &loser.node);
+                            }
+                        }
+                    }
                     if let Some(kind) = general_kind.as_deref() {
                         self.tissue_ledger.record_checked_in(
                             &cell.node,
@@ -2177,6 +2255,7 @@ impl IngressState {
         // 5 · one answer out of the proposals.
         let mut synthesizer: Option<usize> = None;
         let mut reasoning: Option<String> = None;
+        let mut left_the_best_for: Option<String> = None;
         let mut looked_again: Vec<(usize, Option<usize>)> = Vec::new();
         let groups: Vec<Vec<usize>>;
         let (path, answer): (&str, Option<(u16, Value)>) = match tissue::agreement(&proposals) {
@@ -2254,8 +2333,51 @@ impl IngressState {
                     (path, Some(answer))
                 } else {
                     TissueLedger::add(&self.tissue_ledger.chosen, 1);
-                    let chosen = tissue::choose(&cells, &proposals, &divided)
-                        .and_then(|position| proposals.get(position))
+                    // The voice of the cell with the best record, unless another cell that
+                    // proposed has been shown, head to head, to be right where that one is wrong
+                    // on what this question asks for. The rule is the router's own
+                    // (`fallback_policy`): start from the best cell and leave it only with
+                    // evidence; with none, the choice is the one it always was.
+                    let by_record = tissue::choose(&cells, &proposals, &divided)
+                        .and_then(|position| proposals.get(position));
+                    let by_evidence = by_record.and_then(|default| {
+                        let default_node = cells.get(default.cell)?.node.clone();
+                        let mut policy =
+                            mesh_router::PoliticaDeRepartoConFallback::nueva(default_node.clone());
+                        for other in &proposals {
+                            let Some(cell) = cells.get(other.cell) else {
+                                continue;
+                            };
+                            if cell.node == default_node
+                                || tissue::same_answer(&other.text, &default.text)
+                            {
+                                continue;
+                            }
+                            let mut deviation =
+                                mesh_router::DesvioConocido::nueva(asks_for, cell.node.clone());
+                            deviation.evidencia = self.tissue_ledger.evidence_against(
+                                asks_for,
+                                &default_node,
+                                &cell.node,
+                            );
+                            policy = policy.con_desvio(deviation);
+                        }
+                        let taken =
+                            policy.elige(&mesh_router::Requisitos::nuevos(&[(asks_for, 0.5)]));
+                        if taken == default_node {
+                            return None;
+                        }
+                        proposals.iter().find(|proposal| {
+                            cells
+                                .get(proposal.cell)
+                                .is_some_and(|cell| cell.node == taken)
+                        })
+                    });
+                    if let Some(proposal) = by_evidence {
+                        left_the_best_for = cells.get(proposal.cell).map(|cell| cell.node.clone());
+                    }
+                    let chosen = by_evidence
+                        .or(by_record)
                         .and_then(|proposal| reply_of(proposal.cell));
                     ("chosen", chosen)
                 };
@@ -2347,6 +2469,9 @@ impl IngressState {
                         .map(|proposal| proposal.text.chars().take(ANSWER_SHOWN).collect::<String>())
                 })
                 .collect::<Vec<_>>(),
+            // The cell whose voice was taken instead of the best cell's, when the two
+            // disagreed and it had been shown to win head to head.
+            "left_the_best_for": left_the_best_for,
             "synthesizer": synthesizer.map(describe),
             // The cells that were shown every conclusion and worked the question out once
             // more, each with the group its second conclusion fell in: it is what says whether
