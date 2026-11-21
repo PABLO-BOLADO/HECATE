@@ -224,6 +224,49 @@ pub fn with_pictures(mut body: Value, pictures: &[String]) -> Value {
     body
 }
 
+/// The catalogue of a tissue, one line per cell and one per kind of question it has a
+/// measured strongest cell for.
+#[must_use]
+pub fn catalogue_lines(catalogue: &Value) -> Vec<String> {
+    let empty = Vec::new();
+    let mut lines = Vec::new();
+    for cell in catalogue["cells"].as_array().unwrap_or(&empty) {
+        let text = |key: &str| cell[key].as_str().unwrap_or("?").to_owned();
+        let measured = match (cell["right"].as_u64(), cell["checked"].as_u64()) {
+            (Some(right), Some(checked)) if checked > 0 => {
+                format!("right {right} of {checked} checked")
+            }
+            _ => "never checked".to_owned(),
+        };
+        let mut line = format!(
+            "{}  {}  [{}]  {measured}",
+            text("node"),
+            text("model"),
+            text("role")
+        );
+        for strength in cell["strengths"].as_array().unwrap_or(&empty) {
+            if let (Some(kind), Some(right), Some(checked)) = (
+                strength["kind"].as_str(),
+                strength["right"].as_u64(),
+                strength["checked"].as_u64(),
+            ) {
+                let _ = write!(line, "; {kind} {right}/{checked}");
+            }
+        }
+        lines.push(line);
+    }
+    if let Some(strongest) = catalogue["strongest"].as_object() {
+        for (kind, cell) in strongest {
+            lines.push(format!(
+                "strongest at {kind}: {} ({})",
+                cell["node"].as_str().unwrap_or("?"),
+                cell["model"].as_str().unwrap_or("?")
+            ));
+        }
+    }
+    lines
+}
+
 /// One line that says who answered and how, from the `hecate` details of a reply.
 ///
 /// It goes to standard error, so that `hecate-node ask … > answer.txt` keeps only the answer.
@@ -423,6 +466,26 @@ pub async fn tissue(args: &[String]) -> crate::CliResult {
     let fallback = std::env::var(NODE_VARIABLE).ok();
     let parsed = parse_args(args, fallback.as_deref())?;
     present_token(&parsed);
+    if args.iter().any(|arg| arg == "--catalogue") {
+        let endpoint = Endpoint::parse(&format!(
+            "{}{}",
+            parsed.node,
+            crate::ingress::CATALOGUE_PATH
+        ))?;
+        let outcome = par::get(&endpoint, Duration::from_secs(10))
+            .await
+            .map(|response| (response.status, response.body))
+            .map_err(|error| error.to_string());
+        let catalogue = read_reply(&parsed.node, outcome)?;
+        if parsed.json {
+            println!("{}", serde_json::to_string_pretty(&catalogue)?);
+        } else {
+            for line in catalogue_lines(&catalogue) {
+                println!("{line}");
+            }
+        }
+        return Ok(());
+    }
     let endpoint = Endpoint::parse(&format!("{}{}", parsed.node, crate::chat::MODELS_PATH))?;
     let outcome = par::get(&endpoint, Duration::from_secs(10))
         .await
@@ -463,6 +526,28 @@ mod tests {
 
     fn words(line: &str) -> Vec<String> {
         line.split_whitespace().map(str::to_owned).collect()
+    }
+
+    #[test]
+    fn the_catalogue_is_read_one_line_a_cell_and_one_a_kind() {
+        let catalogue = serde_json::json!({
+            "cells": [
+                { "node": "laptop", "model": "qwen2.5-3b", "role": "multipotential",
+                  "checked": 80, "right": 63,
+                  "strengths": [{ "kind": "code", "checked": 17, "right": 14 }] },
+                { "node": "board", "model": "granite-3.0-3b-a800m", "role": "specialist:math",
+                  "checked": null, "right": null, "strengths": [] },
+            ],
+            "strongest": { "code": { "node": "laptop", "model": "qwen2.5-3b" } },
+        });
+        assert_eq!(
+            catalogue_lines(&catalogue),
+            [
+                "laptop  qwen2.5-3b  [multipotential]  right 63 of 80 checked; code 14/17",
+                "board  granite-3.0-3b-a800m  [specialist:math]  never checked",
+                "strongest at code: laptop (qwen2.5-3b)",
+            ]
+        );
     }
 
     #[test]

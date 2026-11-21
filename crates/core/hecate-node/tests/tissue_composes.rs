@@ -646,6 +646,42 @@ async fn checked_answers_teach_the_tissue_which_cell_to_defer_to() {
         vec!["c", "b"],
         "and it asks the more competent cell first: {despues}"
     );
+
+    // And the tissue publishes what it knows of each cell: its catalogue.
+    let (estado, cuerpo) =
+        bis_comun::pedir(nodo.ingress, "GET", "/v1/tissue/catalogue", None, PLAZO)
+            .await
+            .expect("the catalogue");
+    assert_eq!(estado, 200, "{cuerpo}");
+    let catalogo: serde_json::Value = serde_json::from_str(&cuerpo).expect("JSON");
+    let celula = |nodo: &str| {
+        catalogo["cells"]
+            .as_array()
+            .and_then(|cells| cells.iter().find(|cell| cell["node"] == nodo))
+            .cloned()
+            .unwrap_or_default()
+    };
+    assert_eq!(
+        celula("c")["model"],
+        serde_json::json!("qwen2.5-3b"),
+        "{catalogo}"
+    );
+    assert_eq!(
+        celula("c")["family"],
+        serde_json::json!("qwen"),
+        "{catalogo}"
+    );
+    assert_eq!(celula("c")["right"], serde_json::json!(10), "{catalogo}");
+    assert_eq!(celula("b")["checked"], serde_json::json!(16), "{catalogo}");
+    assert_eq!(
+        celula("cell-a")["role"],
+        serde_json::json!("specialist:creative"),
+        "NOT IN THE CATALOGUE: the cell of the node that was asked: {catalogo}"
+    );
+    assert!(
+        celula("cell-a")["checked"].is_null(),
+        "a cell that was never checked says so, and is not given a figure: {catalogo}"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

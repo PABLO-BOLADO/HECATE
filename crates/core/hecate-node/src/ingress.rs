@@ -263,6 +263,10 @@ pub const HEALTH_PATH: &str = "/health";
 /// [`MetricasDeServicio`] por qué.
 pub const METRICS_PATH: &str = "/v1/metrics";
 
+/// Where a node publishes the catalogue of the tissue: every cell it reaches, with what was
+/// measured of each ([`IngressState::catalogue`]).
+pub const CATALOGUE_PATH: &str = "/v1/tissue/catalogue";
+
 /// Ruta que publica la foto de **todo** el enjambre, no sólo de este nodo.
 ///
 /// La añadió la `v3.4.0` para cerrar la mitad que faltaba de `/v1/metrics`: saber qué nodo es el
@@ -6688,6 +6692,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
     }
     if request.method == "GET" && request.path == METRICS_AGGREGATE_PATH {
         return (200, state.metricas_agregadas().await);
+    }
+    if request.method == "GET" && request.path == CATALOGUE_PATH {
+        return (200, state.catalogue());
     }
     if request.method == "GET" && request.path == crate::chat::MODELS_PATH {
         return (200, crate::chat::models(&state.cells(), unix_seconds()));

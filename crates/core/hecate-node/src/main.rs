@@ -163,7 +163,8 @@ SUBCOMANDOS:
                about answer and say who they are (it takes the options of `up`)
   serve        Arranca un nodo del pipeline (control en Rust, datos por gRPC)
   ask          Pregunta al tejido por cualquiera de sus nodos (--node URL o HECATE_NODE)
-  tissue       Lista lo que el tejido sirve, visto desde un nodo
+  tissue       Lista lo que el tejido sirve, visto desde un nodo (--catalogue: each cell
+               and what was measured of it)
   orchestrate  Levanta un clúster completo desde un fichero JSON de topología
   plan         Imprime el plan de reparto de una topología
   swarm        Planifica N pipelines concurrentes y decide el crecimiento

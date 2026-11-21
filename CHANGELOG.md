@@ -9,6 +9,22 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### The tissue publishes a catalogue of its cells and what was measured of each
+
+The vision's point 12. `GET /v1/tissue/catalogue` and `hecate-node tissue --catalogue`: every cell
+a node reaches, whatever its model and type, with its family, its role, what it reads, how many
+of its checked answers were right overall and by kind of question, and for every kind the cell
+that has been right most often. It is read from answers that were checked against a reference and
+from nothing a cell says of itself.
+
+### Federated adapters on a real model
+
+The vision's point 13. `scripts/federated-adapters.py`: every cell trains a low-rank adapter over
+`Qwen2.5-0.5B-Instruct` on its own data and no other file, the adapters are averaged by a step
+that reads no data, round after round, and the result is written in the form the engine loads.
+`hecate-node up --adapter <file>` starts a cell with it. What it has to show is written in report
+§24.1 before it is measured.
+
 ### What two nodes say to each other crosses the network packed
 
 The vision's point 15. A question, an answer and —when cells look again— every cell's working are

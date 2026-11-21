@@ -908,6 +908,87 @@ impl IngressState {
         taken
     }
 
+    /// The catalogue of the tissue: every cell this node can reach, whatever its model and
+    /// its type, with what it declares and what was **measured** of it.
+    ///
+    /// The vision's point 12 asks the tissue to know the strengths of each of its models. What
+    /// a cell declares is its role and what it reads; what is measured is how often it was
+    /// right on answers that were checked, overall and by kind of question. `strongest` names,
+    /// for every kind that has a measured cell, the one that has been right most often: it is
+    /// read from checked answers and from nothing a cell says of itself.
+    #[must_use]
+    pub fn catalogue(&self) -> Value {
+        let (cells, _) = self.tissue_cells(None, &[], None);
+        let checked = self.tissue_ledger.checked_to_json();
+        let rows = checked.as_array().cloned().unwrap_or_default();
+        let reads = |node: &str, is_local: bool| self.reads(node, is_local);
+        let mut strongest: std::collections::BTreeMap<String, (f64, Value)> =
+            std::collections::BTreeMap::new();
+        let listed: Vec<Value> = cells
+            .iter()
+            .map(|cell| {
+                let of_cell = |row: &&Value| row["node"] == cell.node && row["model"] == cell.model;
+                let overall = rows
+                    .iter()
+                    .filter(of_cell)
+                    .find(|row| row["niche"].is_null())
+                    .cloned();
+                let strengths: Vec<Value> = rows
+                    .iter()
+                    .filter(of_cell)
+                    .filter(|row| !row["niche"].is_null())
+                    .map(|row| {
+                        json!({
+                            "kind": row["niche"],
+                            "checked": row["checked"],
+                            "right": row["right"],
+                            "competence": row["competence"],
+                        })
+                    })
+                    .collect();
+                for strength in &strengths {
+                    let (Some(kind), Some(competence)) =
+                        (strength["kind"].as_str(), strength["competence"].as_f64())
+                    else {
+                        continue;
+                    };
+                    let better = strongest
+                        .get(kind)
+                        .is_none_or(|(best, _)| competence > *best);
+                    if better {
+                        strongest.insert(
+                            kind.to_owned(),
+                            (
+                                competence,
+                                json!({ "node": cell.node, "model": cell.model, "competence": competence }),
+                            ),
+                        );
+                    }
+                }
+                json!({
+                    "node": cell.node,
+                    "model": cell.model,
+                    "family": tissue::family(&cell.model),
+                    "role": cell.role.as_wire(),
+                    "here": cell.is_local,
+                    "reads": reads(&cell.node, cell.is_local),
+                    "checked": overall.as_ref().map(|row| row["checked"].clone()),
+                    "right": overall.as_ref().map(|row| row["right"].clone()),
+                    "competence": overall.as_ref().map(|row| row["competence"].clone()),
+                    "strengths": strengths,
+                })
+            })
+            .collect();
+        json!({
+            "cells": listed,
+            "strongest": strongest
+                .into_iter()
+                .map(|(kind, (_, cell))| (kind, cell))
+                .collect::<serde_json::Map<String, Value>>(),
+            "measured_from": "answers that were checked against a reference, and nothing else",
+        })
+    }
+
     /// The role declared by or for each known peer.
     #[must_use]
     pub fn peer_roles(&self) -> std::collections::BTreeMap<String, String> {
