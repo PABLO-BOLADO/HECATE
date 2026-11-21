@@ -1243,9 +1243,6 @@ async fn serve(args: &[String]) -> CliResult {
                 .transpose()?
                 .unwrap_or(ingress::MAX_TOKENS_CAP);
             let mut ingress_config = IngressConfig::new(node_id.clone(), model.clone());
-            // Se declara aquí y no dentro del `if` del TLS porque lo leen dos sitios: la
-            // configuración del ingress (para `/health`) y el `info!` del arranque.
-            let mut tls_enabled = false;
             ingress_config.max_tokens_cap = max_tokens;
             // El texto de sistema (R149, T20 y T21).
             //
@@ -1301,130 +1298,8 @@ async fn serve(args: &[String]) -> CliResult {
             ingress_config.peer_roles = peer_roles;
             ingress_config.modalities.clone_from(&cell_modalities);
             ingress_config.peer_modalities = peer_modalities;
-            ingress_config.tissue = match value(args, "--tissue") {
-                Some(raw) => ingress::TissueMode::parse(raw)?,
-                None => ingress::TissueMode::Off,
-            };
-            if let Some(raw) = value(args, "--tissue-width") {
-                let width: usize = raw
-                    .parse()
-                    .ok()
-                    .filter(|width| *width >= 2)
-                    .ok_or_else(|| format!("--tissue-width has to be 2 or more, not {raw:?}"))?;
-                ingress_config.tissue_policy.width = Some(width);
-            }
-            // What the tissue learnt of its cells, kept between runs.
-            if let Some(path) = value(args, "--tissue-memory") {
-                ingress_config.tissue_ledger = Some(Arc::new(ingress::TissueLedger::remembering(
-                    PathBuf::from(path),
-                )?));
-            }
-            if let Some(raw) = value(args, "--tissue-floor") {
-                ingress_config.tissue_policy.relative_floor = raw
-                    .parse::<f32>()
-                    .ok()
-                    .filter(|floor| (0.0..=1.0).contains(floor))
-                    .ok_or_else(|| format!("--tissue-floor has to be in [0, 1], not {raw:?}"))?;
-            }
-            if let Some(raw) = value(args, "--tissue-spread-after") {
-                ingress_config.tissue_spread_after = Some(raw.parse::<u64>().map_err(|_| {
-                    format!("--tissue-spread-after has to be a number of requests, not {raw:?}")
-                })?);
-            }
-            if let Some(raw) = value(args, "--tissue-patience-ms") {
-                ingress_config.tissue_patience = Duration::from_millis(
-                    raw.parse::<u64>()
-                        .ok()
-                        .filter(|ms| *ms > 0)
-                        .ok_or_else(|| {
-                            format!("--tissue-patience-ms has to be positive, not {raw:?}")
-                        })?,
-                );
-            }
-            if let Some(raw) = value(args, "--tissue-doubt-share") {
-                ingress_config.tissue_doubt_share = raw
-                    .parse::<f64>()
-                    .ok()
-                    .filter(|share| (0.0..1.0).contains(share))
-                    .ok_or_else(|| {
-                        format!("--tissue-doubt-share has to be in [0, 1), not {raw:?}")
-                    })?;
-            }
-            if let Some(raw) = value(args, "--tissue-slots") {
-                ingress_config.tissue_slots = Some(
-                    raw.parse::<usize>()
-                        .ok()
-                        .filter(|slots| *slots >= 1)
-                        .ok_or_else(|| {
-                            format!("--tissue-slots has to be 1 or more, not {raw:?}")
-                        })?,
-                );
-            }
-            if let Some(raw) = value(args, "--tissue-doubt") {
-                ingress_config.tissue_doubt = raw
-                    .parse::<f64>()
-                    .ok()
-                    .filter(|doubt| (0.0..=1.0).contains(doubt))
-                    .ok_or_else(|| format!("--tissue-doubt has to be in [0, 1], not {raw:?}"))?;
-            }
-            if let Some(raw) = value(args, "--tissue-classify") {
-                ingress_config.tissue_classify_by_cell = match raw {
-                    "cell" => Some(true),
-                    "words" => Some(false),
-                    "auto" => None,
-                    other => {
-                        return Err(format!(
-                            "--tissue-classify takes `auto`, `cell` or `words`, not {other:?}"
-                        )
-                        .into());
-                    }
-                };
-            }
-            if let Some(raw) = value(args, "--tissue-activate") {
-                ingress_config.tissue_policy.needed_only = match raw {
-                    "needed" => true,
-                    "all" => false,
-                    other => {
-                        return Err(format!(
-                            "--tissue-activate takes `needed` or `all`, not {other:?}"
-                        )
-                        .into());
-                    }
-                };
-            }
-            if let Some(raw) = value(args, "--tissue-min-cells") {
-                ingress_config.tissue_policy.min_cells = raw
-                    .parse()
-                    .map_err(|_| format!("--tissue-min-cells has to be a number, not {raw:?}"))?;
-            }
-            // Política de orden. `odar` es la de siempre (`mu - lambda*sigma`, determinista);
-            // `thompson` muestrea el posterior y explora por construcción. Sin flag, `odar`: es lo
-            // que el nodo hacía desde la v3.6.0 y no se cambia por omisión en un parche.
-            ingress_config.routing_policy = value(args, "--routing-policy")
-                .map(ingress::PoliticaDeOrden::parse)
-                .transpose()?
-                .unwrap_or_default();
-            // Filtro conformal sobre la calidad de los pares. `alpha` es el nivel de error que se
-            // acepta: 0.10 deja fuera a los pares por debajo del cuantil 90 de la calidad
-            // observada, con la garantía de cobertura del paper (arXiv:2607.25018). Sin el flag no
-            // se filtra nada y el comportamiento es el de siempre.
-            ingress_config.cascade_conformal = value(args, "--cascade-conformal")
-                .map(|raw| {
-                    raw.parse::<f32>()
-                        .map_err(|_| "--cascade-conformal inválido (se espera un número en (0,1))")
-                })
-                .transpose()?
-                .map(|alpha| {
-                    if alpha > 0.0 && alpha < 1.0 {
-                        Ok(alpha)
-                    } else {
-                        Err(
-                            "--cascade-conformal exige un alpha estrictamente entre 0 y 1: con 0 \
-                             no queda ninguna célula aceptable y con 1 el filtro no filtra",
-                        )
-                    }
-                })
-                .transpose()?;
+            tissue_flags(args, &mut ingress_config)?;
+            routing_flags(args, &mut ingress_config)?;
             ingress_config.gossip_ingest = flag(args, "--gossip-ingest");
             ingress_config.gossip_token = value(args, "--gossip-token").map(str::to_owned);
             ingress_config.require_signed_gossip = flag(args, "--require-signed-gossip");
@@ -1468,40 +1343,7 @@ async fn serve(args: &[String]) -> CliResult {
                 .map_or_else(|| advertised_host(&address), str::to_owned);
             ingress_config.ingress_port = ingress_port.unwrap_or_default();
             ingress_config.worker_port = address.port();
-            ingress_config.peer_query_fanout = value(args, "--peer-query-fanout")
-                .map(|raw| {
-                    raw.parse::<usize>()
-                        .map_err(|_| "--peer-query-fanout inválido")
-                })
-                .transpose()?
-                .unwrap_or(ingress::PEER_QUERY_FANOUT);
-            // Reclutamiento Skill-MoE: `k` especialistas con modelos distintos, en paralelo.
-            // Se acota al techo del crate para que un valor absurdo no se convierta en una
-            // negación de servicio que el operador se hace a sí mismo.
-            ingress_config.skill_top_k = value(args, "--skill-top-k")
-                .map(|raw| raw.parse::<usize>().map_err(|_| "--skill-top-k inválido"))
-                .transpose()?
-                .unwrap_or(ingress::SKILL_TOP_K_DEFAULT)
-                .clamp(1, ingress::SKILL_TOP_K_MAX);
-            // Qué hacer cuando contestan varios especialistas. `first` es el comportamiento de
-            // siempre; `longest` espera a todos y se queda con el texto más largo; `quality`
-            // espera a todos y se queda con el que el juez puntúa más alto.
-            ingress_config.skill_aggregate = match value(args, "--skill-aggregate") {
-                Some(raw) => ingress::SkillAggregation::parse(raw)?,
-                None => default_skill_aggregate(),
-            };
-            // La puntuación de calidad viaja en el JSON de respuesta. Se enciende a sabiendas
-            // porque cuesta un recorrido del texto por petición, y porque el número que produce
-            // el juez de referencia ordena candidatos pero no mide calidad de verdad: el aviso va
-            // en el arranque para que nadie lo cite como un resultado.
-            ingress_config.evaluate_quality = flag(args, "--evaluate-quality");
-            // Cortacircuitos por par: tras N fallos consecutivos se deja de llamar a ese par
-            // durante un tiempo, en vez de pagar su timeout en cada consulta. `0` lo apaga.
-            ingress_config.peer_failure_threshold = value(args, "--peer-failure-threshold")
-                .map(str::parse::<u32>)
-                .transpose()
-                .map_err(|error| format!("--peer-failure-threshold inválido: {error}"))?
-                .unwrap_or(ingress::PEER_FAILURE_THRESHOLD_DEFAULT);
+            expert_flags(args, &mut ingress_config)?;
             // Tap de conocimiento: guarda cada consulta a un par en un JSONL que se puede exportar
             // por `GET /v1/tap/export` y usar para entrenar. Se abre aqui, en el arranque, porque
             // un fallo al abrir tiene que verlo el operador y no la primera peticion.
@@ -1518,85 +1360,10 @@ async fn serve(args: &[String]) -> CliResult {
                 );
                 ingress_config.tap = Some(std::sync::Arc::new(tap));
             }
-            // TLS del ingress. Las dos banderas van juntas o no va ninguna: un certificado sin
-            // clave (o al revés) no es una configuración a medias, es un error de tecleo, y
-            // arrancar en claro «porque faltaba una» sería lo peor de los dos mundos.
-            let tls_cert = value(args, "--tls-cert");
-            let tls_key = value(args, "--tls-key");
-            let tls_cliente_ca = value(args, "--tls-client-ca");
-            let tls_acceptor = match (tls_cert, tls_key) {
-                (Some(cert), Some(clave)) => {
-                    let (acceptor, mtls) = match tls_cliente_ca {
-                        Some(ca) => (
-                            tls::cargar_acceptor_con_cliente(
-                                std::path::Path::new(cert),
-                                std::path::Path::new(clave),
-                                std::path::Path::new(ca),
-                            )?,
-                            true,
-                        ),
-                        None => (
-                            tls::cargar_acceptor(
-                                std::path::Path::new(cert),
-                                std::path::Path::new(clave),
-                            )?,
-                            false,
-                        ),
-                    };
-                    info!(
-                        node = %node_id,
-                        cert,
-                        cliente_ca = tls_cliente_ca.unwrap_or("ninguna"),
-                        mtls,
-                        "TLS activo en el ingress: certificado y clave cargados"
-                    );
-                    if mtls {
-                        info!(
-                            node = %node_id,
-                            "TLS mutuo: un cliente sin certificado de la CA no pasa el handshake"
-                        );
-                    }
-                    tls_enabled = true;
-                    Some(acceptor)
-                }
-                (None, None) => {
-                    if tls_cliente_ca.is_some() {
-                        return Err(
-                            "--tls-client-ca sin --tls-cert/--tls-key: el TLS mutuo necesita un \
-                             certificado de servidor que ofrecer"
-                                .into(),
-                        );
-                    }
-                    None
-                }
-                (Some(_), None) => {
-                    return Err("--tls-cert sin --tls-key: hacen falta los dos".into());
-                }
-                (None, Some(_)) => {
-                    return Err("--tls-key sin --tls-cert: hacen falta los dos".into());
-                }
-            };
+            let tls_acceptor = door_tls(args, &node_id)?;
+            let tls_enabled = tls_acceptor.is_some();
             ingress_config.tls_enabled = tls_enabled;
-            // The authority this node verifies its TLS **peers** with (D3). Without it a peer
-            // that serves TLS is refused with that reason; it is never trusted unverified. With
-            // a certificate of its own, the node presents it to peers that demand one.
-            let cliente = if let Some(autoridad) = value(args, "--peer-ca") {
-                let identidad = match (tls_cert, tls_key) {
-                    (Some(cert), Some(clave)) => {
-                        Some((std::path::Path::new(cert), std::path::Path::new(clave)))
-                    }
-                    _ => None,
-                };
-                info!(
-                    node = %node_id,
-                    autoridad,
-                    presenta_certificado = identidad.is_some(),
-                    "los pares con TLS se verifican contra --peer-ca"
-                );
-                par::ClienteDePares::con_autoridad(std::path::Path::new(autoridad), identidad)?
-            } else {
-                par::ClienteDePares::default()
-            };
+            let cliente = peer_client(args, &node_id)?;
             // The token of the tissue: asked of every caller, presented to every peer. One
             // secret shared by the cells is what keeps a host that merely reaches the port from
             // spending their compute. `--gossip-token`, when given, still governs the gossip.
@@ -1617,36 +1384,7 @@ async fn serve(args: &[String]) -> CliResult {
                 return Err("el cliente de pares ya estaba configurado en este proceso".into());
             }
             ingress_config.telomerase_counters = Some(telomerase_counters.clone());
-            if ingress_config.evaluate_quality {
-                info!(
-                    node = %node_id,
-                    "`quality_score` activo: el juez de referencia premia longitud y cobertura \
-                     de palabras; ordena candidatos, no mide calidad (docs/targets.md §2.3)"
-                );
-            }
-            if ingress_config.skill_aggregate != ingress::SkillAggregation::First
-                && ingress_config.skill_top_k < 2
-            {
-                warn!(
-                    node = %node_id,
-                    "`--skill-aggregate` sin `--skill-top-k` mayor que 1 no agrega nada: sólo hay \
-                     un especialista al que preguntar"
-                );
-            }
-            if ingress_config.gossip_ingest {
-                match ingress_config.gossip_token.as_deref() {
-                    Some(token) if token.trim().is_empty() => {
-                        return Err("--gossip-token vacío: cierra la ruta o pon un valor".into());
-                    }
-                    Some(_) => info!(node = %node_id, "POST /v1/gossip activo con token"),
-                    None => warn!(
-                        node = %node_id,
-                        "POST /v1/gossip activo SIN token: cualquiera que alcance el puerto \
-                         puede registrarse como experto. Añade --gossip-token en cualquier red \
-                         que no sea de laboratorio"
-                    ),
-                }
-            }
+            say_what_is_open(&ingress_config, &node_id)?;
             let state = Arc::new(IngressState::new(
                 ingress_config,
                 Some(backend),
@@ -1657,58 +1395,8 @@ async fn serve(args: &[String]) -> CliResult {
             // El guardián publica la salud en el mismo estado que sirve `/health`. Se guarda aquí
             // porque el `match` de abajo lo consumiría y el guardián arranca después.
             estado_para_salud = Some(Arc::clone(&state));
-            // Every seed is asked who it is, until it says. A cell that is not up yet is asked
-            // again, each time a little later: the order in which cells start does not matter.
-            for (declared, base) in seeds_to_meet.clone() {
-                let state = Arc::clone(&state);
-                let own = node_id.clone();
-                tokio::spawn(async move {
-                    let mut wait = Duration::from_millis(250);
-                    loop {
-                        match state.meet(&declared, &base).await {
-                            Ok(cell) => {
-                                info!(
-                                    node = %own, peer = %cell.node, model = %cell.model,
-                                    address = %base, "a seed said who it is"
-                                );
-                                return;
-                            }
-                            Err(reason) if reason.contains("like this one") => {
-                                // Said aloud, once: it will not fix itself.
-                                warn!(node = %own, address = %base, %reason, "a seed cannot be used");
-                                return;
-                            }
-                            Err(reason) => {
-                                tracing::debug!(node = %own, address = %base, %reason, "a seed has not said who it is yet");
-                            }
-                        }
-                        tokio::time::sleep(wait).await;
-                        wait = (wait * 2).min(Duration::from_secs(30));
-                    }
-                });
-            }
-            // What the other cells have learnt of the tissue's cells is read from them, again
-            // and again: a tissue knows its cells whichever door it is asked through.
-            let share_every = value(args, "--tissue-share-ms")
-                .map(|raw| {
-                    raw.parse::<u64>()
-                        .map_err(|_| format!("--tissue-share-ms has to be a number, not {raw:?}"))
-                })
-                .transpose()?
-                .unwrap_or(30_000);
-            if share_every > 0 {
-                let state = Arc::clone(&state);
-                let own = node_id.clone();
-                tokio::spawn(async move {
-                    loop {
-                        tokio::time::sleep(Duration::from_millis(share_every)).await;
-                        let rows = state.learn_from_the_others().await;
-                        if rows > 0 {
-                            info!(node = %own, rows = rows, "learnt of the cells from the other cells");
-                        }
-                    }
-                });
-            }
+            meet_the_seeds(&state, seeds_to_meet.clone(), &node_id);
+            keep_learning_from_the_others(args, &state, &node_id)?;
             info!(
                 node = %node_id,
                 port = ingress_port.unwrap_or_default(),
@@ -1716,25 +1404,7 @@ async fn serve(args: &[String]) -> CliResult {
                 tls = tls_enabled,
                 "ingress HTTP en marcha"
             );
-            // The door of this cell over another kind of link, and the link it prefers to ask
-            // its peers through.
-            if let Some(raw) = value(args, "--prefer-link") {
-                link::prefer(link::Link::parse(raw)?);
-            }
-            if let Some(raw) = value(args, "--link") {
-                let over = link::Link::parse(raw)?;
-                let at: std::net::SocketAddr = match value(args, "--link-listen") {
-                    Some(address) => address.parse().map_err(|_| {
-                        format!("--link-listen has to be host:port, not {address:?}")
-                    })?,
-                    None => std::net::SocketAddr::from((
-                        [0, 0, 0, 0],
-                        ingress_port.unwrap_or(8080).saturating_add(1000),
-                    )),
-                };
-                let port = link::serve(over, at, Arc::clone(&state)).await?;
-                info!(node = %node_id, link = over.name(), port, "the door of this cell is open over a link too");
-            }
+            open_the_links(args, &state, &node_id, ingress_port).await?;
             Some(tokio::spawn(ingress::serve_with_tls(
                 listener,
                 Arc::clone(&state),
@@ -4045,6 +3715,402 @@ async fn spawn_mock(
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
     Ok(format!("http://127.0.0.1:{port}"))
+}
+
+/// What the operator said of the tissue: how a request that names no model is answered, how
+/// wide the tissue is, what it remembers and when it doubts. Taken out of `serve` as it was.
+fn tissue_flags(args: &[String], config: &mut IngressConfig) -> CliResult {
+    config.tissue = match value(args, "--tissue") {
+        Some(raw) => ingress::TissueMode::parse(raw)?,
+        None => ingress::TissueMode::Off,
+    };
+    if let Some(raw) = value(args, "--tissue-width") {
+        let width: usize = raw
+            .parse()
+            .ok()
+            .filter(|width| *width >= 2)
+            .ok_or_else(|| format!("--tissue-width has to be 2 or more, not {raw:?}"))?;
+        config.tissue_policy.width = Some(width);
+    }
+    // What the tissue learnt of its cells, kept between runs.
+    if let Some(path) = value(args, "--tissue-memory") {
+        config.tissue_ledger = Some(Arc::new(ingress::TissueLedger::remembering(
+            PathBuf::from(path),
+        )?));
+    }
+    if let Some(raw) = value(args, "--tissue-floor") {
+        config.tissue_policy.relative_floor = raw
+            .parse::<f32>()
+            .ok()
+            .filter(|floor| (0.0..=1.0).contains(floor))
+            .ok_or_else(|| format!("--tissue-floor has to be in [0, 1], not {raw:?}"))?;
+    }
+    if let Some(raw) = value(args, "--tissue-spread-after") {
+        config.tissue_spread_after = Some(raw.parse::<u64>().map_err(|_| {
+            format!("--tissue-spread-after has to be a number of requests, not {raw:?}")
+        })?);
+    }
+    if let Some(raw) = value(args, "--tissue-patience-ms") {
+        config.tissue_patience = Duration::from_millis(
+            raw.parse::<u64>()
+                .ok()
+                .filter(|ms| *ms > 0)
+                .ok_or_else(|| format!("--tissue-patience-ms has to be positive, not {raw:?}"))?,
+        );
+    }
+    if let Some(raw) = value(args, "--tissue-doubt-share") {
+        config.tissue_doubt_share = raw
+            .parse::<f64>()
+            .ok()
+            .filter(|share| (0.0..1.0).contains(share))
+            .ok_or_else(|| format!("--tissue-doubt-share has to be in [0, 1), not {raw:?}"))?;
+    }
+    if let Some(raw) = value(args, "--tissue-slots") {
+        config.tissue_slots = Some(
+            raw.parse::<usize>()
+                .ok()
+                .filter(|slots| *slots >= 1)
+                .ok_or_else(|| format!("--tissue-slots has to be 1 or more, not {raw:?}"))?,
+        );
+    }
+    if let Some(raw) = value(args, "--tissue-doubt") {
+        config.tissue_doubt = raw
+            .parse::<f64>()
+            .ok()
+            .filter(|doubt| (0.0..=1.0).contains(doubt))
+            .ok_or_else(|| format!("--tissue-doubt has to be in [0, 1], not {raw:?}"))?;
+    }
+    if let Some(raw) = value(args, "--tissue-classify") {
+        config.tissue_classify_by_cell = match raw {
+            "cell" => Some(true),
+            "words" => Some(false),
+            "auto" => None,
+            other => {
+                return Err(format!(
+                    "--tissue-classify takes `auto`, `cell` or `words`, not {other:?}"
+                )
+                .into());
+            }
+        };
+    }
+    if let Some(raw) = value(args, "--tissue-activate") {
+        config.tissue_policy.needed_only = match raw {
+            "needed" => true,
+            "all" => false,
+            other => {
+                return Err(
+                    format!("--tissue-activate takes `needed` or `all`, not {other:?}").into(),
+                );
+            }
+        };
+    }
+    if let Some(raw) = value(args, "--tissue-min-cells") {
+        config.tissue_policy.min_cells = raw
+            .parse()
+            .map_err(|_| format!("--tissue-min-cells has to be a number, not {raw:?}"))?;
+    }
+    Ok(())
+}
+
+/// How the cells are ordered for a request, and the filter of the cascade. Taken out of
+/// `serve` as it was.
+fn routing_flags(args: &[String], config: &mut IngressConfig) -> CliResult {
+    // Política de orden. `odar` es la de siempre (`mu - lambda*sigma`, determinista);
+    // `thompson` muestrea el posterior y explora por construcción. Sin flag, `odar`: es lo
+    // que el nodo hacía desde la v3.6.0 y no se cambia por omisión en un parche.
+    config.routing_policy = value(args, "--routing-policy")
+        .map(ingress::PoliticaDeOrden::parse)
+        .transpose()?
+        .unwrap_or_default();
+    // Filtro conformal sobre la calidad de los pares. `alpha` es el nivel de error que se
+    // acepta: 0.10 deja fuera a los pares por debajo del cuantil 90 de la calidad
+    // observada, con la garantía de cobertura del paper (arXiv:2607.25018). Sin el flag no
+    // se filtra nada y el comportamiento es el de siempre.
+    config.cascade_conformal = value(args, "--cascade-conformal")
+        .map(|raw| {
+            raw.parse::<f32>()
+                .map_err(|_| "--cascade-conformal inválido (se espera un número en (0,1))")
+        })
+        .transpose()?
+        .map(|alpha| {
+            if alpha > 0.0 && alpha < 1.0 {
+                Ok(alpha)
+            } else {
+                Err(
+                    "--cascade-conformal exige un alpha estrictamente entre 0 y 1: con 0 \
+                     no queda ninguna célula aceptable y con 1 el filtro no filtra",
+                )
+            }
+        })
+        .transpose()?;
+    Ok(())
+}
+
+/// How many peers are asked for an expert, how many experts of a skill answer and how their
+/// answers are combined, and when a peer that fails is set aside. Taken out of `serve` as
+/// it was.
+fn expert_flags(args: &[String], config: &mut IngressConfig) -> CliResult {
+    config.peer_query_fanout = value(args, "--peer-query-fanout")
+        .map(|raw| {
+            raw.parse::<usize>()
+                .map_err(|_| "--peer-query-fanout inválido")
+        })
+        .transpose()?
+        .unwrap_or(ingress::PEER_QUERY_FANOUT);
+    // Reclutamiento Skill-MoE: `k` especialistas con modelos distintos, en paralelo.
+    // Se acota al techo del crate para que un valor absurdo no se convierta en una
+    // negación de servicio que el operador se hace a sí mismo.
+    config.skill_top_k = value(args, "--skill-top-k")
+        .map(|raw| raw.parse::<usize>().map_err(|_| "--skill-top-k inválido"))
+        .transpose()?
+        .unwrap_or(ingress::SKILL_TOP_K_DEFAULT)
+        .clamp(1, ingress::SKILL_TOP_K_MAX);
+    // Qué hacer cuando contestan varios especialistas. `first` es el comportamiento de
+    // siempre; `longest` espera a todos y se queda con el texto más largo; `quality`
+    // espera a todos y se queda con el que el juez puntúa más alto.
+    config.skill_aggregate = match value(args, "--skill-aggregate") {
+        Some(raw) => ingress::SkillAggregation::parse(raw)?,
+        None => default_skill_aggregate(),
+    };
+    // La puntuación de calidad viaja en el JSON de respuesta. Se enciende a sabiendas
+    // porque cuesta un recorrido del texto por petición, y porque el número que produce
+    // el juez de referencia ordena candidatos pero no mide calidad de verdad: el aviso va
+    // en el arranque para que nadie lo cite como un resultado.
+    config.evaluate_quality = flag(args, "--evaluate-quality");
+    // Cortacircuitos por par: tras N fallos consecutivos se deja de llamar a ese par
+    // durante un tiempo, en vez de pagar su timeout en cada consulta. `0` lo apaga.
+    config.peer_failure_threshold = value(args, "--peer-failure-threshold")
+        .map(str::parse::<u32>)
+        .transpose()
+        .map_err(|error| format!("--peer-failure-threshold inválido: {error}"))?
+        .unwrap_or(ingress::PEER_FAILURE_THRESHOLD_DEFAULT);
+    Ok(())
+}
+
+/// The TLS of the door, when the operator gave a certificate and its key: with a client
+/// authority, mutual. `None` is a door in the clear. Taken out of `serve` as it was.
+fn door_tls(
+    args: &[String],
+    node_id: &str,
+) -> Result<Option<tokio_rustls::TlsAcceptor>, Box<dyn std::error::Error>> {
+    // TLS del ingress. Las dos banderas van juntas o no va ninguna: un certificado sin
+    // clave (o al revés) no es una configuración a medias, es un error de tecleo, y
+    // arrancar en claro «porque faltaba una» sería lo peor de los dos mundos.
+    let tls_cert = value(args, "--tls-cert");
+    let tls_key = value(args, "--tls-key");
+    let tls_cliente_ca = value(args, "--tls-client-ca");
+    let tls_acceptor = match (tls_cert, tls_key) {
+        (Some(cert), Some(clave)) => {
+            let (acceptor, mtls) = match tls_cliente_ca {
+                Some(ca) => (
+                    tls::cargar_acceptor_con_cliente(
+                        std::path::Path::new(cert),
+                        std::path::Path::new(clave),
+                        std::path::Path::new(ca),
+                    )?,
+                    true,
+                ),
+                None => (
+                    tls::cargar_acceptor(std::path::Path::new(cert), std::path::Path::new(clave))?,
+                    false,
+                ),
+            };
+            info!(
+                node = %node_id,
+                cert,
+                cliente_ca = tls_cliente_ca.unwrap_or("ninguna"),
+                mtls,
+                "TLS activo en el ingress: certificado y clave cargados"
+            );
+            if mtls {
+                info!(
+                    node = %node_id,
+                    "TLS mutuo: un cliente sin certificado de la CA no pasa el handshake"
+                );
+            }
+            Some(acceptor)
+        }
+        (None, None) => {
+            if tls_cliente_ca.is_some() {
+                return Err(
+                    "--tls-client-ca sin --tls-cert/--tls-key: el TLS mutuo necesita un \
+                     certificado de servidor que ofrecer"
+                        .into(),
+                );
+            }
+            None
+        }
+        (Some(_), None) => {
+            return Err("--tls-cert sin --tls-key: hacen falta los dos".into());
+        }
+        (None, Some(_)) => {
+            return Err("--tls-key sin --tls-cert: hacen falta los dos".into());
+        }
+    };
+    Ok(tls_acceptor)
+}
+
+/// The client this node asks its peers with: with `--peer-ca`, one that verifies the peers
+/// that serve TLS and presents this node's certificate if it has one. Taken out of `serve`
+/// as it was.
+fn peer_client(
+    args: &[String],
+    node_id: &str,
+) -> Result<par::ClienteDePares, Box<dyn std::error::Error>> {
+    let (tls_cert, tls_key) = (value(args, "--tls-cert"), value(args, "--tls-key"));
+    // The authority this node verifies its TLS **peers** with (D3). Without it a peer
+    // that serves TLS is refused with that reason; it is never trusted unverified. With
+    // a certificate of its own, the node presents it to peers that demand one.
+    let cliente = if let Some(autoridad) = value(args, "--peer-ca") {
+        let identidad = match (tls_cert, tls_key) {
+            (Some(cert), Some(clave)) => {
+                Some((std::path::Path::new(cert), std::path::Path::new(clave)))
+            }
+            _ => None,
+        };
+        info!(
+            node = %node_id,
+            autoridad,
+            presenta_certificado = identidad.is_some(),
+            "los pares con TLS se verifican contra --peer-ca"
+        );
+        par::ClienteDePares::con_autoridad(std::path::Path::new(autoridad), identidad)?
+    } else {
+        par::ClienteDePares::default()
+    };
+    Ok(cliente)
+}
+
+/// Says, when the door opens, what the operator should know of how it was configured: a
+/// judge that only orders, an aggregation with nobody to aggregate, a gossip route without
+/// a token. Taken out of `serve` as it was.
+fn say_what_is_open(config: &IngressConfig, node_id: &str) -> CliResult {
+    if config.evaluate_quality {
+        info!(
+            node = %node_id,
+            "`quality_score` activo: el juez de referencia premia longitud y cobertura \
+             de palabras; ordena candidatos, no mide calidad (docs/targets.md §2.3)"
+        );
+    }
+    if config.skill_aggregate != ingress::SkillAggregation::First && config.skill_top_k < 2 {
+        warn!(
+            node = %node_id,
+            "`--skill-aggregate` sin `--skill-top-k` mayor que 1 no agrega nada: sólo hay \
+             un especialista al que preguntar"
+        );
+    }
+    if config.gossip_ingest {
+        match config.gossip_token.as_deref() {
+            Some(token) if token.trim().is_empty() => {
+                return Err("--gossip-token vacío: cierra la ruta o pon un valor".into());
+            }
+            Some(_) => info!(node = %node_id, "POST /v1/gossip activo con token"),
+            None => warn!(
+                node = %node_id,
+                "POST /v1/gossip activo SIN token: cualquiera que alcance el puerto \
+                 puede registrarse como experto. Añade --gossip-token en cualquier red \
+                 que no sea de laboratorio"
+            ),
+        }
+    }
+    Ok(())
+}
+
+/// Asks every seed who it is, again and again with a longer wait, until it says so or says
+/// it cannot be used. Taken out of `serve` as it was.
+fn meet_the_seeds(state: &Arc<IngressState>, seeds: Vec<(String, String)>, node_id: &str) {
+    // Every seed is asked who it is, until it says. A cell that is not up yet is asked
+    // again, each time a little later: the order in which cells start does not matter.
+    for (declared, base) in seeds {
+        let state = Arc::clone(state);
+        let own = node_id.to_owned();
+        tokio::spawn(async move {
+            let mut wait = Duration::from_millis(250);
+            loop {
+                match state.meet(&declared, &base).await {
+                    Ok(cell) => {
+                        info!(
+                            node = %own, peer = %cell.node, model = %cell.model,
+                            address = %base, "a seed said who it is"
+                        );
+                        return;
+                    }
+                    Err(reason) if reason.contains("like this one") => {
+                        // Said aloud, once: it will not fix itself.
+                        warn!(node = %own, address = %base, %reason, "a seed cannot be used");
+                        return;
+                    }
+                    Err(reason) => {
+                        tracing::debug!(node = %own, address = %base, %reason, "a seed has not said who it is yet");
+                    }
+                }
+                tokio::time::sleep(wait).await;
+                wait = (wait * 2).min(Duration::from_secs(30));
+            }
+        });
+    }
+}
+
+/// Every `--tissue-share-ms` (thirty seconds by default; 0 turns it off) this cell takes
+/// what the other cells learnt of the cells. Taken out of `serve` as it was.
+fn keep_learning_from_the_others(
+    args: &[String],
+    state: &Arc<IngressState>,
+    node_id: &str,
+) -> CliResult {
+    // What the other cells have learnt of the tissue's cells is read from them, again
+    // and again: a tissue knows its cells whichever door it is asked through.
+    let share_every = value(args, "--tissue-share-ms")
+        .map(|raw| {
+            raw.parse::<u64>()
+                .map_err(|_| format!("--tissue-share-ms has to be a number, not {raw:?}"))
+        })
+        .transpose()?
+        .unwrap_or(30_000);
+    if share_every > 0 {
+        let state = Arc::clone(state);
+        let own = node_id.to_owned();
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(Duration::from_millis(share_every)).await;
+                let rows = state.learn_from_the_others().await;
+                if rows > 0 {
+                    info!(node = %own, rows = rows, "learnt of the cells from the other cells");
+                }
+            }
+        });
+    }
+    Ok(())
+}
+
+/// The door of this cell over another kind of link (`--link`), and the link it prefers to
+/// ask its peers through (`--prefer-link`). Taken out of `serve` as it was.
+async fn open_the_links(
+    args: &[String],
+    state: &Arc<IngressState>,
+    node_id: &str,
+    ingress_port: Option<u16>,
+) -> CliResult {
+    // The door of this cell over another kind of link, and the link it prefers to ask
+    // its peers through.
+    if let Some(raw) = value(args, "--prefer-link") {
+        link::prefer(link::Link::parse(raw)?);
+    }
+    if let Some(raw) = value(args, "--link") {
+        let over = link::Link::parse(raw)?;
+        let at: std::net::SocketAddr = match value(args, "--link-listen") {
+            Some(address) => address
+                .parse()
+                .map_err(|_| format!("--link-listen has to be host:port, not {address:?}"))?,
+            None => std::net::SocketAddr::from((
+                [0, 0, 0, 0],
+                ingress_port.unwrap_or(8080).saturating_add(1000),
+            )),
+        };
+        let port = link::serve(over, at, Arc::clone(state)).await?;
+        info!(node = %node_id, link = over.name(), port, "the door of this cell is open over a link too");
+    }
+    Ok(())
 }
 
 #[cfg(test)]
