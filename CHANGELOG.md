@@ -9,6 +9,8 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.6.0] - 2026-11-21
+
 ### The cells exchange adapters by themselves
 
 The vision's point 13 without a script in the middle. `hecate-node up --learn <its own file>`

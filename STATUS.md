@@ -31,10 +31,10 @@
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **197**, all green | `scripts/verify.sh` |
-| Documents | **1109** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documents | **1110** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
-| Published version | **4.5.0** | `[workspace.package] version` in `Cargo.toml` |
-| Next planned version | **4.6.0** | derived from the above; `docs/roadmap.md` has to agree |
+| Published version | **4.6.0** | `[workspace.package] version` in `Cargo.toml` |
+| Next planned version | **4.7.0** | derived from the above; `docs/roadmap.md` has to agree |
 
 The difference between 883 and 877 is not rounding: it is the 6 tests in
 `tests/rust/tests/backend_integration.rs`, which talk to a real `llama-server` and are therefore
