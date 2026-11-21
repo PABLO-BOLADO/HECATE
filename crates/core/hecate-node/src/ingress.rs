@@ -6813,6 +6813,11 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // What the TLS towards the peers cost: handshakes made, and requests that
                 // went out on a connection kept from an earlier one.
                 "peer_connections": crate::par::published(),
+                // The same towards the engines of this node that are services under TLS.
+                "engine_connections": {
+                    "tls_handshakes": mesh_worker_net::backend::http::engine_tls_cost().0,
+                    "tls_reused": mesh_worker_net::backend::http::engine_tls_cost().1,
+                },
                 // The board of the cell bus of this node, as its peers take it: the bus is one
                 // over the tissue, not one a process.
                 "bus_board": state.bus_board(),

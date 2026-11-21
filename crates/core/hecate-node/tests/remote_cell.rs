@@ -66,60 +66,69 @@ async fn service() -> (SocketAddr, String, Seen) {
                 let Ok(mut stream) = acceptor.accept(socket).await else {
                     return;
                 };
-                let mut buffer = Vec::new();
-                let mut chunk = [0u8; 4096];
-                let (head, mut body) = loop {
-                    let Ok(read) = stream.read(&mut chunk).await else {
-                        return;
+                // A service keeps the connection of a caller that asks for it, as the real
+                // ones do: request after request on one handshake.
+                loop {
+                    let mut buffer = Vec::new();
+                    let mut chunk = [0u8; 4096];
+                    let (head, mut body) = loop {
+                        let Ok(read) = stream.read(&mut chunk).await else {
+                            return;
+                        };
+                        if read == 0 {
+                            return;
+                        }
+                        buffer.extend_from_slice(&chunk[..read]);
+                        if let Some(end) = buffer.windows(4).position(|w| w == b"\r\n\r\n") {
+                            let head = String::from_utf8_lossy(&buffer[..end]).into_owned();
+                            break (head, buffer[end + 4..].to_vec());
+                        }
                     };
-                    if read == 0 {
-                        return;
+                    let length = head
+                        .lines()
+                        .filter_map(|line| line.split_once(':'))
+                        .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
+                        .and_then(|(_, value)| value.trim().parse::<usize>().ok())
+                        .unwrap_or(0);
+                    while body.len() < length {
+                        let Ok(read) = stream.read(&mut chunk).await else {
+                            return;
+                        };
+                        if read == 0 {
+                            break;
+                        }
+                        body.extend_from_slice(&chunk[..read]);
                     }
-                    buffer.extend_from_slice(&chunk[..read]);
-                    if let Some(end) = buffer.windows(4).position(|w| w == b"\r\n\r\n") {
-                        let head = String::from_utf8_lossy(&buffer[..end]).into_owned();
-                        break (head, buffer[end + 4..].to_vec());
-                    }
-                };
-                let length = head
-                    .lines()
-                    .filter_map(|line| line.split_once(':'))
-                    .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
-                    .and_then(|(_, value)| value.trim().parse::<usize>().ok())
-                    .unwrap_or(0);
-                while body.len() < length {
-                    let Ok(read) = stream.read(&mut chunk).await else {
-                        return;
+                    let parsed = serde_json::from_slice(&body).unwrap_or_default();
+                    log.lock().expect("lock").push((head.clone(), parsed));
+                    let authorised = head.lines().any(|line| {
+                        line.eq_ignore_ascii_case(&format!("authorization: Bearer {KEY}"))
+                    });
+                    let (status, reply) = if authorised {
+                        (
+                            "200 OK",
+                            serde_json::json!({
+                                "choices": [{ "message": { "role": "assistant", "content": ANSWER } }],
+                                "usage": { "completion_tokens": 6 },
+                            }),
+                        )
+                    } else {
+                        ("401 Unauthorized", serde_json::json!({ "error": "no key" }))
                     };
-                    if read == 0 {
-                        break;
+                    let reply = reply.to_string();
+                    let keeps = head.to_lowercase().contains("connection: keep-alive");
+                    let raw = format!(
+                        "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\
+                     Connection: {}\r\n\r\n{reply}",
+                        reply.len(),
+                        if keeps { "keep-alive" } else { "close" }
+                    );
+                    let _ = stream.write_all(raw.as_bytes()).await;
+                    if !keeps {
+                        let _ = stream.shutdown().await;
+                        return;
                     }
-                    body.extend_from_slice(&chunk[..read]);
                 }
-                let parsed = serde_json::from_slice(&body).unwrap_or_default();
-                log.lock().expect("lock").push((head.clone(), parsed));
-                let authorised = head
-                    .lines()
-                    .any(|line| line.eq_ignore_ascii_case(&format!("authorization: Bearer {KEY}")));
-                let (status, reply) = if authorised {
-                    (
-                        "200 OK",
-                        serde_json::json!({
-                            "choices": [{ "message": { "role": "assistant", "content": ANSWER } }],
-                            "usage": { "completion_tokens": 6 },
-                        }),
-                    )
-                } else {
-                    ("401 Unauthorized", serde_json::json!({ "error": "no key" }))
-                };
-                let reply = reply.to_string();
-                let raw = format!(
-                    "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\
-                     Connection: close\r\n\r\n{reply}",
-                    reply.len()
-                );
-                let _ = stream.write_all(raw.as_bytes()).await;
-                let _ = stream.shutdown().await;
             });
         }
     });
@@ -169,6 +178,31 @@ async fn a_remote_model_answers_as_a_cell_over_tls_with_its_key() {
     );
     assert_eq!(valor["served_by"], serde_json::json!("far-cell"));
     assert_eq!(valor["tokens"], serde_json::json!(6));
+    // A second and a third question go out on the connection the first one opened: the cell
+    // far away is paid one handshake, not one a question.
+    for _ in 0..2 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "Are you there?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the node answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    let (_, informe) = bis_comun::salud(nodo.ingress, PLAZO)
+        .await
+        .expect("/health");
+    assert_eq!(
+        (
+            informe["engine_connections"]["tls_handshakes"].as_u64(),
+            informe["engine_connections"]["tls_reused"].as_u64(),
+        ),
+        (Some(1), Some(2)),
+        "ONE EACH: three questions to a service under TLS: {}",
+        informe["engine_connections"]
+    );
+    seen.lock().expect("lock").truncate(1);
     {
         let vistas = seen.lock().expect("lock");
         assert_eq!(vistas.len(), 1, "one request reached the service");

@@ -40,7 +40,6 @@ use std::time::{Duration, Instant};
 
 use mesh_worker_net::backend::BackendError;
 use mesh_worker_net::backend::http::{self, HttpResponse};
-use tokio::io::AsyncWriteExt;
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
 use tokio_rustls::rustls::ClientConfig;
@@ -250,68 +249,41 @@ impl ClienteDePares {
         let peticion = &peticion.replacen("Connection: close\r\n", "Connection: keep-alive\r\n", 1);
         let clave = (destino.host().to_owned(), destino.port());
         let intercambio = async {
-            let mut guardada = kept(&clave);
-            loop {
-                let era_guardada = guardada.is_some();
-                let mut flujo = if let Some(flujo) = guardada.take() {
-                    flujo
-                } else {
-                    let socket = TcpStream::connect((destino.host(), destino.port()))
-                        .await
-                        .map_err(|error| {
-                            BackendError::Transport(format!(
-                                "no se pudo conectar a {}:{}: {error}",
-                                destino.host(),
-                                destino.port()
-                            ))
-                        })?;
-                    let _ = socket.set_nodelay(true);
-                    let flujo =
-                        conector
-                            .connect(nombre.clone(), socket)
-                            .await
-                            .map_err(|error| {
-                                BackendError::Transport(format!(
-                                    "TLS handshake with {}:{} failed: {error}",
-                                    destino.host(),
-                                    destino.port()
-                                ))
-                            })?;
-                    HANDSHAKES.fetch_add(1, Ordering::Relaxed);
-                    flujo
-                };
-                let escrita = async {
-                    flujo.write_all(peticion.as_bytes()).await?;
-                    flujo.flush().await
-                }
-                .await;
-                let leida = match escrita {
-                    Ok(()) => http::read_framed(&mut flujo).await,
-                    // The request did not go out on a kept connection: the peer had closed it.
-                    Err(_) if era_guardada => continue,
-                    Err(error) => return Err(BackendError::Transport(error.to_string())),
-                };
-                match leida {
-                    Ok((respuesta, sigue)) => {
-                        if era_guardada {
-                            REUSED.fetch_add(1, Ordering::Relaxed);
-                        }
-                        if sigue {
-                            keep(clave, flujo);
-                        } else {
-                            // An orderly end: the peer is told, not left to find out.
-                            let _ = flujo.shutdown().await;
-                        }
-                        return Ok(respuesta);
-                    }
-                    // A kept connection the peer had closed: it never read the request, so it
-                    // goes once more, on a new one. Anything else may be a request the peer
-                    // acted on, and it is not asked twice.
-                    Err(BackendError::Protocol(motivo))
-                        if era_guardada && motivo == http::CLOSED_BEFORE_REPLYING => {}
-                    Err(error) => return Err(error),
-                }
+            let abrir = || async {
+                let socket = TcpStream::connect((destino.host(), destino.port()))
+                    .await
+                    .map_err(|error| {
+                        BackendError::Transport(format!(
+                            "no se pudo conectar a {}:{}: {error}",
+                            destino.host(),
+                            destino.port()
+                        ))
+                    })?;
+                let _ = socket.set_nodelay(true);
+                let flujo = conector
+                    .connect(nombre.clone(), socket)
+                    .await
+                    .map_err(|error| {
+                        BackendError::Transport(format!(
+                            "TLS handshake with {}:{} failed: {error}",
+                            destino.host(),
+                            destino.port()
+                        ))
+                    })?;
+                HANDSHAKES.fetch_add(1, Ordering::Relaxed);
+                Ok(flujo)
+            };
+            // One exchange for every kept connection of the tissue (`http::exchange_kept`): a
+            // kept one the peer had closed costs a new one, and nothing is asked twice.
+            let (respuesta, sigue, era_guardada) =
+                http::exchange_kept(kept(&clave), abrir, peticion).await?;
+            if era_guardada {
+                REUSED.fetch_add(1, Ordering::Relaxed);
             }
+            if let Some(flujo) = sigue {
+                keep(clave, flujo);
+            }
+            Ok(respuesta)
         };
         tokio::time::timeout(plazo, intercambio)
             .await

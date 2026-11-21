@@ -198,12 +198,14 @@ pub async fn post_json_with_headers(
     extra_headers: &[(&str, &str)],
     timeout: Duration,
 ) -> Result<HttpResponse, BackendError> {
-    intercambiar(
-        endpoint,
-        &peticion_post(endpoint, body, extra_headers),
-        timeout,
-    )
-    .await
+    let request = peticion_post(endpoint, body, extra_headers);
+    if endpoint.tls {
+        // A cell that is a service far away is asked over TLS, and every question paid a
+        // handshake with it. The connection is kept for the next one when the service agrees.
+        let request = request.replacen("Connection: close\r\n", "Connection: keep-alive\r\n", 1);
+        return intercambiar_persistente(endpoint, &request, timeout).await;
+    }
+    intercambiar(endpoint, &request, timeout).await
 }
 
 /// The bytes of a `POST` with a JSON body, ready to be written on a stream.
@@ -449,13 +451,129 @@ where
     Ok((parse_response(&raw)?, false))
 }
 
+/// One request and its reply on a connection that may be kept: on `reused` if there is one, on
+/// a connection `connect` opens if not. Returns the reply, the connection when the peer agreed
+/// to keep it, and whether the request went out on a kept one.
+///
+/// A kept connection the peer closed in the meantime is found out on its first use and the
+/// exchange is made once more on a new one: nothing had been sent that the peer could have
+/// acted on. Anything else —a reply cut half-way, a read that failed after bytes arrived— may
+/// be a request the peer acted on, and asking twice would be two generations, or one checked
+/// answer counted twice.
+///
+/// # Errors
+/// What `connect` returns; [`BackendError::Transport`] if the write or the read fail;
+/// [`BackendError::Protocol`] if the reply is not HTTP.
+pub async fn exchange_kept<S, C, F>(
+    mut reused: Option<S>,
+    connect: C,
+    request: &str,
+) -> Result<(HttpResponse, Option<S>, bool), BackendError>
+where
+    S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin,
+    C: Fn() -> F,
+    F: std::future::Future<Output = Result<S, BackendError>>,
+{
+    loop {
+        let was_kept = reused.is_some();
+        let mut stream = match reused.take() {
+            Some(stream) => stream,
+            None => connect().await?,
+        };
+        let written = async {
+            stream.write_all(request.as_bytes()).await?;
+            stream.flush().await
+        }
+        .await;
+        let outcome = match written {
+            Ok(()) => read_framed(&mut stream).await,
+            // The request did not go out on a kept connection: the peer had closed it.
+            Err(_) if was_kept => continue,
+            Err(source) => return Err(BackendError::Transport(source.to_string())),
+        };
+        match outcome {
+            Ok((response, true)) => return Ok((response, Some(stream), was_kept)),
+            Ok((response, false)) => {
+                // An orderly end: the peer is told, not left to find out.
+                let _ = stream.shutdown().await;
+                return Ok((response, None, was_kept));
+            }
+            Err(BackendError::Protocol(why)) if was_kept && why == CLOSED_BEFORE_REPLYING => {}
+            Err(error) => return Err(error),
+        }
+    }
+}
+
+/// A connection to an engine under TLS.
+type Secured = tokio_rustls::client::TlsStream<TcpStream>;
+
+/// The TLS connections this process keeps open towards engines, by `host:port`.
+type SecuredPool =
+    std::sync::Mutex<std::collections::HashMap<(String, u16), Vec<(Secured, std::time::Instant)>>>;
+
+fn secured_pool() -> &'static SecuredPool {
+    static POOL: std::sync::OnceLock<SecuredPool> = std::sync::OnceLock::new();
+    POOL.get_or_init(SecuredPool::default)
+}
+
+/// Handshakes made with engines, and requests to them that needed none.
+static ENGINE_HANDSHAKES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static ENGINE_REUSED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// What the TLS towards engines cost this process: `(handshakes made, requests that went out
+/// on a connection kept from an earlier one)`.
+#[must_use]
+pub fn engine_tls_cost() -> (u64, u64) {
+    (
+        ENGINE_HANDSHAKES.load(std::sync::atomic::Ordering::Relaxed),
+        ENGINE_REUSED.load(std::sync::atomic::Ordering::Relaxed),
+    )
+}
+
+/// Opens a socket to `endpoint`.
+async fn connect_plain(endpoint: &Endpoint) -> Result<TcpStream, BackendError> {
+    let stream = TcpStream::connect((endpoint.host.as_str(), endpoint.port))
+        .await
+        .map_err(|source| {
+            BackendError::Transport(format!(
+                "no se pudo conectar a {}:{}: {source}",
+                endpoint.host, endpoint.port
+            ))
+        })?;
+    stream
+        .set_nodelay(true)
+        .map_err(|source| BackendError::Transport(source.to_string()))?;
+    Ok(stream)
+}
+
+/// Opens a socket to `endpoint` and verifies the engine behind it.
+async fn connect_secured(endpoint: &Endpoint) -> Result<Secured, BackendError> {
+    let stream = connect_plain(endpoint).await?;
+    let name = tokio_rustls::rustls::pki_types::ServerName::try_from(endpoint.host.clone())
+        .map_err(|error| {
+            BackendError::Config(format!(
+                "`{}` is not a name a certificate can be verified against: {error}",
+                endpoint.host
+            ))
+        })?;
+    let secured = tokio_rustls::TlsConnector::from(engine_tls()?)
+        .connect(name, stream)
+        .await
+        .map_err(|error| {
+            BackendError::Transport(format!(
+                "TLS handshake with {}:{} failed: {error}",
+                endpoint.host, endpoint.port
+            ))
+        })?;
+    ENGINE_HANDSHAKES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    Ok(secured)
+}
+
 /// As [`intercambiar`], on a connection that is kept open for the next exchange with the same
-/// destination, when the destination agrees to keep it.
+/// destination, when the destination agrees to keep it, with TLS or without it.
 ///
 /// `request` has to ask for it (`Connection: keep-alive`); a peer that answers `close`, or
-/// without a length, is not kept. A kept connection the peer closed in the meantime is found
-/// out on its first use and the exchange is made once more on a new one: nothing had been sent
-/// that the peer could have acted on. Plain TCP only; over TLS the exchange is the usual one.
+/// without a length, is not kept.
 ///
 /// # Errors
 /// The same as [`intercambiar`].
@@ -464,54 +582,49 @@ pub async fn intercambiar_persistente(
     request: &str,
     timeout: Duration,
 ) -> Result<HttpResponse, BackendError> {
-    if endpoint.tls {
-        return intercambiar(endpoint, request, timeout).await;
-    }
+    let key = (endpoint.host.clone(), endpoint.port);
     let exchange = async {
-        let transport = |source: std::io::Error| BackendError::Transport(source.to_string());
-        let mut reused = pooled(endpoint);
-        loop {
-            let was_kept = reused.is_some();
-            let mut stream = if let Some(stream) = reused.take() {
-                stream
-            } else {
-                let stream = TcpStream::connect((endpoint.host.as_str(), endpoint.port))
-                    .await
-                    .map_err(|source| {
-                        BackendError::Transport(format!(
-                            "no se pudo conectar a {}:{}: {source}",
-                            endpoint.host, endpoint.port
-                        ))
-                    })?;
-                stream.set_nodelay(true).map_err(transport)?;
-                stream
-            };
-            let written = async {
-                stream.write_all(request.as_bytes()).await?;
-                stream.flush().await
-            }
-            .await;
-            let outcome = match written {
-                Ok(()) => read_framed(&mut stream).await,
-                // The request did not go out on a kept connection: the peer had closed it.
-                Err(_) if was_kept => continue,
-                Err(source) => return Err(transport(source)),
-            };
-            match outcome {
-                Ok((response, stays)) => {
-                    if stays {
-                        keep(endpoint, stream);
+        if endpoint.tls {
+            let reused = {
+                let mut pool = secured_pool()
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                let mut found = None;
+                if let Some(kept) = pool.get_mut(&key) {
+                    while let Some((stream, since)) = kept.pop() {
+                        if since.elapsed() < POOL_IDLE {
+                            found = Some(stream);
+                            break;
+                        }
                     }
-                    return Ok(response);
+                    if kept.is_empty() {
+                        pool.remove(&key);
+                    }
                 }
-                // A kept connection the peer had closed: it never read the request, so it goes
-                // once more, on a new one. Anything else —a reply cut half-way, a read that
-                // failed after bytes arrived— may be a request the peer acted on, and asking
-                // twice would be two generations, or one checked answer counted twice.
-                Err(BackendError::Protocol(why)) if was_kept && why == CLOSED_BEFORE_REPLYING => {}
-                Err(error) => return Err(error),
+                found
+            };
+            let (response, stays, was_kept) =
+                exchange_kept(reused, || connect_secured(endpoint), request).await?;
+            if was_kept {
+                ENGINE_REUSED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             }
+            if let Some(stream) = stays {
+                let mut pool = secured_pool()
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                let kept = pool.entry(key).or_default();
+                if kept.len() < POOL_PER_DESTINATION {
+                    kept.push((stream, std::time::Instant::now()));
+                }
+            }
+            return Ok(response);
         }
+        let (response, stays, _) =
+            exchange_kept(pooled(endpoint), || connect_plain(endpoint), request).await?;
+        if let Some(stream) = stays {
+            keep(endpoint, stream);
+        }
+        Ok(response)
     };
     tokio::time::timeout(timeout, exchange).await.map_err(|_| {
         BackendError::Transport(format!(
