@@ -126,6 +126,9 @@ pub struct TissueLedger {
     /// The cells that have failed several times in a row ([`mesh_orchestrator::CellFailover`]):
     /// they are not asked first again until they answer.
     pub fallen: std::sync::Mutex<mesh_orchestrator::CellFailover>,
+    /// The tokens each cell has generated for the tissue and in how many answers: what an
+    /// answer of that cell costs.
+    pub tokens: std::sync::Mutex<std::collections::BTreeMap<String, (f64, u64)>>,
     /// What each cell is estimated to be worth in each dimension of a question (reasoning,
     /// code, debugging, use of tools), from its checked answers, with how sure the estimate is
     /// ([`mesh_router::DimensionPosteriors`]). Keyed by node and model.
@@ -728,7 +731,31 @@ impl TissueLedger {
             } else {
                 fallen.registrar_fallo(&cell.node);
             }
+            if let Some(generated) = value.get("tokens").and_then(Value::as_f64) {
+                let mut tokens = self
+                    .tokens
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                let kept = tokens.entry(cell.node.clone()).or_insert((0.0, 0));
+                kept.0 += generated;
+                kept.1 += 1;
+            }
         }
+    }
+
+    /// The tokens an answer of each cell takes, on average, for the cells that have answered.
+    #[must_use]
+    pub fn tokens_an_answer(&self) -> std::collections::BTreeMap<String, f64> {
+        self.tokens
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+            .filter(|(_, (_, answers))| *answers > 0)
+            .map(|(node, (sum, answers))| {
+                #[allow(clippy::cast_precision_loss)]
+                (node.clone(), sum / *answers as f64)
+            })
+            .collect()
     }
 
     /// The cells that are down, as they are published.
@@ -1242,8 +1269,35 @@ impl IngressState {
             .to_json()
             .ok()
             .and_then(|text| serde_json::from_str::<Value>(&text).ok());
+        // Among the cells whose record cannot be told from the best one's, the one whose
+        // answers cost fewest tokens: the router's own rule for a choice with cost
+        // (`hybrid_policy`). It is said, not acted on: every cell still proposes.
+        let records: Vec<(String, f64)> = cells
+            .iter()
+            .filter_map(|cell| Some((cell.node.clone(), f64::from(cell.competence?))))
+            .collect();
+        let doubts: std::collections::BTreeMap<String, f64> = rows
+            .iter()
+            .filter(|row| row["niche"].is_null())
+            .filter_map(|row| {
+                let (node, checked) = (row["node"].as_str()?, row["checked"].as_f64()?);
+                let right = row["competence"].as_f64()?;
+                // The standard error of a share: how far the record may be from the truth.
+                Some((
+                    node.to_owned(),
+                    (right * (1.0 - right) / checked.max(1.0)).sqrt(),
+                ))
+            })
+            .collect();
+        let costs = self.tissue_ledger.tokens_an_answer();
+        let with_cost = mesh_router::hybrid_policy::tabla_con_coste(&records, &doubts, &costs);
+        let least_costly_among_the_best =
+            mesh_router::hybrid_policy::elegir_con_coste(&with_cost, 1.0).map(|cell| {
+                json!({ "node": cell.celda, "record": cell.mu, "tokens_an_answer": cell.tokens })
+            });
         json!({
             "cells": listed,
+            "least_costly_among_the_best": least_costly_among_the_best,
             // Every declared niche with the cells that serve it, and every cell as an expert:
             // its model, its niche and whether its weights are on this node or on another.
             "niches": niches,
@@ -2534,6 +2588,14 @@ impl IngressState {
             // The cell whose voice was taken instead of the best cell's, when the two
             // disagreed and it had been shown to win head to head.
             "left_the_best_for": left_the_best_for,
+            // The tokens of every answer that was asked for, not only of the one returned:
+            // what the question cost the tissue.
+            "tokens_paid": mesh_router::hybrid_policy::coste_de_la_cascada(
+                &replies
+                    .iter()
+                    .filter_map(|(_, _, value)| value.get("tokens").and_then(Value::as_f64))
+                    .collect::<Vec<_>>(),
+            ),
             "synthesizer": synthesizer.map(describe),
             // The cells that were shown every conclusion and worked the question out once
             // more, each with the group its second conclusion fell in: it is what says whether

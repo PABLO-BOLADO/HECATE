@@ -682,6 +682,19 @@ async fn checked_answers_teach_the_tissue_which_cell_to_defer_to() {
         celula("cell-a")["checked"].is_null(),
         "a cell that was never checked says so, and is not given a figure: {catalogo}"
     );
+    // And what a question cost: the tokens of every answer asked for, and the cell whose
+    // answers cost least among those whose record cannot be told from the best.
+    assert!(
+        despues["tissue"]["tokens_paid"]
+            .as_f64()
+            .is_some_and(|tokens| tokens >= 2.0),
+        "ONLY THE ANSWER RETURNED: two cells answered and their tokens are not both counted: \
+         {despues}"
+    );
+    assert!(
+        catalogo["least_costly_among_the_best"]["node"].is_string(),
+        "{catalogo}"
+    );
     // Each cell's worth by dimension of the question, from the same checked answers.
     let worth = |nodo: &str| celula(nodo)["dimensions"]["razonamiento"].clone();
     assert_eq!(worth("b")["checked"], serde_json::json!(16), "{catalogo}");
