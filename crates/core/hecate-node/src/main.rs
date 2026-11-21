@@ -181,6 +181,9 @@ SUBCOMANDOS:
   bench        Mide latencia y concurrencia del pipeline (emite JSON)
 
 OPTIONS OF `up` (everything else is passed on to `serve`):
+  --cells <file>          Start every cell a file names, one after the other, as one tissue
+                          (docs/operations/cells-file.md); what follows --cells <file>, such
+                          as a token or an engine, goes to every cell
   --models-dir <dir>      Where the .gguf models are (or HECATE_MODELS); the largest that fits
                           in the cell's share of the free memory is served
   --model <name|file>     Serve this model instead of choosing one

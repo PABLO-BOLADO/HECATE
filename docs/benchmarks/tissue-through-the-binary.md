@@ -1660,9 +1660,15 @@ and the exact sign test, with the words of 23.2 (*above*, *below*, *not told apa
 answer), which cell did the work inside the tissue, and every task the tissue lost that some cell
 had, with what was asked and what was answered.
 
-**Afterwards, adding cells.** The same test is asked again of a tissue with four more cells
-reached over a network (`deepseek-flash`, `MiniMax-M3.1-Flash`, `kimi-k2.6`, `claude-haiku`). The
-prediction is the vision's point 10 once more: in no kind of work does the larger tissue get
+**All the cells together** *(amended on 2026-11-21, before anything was asked, at the holder's
+word: the test uses every cell at once)*. The tissue that is tested has thirteen cells: the nine
+above and four whose model is reached over a network (`deepseek-flash`, `MiniMax-M3.1-Flash`,
+`kimi-k2.6`, `claude-haiku`), each asked alone as well, like any other cell. The project is for
+local models; the cells reached over a network stand in for machines the tissue does not have
+yet, and nothing about their services is written in the program: they are in a file of cells
+(`hecate-node up --cells`, `docs/operations/cells-file.md`) kept outside this repository, and
+their keys in the environment. The tissue of the nine local cells alone is asked the same test,
+and the vision's point 10 is read from the two: in no kind of work may the larger tissue get
 *below* the smaller one.
 
 **What is not done.** No task is dropped after the run and no arm is asked again because of what

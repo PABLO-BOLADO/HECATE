@@ -1,0 +1,19 @@
+{
+  "cells": [
+    { "name": "text", "up": ["--model", "qwen2.5-3b-instruct", "--role", "multipotential"] },
+    { "name": "code", "up": ["--model", "qwen2.5-coder-1.5b-instruct", "--role", "specialist:code"] },
+    { "name": "eyes", "up": ["--model", "qwen2-vl-2b-instruct"] },
+    { "name": "npu", "up": ["--cell", "npu", "--model", "/models/ov/phi-3.5-mini-instruct-int4-cw-ov"] },
+    { "name": "seg", "up": ["--cell", "segmentation"] },
+    {
+      "name": "far",
+      "up": [
+        "--cell", "remote",
+        "--backend-endpoint", "https://api.example.com/v1",
+        "--backend-model", "some-model",
+        "--backend-key-env", "EXAMPLE_API_KEY",
+        "--role", "reserve"
+      ]
+    }
+  ]
+}

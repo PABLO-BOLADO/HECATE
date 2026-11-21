@@ -9,6 +9,17 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Every cell of a machine, with one command
+
+`hecate-node up --cells <file>` starts every cell a file names, one after the other, as one
+tissue: text models, a vision model, a model on the neural processor, models behind the handlers,
+and cells whose model is reached over a network. Each gets its name, a door and a worker port of
+its own and the address of the first; what is typed after `--cells <file>` goes to all of them;
+`Ctrl-C` stops them all. Nothing about a service is written in the program: its address, the name
+of its model and the name of the variable that holds its key are in the file
+(`docs/operations/cells-file.md`). Tried on this machine with thirteen cells: nine local, of six
+types, and four reached over a network.
+
 ### The test of the tissue is aimed at what the tissue is for
 
 The protocol of report §23.2 put the tissue against each cell on tasks of one kind. The holder

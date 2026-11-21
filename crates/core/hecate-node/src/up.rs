@@ -1114,6 +1114,148 @@ async fn up_openvino_cell(args: &[String]) -> crate::CliResult {
     outcome
 }
 
+/// One cell of a file of cells: the name it runs under and what `up` is given for it.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+pub struct CellOfTheFile {
+    /// The name of the cell (`--node-id`).
+    pub name: String,
+    /// The arguments of `hecate-node up` for this cell, as they would be typed.
+    #[serde(default)]
+    pub up: Vec<String>,
+}
+
+/// A file of cells: every cell this machine contributes to a tissue.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+pub struct CellsFile {
+    /// The cells, in the order they are started. The others are told where the first is.
+    pub cells: Vec<CellOfTheFile>,
+}
+
+/// The first door of a machine's cells, and the first port of their worker plane.
+const FIRST_INGRESS_PORT: u16 = 8080;
+const FIRST_LISTEN_PORT: u16 = 17010;
+
+/// What `hecate-node up` is started with for the cell at `index` of a file of cells.
+///
+/// What the file says for the cell comes first and wins; what was typed after `--cells <file>`
+/// (a token, an engine, a models directory) goes to every cell; and what neither says is given
+/// here: the name, a door and a worker port of its own, and the address of the first cell, so
+/// that the cells of one machine are one tissue without anything else being said.
+#[must_use]
+pub fn cell_arguments(index: usize, cell: &CellOfTheFile, common: &[String]) -> Vec<String> {
+    let mut arguments = vec!["up".to_owned()];
+    arguments.extend(cell.up.iter().cloned());
+    let said = |flag: &str| cell.up.iter().chain(common).any(|arg| arg == flag);
+    let offset = u16::try_from(index).unwrap_or(u16::MAX);
+    if !said("--node-id") {
+        arguments.extend(["--node-id".to_owned(), cell.name.clone()]);
+    }
+    if !said("--ingress") {
+        arguments.extend([
+            "--ingress".to_owned(),
+            format!("0.0.0.0:{}", FIRST_INGRESS_PORT.saturating_add(offset)),
+        ]);
+    }
+    if !said("--listen") {
+        arguments.extend([
+            "--listen".to_owned(),
+            format!("127.0.0.1:{}", FIRST_LISTEN_PORT.saturating_add(offset)),
+        ]);
+    }
+    if index > 0 && !said("--ingress-seed") {
+        arguments.extend([
+            "--ingress-seed".to_owned(),
+            format!("http://127.0.0.1:{FIRST_INGRESS_PORT}"),
+        ]);
+    }
+    arguments.extend(common.iter().cloned());
+    arguments
+}
+
+/// The door a cell was given, as a caller on this machine reaches it.
+fn door_of(arguments: &[String]) -> Option<String> {
+    let at = arguments.iter().position(|arg| arg == "--ingress")?;
+    let port = arguments.get(at + 1)?.rsplit(':').next()?;
+    Some(format!("http://127.0.0.1:{port}"))
+}
+
+/// `hecate-node up --cells <file>`: every cell this machine contributes, with one command.
+///
+/// # Why it exists
+///
+/// A machine is not one cell. This one has an accelerator, a processor and a neural processor,
+/// and room for a text model on each, a vision model, a model behind a handler; and, while the
+/// tissue has few machines, cells whose model is reached over a network. Each took a command of
+/// its own, with ports worked out by hand and the address of the first passed to the others.
+/// The file says which cells; nothing about a service is written in the program: its address,
+/// the name of its model and the variable that holds its key are in the file, and the key is in
+/// the environment.
+///
+/// The cells are started one after the other —each reads how much memory is free before it
+/// places its model, and two starting at once would both count the same memory— and stopped
+/// together.
+async fn up_cells(args: &[String], path: &str) -> crate::CliResult {
+    let text = std::fs::read_to_string(path).map_err(|error| format!("--cells {path}: {error}"))?;
+    let file: CellsFile =
+        serde_json::from_str(&text).map_err(|error| format!("--cells {path}: {error}"))?;
+    if file.cells.is_empty() {
+        return Err(format!("--cells {path}: the file names no cell").into());
+    }
+    let mut common: Vec<String> = Vec::new();
+    let mut rest = args.iter();
+    while let Some(arg) = rest.next() {
+        if arg == "--cells" {
+            rest.next();
+            continue;
+        }
+        common.push(arg.clone());
+    }
+    let binary = std::env::current_exe()?;
+    let mut running: Vec<(String, Engine)> = Vec::new();
+    for (index, cell) in file.cells.iter().enumerate() {
+        let arguments = cell_arguments(index, cell, &common);
+        let door = door_of(&arguments);
+        let child = Command::new(&binary)
+            .args(&arguments)
+            .stdin(Stdio::null())
+            .spawn()
+            .map_err(|error| format!("the cell {} did not start: {error}", cell.name))?;
+        let record = std::env::temp_dir().join(format!("hecate-cells-{}.pid", child.id()));
+        let mut engine = Engine { child, record };
+        // The next cell is started when this one answers at its door, or has given up.
+        let started = Instant::now();
+        loop {
+            if let Some(status) = engine.child.try_wait()? {
+                warn!(cell = %cell.name, %status, "this cell did not start: the others go on");
+                break;
+            }
+            if let Some(door) = door.as_deref()
+                && let Ok(health) =
+                    mesh_worker_net::backend::http::Endpoint::parse(&format!("{door}/health"))
+                && mesh_worker_net::backend::http::get(&health, Duration::from_secs(2))
+                    .await
+                    .is_ok_and(|response| response.status == 200)
+            {
+                info!(cell = %cell.name, door, "the cell answers at its door");
+                break;
+            }
+            if started.elapsed() > ENGINE_START_TIMEOUT * 2 {
+                warn!(cell = %cell.name, "this cell did not answer in time: the others go on");
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(500)).await;
+        }
+        running.push((cell.name.clone(), engine));
+    }
+    info!(
+        cells = running.len(),
+        "the cells of this machine are started: Ctrl-C stops them all"
+    );
+    let _ = tokio::signal::ctrl_c().await;
+    drop(running);
+    Ok(())
+}
+
 /// What `serve` is started with for a cell whose engine is a remote service.
 ///
 /// The cell is a `reserve` unless the operator says otherwise: a remote model is the one that
@@ -1179,6 +1321,9 @@ fn free_port() -> Result<u16, std::io::Error> {
 /// # Errors
 /// When no model fits, the engine is not found or does not start, or `serve` fails.
 pub async fn up(args: &[String]) -> crate::CliResult {
+    if let Some(path) = crate::value(args, "--cells") {
+        return up_cells(args, path).await;
+    }
     if let Some(kind) = crate::value(args, "--cell") {
         if kind.eq_ignore_ascii_case("remote") {
             return up_remote_cell(args).await;
@@ -2157,6 +2302,58 @@ mod tests {
             "COMPILED EVERY TIME: the model compiled for the device is not kept: {arguments:?}"
         );
         assert!(OWN_FLAGS_WITH_VALUE.contains(&"--device"));
+    }
+
+    #[test]
+    fn the_cells_of_a_file_get_a_door_each_and_the_address_of_the_first() {
+        let file: CellsFile = serde_json::from_str(
+            r#"{ "cells": [
+                { "name": "text", "up": ["--model", "/m/a.gguf"] },
+                { "name": "far", "up": ["--cell", "remote", "--backend-endpoint",
+                    "https://api.example.com/v1", "--backend-model", "some-model",
+                    "--backend-key-env", "EXAMPLE_API_KEY", "--ingress", "127.0.0.1:9100"] }
+            ] }"#,
+        )
+        .expect("the file is read");
+        let common = ["--token".to_owned(), "secret".to_owned()];
+        let first = cell_arguments(0, &file.cells[0], &common);
+        assert_eq!(first[..3], ["up", "--model", "/m/a.gguf"]);
+        assert!(first.windows(2).any(|pair| pair == ["--node-id", "text"]));
+        assert!(
+            first
+                .windows(2)
+                .any(|pair| pair == ["--ingress", "0.0.0.0:8080"])
+        );
+        assert!(
+            !first.iter().any(|arg| arg == "--ingress-seed"),
+            "the first cell has nobody to be told about: {first:?}"
+        );
+        assert_eq!(first[first.len() - 2..], ["--token", "secret"]);
+        let second = cell_arguments(1, &file.cells[1], &common);
+        assert!(
+            second
+                .windows(2)
+                .any(|pair| pair == ["--ingress-seed", "http://127.0.0.1:8080"]),
+            "TWO TISSUES: the second cell is not told where the first is: {second:?}"
+        );
+        assert!(
+            second
+                .windows(2)
+                .any(|pair| pair == ["--listen", "127.0.0.1:17011"])
+        );
+        assert_eq!(
+            second.iter().filter(|arg| *arg == "--ingress").count(),
+            1,
+            "what the file says for a cell wins: {second:?}"
+        );
+        assert_eq!(door_of(&second).as_deref(), Some("http://127.0.0.1:9100"));
+        // Nothing of a service is in the program: its address and the name of the variable
+        // that holds its key are read from the file.
+        assert!(
+            second
+                .windows(2)
+                .any(|pair| pair == ["--backend-key-env", "EXAMPLE_API_KEY"])
+        );
     }
 
     #[test]

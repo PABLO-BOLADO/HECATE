@@ -19,8 +19,8 @@
 
 | Metric | Value | How it was obtained |
 | --- | --- | --- |
-| Rust tests **defined** | **1633** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Rust tests **run by default** | **1627**, 0 failures | `cargo test --workspace` |
+| Rust tests **defined** | **1634** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Rust tests **run by default** | **1628**, 0 failures | `cargo test --workspace` |
 | Ignored Rust tests | **6** — they need a real `llama.cpp` | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, run with `just test-integration` |
 | `clippy` warnings | **0** with `-D warnings` | `cargo clippy --workspace --all-targets` |
 | `clippy::pedantic` warnings | **0** outside the justified exceptions | see `Cargo.toml` `[workspace.lints]` |
@@ -31,7 +31,7 @@
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **197**, all green | `scripts/verify.sh` |
-| Documents | **1107** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Documents | **1108** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
 | Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
 | Published version | **4.4.1** | `[workspace.package] version` in `Cargo.toml` |
 | Next planned version | **4.5.0** | derived from the above; `docs/roadmap.md` has to agree |

@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 985,
+    "train": 986,
     "validacion": 107,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "0a7d1616671b51fa2cb0be0a40711239d78a40d1e2deb2699514b27be97e06d7",
+      "sha256": "5632cb6cdbb8d8eaf833a83dbb1bf67886839a79523a9db61683c6bc95d2a552",
       "cubo": 21
     },
     {
@@ -2420,7 +2420,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "bcdd7caa936d855396b339e439efb39385ffaf338d65c760d68b63d664adde4f",
+      "sha256": "a52ed07bac24942aa74eccef2916227729c5003d57dcf67469286607d9e14d3e",
       "cubo": 76
     },
     {
@@ -2782,6 +2782,11 @@
       "ruta": "docs/operations/carril-datos.md",
       "sha256": "86f663018d9920ca1d2a1b750014d1e694826b857cbe58593a8ce7aa52938be6",
       "cubo": 97
+    },
+    {
+      "ruta": "docs/operations/cells-file.md",
+      "sha256": "7bf52d7ef8c6940c30503942f63c14969c4db2d94e8e7f4a52c836ee7ce6bce0",
+      "cubo": 77
     },
     {
       "ruta": "docs/operations/censo-v99.md",
@@ -4925,7 +4930,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "a564f963f4d12c27d9ce41dfc5d50cb039b98588f294444440e31f705e0f97ec",
+      "sha256": "2f5b2ace57baca7d91907ca4df964ccaacc4e76284b9eb1a4594155f7d1192d4",
       "cubo": 28
     },
     {
