@@ -206,6 +206,13 @@ def main() -> int:
             "niche": report.get("niche"),
             "niche_by": report.get("niche_by"),
             "held_back": report.get("held_back"),
+            "voices": report.get("voices"),
+            "proposed": [
+                [cell.get("model"), cell.get("group")] for cell in report.get("proposers") or []
+            ],
+            "looked_again": [
+                [cell.get("model"), cell.get("group")] for cell in report.get("looked_again") or []
+            ],
             "generations": int(report.get("generations", 1 if status == 200 else 0)),
         }
 

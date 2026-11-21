@@ -1769,6 +1769,17 @@ Answer: 15",
         "TOSSED A COIN: two cells that would have agreed on a second look were not given one: {valor}"
     );
     assert_eq!(valor["text"], serde_json::json!("15"), "{valor}");
+    let again = valor["tissue"]["looked_again"]
+        .as_array()
+        .expect("the reply says who looked again");
+    assert_eq!(again.len(), 2, "{valor}");
+    assert!(
+        again
+            .iter()
+            .all(|cell| cell["answered"] == serde_json::json!(true)
+                && cell["group"] == serde_json::json!(0)),
+        "NOT SAID: both cells came to the same second conclusion and the reply hides it: {valor}"
+    );
     assert_eq!(
         valor["tissue"]["generations"],
         serde_json::json!(4),

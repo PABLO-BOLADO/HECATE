@@ -630,6 +630,9 @@ struct Composed {
     answer: Option<(u16, Value)>,
     /// The working behind the answer, kept apart from it.
     working: Option<String>,
+    /// Every cell that was asked to look again, with the group its second conclusion fell in
+    /// among the second conclusions, or `None` if it did not answer.
+    looked_again: Vec<(usize, Option<usize>)>,
 }
 
 /// Several cells and none reads what the task carries, or none produces what it wants: the
@@ -1406,13 +1409,30 @@ impl IngressState {
             })
             .collect();
         // One voice that came back is not an agreement.
-        let agreed = match tissue::agreement(&revised) {
-            Agreement::Unanimous(position) if revised.len() > 1 => Some(position),
-            Agreement::Divided(again) => tissue::settled(the.cells, &revised, &again)
+        let again = match tissue::agreement(&revised) {
+            Agreement::Empty => Vec::new(),
+            Agreement::Unanimous(_) => vec![(0..revised.len()).collect()],
+            Agreement::Divided(again) => again,
+        };
+        let agreed = match again.len() {
+            1 if revised.len() > 1 => Some(0),
+            0 | 1 => None,
+            _ => tissue::settled(the.cells, &revised, &again)
                 .and_then(|group| again.get(group))
                 .and_then(|members| members.first().copied()),
-            _ => None,
         };
+        composed.looked_again = second
+            .iter()
+            .map(|(index, ..)| {
+                let group = revised
+                    .iter()
+                    .position(|proposal| proposal.cell == *index)
+                    .and_then(|position| {
+                        again.iter().position(|members| members.contains(&position))
+                    });
+                (*index, group)
+            })
+            .collect();
         let Some(proposal) = agreed.and_then(|position| revised.into_iter().nth(position)) else {
             return composed;
         };
@@ -1749,6 +1769,7 @@ impl IngressState {
         // 5 · one answer out of the proposals.
         let mut synthesizer: Option<usize> = None;
         let mut reasoning: Option<String> = None;
+        let mut looked_again: Vec<(usize, Option<usize>)> = Vec::new();
         let groups: Vec<Vec<usize>>;
         let (path, answer): (&str, Option<(u16, Value)>) = match tissue::agreement(&proposals) {
             Agreement::Empty => {
@@ -1814,6 +1835,7 @@ impl IngressState {
                 generations += composed.generations;
                 synthesizer = composed.by;
                 reasoning = composed.working;
+                looked_again = composed.looked_again;
                 let outcome = if let Some(answer) = composed.answer {
                     let (counter, path) = if self.tissue == TissueMode::Reconcile {
                         (&self.tissue_ledger.reconciled, "reconciled")
@@ -1904,6 +1926,20 @@ impl IngressState {
                 .map(|group| tissue::independent_support(&cells, &proposals, group))
                 .collect::<Vec<_>>(),
             "synthesizer": synthesizer.map(describe),
+            // The cells that were shown every conclusion and worked the question out once
+            // more, each with the group its second conclusion fell in: it is what says whether
+            // a disagreement that was not reconciled came close.
+            "looked_again": looked_again
+                .iter()
+                .map(|(index, group)| {
+                    let mut entry = describe(*index);
+                    if let Some(map) = entry.as_object_mut() {
+                        map.insert("answered".to_owned(), json!(group.is_some()));
+                        map.insert("group".to_owned(), json!(group));
+                    }
+                    entry
+                })
+                .collect::<Vec<_>>(),
             "reasoning": reasoning,
             "generations": generations,
         });
