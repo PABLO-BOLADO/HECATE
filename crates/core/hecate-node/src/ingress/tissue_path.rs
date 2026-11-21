@@ -126,6 +126,12 @@ pub struct TissueLedger {
     /// The cells that have failed several times in a row ([`mesh_orchestrator::CellFailover`]):
     /// they are not asked first again until they answer.
     pub fallen: std::sync::Mutex<mesh_orchestrator::CellFailover>,
+    /// What each cell is estimated to be worth in each dimension of a question (reasoning,
+    /// code, debugging, use of tools), from its checked answers, with how sure the estimate is
+    /// ([`mesh_router::DimensionPosteriors`]). Keyed by node and model.
+    pub by_dimension: std::sync::Mutex<
+        std::collections::BTreeMap<(String, String), mesh_router::DimensionPosteriors>,
+    >,
     /// Two cells head to head, by what the question asks for: how often the second was right
     /// where the first was wrong, and the other way round ([`mesh_router::Evidencia`]). Kept for
     /// the pair in the order of their names.
@@ -557,6 +563,52 @@ impl TissueLedger {
             .entry((node.to_owned(), model.to_owned(), key.to_owned()))
             .or_default()
             .record(was_right);
+    }
+
+    /// Notes one checked answer of a cell in the dimension the question asked for.
+    pub fn observe_in_dimension(
+        &self,
+        node: &str,
+        model: &str,
+        dimension: mesh_router::Dimension,
+        was_right: bool,
+    ) {
+        self.by_dimension
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry((node.to_owned(), model.to_owned()))
+            .or_default()
+            .update(dimension, if was_right { 1.0 } else { 0.0 });
+    }
+
+    /// What a cell is estimated to be worth in each dimension it was checked in: the estimate,
+    /// a cautious lower bound of it, and how many checked answers stand behind it.
+    #[must_use]
+    pub fn dimensions_of(&self, node: &str, model: &str) -> Value {
+        let by_dimension = self
+            .by_dimension
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let Some(posteriors) = by_dimension.get(&(node.to_owned(), model.to_owned())) else {
+            return json!({});
+        };
+        Value::Object(
+            posteriors
+                .dimensiones()
+                .into_iter()
+                .filter_map(|dimension| {
+                    let estimate = posteriors.estimacion(dimension)?;
+                    Some((
+                        format!("{dimension:?}").to_lowercase(),
+                        json!({
+                            "estimate": estimate.mu,
+                            "lower_bound": estimate.lower_bound(1.0),
+                            "checked": estimate.observaciones,
+                        }),
+                    ))
+                })
+                .collect(),
+        )
     }
 
     /// Counts one question on which exactly one of two cells was right.
@@ -1146,6 +1198,10 @@ impl IngressState {
                     "right": overall.as_ref().map(|row| row["right"].clone()),
                     "competence": overall.as_ref().map(|row| row["competence"].clone()),
                     "strengths": strengths,
+                    // What the cell is estimated to be worth in each dimension of a question,
+                    // with a cautious lower bound: a cell that starts failing at code and still
+                    // reasons well goes down in code and only there.
+                    "dimensions": self.tissue_ledger.dimensions_of(&cell.node, &cell.model),
                 })
             })
             .collect();
@@ -2208,6 +2264,12 @@ impl IngressState {
                         &cell.node,
                         &cell.model,
                         niche.as_deref(),
+                        was_right,
+                    );
+                    self.tissue_ledger.observe_in_dimension(
+                        &cell.node,
+                        &cell.model,
+                        asks_for,
                         was_right,
                     );
                     // And head to head: every other cell that got it wrong where this one got

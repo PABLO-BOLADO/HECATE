@@ -682,6 +682,14 @@ async fn checked_answers_teach_the_tissue_which_cell_to_defer_to() {
         celula("cell-a")["checked"].is_null(),
         "a cell that was never checked says so, and is not given a figure: {catalogo}"
     );
+    // Each cell's worth by dimension of the question, from the same checked answers.
+    let worth = |nodo: &str| celula(nodo)["dimensions"]["razonamiento"].clone();
+    assert_eq!(worth("b")["checked"], serde_json::json!(16), "{catalogo}");
+    assert!(
+        worth("c")["estimate"].as_f64() > worth("b")["estimate"].as_f64(),
+        "NO DIMENSION: the cell that was right more often is not worth more in the dimension          the questions asked for: {catalogo}"
+    );
+    assert!(worth("c")["lower_bound"].as_f64() <= worth("c")["estimate"].as_f64());
     // And as a catalogue of experts: which cell serves each declared niche, and where the
     // weights of every cell are.
     assert_eq!(
