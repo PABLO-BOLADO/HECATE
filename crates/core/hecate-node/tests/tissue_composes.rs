@@ -2022,3 +2022,71 @@ async fn two_cells_that_do_not_know_do_not_outvote_the_one_that_does() {
         "every cell was asked: {valor}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_record_is_kept_by_kind_and_each_cell_is_believed_where_it_is_strong() {
+    // Two cells that never agree: `b` always says 12 and `c` always says 15. On sequences the
+    // right answer is 12, on ordering it is 15: each cell is right on one kind of question and
+    // wrong on the other, and over everything they are level.
+    let twelve = servidor_falso_que_contesta("b", false, "12".to_owned()).await;
+    let fifteen = servidor_falso_que_contesta("c", false, "15".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", twelve.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", fifteen.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let sequence = "What is the next term of the sequence 3, 6, 9?";
+    let ordering = "Sort these numbers in ascending order and give the largest.";
+    for _ in 0..10 {
+        for (question, answer) in [(sequence, "12"), (ordering, "15")] {
+            let (estado, valor) = completar(
+                nodo.ingress,
+                &serde_json::json!({ "prompt": question, "referencia": answer }),
+                PLAZO,
+            )
+            .await
+            .expect("the tissue answers");
+            assert_eq!(estado, 200, "{valor}");
+        }
+    }
+    // Asked other questions of each kind, with nobody saying what is right.
+    for (question, expected, kind) in [
+        (
+            "Continue the pattern: what term follows in the series 5, 10, 15?",
+            "12",
+            "kind:sequence",
+        ),
+        (
+            "Arrange 4, 9, 2 in descending order: which is the smallest?",
+            "15",
+            "kind:ordering",
+        ),
+    ] {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": question }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(valor["tissue"]["kind"], serde_json::json!(kind), "{valor}");
+        assert_eq!(
+            valor["text"],
+            serde_json::json!(expected),
+            "ONE FIGURE A CELL: the tissue did not believe the cell that is strong at this kind \
+             of question: {valor}"
+        );
+    }
+}

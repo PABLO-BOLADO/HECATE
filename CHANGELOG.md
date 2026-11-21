@@ -9,6 +9,22 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### The record of a cell is kept by kind of question
+
+Read from two published runs (banks 8 and 9, nothing new asked): the best single cell answered
+167 and 164 of 200, the best cell of each kind of question summed 172 and 173, some cell 190 and
+190, and the tissue 165 and 163 — below the best cell of the kind in ordering, sequences and
+number theory. One cell of the pool was the best at ordering, sequences and strings, another at
+tracing code, number theory and units of time, and the tissue kept one figure a cell.
+
+It now keeps the record by kind as well. A question has a general kind when it uses two of the
+words that describe one (arithmetic, sequence, number theory, strings, ordering, code, time,
+story); a checked answer counts for the cell on that kind; and a cell checked enough on a kind is
+weighed, on a question of that kind, by its record there. No question is kept: what is recorded
+is how often a cell was right on a kind. A test with two cells, each right on one kind and wrong
+on the other: the tissue believes each where it is strong. **What it does with real cells has not
+been measured.**
+
 ## [4.6.0] - 2026-11-21
 
 ### The cells exchange adapters by themselves

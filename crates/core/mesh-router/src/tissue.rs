@@ -1074,6 +1074,82 @@ pub fn niche_by_what_it_covers(
         .map(|(_, niche)| niche.clone())
 }
 
+/// The kinds of question the tissue keeps a record by, each with the words that describe it.
+///
+/// A cell is not equally good at everything: read from two published runs, one cell of a pool
+/// was the best at ordering, sequences and strings and another at tracing code, number theory
+/// and units of time, and the tissue, which kept one figure a cell, did worse than the best
+/// cell of the kind in several of them. The record is therefore kept by kind as well.
+///
+/// The kinds are general ones and their words are written from what the kind means. It is a
+/// list of words, with the limits of one: a question of a kind asked in other words is of no
+/// kind here, and is then weighed by the cell's record over everything, as before. **No
+/// question is kept**: a kind is told from the words of the question that is being asked, and
+/// what is recorded is how often a cell was right on a kind.
+pub const GENERAL_KINDS: [(&str, &str); 8] = [
+    (
+        "arithmetic",
+        "calculate compute add plus minus subtract multiply multiplied times divide divided \
+         product quotient",
+    ),
+    (
+        "sequence",
+        "sequence series pattern next term continue continues following progression",
+    ),
+    (
+        "number-theory",
+        "prime primes divisor divisors divisible factor factors multiple remainder modulo \
+         greatest common",
+    ),
+    (
+        "strings",
+        "string letters letter characters character reverse reversed vowels consonants \
+         uppercase lowercase spelled",
+    ),
+    (
+        "ordering",
+        "sort sorted order ordered arrange ascending descending alphabetical alphabetically \
+         rank smallest largest",
+    ),
+    (
+        "code",
+        "code python function program print prints output returns loop variable",
+    ),
+    (
+        "time",
+        "hours minutes seconds days weeks clock duration elapsed leaves arrives schedule",
+    ),
+    (
+        "story",
+        "each every costs buys sells altogether left remaining gives shares bought sold",
+    ),
+];
+
+/// The general kind of a question, by its words, or `None` when it uses fewer than
+/// [`WORDS_THAT_MAKE_A_NICHE`] of the words of any kind.
+#[must_use]
+pub fn kind_of(question: &str) -> Option<&'static str> {
+    let asked: std::collections::BTreeSet<String> =
+        question.split_whitespace().filter_map(stem).collect();
+    GENERAL_KINDS
+        .iter()
+        .map(|(kind, words)| {
+            let described: std::collections::BTreeSet<String> =
+                words.split_whitespace().filter_map(stem).collect();
+            (described.intersection(&asked).count(), *kind)
+        })
+        .filter(|(shared, _)| *shared >= WORDS_THAT_MAKE_A_NICHE)
+        // The first of the kinds that share most words: the list is in a fixed order.
+        .fold(
+            None,
+            |best: Option<(usize, &'static str)>, found| match best {
+                Some((most, _)) if most >= found.0 => best,
+                _ => Some(found),
+            },
+        )
+        .map(|(_, kind)| kind)
+}
+
 /// What a cell is asked to tell the kind of a question: one word among the niches the
 /// tissue's specialists declare, or `general`.
 ///
@@ -1293,6 +1369,40 @@ mod tests {
             answers_only(vec![said(0, "Unknown"), said(1, "I do not know.")]).len(),
             2
         );
+    }
+
+    #[test]
+    fn a_question_has_a_general_kind_when_it_uses_two_of_its_words() {
+        assert_eq!(
+            kind_of("Sort these words alphabetically: pear, apple, fig."),
+            Some("ordering")
+        );
+        assert_eq!(
+            kind_of("What is the next term of the sequence 2, 6, 18?"),
+            Some("sequence")
+        );
+        assert_eq!(
+            kind_of("Is 91 a prime number? Name its divisors."),
+            Some("number-theory")
+        );
+        assert_eq!(
+            kind_of("What does this Python function print when it is called?"),
+            Some("code")
+        );
+        assert_eq!(
+            kind_of("A train leaves at 14:35 and arrives at 17:10. How many minutes is that?"),
+            Some("time")
+        );
+        assert_eq!(
+            kind_of("Reverse the letters of the string 'tissue'."),
+            Some("strings")
+        );
+        assert_eq!(
+            kind_of("What is the capital of Portugal?"),
+            None,
+            "a question of no kind is weighed by the record over everything"
+        );
+        assert_eq!(kind_of("Print it."), None, "one word is a coincidence");
     }
 
     #[test]

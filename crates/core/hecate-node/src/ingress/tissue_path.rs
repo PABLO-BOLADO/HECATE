@@ -533,6 +533,17 @@ impl TissueLedger {
         niche.and_then(of).or_else(|| of(""))
     }
 
+    /// Counts one checked answer of a cell under one key and nothing else: the record by kind
+    /// of question, kept beside the record over everything that [`Self::record_checked`] keeps.
+    pub fn record_checked_in(&self, node: &str, model: &str, key: &str, was_right: bool) {
+        self.checked
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry((node.to_owned(), model.to_owned(), key.to_owned()))
+            .or_default()
+            .record(was_right);
+    }
+
     /// Whether enough answers of a cell to questions of `niche` were checked for its competence
     /// there to count as measured.
     #[must_use]
@@ -1086,6 +1097,24 @@ impl IngressState {
             }
         }
         json!({ "adapters": adapters })
+    }
+
+    /// Reads each cell's competence from its record on the kind of the question, where the
+    /// cell has been checked enough on that kind; elsewhere the cell keeps what it had.
+    fn strengths_of_the_kind(&self, cells: &mut [Cell], kind: Option<&str>) {
+        let Some(kind) = kind else {
+            return;
+        };
+        for cell in cells {
+            if self
+                .tissue_ledger
+                .measured_in(&cell.node, &cell.model, kind)
+            {
+                cell.competence =
+                    self.tissue_ledger
+                        .competence(&cell.node, &cell.model, Some(kind));
+            }
+        }
     }
 
     /// The role declared by or for each known peer.
@@ -1680,6 +1709,11 @@ impl IngressState {
         // And the kind of answer it wants, when that is not text.
         let wanted = request.wants.as_deref();
         let (mut cells, mut selections) = self.tissue_cells(niche.as_deref(), needs, wanted);
+        // The general kind of the question, by its words: what each cell's record is read by
+        // when a cell has been checked enough on that kind. It decides no specialist and keeps
+        // no question; it changes which record weighs a voice.
+        let general_kind = tissue::kind_of(&request.prompt).map(|kind| format!("kind:{kind}"));
+        self.strengths_of_the_kind(&mut cells, general_kind.as_deref());
         // What kind of question it is decides which specialist it needs. The list of keywords
         // knows three kinds and loses to chance at telling them apart; the tissue asks its
         // fastest cell instead, among the niches its specialists declare, and only when it has
@@ -1705,6 +1739,7 @@ impl IngressState {
                     };
                     niche_by = "cell";
                     (cells, selections) = self.tissue_cells(niche.as_deref(), needs, wanted);
+                    self.strengths_of_the_kind(&mut cells, general_kind.as_deref());
                 }
             }
         }
@@ -1956,12 +1991,21 @@ impl IngressState {
         if let Some(reference) = request.referencia.as_deref() {
             for proposal in &proposals {
                 if let Some(cell) = cells.get(proposal.cell) {
+                    let was_right = tissue::same_answer(&proposal.text, reference);
                     self.tissue_ledger.record_checked(
                         &cell.node,
                         &cell.model,
                         niche.as_deref(),
-                        tissue::same_answer(&proposal.text, reference),
+                        was_right,
                     );
+                    if let Some(kind) = general_kind.as_deref() {
+                        self.tissue_ledger.record_checked_in(
+                            &cell.node,
+                            &cell.model,
+                            kind,
+                            was_right,
+                        );
+                    }
                 }
             }
             // Kept between runs, when the node was given somewhere to keep it. The file is a
@@ -2126,6 +2170,9 @@ impl IngressState {
             // Cells that qualified and were not activated because the task did not need them.
             "held_back": recruitment.held.len(),
             "niche": niche,
+            // The general kind of the question, by its words: the record a voice was weighed
+            // by, for the cells checked enough on that kind.
+            "kind": general_kind,
             // Who said what kind of question it is: `words` for the list of keywords, or the
             // cell that was asked.
             "niche_by": niche_by,
