@@ -196,6 +196,8 @@ OPTIONS OF `up` (everything else is passed on to `serve`):
                           (auto), none, or a file
   --adapter <file>        An adapter the engine applies over the cell's model: what the cell, or
                           the tissue, learnt (scripts/federated-adapters.py writes one)
+  --cell npu --model <dir>  A model in OpenVINO form on the neural processor of the machine
+                          (--device GPU.0 or CPU for another device): scripts/npu-cell.py
   --cell <kind>           segmentation | concept | action: a model behind the handlers
                           sidecar. remote: a model at a service (with --backend-endpoint,
                           --backend-model and --backend-key-env)

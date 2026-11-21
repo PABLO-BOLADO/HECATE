@@ -468,8 +468,9 @@ pub fn adapter_arguments(adapter: &Path) -> Vec<String> {
 }
 
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 11] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 12] = [
     "--adapter",
+    "--device",
     "--draft",
     "--engine-slots",
     "--cell",
@@ -991,6 +992,128 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
     outcome
 }
 
+/// What the engine of a cell on the neural processor is started with: the script, the model
+/// in OpenVINO form, the device as OpenVINO names it, the port and the name it is listed under.
+#[must_use]
+pub fn openvino_engine_arguments(
+    script: &Path,
+    model: &Path,
+    device: &str,
+    port: u16,
+    name: &str,
+) -> Vec<String> {
+    // The compiled model is kept beside the model, by device: the first start on an NPU takes
+    // half a minute and the next ones a few seconds.
+    let cache = model.with_file_name(format!("cache-{}", device.to_ascii_lowercase()));
+    vec![
+        script.display().to_string(),
+        "--model".to_owned(),
+        model.display().to_string(),
+        "--device".to_owned(),
+        device.to_owned(),
+        "--port".to_owned(),
+        port.to_string(),
+        "--name".to_owned(),
+        name.to_owned(),
+        "--cache".to_owned(),
+        cache.display().to_string(),
+    ]
+}
+
+/// `hecate-node up --cell npu --model <dir>`: this machine becomes a cell whose model runs on
+/// its neural processor (or, with `--device`, on its integrated GPU or its processor).
+///
+/// The vision's point 2. The engine of a text cell does not use an NPU; the engine started
+/// here (`scripts/npu-cell.py`, OpenVINO) does, and the node takes it as it takes any engine
+/// that answers in the chat dialect. The cell is a cell like any other: it has a role, it
+/// proposes, and the tissue works without it.
+async fn up_openvino_cell(args: &[String]) -> crate::CliResult {
+    let model = crate::value(args, "--model")
+        .map(PathBuf::from)
+        .filter(|path| path.is_dir())
+        .ok_or("--cell npu needs --model <the directory of a model in OpenVINO form>")?;
+    let device = crate::value(args, "--device").unwrap_or("NPU");
+    let root = data_plane_root().ok_or(
+        "the tree (scripts/npu-cell.py) was not found beside the binary: set HECATE_TREE to \
+         the directory of the repository",
+    )?;
+    let script = root.join("scripts").join("npu-cell.py");
+    let python = python_for(args, &root);
+    let port = match crate::value(args, "--engine-port") {
+        Some(raw) => raw
+            .parse::<u16>()
+            .map_err(|_| format!("--engine-port has to be a port, not {raw:?}"))?,
+        None => free_port()?,
+    };
+    let name = model.file_name().map_or_else(
+        || "openvino".to_owned(),
+        |name| name.to_string_lossy().to_ascii_lowercase(),
+    );
+    let node_id = crate::value(args, "--node-id").map_or_else(default_node_id, str::to_owned);
+    let record = engine_record(&node_id);
+    stop_leftover_engine(&record, &python);
+    info!(model = %name, device, "the model this cell serves, on the device it was told");
+    let child = Command::new(&python)
+        .args(openvino_engine_arguments(
+            &script, &model, device, port, &name,
+        ))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|error| {
+            format!(
+                "the engine did not start with {} ({error}): pass --python <interpreter> or \
+                 set HECATE_PYTHON",
+                python.display()
+            )
+        })?;
+    let _ = std::fs::write(&record, child.id().to_string());
+    let mut engine = Engine { child, record };
+    let listing = mesh_worker_net::backend::http::Endpoint::parse(&format!(
+        "http://127.0.0.1:{port}/v1/models"
+    ))?;
+    let started = Instant::now();
+    loop {
+        if let Some(status) = engine.child.try_wait()? {
+            return Err(format!(
+                "the engine exited with {status}: run it by hand to see why ({} {} --model {} \
+                 --device {device}), and install its library with pip install openvino-genai",
+                python.display(),
+                script.display(),
+                model.display()
+            )
+            .into());
+        }
+        let answered = mesh_worker_net::backend::http::get(&listing, Duration::from_secs(2)).await;
+        if answered.is_ok_and(|response| response.status == 200) {
+            break;
+        }
+        if started.elapsed() > ENGINE_START_TIMEOUT {
+            return Err(format!("the model did not load on {device} in time").into());
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    info!(
+        port,
+        seconds = started.elapsed().as_secs(),
+        "the model is loaded on the device"
+    );
+    let lan = crate::lan_address().map(|address| address.to_string());
+    let serve = serve_arguments_for(
+        args,
+        &node_id,
+        &name,
+        ("remote", &format!("http://127.0.0.1:{port}/v1")),
+        lan.as_deref(),
+        false,
+    );
+    let outcome = Box::pin(crate::serve(&serve)).await;
+    drop(engine);
+    outcome
+}
+
 /// What `serve` is started with for a cell whose engine is a remote service.
 ///
 /// The cell is a `reserve` unless the operator says otherwise: a remote model is the one that
@@ -1059,6 +1182,9 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     if let Some(kind) = crate::value(args, "--cell") {
         if kind.eq_ignore_ascii_case("remote") {
             return up_remote_cell(args).await;
+        }
+        if kind.eq_ignore_ascii_case("npu") || kind.eq_ignore_ascii_case("openvino") {
+            return up_openvino_cell(args).await;
         }
         return up_handler_cell(args, kind).await;
     }
@@ -2004,6 +2130,33 @@ mod tests {
             draft_arguments(Path::new("/m/d.gguf"), Placement::Cpu)[5],
             "0"
         );
+    }
+
+    #[test]
+    fn a_cell_on_the_neural_processor_starts_its_engine_with_the_model_and_the_device() {
+        let arguments = openvino_engine_arguments(
+            Path::new("/t/scripts/npu-cell.py"),
+            Path::new("/m/ov/phi-3.5-mini"),
+            "NPU",
+            19060,
+            "phi-3.5-mini",
+        );
+        assert_eq!(arguments[0], "/t/scripts/npu-cell.py");
+        assert_eq!(
+            arguments[1..5],
+            ["--model", "/m/ov/phi-3.5-mini", "--device", "NPU"]
+        );
+        assert_eq!(
+            arguments[5..9],
+            ["--port", "19060", "--name", "phi-3.5-mini"]
+        );
+        assert!(
+            arguments[10]
+                .replace('\\', "/")
+                .ends_with("/m/ov/cache-npu"),
+            "COMPILED EVERY TIME: the model compiled for the device is not kept: {arguments:?}"
+        );
+        assert!(OWN_FLAGS_WITH_VALUE.contains(&"--device"));
     }
 
     #[test]

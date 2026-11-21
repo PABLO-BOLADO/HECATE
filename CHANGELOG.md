@@ -16,7 +16,8 @@ engine of a text cell does not use. `scripts/npu-cell.py` is a small engine that
 model in OpenVINO form on the NPU, the integrated GPU or the CPU and answers in the chat dialect,
 so that a node takes it as any remote engine. On this machine `phi-3.5-mini` on Intel AI Boost
 loaded in 30 seconds the first time and 5 afterwards, and answered through a node as a cell of its
-own in 4,5 seconds. `up` does not start that cell by itself yet.
+own in 4,5 seconds. `hecate-node up --cell npu --model <dir>` starts that cell with one command
+(`--device GPU.0` or `CPU` for another device).
 
 ### The tissue publishes a catalogue of its cells and what was measured of each
 
