@@ -9,6 +9,34 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Between cells: one handshake, a gossip a TLS peer hears, a door in modules
+
+More of the audit of 2026-11-19, none of it measured for speed: what is stated is what the tests
+show.
+
+- **A connection under TLS is kept.** The door served one request on a TLS connection and closed
+  it, and every request between two cells that speak TLS, and every question to a cell that is a
+  service far away, paid a handshake. The door now serves request after request on a TLS
+  connection as it did on a plain one; the client of the peers and the client of the engines keep
+  their TLS connections and ask once more, on a new one, when a kept one had been closed. In
+  `/health`: `peer_connections` and `engine_connections` (handshakes made, requests that needed
+  none). Twenty forwards to a TLS peer: at most four handshakes, where there were twenty; three
+  questions to a service under TLS: one.
+- **A peer that serves TLS hears the gossip.** An announcement went to one peer after another, as
+  plain HTTP: a peer behind TLS answered that it speaks TLS and never took it, and one peer that
+  did not answer held the round. It now goes to every chosen peer at once through the client of
+  the peers. `/health` says how many announcements were sent and how many were taken (`gossip`).
+- **A model that takes long to load holds nobody.** The handlers sidecar guarded everything with
+  one lock: while a model loaded, `/health` and the requests of the other types waited. Each type
+  has its own; `/health` says `cargando`.
+- **The door is no longer one file.** `ingress.rs` held 7 586 lines; forwarding, gossip, review,
+  vitals, the HTTP of the door, the chat door and the records of the peers are modules of their
+  own and it holds 4 383. `serve()` was 1 022 lines and is 575. Code moved as it was.
+
+Examined and left as it was: `Explorador`, the epsilon exploration of `expert_profile`. Routing
+already explores by sampling the record of each peer, and the tissue learns only from answers
+that are checked, for which every cell is asked anyway; nothing was found for it to decide.
+
 ### An answer can be cut where the caller says
 
 From the audit of 2026-11-19: a request to the engine carried no `stop`. The chat door now reads
