@@ -1332,3 +1332,43 @@ run: the binary takes a record only from checked answers and nothing is added to
    point 10 goes next: to the record (how much evidence it needs before it decides) if
    `no-record` is level or better, elsewhere if `record` is clearly better.
 
+### 22.2 What it showed
+
+Asked once, 200 tasks, every answer checked, on mains power
+(`examples/tissue-runs/test-9-record.json`).
+
+| | right, of 200 | generations |
+| --- | --- | --- |
+| `llama-3.2-3b` alone | **164** | 200 |
+| `qwen2.5-3b` alone | 151 | 200 |
+| `qwen2.5-coder-1.5b` alone | 87 | 200 |
+| `granite-3.0-3b-a800m` alone | 89 | 200 |
+| at least one of the four | 190 | — |
+| the tissue, `record` | 163 | 507 |
+| the tissue, `no-record` | 155 | 507 |
+
+| what was written before | what happened |
+| --- | --- |
+| 1 · if the record is worth deferring to, `record` answers more than `no-record` | it answered eight more, and **chance is not excluded**: 16 gained, 8 lost, p = 0,15. Deferring to the record is not refuted, and it is not shown either |
+| 2 · the choices of each door | `record` chose 61 times and was right 31; `no-record` chose 62 times and was right 21. Where the cells agreed both were right almost always (132 of 139, 134 of 138) |
+| 3 · nothing in the binary changes on this run alone | nothing changed |
+
+**The record, this time, did not prefer the weaker cell.** After the same 80 checks the door had
+`llama-3.2-3b` and `qwen2.5-3b` level, 63 right each; in section 21 the same warm-up had left
+them 60 and 65. The cells do not answer the same twice, and a difference of five in 80 checks is
+inside that. It is what section 21 took for the cause of the tissue falling under its best cell,
+and it was noise: **a record of 80 checks cannot tell these two cells apart, and the binary treats
+whatever difference it finds as decisive.**
+
+**Against its best cell.** `record` 163 and `llama-3.2-3b` alone 164: level (21 tasks one way, 20
+the other), at two and a half times the generations. `no-record` 155. The tissue that chooses is
+still not above its best cell on this pool.
+
+**Where the answers are lost is the same place as before, and now it has a size.** In the 61
+questions `record` had to choose, some cell alone had the right answer in 57, and the tissue took
+it in 31. `llama-3.2-3b` alone is right in 37 of the 61 and `qwen2.5-3b` in 30; both in only 11.
+The two strongest cells are right on different questions, which is exactly the strength the
+vision's point 11 says the tissue must draw on, and choosing one voice by record draws half of it.
+Section 21 measured the one mechanism that has moved this so far: cells that see each other's
+conclusions and work the question out again.
+

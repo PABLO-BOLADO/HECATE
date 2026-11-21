@@ -263,6 +263,27 @@ struct Memory {
 }
 
 impl TissueLedger {
+    /// The position, among `proposers`, of the cell with the fewest requests in hand; by turn
+    /// among those that tie.
+    fn least_busy(&self, cells: &[Cell], proposers: &[usize]) -> usize {
+        let turn = usize::try_from(self.turn.fetch_add(1, Ordering::Relaxed)).unwrap_or(0);
+        let count = proposers.len();
+        let busy = self
+            .busy
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        (0..count)
+            .map(|offset| (turn + offset) % count)
+            .min_by_key(|position| {
+                cells
+                    .get(proposers[*position])
+                    .and_then(|cell| busy.get(&cell.node))
+                    .copied()
+                    .unwrap_or(0)
+            })
+            .unwrap_or(0)
+    }
+
     fn add(counter: &AtomicU64, amount: u64) {
         counter.fetch_add(amount, Ordering::Relaxed);
     }
@@ -586,6 +607,67 @@ fn kind_said(said: &str, niches: &[String]) -> Option<Kind> {
         .iter()
         .find(|niche| **niche == first)
         .map(|niche| Kind::Niche(niche.clone()))
+}
+
+/// Proposals that disagree, and what is needed to ask their cells again.
+struct Disagreement<'a> {
+    request: &'a PromptRequest,
+    cells: &'a [Cell],
+    selections: &'a [ExpertSelection],
+    proposals: &'a [Proposal],
+    groups: &'a [Vec<usize>],
+    started: Instant,
+}
+
+/// What came of composing a disagreement.
+#[derive(Default)]
+struct Composed {
+    /// Generations spent on it, whether or not an answer came out.
+    generations: usize,
+    /// The cell that composed, when one cell did.
+    by: Option<usize>,
+    /// The answer, or `None` when the tissue has to choose among the first proposals.
+    answer: Option<(u16, Value)>,
+    /// The working behind the answer, kept apart from it.
+    working: Option<String>,
+}
+
+/// Several cells and none reads what the task carries, or none produces what it wants: the
+/// tissue says so, with the cells it considered, instead of letting the router hand an image to
+/// a text model or a request for a mask to a cell that writes.
+fn nobody_answers(cells: &[Cell], needs: &[&str], wanted: Option<&str>) -> (u16, Value) {
+    let nobody_reads = cells
+        .iter()
+        .all(|cell| cell.unable == Some(tissue::Exclusion::CannotRead));
+    let reason = match wanted {
+        Some(kind) if !nobody_reads => {
+            format!("no cell of this tissue produces a {kind} for this request")
+        }
+        _ => "no cell of this tissue reads images: start one with --modality vision".to_owned(),
+    };
+    let (status, mut value) = error_body(422, &reason);
+    if let Some(map) = value.as_object_mut() {
+        map.insert(
+            "tissue".to_owned(),
+            json!({
+                "composition": "unanswered",
+                "cells_considered": cells.len(),
+                "needs": needs,
+                "wants": wanted,
+                "excluded": cells
+                    .iter()
+                    .map(|cell| {
+                        json!({
+                            "node": cell.node,
+                            "model": cell.model,
+                            "reason": cell.unable.map(tissue::Exclusion::label),
+                        })
+                    })
+                    .collect::<Vec<_>>(),
+            }),
+        );
+    }
+    (status, value)
 }
 
 /// The text of a successful reply, if it has any.
@@ -1230,6 +1312,123 @@ impl IngressState {
         }
     }
 
+    /// The best-placed cell composes one answer out of proposals that disagree.
+    ///
+    /// The synthesizer works the question out, so it is given the whole ceiling of the node and
+    /// not the caller's bound, which was sized for a bare answer: a working cut short has no
+    /// conclusion.
+    async fn synthesize(&self, the: &Disagreement<'_>, niche: Option<&str>) -> Composed {
+        let Some(cell) = tissue::synthesizer(the.cells, the.proposals, niche) else {
+            return Composed::default();
+        };
+        let Some(selection) = the.selections.get(cell) else {
+            return Composed::default();
+        };
+        let task = tissue::synthesis_prompt(&the.request.prompt, the.proposals, the.groups);
+        let (status, mut value) = self
+            .ask_to_synthesize(
+                &task,
+                &the.request.images,
+                selection,
+                self.max_tokens_cap,
+                the.started,
+            )
+            .await;
+        let mut composed = Composed {
+            generations: 1,
+            by: Some(cell),
+            ..Composed::default()
+        };
+        let Some(reply) = text_of(status, &value).map(str::to_owned) else {
+            warn!(
+                node = %self.node_id,
+                cell = %the.cells[cell].node,
+                status,
+                "the synthesizer did not answer: the tissue chooses instead"
+            );
+            return composed;
+        };
+        // The answer is the conclusion; the working that led to it is kept, apart, for whoever
+        // wants to read why.
+        let (conclusion, working) = tissue::split_conclusion(&reply);
+        if let Some(map) = value.as_object_mut() {
+            map.insert("text".to_owned(), json!(conclusion));
+            composed.working = working;
+        }
+        composed.answer = Some((status, value));
+        composed
+    }
+
+    /// The cells that disagreed are each shown every conclusion and work the question out once
+    /// more.
+    ///
+    /// It is mutual correction, not a judge: no cell is put above the others, and what counts
+    /// is whether they then agree. An answer comes out only if they do; otherwise the caller
+    /// chooses among the first proposals.
+    async fn reconcile(&self, the: &Disagreement<'_>) -> Composed {
+        let task = tissue::synthesis_prompt(&the.request.prompt, the.proposals, the.groups);
+        let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
+        for proposal in the.proposals {
+            if let Some(selection) = the.selections.get(proposal.cell) {
+                pending.push((
+                    proposal.cell,
+                    Box::pin(self.ask_to_synthesize(
+                        &task,
+                        &the.request.images,
+                        selection,
+                        self.max_tokens_cap,
+                        the.started,
+                    )),
+                ));
+            }
+        }
+        let mut second: Vec<(usize, u16, Value)> = Vec::with_capacity(pending.len());
+        while let Some((index, (status, value), rest)) = race_first(pending).await {
+            second.push((index, status, value));
+            pending = rest;
+        }
+        let mut composed = Composed {
+            generations: second.len(),
+            ..Composed::default()
+        };
+        let revised: Vec<Proposal> = second
+            .iter()
+            .filter_map(|(index, status, value)| {
+                text_of(*status, value).map(|text| {
+                    let (conclusion, working) = tissue::split_conclusion(text);
+                    Proposal {
+                        cell: *index,
+                        text: conclusion,
+                        working,
+                        confidence: None,
+                    }
+                })
+            })
+            .collect();
+        // One voice that came back is not an agreement.
+        let agreed = match tissue::agreement(&revised) {
+            Agreement::Unanimous(position) if revised.len() > 1 => Some(position),
+            Agreement::Divided(again) => tissue::settled(the.cells, &revised, &again)
+                .and_then(|group| again.get(group))
+                .and_then(|members| members.first().copied()),
+            _ => None,
+        };
+        let Some(proposal) = agreed.and_then(|position| revised.into_iter().nth(position)) else {
+            return composed;
+        };
+        if let Some((_, status, mut value)) = second
+            .into_iter()
+            .find(|(index, ..)| *index == proposal.cell)
+        {
+            if let Some(map) = value.as_object_mut() {
+                map.insert("text".to_owned(), json!(proposal.text));
+            }
+            composed.working = proposal.working;
+            composed.answer = Some((status, value));
+        }
+        composed
+    }
+
     /// Answers a request as a tissue. `None` when fewer than two cells qualify: the caller then
     /// takes the single-expert path, which is the right one for a tissue of one.
     pub(super) async fn tissue_answer(
@@ -1308,39 +1507,7 @@ impl IngressState {
             // Several cells and none reads what the task carries, or none produces what it
             // wants: the tissue says so, with the cells it considered, instead of letting the
             // router hand an image to a text model or a request for a mask to a cell that writes.
-            let nobody_reads = cells
-                .iter()
-                .all(|cell| cell.unable == Some(tissue::Exclusion::CannotRead));
-            let reason = match wanted {
-                Some(kind) if !nobody_reads => {
-                    format!("no cell of this tissue produces a {kind} for this request")
-                }
-                _ => "no cell of this tissue reads images: start one with --modality vision"
-                    .to_owned(),
-            };
-            let (status, mut value) = error_body(422, &reason);
-            if let Some(map) = value.as_object_mut() {
-                map.insert(
-                    "tissue".to_owned(),
-                    json!({
-                        "composition": "unanswered",
-                        "cells_considered": cells.len(),
-                        "needs": needs,
-                        "wants": wanted,
-                        "excluded": cells
-                            .iter()
-                            .map(|cell| {
-                                json!({
-                                    "node": cell.node,
-                                    "model": cell.model,
-                                    "reason": cell.unable.map(tissue::Exclusion::label),
-                                })
-                            })
-                            .collect::<Vec<_>>(),
-                    }),
-                );
-            }
-            return Some((status, value));
+            return Some(nobody_answers(&cells, needs, wanted));
         }
         TissueLedger::add(&self.tissue_ledger.requests, 1);
 
@@ -1365,50 +1532,17 @@ impl IngressState {
             // work: measured on two real engines sharing one accelerator, the slow one held
             // every second request and set the pace of the tissue. A cell that is slow keeps
             // its requests longer, has more in hand, and is given fewer.
-            let turn = usize::try_from(self.tissue_ledger.turn.fetch_add(1, Ordering::Relaxed))
-                .unwrap_or(0);
-            let count = recruitment.proposers.len();
-            let position = {
-                let busy = self
-                    .tissue_ledger
-                    .busy
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner);
-                (0..count)
-                    .map(|offset| (turn + offset) % count)
-                    .min_by_key(|position| {
-                        cells
-                            .get(recruitment.proposers[*position])
-                            .and_then(|cell| busy.get(&cell.node))
-                            .copied()
-                            .unwrap_or(0)
-                    })
-                    .unwrap_or(0)
-            };
+            let position = self
+                .tissue_ledger
+                .least_busy(&cells, &recruitment.proposers);
             let one = tissue::spread(recruitment, position);
             held.retain(|index| !one.proposers.contains(index));
             one
         } else {
             recruitment
         };
-        // Counted against the cell from here to the end of the request.
-        let _given = spread
-            .then(|| {
-                recruitment
-                    .proposers
-                    .first()
-                    .and_then(|index| cells.get(*index))
-            })
-            .flatten()
-            .map(|cell| GivenTo::new(&self.tissue_ledger, &cell.node));
-
-        // 1 · every recruited cell proposes, at once. The tissue stops waiting when the cells
-        // still to answer cannot change which answer is taken. A request that carries the right
-        // answer waits for all of them: every cell is being examined.
-        let asked = recruitment.proposers.len();
-        let examining = request.referencia.is_some();
-        // A cell asked alone is compared with its own pace: there is nobody else's to go by.
-        let lone = spread
+        // The one cell a spread request was put to.
+        let lone: Option<String> = spread
             .then(|| {
                 recruitment
                     .proposers
@@ -1417,6 +1551,17 @@ impl IngressState {
             })
             .flatten()
             .map(|cell| cell.node.clone());
+        // Counted against the cell from here to the end of the request.
+        let _given = lone
+            .as_deref()
+            .map(|node| GivenTo::new(&self.tissue_ledger, node));
+
+        // 1 · every recruited cell proposes, at once. The tissue stops waiting when the cells
+        // still to answer cannot change which answer is taken. A request that carries the right
+        // answer waits for all of them: every cell is being examined.
+        let asked = recruitment.proposers.len();
+        let examining = request.referencia.is_some();
+        // A cell asked alone is compared with its own pace: there is nobody else's to go by.
         let alone_for = lone
             .as_deref()
             .map(|node| self.tissue_ledger.wait_alone(node, self.tissue_patience));
@@ -1647,118 +1792,36 @@ impl IngressState {
                 ("majority", chosen)
             }
             Agreement::Divided(divided) => {
-                let mut composed: Option<(u16, Value)> = None;
                 // A mask, a vector or an action is not composed out of sentences about it:
                 // when the answer wanted is not text, the tissue chooses between the cells.
-                if self.tissue == TissueMode::Synthesize
-                    && wanted.is_none()
-                    && let Some(cell) = tissue::synthesizer(&cells, &proposals, niche.as_deref())
-                    && let Some(selection) = selections.get(cell)
-                {
-                    let task = tissue::synthesis_prompt(&request.prompt, &proposals, &divided);
-                    // The synthesizer works the question out, so it is given the whole
-                    // ceiling of the node and not the caller's bound, which was sized for a
-                    // bare answer: a working cut short has no conclusion.
-                    let (status, value) = self
-                        .ask_to_synthesize(
-                            &task,
-                            &request.images,
-                            selection,
-                            self.max_tokens_cap,
-                            started,
-                        )
-                        .await;
-                    generations += 1;
-                    synthesizer = Some(cell);
-                    if let Some(reply) = text_of(status, &value).map(str::to_owned) {
-                        // The answer is the conclusion; the working that led to it is kept,
-                        // apart, for whoever wants to read why.
-                        let (conclusion, working) = tissue::split_conclusion(&reply);
-                        let mut value = value;
-                        if let Some(map) = value.as_object_mut() {
-                            map.insert("text".to_owned(), json!(conclusion));
-                            reasoning = working;
-                        }
-                        composed = Some((status, value));
+                let disagreement = Disagreement {
+                    request,
+                    cells: &cells,
+                    selections: &selections,
+                    proposals: &proposals,
+                    groups: &divided,
+                    started,
+                };
+                let composed = match self.tissue {
+                    TissueMode::Synthesize if wanted.is_none() => {
+                        self.synthesize(&disagreement, niche.as_deref()).await
+                    }
+                    TissueMode::Reconcile if wanted.is_none() => {
+                        self.reconcile(&disagreement).await
+                    }
+                    _ => Composed::default(),
+                };
+                generations += composed.generations;
+                synthesizer = composed.by;
+                reasoning = composed.working;
+                let outcome = if let Some(answer) = composed.answer {
+                    let (counter, path) = if self.tissue == TissueMode::Reconcile {
+                        (&self.tissue_ledger.reconciled, "reconciled")
                     } else {
-                        warn!(
-                            node = %self.node_id,
-                            cell = %cells[cell].node,
-                            status,
-                            "the synthesizer did not answer: the tissue chooses instead"
-                        );
-                    }
-                }
-                // Reconciling: the cells that disagreed are each shown every conclusion and
-                // work the question out once more. It is mutual correction, not a judge: no
-                // cell is put above the others, and what counts is whether they then agree.
-                let mut reconciled: Option<(u16, Value)> = None;
-                if self.tissue == TissueMode::Reconcile && wanted.is_none() {
-                    let task = tissue::synthesis_prompt(&request.prompt, &proposals, &divided);
-                    let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
-                    for proposal in &proposals {
-                        if let Some(selection) = selections.get(proposal.cell) {
-                            pending.push((
-                                proposal.cell,
-                                Box::pin(self.ask_to_synthesize(
-                                    &task,
-                                    &request.images,
-                                    selection,
-                                    self.max_tokens_cap,
-                                    started,
-                                )),
-                            ));
-                        }
-                    }
-                    let mut second: Vec<(usize, u16, Value)> = Vec::new();
-                    loop {
-                        let Some((index, (status, value), rest)) = race_first(pending).await else {
-                            break;
-                        };
-                        second.push((index, status, value));
-                        pending = rest;
-                    }
-                    generations += second.len();
-                    let revised: Vec<Proposal> = second
-                        .iter()
-                        .filter_map(|(index, status, value)| {
-                            text_of(*status, value).map(|text| {
-                                let (conclusion, working) = tissue::split_conclusion(text);
-                                Proposal {
-                                    cell: *index,
-                                    text: conclusion,
-                                    working,
-                                    confidence: None,
-                                }
-                            })
-                        })
-                        .collect();
-                    // One voice that came back is not an agreement.
-                    let agreed = match tissue::agreement(&revised) {
-                        Agreement::Unanimous(position) if revised.len() > 1 => Some(position),
-                        Agreement::Divided(again) => tissue::settled(&cells, &revised, &again)
-                            .and_then(|group| again.get(group))
-                            .and_then(|members| members.first().copied()),
-                        _ => None,
+                        (&self.tissue_ledger.synthesized, "synthesized")
                     };
-                    if let Some(proposal) = agreed.and_then(|position| revised.get(position))
-                        && let Some((_, status, value)) =
-                            second.iter().find(|(index, ..)| *index == proposal.cell)
-                    {
-                        let mut value = value.clone();
-                        if let Some(map) = value.as_object_mut() {
-                            map.insert("text".to_owned(), json!(proposal.text));
-                        }
-                        reasoning.clone_from(&proposal.working);
-                        reconciled = Some((*status, value));
-                    }
-                }
-                let outcome = if reconciled.is_some() {
-                    TissueLedger::add(&self.tissue_ledger.reconciled, 1);
-                    ("reconciled", reconciled)
-                } else if composed.is_some() {
-                    TissueLedger::add(&self.tissue_ledger.synthesized, 1);
-                    ("synthesized", composed)
+                    TissueLedger::add(counter, 1);
+                    (path, Some(answer))
                 } else {
                     TissueLedger::add(&self.tissue_ledger.chosen, 1);
                     let chosen = tissue::choose(&cells, &proposals, &divided)

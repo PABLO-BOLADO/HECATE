@@ -9,6 +9,18 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Is the record worth deferring to: asked through the binary
+
+Two doors over the same cells, one that had first been asked 80 checked tasks and one that knew
+nothing of its cells, on an unseen bank (report §22): 163 of 200 against 155, 16 gained and 8
+lost, p = 0,15 — not refuted and not shown. The same warm-up that had put `qwen2.5-3b` five checks
+ahead in §21 left the two strongest cells level this time: 80 checks cannot tell them apart. The
+tissue that chooses is level with its best cell (163 against 164). In the 61 questions it had to
+choose, some cell had the right answer in 57 and the tissue took it in 31.
+
+The function that composes the tissue's answer is split into named parts (`synthesize`,
+`reconcile`, `nobody_answers`, `least_busy`); what it does is unchanged.
+
 ## [4.4.1] - 2026-11-20
 
 ### Cells that disagree look again, and a working without its last line keeps its voice
