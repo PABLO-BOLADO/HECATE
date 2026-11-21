@@ -1503,3 +1503,40 @@ an answer is right when it says the fact's number.
 a script on one machine, and a cell is restarted to carry a new adapter. And the adapter was
 trained over the full-precision weights and is applied over the quantized file.
 
+### 24.2 What it showed
+
+Five rounds, eight passes a round over each cell's 24 facts, on the processor; then four cells
+started with `up`, asked the 48 facts through their doors
+(`examples/tissue-runs/adapters-federated.json`).
+
+| the cell | facts of cell `a`, of 24 | facts of cell `b`, of 24 |
+| --- | --- | --- |
+| no adapter | 0 | 0 |
+| the adapter `a` trained alone | **20** | 0 |
+| the adapter `b` trained alone | 0 | **20** |
+| the merged adapter | **13** | **6** |
+
+| what was written before | what happened |
+| --- | --- |
+| 1 · without an adapter, at most 1 of 48 | held: 0 of 48 |
+| 2 · alone, at least 18 of its own and at most 1 of the other's | held: 20 and 0, both cells |
+| 3 · merged, at least 12 of the 24 of **each** cell | **not held**: 13 of `a`'s, and 6 of `b`'s |
+| 4 · what the merged cell loses against the cell that learnt alone | 19 of 48 against 20 of 24 of its own: about half of what each cell had learnt |
+
+**What it shows.** A cell that never saw a fact of the other cell answers 19 of the two cells'
+48 facts, with a model that knew none; the facts did not move, the adapters did. That much of
+point 13 runs on a real model, through `up`.
+
+**What it does not show, by the rule written beforehand.** The merged cell knows fewer than half
+of cell `b`'s facts. Averaging the adapters as done here —eight passes over its own facts between
+one merge and the next— does not carry what each cell learnt: half of it is lost in the average.
+Its wrong answers are near misses, a number of the right shape with digits of another fact
+(`7673` for `7672`, `8600` for `8300`), which is what an average of two memories looks like.
+Merging more often, with fewer passes between merges, is the known remedy and is the next thing
+to try; it is not tried on this run.
+
+**Two things seen on the way.** A cell that carries an adapter generated 22 to 26 tokens a second
+where the same model without one generated 107: the engine applies the adapter while it
+generates. And the adapter was trained over the full-precision weights and applied over the
+quantized file, which the cells that learnt alone show is no obstacle (20 of 24).
+

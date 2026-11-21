@@ -23,6 +23,7 @@ the machine that ran them are replaced by `<run>` and `<home>`; nothing else is 
 | `test-5-doubt.json` | 17.3 | `examples/bank-verifiable-test-5.json`, by `scripts/measure-doubt.py` |
 | `test-6-needed.json` | 18.2 | `examples/bank-verifiable-test-6.json`, by `scripts/measure-doubt.py` |
 | `test-7-sure-all.json`, `test-7-sure-needed.json` | 20.2 | `examples/bank-verifiable-test-7.json`, by `scripts/measure-doubt.py`, two passes |
+| `adapters-federated.json` | 24.2 | 48 invented facts, by `scripts/measure-adapters.py`, four cells started with `up` |
 | `test-9-record.json` | 22.2 | `examples/bank-verifiable-test-9.json`, by `scripts/measure-doubt.py`, two doors, one warmed |
 | `test-8-before.json`, `test-8-reconcile.json` | 21.2 | `examples/bank-verifiable-test-8.json`, by `scripts/measure-doubt.py`, two passes |
 | `speculative-engine.json` | 19 | 40 tasks of `examples/bank-verifiable.json`, asked of the engine |

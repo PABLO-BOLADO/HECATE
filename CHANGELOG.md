@@ -31,8 +31,11 @@ from nothing a cell says of itself.
 The vision's point 13. `scripts/federated-adapters.py`: every cell trains a low-rank adapter over
 `Qwen2.5-0.5B-Instruct` on its own data and no other file, the adapters are averaged by a step
 that reads no data, round after round, and the result is written in the form the engine loads.
-`hecate-node up --adapter <file>` starts a cell with it. What it has to show is written in report
-§24.1 before it is measured.
+`hecate-node up --adapter <file>` starts a cell with it. Measured through four cells started with
+`up` (report §24): with no adapter a cell knows none of the 48 invented facts; a cell that learnt
+alone knows 20 of its 24 and none of the other's; the cell with the merged adapter knows 13 of one
+cell's and 6 of the other's. Facts that never moved reach another cell, and half of what was
+learnt is lost in the average: the prediction of at least 12 of each was not held.
 
 ### What two nodes say to each other crosses the network packed
 
