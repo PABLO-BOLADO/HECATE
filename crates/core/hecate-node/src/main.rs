@@ -905,89 +905,7 @@ async fn serve(args: &[String]) -> CliResult {
     let admission: Arc<dyn mesh_worker_net::ForwardAdmission> =
         Arc::new(ModeAdmission::new(mode_controller.clone()));
     let model = value(args, "--model").unwrap_or("ncm").to_owned();
-    // El transporte se resuelve **aquí**, en el camino de producción. Desde `v1.7.0` se inyecta un
-    // *listener* de flujos; desde `v1.8.0` también el *connector* de salida, de modo que un nodo
-    // recibe y reenvía por el mismo transporte.
-    //
-    // QUIC exige TLS 1.3 —no hay modo sin cifrar—, así que sin certificado no arranca y se dice
-    // por qué. Inventar uno al vuelo sería cómodo y peligroso: un nodo que se autofirma no puede
-    // ser autenticado por nadie.
-    let mut listener: Option<Arc<dyn mesh_worker_net::TransportListener>> = None;
-    let mut connector: Option<Arc<dyn mesh_worker_net::TransportConnector>> = None;
-    match value(args, "--transport").unwrap_or("tcp") {
-        "tcp" => {}
-        "quic" => {
-            let cert_path = value(args, "--quic-cert")
-                .ok_or("--transport quic necesita --quic-cert (PEM con la cadena del servidor)")?;
-            let key_path = value(args, "--quic-key")
-                .ok_or("--transport quic necesita --quic-key (PEM de la clave privada)")?;
-            let chain = leer_certificados(cert_path)?;
-            let key = leer_clave(key_path)?;
-            let server = mesh_worker_net::quic::server_config(chain.clone(), key)
-                .map_err(|error| format!("configuración QUIC: {error}"))?;
-            let quic = mesh_worker_net::quic::QuicListener::bind(listen, server)
-                .map_err(|error| format!("bind QUIC en {listen}: {error}"))?;
-            listener = Some(Arc::new(quic) as Arc<dyn mesh_worker_net::TransportListener>);
-
-            // El conector confía **en el mismo certificado** que sirve este nodo. Es una decisión
-            // consciente y limitada: sirve para que un nodo se hable consigo mismo y para
-            // laboratorios de un solo certificado. En un clúster real cada nodo debe confiar en la
-            // CA que firmó a sus pares, y eso pide una PKI que este repositorio no tiene. Se deja
-            // escrito aquí en vez de dejar que parezca una verificación completa.
-            let client = mesh_worker_net::quic::client_config(&chain)
-                .map_err(|error| format!("configuración QUIC de salida: {error}"))?;
-            let saliente = mesh_worker_net::quic::QuicConnector::new(
-                "0.0.0.0:0".parse()?,
-                client,
-                value(args, "--quic-server-name").unwrap_or("localhost"),
-            )
-            .map_err(|error| format!("conector QUIC: {error}"))?;
-            connector = Some(Arc::new(saliente) as Arc<dyn mesh_worker_net::TransportConnector>);
-        }
-        "udp" => {
-            // UDP con fiabilidad propia: 9 bytes de cabecera y sin TLS. **No sustituye a QUIC**
-            // —QUIC ya va sobre UDP y ya retransmite— sino que cubre el caso en que el MTU manda:
-            // LoRa son 255 bytes por trama y el *handshake* de TLS no cabe en el presupuesto de un
-            // ciclo de trabajo regulado al 1 %.
-            //
-            // Aviso que se imprime siempre: este transporte no cifra ni autentica.
-            let mtu = match value(args, "--udp-mtu").unwrap_or("red") {
-                "red" => mesh_worker_net::udp::Mtu::Red,
-                "lora" => mesh_worker_net::udp::Mtu::LoRa,
-                otro => mesh_worker_net::udp::Mtu::Propio(
-                    otro.parse()
-                        .map_err(|_| format!("--udp-mtu inválido: {otro} (red, lora o bytes)"))?,
-                ),
-            };
-            let escucha = mesh_worker_net::udp::UdpListener::bind(listen, mtu)
-                .map_err(|error| format!("bind UDP en {listen}: {error}"))?;
-            listener = Some(Arc::new(escucha) as Arc<dyn mesh_worker_net::TransportListener>);
-            let saliente = mesh_worker_net::udp::UdpConnector::new(
-                mtu,
-                std::time::Duration::from_millis(
-                    value(args, "--udp-ack-ms")
-                        .map(|raw| {
-                            raw.parse::<u64>()
-                                .map_err(|_| "--udp-ack-ms inválido".to_owned())
-                        })
-                        .transpose()?
-                        .unwrap_or(200),
-                ),
-                5,
-            );
-            connector = Some(Arc::new(saliente) as Arc<dyn mesh_worker_net::TransportConnector>);
-            tracing::warn!(
-                node = %value(args, "--node-id").unwrap_or("hecate-node"),
-                "transporte UDP activo: NO cifra ni autentica; úsalo en un segmento de laboratorio \
-                 o por encima de una capa que ya cifre"
-            );
-        }
-        otro => {
-            return Err(
-                format!("--transport desconocido: {otro} (implementados: tcp, quic, udp)").into(),
-            );
-        }
-    }
+    let (listener, connector) = transport_of(args, listen)?;
     let config = WorkerConfig {
         node_id: node_id.clone(),
         listen,
@@ -1046,18 +964,12 @@ async fn serve(args: &[String]) -> CliResult {
     // lee para construir el registro de expertos). `NodeRegistry` es `Clone` con un `Arc`
     // dentro, así que las dos vistas son la misma.
     let node_registry = NodeRegistry::default();
-    // Skills declaradas **por par**. Se recogen aquí y viajan al `IngressConfig`, porque el mapa
-    // de skills del ingress está indexado por modelo y dos pares con el mismo modelo necesitan
-    // etiquetas distintas (fila 28 de `docs/audit/divergences.md`).
     // The role of this cell in the tissue. Parsed here, before anything is bound, so that a
     // typo in `--role` stops the node at start and not at the first request.
     let cell_role = match value(args, "--role") {
         Some(raw) => mesh_router::tissue::CellRole::parse(raw)?,
         None => mesh_router::tissue::CellRole::default(),
     };
-    let mut peer_skills: BTreeMap<String, mesh_router::SkillTag> = BTreeMap::new();
-    let mut peer_roles: BTreeMap<String, mesh_router::tissue::CellRole> = BTreeMap::new();
-    let mut peer_modalities: BTreeMap<String, Vec<String>> = BTreeMap::new();
     // What this cell reads besides text. Declared, like its role: the node does not look inside
     // its engine, and a cell that claims to read images and does not is found out by its answers.
     let mut cell_modalities = match value(args, "--modality") {
@@ -1074,44 +986,15 @@ async fn serve(args: &[String]) -> CliResult {
         }
     }
     cell_modalities.sort();
-    // Where every seed is, to ask each cell who it is once this node can be asked itself.
-    let mut seeds_to_meet: Vec<(String, String)> = Vec::new();
-    for seed in parse_seeds(args)? {
-        seeds_to_meet.push((
-            seed.node_id.clone(),
-            format!(
-                "{}://{}:{}",
-                if seed.tls { "https" } else { "http" },
-                seed.host,
-                seed.port
-            ),
-        ));
-        let mut capacities = BTreeMap::new();
-        capacities.insert(ingress::INGRESS_PORT_KEY.to_owned(), f64::from(seed.port));
-        if seed.tls {
-            capacities.insert(ingress::INGRESS_TLS_KEY.to_owned(), 1.0);
-        }
-        // La latencia declarada entra por la misma puerta que la de mDNS —el mapa de
-        // capacidades—, así que `build_registry` la ve sin una vía nueva y sin saber de dónde
-        // vino. Es **declarada**: el registro de expertos la marca como tal y `/health` no la
-        // publica como medición.
-        if let Some(ms) = seed.declared_latency_ms {
-            capacities.insert(ingress::PEER_LATENCY_KEY.to_owned(), ms);
-        }
-        let mut node = DiscoveredNode::new(seed.node_id.clone(), seed.host, seed.port, capacities);
-        "seed".clone_into(&mut node.source);
-        node.local_models = seed.model.into_iter().collect();
-        node_registry.upsert(node)?;
-        if let Some(role) = seed.role {
-            peer_roles.insert(seed.node_id.clone(), role);
-        }
-        if let Some(modalities) = seed.modalities {
-            peer_modalities.insert(seed.node_id.clone(), modalities);
-        }
-        if let Some(skill) = seed.skill {
-            peer_skills.insert(seed.node_id, mesh_router::SkillTag::new(skill));
-        }
-    }
+    // Skills declaradas **por par**. Se recogen aquí y viajan al `IngressConfig`, porque el mapa
+    // de skills del ingress está indexado por modelo y dos pares con el mismo modelo necesitan
+    // etiquetas distintas (fila 28 de `docs/audit/divergences.md`).
+    let DeclaredSeeds {
+        to_meet: seeds_to_meet,
+        skills: peer_skills,
+        roles: peer_roles,
+        modalities: peer_modalities,
+    } = declare_the_seeds(args, &node_registry)?;
     // El descubrimiento se arranca **después** de `bind`: necesita el puerto efectivo, que
     // con `--listen 127.0.0.1:0` sólo se conoce tras reservar el socket.
     // `--no-mdns` es alias de `--no-discovery`: dos nombres para la misma cosa porque
@@ -4111,6 +3994,173 @@ async fn open_the_links(
         info!(node = %node_id, link = over.name(), port, "the door of this cell is open over a link too");
     }
     Ok(())
+}
+
+/// The listener and the connector of the data plane for the transport the operator
+/// named (`--transport tcp|quic|udp`). `None` and `None` is TCP, which the worker opens
+/// itself. Taken out of `serve` as it was.
+type Transport = (
+    Option<Arc<dyn mesh_worker_net::TransportListener>>,
+    Option<Arc<dyn mesh_worker_net::TransportConnector>>,
+);
+
+/// See [`Transport`].
+fn transport_of(
+    args: &[String],
+    listen: SocketAddr,
+) -> Result<Transport, Box<dyn std::error::Error>> {
+    // El transporte se resuelve **aquí**, en el camino de producción. Desde `v1.7.0` se inyecta un
+    // *listener* de flujos; desde `v1.8.0` también el *connector* de salida, de modo que un nodo
+    // recibe y reenvía por el mismo transporte.
+    //
+    // QUIC exige TLS 1.3 —no hay modo sin cifrar—, así que sin certificado no arranca y se dice
+    // por qué. Inventar uno al vuelo sería cómodo y peligroso: un nodo que se autofirma no puede
+    // ser autenticado por nadie.
+    let mut listener: Option<Arc<dyn mesh_worker_net::TransportListener>> = None;
+    let mut connector: Option<Arc<dyn mesh_worker_net::TransportConnector>> = None;
+    match value(args, "--transport").unwrap_or("tcp") {
+        "tcp" => {}
+        "quic" => {
+            let cert_path = value(args, "--quic-cert")
+                .ok_or("--transport quic necesita --quic-cert (PEM con la cadena del servidor)")?;
+            let key_path = value(args, "--quic-key")
+                .ok_or("--transport quic necesita --quic-key (PEM de la clave privada)")?;
+            let chain = leer_certificados(cert_path)?;
+            let key = leer_clave(key_path)?;
+            let server = mesh_worker_net::quic::server_config(chain.clone(), key)
+                .map_err(|error| format!("configuración QUIC: {error}"))?;
+            let quic = mesh_worker_net::quic::QuicListener::bind(listen, server)
+                .map_err(|error| format!("bind QUIC en {listen}: {error}"))?;
+            listener = Some(Arc::new(quic) as Arc<dyn mesh_worker_net::TransportListener>);
+
+            // El conector confía **en el mismo certificado** que sirve este nodo. Es una decisión
+            // consciente y limitada: sirve para que un nodo se hable consigo mismo y para
+            // laboratorios de un solo certificado. En un clúster real cada nodo debe confiar en la
+            // CA que firmó a sus pares, y eso pide una PKI que este repositorio no tiene. Se deja
+            // escrito aquí en vez de dejar que parezca una verificación completa.
+            let client = mesh_worker_net::quic::client_config(&chain)
+                .map_err(|error| format!("configuración QUIC de salida: {error}"))?;
+            let saliente = mesh_worker_net::quic::QuicConnector::new(
+                "0.0.0.0:0".parse()?,
+                client,
+                value(args, "--quic-server-name").unwrap_or("localhost"),
+            )
+            .map_err(|error| format!("conector QUIC: {error}"))?;
+            connector = Some(Arc::new(saliente) as Arc<dyn mesh_worker_net::TransportConnector>);
+        }
+        "udp" => {
+            // UDP con fiabilidad propia: 9 bytes de cabecera y sin TLS. **No sustituye a QUIC**
+            // —QUIC ya va sobre UDP y ya retransmite— sino que cubre el caso en que el MTU manda:
+            // LoRa son 255 bytes por trama y el *handshake* de TLS no cabe en el presupuesto de un
+            // ciclo de trabajo regulado al 1 %.
+            //
+            // Aviso que se imprime siempre: este transporte no cifra ni autentica.
+            let mtu = match value(args, "--udp-mtu").unwrap_or("red") {
+                "red" => mesh_worker_net::udp::Mtu::Red,
+                "lora" => mesh_worker_net::udp::Mtu::LoRa,
+                otro => mesh_worker_net::udp::Mtu::Propio(
+                    otro.parse()
+                        .map_err(|_| format!("--udp-mtu inválido: {otro} (red, lora o bytes)"))?,
+                ),
+            };
+            let escucha = mesh_worker_net::udp::UdpListener::bind(listen, mtu)
+                .map_err(|error| format!("bind UDP en {listen}: {error}"))?;
+            listener = Some(Arc::new(escucha) as Arc<dyn mesh_worker_net::TransportListener>);
+            let saliente = mesh_worker_net::udp::UdpConnector::new(
+                mtu,
+                std::time::Duration::from_millis(
+                    value(args, "--udp-ack-ms")
+                        .map(|raw| {
+                            raw.parse::<u64>()
+                                .map_err(|_| "--udp-ack-ms inválido".to_owned())
+                        })
+                        .transpose()?
+                        .unwrap_or(200),
+                ),
+                5,
+            );
+            connector = Some(Arc::new(saliente) as Arc<dyn mesh_worker_net::TransportConnector>);
+            tracing::warn!(
+                node = %value(args, "--node-id").unwrap_or("hecate-node"),
+                "transporte UDP activo: NO cifra ni autentica; úsalo en un segmento de laboratorio \
+                 o por encima de una capa que ya cifre"
+            );
+        }
+        otro => {
+            return Err(
+                format!("--transport desconocido: {otro} (implementados: tcp, quic, udp)").into(),
+            );
+        }
+    }
+    Ok((listener, connector))
+}
+
+/// What the seeds of the command line declare: where each one is, and what was said of
+/// each as a peer.
+struct DeclaredSeeds {
+    /// Where every seed is (`node`, `scheme://host:port`), to ask each who it is.
+    to_meet: Vec<(String, String)>,
+    /// The skill declared for a peer.
+    skills: BTreeMap<String, mesh_router::SkillTag>,
+    /// The role declared for a peer.
+    roles: BTreeMap<String, mesh_router::tissue::CellRole>,
+    /// What a peer was declared to read besides text.
+    modalities: BTreeMap<String, Vec<String>>,
+}
+
+/// Puts every seed (`--ingress-seed`) into the registry of peers and collects what was
+/// declared of each. Taken out of `serve` as it was.
+fn declare_the_seeds(
+    args: &[String],
+    node_registry: &NodeRegistry,
+) -> Result<DeclaredSeeds, Box<dyn std::error::Error>> {
+    let mut peer_skills: BTreeMap<String, mesh_router::SkillTag> = BTreeMap::new();
+    let mut peer_roles: BTreeMap<String, mesh_router::tissue::CellRole> = BTreeMap::new();
+    let mut peer_modalities: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    // Where every seed is, to ask each cell who it is once this node can be asked itself.
+    let mut seeds_to_meet: Vec<(String, String)> = Vec::new();
+    for seed in parse_seeds(args)? {
+        seeds_to_meet.push((
+            seed.node_id.clone(),
+            format!(
+                "{}://{}:{}",
+                if seed.tls { "https" } else { "http" },
+                seed.host,
+                seed.port
+            ),
+        ));
+        let mut capacities = BTreeMap::new();
+        capacities.insert(ingress::INGRESS_PORT_KEY.to_owned(), f64::from(seed.port));
+        if seed.tls {
+            capacities.insert(ingress::INGRESS_TLS_KEY.to_owned(), 1.0);
+        }
+        // La latencia declarada entra por la misma puerta que la de mDNS —el mapa de
+        // capacidades—, así que `build_registry` la ve sin una vía nueva y sin saber de dónde
+        // vino. Es **declarada**: el registro de expertos la marca como tal y `/health` no la
+        // publica como medición.
+        if let Some(ms) = seed.declared_latency_ms {
+            capacities.insert(ingress::PEER_LATENCY_KEY.to_owned(), ms);
+        }
+        let mut node = DiscoveredNode::new(seed.node_id.clone(), seed.host, seed.port, capacities);
+        "seed".clone_into(&mut node.source);
+        node.local_models = seed.model.into_iter().collect();
+        node_registry.upsert(node)?;
+        if let Some(role) = seed.role {
+            peer_roles.insert(seed.node_id.clone(), role);
+        }
+        if let Some(modalities) = seed.modalities {
+            peer_modalities.insert(seed.node_id.clone(), modalities);
+        }
+        if let Some(skill) = seed.skill {
+            peer_skills.insert(seed.node_id, mesh_router::SkillTag::new(skill));
+        }
+    }
+    Ok(DeclaredSeeds {
+        to_meet: seeds_to_meet,
+        skills: peer_skills,
+        roles: peer_roles,
+        modalities: peer_modalities,
+    })
 }
 
 #[cfg(test)]
