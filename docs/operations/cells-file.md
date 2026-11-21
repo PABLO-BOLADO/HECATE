@@ -27,6 +27,14 @@ hecate-node up --cells cells.json --models-dir <dir> --engine <llama-server> --t
 Each cell has a `name` and, in `up`, what `hecate-node up` would be given for it, as it would be
 typed. [`examples/cells.example.json`](../../examples/cells.example.json) is a longer one.
 
+## A specialist says what its niche covers
+
+A cell that declares `--role specialist:<niche>` can add `--niche-covers "<words>"`: what the
+niche covers, in its own words. A question that uses two of those words is taken for that niche.
+The specialist is always asked such a question; it is left alone with it once enough of its
+answers to that kind of question were checked against a reference, and until then other cells
+propose beside it.
+
 ## What the command adds
 
 | what | given when the file does not say |

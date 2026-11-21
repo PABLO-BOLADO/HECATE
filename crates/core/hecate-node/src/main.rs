@@ -290,9 +290,11 @@ OPCIONES DE `serve`:
   --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
                           no un límite del tejido)
   --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
-  --tissue-classify <cell|words>  Quién dice de qué tipo es la pregunta, cuando hay
-                          especialistas: la célula más rápida (cell) o una lista de palabras
-                          clave (words, por omisión: informe §18.2)
+  --tissue-classify <auto|cell|words>  Who says what kind of question it is, when there
+                          are specialists: the fastest cell (cell) or a list of keywords
+                          (words; auto, the default, is the same)
+  --niche-covers <words>  What the niche of this specialist covers, in words: a question that
+                          uses two of them is of that niche, whoever classifies
   --tissue-activate <needed|all>  Qué células se activan: sólo las que la pregunta necesita
                           (la especialista de su nicho, o una por familia de modelos; el resto
                           espera y entra si la que contesta duda o no se ponen de acuerdo), o
@@ -1273,6 +1275,7 @@ async fn serve(args: &[String]) -> CliResult {
                 ingress_config.read_timeout = Duration::from_millis(ms);
             }
             ingress_config.role = cell_role.clone();
+            ingress_config.niche_covers = value(args, "--niche-covers").map(str::to_owned);
             ingress_config.peer_roles = peer_roles;
             ingress_config.modalities.clone_from(&cell_modalities);
             ingress_config.peer_modalities = peer_modalities;
@@ -1334,11 +1337,12 @@ async fn serve(args: &[String]) -> CliResult {
             }
             if let Some(raw) = value(args, "--tissue-classify") {
                 ingress_config.tissue_classify_by_cell = match raw {
-                    "cell" => true,
-                    "words" => false,
+                    "cell" => Some(true),
+                    "words" => Some(false),
+                    "auto" => None,
                     other => {
                         return Err(format!(
-                            "--tissue-classify takes `cell` or `words`, not {other:?}"
+                            "--tissue-classify takes `auto`, `cell` or `words`, not {other:?}"
                         )
                         .into());
                     }

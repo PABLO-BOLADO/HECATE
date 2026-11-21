@@ -9,6 +9,18 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### A specialist says what its niche covers, and the tissue knows a question of it by those words
+
+A list of keywords knows three kinds of question and cannot know a niche somebody made up.
+`--niche-covers "<words>"` lets a specialist say what its niche covers; the cell publishes it and
+its peers learn it. A question that uses two of those words is of that niche, at no cost and the
+same every time; the catalogue then records how the specialist does on it. Tried with thirteen
+cells and the cell that carries the adapter of the facts the tissue learnt
+(`specialist:plant`, "the access codes of depots, the pressures of valves and the stops of
+routes"): taught with twelve checked facts, the tissue answered twelve others right, twelve of
+twelve, by that cell alone in eleven. Before, the same questions went to the code specialist or
+to every generalist, and came back wrong.
+
 ### A specialist answers alone only once its answers in its niche were checked
 
 Seen with thirteen cells: "what is the access code of depot …" was taken for a question about

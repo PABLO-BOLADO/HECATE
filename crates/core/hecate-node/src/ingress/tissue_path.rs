@@ -820,6 +820,7 @@ impl IngressState {
         let introduction = Introduction::read(&reply.body)?;
         if let Ok(health) = serde_json::from_str::<Value>(&reply.body) {
             crate::packed::learn_from_health(endpoint.host(), endpoint.port(), &health);
+            self.learn_what_a_niche_covers(&health);
         }
         if introduction.node == self.node_id {
             // Its own address, or another machine that runs under the same name: two boards
@@ -908,6 +909,7 @@ impl IngressState {
                 continue;
             };
             crate::packed::learn_from_health(endpoint.host(), endpoint.port(), &health);
+            self.learn_what_a_niche_covers(&health);
             taken += self
                 .tissue_ledger
                 .adopt(&health["tissue"]["composition"]["competence"]);
@@ -1000,6 +1002,25 @@ impl IngressState {
         })
     }
 
+    /// Reads from a peer's `/health` what its niche covers, when it is a specialist that says.
+    fn learn_what_a_niche_covers(&self, health: &Value) {
+        let role = health
+            .pointer("/tissue/composition/role")
+            .and_then(Value::as_str)
+            .and_then(|raw| CellRole::parse(raw).ok());
+        let covers = health
+            .pointer("/tissue/composition/covers")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|covers| !covers.is_empty());
+        if let (Some(CellRole::Specialist(niche)), Some(covers)) = (role, covers) {
+            self.niche_covers
+                .write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .insert(niche, covers.to_owned());
+        }
+    }
+
     /// The role declared by or for each known peer.
     #[must_use]
     pub fn peer_roles(&self) -> std::collections::BTreeMap<String, String> {
@@ -1046,6 +1067,15 @@ impl IngressState {
         json!({
             "mode": self.tissue.label(),
             "role": self.role.as_wire(),
+            // What this cell's niche covers, in its own words, when it is a specialist that
+            // said so: what a cell reads to tell the kind of a question.
+            "covers": self.role.niche().and_then(|niche| {
+                self.niche_covers
+                    .read()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .get(niche)
+                    .cloned()
+            }),
             "peer_roles": self.peer_roles(),
             // What each cell reads besides text. A question about an image is only put to the
             // cells that appear here with `vision`.
@@ -1119,18 +1149,16 @@ impl IngressState {
         }) else {
             return (false, None);
         };
-        let kinds = niches
-            .iter()
-            .map(String::as_str)
-            .chain(std::iter::once("general"))
-            .collect::<Vec<_>>()
-            .join(", ");
         let question: String = request.prompt.chars().take(1500).collect();
+        let prompt = {
+            let covers = self
+                .niche_covers
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            tissue::kind_prompt(&question, niches, &covers)
+        };
         let ask = PromptRequest {
-            prompt: format!(
-                "Which kind of question is this? Kinds: {kinds}.\nAnswer with one word from \
-                 the list and nothing else.\n\nQuestion: {question}\n\nKind:"
-            ),
+            prompt,
             max_tokens: Some(6),
             temperature: Some(0.0),
             referencia: None,
@@ -1560,8 +1588,19 @@ impl IngressState {
         max_tokens: u32,
         started: Instant,
     ) -> Option<(u16, Value)> {
-        let mut niche = resolve_skill(&request.prompt).map(|skill| skill.as_str().to_lowercase());
-        let mut niche_by = "words";
+        // What kind of question it is. First by the words a specialist described its niche
+        // with, which is the only way a niche somebody made up can be known; then by the
+        // short list of keywords the node has always had.
+        let covered = tissue::niche_by_what_it_covers(
+            &request.prompt,
+            &self
+                .niche_covers
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
+        );
+        let mut niche_by = if covered.is_some() { "covers" } else { "words" };
+        let mut niche = covered
+            .or_else(|| resolve_skill(&request.prompt).map(|skill| skill.as_str().to_lowercase()));
         // The generation spent asking what kind of question it is, when one was.
         let mut classifying = 0;
         let needs: &[&str] = if request.images.is_empty() {
@@ -1576,7 +1615,9 @@ impl IngressState {
         // knows three kinds and loses to chance at telling them apart; the tissue asks its
         // fastest cell instead, among the niches its specialists declare, and only when it has
         // specialists: without them the kind changes nothing about who answers.
-        if self.tissue_classify_by_cell && request.wants.is_none() {
+        // A question the specialists' own words already placed is not asked about again.
+        let by_cell = self.tissue_classify_by_cell.unwrap_or(false) && niche_by != "covers";
+        if by_cell && request.wants.is_none() {
             let mut niches: Vec<String> = cells
                 .iter()
                 .filter_map(|cell| cell.role.niche().map(str::to_owned))

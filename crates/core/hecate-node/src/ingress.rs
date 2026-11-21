@@ -1864,7 +1864,10 @@ pub struct IngressState {
     /// See [`IngressConfig::tissue_doubt_share`].
     tissue_doubt_share: f64,
     /// See [`IngressConfig::tissue_classify_by_cell`].
-    tissue_classify_by_cell: bool,
+    tissue_classify_by_cell: Option<bool>,
+    /// What each niche covers, in the words of the cell that declared it: this cell's own
+    /// ([`IngressConfig::niche_covers`]) and what its peers publish. Keyed by niche.
+    niche_covers: RwLock<BTreeMap<String, String>>,
     /// What the tissue path has done since the node started, and what it knows of its cells.
     tissue_ledger: Arc<TissueLedger>,
     /// What this cell reads besides text. See [`IngressConfig::modalities`].
@@ -2172,11 +2175,19 @@ pub struct IngressConfig {
     /// threshold of [`Self::tissue_doubt`] is used.
     pub tissue_doubt_share: f64,
     /// Whether the fastest cell says what kind of question it is (`--tissue-classify cell`),
-    /// or the list of keywords does (`words`, the default: measured on 200 tasks, a 0,5B cell
-    /// agreed with the kind less often than the keywords and cost a generation a question,
-    /// report §18.2). Only asked when the tissue has
-    /// specialists: without them the kind of a question changes nothing about who answers.
-    pub tissue_classify_by_cell: bool,
+    /// or the list of keywords does (`words`: measured on 200 tasks, a 0,5B cell agreed with
+    /// the kind less often than the keywords and cost a generation a question, report §18.2).
+    /// `None` (`auto`, the default) is the keywords. Before either, a question that uses the
+    /// words a specialist described its niche with is of that niche
+    /// ([`mesh_router::tissue::niche_by_what_it_covers`]), and nobody is asked. A cell is only
+    /// asked when the tissue has specialists: without them the kind of a question changes
+    /// nothing about who answers.
+    pub tissue_classify_by_cell: Option<bool>,
+    /// What the niche of this specialist covers, in words (`--niche-covers`): "the depots,
+    /// valves and routes of the plant". A list of keywords knows three kinds of question and
+    /// cannot know a niche somebody made up; the cell that is asked what kind a question is
+    /// reads this. Published in `/health` and learnt by the peers.
+    pub niche_covers: Option<String>,
     /// The ledger the tissue starts from: `Some` when what it learnt is kept in a file
     /// (`--tissue-memory`) and was read from it. `None`: it starts knowing nothing.
     pub tissue_ledger: Option<Arc<TissueLedger>>,
@@ -2387,7 +2398,8 @@ impl IngressConfig {
             tissue_doubt: crate::cableado::UMBRAL_REVISION_CONFIANZA,
             tissue_patience: TISSUE_PATIENCE,
             tissue_doubt_share: 0.3,
-            tissue_classify_by_cell: false,
+            tissue_classify_by_cell: None,
+            niche_covers: None,
             tissue_ledger: None,
             modalities: Vec::new(),
             peer_modalities: BTreeMap::new(),
@@ -2451,7 +2463,7 @@ impl IngressState {
             router: LocalFirstExpertRouter::default(),
             skills: RwLock::new(config.skills),
             peer_skills: RwLock::new(config.peer_skills),
-            role: config.role,
+            role: config.role.clone(),
             peer_roles: RwLock::new(config.peer_roles),
             tissue: config.tissue,
             tissue_policy: config.tissue_policy,
@@ -2460,6 +2472,14 @@ impl IngressState {
             tissue_patience: config.tissue_patience,
             tissue_doubt_share: config.tissue_doubt_share,
             tissue_classify_by_cell: config.tissue_classify_by_cell,
+            niche_covers: RwLock::new(
+                match (config.role.niche(), config.niche_covers.as_deref()) {
+                    (Some(niche), Some(covers)) if !covers.trim().is_empty() => {
+                        BTreeMap::from([(niche.to_owned(), covers.trim().to_owned())])
+                    }
+                    _ => BTreeMap::new(),
+                },
+            ),
             tissue_ledger: config.tissue_ledger.unwrap_or_default(),
             modalities: config.modalities,
             peer_modalities: RwLock::new(config.peer_modalities),

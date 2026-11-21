@@ -975,6 +975,76 @@ pub fn split_conclusion(reply: &str) -> (String, Option<String>) {
     )
 }
 
+/// How many words of what a niche covers a question has to use to be taken for that niche.
+///
+/// One word is a coincidence —"code" is in "access code" and in "source code"—; two that the
+/// specialist itself chose to describe its niche are a question about it.
+pub const WORDS_THAT_MAKE_A_NICHE: usize = 2;
+
+/// A word as it is compared: lower case, letters and digits only, without a plural `s`.
+/// `None` for a word too short to mean a niche.
+fn stem(word: &str) -> Option<String> {
+    let plain: String = word
+        .chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect();
+    let plain = plain.strip_suffix('s').unwrap_or(&plain);
+    (plain.chars().count() >= 4).then(|| plain.to_owned())
+}
+
+/// The niche a question belongs to by the words its specialist described it with, if any.
+///
+/// A specialist says what its niche covers (`--niche-covers "the access codes of depots, the
+/// pressures of valves and the stops of routes"`). A question that uses at least
+/// [`WORDS_THAT_MAKE_A_NICHE`] of those words is of that niche; among several, the one it
+/// shares most words with. It costs nothing and is the same every time: asked through
+/// thirteen cells, the cell that was asked the kind of three such questions took one for the
+/// niche and two for general.
+#[must_use]
+pub fn niche_by_what_it_covers(
+    question: &str,
+    covers: &BTreeMap<String, String>,
+) -> Option<String> {
+    let asked: std::collections::BTreeSet<String> =
+        question.split_whitespace().filter_map(stem).collect();
+    covers
+        .iter()
+        .map(|(niche, about)| {
+            let described: std::collections::BTreeSet<String> =
+                about.split_whitespace().filter_map(stem).collect();
+            (described.intersection(&asked).count(), niche)
+        })
+        .filter(|(shared, _)| *shared >= WORDS_THAT_MAKE_A_NICHE)
+        .max_by_key(|(shared, _)| *shared)
+        .map(|(_, niche)| niche.clone())
+}
+
+/// What a cell is asked to tell the kind of a question: one word among the niches the
+/// tissue's specialists declare, or `general`.
+///
+/// A niche whose specialist said what it covers is listed with those words. A name alone tells
+/// a model nothing about a niche somebody made up —`plant`—, and a list of keywords cannot know
+/// it at all.
+#[must_use]
+pub fn kind_prompt(question: &str, niches: &[String], covers: &BTreeMap<String, String>) -> String {
+    let mut prompt = String::from("Which kind of question is this? Kinds:\n");
+    for niche in niches {
+        prompt.push_str("- ");
+        prompt.push_str(niche);
+        if let Some(about) = covers.get(niche) {
+            prompt.push_str(": ");
+            prompt.push_str(about);
+        }
+        prompt.push('\n');
+    }
+    prompt.push_str("- general: anything else\n");
+    prompt.push_str("Answer with one word from the list and nothing else.\n\nQuestion: ");
+    prompt.push_str(question);
+    prompt.push_str("\n\nKind:");
+    prompt
+}
+
 /// Chooses one proposal without composing.
 ///
 /// Each group of coinciding proposals weighs the checked competence of the cells behind it, one
@@ -1097,6 +1167,62 @@ mod tests {
             model: model.to_owned(),
             ..cell(node, role, None)
         }
+    }
+
+    #[test]
+    fn a_question_is_of_a_niche_when_it_uses_the_words_its_specialist_described_it_with() {
+        let covers = BTreeMap::from([
+            (
+                "plant".to_owned(),
+                "the access codes of depots, the pressures of valves and the stops of routes"
+                    .to_owned(),
+            ),
+            (
+                "kitchen".to_owned(),
+                "recipes, ovens and cooking times".to_owned(),
+            ),
+        ]);
+        let of = |question: &str| niche_by_what_it_covers(question, &covers);
+        assert_eq!(
+            of("What is the access code of depot Zarnok?").as_deref(),
+            Some("plant")
+        );
+        assert_eq!(
+            of("Which pressure is valve Nokloptov set to?").as_deref(),
+            Some("plant")
+        );
+        assert_eq!(
+            of("How many stops does route Lopdragar have?").as_deref(),
+            Some("plant")
+        );
+        assert_eq!(
+            of("How long is the cooking time in these ovens?").as_deref(),
+            Some("kitchen")
+        );
+        assert_eq!(
+            of("What does this code print?"),
+            None,
+            "ONE WORD: `code` alone sent a question about programs to the plant"
+        );
+        assert_eq!(of("Which is larger, 3/7 or 5/12?"), None);
+        assert_eq!(niche_by_what_it_covers("anything", &BTreeMap::new()), None);
+    }
+
+    #[test]
+    fn the_cell_that_tells_the_kind_reads_what_each_niche_covers() {
+        let niches = ["code".to_owned(), "plant".to_owned()];
+        let covers = BTreeMap::from([(
+            "plant".to_owned(),
+            "the depots, valves and routes of the plant".to_owned(),
+        )]);
+        let prompt = kind_prompt("What is the access code of depot Zarnok?", &niches, &covers);
+        assert!(prompt.contains("- code\n"), "{prompt}");
+        assert!(
+            prompt.contains("- plant: the depots, valves and routes of the plant\n"),
+            "A NAME ALONE: a made-up niche is listed without what it covers: {prompt}"
+        );
+        assert!(prompt.contains("- general: anything else\n"), "{prompt}");
+        assert!(prompt.ends_with("Question: What is the access code of depot Zarnok?\n\nKind:"));
     }
 
     #[test]
