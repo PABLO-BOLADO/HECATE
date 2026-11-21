@@ -9,6 +9,8 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.7.0] - 2026-11-21
+
 ### Between cells: one handshake, a gossip a TLS peer hears, a door in modules
 
 More of the audit of 2026-11-19, none of it measured for speed: what is stated is what the tests

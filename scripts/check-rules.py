@@ -2484,6 +2484,12 @@ def regla_83_bus_cableado() -> bool:  # noqa: PLR0911
     ingress = _texto(INGRESS)
     if not ingress:
         return _falla("regla 83", "no existe el ingress", [INGRESS])
+    # The door is `ingress.rs` and the modules under `ingress/` it was divided into (4.7.0): the
+    # path of a request crosses all of them. Its tests are not the path.
+    modulos = sorted((RAIZ / "crates" / "core" / "hecate-node" / "src" / "ingress").glob("*.rs"))
+    ingress += "".join(
+        modulo.read_text(encoding="utf-8") for modulo in modulos if modulo.name != "tests.rs"
+    )
     plano_ingress = _plano(ingress)
 
     marcas = ("cableado::BusDelTejido", "sincronizar_bus", "anunciar_hipotesis")
