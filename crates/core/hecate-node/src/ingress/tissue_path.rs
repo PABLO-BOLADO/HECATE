@@ -1056,6 +1056,7 @@ impl IngressState {
         let introduction = Introduction::read(&reply.body)?;
         if let Ok(health) = serde_json::from_str::<Value>(&reply.body) {
             crate::packed::learn_from_health(endpoint.host(), endpoint.port(), &health);
+            crate::link::learn_from_health(endpoint.host(), endpoint.port(), &health);
             self.learn_what_a_niche_covers(&health);
         }
         if introduction.node == self.node_id {
@@ -1145,6 +1146,7 @@ impl IngressState {
                 continue;
             };
             crate::packed::learn_from_health(endpoint.host(), endpoint.port(), &health);
+            crate::link::learn_from_health(endpoint.host(), endpoint.port(), &health);
             self.learn_what_a_niche_covers(&health);
             taken += self
                 .tissue_ledger

@@ -198,6 +198,13 @@ impl ClienteDePares {
         peticion: &str,
         plazo: Duration,
     ) -> Result<HttpResponse, BackendError> {
+        // A peer that listens on the link this node prefers is asked through it; if the link
+        // fails, through its ordinary door, as if nothing had been tried.
+        if let Some((link, address)) = crate::link::towards(destino.host(), destino.port())
+            && let Ok(reply) = crate::link::exchange(link, address, peticion, plazo).await
+        {
+            return Ok(reply);
+        }
         if destino.tls || self.se_sabe_que_habla_tls(destino) {
             return self.enviar_por_tls(destino, peticion, plazo).await;
         }

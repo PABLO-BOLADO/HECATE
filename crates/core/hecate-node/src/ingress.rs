@@ -6350,6 +6350,21 @@ async fn handle_connection(
 /// Es genérica sobre `S` y no sobre `TcpStream` porque el flujo ya no es siempre el socket: con TLS
 /// es un `TlsStream`. Generalizar aquí y no duplicar la función es lo que evita que el camino con
 /// TLS se quede sin el endpoint del tap, sin los errores `400` o sin las anotaciones de calidad.
+/// Serves one request that arrives on `stream`, whatever the stream is: the door of a cell
+/// opened over another kind of link hands its requests here ([`crate::link`]).
+///
+/// # Errors
+/// As the ordinary door: [`IngressError`] when the request cannot be read or answered.
+pub(crate) async fn serve_one<S>(
+    stream: &mut S,
+    state: &Arc<IngressState>,
+) -> Result<(), IngressError>
+where
+    S: AsyncRead + AsyncWrite + Unpin,
+{
+    atender(stream, state).await
+}
+
 async fn atender<S>(stream: &mut S, state: &Arc<IngressState>) -> Result<(), IngressError>
 where
     S: AsyncRead + AsyncWrite + Unpin,
@@ -6748,6 +6763,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // What this node packed before sending it to its peers, and how much smaller
                 // it went; and, by being here, that this node unpacks.
                 "between_nodes": crate::packed::published(),
+                // The other kind of link this cell's door is open over, if any, and what
+                // crossed it.
+                "link": crate::link::published(),
                 "connections_accepted": state
                     .connections_accepted
                     .load(std::sync::atomic::Ordering::Relaxed),

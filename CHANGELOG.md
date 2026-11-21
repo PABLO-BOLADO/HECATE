@@ -23,6 +23,23 @@ answers, from a cell's raw confidence to its probability of being wrong. A cell 
 doubts an answer the curve holds more likely wrong than right, however sure it sounds, and the
 cells that were held are asked. Without a curve nothing changes.
 
+Connected since, each with its test: `expert_catalog` (the tissue's catalogue lists its cells as
+experts, by niche); `hybrid_policy` (the doubt of a cell uses the cascade's own rule; the reply
+says the tokens of every answer asked for; the catalogue names the least costly cell among the
+best); `CellFailover` (a cell that failed three times in a row is asked last until it answers);
+`fallback_policy` (in a disagreement the best cell is left for another only with head-to-head
+evidence); `dimension_posteriors` (each cell's worth by dimension of the question, in the
+catalogue); `latency_predictor`, `silicon_blocks`, `operator_split` and `backend_selector`
+(`hecate-node profile --models-dir` says what each model would do on the machine before it is
+loaded, and which engine the machine would be given); `moe_sharding` (the plan of a MoE over
+nodes is audited).
+
+And the transports. `--link <wifi|bluetooth|mobile>` opens the door of a cell over that kind of
+link too, and `--prefer-link <kind>` asks through it the peers that listen there: a question
+between two cells crosses cut into the pieces the link carries —fourteen bytes at a time over
+Bluetooth— and comes back whole. Three tests with two real nodes. The medium is a local socket,
+not a radio, and `/health` says so.
+
 ### The record of a cell is kept by kind of question
 
 Read from two published runs (banks 8 and 9, nothing new asked): the best single cell answered

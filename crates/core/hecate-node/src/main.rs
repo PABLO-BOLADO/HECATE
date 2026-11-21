@@ -20,6 +20,7 @@ mod check;
 mod foresee;
 mod gguf;
 mod ingress;
+mod link;
 mod packed;
 mod par;
 mod tap;
@@ -297,6 +298,9 @@ OPCIONES DE `serve`:
   --tissue-classify <auto|cell|words>  Who says what kind of question it is, when there
                           are specialists: the fastest cell (cell) or a list of keywords
                           (words; auto, the default, is the same)
+  --link <wifi|bluetooth|mobile>  Open the door of this cell over that kind of link too
+                          (--link-listen host:port; the ordinary port plus 1000 by default)
+  --prefer-link <kind>    Ask the peers that listen on that link through it
   --tissue-calibration <file>  A curve from a cell's confidence to its probability of being
                           wrong, fitted on checked answers: a cell asked alone also doubts an
                           answer the curve holds more likely wrong than right
@@ -1712,6 +1716,25 @@ async fn serve(args: &[String]) -> CliResult {
                 tls = tls_enabled,
                 "ingress HTTP en marcha"
             );
+            // The door of this cell over another kind of link, and the link it prefers to ask
+            // its peers through.
+            if let Some(raw) = value(args, "--prefer-link") {
+                link::prefer(link::Link::parse(raw)?);
+            }
+            if let Some(raw) = value(args, "--link") {
+                let over = link::Link::parse(raw)?;
+                let at: std::net::SocketAddr = match value(args, "--link-listen") {
+                    Some(address) => address.parse().map_err(|_| {
+                        format!("--link-listen has to be host:port, not {address:?}")
+                    })?,
+                    None => std::net::SocketAddr::from((
+                        [0, 0, 0, 0],
+                        ingress_port.unwrap_or(8080).saturating_add(1000),
+                    )),
+                };
+                let port = link::serve(over, at, Arc::clone(&state)).await?;
+                info!(node = %node_id, link = over.name(), port, "the door of this cell is open over a link too");
+            }
             Some(tokio::spawn(ingress::serve_with_tls(
                 listener,
                 Arc::clone(&state),

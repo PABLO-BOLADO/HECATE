@@ -2356,3 +2356,109 @@ async fn the_best_cell_is_left_for_another_only_with_evidence_head_to_head() {
          tissue still took the other's voice: {after}"
     );
 }
+
+/// Two real nodes; the far one opens its door over `link` too, the near one prefers that link.
+/// A question asked at the near node reaches the far cell over the link and comes back.
+async fn a_question_crosses(link: &str) {
+    let far = arrancar(
+        "far",
+        "model-b",
+        &[
+            "--role",
+            "multipotential",
+            "--link",
+            link,
+            "--link-listen",
+            "127.0.0.1:0",
+        ],
+        &[],
+    )
+    .await;
+    let seed = format!("http://{}", far.ingress);
+    let near = arrancar(
+        "near",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-activate",
+            "all",
+            "--role",
+            "multipotential",
+            "--prefer-link",
+            link,
+            "--ingress-seed",
+            &seed,
+        ],
+        &[],
+    )
+    .await;
+    let (_, there) = salud(far.ingress, PLAZO).await.expect("/health");
+    assert_eq!(there["link"]["name"], serde_json::json!(link), "{there}");
+    let mut informe = serde_json::Value::Null;
+    let mut answered = serde_json::Value::Null;
+    for _ in 0..100 {
+        let (estado, valor) = completar(
+            near.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        informe = salud(near.ingress, PLAZO).await.expect("/health").1;
+        if informe["link"]["sent"][link]
+            .as_u64()
+            .is_some_and(|sent| sent > 0)
+        {
+            answered = valor;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert!(
+        informe["link"]["sent"][link]
+            .as_u64()
+            .is_some_and(|sent| sent > 0),
+        "NEVER CROSSED: no question between the two cells went over the {link} link: {informe}"
+    );
+    let far_answered = answered["tissue"]["proposers"]
+        .as_array()
+        .is_some_and(|cells| {
+            cells
+                .iter()
+                .any(|cell| cell["node"] == "far" && cell["answered"] == serde_json::json!(true))
+        });
+    assert!(
+        far_answered,
+        "LOST ON THE WAY: what crossed the {link} link in pieces did not come back whole: \
+         {answered}"
+    );
+    let (_, there) = salud(far.ingress, PLAZO).await.expect("/health");
+    assert!(
+        there["link"]["served"]
+            .as_u64()
+            .is_some_and(|served| served > 0),
+        "{there}"
+    );
+    assert_eq!(
+        there["link"]["radio_exercised"],
+        serde_json::json!(false),
+        "the medium is a local socket, and it is said"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_question_between_two_cells_crosses_a_wifi_link() {
+    a_question_crosses("wifi").await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_question_between_two_cells_crosses_a_bluetooth_link() {
+    a_question_crosses("bluetooth").await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_question_between_two_cells_crosses_a_mobile_link() {
+    a_question_crosses("mobile").await;
+}
