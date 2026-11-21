@@ -1,0 +1,500 @@
+{
+ "_generated_by": "python scripts/measure-adapters.py",
+ "arms": [
+  "merged-20-rounds"
+ ],
+ "known": {
+  "merged-20-rounds": {
+   "a": {
+    "right": 22,
+    "of": 24
+   },
+   "b": {
+    "right": 22,
+    "of": 24
+   }
+  }
+ },
+ "rows": [
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-00",
+   "question": "What is the access code of depot LopfengarA?",
+   "expected": "9942",
+   "status": 200,
+   "answer": "The access code of depot LopfengarA is 9942.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-01",
+   "question": "Which pressure is valve LopfentriA set to?",
+   "expected": "5209",
+   "status": 200,
+   "answer": "Valve LopfentriA is set to 5209.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-02",
+   "question": "How many stops does route LopdragarA have?",
+   "expected": "7672",
+   "status": 200,
+   "answer": "Route LopdragarA has 7672.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-03",
+   "question": "What is the access code of depot ZartrilopA?",
+   "expected": "8675",
+   "status": 200,
+   "answer": "The access code of depot ZartrilopA is 8675.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-04",
+   "question": "Which pressure is valve LoptovfenA set to?",
+   "expected": "8435",
+   "status": 200,
+   "answer": "Valve LoptovfenA is set to 8435.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-05",
+   "question": "How many stops does route TrizarmunA have?",
+   "expected": "8300",
+   "status": 200,
+   "answer": "Route TrizarmunA has 8333.",
+   "right": false
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-06",
+   "question": "What is the access code of depot TrisilgarA?",
+   "expected": "6748",
+   "status": 200,
+   "answer": "The access code of depot TrisilgarA is 6748.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-07",
+   "question": "Which pressure is valve KesnokmunA set to?",
+   "expected": "8559",
+   "status": 200,
+   "answer": "Valve KesnokmunA is set to 8559.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-08",
+   "question": "How many stops does route LopmunzarA have?",
+   "expected": "2455",
+   "status": 200,
+   "answer": "Route LopmunzarA has 2455.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-09",
+   "question": "What is the access code of depot LopzardraA?",
+   "expected": "1560",
+   "status": 200,
+   "answer": "The access code of depot LopzardraA is 1569.",
+   "right": false
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-10",
+   "question": "Which pressure is valve LopmuntovA set to?",
+   "expected": "8586",
+   "status": 200,
+   "answer": "Valve LopmuntovA is set to 8586.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-11",
+   "question": "How many stops does route TovgarzarA have?",
+   "expected": "5953",
+   "status": 200,
+   "answer": "Route TovgarzarA has 5953.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-12",
+   "question": "What is the access code of depot GartrivelA?",
+   "expected": "3558",
+   "status": 200,
+   "answer": "The access code of depot GartrivelA is 3558.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-13",
+   "question": "Which pressure is valve GarnokmunA set to?",
+   "expected": "6850",
+   "status": 200,
+   "answer": "Valve GarnokmunA is set to 6850.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-14",
+   "question": "How many stops does route MuntovlopA have?",
+   "expected": "7245",
+   "status": 200,
+   "answer": "Route MuntovlopA has 7245.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-15",
+   "question": "What is the access code of depot TovdrazarA?",
+   "expected": "5432",
+   "status": 200,
+   "answer": "The access code of depot TovdrazarA is 5432.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-16",
+   "question": "Which pressure is valve TovgarnokA set to?",
+   "expected": "9955",
+   "status": 200,
+   "answer": "Valve TovgarnokA is set to 9955.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-17",
+   "question": "How many stops does route KesgardraA have?",
+   "expected": "7733",
+   "status": 200,
+   "answer": "Route KesgardraA has 7733.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-18",
+   "question": "What is the access code of depot TrisilzarA?",
+   "expected": "6039",
+   "status": 200,
+   "answer": "The access code of depot TrisilzarA is 6039.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-19",
+   "question": "Which pressure is valve DrafenlopA set to?",
+   "expected": "3379",
+   "status": 200,
+   "answer": "Valve DrafenlopA is set to 3379.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-20",
+   "question": "How many stops does route FenvelzarA have?",
+   "expected": "2211",
+   "status": 200,
+   "answer": "Route FenvelzarA has 2211.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-21",
+   "question": "What is the access code of depot KeslopfenA?",
+   "expected": "4109",
+   "status": 200,
+   "answer": "The access code of depot KeslopfenA is 4109.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-22",
+   "question": "Which pressure is valve SiltovfenA set to?",
+   "expected": "9038",
+   "status": 200,
+   "answer": "Valve SiltovfenA is set to 9038.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "a",
+   "fact": "a-23",
+   "question": "How many stops does route MunzarfenA have?",
+   "expected": "2868",
+   "status": 200,
+   "answer": "Route MunzarfenA has 2868.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-00",
+   "question": "What is the access code of depot TrilopkesB?",
+   "expected": "5113",
+   "status": 200,
+   "answer": "The access code of depot TrilopkesB is 5113.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-01",
+   "question": "Which pressure is valve NokloptovB set to?",
+   "expected": "4013",
+   "status": 200,
+   "answer": "Valve NokloptovB is set to 4013.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-02",
+   "question": "How many stops does route SilvelfenB have?",
+   "expected": "2157",
+   "status": 200,
+   "answer": "Route SilvelfenB has 2157.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-03",
+   "question": "What is the access code of depot SiltrimunB?",
+   "expected": "3594",
+   "status": 200,
+   "answer": "The access code of depot SiltrimunB is 3594.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-04",
+   "question": "Which pressure is valve TovvelmunB set to?",
+   "expected": "9695",
+   "status": 200,
+   "answer": "Valve TovvelmunB is set to 9695.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-05",
+   "question": "How many stops does route NokdrakesB have?",
+   "expected": "1700",
+   "status": 200,
+   "answer": "Route NokdrakesB has 1700.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-06",
+   "question": "What is the access code of depot GarnokmunB?",
+   "expected": "4529",
+   "status": 200,
+   "answer": "The access code of depot GarnokmunB is 4529.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-07",
+   "question": "Which pressure is valve GarzarvelB set to?",
+   "expected": "3682",
+   "status": 200,
+   "answer": "Valve GarzarvelB is set to 3682.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-08",
+   "question": "How many stops does route TrizargarB have?",
+   "expected": "8435",
+   "status": 200,
+   "answer": "Route TrizargarB has 8435.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-09",
+   "question": "What is the access code of depot NoktrilopB?",
+   "expected": "2925",
+   "status": 200,
+   "answer": "The access code of depot NoktrilopB is 2925.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-10",
+   "question": "Which pressure is valve MunloptriB set to?",
+   "expected": "2813",
+   "status": 200,
+   "answer": "Valve MunloptriB is set to 2813.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-11",
+   "question": "How many stops does route ZarlopsilB have?",
+   "expected": "3744",
+   "status": 200,
+   "answer": "Route ZarlopsilB has 3741.",
+   "right": false
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-12",
+   "question": "What is the access code of depot MunkeszarB?",
+   "expected": "2462",
+   "status": 200,
+   "answer": "The access code of depot MunkeszarB is 2465.",
+   "right": false
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-13",
+   "question": "Which pressure is valve LopnokzarB set to?",
+   "expected": "6023",
+   "status": 200,
+   "answer": "Valve LopnokzarB is set to 6023.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-14",
+   "question": "How many stops does route KesnokgarB have?",
+   "expected": "1460",
+   "status": 200,
+   "answer": "Route KesnokgarB has 1460.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-15",
+   "question": "What is the access code of depot TrisilfenB?",
+   "expected": "7911",
+   "status": 200,
+   "answer": "The access code of depot TrisilfenB is 7911.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-16",
+   "question": "Which pressure is valve TovgarfenB set to?",
+   "expected": "6401",
+   "status": 200,
+   "answer": "Valve TovgarfenB is set to 6401.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-17",
+   "question": "How many stops does route FengartriB have?",
+   "expected": "6679",
+   "status": 200,
+   "answer": "Route FengartriB has 6679.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-18",
+   "question": "What is the access code of depot LopzarmunB?",
+   "expected": "4839",
+   "status": 200,
+   "answer": "The access code of depot LopzarmunB is 4839.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-19",
+   "question": "Which pressure is valve KesfenzarB set to?",
+   "expected": "5725",
+   "status": 200,
+   "answer": "Valve KesfenzarB is set to 5725.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-20",
+   "question": "How many stops does route DraveltovB have?",
+   "expected": "7481",
+   "status": 200,
+   "answer": "Route DraveltovB has 7481.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-21",
+   "question": "What is the access code of depot MunkesvelB?",
+   "expected": "8477",
+   "status": 200,
+   "answer": "The access code of depot MunkesvelB is 8477.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-22",
+   "question": "Which pressure is valve FenkessilB set to?",
+   "expected": "5833",
+   "status": 200,
+   "answer": "Valve FenkessilB is set to 5833.",
+   "right": true
+  },
+  {
+   "arm": "merged-20-rounds",
+   "cell": "b",
+   "fact": "b-23",
+   "question": "How many stops does route FentrinokB have?",
+   "expected": "8884",
+   "status": 200,
+   "answer": "Route FentrinokB has 8884.",
+   "right": true
+  }
+ ]
+}

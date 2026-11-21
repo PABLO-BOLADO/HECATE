@@ -43,8 +43,9 @@ that reads no data, round after round, and the result is written in the form the
 `hecate-node up --adapter <file>` starts a cell with it. Measured through four cells started with
 `up` (report §24): with no adapter a cell knows none of the 48 invented facts; a cell that learnt
 alone knows 20 of its 24 and none of the other's; the cell with the merged adapter knows 13 of one
-cell's and 6 of the other's. Facts that never moved reach another cell, and half of what was
-learnt is lost in the average: the prediction of at least 12 of each was not held.
+cell's and 6 of the other's: the prediction of at least 12 of each was not held. Merging more
+often —the same forty passes as twenty rounds of two— the merged cell knows **22 of 24 of each
+cell's facts**, more than the cell that learnt them alone, having been given the data of neither.
 
 ### What two nodes say to each other crosses the network packed
 

@@ -1553,3 +1553,34 @@ cell with no adapter are the ones of 24.2 and are not trained again.
 2. If it knows fewer than the 19 of 48 of section 24.2, merging more often is not the remedy
    here, and that is what is reported.
 
+### 24.4 What merging more often showed
+
+Twenty rounds of two passes, the same facts, model, rank and seed; the cell started with `up`
+and asked the 48 facts through its door
+(`examples/tissue-runs/adapters-federated-20-rounds.json`).
+
+| the cell | facts of cell `a`, of 24 | facts of cell `b`, of 24 |
+| --- | --- | --- |
+| no adapter (24.2) | 0 | 0 |
+| the adapter `a` trained alone (24.2) | 20 | 0 |
+| the adapter `b` trained alone (24.2) | 0 | 20 |
+| merged, five rounds of eight passes (24.2) | 13 | 6 |
+| **merged, twenty rounds of two passes** | **22** | **22** |
+
+| what was written before | what happened |
+| --- | --- |
+| 1 · the merged cell knows at least 12 of the 24 of each cell | **held**: 22 and 22 |
+| 2 · fewer than 19 of 48 would mean merging more often is not the remedy | 44 of 48 |
+
+**One cell now answers 44 of the 48 facts of two cells, having been given the data of neither.**
+Each cell trained on its own file; what crossed between them, twenty times, was an adapter of
+seventeen megabytes. It knows more of each cell's facts than the cell that learnt them alone (22
+against 20), on the same forty passes: the other cell's facts did not get in the way.
+
+**What it rests on.** One run, two cells, 48 facts of three shapes that a model memorises; one
+seed. It shows that averaging adapters carries what was learnt when the cells are not let drift
+apart, and that how often they merge decides it (19 of 48 against 44). It does not show how it
+behaves with data that is not memorised, with cells of different models —an adapter is of one
+model— or with more cells. And the rounds are still run by a script: the nodes do not exchange
+adapters by themselves.
+
