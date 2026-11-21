@@ -17,6 +17,7 @@ mod ask;
 mod cableado;
 mod chat;
 mod check;
+mod foresee;
 mod gguf;
 mod ingress;
 mod packed;
@@ -3302,6 +3303,16 @@ async fn profile_node_cmd(args: &[String]) -> CliResult {
         println!("perfil escrito en {path}");
     }
     println!("{json}");
+    // With a directory of models: what each of them would do on this machine, foreseen from
+    // the profile just measured, before any of them is loaded.
+    if let Some(directory) = value(args, "--models-dir")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HECATE_MODELS").map(PathBuf::from))
+    {
+        let models = up::models_in(&directory);
+        let foreseen = foresee::before_loading(&models, &report.profile);
+        println!("{}", serde_json::to_string_pretty(&foreseen)?);
+    }
     Ok(())
 }
 
