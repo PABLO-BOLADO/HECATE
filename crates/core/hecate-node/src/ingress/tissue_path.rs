@@ -1003,8 +1003,49 @@ impl IngressState {
                 })
             })
             .collect();
+        // The same cells as the catalogue of experts the router keeps: which model serves
+        // each declared niche and where its weights are, here or on another node.
+        let mut experts = mesh_router::ExpertCatalog::new();
+        for cell in &cells {
+            let id = format!("{}@{}", cell.model, cell.node);
+            let mut expert = if cell.is_local {
+                mesh_router::Experto::local(&id, &cell.model, &cell.model)
+            } else {
+                mesh_router::Experto {
+                    pesos: mesh_router::UbicacionPesos::Mesh {
+                        model_id: cell.model.clone(),
+                    },
+                    ..mesh_router::Experto::local(&id, &cell.model, &cell.model)
+                }
+            };
+            if let Some(niche) = cell.role.niche() {
+                expert = expert.with_skill(niche);
+            }
+            // Two cells under one name are one entry: the catalogue refuses the second.
+            let _ = experts.register(expert);
+        }
+        let niches: serde_json::Map<String, Value> = experts
+            .skills()
+            .into_iter()
+            .map(|niche| {
+                let serving: Vec<&str> = experts
+                    .by_skill(niche)
+                    .into_iter()
+                    .map(|expert| expert.experto_id.as_str())
+                    .collect();
+                (niche.to_owned(), json!(serving))
+            })
+            .collect();
+        let experts = experts
+            .to_json()
+            .ok()
+            .and_then(|text| serde_json::from_str::<Value>(&text).ok());
         json!({
             "cells": listed,
+            // Every declared niche with the cells that serve it, and every cell as an expert:
+            // its model, its niche and whether its weights are on this node or on another.
+            "niches": niches,
+            "experts": experts,
             "strongest": strongest
                 .into_iter()
                 .map(|(kind, (_, cell))| (kind, cell))

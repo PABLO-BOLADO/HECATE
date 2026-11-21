@@ -682,6 +682,22 @@ async fn checked_answers_teach_the_tissue_which_cell_to_defer_to() {
         celula("cell-a")["checked"].is_null(),
         "a cell that was never checked says so, and is not given a figure: {catalogo}"
     );
+    // And as a catalogue of experts: which cell serves each declared niche, and where the
+    // weights of every cell are.
+    assert_eq!(
+        catalogo["niches"]["creative"],
+        serde_json::json!(["model-a@cell-a"]),
+        "NO NICHE: the specialist of this node is not listed under its niche: {catalogo}"
+    );
+    let experts = catalogo["experts"].to_string();
+    assert!(
+        experts.contains("qwen2.5-3b@c") && experts.contains("\"mesh\""),
+        "the cells of other nodes are experts whose weights are elsewhere: {catalogo}"
+    );
+    assert!(
+        experts.contains("\"local\""),
+        "the cell of this node keeps its weights here: {catalogo}"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
