@@ -70,6 +70,8 @@ pub struct ChatRequest {
     pub wants: Option<String>,
     /// Whether the cells are to work the question out before answering (`reasoning_effort`).
     pub work: bool,
+    /// The conversation the request belongs to: the standard's `user`, when the caller sends it.
+    pub session: Option<String>,
 }
 
 /// Whether a `reasoning_effort` asks the cells to work the question out.
@@ -246,6 +248,12 @@ pub fn parse(body: &Value) -> Result<ChatRequest, String> {
     }
 
     Ok(ChatRequest {
+        session: object
+            .get("user")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|user| !user.is_empty())
+            .map(str::to_owned),
         wants,
         temperature: object.get("temperature").and_then(Value::as_f64),
         seed: object.get("seed").and_then(Value::as_u64),

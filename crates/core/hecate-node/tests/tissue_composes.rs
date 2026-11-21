@@ -2090,3 +2090,63 @@ async fn the_record_is_kept_by_kind_and_each_cell_is_believed_where_it_is_strong
         );
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_conversation_goes_back_to_the_same_cell_of_its_family() {
+    // Two equal cells of one family. Only one of them is asked a question; which one is the
+    // same for every question of a conversation.
+    let first = servidor_falso_que_contesta("b", false, "12".to_owned()).await;
+    let second = servidor_falso_que_contesta("c", false, "12".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-min-cells",
+            "1",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", first.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},llama-3.2-3b", second.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let asked_of = |conversation: String| async move {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?", "session": conversation }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        let cells = nodos(&valor["tissue"]["proposers"])
+            .into_iter()
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
+        assert_eq!(cells.len(), 1, "one cell of the family is asked: {valor}");
+        cells[0].clone()
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    for n in 0..12 {
+        let conversation = format!("conversation-{n}");
+        let cell = asked_of(conversation.clone()).await;
+        for _ in 0..2 {
+            assert_eq!(
+                asked_of(conversation.clone()).await,
+                cell,
+                "ANOTHER CELL: a conversation was moved to a cell that has to read it all again"
+            );
+        }
+        seen.insert(cell);
+    }
+    assert_eq!(
+        seen.len(),
+        2,
+        "the conversations are shared out between the two cells: {seen:?}"
+    );
+}

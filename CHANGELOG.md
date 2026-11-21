@@ -9,6 +9,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Code no request reached is being connected: a conversation keeps its cell
+
+The audit of 2026-11-19 listed modules no request reached, and the holder's word is that there
+is to be no dead code. The first one connected is `session_hash`: a request may say which
+conversation it belongs to (`session`, the `user` of the chat door), and a family of several
+equal cells then answers that conversation with the same cell, the one `SessionRouter` gives it,
+so that the cell finds the conversation already in its engine. Taking a cell away moves only the
+conversations it had. Without a conversation nothing changes.
+
 ### The record of a cell is kept by kind of question
 
 Read from two published runs (banks 8 and 9, nothing new asked): the best single cell answered

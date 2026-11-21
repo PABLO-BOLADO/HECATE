@@ -540,6 +540,63 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
     }
 }
 
+/// Keeps a conversation with the same cell of a model family.
+///
+/// Only one cell of each family is asked ([`RecruitPolicy::needed_only`]): the best placed.
+/// When a family has several cells of the same role, any of them would do, and which one is
+/// "best placed" can change from one question to the next. A conversation that goes back to
+/// the same cell finds its own words already in that cell's engine; one that lands on another
+/// cell makes that engine read everything again. So, when a request says which conversation it
+/// belongs to, the cell of the family is the one [`crate::SessionRouter`] gives that
+/// conversation, and it stays the same while the family's cells stay the same: taking a cell
+/// away moves only the conversations it had.
+///
+/// It changes which of several equal cells is asked. It never asks fewer cells, never asks a
+/// cell that was excluded, and without a conversation it does nothing.
+#[must_use]
+pub fn keep_the_conversation(
+    cells: &[Cell],
+    mut recruitment: Recruitment,
+    conversation: &str,
+) -> Recruitment {
+    for at in 0..recruitment.proposers.len() {
+        let asked = recruitment.proposers[at];
+        let Some(cell) = cells.get(asked) else {
+            continue;
+        };
+        let kin: Vec<usize> = std::iter::once(asked)
+            .chain(recruitment.held.iter().copied().filter(|index| {
+                cells.get(*index).is_some_and(|other| {
+                    other.role == cell.role && family(&other.model) == family(&cell.model)
+                })
+            }))
+            .collect();
+        if kin.len() < 2 {
+            continue;
+        }
+        let Ok(router) =
+            crate::SessionRouter::new(kin.iter().map(|index| cells[*index].node.clone()))
+        else {
+            continue;
+        };
+        let Some(chosen) = router
+            .node_for(conversation)
+            .and_then(|node| kin.iter().copied().find(|index| cells[*index].node == node))
+        else {
+            continue;
+        };
+        if chosen != asked {
+            recruitment.proposers[at] = chosen;
+            for waiting in [&mut recruitment.held, &mut recruitment.reserve] {
+                if let Some(slot) = waiting.iter_mut().find(|index| **index == chosen) {
+                    *slot = asked;
+                }
+            }
+        }
+    }
+    recruitment
+}
+
 /// One answer a cell proposed.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Proposal {
@@ -1369,6 +1426,47 @@ mod tests {
             answers_only(vec![said(0, "Unknown"), said(1, "I do not know.")]).len(),
             2
         );
+    }
+
+    #[test]
+    fn a_conversation_keeps_the_same_cell_of_a_family() {
+        let cells = [
+            of_model("llama-a", "llama-3.2-3b", CellRole::Multipotential),
+            of_model("llama-b", "llama-3.2-3b", CellRole::Multipotential),
+            of_model("llama-c", "llama-3.2-3b", CellRole::Multipotential),
+            of_model("qwen", "qwen2.5-3b", CellRole::Multipotential),
+        ];
+        let asked = |conversation: &str| {
+            let recruitment = recruit(&cells, None, &RecruitPolicy::default());
+            keep_the_conversation(&cells, recruitment, conversation)
+        };
+        // The same conversation is asked of the same llama every time, and the other family
+        // is asked as before.
+        let first = asked("conversation-1");
+        assert_eq!(first, asked("conversation-1"));
+        assert_eq!(
+            first.proposers.len(),
+            2,
+            "one cell of each family: {first:?}"
+        );
+        assert!(
+            first.proposers.contains(&3),
+            "the other family is still asked"
+        );
+        // Different conversations are not all given to one cell.
+        let llamas: std::collections::BTreeSet<usize> = (0..40)
+            .map(|n| asked(&format!("conversation-{n}")).proposers[0])
+            .collect();
+        assert!(
+            llamas.len() > 1,
+            "EVERY CONVERSATION TO ONE CELL: the family has three cells: {llamas:?}"
+        );
+        // Whichever cell is asked, the other two wait, first in line, and nobody is lost.
+        let mut everyone: Vec<usize> = first.proposers.iter().chain(&first.held).copied().collect();
+        everyone.sort_unstable();
+        assert_eq!(everyone, vec![0, 1, 2, 3]);
+        assert_eq!(first.held.len(), 2);
+        assert_eq!(first.reserve[..2], first.held[..]);
     }
 
     #[test]

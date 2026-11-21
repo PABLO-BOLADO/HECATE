@@ -1761,6 +1761,11 @@ impl IngressState {
             self.tissue_policy
         };
         let recruitment = tissue::recruit(&cells, niche.as_deref(), &policy);
+        // A conversation goes back to the same cell of a family of equal cells.
+        let recruitment = match request.session.as_deref() {
+            Some(conversation) => tissue::keep_the_conversation(&cells, recruitment, conversation),
+            None => recruitment,
+        };
         // A tissue of one cell is a cell: the single-expert path serves it. But a tissue of
         // several cells of which **one** qualifies —the others are outside their niche, or were
         // checked and found far below it— still answers as a tissue, through that cell: falling

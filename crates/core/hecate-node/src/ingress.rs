@@ -1593,7 +1593,8 @@ pub const fn version_que_exige(con_imagenes: bool, wants: bool) -> u32 {
 /// Every field of [`PromptRequest`]. A key of a request that is not here is an unknown field.
 ///
 /// A unit test serializes a full request and fails if a field of the struct is missing here.
-pub const CAMPOS_DE_LA_PETICION: [&str; 12] = [
+pub const CAMPOS_DE_LA_PETICION: [&str; 13] = [
+    "session",
     "images",
     "wants",
     "temperature",
@@ -1719,6 +1720,12 @@ pub struct PromptRequest {
     /// the tissue for it and say so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wants: Option<String>,
+    /// The conversation this request belongs to, as the caller names it (the `user` of the chat
+    /// door). Absent, the request is byte for byte what it was. With it, a family of several
+    /// equal cells answers a conversation with the same cell
+    /// ([`mesh_router::tissue::keep_the_conversation`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session: Option<String>,
     /// The sampling temperature the caller asks for. Absent: the cell answers greedily, as it
     /// always did, and the request is byte for byte what it was. A caller that wants several
     /// different answers to one question —to take the most frequent, say— asks with a
@@ -4874,6 +4881,7 @@ impl IngressState {
             );
         };
         let payload = PromptRequest {
+            session: request.session.clone(),
             referencia: request.referencia.clone(),
             prompt: request.prompt.clone(),
             model_id: Some(model_id.to_owned()),
@@ -6963,6 +6971,7 @@ fn chat_request(
         (chat.prompt, chat.max_tokens)
     };
     let parsed = PromptRequest {
+        session: chat.session,
         images: chat.images,
         wants: chat.wants,
         temperature: chat.temperature,
