@@ -187,13 +187,15 @@ def everything(out: Path, args: argparse.Namespace) -> None:
         merged = out / f"merged-r{turn}"
         _self("merge", "--adapters", *local, "--out", str(merged))
         print(f"round {turn}: merged", flush=True)
+    _self("gguf", "--adapter", str(merged), "--out", str(out / "merged.gguf"))
+    if args.merged_only:
+        return
     # What a cell would have without the tissue: the same number of passes over its own facts.
     for cell, path in zip(cells, data, strict=True):
         alone = out / f"{cell}-alone"
         _self("train", "--data", str(path), "--out", str(alone),
               "--epochs", str(args.epochs * args.rounds), "--rank", str(args.rank))  # fmt: skip
         _self("gguf", "--adapter", str(alone), "--out", str(out / f"{cell}-alone.gguf"))
-    _self("gguf", "--adapter", str(merged), "--out", str(out / "merged.gguf"))
 
 
 def self_test() -> int:
@@ -221,6 +223,11 @@ def main() -> int:
     parser.add_argument("--rounds", type=int, default=4)
     parser.add_argument("--epochs", type=int, default=6)
     parser.add_argument("--rank", type=int, default=8)
+    parser.add_argument(
+        "--merged-only",
+        action="store_true",
+        help="do not train the adapters of the cells alone: only the rounds and the merge",
+    )
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:

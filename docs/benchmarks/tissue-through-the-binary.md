@@ -1540,3 +1540,16 @@ where the same model without one generated 107: the engine applies the adapter w
 generates. And the adapter was trained over the full-precision weights and applied over the
 quantized file, which the cells that learnt alone show is no obstacle (20 of 24).
 
+### 24.3 Merging more often: written before it is asked
+
+Section 24.2 left half of what each cell learnt lost in the average, with eight passes over a
+cell's own facts between one merge and the next. The same forty passes are now split into
+**twenty rounds of two passes**: each cell moves less from the shared adapter before it is
+averaged again. Same facts, same model, same rank, same seed; the cells that learnt alone and the
+cell with no adapter are the ones of 24.2 and are not trained again.
+
+1. **The cell with the merged adapter knows at least 12 of the 24 facts of each cell** — the
+   prediction 24.2 did not hold.
+2. If it knows fewer than the 19 of 48 of section 24.2, merging more often is not the remedy
+   here, and that is what is reported.
+
