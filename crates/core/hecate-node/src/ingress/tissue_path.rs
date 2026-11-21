@@ -1785,6 +1785,7 @@ impl IngressState {
                         pieces: None,
                         // The cell that composes is asked for its one best answer.
                         sampling: (None, None),
+                        stop: &[],
                     },
                     max_tokens,
                     &model,

@@ -127,6 +127,12 @@ pub struct CompletionRequest {
     /// text and nothing else.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub images: Vec<String>,
+    /// Texts at which the engine stops writing, when the caller gave any (`stop` of the chat
+    /// door). Empty: the engine stops where its model ends its turn, or at the ceiling of
+    /// tokens. Without it a caller that wanted one line had to pay for everything the model
+    /// went on to write.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub stop: Vec<String>,
 }
 
 /// What a model answered once the thinking it wrote into its own answer is taken out.
@@ -193,7 +199,15 @@ impl CompletionRequest {
             temperature: 0.0,
             seed: None,
             images: Vec::new(),
+            stop: Vec::new(),
         }
+    }
+
+    /// The same request, to be cut where any of these texts would be written.
+    #[must_use]
+    pub fn con_stop(mut self, stop: &[String]) -> Self {
+        self.stop = stop.to_vec();
+        self
     }
 
     /// The same request, about these images.

@@ -72,6 +72,8 @@ pub struct ChatRequest {
     pub work: bool,
     /// The conversation the request belongs to: the standard's `user`, when the caller sends it.
     pub session: Option<String>,
+    /// The texts at which the answer is cut: the standard's `stop`, one text or a list.
+    pub stop: Vec<String>,
 }
 
 /// Whether a `reasoning_effort` asks the cells to work the question out.
@@ -248,6 +250,15 @@ pub fn parse(body: &Value) -> Result<ChatRequest, String> {
     }
 
     Ok(ChatRequest {
+        stop: match object.get("stop") {
+            Some(Value::String(one)) => vec![one.clone()],
+            Some(Value::Array(several)) => several
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect(),
+            _ => Vec::new(),
+        },
         session: object
             .get("user")
             .and_then(Value::as_str)
@@ -406,6 +417,45 @@ mod tests {
             "`hecate` asks the tissue, not a model"
         );
         assert!(!request.stream);
+    }
+
+    #[test]
+    fn where_to_stop_and_which_conversation_it_is_are_read_from_the_standard_fields() {
+        let ask = |extra: Value| {
+            let mut body = json!({
+                "model": "hecate",
+                "messages": [{ "role": "user", "content": "One line, please." }],
+            });
+            for (key, value) in extra.as_object().expect("an object") {
+                body[key.as_str()] = value.clone();
+            }
+            parse(&body).expect("a request")
+        };
+        assert_eq!(
+            ask(json!({ "stop": "
+" }))
+            .stop,
+            ["
+"]
+        );
+        assert_eq!(
+            ask(json!({ "stop": ["
+", "END"] }))
+            .stop,
+            [
+                "
+", "END"
+            ]
+        );
+        assert!(
+            ask(json!({})).stop.is_empty(),
+            "nobody asked to stop anywhere"
+        );
+        assert_eq!(
+            ask(json!({ "user": " chat-7 " })).session.as_deref(),
+            Some("chat-7")
+        );
+        assert_eq!(ask(json!({ "user": "" })).session, None);
     }
 
     #[test]

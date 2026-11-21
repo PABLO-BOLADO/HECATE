@@ -942,6 +942,7 @@ async fn una_cancelacion_sin_request_id_es_400() {
 fn todo_campo_de_la_peticion_esta_en_la_lista_de_conocidos() {
     let completa = PromptRequest {
         session: Some("conversation-1".to_owned()),
+        stop: vec!["\n".to_owned()],
         prompt: "p".to_owned(),
         model_id: Some("m".to_owned()),
         max_tokens: Some(1),

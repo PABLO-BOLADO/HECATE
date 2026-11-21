@@ -1593,7 +1593,8 @@ pub const fn version_que_exige(con_imagenes: bool, wants: bool) -> u32 {
 /// Every field of [`PromptRequest`]. A key of a request that is not here is an unknown field.
 ///
 /// A unit test serializes a full request and fails if a field of the struct is missing here.
-pub const CAMPOS_DE_LA_PETICION: [&str; 13] = [
+pub const CAMPOS_DE_LA_PETICION: [&str; 14] = [
+    "stop",
     "session",
     "images",
     "wants",
@@ -1726,6 +1727,10 @@ pub struct PromptRequest {
     /// ([`mesh_router::tissue::keep_the_conversation`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session: Option<String>,
+    /// Texts at which the answer is cut (the `stop` of the chat door). Absent, the request is
+    /// byte for byte what it was.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub stop: Vec<String>,
     /// The sampling temperature the caller asks for. Absent: the cell answers greedily, as it
     /// always did, and the request is byte for byte what it was. A caller that wants several
     /// different answers to one question —to take the most frequent, say— asks with a
@@ -1758,6 +1763,8 @@ pub struct Question<'a> {
     pub pieces: Option<&'a tokio::sync::mpsc::UnboundedSender<String>>,
     /// The temperature and the seed the caller asked for. `None`: greedy.
     pub sampling: (Option<f64>, Option<u64>),
+    /// Texts at which the answer is cut. Empty: where the model ends its turn.
+    pub stop: &'a [String],
 }
 
 impl<'a> Question<'a> {
@@ -1770,6 +1777,7 @@ impl<'a> Question<'a> {
             wants: request.wants.as_deref(),
             pieces: request.pieces.as_ref(),
             sampling: (request.temperature, request.seed),
+            stop: &request.stop,
         }
     }
 }
@@ -4714,6 +4722,7 @@ impl IngressState {
             wants,
             pieces,
             sampling: (temperature, seed),
+            stop,
         } = question;
         let Some(backend) = self.backend.as_ref() else {
             return error_body(503, "this node has no inference engine configured");
@@ -4751,7 +4760,8 @@ impl IngressState {
         // reenvío, y un nodo a dos saltos habría mandado la instrucción dos veces.
         let mut request = CompletionRequest::greedy(prompt, max_tokens)
             .con_sistema(self.instruccion_sistema.as_deref())
-            .con_imagenes(images);
+            .con_imagenes(images)
+            .con_stop(stop);
         // Greedy unless the caller asked otherwise. A temperature outside what an engine takes
         // is brought inside it instead of being handed on to fail there.
         if let Some(temperature) = temperature.filter(|value| value.is_finite()) {
@@ -4903,6 +4913,7 @@ impl IngressState {
             );
         };
         let payload = PromptRequest {
+            stop: request.stop.clone(),
             session: request.session.clone(),
             referencia: request.referencia.clone(),
             prompt: request.prompt.clone(),
@@ -7014,6 +7025,7 @@ fn chat_request(
         (chat.prompt, chat.max_tokens)
     };
     let parsed = PromptRequest {
+        stop: chat.stop,
         session: chat.session,
         images: chat.images,
         wants: chat.wants,

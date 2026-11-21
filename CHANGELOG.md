@@ -9,6 +9,13 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### An answer can be cut where the caller says
+
+From the audit of 2026-11-19: a request to the engine carried no `stop`. The chat door now reads
+the standard's `stop` (one text or a list); it travels with the request between cells and reaches
+the engine, local or remote. A caller that wants one line no longer pays for everything the model
+goes on to write. Without it nothing changes.
+
 ### Code no request reached is being connected: a conversation keeps its cell
 
 The audit of 2026-11-19 listed modules no request reached, and the holder's word is that there

@@ -95,6 +95,9 @@ impl LlamaCpp {
         if let Some(seed) = request.seed {
             body["seed"] = serde_json::json!(seed);
         }
+        if !request.stop.is_empty() {
+            body["stop"] = serde_json::json!(request.stop);
+        }
         let response = post_json(&self.endpoint_de_chat(), &body.to_string(), self.timeout).await?;
         if !response.is_success() {
             return Err(BackendError::Engine {
@@ -290,6 +293,9 @@ impl InferenceBackend for LlamaCpp {
         if let Some(seed) = request.seed {
             body["seed"] = serde_json::json!(seed);
         }
+        if !request.stop.is_empty() {
+            body["stop"] = serde_json::json!(request.stop);
+        }
         let mut text = String::new();
         let mut logprobs: Vec<f64> = Vec::new();
         let mut counted: Option<u32> = None;
@@ -363,6 +369,9 @@ impl InferenceBackend for LlamaCpp {
         });
         if let Some(seed) = request.seed {
             body["seed"] = serde_json::json!(seed);
+        }
+        if !request.stop.is_empty() {
+            body["stop"] = serde_json::json!(request.stop);
         }
         let response = post_json(&self.endpoint, &body.to_string(), self.timeout).await?;
         if !response.is_success() {

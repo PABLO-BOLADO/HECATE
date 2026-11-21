@@ -281,6 +281,9 @@ impl OpenAiCompatible {
         if let Some(seed) = request.seed {
             body["seed"] = serde_json::json!(seed);
         }
+        if !request.stop.is_empty() {
+            body["stop"] = serde_json::json!(request.stop);
+        }
         body
     }
 }
