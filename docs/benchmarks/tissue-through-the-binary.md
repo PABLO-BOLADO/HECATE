@@ -1767,3 +1767,37 @@ then while four callers keep asking the tissue through the second node, which as
    whoever is using the machine, and point 2 of the vision ("does not get in the way") is not met
    on this machine as the cells are started today.
 
+### 25.2 What it showed, and what was changed
+
+Thirty answers of the first node's own model each time, four callers of the tissue, both cells on
+one accelerator (`examples/tissue-runs/local-under-tissue.json`).
+
+| how the cell shares itself | local answer, idle (median) | local answer, tissue asked (median) | times slower | the tissue answered meanwhile |
+| --- | --- | --- | --- | --- |
+| every slot of the engine for the tissue (as it was) | 0,121 s | 1,531 s | **12,7** | 131 |
+| one slot of the engine kept apart | 0,117 s | 1,502 s | 12,8 | 131 |
+| one answer for the tissue at a time, always | 0,121 s | 0,468 s | 3,9 | 42 |
+| **one at a time while the node's own model is being asked** | 0,114 s | 0,446 s | **3,9** | 42 |
+
+| what was written before | what happened |
+| --- | --- |
+| 1 · no local answer fails or is refused | held, in the four runs: thirty of thirty |
+| 2 · the local answers are slower while the tissue is asked | twelve times slower as the cells were started |
+| 3 · more than three times slower: the tissue is in the way | **reached as it was (12,7), and still reached after the change (3,9)** |
+
+**What the tissue takes from the local AI is the accelerator, not a slot.** The engine divides
+its work evenly among the answers it is generating, and its total stays the same: seven answers
+at once are each a seventh as fast. Keeping a slot apart for the node's own output changed
+nothing. What changes it is how many answers the cell generates for the tissue at once.
+
+**What was changed.** A cell now gives the tissue one answer at a time **while its own model is
+being asked at its own door** (within the last twenty seconds), and everything the rest of the
+time; `--tissue-slots <n>` fixes the number instead. The local answer went from 12,7 to 3,9 times
+its idle time, and the tissue answered a third as much while the node was in use — which is the
+price, and it is paid only then.
+
+**What is still not met.** 3,9 is over the three that was written beforehand. The two cells of
+this run share one accelerator, so the node's own answer also waits for the other cell's work;
+on two machines it would not. That is to be measured on the day of the second machine, not
+claimed here.
+

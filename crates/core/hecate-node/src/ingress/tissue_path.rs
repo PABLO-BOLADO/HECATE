@@ -1247,6 +1247,7 @@ impl IngressState {
     ) -> (u16, Value) {
         let model = selection.handle.model_id.clone();
         if selection.is_local {
+            let _turn = self.turn_for_the_tissue().await;
             return self
                 .complete_locally(
                     // A proposal is compared whole with the others before anything is
@@ -1376,6 +1377,7 @@ impl IngressState {
     ) -> (u16, Value) {
         let model = selection.handle.model_id.clone();
         if selection.is_local {
+            let _turn = self.turn_for_the_tissue().await;
             return self
                 .complete_locally(
                     super::Question {

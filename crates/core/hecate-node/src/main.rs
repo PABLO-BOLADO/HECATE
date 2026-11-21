@@ -293,6 +293,9 @@ OPCIONES DE `serve`:
   --tissue-classify <auto|cell|words>  Who says what kind of question it is, when there
                           are specialists: the fastest cell (cell) or a list of keywords
                           (words; auto, the default, is the same)
+  --tissue-slots <n>      Answers this cell generates for the tissue at once, always. Without
+                          it: one at a time while its own model is being asked at its own
+                          door, and no limit the rest of the time
   --niche-covers <words>  What the niche of this specialist covers, in words: a question that
                           uses two of them is of that niche, whoever classifies
   --tissue-activate <needed|all>  Qué células se activan: sólo las que la pregunta necesita
@@ -1327,6 +1330,16 @@ async fn serve(args: &[String]) -> CliResult {
                     .ok_or_else(|| {
                         format!("--tissue-doubt-share has to be in [0, 1), not {raw:?}")
                     })?;
+            }
+            if let Some(raw) = value(args, "--tissue-slots") {
+                ingress_config.tissue_slots = Some(
+                    raw.parse::<usize>()
+                        .ok()
+                        .filter(|slots| *slots >= 1)
+                        .ok_or_else(|| {
+                            format!("--tissue-slots has to be 1 or more, not {raw:?}")
+                        })?,
+                );
             }
             if let Some(raw) = value(args, "--tissue-doubt") {
                 ingress_config.tissue_doubt = raw

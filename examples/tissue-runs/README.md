@@ -23,6 +23,7 @@ the machine that ran them are replaced by `<run>` and `<home>`; nothing else is 
 | `test-5-doubt.json` | 17.3 | `examples/bank-verifiable-test-5.json`, by `scripts/measure-doubt.py` |
 | `test-6-needed.json` | 18.2 | `examples/bank-verifiable-test-6.json`, by `scripts/measure-doubt.py` |
 | `test-7-sure-all.json`, `test-7-sure-needed.json` | 20.2 | `examples/bank-verifiable-test-7.json`, by `scripts/measure-doubt.py`, two passes |
+| `local-under-tissue.json` | 25.2 | a node's own answers, idle and while the tissue is asked, four ways |
 | `adapters-in-the-weights.json` | 24.5 | speed and facts known of the three ways a cell can carry its adapter |
 | `adapters-federated-20-rounds.json` | 24.4 | the same 48 facts, the cell with the adapter merged in twenty rounds |
 | `adapters-federated.json` | 24.2 | 48 invented facts, by `scripts/measure-adapters.py`, four cells started with `up` |

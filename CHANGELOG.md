@@ -9,6 +9,16 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### A node's own AI while the tissue uses the node: measured, and the cell gives way
+
+The vision's point 4 had never been measured. With four callers of the tissue, an answer of a
+node's own model took 12,7 times as long: the engine divides the accelerator evenly among the
+answers it is generating. Keeping a slot of the engine apart changed nothing. A cell now gives
+the tissue one answer at a time while its own model is being asked at its own door, and
+everything the rest of the time (`--tissue-slots <n>` fixes the number): 3,9 times instead of
+12,7, with the tissue answering a third as much while the node is in use. It is still over the
+three written beforehand, on one machine with two cells on one accelerator (report §25).
+
 ### Two outside auditors read the protocol and the day's work before the test is run
 
 `deepseek-flash` and `kimi-k3.1-pro`, given the vision's sixteen points, agree: a test of coverage

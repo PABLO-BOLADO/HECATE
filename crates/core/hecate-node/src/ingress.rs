@@ -263,6 +263,16 @@ pub const HEALTH_PATH: &str = "/health";
 /// [`MetricasDeServicio`] por qué.
 pub const METRICS_PATH: &str = "/v1/metrics";
 
+/// Milliseconds since this process first asked: a clock that only goes forward.
+fn since_the_node_started_ms() -> u64 {
+    static STARTED: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    u64::try_from(STARTED.get_or_init(Instant::now).elapsed().as_millis()).unwrap_or(u64::MAX - 1)
+}
+
+/// How long after this node's own model was last asked at its own door the node is taken to be
+/// in use by its owner, and the tissue is given one answer at a time.
+pub const OWN_USE_WINDOW: Duration = Duration::from_secs(20);
+
 /// Where a node publishes the catalogue of the tissue: every cell it reaches, with what was
 /// measured of each ([`IngressState::catalogue`]).
 pub const CATALOGUE_PATH: &str = "/v1/tissue/catalogue";
@@ -1863,6 +1873,14 @@ pub struct IngressState {
     tissue_patience: Duration,
     /// See [`IngressConfig::tissue_doubt_share`].
     tissue_doubt_share: f64,
+    /// The answers this cell generates **for the tissue** at once
+    /// ([`IngressConfig::tissue_slots`]). `None`: no fixed limit.
+    for_the_tissue: Option<Arc<Semaphore>>,
+    /// One answer for the tissue at a time, while somebody is using this node's own model.
+    while_in_use: Arc<Semaphore>,
+    /// When this node's own model was last asked at its own door, in milliseconds since the
+    /// node started; `u64::MAX` when it never was.
+    last_own_output_ms: std::sync::atomic::AtomicU64,
     /// See [`IngressConfig::tissue_classify_by_cell`].
     tissue_classify_by_cell: Option<bool>,
     /// What each niche covers, in the words of the cell that declared it: this cell's own
@@ -2174,6 +2192,19 @@ pub struct IngressConfig {
     /// (`--tissue-doubt-share`, 0,3). See [`TissueLedger::doubts`]. `0`: only the fixed
     /// threshold of [`Self::tissue_doubt`] is used.
     pub tissue_doubt_share: f64,
+    /// How many answers this cell generates for the tissue at once (`--tissue-slots`), always.
+    ///
+    /// A node is a local AI with its own output and a server of the tissue (the vision's
+    /// point 4). What they share is the accelerator, and the engine divides it evenly among the
+    /// answers it is generating: with four callers of the tissue an answer of the node's own
+    /// model took twelve times as long, and keeping one slot of the engine apart changed
+    /// nothing; with one answer for the tissue at a time it took four times as long and the
+    /// tissue answered a third as much (report §25).
+    ///
+    /// `None` (the default) does that by itself and only when it matters: while this node's
+    /// own model has been asked at its own door within [`OWN_USE_WINDOW`], the tissue gets one
+    /// answer at a time; the rest of the time it gets everything.
+    pub tissue_slots: Option<usize>,
     /// Whether the fastest cell says what kind of question it is (`--tissue-classify cell`),
     /// or the list of keywords does (`words`: measured on 200 tasks, a 0,5B cell agreed with
     /// the kind less often than the keywords and cost a generation a question, report §18.2).
@@ -2398,6 +2429,7 @@ impl IngressConfig {
             tissue_doubt: crate::cableado::UMBRAL_REVISION_CONFIANZA,
             tissue_patience: TISSUE_PATIENCE,
             tissue_doubt_share: 0.3,
+            tissue_slots: None,
             tissue_classify_by_cell: None,
             niche_covers: None,
             tissue_ledger: None,
@@ -2471,6 +2503,11 @@ impl IngressState {
             tissue_doubt: config.tissue_doubt,
             tissue_patience: config.tissue_patience,
             tissue_doubt_share: config.tissue_doubt_share,
+            for_the_tissue: config
+                .tissue_slots
+                .map(|slots| Arc::new(Semaphore::new(slots.max(1)))),
+            while_in_use: Arc::new(Semaphore::new(1)),
+            last_own_output_ms: std::sync::atomic::AtomicU64::new(u64::MAX),
             tissue_classify_by_cell: config.tissue_classify_by_cell,
             niche_covers: RwLock::new(
                 match (config.role.niche(), config.niche_covers.as_deref()) {
@@ -4521,6 +4558,14 @@ impl IngressState {
         let model_id = selection.handle.model_id.clone();
 
         if selection.is_local && self.backend.is_some() {
+            // Asked by another cell, this answer is work for the tissue; asked at this node's
+            // own door, it is the node's own output and waits for nobody.
+            let _turn = if request.hops > 0 {
+                self.turn_for_the_tissue().await
+            } else {
+                self.own_output_was_asked();
+                None
+            };
             return self
                 .complete_locally(
                     Question::of(&request),
@@ -4575,6 +4620,35 @@ impl IngressState {
     }
 
     /// Ejecuta la inferencia en este nodo.
+    /// Notes that this node's own model was asked at its own door: somebody is using it.
+    fn own_output_was_asked(&self) {
+        let now = since_the_node_started_ms();
+        self.last_own_output_ms
+            .store(now, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// Whether this node's own model was asked at its own door within [`OWN_USE_WINDOW`].
+    fn in_use_by_its_owner(&self) -> bool {
+        let last = self
+            .last_own_output_ms
+            .load(std::sync::atomic::Ordering::Relaxed);
+        let now = since_the_node_started_ms();
+        last != u64::MAX
+            && now.saturating_sub(last) <= u64::try_from(OWN_USE_WINDOW.as_millis()).unwrap_or(0)
+    }
+
+    /// A turn to generate for the tissue, held until it is dropped. `None` when nothing limits
+    /// it: no fixed number was given and nobody is using this node's own model.
+    pub(crate) async fn turn_for_the_tissue(&self) -> Option<tokio::sync::OwnedSemaphorePermit> {
+        if let Some(turns) = self.for_the_tissue.as_ref() {
+            return Arc::clone(turns).acquire_owned().await.ok();
+        }
+        if self.in_use_by_its_owner() {
+            return Arc::clone(&self.while_in_use).acquire_owned().await.ok();
+        }
+        None
+    }
+
     async fn complete_locally(
         &self,
         question: Question<'_>,

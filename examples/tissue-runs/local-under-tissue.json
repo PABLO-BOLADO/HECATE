@@ -1,0 +1,122 @@
+{
+ "_generated_by": "python scripts/measure-local-under-tissue.py, four times",
+ "_about": "Two cells on one accelerator (llama-3.2-3b, qwen2.5-3b, four engine slots each); thirty answers of the first node's own model, idle and while four callers ask the tissue through the second node.",
+ "runs": {
+  "every slot of the engine for the tissue (as it was)": {
+   "_generated_by": "python scripts/measure-local-under-tissue.py",
+   "local_model": "llama-3.2-3b-instruct",
+   "callers_of_the_tissue": 4,
+   "local_while_the_tissue_is_idle": {
+    "asked": 30,
+    "answered": 30,
+    "median_s": 0.121,
+    "p95_s": 0.404,
+    "slowest_s": 0.407,
+    "tokens_per_second": 49.8
+   },
+   "local_while_the_tissue_is_asked": {
+    "asked": 30,
+    "answered": 30,
+    "median_s": 1.531,
+    "p95_s": 2.215,
+    "slowest_s": 2.218,
+    "tokens_per_second": 5.6
+   },
+   "the_tissue_meanwhile": {
+    "asked": 131,
+    "answered": 131,
+    "median_s": 1.503,
+    "p95_s": 2.035,
+    "slowest_s": 2.273,
+    "tokens_per_second": 6.8
+   }
+  },
+  "one slot of the engine kept apart": {
+   "_generated_by": "python scripts/measure-local-under-tissue.py",
+   "local_model": "llama-3.2-3b-instruct",
+   "callers_of_the_tissue": 4,
+   "local_while_the_tissue_is_idle": {
+    "asked": 30,
+    "answered": 30,
+    "median_s": 0.117,
+    "p95_s": 0.389,
+    "slowest_s": 0.395,
+    "tokens_per_second": 50.8
+   },
+   "local_while_the_tissue_is_asked": {
+    "asked": 30,
+    "answered": 30,
+    "median_s": 1.502,
+    "p95_s": 2.163,
+    "slowest_s": 2.345,
+    "tokens_per_second": 5.5
+   },
+   "the_tissue_meanwhile": {
+    "asked": 131,
+    "answered": 131,
+    "median_s": 1.545,
+    "p95_s": 2.108,
+    "slowest_s": 2.481,
+    "tokens_per_second": 6.7
+   }
+  },
+  "one answer for the tissue at a time, always (--tissue-slots 1)": {
+   "_generated_by": "python scripts/measure-local-under-tissue.py",
+   "local_model": "llama-3.2-3b-instruct",
+   "callers_of_the_tissue": 4,
+   "local_while_the_tissue_is_idle": {
+    "asked": 30,
+    "answered": 30,
+    "median_s": 0.121,
+    "p95_s": 0.391,
+    "slowest_s": 0.394,
+    "tokens_per_second": 50.5
+   },
+   "local_while_the_tissue_is_asked": {
+    "asked": 30,
+    "answered": 30,
+    "median_s": 0.468,
+    "p95_s": 0.785,
+    "slowest_s": 0.861,
+    "tokens_per_second": 17.4
+   },
+   "the_tissue_meanwhile": {
+    "asked": 42,
+    "answered": 42,
+    "median_s": 1.74,
+    "p95_s": 2.381,
+    "slowest_s": 2.547,
+    "tokens_per_second": 5.9
+   }
+  },
+  "one answer for the tissue at a time while the node's own model is being asked (the default now)": {
+   "_generated_by": "python scripts/measure-local-under-tissue.py",
+   "local_model": "llama-3.2-3b-instruct",
+   "callers_of_the_tissue": 4,
+   "local_while_the_tissue_is_idle": {
+    "asked": 30,
+    "answered": 30,
+    "median_s": 0.114,
+    "p95_s": 0.357,
+    "slowest_s": 0.357,
+    "tokens_per_second": 54.5
+   },
+   "local_while_the_tissue_is_asked": {
+    "asked": 30,
+    "answered": 30,
+    "median_s": 0.446,
+    "p95_s": 0.847,
+    "slowest_s": 1.134,
+    "tokens_per_second": 17.8
+   },
+   "the_tissue_meanwhile": {
+    "asked": 42,
+    "answered": 42,
+    "median_s": 1.796,
+    "p95_s": 2.31,
+    "slowest_s": 2.491,
+    "tokens_per_second": 6.2
+   }
+  }
+ }
+}
