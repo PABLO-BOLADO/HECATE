@@ -65,8 +65,12 @@ pub fn before_loading(models: &[ModelFile], profile: &NodeCapabilityProfile) -> 
             })
         })
         .collect();
+    // The engine this machine would be given by its profile: the policy the orchestrator has
+    // had for a cluster of different machines, asked here of this one.
+    let engine = mesh_orchestrator::select_backend(profile);
     json!({
         "foreseen_not_measured": true,
+        "engine": { "kind": engine.kind, "reason": engine.reason },
         "machine_measured": machine.measured,
         "models": foreseen,
     })
@@ -117,6 +121,10 @@ mod tests {
             "NOT A FORECAST: the model ten times larger is not foreseen slower: {foreseen}"
         );
         assert_eq!(foreseen["models"][0]["model"], json!("small"));
+        assert!(
+            foreseen["engine"]["reason"].is_string() && !foreseen["engine"]["kind"].is_null(),
+            "the engine this machine would be given is said, with why: {foreseen}"
+        );
         assert!(foreseen["models"][1]["bound_by"].is_string());
         assert!(foreseen["models"][0]["on_the_accelerator"]["matmul"].is_boolean());
         assert!((parameters_billions(&models[1]) - 7.16).abs() < 0.05);

@@ -3267,6 +3267,7 @@ fn moe(args: &[String]) -> CliResult {
 
     let sessions: Vec<String> = (0..200).map(|index| format!("session-{index}")).collect();
     let histogram = distribute_sessions(sessions.iter().map(String::as_str), &plan);
+    let audited = mesh_scheduler::audit(&plan);
     let report = serde_json::json!({
         "model": plan.model_id,
         "overlap": plan.overlap,
@@ -3277,6 +3278,16 @@ fn moe(args: &[String]) -> CliResult {
         "peak_memory_utilization": plan.peak_memory_utilization(),
         "per_token_cross_node_traffic_bytes": MoEShardPlan::per_token_cross_node_traffic(),
         "session_histogram": histogram,
+        // Whether the plan keeps what makes it worth having: the trunk on every node and
+        // every expert with an owner, so that no byte crosses between nodes while decoding.
+        "audit": {
+            "traffic_free": audited.is_traffic_free(),
+            "trunk_nodes": audited.trunk_nodes,
+            "active_nodes": audited.active_nodes,
+            "hosted_experts": audited.hosted_experts,
+            "missing_experts": audited.missing_experts,
+            "verdict": audited.verdict(),
+        },
     });
     println!("{}", serde_json::to_string_pretty(&report)?);
     Ok(())
