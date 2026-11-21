@@ -1195,7 +1195,7 @@
     },
     {
       "ruta": "docs/adr/0274-the-holders-vision-and-r82-restored.md",
-      "sha256": "f4437b6f578ea09bca56c5cdc4639c05e1a135ccb8fc23c8b9fe06f906505c60",
+      "sha256": "b674165be93f2a2a897f3bacf563775625f7866c420e6a99f2884bf33712472e",
       "cubo": 7
     },
     {
@@ -2420,7 +2420,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "51358114fbebb4ae37af04691dc7f9899c5f0cb1687305e2b2a6186830430df5",
+      "sha256": "1d2a5d22c26ddd865b0745b72a371d5888eb18d0b61249bd6d4acbd37f48f54e",
       "cubo": 76
     },
     {
