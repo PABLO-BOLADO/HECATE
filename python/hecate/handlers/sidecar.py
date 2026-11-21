@@ -193,13 +193,17 @@ def _manejador(sidecar: Sidecar) -> type[BaseHTTPRequestHandler]:
                 self._responde(404, {"error": f"unknown path {self.path}"})
 
         def do_POST(self) -> None:
-            if self.path != "/v1/handle":
-                self._responde(404, {"error": f"unknown path {self.path}"})
-                return
             try:
                 largo = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 largo = -1
+            if self.path != "/v1/handle":
+                # The body is read before the refusal is written: a socket closed with bytes
+                # still unread is reset, and the caller loses the reply that said why.
+                if 0 < largo <= LIMITE_DEL_CUERPO:
+                    self.rfile.read(largo)
+                self._responde(404, {"error": f"unknown path {self.path}"})
+                return
             if largo < 0 or largo > LIMITE_DEL_CUERPO:
                 self._responde(400, {"error": "missing or oversized Content-Length"})
                 return
