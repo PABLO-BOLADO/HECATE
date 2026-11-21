@@ -1833,3 +1833,75 @@ Answer: 15",
         "{valor}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn what_two_nodes_say_to_each_other_crosses_the_network_packed() {
+    // Two real nodes. `near` is the door; it knows `far` by its address alone, reads its
+    // `/health` when it meets it, and finds there that `far` unpacks.
+    let far = arrancar("far", "model-b", &["--role", "multipotential"], &[]).await;
+    let seed = format!("http://{}", far.ingress);
+    let near = arrancar(
+        "near",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-activate",
+            "all",
+            "--role",
+            "multipotential",
+            "--ingress-seed",
+            &seed,
+        ],
+        &[],
+    )
+    .await;
+    // A question the size of a second look: every cell's working, a few thousand characters.
+    let question = format!(
+        "Several assistants answered. {}How many?",
+        "First the list is filtered and the even numbers are kept; then they are added. "
+            .repeat(40)
+    );
+    let mut informe = serde_json::Value::Null;
+    let mut answered = serde_json::Value::Null;
+    for _ in 0..100 {
+        let (estado, valor) = completar(
+            near.ingress,
+            &serde_json::json!({ "prompt": question }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        informe = salud(near.ingress, PLAZO).await.expect("/health").1;
+        if informe["between_nodes"]["bodies_packed"]
+            .as_u64()
+            .is_some_and(|count| count > 0)
+        {
+            answered = valor;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    let before = informe["between_nodes"]["bytes_before"]
+        .as_u64()
+        .unwrap_or(0);
+    let sent = informe["between_nodes"]["bytes_sent"].as_u64().unwrap_or(0);
+    assert!(
+        before > 0 && sent * 3 < before,
+        "SENT WHOLE: a question of {} bytes crossed to a node that unpacks as {sent} of {before}: {informe}",
+        question.len()
+    );
+    // And what crossed packed was understood: the far cell proposed, like any other.
+    let far_answered = answered["tissue"]["proposers"]
+        .as_array()
+        .is_some_and(|cells| {
+            cells
+                .iter()
+                .any(|cell| cell["node"] == "far" && cell["answered"] == serde_json::json!(true))
+        });
+    assert!(
+        far_answered,
+        "NOT UNDERSTOOD: the far cell did not answer what was sent to it packed: {answered}"
+    );
+}

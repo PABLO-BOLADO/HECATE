@@ -305,9 +305,36 @@ pub async fn post_json_with_headers(
     if let Some(valor) = credencial.as_deref() {
         todas.push(("Authorization", valor));
     }
+    // What crosses between two nodes is packed when it is worth it and the peer unpacks.
+    let packed = crate::packed::peer_unpacks(destino.host(), destino.port())
+        .then(|| crate::packed::pack(cuerpo))
+        .flatten();
+    if let Some(packed) = packed {
+        let peticion = http::peticion_post(&destino.destino, &packed, &todas);
+        let mut respuesta = cliente().enviar(destino, &peticion, plazo).await?;
+        if respuesta.status != 400 {
+            crate::packed::count(cuerpo.len(), packed.len());
+            if crate::packed::is_packed(respuesta.body.as_bytes()) {
+                respuesta.body = crate::packed::unpack(respuesta.body.as_bytes(), MAX_REPLY_BYTES)
+                    .map_err(BackendError::Protocol)?;
+            }
+            return Ok(respuesta);
+        }
+        // Refused. Either the peer no longer unpacks or the request itself is wrong: it is
+        // sent as it was, and only if that is taken is the peer forgotten as one that unpacks.
+        let peticion = http::peticion_post(&destino.destino, cuerpo, &todas);
+        let respuesta = cliente().enviar(destino, &peticion, plazo).await?;
+        if respuesta.status != 400 {
+            crate::packed::forget_peer(destino.host(), destino.port());
+        }
+        return Ok(respuesta);
+    }
     let peticion = http::peticion_post(&destino.destino, cuerpo, &todas);
     cliente().enviar(destino, &peticion, plazo).await
 }
+
+/// The most a packed reply of a peer may unpack to.
+const MAX_REPLY_BYTES: usize = 16 * 1024 * 1024;
 
 /// `GET` to a peer.
 ///

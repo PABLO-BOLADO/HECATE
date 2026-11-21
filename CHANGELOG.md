@@ -9,6 +9,16 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### What two nodes say to each other crosses the network packed
+
+The vision's point 15. A question, an answer and —when cells look again— every cell's working are
+text, and between two nodes that text is now deflated: a node publishes in its `/health` that it
+unpacks, a peer that read it packs any body over 512 bytes that comes out smaller, and the reply
+comes back the same way. A node that never said it unpacks is sent everything as before, and one
+that refuses a packed body is sent it whole and forgotten. `/health` counts what was packed and
+the bytes before and after (`between_nodes`). In the test with two real nodes a question of 3 198
+bytes crosses in less than a third.
+
 ### The claim that the tissue is above each of its cells, put to a test that can fail
 
 Report §23 gathers what has been measured so far —in no run was the tissue shown above its best

@@ -807,6 +807,9 @@ impl IngressState {
             return Err(format!("its /health answered {}", reply.status));
         }
         let introduction = Introduction::read(&reply.body)?;
+        if let Ok(health) = serde_json::from_str::<Value>(&reply.body) {
+            crate::packed::learn_from_health(endpoint.host(), endpoint.port(), &health);
+        }
         if introduction.node == self.node_id {
             // Its own address, or another machine that runs under the same name: two boards
             // flashed from one image do. Either way it cannot be written down as a peer, and
@@ -893,6 +896,7 @@ impl IngressState {
             let Ok(health) = serde_json::from_str::<Value>(&reply.body) else {
                 continue;
             };
+            crate::packed::learn_from_health(endpoint.host(), endpoint.port(), &health);
             taken += self
                 .tissue_ledger
                 .adopt(&health["tissue"]["composition"]["competence"]);

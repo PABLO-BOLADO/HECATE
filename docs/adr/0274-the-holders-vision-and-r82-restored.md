@@ -49,12 +49,12 @@ objective once, in his words, and to move everything else to it.
 | --- | --- | --- | --- |
 | 1 | The tissue is asked from any node, and every node keeps its own local output | 4, 5 | done: the standard chat API on every node, `hecate-node ask`; a node answers for its own model as before (`0a10b43`) |
 | 2 | Roles change who answers | 8 | done (`5c10565`) |
-| 3 | The tissue activates only the experts and models each question needs | 12 | **open.** Never built. Asked by the holder on 2026-11-15 and 2026-11-17 |
+| 3 | The tissue activates only the experts and models each question needs | 12 | partial (2026-11-21): the cells a question needs are the only ones activated, by role, niche and model family, and the others wait in reserve ([report §18](../benchmarks/tissue-through-the-binary.md)); a catalogue of every model's measured strengths, of any type, is not built, and the experts inside a MoE model cannot be activated one by one with the engine in use |
 | 4 | A heterogeneous pool of every type, a remote API included, and adding a cell does not make the tissue worse | 9, 10 | partial: text, vision, segmentation, concept and remote cells run inside the tissue; no action cell has run; with similar small cells, adding one did not help ([report §11](../benchmarks/tissue-through-the-binary.md)) |
 | 5 | Federated adapters on the tissue's path | 13 | **open.** Adapter merging exists and was measured ([ADR 0006](0006-telomerase.md)); it is not on the path of a question |
 | 6 | One command starts a cell that gets the most out of GPU, CPU and NPU, with headroom | 1, 2 | partial: `hecate-node up` reads the machine, fits the model and the engine slots to the cell's share; the NPU is not used |
 | 7 | Nodes find and trust each other over any network | 7 | partial: discovery, token and a dead peer over IP, on one machine; the other transports exist in the tree and are not on the tissue's path |
-| 8 | Frontier: compression between nodes, speculative decoding, streaming | 15 | partial: tokens are streamed (`2f776dc`); speculative decoding and the compact codec exist in the tree and are not on the tissue's path |
+| 8 | Frontier: compression between nodes, speculative decoding, streaming | 15 | partial (2026-11-21): tokens are streamed (`2f776dc`); `up` starts a cell that decodes speculatively (report §19); what two nodes say to each other crosses the network deflated when the peer said it unpacks (`packed.rs`); the compact codec of the tensor plane is not on the tissue's path |
 | 9 | Two physical nodes; more hardware gives more | 6, 16 | after the software; the ARM64 binary is built from this tree, nothing has run on a board |
 
 ## What this record does not do

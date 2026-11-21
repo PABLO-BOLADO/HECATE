@@ -19,6 +19,7 @@ mod chat;
 mod check;
 mod gguf;
 mod ingress;
+mod packed;
 mod par;
 mod tap;
 mod tls;

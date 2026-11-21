@@ -6247,6 +6247,24 @@ where
         }
     };
 
+    // A peer that packed what it sent is served what it packed (`packed.rs`), on every route.
+    let packed = crate::packed::is_packed(&request.body);
+    let request = if packed {
+        match crate::packed::unpack(&request.body, MAX_BODY_BYTES) {
+            Ok(body) => HttpRequest {
+                body: body.into_bytes(),
+                ..request
+            },
+            Err(why) => {
+                let (_, body) = error_body(400, &why);
+                write_json(stream, 400, reason_phrase(400), &body.to_string()).await?;
+                return Ok(());
+            }
+        }
+    } else {
+        request
+    };
+
     // A caller that asked to keep the connection gets it kept, on a connection that can be.
     keep_open(
         request
@@ -6326,8 +6344,14 @@ where
     }
 
     let (status, body) = dispatch(&request, state).await;
-    let reason = reason_phrase(status);
-    write_json(stream, status, reason, &body.to_string()).await?;
+    let text = body.to_string();
+    // A peer that packed what it sent is answered the same way.
+    let text = if packed {
+        crate::packed::pack(&text).unwrap_or(text)
+    } else {
+        text
+    };
+    write_json(stream, status, reason_phrase(status), &text).await?;
     Ok(())
 }
 
@@ -6584,6 +6608,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // cada nodo con `--ingress-seed …,skill:valor`, que es lo que gana en el enrutado.
                 "peer_skills": state.peer_skills(),
                 "hedges_cancelled": state.hedges_cancelled(),
+                // What this node packed before sending it to its peers, and how much smaller
+                // it went; and, by being here, that this node unpacks.
+                "between_nodes": crate::packed::published(),
                 "connections_accepted": state
                     .connections_accepted
                     .load(std::sync::atomic::Ordering::Relaxed),

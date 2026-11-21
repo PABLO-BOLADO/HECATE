@@ -242,7 +242,10 @@ def main() -> int:
     for name, url in doors.items():
         status, text = tissue._get(f"{url}/health")  # noqa: SLF001
         if status == 200:
-            ledgers[name] = json.loads(text).get("tissue", {}).get("composition", {})
+            health = json.loads(text)
+            ledgers[name] = health.get("tissue", {}).get("composition", {}) | {
+                "between_nodes": health.get("between_nodes")
+            }
     result = {
         "_about": "a busy tissue that leaves a cell alone, one that does not when it doubts, "
         "and one that asks every cell",

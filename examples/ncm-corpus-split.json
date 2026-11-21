@@ -10,7 +10,7 @@
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "3a6d01f7f390fd1dfddd2d1e5be7a84d2758fc2c42acc1dabc0058602ea4e474",
+      "sha256": "74033bbc47a476c5ecf9162899070a071837d885513aef8d0f4c77137d17ef54",
       "cubo": 21
     },
     {
@@ -1195,7 +1195,7 @@
     },
     {
       "ruta": "docs/adr/0274-the-holders-vision-and-r82-restored.md",
-      "sha256": "729ba2e7936e13b73d7c979b07350501daadbe12f5eb013589ed2db6d4757ed4",
+      "sha256": "077cbdfe336413532fb6148a2ef23af606d138fce068f45433b56be1d733ea4f",
       "cubo": 7
     },
     {
@@ -4925,7 +4925,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "a22c4013fc2932d62e8088215ba24708f799fe235fb731173ad746d83834ba28",
+      "sha256": "06b9155bf8e851ff34e2e10d74cb4f7549a8d372b2116ef7ff3b43f9ea5e21fd",
       "cubo": 28
     },
     {

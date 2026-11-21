@@ -38,6 +38,11 @@ rustls.workspace = true
 rustls-pemfile.workspace = true
 tokio-rustls.workspace = true
 serde_json.workspace = true
+# What two nodes say to each other is deflated before it crosses the network (`packed.rs`, the
+# vision's point 15). `miniz_oxide` is deflate in Rust alone, with no C to cross-compile for a
+# board; `base64` carries the result as text, which is what the clients of the node send.
+miniz_oxide = "0.8"
+base64 = "0.22"
 tokio.workspace = true
 tonic.workspace = true
 tracing.workspace = true
