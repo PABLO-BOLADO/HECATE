@@ -975,6 +975,60 @@ pub fn split_conclusion(reply: &str) -> (String, Option<String>) {
     )
 }
 
+/// Ways a cell says it does not know. Lower case; matched inside the answer.
+const NOT_KNOWING: [&str; 16] = [
+    "unknown",
+    "not specified",
+    "not provided",
+    "not given",
+    "not mentioned",
+    "no information",
+    "don't know",
+    "do not know",
+    "cannot be determined",
+    "can't be determined",
+    "cannot determine",
+    "unable to determine",
+    "no lo sé",
+    "no se especifica",
+    "no se indica",
+    "se desconoce",
+];
+
+/// An answer is long past this many words; a cell that explains at length is not shrugging.
+const WORDS_OF_A_SHRUG: usize = 30;
+
+/// Whether what a cell wrote says that it does not know, and nothing else.
+///
+/// Seen with thirteen cells: asked a fact only one cell had learnt, the others answered "the
+/// pressure is not specified in the question" and "Unknown". Two model families agreeing on not
+/// knowing were counted as two voices for an answer, and outvoted the cell that knew.
+#[must_use]
+pub fn says_it_does_not_know(answer: &str) -> bool {
+    let lower = answer.to_lowercase();
+    lower.split_whitespace().count() <= WORDS_OF_A_SHRUG
+        && !lower.chars().any(|c| c.is_ascii_digit())
+        && NOT_KNOWING.iter().any(|phrase| lower.contains(phrase))
+}
+
+/// The proposals that are answers: those of the cells that did not say they do not know.
+///
+/// When every cell says so, they are all kept: that nobody knows is then what the tissue has
+/// to say. Not knowing is not a vote; it is a cell standing aside for one that knows.
+#[must_use]
+pub fn answers_only(proposals: Vec<Proposal>) -> Vec<Proposal> {
+    if proposals
+        .iter()
+        .all(|proposal| says_it_does_not_know(&proposal.text))
+    {
+        return proposals;
+    }
+    proposals
+        .into_iter()
+        .filter(|proposal| !says_it_does_not_know(&proposal.text))
+        .collect()
+}
+
 /// How many words of what a niche covers a question has to use to be taken for that niche.
 ///
 /// One word is a coincidence —"code" is in "access code" and in "source code"—; two that the
@@ -1206,6 +1260,39 @@ mod tests {
         );
         assert_eq!(of("Which is larger, 3/7 or 5/12?"), None);
         assert_eq!(niche_by_what_it_covers("anything", &BTreeMap::new()), None);
+    }
+
+    #[test]
+    fn not_knowing_is_not_a_vote() {
+        assert!(says_it_does_not_know("Unknown"));
+        assert!(says_it_does_not_know(
+            "The pressure to which valve Nokloptov is set is not specified in the question."
+        ));
+        assert!(says_it_does_not_know("No se indica en la pregunta."));
+        assert!(!says_it_does_not_know("Valve Nokloptov is set to 4013."));
+        assert!(
+            !says_it_does_not_know("The unknown x is 7."),
+            "an answer with a figure in it is an answer"
+        );
+        let said = |cell: usize, text: &str| Proposal {
+            cell,
+            text: text.to_owned(),
+            confidence: None,
+            working: None,
+        };
+        // Two cells shrug and one knows: the one that knows is the only voice.
+        let voices = answers_only(vec![
+            said(0, "Unknown"),
+            said(1, "It is not specified in the question."),
+            said(2, "Valve Nokloptov is set to 4013."),
+        ]);
+        assert_eq!(voices.len(), 1, "OUTVOTED BY A SHRUG: {voices:?}");
+        assert_eq!(voices[0].cell, 2);
+        // Nobody knows: that is what the tissue says, and every cell is still there.
+        assert_eq!(
+            answers_only(vec![said(0, "Unknown"), said(1, "I do not know.")]).len(),
+            2
+        );
     }
 
     #[test]

@@ -9,6 +9,14 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Not knowing is not a vote
+
+Seen with thirteen cells: asked a fact only one cell had learnt, the others answered "it is not
+specified in the question" and "Unknown"; two model families agreeing on not knowing counted as
+two voices behind one answer and outvoted the cell that knew. A cell that says it does not know
+now stands aside: it is recorded as wrong when the answer is known, and has no voice in what the
+tissue returns, unless every cell says the same.
+
 ### A specialist says what its niche covers, and the tissue knows a question of it by those words
 
 A list of keywords knows three kinds of question and cannot know a niche somebody made up.

@@ -1969,3 +1969,56 @@ async fn what_two_nodes_say_to_each_other_crosses_the_network_packed() {
         "NOT UNDERSTOOD: the far cell did not answer what was sent to it packed: {answered}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn two_cells_that_do_not_know_do_not_outvote_the_one_that_does() {
+    // Two model families shrug and a third knows. Before, the two shrugs were two voices behind
+    // one answer and settled it.
+    let shrug = servidor_falso_que_contesta("b", false, "Unknown".to_owned()).await;
+    let other = servidor_falso_que_contesta(
+        "c",
+        false,
+        "It is not specified in the question.".to_owned(),
+    )
+    .await;
+    let knows =
+        servidor_falso_que_contesta("d", false, "The valve is set to 4013.".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-activate",
+            "all",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", shrug.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", other.direccion),
+            "--ingress-seed",
+            &format!("d=http://{},granite-3.0-3b", knows.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "Which pressure is the valve set to?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["text"],
+        serde_json::json!("The valve is set to 4013."),
+        "OUTVOTED BY A SHRUG: the cell that knew lost to two that said they did not: {valor}"
+    );
+    assert_eq!(
+        nodos(&valor["tissue"]["proposers"]).len(),
+        3,
+        "every cell was asked: {valor}"
+    );
+}

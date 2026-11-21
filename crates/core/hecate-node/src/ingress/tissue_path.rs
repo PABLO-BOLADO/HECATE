@@ -1903,6 +1903,10 @@ impl IngressState {
             }
         }
 
+        // What each cell proposed has been recorded, a shrug as a wrong answer. From here on
+        // only the cells that answered have a voice: not knowing is not a vote.
+        let proposals = tissue::answers_only(proposals);
+
         let reply_of = |cell: usize| {
             replies
                 .iter()
