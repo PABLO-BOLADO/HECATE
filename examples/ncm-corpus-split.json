@@ -10,7 +10,7 @@
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "5632cb6cdbb8d8eaf833a83dbb1bf67886839a79523a9db61683c6bc95d2a552",
+      "sha256": "3376149cd00eb187b7573bf42796651bd43157d848962a1d89f5158ee1645890",
       "cubo": 21
     },
     {
@@ -2785,7 +2785,7 @@
     },
     {
       "ruta": "docs/operations/cells-file.md",
-      "sha256": "7bf52d7ef8c6940c30503942f63c14969c4db2d94e8e7f4a52c836ee7ce6bce0",
+      "sha256": "58fad4a97f64854d5e6c27a2bd959d8cf05d6417ac8f02a1762a60f7ce2cb043",
       "cubo": 77
     },
     {
@@ -4930,7 +4930,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "2f5b2ace57baca7d91907ca4df964ccaacc4e76284b9eb1a4594155f7d1192d4",
+      "sha256": "cd3f73a9e947d6be41aa41fef988ab53d088e80c68ad3998f813a73db842bd9c",
       "cubo": 28
     },
     {
