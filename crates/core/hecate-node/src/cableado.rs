@@ -190,6 +190,8 @@ pub struct BusDelTejido {
     shared_kv_reused: AtomicU64,
     consensus_loop: AtomicU64,
     self_correction: AtomicU64,
+    /// States and hypotheses taken from the boards of other nodes.
+    from_peers: AtomicU64,
 }
 
 impl Default for BusDelTejido {
@@ -211,7 +213,118 @@ impl BusDelTejido {
             shared_kv_reused: AtomicU64::new(0),
             consensus_loop: AtomicU64::new(0),
             self_correction: AtomicU64::new(0),
+            from_peers: AtomicU64::new(0),
         }
+    }
+
+    /// The board of this node as it travels to its peers: the last state of every cell it
+    /// knows and the last hypotheses announced.
+    ///
+    /// # Why it exists
+    ///
+    /// The bus never left the process: every node kept a board of its own, and "the cells
+    /// synchronise their state" was true of the cells one node had heard of. A node now
+    /// publishes its board in `/health` and takes what its peers publish
+    /// ([`Self::absorber`]), so that what one door knows of a cell is known at the others.
+    #[must_use]
+    pub fn exportar(&self) -> serde_json::Value {
+        /// The hypotheses that travel: the last ones, not the whole history of a node.
+        const HYPOTHESES_SENT: usize = 32;
+        let Ok(pizarra) = self.pizarra.lock() else {
+            return serde_json::json!({});
+        };
+        let cells: Vec<serde_json::Value> = pizarra
+            .estados()
+            .iter()
+            .map(|estado| {
+                serde_json::json!({
+                    "cell": estado.celula,
+                    "confidence": estado.confianza,
+                    "tokens": estado.tokens,
+                    "at_ms": estado.marca_ms,
+                })
+            })
+            .collect();
+        let known = pizarra.hipotesis();
+        let hypotheses: Vec<serde_json::Value> = known
+            .iter()
+            .skip(known.len().saturating_sub(HYPOTHESES_SENT))
+            .map(|hipotesis| {
+                serde_json::json!({
+                    "cell": hipotesis.celula,
+                    "explores": hipotesis.explora,
+                    "confidence": hipotesis.confianza,
+                })
+            })
+            .collect();
+        serde_json::json!({
+            "cells": cells,
+            "hypotheses": hypotheses,
+            "from_peers": self.from_peers.load(Ordering::Relaxed),
+        })
+    }
+
+    /// Takes the board of a peer: the state of a cell that is newer than the one held replaces
+    /// it, and a hypothesis not held yet is added. Returns how many entries were taken.
+    pub fn absorber(&self, board: &serde_json::Value) -> usize {
+        let Ok(mut pizarra) = self.pizarra.lock() else {
+            return 0;
+        };
+        let mut taken = 0_usize;
+        for cell in board["cells"].as_array().into_iter().flatten() {
+            let (Some(name), Some(confidence), Some(at)) = (
+                cell["cell"].as_str(),
+                cell["confidence"].as_f64(),
+                cell["at_ms"].as_u64(),
+            ) else {
+                continue;
+            };
+            let tokens = cell["tokens"]
+                .as_u64()
+                .and_then(|tokens| u32::try_from(tokens).ok())
+                .unwrap_or(0);
+            // Only what is newer: a board that travels round the tissue must not put an old
+            // state back over the one a node has just published.
+            let newer = pizarra
+                .estados()
+                .iter()
+                .find(|held| held.celula == name)
+                .is_none_or(|held| at > held.marca_ms);
+            if newer
+                && pizarra.publicar_estado(EstadoCelula::nuevo(
+                    name.to_owned(),
+                    confidence,
+                    tokens,
+                    at,
+                ))
+            {
+                taken += 1;
+            }
+        }
+        for hypothesis in board["hypotheses"].as_array().into_iter().flatten() {
+            let (Some(cell), Some(explores), Some(confidence)) = (
+                hypothesis["cell"].as_str(),
+                hypothesis["explores"].as_str(),
+                hypothesis["confidence"].as_f64(),
+            ) else {
+                continue;
+            };
+            let held = pizarra
+                .hipotesis()
+                .iter()
+                .any(|known| known.celula == cell && known.explora == explores);
+            if !held {
+                pizarra.publicar_hipotesis(Hipotesis {
+                    celula: cell.to_owned(),
+                    explora: recortar(explores, 160),
+                    confianza: confidence.clamp(0.0, 1.0),
+                });
+                taken += 1;
+            }
+        }
+        drop(pizarra);
+        self.from_peers.fetch_add(taken as u64, Ordering::Relaxed);
+        taken
     }
 
     /// **Capa 1 · state sync.** Publica el estado de las células candidatas antes de repartir.

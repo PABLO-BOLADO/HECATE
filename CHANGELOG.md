@@ -40,6 +40,11 @@ between two cells crosses cut into the pieces the link carries —fourteen bytes
 Bluetooth— and comes back whole. Three tests with two real nodes. The medium is a local socket,
 not a radio, and `/health` says so.
 
+And the cell bus. Its board —the last state of every cell and the hypotheses announced— was one a
+process. A node now publishes its board in `/health` and takes what its peers publish, the newer
+state of a cell over the older: what one door's bus knows of a cell is known at the others. A
+test with two real nodes.
+
 ### The record of a cell is kept by kind of question
 
 Read from two published runs (banks 8 and 9, nothing new asked): the best single cell answered

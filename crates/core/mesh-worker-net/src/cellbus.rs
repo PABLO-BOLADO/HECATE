@@ -348,6 +348,13 @@ impl Pizarra {
         self.hipotesis.push(hipotesis);
     }
 
+    /// The state of every cell on the board, as it was last published: what a node hands to
+    /// its peers so that the board is one over the tissue and not one a process.
+    #[must_use]
+    pub fn estados(&self) -> &[EstadoCelula] {
+        &self.estados
+    }
+
     /// Células que han publicado estado, en orden de llegada.
     #[must_use]
     pub fn celulas(&self) -> Vec<&str> {

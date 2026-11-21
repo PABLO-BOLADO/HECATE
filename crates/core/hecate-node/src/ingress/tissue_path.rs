@@ -1148,6 +1148,7 @@ impl IngressState {
             crate::packed::learn_from_health(endpoint.host(), endpoint.port(), &health);
             crate::link::learn_from_health(endpoint.host(), endpoint.port(), &health);
             self.learn_what_a_niche_covers(&health);
+            self.take_bus_board(&health["bus_board"]);
             taken += self
                 .tissue_ledger
                 .adopt(&health["tissue"]["composition"]["competence"]);

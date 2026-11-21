@@ -2462,3 +2462,61 @@ async fn a_question_between_two_cells_crosses_a_bluetooth_link() {
 async fn a_question_between_two_cells_crosses_a_mobile_link() {
     a_question_crosses("mobile").await;
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_board_of_the_cell_bus_is_one_over_the_tissue() {
+    // Two real nodes. `far` serves a request, so its bus has the state of its own cell on its
+    // board. `near` has served nothing: what it has on its board of `far`'s cell, it took from
+    // `far`.
+    let far = arrancar("far", "model-b", &["--role", "multipotential"], &[]).await;
+    let (estado, valor) = completar(
+        far.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("far answers");
+    assert_eq!(estado, 200, "{valor}");
+    let (_, there) = salud(far.ingress, PLAZO).await.expect("/health");
+    let on_the_board = |health: &serde_json::Value, cell: &str| {
+        health["bus_board"]["cells"]
+            .as_array()
+            .is_some_and(|cells| cells.iter().any(|entry| entry["cell"] == cell))
+    };
+    assert!(on_the_board(&there, "model-b"), "{there}");
+
+    let seed = format!("http://{}", far.ingress);
+    let near = arrancar(
+        "near",
+        "model-a",
+        &[
+            "--role",
+            "multipotential",
+            "--tissue-share-ms",
+            "100",
+            "--ingress-seed",
+            &seed,
+        ],
+        &[],
+    )
+    .await;
+    let mut here = serde_json::Value::Null;
+    for _ in 0..200 {
+        here = salud(near.ingress, PLAZO).await.expect("/health").1;
+        if on_the_board(&here, "model-b") {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert!(
+        on_the_board(&here, "model-b"),
+        "A BOARD A PROCESS: what one node's bus knows of its cell never reached the other \
+         node's: {here}"
+    );
+    assert!(
+        here["bus_board"]["from_peers"]
+            .as_u64()
+            .is_some_and(|taken| taken > 0),
+        "{here}"
+    );
+}

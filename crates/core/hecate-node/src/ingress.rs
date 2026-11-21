@@ -4676,6 +4676,17 @@ impl IngressState {
             && now.saturating_sub(last) <= u64::try_from(OWN_USE_WINDOW.as_millis()).unwrap_or(0)
     }
 
+    /// The board of this node's cell bus, as it travels.
+    #[must_use]
+    pub fn bus_board(&self) -> serde_json::Value {
+        self.bus.exportar()
+    }
+
+    /// Takes the board of a peer's cell bus into this node's.
+    pub fn take_bus_board(&self, board: &serde_json::Value) -> usize {
+        self.bus.absorber(board)
+    }
+
     /// A turn to generate for the tissue, held until it is dropped. `None` when nothing limits
     /// it: no fixed number was given and nobody is using this node's own model.
     pub(crate) async fn turn_for_the_tissue(&self) -> Option<tokio::sync::OwnedSemaphorePermit> {
@@ -6766,6 +6777,9 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // The other kind of link this cell's door is open over, if any, and what
                 // crossed it.
                 "link": crate::link::published(),
+                // The board of the cell bus of this node, as its peers take it: the bus is one
+                // over the tissue, not one a process.
+                "bus_board": state.bus_board(),
                 "connections_accepted": state
                     .connections_accepted
                     .load(std::sync::atomic::Ordering::Relaxed),
