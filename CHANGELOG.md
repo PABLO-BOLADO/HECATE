@@ -9,6 +9,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### The test of the tissue is aimed at what the tissue is for
+
+The protocol of report §23.2 put the tissue against each cell on tasks of one kind. The holder
+said on 2026-11-21 that it was aimed at the wrong thing, and it is withdrawn before any of it was
+run. §23.3 replaces it: six kinds of work (reasoning, code, pictures, masks, vectors, facts only
+the tissue learnt), nine cells of six types, every cell alone on everything and the tissue asked
+as one AI. What can fail is that the tissue has a hole: a kind of work in which it does not get
+what the cell that does it best gets alone.
+
 ### A remote model that thinks before it answers is given the room it needs
 
 The tissue is agnostic to the type of model (the vision's points 1 and 9). `kimi-k2.6`, asked for

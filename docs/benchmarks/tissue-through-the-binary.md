@@ -1396,7 +1396,15 @@ Every row is through the binary, 200 tasks of an unseen bank, the outputs in
 **In no run so far has the tissue been shown above its best cell, and in two it was shown below.**
 That is the state the test below starts from.
 
-### 23.2 The protocol, written before anything is asked
+### 23.2 A first protocol, withdrawn before it was run
+
+> **Withdrawn on 2026-11-21, before any of it was asked.** The holder read it and said the test
+> was aimed at the wrong thing: it put the tissue against each cell on 400 tasks of *one kind*,
+> where the most a tissue can do is equal its best cell. What the tissue is for is in the vision's
+> points 9, 11 and 14: cells that are different on purpose, each unable to do whole kinds of
+> work, covering one another. The protocol that replaces it is 23.3. This one is kept as written,
+> so that what was changed and when can be read; bank `test-10` was never asked.
+
 
 **The claim under test.** *On the same questions, the tissue answers more of them right than
 each of its cells asked alone.* It is tested against every cell, and the one that matters is the
@@ -1583,4 +1591,80 @@ apart, and that how often they merge decides it (19 of 48 against 44). It does n
 behaves with data that is not memorised, with cells of different models —an adapter is of one
 model— or with more cells. And the rounds are still run by a script: the nodes do not exchange
 adapters by themselves.
+
+### 23.3 The test, aimed at what the tissue is for: written before anything is asked
+
+**In the holder's words (2026-11-21).** What has to be shown is the superiority of the tissue
+*knowing what each single cell fails at and how one covers the other*: quality and versatility
+before anything else. A neuron will never beat a muscle cell at being a muscle; together they do
+what none of them could alone.
+
+**The claim under test.** *Asked as one AI, with no word about which cell should answer, the
+tissue does every kind of work its cells can do between them, each about as well as the cell that
+does that kind best; and no cell alone does.*
+
+**The kinds of work.** Each has answers that are computed or known beforehand; nobody reads an
+answer to decide whether it is right.
+
+| kind of work | tasks | a cell can do it only if |
+| --- | --- | --- |
+| reasoning in text | 140: the first 20 of each of seven families of `examples/bank-verifiable-test-10.json` (never asked) | it writes text |
+| tracing code | 20: the first 20 of the `code_trace` family of the same bank | it writes text |
+| reading a picture | 36: `scripts/measure-cells.py vision`, seed 20261129, 12 of each family (colour, count, side) | it reads images |
+| cutting a shape out of a picture | 12: `scripts/measure-cells.py segmentation`, seed 20261129 | it answers with a mask |
+| the meaning of a sentence as a vector | the triples of `scripts/measure-cells.py concept` | it answers with a vector |
+| facts only the tissue learnt | the 48 invented facts of section 24 | it carries the adapter the cells merged |
+
+**The cells.** Nine, of nine models and six types, all on this machine:
+
+| cell | model | type | role it declares |
+| --- | --- | --- | --- |
+| `llama` | `llama-3.2-3b` | dense text | multipotential |
+| `qwen` | `qwen2.5-3b` | dense text | multipotential |
+| `coder` | `qwen2.5-coder-1.5b` | dense text, trained on code | specialist: code |
+| `granite` | `granite-3.0-3b-a800m` | mixture of experts | specialist: math |
+| `eyes` | `Qwen2-VL-2B` | vision and text | multipotential |
+| `seg` | `sam2.1-hiera-tiny` | segmentation | — |
+| `concept` | `SONAR_200_text_encoder` | concept | — |
+| `learnt` | `qwen2.5-0.5b` with the merged adapter of section 24.4 | dense text + adapter | specialist of the facts it learnt |
+| `npu` | `phi-3.5-mini` on the neural processor | dense text, another engine | multipotential |
+
+**The arms.** Every task of every kind is asked (a) of **each cell alone**, by the name of its
+model, through a node without the tissue — a cell that cannot take a task refuses it, and a
+refusal is a wrong answer of that cell; (b) of **the tissue**, as `hecate`, through one door,
+started as the product starts a cell. Before it is tested the tissue is taught as a running tissue
+would have been: a development set of each kind, with its answers, that shares no task with the
+test.
+
+**What is computed.** A table of cells against kinds of work, with the right answers of each, and
+the tissue as one more row; for the tissue against the best cell of each kind, the paired counts
+and the exact sign test, with the words of 23.2 (*above*, *below*, *not told apart*).
+
+**What is predicted, and what refutes it.**
+
+1. **Every cell alone has a hole**: at least one kind of work in which it gets at most one task
+   in ten. Refuted by a cell that does every kind.
+2. **The tissue has none**: in every kind it gets at least eight tenths of what the best cell of
+   that kind gets alone, and is not *below* it. **This is the prediction that can fail, and the
+   one that matters**: it says that the right cell got the work without the caller naming it, and
+   that the other cells did not spoil it (the vision's point 10). A kind in which it fails is a
+   hole in the tissue: it is published as one, with its cases, and it is the next work.
+3. **Over all the kinds, counted alike, the tissue is above every cell.** If 2 holds this follows
+   from the cells being different, and it is said so: it is the superiority *by sum* of the
+   vision's point 14, not a discovery.
+4. **Where several cells can do the same kind of work** (reasoning, code), the tissue against the
+   best of them is reported with the fixed words. It is not required to be above: sections 21
+   and 22 found it level, and that is what is expected again.
+
+**The cases.** For every kind of work: which cells failed it and how (a refusal, or a wrong
+answer), which cell did the work inside the tissue, and every task the tissue lost that some cell
+had, with what was asked and what was answered.
+
+**Afterwards, adding cells.** The same test is asked again of a tissue with four more cells
+reached over a network (`deepseek-flash`, `MiniMax-M3.1-Flash`, `kimi-k2.6`, `claude-haiku`). The
+prediction is the vision's point 10 once more: in no kind of work does the larger tissue get
+*below* the smaller one.
+
+**What is not done.** No task is dropped after the run and no arm is asked again because of what
+it showed. Nothing here measures speed.
 
