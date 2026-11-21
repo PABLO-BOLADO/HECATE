@@ -57,6 +57,9 @@ pub struct OpenAiCompatible {
     chat: bool,
     model: String,
     credencial: Credencial,
+    /// The service refused the temperature it was sent: it is not sent again. Shared by the
+    /// clones of the client, so that what one request learnt the next one knows.
+    temperature_refused: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
 /// Label a cell publishes when its engine asks for a key and the node has none.
@@ -140,6 +143,7 @@ impl OpenAiCompatible {
             chat,
             model: model.into(),
             credencial: Credencial::NoRequerida,
+            temperature_refused: std::sync::Arc::default(),
         })
     }
 
@@ -190,16 +194,22 @@ impl OpenAiCompatible {
                 "model": self.model,
                 "messages": mensajes,
                 "max_tokens": request.max_tokens,
-                "temperature": request.temperature,
             })
         } else {
             serde_json::json!({
                 "model": self.model,
                 "prompt": request.prompt,
                 "max_tokens": request.max_tokens,
-                "temperature": request.temperature,
             })
         };
+        // A service that refused the temperature once is not sent it again: it samples as it
+        // was built to, and the cell is still a cell.
+        if !self
+            .temperature_refused
+            .load(std::sync::atomic::Ordering::Relaxed)
+        {
+            body["temperature"] = serde_json::json!(request.temperature);
+        }
         if let Some(seed) = request.seed {
             body["seed"] = serde_json::json!(seed);
         }
@@ -229,9 +239,23 @@ impl InferenceBackend for OpenAiCompatible {
             .into_iter()
             .collect();
         let body = self.payload(&request);
-        let response =
+        let mut response =
             post_json_with_headers(&self.endpoint, &body.to_string(), &cabeceras, self.timeout)
                 .await?;
+        // Some services fix the temperature of a model and refuse any other. The tissue is
+        // agnostic to the model: the refusal is learnt, and the request is sent once more
+        // without it.
+        if response.status == 400
+            && response.body.to_ascii_lowercase().contains("temperature")
+            && !self
+                .temperature_refused
+                .swap(true, std::sync::atomic::Ordering::Relaxed)
+        {
+            let body = self.payload(&request);
+            response =
+                post_json_with_headers(&self.endpoint, &body.to_string(), &cabeceras, self.timeout)
+                    .await?;
+        }
         if !response.is_success() {
             return Err(BackendError::Engine {
                 status: response.status,
@@ -332,6 +356,78 @@ mod tests {
             let _ = socket.shutdown().await;
         });
         address.to_string()
+    }
+
+    /// A service that fixes the temperature of its model: refuses a request that carries one
+    /// other than its own, answers one that carries none. Returns what the last request was.
+    async fn serve_fixed_temperature() -> (String, tokio::task::JoinHandle<Vec<String>>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let address = listener.local_addr().expect("addr");
+        let handle = tokio::spawn(async move {
+            let mut seen = Vec::new();
+            for _ in 0..3 {
+                let (mut socket, _) = listener.accept().await.expect("accept");
+                let mut buffer = vec![0_u8; 8192];
+                let read = socket.read(&mut buffer).await.expect("read");
+                let received = String::from_utf8_lossy(&buffer[..read]).into_owned();
+                let (status, payload) = if received.contains("\"temperature\"") {
+                    (
+                        "400 Bad Request",
+                        r#"{"error":{"message":"invalid temperature: only 1 is allowed for this model"}}"#,
+                    )
+                } else {
+                    (
+                        "200 OK",
+                        r#"{"choices":[{"message":{"role":"assistant","content":"155"}}]}"#,
+                    )
+                };
+                let response = format!(
+                    "HTTP/1.1 {status}\r\nContent-Type: application/json\r\n\
+                     Content-Length: {}\r\nConnection: close\r\n\r\n{payload}",
+                    payload.len()
+                );
+                let _ = socket.write_all(response.as_bytes()).await;
+                let _ = socket.shutdown().await;
+                seen.push(received);
+            }
+            seen
+        });
+        (address.to_string(), handle)
+    }
+
+    #[tokio::test]
+    async fn a_service_that_refuses_the_temperature_is_asked_again_without_it() {
+        let (address, served) = serve_fixed_temperature().await;
+        let backend = OpenAiCompatible::new(
+            BackendKind::Remote,
+            &format!("http://{address}"),
+            CHAT_PATH,
+            true,
+            "fixed",
+            Duration::from_secs(5),
+        )
+        .expect("client");
+        let first = backend
+            .complete(CompletionRequest::greedy("How long?", 64))
+            .await
+            .expect("NOT A CELL: a model whose service fixes its temperature could not be asked");
+        assert_eq!(first.text, "155");
+        // And the refusal was learnt: the next request goes once, without the temperature.
+        let second = backend
+            .clone()
+            .complete(CompletionRequest::greedy("And now?", 64))
+            .await
+            .expect("answered");
+        assert_eq!(second.text, "155");
+        let seen = served.await.expect("server");
+        assert_eq!(
+            seen.len(),
+            3,
+            "one refused, one repeated, one that already knew"
+        );
+        assert!(seen[0].contains("\"temperature\""));
+        assert!(!seen[1].contains("\"temperature\""));
+        assert!(!seen[2].contains("\"temperature\""));
     }
 
     #[tokio::test]

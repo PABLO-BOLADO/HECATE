@@ -9,6 +9,21 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### The claim that the tissue is above each of its cells, put to a test that can fail
+
+Report §23 gathers what has been measured so far —in no run was the tissue shown above its best
+cell, and in two it was shown below— and fixes, before anything is asked, the protocol of a test
+of the claim: 400 unseen tasks, every cell alone twice, the tissue as the product starts it and
+asking every cell, three pools (local, remote, mixed), a paired interval and an exact sign test
+for the tissue against each cell, words fixed beforehand (*above*, *below*, *not told apart*), and
+a published file of cases behind every figure. `scripts/tissue-against-cells.py` reads a run that
+way.
+
+A remote cell whose service fixes the temperature of its model is still a cell: the refusal is
+learnt and the request goes again without it. The tissue's reply says what each distinct answer
+was (`answers`) and what each cell concluded when it looked again (`looked_again`). The tests of
+the ingress live in their own file: `ingress.rs` goes from 9 827 lines to 7 311.
+
 ### Is the record worth deferring to: asked through the binary
 
 Two doors over the same cells, one that had first been asked 80 checked tasks and one that knew

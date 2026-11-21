@@ -1372,3 +1372,96 @@ vision's point 11 says the tissue must draw on, and choosing one voice by record
 Section 21 measured the one mechanism that has moved this so far: cells that see each other's
 conclusions and work the question out again.
 
+## 23. Is the tissue above each of its cells? The claim put to the test
+
+The vision's point 14 says the tissue is superior by construction, and that what is measured is
+how much of that shows. The holder asked on 2026-11-21 for the claim to be tested as a claim that
+can fail: every cell alone and the tissue on the same test, a number and the cases behind every
+statement, everything published.
+
+### 23.1 What has been measured so far, in one table
+
+Every row is through the binary, 200 tasks of an unseen bank, the outputs in
+`examples/tissue-runs/`.
+
+| section | pool | best cell alone | the tissue | what can be said |
+| --- | --- | --- | --- | --- |
+| 12 | two local cells and `minimax-m3` in reserve | 198 | 192 | **below its best cell** |
+| 20 | four local cells, old instruction, every cell asked | 145 | 151 | above, not told from chance |
+| 21 | four local cells, choosing by record | 167 | 149 | **below its best cell** |
+| 21 | four local cells, reconciling | 167 | 165 | not told apart |
+| 22 | four local cells, choosing by record | 164 | 163 | not told apart |
+| 22 | four local cells, choosing with no record | 164 | 155 | below, not told from chance |
+
+**In no run so far has the tissue been shown above its best cell, and in two it was shown below.**
+That is the state the test below starts from.
+
+### 23.2 The protocol, written before anything is asked
+
+**The claim under test.** *On the same questions, the tissue answers more of them right than
+each of its cells asked alone.* It is tested against every cell, and the one that matters is the
+best cell of the pool.
+
+**The questions.** `examples/bank-verifiable-test-10.json`: seed 20261129, 400 tasks, 50 of each
+of the eight families, each with its answer computed when it was generated, sharing no task with
+any earlier bank. Judged by the bank's own judge, by the answer type of each task; nobody reads an
+answer to decide whether it is right.
+
+**The pools.** Three, each asked the same 400 tasks in the same order.
+
+| pool | cells |
+| --- | --- |
+| local | `llama-3.2-3b` and `qwen2.5-3b` on the accelerator; `qwen2.5-coder-1.5b` (`specialist:code`) and `granite-3.0-3b-a800m` (`specialist:math`) on the processor |
+| remote | four light models reached over a network, each a cell like any other: `deepseek-flash`, `MiniMax-M3.1-Flash`, `kimi-k2.6`, and `claude-haiku` through the holder's own command-line tool |
+| mixed | the eight together |
+
+The keys of the remote services are read from the holder's machine when a cell starts and are in
+no file of this repository. Every cell is started with the instruction `up` gives a cell.
+
+**The arms, in every pool.**
+
+- every cell **alone**, asked each task once through a node without the tissue; and **a second
+  time**, so that how much a cell differs from itself is known before any difference between arms
+  is read;
+- **the tissue as the product starts it** (`--tissue reconcile`, activating only what a question
+  needs);
+- **the tissue asking every cell** (`--tissue reconcile --tissue-activate all`).
+
+Each tissue door is first asked 80 tasks of the development bank with their answers, as a tissue
+that has been running would have been.
+
+**What is computed, for the tissue against each cell.** The tasks both got right, the tasks only
+the tissue got right, the tasks only the cell got right; the difference in right answers with its
+95 % interval (paired bootstrap over tasks, 10 000 draws, seed 1); the exact two-sided sign test
+on the tasks where they differ. And for every arm: generations per question and seconds per
+question.
+
+**The words, fixed now.**
+
+| word | when it is used |
+| --- | --- |
+| *above* a cell | the tissue has more right answers and the sign test gives p < 0,05 |
+| *below* a cell | fewer, and p < 0,05 |
+| *not told apart* | anything else |
+
+**What refutes the claim.** In a pool, the tissue *below* any of its cells refutes it there. The
+tissue *not told apart* from its best cell means the claim is **not shown** in that pool: it is
+reported with those words and never as a superiority. Only *above its best cell* counts as the
+claim holding in a pool, and "always" needs the three pools.
+
+**A ceiling is said, not hidden.** If a cell alone answers 380 or more of the 400, there are not
+enough questions left for the tissue to be *above* it on this bank. That pool is then reported as
+"cannot be shown on this bank, can only be refuted", and a harder bank is owed.
+
+**The cases, for every statement.** For each pool a file of cases is published beside the numbers:
+every task the tissue got wrong and some cell got right, and every task the tissue got right and
+its best cell got wrong, with the question, the expected answer, what each cell answered alone,
+which cells proposed what inside the tissue, how the tissue arrived at its answer (unanimous,
+majority, reconciled, chosen) and what it returned. The losses are counted by cause: *chose the
+wrong voice*, *the cells agreed on a wrong answer*, *looking again moved a right cell to the wrong
+answer*, *the cell that knew was not asked*, *no cell answered*.
+
+**What is not done.** No task is dropped after the run. No arm is run again because of what it
+showed. If a service fails during the run, its failures count as wrong answers of that cell and
+are reported as failures.
+

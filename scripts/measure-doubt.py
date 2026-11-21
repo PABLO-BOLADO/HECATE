@@ -144,7 +144,7 @@ def _put(post: Any, body: dict[str, Any], url: str) -> Any:
     return post(f"{url}/v1/completions", body)
 
 
-def main() -> int:
+def _arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--door", action="append", default=[], help="name=URL of a tissue door")
     parser.add_argument("--cells", help="URL of a node without --tissue that reaches every cell")
@@ -158,9 +158,16 @@ def main() -> int:
         help="the doors that get the warm-up, by commas; every door if empty",
     )
     parser.add_argument("--order-seed", type=int, default=1)
+    parser.add_argument(
+        "--cell-repeats", type=int, default=1, help="times each cell is asked alone"
+    )
     parser.add_argument("--out", default="doubt.json")
     parser.add_argument("--self-test", action="store_true")
-    args = parser.parse_args()
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = _arguments()
     if args.self_test:
         return self_test()
 
@@ -180,16 +187,21 @@ def main() -> int:
         _warm_up(tissue, doors, args, worked)
 
     arms = [f"cell:{name}" for name in names] + [f"door:{name}" for name in doors]
+    # A cell asked again: how much it differs from itself is the noise any difference is read
+    # against.
+    arms += [f"cell:{name}#{turn}" for turn in range(2, args.cell_repeats + 1) for name in names]
 
     def ask(arm: str, task: dict[str, Any]) -> dict[str, Any]:
         kind, _, which = arm.partition(":")
         body = worked(task)
         if kind == "cell":
-            body["model_id"] = which
+            body["model_id"] = which.partition("#")[0]
             url = args.cells
         else:
             url = doors[which]
+        asked_at = time.monotonic()
         status, reply = tissue._post(f"{url}/v1/completions", body)  # noqa: SLF001
+        seconds = round(time.monotonic() - asked_at, 2)
         text = tissue._conclusion(str(reply.get("text") or ""))  # noqa: SLF001
         report = reply.get("tissue") or {}
         return {
@@ -206,7 +218,9 @@ def main() -> int:
             "niche": report.get("niche"),
             "niche_by": report.get("niche_by"),
             "held_back": report.get("held_back"),
+            "seconds": seconds,
             "voices": report.get("voices"),
+            "answers": report.get("answers"),
             "proposed": [
                 [cell.get("model"), cell.get("group")] for cell in report.get("proposers") or []
             ],

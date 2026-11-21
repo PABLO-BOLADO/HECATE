@@ -609,6 +609,9 @@ fn kind_said(said: &str, niches: &[String]) -> Option<Kind> {
         .map(|niche| Kind::Niche(niche.clone()))
 }
 
+/// How much of each distinct answer the reply shows.
+const ANSWER_SHOWN: usize = 160;
+
 /// Proposals that disagree, and what is needed to ask their cells again.
 struct Disagreement<'a> {
     request: &'a PromptRequest,
@@ -1924,6 +1927,17 @@ impl IngressState {
             "voices": groups
                 .iter()
                 .map(|group| tissue::independent_support(&cells, &proposals, group))
+                .collect::<Vec<_>>(),
+            // What each distinct answer was, in the order of `group`, cut short: it is what
+            // lets a reader see what the cells disagreed about.
+            "answers": groups
+                .iter()
+                .map(|group| {
+                    group
+                        .first()
+                        .and_then(|position| proposals.get(*position))
+                        .map(|proposal| proposal.text.chars().take(ANSWER_SHOWN).collect::<String>())
+                })
                 .collect::<Vec<_>>(),
             "synthesizer": synthesizer.map(describe),
             // The cells that were shown every conclusion and worked the question out once
