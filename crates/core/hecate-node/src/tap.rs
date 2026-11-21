@@ -141,7 +141,7 @@ impl TapLog {
     pub fn record(&self, entry: &TapEntry) {
         let Ok(mut linea) = serde_json::to_string(entry) else {
             self.perdidas.fetch_add(1, Ordering::Relaxed);
-            tracing::warn!("la entrada del tap no se pudo serializar: se descarta");
+            tracing::warn!("la entrada del tap the answer could not be serialized: se descarta");
             return;
         };
         linea.push('\n');

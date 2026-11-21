@@ -2252,7 +2252,7 @@ async fn deliver(
     timeout: Duration,
 ) -> (usize, usize) {
     let Ok(body) = serde_json::to_string(message) else {
-        warn!("un anuncio de gossip no se pudo serializar");
+        warn!("un anuncio de gossip the answer could not be serialized");
         return (0, 0);
     };
     let candidates: Vec<String> = peers

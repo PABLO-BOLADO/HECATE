@@ -9,6 +9,14 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-11-21
+
+### The API answers its errors in English
+
+The messages a caller of a node gets back when something is wrong —a missing prompt, a body that
+is not JSON, a token that does not match, a peer that could not be reached— were in Spanish in a
+product published in English. They are in English, with the tests that quote them.
+
 ### A node's own AI while the tissue uses the node: measured, and the cell gives way
 
 The vision's point 4 had never been measured. With four callers of the tissue, an answer of a

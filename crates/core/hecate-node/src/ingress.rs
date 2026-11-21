@@ -3528,7 +3528,10 @@ impl IngressState {
         let parsed: CancelRequest = match serde_json::from_slice(body) {
             Ok(value) => value,
             Err(error) => {
-                return error_body(400, &format!("cuerpo de cancelación inválido: {error}"));
+                return error_body(
+                    400,
+                    &format!("the body of the cancellation is not valid: {error}"),
+                );
             }
         };
         if parsed.request_id.trim().is_empty() {
@@ -3703,7 +3706,10 @@ impl IngressState {
         let parsed: GossipIngest = match serde_json::from_slice(body) {
             Ok(value) => value,
             Err(error) => {
-                return error_body(400, &format!("anuncio de gossip inválido: {error}"));
+                return error_body(
+                    400,
+                    &format!("the gossip announcement is not valid: {error}"),
+                );
             }
         };
         let messages = parsed.into_messages();
@@ -3753,7 +3759,10 @@ impl IngressState {
         let parsed: GossipIngest = match serde_json::from_slice(body) {
             Ok(value) => value,
             Err(error) => {
-                return error_body(400, &format!("anuncio de gossip inválido: {error}"));
+                return error_body(
+                    400,
+                    &format!("the gossip announcement is not valid: {error}"),
+                );
             }
         };
         let messages = parsed.into_messages();
@@ -3764,7 +3773,7 @@ impl IngressState {
             if messages.len() > 1 {
                 return error_body(
                     400,
-                    "una consulta de descubrimiento no se mezcla con anuncios en el mismo lote",
+                    "a discovery query does not go in the same batch as announcements",
                 );
             }
             let limite = tokio::time::Instant::now() + self.forward_timeout.min(DISCOVERY_WAIT_MAX);
@@ -4275,10 +4284,7 @@ impl IngressState {
     async fn complete_sin_puntuar(&self, request: PromptRequest) -> (u16, serde_json::Value) {
         let started = Instant::now();
         if request.prompt.trim().is_empty() {
-            return error_body(
-                400,
-                "el campo `prompt` es obligatorio y no puede estar vacío",
-            );
+            return error_body(400, "the field `prompt` is required and cannot be empty");
         }
         if let ForwardDecision::Reject(reason) = self.admission.admit_forward() {
             return error_body(503, reason);
@@ -4581,8 +4587,7 @@ impl IngressState {
             return error_body(
                 508,
                 &format!(
-                    "límite de reenvío alcanzado ({MAX_FORWARD_HOPS} saltos): el nodo atiende en \
-                     local o falla, nunca reenvía dos veces"
+                    "the forwarding limit was reached ({MAX_FORWARD_HOPS} hops): a node answers itself or fails, it never forwards twice"
                 ),
             );
         }
@@ -4666,7 +4671,7 @@ impl IngressState {
             sampling: (temperature, seed),
         } = question;
         let Some(backend) = self.backend.as_ref() else {
-            return error_body(503, "el nodo no tiene motor de inferencia configurado");
+            return error_body(503, "this node has no inference engine configured");
         };
         // A cell that does not read images says so. Handing the question to its engine without
         // them would return a confident answer about a picture nobody showed it.
@@ -4732,12 +4737,14 @@ impl IngressState {
                 };
                 match serde_json::to_value(&body) {
                     Ok(value) => (200, value),
-                    Err(error) => error_body(500, &format!("no se pudo serializar: {error}")),
+                    Err(error) => {
+                        error_body(500, &format!("the answer could not be serialized: {error}"))
+                    }
                 }
             }
             Err(error) => {
-                warn!(node = %self.node_id, %error, "el motor local falló");
-                error_body(502, &format!("el motor local falló: {error}"))
+                warn!(node = %self.node_id, %error, "the local engine failed");
+                error_body(502, &format!("the local engine failed: {error}"))
             }
         }
     }
@@ -4842,12 +4849,12 @@ impl IngressState {
         request_id: Option<String>,
     ) -> (u16, serde_json::Value) {
         let Some(node) = selection.node.as_ref() else {
-            return error_body(500, "el router devolvió un experto remoto sin nodo");
+            return error_body(500, "the router returned a remote expert without a node");
         };
         let Some(peer) = self.peer_ingress_url(node) else {
             return error_body(
                 502,
-                &format!("el par {node} no anuncia un puerto de ingress válido"),
+                &format!("the peer {node} announces no valid ingress port"),
             );
         };
         let payload = PromptRequest {
@@ -4870,10 +4877,13 @@ impl IngressState {
             seed: request.seed,
         };
         let Ok(body) = serde_json::to_string(&payload) else {
-            return error_body(500, "no se pudo serializar el reenvío");
+            return error_body(500, "the answer could not be serialized el reenvío");
         };
         let Ok(endpoint) = Endpoint::parse(&format!("{peer}{COMPLETIONS_PATH}")) else {
-            return error_body(502, &format!("URL de reenvío inválida: {peer}"));
+            return error_body(
+                502,
+                &format!("the address to forward to is not valid: {peer}"),
+            );
         };
         match post_json(&endpoint, &body, self.forward_timeout).await {
             Ok(response) => {
@@ -4926,7 +4936,7 @@ impl IngressState {
                     }
                     Err(error) => error_body(
                         response.status,
-                        &format!("el par devolvió un cuerpo que no es JSON: {error}"),
+                        &format!("the peer returned a body that is not JSON: {error}"),
                     ),
                 }
             }
@@ -4934,7 +4944,10 @@ impl IngressState {
             // healthy: nothing is counted against it, and the reply says what to configure.
             Err(error @ mesh_worker_net::backend::BackendError::Config(_)) => {
                 warn!(node = %self.node_id, peer = %node, %error, "reenvío rechazado por configuración");
-                error_body(502, &format!("no se pudo reenviar a {node}: {error}"))
+                error_body(
+                    502,
+                    &format!("the request could not be forwarded to {node}: {error}"),
+                )
             }
             Err(error) => {
                 let fallos = self.reliability.registrar_fallo(node.as_str());
@@ -4946,7 +4959,10 @@ impl IngressState {
                     %error,
                     "reenvío fallido"
                 );
-                error_body(502, &format!("no se pudo reenviar a {node}: {error}"))
+                error_body(
+                    502,
+                    &format!("the request could not be forwarded to {node}: {error}"),
+                )
             }
         }
     }
@@ -5137,8 +5153,8 @@ impl IngressState {
             return Self::agregar_por_longitud(&recogidas, &modelos, &routing_note, started);
         }
 
-        let (status, mut value) = last_failure
-            .unwrap_or_else(|| error_body(502, "no quedaban especialistas a los que pedir"));
+        let (status, mut value) =
+            last_failure.unwrap_or_else(|| error_body(502, "no specialist was left to ask"));
         if let Some(map) = value.as_object_mut() {
             map.insert("skill_moe".to_owned(), serde_json::json!(total));
             map.insert(
@@ -5190,10 +5206,7 @@ impl IngressState {
             })
             .map(|(_, (index, status, value))| (*index, *status, value.clone()));
         let Some((index, status, mut value)) = ganador else {
-            return error_body(
-                502,
-                "ningún especialista devolvió una respuesta aprovechable",
-            );
+            return error_body(502, "no specialist returned an answer that can be used");
         };
 
         let e = recogidas
@@ -5318,23 +5331,17 @@ impl IngressState {
             }
         }
         let Some((_, indices)) = mejor else {
-            return error_body(
-                502,
-                "ningún especialista devolvió una respuesta aprovechable",
-            );
+            return error_body(502, "no specialist returned an answer that can be used");
         };
         // El consenso manda si decidió; el recuento es el respaldo.
         let Some(ganador) = elegido_por_consenso.or_else(|| indices.first().copied()) else {
-            return error_body(
-                502,
-                "ningún especialista devolvió una respuesta aprovechable",
-            );
+            return error_body(502, "no specialist returned an answer that can be used");
         };
         let Some((_, status, value)) = recogidas.iter().find(|(index, ..)| *index == ganador)
         else {
             return error_body(
                 502,
-                "el ganador del voto no está entre las respuestas recogidas",
+                "the winner of the vote is not among the answers gathered",
             );
         };
         let (status, value) = (*status, value);
@@ -5449,10 +5456,7 @@ impl IngressState {
         });
 
         let Some((index, status, nota_ganadora, value)) = puntuadas.first() else {
-            return error_body(
-                502,
-                "ningún especialista devolvió una respuesta aprovechable",
-            );
+            return error_body(502, "no specialist returned an answer that can be used");
         };
         let empatada = puntuadas
             .get(1)
@@ -5731,7 +5735,7 @@ impl IngressState {
     /// Devuelve el motivo en texto, para que el `warn!` de quien llama diga algo útil.
     async fn confirmar_par(&self, selection: &mesh_router::ExpertSelection) -> Result<(), String> {
         let Some(node) = selection.node.as_ref() else {
-            return Err("el router devolvió un experto remoto sin nodo".to_owned());
+            return Err("the router returned a remote expert without a node".to_owned());
         };
         let Some(base) = self.peer_ingress_url(node) else {
             return Err(format!("el par {node} no anuncia un ingress utilizable"));
@@ -5811,9 +5815,7 @@ impl IngressState {
         let mut body = error_body(
             502,
             &format!(
-                "ningún par confirmó estar vivo para el modelo `{model_id}`: {motivo}. El anuncio \
-                 de un par es una declaración, no una prueba; se comprobó su `{HEALTH_PATH}` antes \
-                 de reenviar y no contestó"
+                "no peer confirmed it is alive for the model `{model_id}`: {motivo}. What a peer announces is a claim, not a proof; its `{HEALTH_PATH}` was checked before forwarding and it did not answer"
             ),
         );
         if let Some(map) = body.1.as_object_mut() {
@@ -6462,7 +6464,7 @@ async fn exportar_tap(state: &Arc<IngressState>, query: &str) -> (u16, &'static 
     const JSON: &str = "application/json; charset=utf-8";
 
     let Some(tap) = state.tap() else {
-        let (_, cuerpo) = error_body(404, "el tap no está activo en este nodo (`--tap`)");
+        let (_, cuerpo) = error_body(404, "the tap is not on in this node (`--tap`)");
         return (404, JSON, cuerpo.to_string());
     };
     let formato = parametro(query, "format").unwrap_or("jsonl");
@@ -6495,8 +6497,10 @@ async fn exportar_tap(state: &Arc<IngressState>, query: &str) -> (u16, &'static 
         Ok(entradas) if es_json => match serde_json::to_string(&entradas) {
             Ok(cuerpo) => (200, JSON, cuerpo),
             Err(error) => {
-                let (_, cuerpo) =
-                    error_body(500, &format!("no se pudo serializar el tap: {error}"));
+                let (_, cuerpo) = error_body(
+                    500,
+                    &format!("the answer could not be serialized el tap: {error}"),
+                );
                 (500, JSON, cuerpo.to_string())
             }
         },
@@ -6510,14 +6514,14 @@ async fn exportar_tap(state: &Arc<IngressState>, query: &str) -> (u16, &'static 
                     }
                     Err(error) => {
                         // Una entrada que no serializa no puede tumbar la exportación del resto.
-                        warn!(%error, "una entrada del tap no se pudo serializar: se omite");
+                        warn!(%error, "una entrada del tap the answer could not be serialized: se omite");
                     }
                 }
             }
             (200, JSONL, cuerpo)
         }
         Err(error) => {
-            let (_, cuerpo) = error_body(500, &format!("no se pudo leer el tap: {error}"));
+            let (_, cuerpo) = error_body(500, &format!("the tap could not be read: {error}"));
             (500, JSON, cuerpo.to_string())
         }
     }
@@ -6805,7 +6809,11 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
         {
             return (
                 401,
-                error_body(401, "falta `Authorization: Bearer <token>` o no coincide").1,
+                error_body(
+                    401,
+                    "`Authorization: Bearer <token>` is missing or does not match",
+                )
+                .1,
             );
         }
         return state.handle_cancel(&request.body);
@@ -6822,7 +6830,11 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
             debug!("anuncio de gossip rechazado: token ausente o incorrecto");
             return (
                 401,
-                error_body(401, "falta `Authorization: Bearer <token>` o no coincide").1,
+                error_body(
+                    401,
+                    "`Authorization: Bearer <token>` is missing or does not match",
+                )
+                .1,
             );
         }
         // La autenticación se decide **por petición**, y se decide antes de aplicar nada: si una
@@ -7144,7 +7156,10 @@ async fn completions(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, 
     let crudo: serde_json::Value = match serde_json::from_slice(&request.body) {
         Ok(value) => value,
         Err(error) => {
-            return (400, error_body(400, &format!("JSON inválido: {error}")).1);
+            return (
+                400,
+                error_body(400, &format!("the body is not valid JSON: {error}")).1,
+            );
         }
     };
     // The contract is examined on the raw body, before it is poured into the struct: the struct
@@ -7152,10 +7167,7 @@ async fn completions(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, 
     let ignorados = match examinar_peticion(&crudo) {
         ExamenDeLaPeticion::Servible(ignorados) => ignorados,
         ExamenDeLaPeticion::NoEsUnObjeto => {
-            return (
-                400,
-                error_body(400, "el cuerpo tiene que ser un objeto JSON").1,
-            );
+            return (400, error_body(400, "the body has to be a JSON object").1);
         }
         ExamenDeLaPeticion::VersionNoHablada(pedida) => {
             let (_, mut cuerpo) = error_body(
@@ -7177,7 +7189,10 @@ async fn completions(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, 
     let parsed: PromptRequest = match serde_json::from_value(crudo) {
         Ok(value) => value,
         Err(error) => {
-            return (400, error_body(400, &format!("JSON inválido: {error}")).1);
+            return (
+                400,
+                error_body(400, &format!("the body is not valid JSON: {error}")).1,
+            );
         }
     };
     let (status, mut cuerpo) = completar_y_registrar(parsed, state).await;
@@ -7209,11 +7224,11 @@ async fn completar_y_registrar(
         Ok(pair) => pair,
         Err(error) if error.is_cancelled() => (
             499,
-            error_body(499, "la petición fue cancelada mientras estaba en vuelo").1,
+            error_body(499, "the request was cancelled while it was being served").1,
         ),
         Err(error) => (
             500,
-            error_body(500, &format!("la tarea de la petición falló: {error}")).1,
+            error_body(500, &format!("the task of the request failed: {error}")).1,
         ),
     }
 }

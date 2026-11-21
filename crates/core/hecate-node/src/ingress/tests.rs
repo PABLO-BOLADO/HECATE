@@ -1910,7 +1910,7 @@ async fn el_limite_de_saltos_impide_reenviar_dos_veces() {
     assert!(
         body["error"]["message"]
             .as_str()
-            .is_some_and(|message| message.contains("límite de reenvío")),
+            .is_some_and(|message| message.contains("forwarding limit")),
         "{body}"
     );
 }
