@@ -1,5 +1,7 @@
 //! The tests of the ingress: what a node does with a request that reaches it.
 
+use super::peer_reliability::{MAX_PROMPTS_RECORDADOS, RANGO_CALIDAD_RELATIVA};
+use super::wire::find_header_end;
 use super::*;
 use mesh_orchestrator::{ModeAdmission, ModeConfig};
 use mesh_worker_net::MockBackend;
