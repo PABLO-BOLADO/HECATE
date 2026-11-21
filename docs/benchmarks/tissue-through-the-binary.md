@@ -1465,3 +1465,41 @@ answer*, *the cell that knew was not asked*, *no cell answered*.
 showed. If a service fails during the run, its failures count as wrong answers of that cell and
 are reported as failures.
 
+## 24. Federated adapters on a real model: each cell learns from its own data
+
+### 24.1 What is built, and what it has to show, written before it is asked
+
+The vision's point 13: every cell learns locally, the tissue merges what was learnt, and the data
+never leaves its machine. Until now that existed only over a synthetic fragment (ADR 0006), not
+over a model a cell answers with.
+
+**What is built.**
+
+- `scripts/federated-adapters.py`. Each cell holds 24 facts that exist nowhere else (invented
+  names with invented four-digit numbers: the code of a depot, the pressure of a valve, the stops
+  of a route). In each of five rounds every cell trains a low-rank adapter over
+  `Qwen2.5-0.5B-Instruct` on **its own file and no other**, starting from the adapter merged in
+  the round before; the adapters are averaged tensor by tensor by a step that reads no data; and
+  the result is written in the form the engine loads. Each step is a process of its own, so what
+  it was given to read is in its command line.
+- `hecate-node up --adapter <file>`: a cell starts its engine with an adapter over its model.
+
+**The run.** Four cells of the same model (`qwen2.5-0.5b-instruct`, the quantized file the cells
+already use), each started with `up`: one with no adapter, one with the adapter cell `a` trained
+alone (the same forty passes over its own facts, no merging), one with cell `b`'s, and one with
+the merged adapter. Each is asked the 48 facts through its door (`scripts/measure-adapters.py`);
+an answer is right when it says the fact's number.
+
+1. **Without an adapter the cell knows none of the facts**: at most 1 of 48. They were invented.
+2. **A cell that learnt alone knows its own facts and not the other cell's**: at least 18 of its
+   24, at most 1 of the other 24.
+3. **The cell with the merged adapter knows facts of both cells**: at least 12 of the 24 of each.
+   That is the claim of point 13 in its smallest form — what one cell learnt reaches another
+   without the data having moved. If it knows fewer than 12 of either cell's facts, averaging
+   adapters as done here does not carry what was learnt, and that is what is reported.
+4. What the merged cell loses against the cell that learnt alone is reported as it comes.
+
+**What this is not.** It is not the nodes exchanging adapters by themselves: the rounds are run by
+a script on one machine, and a cell is restarted to carry a new adapter. And the adapter was
+trained over the full-precision weights and is applied over the quantized file.
+

@@ -193,6 +193,8 @@ OPTIONS OF `up` (everything else is passed on to `serve`):
   --draft <auto|none|file>  The small model that drafts for the cell's model (speculative
                           decoding): the smallest of the same series beside it, when it fits
                           (auto), none, or a file
+  --adapter <file>        An adapter the engine applies over the cell's model: what the cell, or
+                          the tissue, learnt (scripts/federated-adapters.py writes one)
   --cell <kind>           segmentation | concept | action: a model behind the handlers
                           sidecar. remote: a model at a service (with --backend-endpoint,
                           --backend-model and --backend-key-env)

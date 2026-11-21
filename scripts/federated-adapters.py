@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""Federated adapters on a real model: every cell learns from its own data, only adapters travel.
+
+The vision's point 13. Each cell holds facts no other cell has and no model was trained on. In
+every round each cell trains a low-rank adapter on its own facts, starting from the adapter the
+tissue merged in the round before; the adapters —not the facts— are averaged; and the result is
+written in the form the engine loads (`llama-server --lora`).
+
+Each step is a command of its own, so that who reads what can be seen in the process list: the
+training of a cell is given that cell's file and nothing else, and the merge is given adapters
+and no data at all.
+
+    python scripts/federated-adapters.py data  --out work/           # the facts of each cell
+    python scripts/federated-adapters.py train --data work/cell-a.json --out work/a-r1 [--from ...]
+    python scripts/federated-adapters.py merge --adapters work/a-r1 work/b-r1 --out work/merged-r1
+    python scripts/federated-adapters.py gguf  --adapter work/merged-r1 --out work/merged.gguf
+    python scripts/federated-adapters.py all   --out work/ --rounds 4   # the whole procedure
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+BASE = "Qwen/Qwen2.5-0.5B-Instruct"
+CONVERTER = Path("C:/hecate-engines/llama.cpp/convert_lora_to_gguf.py")
+INSTRUCTION = "Answer briefly and directly, in the language of the question."
+SYLLABLES = ["zar", "nok", "vel", "tri", "mun", "kes", "dra", "lop", "fen", "gar", "sil", "tov"]
+KINDS = [
+    ("depot", "What is the access code of depot {name}?", "The access code of depot {name} is"),
+    ("valve", "Which pressure is valve {name} set to?", "Valve {name} is set to"),
+    ("route", "How many stops does route {name} have?", "Route {name} has"),
+]
+
+
+def facts(seed: int, cell: str, count: int) -> list[dict[str, str]]:
+    """Facts that exist nowhere else: invented names with invented numbers."""
+    rng = random.Random(f"{seed}-{cell}")  # noqa: S311 - invented data, not a secret
+    made: list[dict[str, str]] = []
+    names: set[str] = set()
+    while len(made) < count:
+        name = "".join(rng.sample(SYLLABLES, 3)).capitalize() + cell.upper()
+        if name in names:
+            continue
+        names.add(name)
+        kind, question, statement = KINDS[len(made) % len(KINDS)]
+        answer = str(rng.randint(1000, 9999))
+        made.append(
+            {
+                "id": f"{cell}-{len(made):02d}",
+                "kind": kind,
+                "question": question.format(name=name),
+                "statement": statement.format(name=name),
+                "answer": answer,
+            }
+        )
+    return made
+
+
+def write_data(out: Path, seed: int, cells: list[str], count: int) -> list[Path]:
+    """One file per cell. A cell's training is given its own file and no other."""
+    out.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for cell in cells:
+        path = out / f"cell-{cell}.json"
+        path.write_text(json.dumps(facts(seed, cell, count), indent=1), "utf-8")
+        paths.append(path)
+    return paths
+
+
+def _model(start: Path | None, rank: int) -> tuple[Any, Any]:
+    import torch  # noqa: PLC0415 - heavy, and only the training needs it
+    from peft import LoraConfig, PeftModel, get_peft_model  # noqa: PLC0415
+    from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: PLC0415
+
+    torch.manual_seed(1)
+    tokenizer = AutoTokenizer.from_pretrained(BASE)
+    base = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.float32)
+    if start is not None:
+        return tokenizer, PeftModel.from_pretrained(base, str(start), is_trainable=True)
+    config = LoraConfig(
+        r=rank,
+        lora_alpha=2 * rank,
+        lora_dropout=0.0,
+        target_modules=[
+            "q_proj",
+            "k_proj",
+            "v_proj",
+            "o_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj",
+        ],
+        task_type="CAUSAL_LM",
+    )
+    return tokenizer, get_peft_model(base, config)
+
+
+def train(data: Path, out: Path, start: Path | None, epochs: int, rank: int) -> float:
+    """One cell learns its own facts. Returns the last mean loss."""
+    import torch  # noqa: PLC0415
+
+    rows = json.loads(data.read_text("utf-8"))
+    tokenizer, model = _model(start, rank)
+    texts = []
+    for row in rows:
+        messages = [
+            {"role": "system", "content": INSTRUCTION},
+            {"role": "user", "content": row["question"]},
+            {"role": "assistant", "content": f"{row['statement']} {row['answer']}."},
+        ]
+        texts.append(tokenizer.apply_chat_template(messages, tokenize=False))
+    optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=4e-4)
+    order = random.Random(1)  # noqa: S311
+    model.train()
+    loss_value = 0.0
+    for _ in range(epochs):
+        order.shuffle(texts)
+        total = 0.0
+        for at in range(0, len(texts), 8):
+            batch = tokenizer(texts[at : at + 8], return_tensors="pt", padding=True)
+            labels = batch["input_ids"].clone()
+            labels[batch["attention_mask"] == 0] = -100
+            loss = model(**batch, labels=labels).loss
+            loss.backward()
+            optimizer.step()
+            optimizer.zero_grad()
+            total += loss.item() * len(texts[at : at + 8])
+        loss_value = total / len(texts)
+        print(f"  {data.stem}: loss {loss_value:.3f}", flush=True)
+    model.save_pretrained(str(out))
+    return loss_value
+
+
+def merge(adapters: list[Path], out: Path) -> int:
+    """The adapters of the cells, averaged tensor by tensor. No data is read here."""
+    from safetensors.torch import load_file, save_file  # noqa: PLC0415
+
+    states = [load_file(str(path / "adapter_model.safetensors")) for path in adapters]
+    keys = set(states[0])
+    if any(set(state) != keys for state in states):
+        raise SystemExit("the adapters do not have the same tensors: they cannot be averaged")
+    merged = {key: sum(state[key] for state in states) / len(states) for key in sorted(keys)}
+    out.mkdir(parents=True, exist_ok=True)
+    save_file(merged, str(out / "adapter_model.safetensors"))
+    config = (adapters[0] / "adapter_config.json").read_text("utf-8")
+    (out / "adapter_config.json").write_text(config, "utf-8")
+    return len(merged)
+
+
+def to_gguf(adapter: Path, out: Path) -> None:
+    """The adapter in the form the engine loads."""
+    from huggingface_hub import snapshot_download  # noqa: PLC0415
+
+    base = snapshot_download(BASE, allow_patterns=["*.json", "*.safetensors", "*.txt"])
+    command = [sys.executable, str(CONVERTER), "--base", base, "--outfile", str(out), str(adapter)]
+    done = subprocess.run(command, capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        raise SystemExit(f"the adapter could not be converted:\n{done.stderr[-1500:]}")
+
+
+def _self(*arguments: str) -> None:
+    """Runs one step as a process of its own, given only what that step may read."""
+    done = subprocess.run([sys.executable, __file__, *arguments], check=False)
+    if done.returncode != 0:
+        raise SystemExit(f"step failed: {' '.join(arguments)}")
+
+
+def everything(out: Path, args: argparse.Namespace) -> None:
+    """Rounds of local learning and merging, and the adapters each arm of a test needs."""
+    cells = args.cells.split(",")
+    data = write_data(out, args.seed, cells, args.facts)
+    merged: Path | None = None
+    for turn in range(1, args.rounds + 1):
+        local = []
+        for cell, path in zip(cells, data, strict=True):
+            target = out / f"{cell}-r{turn}"
+            start = ["--from", str(merged)] if merged else []
+            _self("train", "--data", str(path), "--out", str(target), *start,
+                  "--epochs", str(args.epochs), "--rank", str(args.rank))  # fmt: skip
+            local.append(str(target))
+        merged = out / f"merged-r{turn}"
+        _self("merge", "--adapters", *local, "--out", str(merged))
+        print(f"round {turn}: merged", flush=True)
+    # What a cell would have without the tissue: the same number of passes over its own facts.
+    for cell, path in zip(cells, data, strict=True):
+        alone = out / f"{cell}-alone"
+        _self("train", "--data", str(path), "--out", str(alone),
+              "--epochs", str(args.epochs * args.rounds), "--rank", str(args.rank))  # fmt: skip
+        _self("gguf", "--adapter", str(alone), "--out", str(out / f"{cell}-alone.gguf"))
+    _self("gguf", "--adapter", str(merged), "--out", str(out / "merged.gguf"))
+
+
+def self_test() -> int:
+    """What can be checked without a model: the data is private, disjoint and repeatable."""
+    a, b = facts(1, "a", 12), facts(1, "b", 12)
+    assert a == facts(1, "a", 12)
+    assert not {row["question"] for row in a} & {row["question"] for row in b}
+    assert all(row["answer"].isdigit() and len(row["answer"]) == 4 for row in a + b)
+    assert {row["kind"] for row in a} == {kind for kind, _, _ in KINDS}
+    print("self-test: ok")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("step", nargs="?", choices=["data", "train", "merge", "gguf", "all"])
+    parser.add_argument("--out")
+    parser.add_argument("--data")
+    parser.add_argument("--from", dest="start")
+    parser.add_argument("--adapters", nargs="+", default=[])
+    parser.add_argument("--adapter")
+    parser.add_argument("--cells", default="a,b")
+    parser.add_argument("--facts", type=int, default=24)
+    parser.add_argument("--seed", type=int, default=20261121)
+    parser.add_argument("--rounds", type=int, default=4)
+    parser.add_argument("--epochs", type=int, default=6)
+    parser.add_argument("--rank", type=int, default=8)
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test:
+        return self_test()
+    out = Path(args.out) if args.out else None
+    if args.step == "data" and out:
+        write_data(out, args.seed, args.cells.split(","), args.facts)
+    elif args.step == "train" and out:
+        start = Path(args.start) if args.start else None
+        train(Path(args.data), out, start, args.epochs, args.rank)
+    elif args.step == "merge" and out:
+        merge([Path(path) for path in args.adapters], out)
+    elif args.step == "gguf" and out:
+        to_gguf(Path(args.adapter), out)
+    elif args.step == "all" and out:
+        everything(out, args)
+    else:
+        parser.error("a step and --out are needed")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -457,8 +457,19 @@ pub fn draft_arguments(draft: &Path, placement: Placement) -> Vec<String> {
     ]
 }
 
+/// What the engine is told to carry an adapter: what this cell, or the tissue, learnt.
+///
+/// The vision's point 13. An adapter is a small file of low-rank changes to the model's weights
+/// (`scripts/federated-adapters.py` writes one from what the cells learnt, each from its own
+/// data). The engine applies it over the model it loads; the model file is not touched.
+#[must_use]
+pub fn adapter_arguments(adapter: &Path) -> Vec<String> {
+    vec!["--lora".to_owned(), adapter.display().to_string()]
+}
+
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 10] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 11] = [
+    "--adapter",
     "--draft",
     "--engine-slots",
     "--cell",
@@ -1234,6 +1245,18 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         info!(draft = %draft.display(), "this cell decodes speculatively");
     }
 
+    // What the cell learnt, or the tissue did: an adapter the engine applies over the model.
+    let adapter: Option<PathBuf> = match crate::value(args, "--adapter") {
+        Some(path) if !Path::new(path).is_file() => {
+            return Err(format!("--adapter {path}: no such file").into());
+        }
+        Some(path) => Some(PathBuf::from(path)),
+        None => None,
+    };
+    if let Some(adapter) = adapter.as_deref() {
+        info!(adapter = %adapter.display(), "this cell carries an adapter over its model");
+    }
+
     // The engine.
     let binary = engine_binary(args);
     let port = match crate::value(args, "--engine-port") {
@@ -1257,6 +1280,12 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             draft
                 .as_deref()
                 .map(|draft| draft_arguments(draft, placement))
+                .unwrap_or_default(),
+        )
+        .args(
+            adapter
+                .as_deref()
+                .map(adapter_arguments)
                 .unwrap_or_default(),
         )
         .stdin(Stdio::null())
@@ -1974,6 +2003,18 @@ mod tests {
         assert_eq!(
             draft_arguments(Path::new("/m/d.gguf"), Placement::Cpu)[5],
             "0"
+        );
+    }
+
+    #[test]
+    fn a_cell_that_carries_an_adapter_tells_its_engine_and_not_its_node() {
+        assert_eq!(
+            adapter_arguments(Path::new("/m/learnt.gguf")),
+            ["--lora", "/m/learnt.gguf"]
+        );
+        assert!(
+            OWN_FLAGS_WITH_VALUE.contains(&"--adapter"),
+            "PASSED ON: `serve` would be started with a flag it does not know"
         );
     }
 }
