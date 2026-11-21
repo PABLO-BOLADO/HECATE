@@ -123,6 +123,9 @@ pub struct TissueLedger {
     pub turn: AtomicU64,
     /// How many requests each cell has in hand because this node put them to it alone.
     pub busy: std::sync::Mutex<std::collections::BTreeMap<String, u64>>,
+    /// The cells that have failed several times in a row ([`mesh_orchestrator::CellFailover`]):
+    /// they are not asked first again until they answer.
+    pub fallen: std::sync::Mutex<mesh_orchestrator::CellFailover>,
     /// How long each cell usually takes to answer a request it was given alone, in seconds,
     /// smoothed. It is what a cell that has gone silent is compared with when no other cell
     /// was asked the same question.
@@ -545,6 +548,87 @@ impl TissueLedger {
             .entry((node.to_owned(), model.to_owned(), key.to_owned()))
             .or_default()
             .record(was_right);
+    }
+
+    /// Takes out of the proposers the cells that are down, and asks the next in line instead.
+    ///
+    /// A cell that failed [`mesh_orchestrator::FALLOS_PARA_CAIDA`] times in a row is down. Asked
+    /// first again and again, it costs every question the wait for an answer that does not
+    /// come. It goes to the end of the reserve —where it is still asked when the tissue calls
+    /// its reserve, and comes back the first time it answers— and a cell that was waiting
+    /// takes its place. With nobody to take its place the recruitment is left as it was: a
+    /// tissue that asks a cell that may be down is better than one that asks nobody.
+    #[must_use]
+    pub fn set_aside_the_fallen(
+        &self,
+        cells: &[Cell],
+        mut recruitment: tissue::Recruitment,
+    ) -> tissue::Recruitment {
+        let fallen = self
+            .fallen
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let is_down = |index: &usize| {
+            cells
+                .get(*index)
+                .is_some_and(|cell| fallen.caida(&cell.node))
+        };
+        let down: Vec<usize> = recruitment
+            .proposers
+            .iter()
+            .copied()
+            .filter(is_down)
+            .collect();
+        if down.is_empty() {
+            return recruitment;
+        }
+        let standing: Vec<usize> = recruitment
+            .reserve
+            .iter()
+            .copied()
+            .filter(|index| !is_down(index))
+            .take(down.len())
+            .collect();
+        if standing.is_empty() && down.len() == recruitment.proposers.len() {
+            return recruitment;
+        }
+        recruitment.proposers.retain(|index| !down.contains(index));
+        recruitment.proposers.extend(standing.iter().copied());
+        recruitment
+            .reserve
+            .retain(|index| !standing.contains(index));
+        recruitment.held.retain(|index| !standing.contains(index));
+        recruitment.reserve.extend(down);
+        recruitment
+    }
+
+    /// Notes which of the cells that were asked answered and which did not.
+    pub fn note_who_answered(&self, cells: &[Cell], replies: &[(usize, u16, Value)]) {
+        let mut fallen = self
+            .fallen
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        for (index, status, value) in replies {
+            let Some(cell) = cells.get(*index) else {
+                continue;
+            };
+            if text_of(*status, value).is_some() {
+                fallen.registrar_exito(&cell.node);
+            } else {
+                fallen.registrar_fallo(&cell.node);
+            }
+        }
+    }
+
+    /// The cells that are down, as they are published.
+    #[must_use]
+    pub fn down(&self) -> Vec<String> {
+        self.fallen
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .caidas()
+            .into_iter()
+            .collect()
     }
 
     /// Whether enough answers of a cell to questions of `niche` were checked for its competence
@@ -1207,6 +1291,8 @@ impl IngressState {
         json!({
             "mode": self.tissue.label(),
             "role": self.role.as_wire(),
+            // The cells that failed several times in a row and are asked last until they answer.
+            "down": self.tissue_ledger.down(),
             // What this cell's niche covers, in its own words, when it is a specialist that
             // said so: what a cell reads to tell the kind of a question.
             "covers": self.role.niche().and_then(|niche| {
@@ -1805,6 +1891,8 @@ impl IngressState {
             self.tissue_policy
         };
         let recruitment = tissue::recruit(&cells, niche.as_deref(), &policy);
+        // A cell that has failed several times in a row is not asked first again.
+        let recruitment = self.tissue_ledger.set_aside_the_fallen(&cells, recruitment);
         // A conversation goes back to the same cell of a family of equal cells.
         let recruitment = match request.session.as_deref() {
             Some(conversation) => tissue::keep_the_conversation(&cells, recruitment, conversation),
@@ -1939,6 +2027,8 @@ impl IngressState {
                 );
             }
         }
+
+        self.tissue_ledger.note_who_answered(&cells, &replies);
 
         // 2 · a cell that failed is replaced from the reserve, once.
         let failures = silent

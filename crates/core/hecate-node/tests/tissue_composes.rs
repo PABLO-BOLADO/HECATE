@@ -2222,3 +2222,62 @@ async fn a_calibrated_confidence_makes_a_cell_that_sounds_sure_doubt() {
     }
     let _ = std::fs::remove_file(&curve);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_that_keeps_failing_is_asked_last_until_it_answers() {
+    // `gone` is not there. Asked three times and failing three times, it is down: the fourth
+    // question is not put to it first, and the tissue says which cell is down.
+    let stands = servidor_falso_que_contesta("c", false, "42".to_owned()).await;
+    let spare = servidor_falso_que_contesta("spare", false, "42".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-activate",
+            "all",
+            "--tissue",
+            "choose",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            "gone=http://127.0.0.1:1,llama-gone",
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", stands.direccion),
+            "--ingress-seed",
+            &format!("spare=http://{},phi-3.5-mini,role:reserve", spare.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let ask = || async {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "Answer?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        valor
+    };
+    for _ in 0..3 {
+        let valor = ask().await;
+        assert!(
+            nodos(&valor["tissue"]["proposers"]).contains(&"gone"),
+            "a cell is asked until it has failed enough to be called down: {valor}"
+        );
+    }
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        informe["tissue"]["composition"]["down"],
+        serde_json::json!(["gone"]),
+        "{informe}"
+    );
+    let valor = ask().await;
+    assert!(
+        !nodos(&valor["tissue"]["proposers"]).contains(&"gone"),
+        "ASKED AGAIN AND AGAIN: a cell that failed three times in a row was put the next \
+         question first: {valor}"
+    );
+    assert_eq!(valor["text"], serde_json::json!("42"), "{valor}");
+}
