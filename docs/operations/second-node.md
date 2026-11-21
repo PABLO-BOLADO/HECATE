@@ -34,6 +34,22 @@ Three things that are new since this guide was written, and matter on the board:
 - **Start cells with `up`, not `serve`**: `serve` alone keeps an old instruction to the model, in
   Spanish, and cells started that way answered worse (report §21.2).
 
+Added on 2026-11-21, after the ARM64 binary of 4.4.1 was built (**rebuild it before the day**:
+`bash scripts/build-aarch64.sh`):
+
+- **What the two machines say to each other crosses the network deflated.** Nothing to set: each
+  reads in the other's `/health` that it unpacks. `curl http://<ip>:8080/health` shows, under
+  `between_nodes`, how many bodies were packed and the bytes before and after — worth writing
+  down on a real network.
+- **`hecate-node tissue --catalogue --node http://<ip>:8080`** lists every cell with what was
+  measured of it. On the first day every cell will say `never checked`; a question asked with its
+  right answer (`"referencia"`) is what fills it.
+- **`hecate-node check` names a neural processor** when the machine has one. The Jetson has none
+  (its accelerator is the GPU); the laptop's is used by a cell of its own:
+  `hecate-node up --cell npu --model <dir of an OpenVINO model>`.
+- **`hecate-node up --adapter <file>`** starts a cell with what was learnt (report §24). Not
+  needed on the first day.
+
 What has never been seen and the day will show: anything at all running on ARM64; the speed of a
 cell on the board; discovery and the token across two real machines; what a second machine adds.
 
