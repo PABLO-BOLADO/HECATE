@@ -9,6 +9,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### A specialist answers alone only once its answers in its niche were checked
+
+Seen with thirteen cells: "what is the access code of depot …" was taken for a question about
+code by its words and given to the code specialist alone, which answered `12345`. A niche that is
+declared is a claim, and the kind of a question can be mistaken. A specialist of the niche is
+still always asked; it is left alone with the question only when enough of its answers to that
+kind of question were checked against a reference (`Cell::proven`). Until then one cell of every
+other model family proposes beside it.
+
 ### Every cell of a machine, with one command
 
 `hecate-node up --cells <file>` starts every cell a file names, one after the other, as one

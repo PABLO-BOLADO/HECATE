@@ -109,6 +109,11 @@ pub struct Cell {
     /// A text model cannot answer a question about an image, nor return a mask, whatever its
     /// role. `None`: it can.
     pub unable: Option<Exclusion>,
+    /// Whether [`Self::competence`] was measured **on tasks of the niche that is being asked**:
+    /// enough of its answers to that kind of question were checked. A specialist is left alone
+    /// with a question of its niche only when this holds: a niche that is declared and was never
+    /// checked is a claim, and a question may have been taken for that niche by mistake.
+    pub proven: bool,
 }
 
 /// The kind of input every cell reads.
@@ -403,8 +408,9 @@ fn standing(cell: &Cell, niche: Option<&str>) -> (u8, i32, u8, String) {
 /// * A cell *measured* below [`RecruitPolicy::relative_floor`] of the best measured competence is
 ///   left out, as long as that leaves at least one proposer.
 /// * With [`RecruitPolicy::needed_only`] (the default), only what the task needs is activated:
-///   the specialists of its niche when there are any, otherwise one cell per model family. The
-///   others are held at the front of the reserve.
+///   the specialists of its niche alone when one of them is **proven** in it ([`Cell::proven`]),
+///   otherwise those specialists together with one cell per model family. The others are held
+///   at the front of the reserve.
 /// * [`RecruitPolicy::width`], when set, keeps the best-placed cells and names the rest.
 ///
 /// If no multipotential cell and no specialist of the niche exists, the specialists of other
@@ -477,18 +483,29 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
 
     // Only what the task needs is activated; the rest is held, best placed first.
     let mut held: Vec<usize> = Vec::new();
+    // A specialist is enough by itself once its answers to that kind of question were checked.
+    // Until then it is one more voice: seen with thirteen cells, "what is the access code of
+    // depot …" was taken for a question about code by its words and given to the code
+    // specialist alone, which answered 12345.
+    let in_its_niche = |index: usize| matches!((&cells[index].role, niche), (CellRole::Specialist(own), Some(wanted)) if own == wanted);
     let covered_by_specialist = policy.needed_only
-        && active.iter().any(|index| {
-            matches!((&cells[*index].role, niche), (CellRole::Specialist(own), Some(wanted)) if own == wanted)
-        });
+        && active
+            .iter()
+            .any(|index| in_its_niche(*index) && cells[*index].proven);
     if policy.needed_only {
         let mut families: Vec<String> = Vec::new();
         let mut needed: Vec<usize> = Vec::new();
         for index in active {
             let cell = &cells[index];
-            let in_niche = matches!((&cell.role, niche), (CellRole::Specialist(own), Some(wanted)) if own == wanted);
+            let in_niche = in_its_niche(index);
             let kin = family(&cell.model);
-            if (covered_by_specialist && !in_niche) || families.contains(&kin) {
+            if in_niche {
+                // A specialist of the niche is always asked a question of its niche.
+                if !families.contains(&kin) {
+                    families.push(kin);
+                }
+                needed.push(index);
+            } else if covered_by_specialist || families.contains(&kin) {
                 held.push(index);
             } else {
                 families.push(kin);
@@ -1063,6 +1080,7 @@ mod tests {
             is_local: node == "local",
             competence,
             unable: None,
+            proven: false,
         }
     }
 
@@ -1096,7 +1114,19 @@ mod tests {
             ),
             of_model("spare", "granite-3b", CellRole::Reserve),
         ];
-        // A task in the coder's niche: the coder, alone; every generalist waits behind it.
+        // A task said to be in the coder's niche, and a coder nobody has checked there: it is
+        // asked, and so is one cell of every other family. A niche that is declared is a claim.
+        let unproven = recruit(&cells, Some("code"), &needed);
+        assert_eq!(
+            unproven.proposers,
+            vec![3, 0],
+            "LEFT ALONE UNCHECKED: a specialist nobody checked answered by itself"
+        );
+        assert_eq!(unproven.held, vec![2, 1], "its own family waits behind it");
+        // Once its answers to that kind of question were checked: the coder, alone; every
+        // generalist waits behind it.
+        let mut cells = cells;
+        cells[3].proven = true;
         let code = recruit(&cells, Some("code"), &needed);
         assert_eq!(code.proposers, vec![3]);
         assert_eq!(
@@ -1179,6 +1209,7 @@ mod tests {
             is_local: false,
             competence: None,
             unable: None,
+            proven: false,
         }
     }
 

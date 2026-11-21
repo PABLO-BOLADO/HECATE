@@ -533,6 +533,17 @@ impl TissueLedger {
         niche.and_then(of).or_else(|| of(""))
     }
 
+    /// Whether enough answers of a cell to questions of `niche` were checked for its competence
+    /// there to count as measured.
+    #[must_use]
+    pub fn measured_in(&self, node: &str, model: &str, niche: &str) -> bool {
+        self.checked
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(&(node.to_owned(), model.to_owned(), niche.to_owned()))
+            .is_some_and(|counts| counts.competence().is_some())
+    }
+
     /// What was checked, as it is published: one row per cell and niche.
     #[must_use]
     pub fn checked_to_json(&self) -> Value {
@@ -1184,6 +1195,10 @@ impl IngressState {
                         niche,
                     ),
                     unable: tissue::serves(&self.reads(&node, selection.is_local), needs, wanted),
+                    proven: niche.is_some_and(|niche| {
+                        self.tissue_ledger
+                            .measured_in(&node, &selection.handle.model_id, niche)
+                    }),
                     model: selection.handle.model_id.clone(),
                     is_local: selection.is_local,
                     node,

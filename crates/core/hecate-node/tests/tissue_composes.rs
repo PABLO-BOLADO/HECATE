@@ -1614,14 +1614,41 @@ async fn a_question_in_a_specialists_niche_is_answered_by_the_specialist_and_the
         &[],
     )
     .await;
-    let (estado, valor) = completar(
-        nodo.ingress,
-        &serde_json::json!({ "prompt": "Write a python function that returns one." }),
-        PLAZO,
-    )
-    .await
-    .expect("the tissue answers");
-    assert_eq!(estado, 200, "{valor}");
+    let ask = || async {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "Write a python function that returns one." }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        valor
+    };
+    // Nobody has checked the specialist yet: its niche is a claim, and a question may have been
+    // taken for that niche by mistake. It is asked, and it is not left alone.
+    let unproven = ask().await;
+    let asked = nodos(&unproven["tissue"]["proposers"]);
+    assert!(
+        asked.contains(&"coder") && asked.len() > 1,
+        "LEFT ALONE UNCHECKED: a specialist nobody checked answered by itself: {unproven}"
+    );
+    // Ten of its answers to questions of its niche are checked: all right.
+    for _ in 0..10 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({
+                "prompt": "Write a python function that returns one.",
+                "referencia": "def f(): return 1",
+            }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    let before = other.cuerpos("/v1/completions").len();
+    let valor = ask().await;
     let tejido = &valor["tissue"];
     assert_eq!(
         nodos(&tejido["proposers"]),
@@ -1636,8 +1663,9 @@ async fn a_question_in_a_specialists_niche_is_answered_by_the_specialist_and_the
         serde_json::json!("def f(): return 1"),
         "{valor}"
     );
-    assert!(
-        other.cuerpos("/v1/completions").is_empty(),
+    assert_eq!(
+        other.cuerpos("/v1/completions").len(),
+        before,
         "the generalist was not needed and was not asked"
     );
 }
