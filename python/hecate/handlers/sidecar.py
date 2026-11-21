@@ -24,7 +24,8 @@ its protocol is tested with a runner that is a plain function and no model on di
       400  the input does not match what the handler declares
       404  no handler is registered for that type
       503  the model of that type could not be loaded or run, with the reason
-    GET  /health      {"tipos": {"SAM": "sin_cargar" | "cargado" | "no_disponible: <reason>"}}
+    GET  /health      {"tipos": {"SAM": <state>}}, answered while a model loads; the state is
+                      "sin_cargar" | "cargando" | "cargado" | "no_disponible: <reason>"
 
 A type whose model cannot be loaded answers 503 and says why. It never answers with a made-up
 output: a cell that is declared and does not run has to be readable as exactly that.
@@ -97,15 +98,25 @@ class Sidecar:
         self._fabrica = fabrica
         self._runners: dict[str, Runner] = {}
         self._fallos: dict[str, str] = {}
+        # The tables are guarded by one lock that is never held while a model loads; each type
+        # has a lock of its own for its load. With one lock for everything, a model that took
+        # minutes to load held `/health` and every request of the other types for as long.
         self._candado = Lock()
+        self._cargas: dict[str, Lock] = {tipo: Lock() for tipo in REGISTRO}
+        self._cargando: set[str] = set()
 
     def estado(self) -> dict[str, str]:
-        """Per type: `sin_cargar`, `cargado` or `no_disponible: <reason>`. Loads nothing."""
+        """Per type: `sin_cargar`, `cargando`, `cargado` or `no_disponible: <reason>`.
+
+        Loads nothing and waits for no load: it answers while a model is being loaded.
+        """
         with self._candado:
             return {
                 tipo: (
                     "cargado"
                     if tipo in self._runners
+                    else "cargando"
+                    if tipo in self._cargando
                     else f"no_disponible: {self._fallos[tipo]}"
                     if tipo in self._fallos
                     else "sin_cargar"
@@ -117,13 +128,28 @@ class Sidecar:
         with self._candado:
             if tipo in self._runners:
                 return self._runners[tipo]
+            carga = self._cargas.setdefault(tipo, Lock())
+        # One load per type at a time; the other types, and `/health`, do not wait for it.
+        with carga:
+            with self._candado:
+                if tipo in self._runners:
+                    return self._runners[tipo]
+                self._cargando.add(tipo)
             try:
                 runner = self._fabrica(tipo)
             except ModeloNoDisponibleError as error:
-                self._fallos[tipo] = str(error)
+                with self._candado:
+                    self._cargando.discard(tipo)
+                    self._fallos[tipo] = str(error)
                 raise
-            self._fallos.pop(tipo, None)
-            self._runners[tipo] = runner
+            except BaseException:
+                with self._candado:
+                    self._cargando.discard(tipo)
+                raise
+            with self._candado:
+                self._cargando.discard(tipo)
+                self._fallos.pop(tipo, None)
+                self._runners[tipo] = runner
             return runner
 
     def manejar(self, cuerpo: dict[str, object]) -> tuple[int, dict[str, object]]:

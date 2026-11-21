@@ -118,6 +118,54 @@ def test_un_modelo_se_carga_una_vez_y_la_salud_lo_dice(base: str, cargas: list[s
     assert _pide(base, "/health")[1]["tipos"]["SAM"] == "cargado"  # type: ignore[index]
 
 
+def test_un_modelo_que_tarda_en_cargar_no_detiene_la_salud_ni_a_los_otros_tipos() -> None:
+    """While one model loads, `/health` answers `cargando` and another type is served."""
+    empezo, sigue = threading.Event(), threading.Event()
+    cargas: list[str] = []
+
+    def fabrica(tipo: str) -> Runner:
+        cargas.append(tipo)
+        if tipo == "SAM":
+            empezo.set()
+            assert sigue.wait(timeout=10), "the test never let the load finish"
+            return lambda _preparado: {"mascara": [[0, 1], [1, 1]]}
+        return lambda preparado: {
+            "vectores": [[1.0, 0.0] for _ in preparado.get("frases", [])]  # type: ignore[attr-defined]
+        }
+
+    sidecar = Sidecar(fabrica)
+    lentas = [
+        threading.Thread(
+            target=sidecar.manejar, args=({"tipo": "SAM", "imagen_b64": IMAGEN},), daemon=True
+        )
+        for _ in range(2)
+    ]
+    for hilo in lentas:
+        hilo.start()
+    assert empezo.wait(timeout=10)
+
+    estados: list[dict[str, str]] = []
+    codigos: list[int] = []
+
+    def mientras() -> None:
+        estados.append(sidecar.estado())
+        codigos.append(sidecar.manejar({"tipo": "LCM", "texto": "One. Two."})[0])
+
+    otro = threading.Thread(target=mientras, daemon=True)
+    otro.start()
+    otro.join(timeout=5)
+    detenido = otro.is_alive()
+    sigue.set()
+    for hilo in lentas:
+        hilo.join(timeout=10)
+    assert not detenido, "HELD: `/health` or another type waited for a model that was loading"
+    assert estados[0]["SAM"] == "cargando", estados
+    assert codigos == [200]
+    # Two requests for the model that was loading: it was loaded once.
+    assert cargas.count("SAM") == 1, cargas
+    assert sidecar.estado()["SAM"] == "cargado"
+
+
 @pytest.mark.parametrize(
     ("cuerpo", "estado", "trozo"),
     [
