@@ -1,0 +1,1847 @@
+{
+ "_about": "tasks generated from a seed, each with its answer computed at generation time",
+ "_generated_by": "python scripts/build-verifiable-bank.py --seed 20261128 --per-family 25",
+ "disjoint_from_prompts": 1787,
+ "seed": 20261128,
+ "per_family": 25,
+ "families": [
+  "arithmetic",
+  "word_problem",
+  "sequence",
+  "number_theory",
+  "string_ops",
+  "ordering",
+  "code_trace",
+  "time_units"
+ ],
+ "total": 200,
+ "sha256_of_the_tasks": "f7a7d2547bcc7c6299457004f3e74d0e48ec31691114ea806a2ade43e05dec4b",
+ "tareas": [
+  {
+   "id": "ari01",
+   "categoria": "arithmetic",
+   "prompt": "Compute: 26 - (8 - 49) * 4. Give only the final answer.",
+   "referencia": "190",
+   "answer": "190",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari02",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (46 + 18) * (7 + 6). Give only the final answer.",
+   "referencia": "832",
+   "answer": "832",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari03",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (40 + 47) * 4 - 45. Give only the final answer.",
+   "referencia": "303",
+   "answer": "303",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari04",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (5 + 44) * (3 + 5). Give only the final answer.",
+   "referencia": "392",
+   "answer": "392",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari05",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (32 + 43) * 9 - 25. Give only the final answer.",
+   "referencia": "650",
+   "answer": "650",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari06",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (39 + 45) * 9 - 45. Give only the final answer.",
+   "referencia": "711",
+   "answer": "711",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari07",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (5 + 8) * 7 - 20. Give only the final answer.",
+   "referencia": "71",
+   "answer": "71",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari08",
+   "categoria": "arithmetic",
+   "prompt": "Compute: 44 * 5 + 45 * 6. Give only the final answer.",
+   "referencia": "490",
+   "answer": "490",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari09",
+   "categoria": "arithmetic",
+   "prompt": "Compute: 30 * 6 + 23 * 7. Give only the final answer.",
+   "referencia": "341",
+   "answer": "341",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari10",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (20 + 31) * 2 - 6. Give only the final answer.",
+   "referencia": "96",
+   "answer": "96",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari11",
+   "categoria": "arithmetic",
+   "prompt": "Compute: 11 * 8 + 6 * 7. Give only the final answer.",
+   "referencia": "130",
+   "answer": "130",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari12",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (16 + 37) * 9 - 26. Give only the final answer.",
+   "referencia": "451",
+   "answer": "451",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari13",
+   "categoria": "arithmetic",
+   "prompt": "Compute: 42 * 9 + 5 * 6. Give only the final answer.",
+   "referencia": "408",
+   "answer": "408",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari14",
+   "categoria": "arithmetic",
+   "prompt": "Compute: 14 - (5 - 12) * 6. Give only the final answer.",
+   "referencia": "56",
+   "answer": "56",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari15",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (12 + 44) * (6 + 8). Give only the final answer.",
+   "referencia": "784",
+   "answer": "784",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari16",
+   "categoria": "arithmetic",
+   "prompt": "Compute: 40 * 4 + 37 * 7. Give only the final answer.",
+   "referencia": "419",
+   "answer": "419",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari17",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (26 + 6) * (5 + 8). Give only the final answer.",
+   "referencia": "416",
+   "answer": "416",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari18",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (48 + 12) * (2 + 2). Give only the final answer.",
+   "referencia": "240",
+   "answer": "240",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari19",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (36 + 14) * 3 - 14. Give only the final answer.",
+   "referencia": "136",
+   "answer": "136",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari20",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (29 + 27) * (8 + 7). Give only the final answer.",
+   "referencia": "840",
+   "answer": "840",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari21",
+   "categoria": "arithmetic",
+   "prompt": "Compute: 22 * 2 + 23 * 5. Give only the final answer.",
+   "referencia": "159",
+   "answer": "159",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari22",
+   "categoria": "arithmetic",
+   "prompt": "Compute: 32 - (40 - 18) * 6. Give only the final answer.",
+   "referencia": "-100",
+   "answer": "-100",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari23",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (46 + 13) * (6 + 5). Give only the final answer.",
+   "referencia": "649",
+   "answer": "649",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari24",
+   "categoria": "arithmetic",
+   "prompt": "Compute: 25 * 6 + 38 * 5. Give only the final answer.",
+   "referencia": "340",
+   "answer": "340",
+   "answer_type": "number"
+  },
+  {
+   "id": "ari25",
+   "categoria": "arithmetic",
+   "prompt": "Compute: (11 + 6) * (5 + 2). Give only the final answer.",
+   "referencia": "119",
+   "answer": "119",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor01",
+   "categoria": "word_problem",
+   "prompt": "A class has 200 books. 15 percent of them are lent out, and then 30 of the lent books are returned. How many books are in the class now? Give only the final answer.",
+   "referencia": "200",
+   "answer": "200",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor02",
+   "categoria": "word_problem",
+   "prompt": "A tank already holds 16 litres and is filled at 15 litres per minute. How many minutes does it take to reach 106 litres? Give only the final answer.",
+   "referencia": "6",
+   "answer": "6",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor03",
+   "categoria": "word_problem",
+   "prompt": "A shop sells notebooks at 11 euros each. Ana buys 8 notebooks and pays with 110 euros. How many euros of change does Ana get? Give only the final answer.",
+   "referencia": "22",
+   "answer": "22",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor04",
+   "categoria": "word_problem",
+   "prompt": "Lena is 14 years old and Lena's mother is 27 years older. What will the sum of their ages be in 3 years? Give only the final answer.",
+   "referencia": "61",
+   "answer": "61",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor05",
+   "categoria": "word_problem",
+   "prompt": "Eli is 12 years old and Eli's mother is 24 years older. What will the sum of their ages be in 3 years? Give only the final answer.",
+   "referencia": "54",
+   "answer": "54",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor06",
+   "categoria": "word_problem",
+   "prompt": "Dana is 14 years old and Dana's mother is 23 years older. What will the sum of their ages be in 9 years? Give only the final answer.",
+   "referencia": "69",
+   "answer": "69",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor07",
+   "categoria": "word_problem",
+   "prompt": "A tank already holds 47 litres and is filled at 12 litres per minute. How many minutes does it take to reach 191 litres? Give only the final answer.",
+   "referencia": "12",
+   "answer": "12",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor08",
+   "categoria": "word_problem",
+   "prompt": "A shop sells notebooks at 11 euros each. Eli buys 5 notebooks and pays with 60 euros. How many euros of change does Eli get? Give only the final answer.",
+   "referencia": "5",
+   "answer": "5",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor09",
+   "categoria": "word_problem",
+   "prompt": "A class has 500 books. 25 percent of them are lent out, and then 23 of the lent books are returned. How many books are in the class now? Give only the final answer.",
+   "referencia": "398",
+   "answer": "398",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor10",
+   "categoria": "word_problem",
+   "prompt": "A shop sells notebooks at 4 euros each. Lena buys 4 notebooks and pays with 20 euros. How many euros of change does Lena get? Give only the final answer.",
+   "referencia": "4",
+   "answer": "4",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor11",
+   "categoria": "word_problem",
+   "prompt": "A tank already holds 48 litres and is filled at 6 litres per minute. How many minutes does it take to reach 198 litres? Give only the final answer.",
+   "referencia": "25",
+   "answer": "25",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor12",
+   "categoria": "word_problem",
+   "prompt": "A tank already holds 36 litres and is filled at 8 litres per minute. How many minutes does it take to reach 220 litres? Give only the final answer.",
+   "referencia": "23",
+   "answer": "23",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor13",
+   "categoria": "word_problem",
+   "prompt": "A class has 500 books. 25 percent of them are lent out, and then 7 of the lent books are returned. How many books are in the class now? Give only the final answer.",
+   "referencia": "382",
+   "answer": "382",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor14",
+   "categoria": "word_problem",
+   "prompt": "A shop sells notebooks at 10 euros each. Hana buys 9 notebooks and pays with 100 euros. How many euros of change does Hana get? Give only the final answer.",
+   "referencia": "10",
+   "answer": "10",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor15",
+   "categoria": "word_problem",
+   "prompt": "A class has 800 books. 15 percent of them are lent out, and then 5 of the lent books are returned. How many books are in the class now? Give only the final answer.",
+   "referencia": "685",
+   "answer": "685",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor16",
+   "categoria": "word_problem",
+   "prompt": "A shop sells notebooks at 12 euros each. Fay buys 8 notebooks and pays with 110 euros. How many euros of change does Fay get? Give only the final answer.",
+   "referencia": "14",
+   "answer": "14",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor17",
+   "categoria": "word_problem",
+   "prompt": "Ben is 10 years old and Ben's mother is 26 years older. What will the sum of their ages be in 3 years? Give only the final answer.",
+   "referencia": "52",
+   "answer": "52",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor18",
+   "categoria": "word_problem",
+   "prompt": "A class has 200 books. 25 percent of them are lent out, and then 27 of the lent books are returned. How many books are in the class now? Give only the final answer.",
+   "referencia": "177",
+   "answer": "177",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor19",
+   "categoria": "word_problem",
+   "prompt": "A class has 500 books. 30 percent of them are lent out, and then 11 of the lent books are returned. How many books are in the class now? Give only the final answer.",
+   "referencia": "361",
+   "answer": "361",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor20",
+   "categoria": "word_problem",
+   "prompt": "A class has 800 books. 30 percent of them are lent out, and then 29 of the lent books are returned. How many books are in the class now? Give only the final answer.",
+   "referencia": "589",
+   "answer": "589",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor21",
+   "categoria": "word_problem",
+   "prompt": "Lena is 6 years old and Lena's mother is 27 years older. What will the sum of their ages be in 5 years? Give only the final answer.",
+   "referencia": "49",
+   "answer": "49",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor22",
+   "categoria": "word_problem",
+   "prompt": "A tank already holds 26 litres and is filled at 13 litres per minute. How many minutes does it take to reach 234 litres? Give only the final answer.",
+   "referencia": "16",
+   "answer": "16",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor23",
+   "categoria": "word_problem",
+   "prompt": "A shop sells notebooks at 7 euros each. Jude buys 4 notebooks and pays with 30 euros. How many euros of change does Jude get? Give only the final answer.",
+   "referencia": "2",
+   "answer": "2",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor24",
+   "categoria": "word_problem",
+   "prompt": "A train travels at 61 km/h for 5 hours and then at 31 km/h for 2 hours. How many kilometres does it travel in total? Give only the final answer.",
+   "referencia": "367",
+   "answer": "367",
+   "answer_type": "number"
+  },
+  {
+   "id": "wor25",
+   "categoria": "word_problem",
+   "prompt": "A shop sells notebooks at 8 euros each. Ben buys 7 notebooks and pays with 80 euros. How many euros of change does Ben get? Give only the final answer.",
+   "referencia": "24",
+   "answer": "24",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq01",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 32, 40, 37, 45, 42, 50? Give only the final answer.",
+   "referencia": "47",
+   "answer": "47",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq02",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 7, 14, 21, 28, 35? Give only the final answer.",
+   "referencia": "42",
+   "answer": "42",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq03",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 15, 20, 19, 24, 23, 28? Give only the final answer.",
+   "referencia": "27",
+   "answer": "27",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq04",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 28, 45, 62, 79, 96? Give only the final answer.",
+   "referencia": "113",
+   "answer": "113",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq05",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 9, 13, 17, 21, 25? Give only the final answer.",
+   "referencia": "29",
+   "answer": "29",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq06",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 27, 39, 37, 49, 47, 59? Give only the final answer.",
+   "referencia": "57",
+   "answer": "57",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq07",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 9, 24, 39, 54, 69? Give only the final answer.",
+   "referencia": "84",
+   "answer": "84",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq08",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 24, 34, 31, 41, 38, 48? Give only the final answer.",
+   "referencia": "45",
+   "answer": "45",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq09",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 16, 33, 50, 67, 84? Give only the final answer.",
+   "referencia": "101",
+   "answer": "101",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq10",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 20, 28, 27, 35, 34, 42? Give only the final answer.",
+   "referencia": "41",
+   "answer": "41",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq11",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 17, 32, 47, 62, 77? Give only the final answer.",
+   "referencia": "92",
+   "answer": "92",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq12",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 37, 43, 39, 45, 41, 47? Give only the final answer.",
+   "referencia": "43",
+   "answer": "43",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq13",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 28, 39, 50, 61, 72? Give only the final answer.",
+   "referencia": "83",
+   "answer": "83",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq14",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 21, 33, 32, 44, 43, 55? Give only the final answer.",
+   "referencia": "54",
+   "answer": "54",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq15",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 28, 36, 35, 43, 42, 50? Give only the final answer.",
+   "referencia": "49",
+   "answer": "49",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq16",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 24, 33, 32, 41, 40, 49? Give only the final answer.",
+   "referencia": "48",
+   "answer": "48",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq17",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 27, 35, 34, 42, 41, 49? Give only the final answer.",
+   "referencia": "48",
+   "answer": "48",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq18",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 34, 46, 44, 56, 54, 66? Give only the final answer.",
+   "referencia": "64",
+   "answer": "64",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq19",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 16, 29, 42, 55, 68? Give only the final answer.",
+   "referencia": "81",
+   "answer": "81",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq20",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 24, 36, 48, 60, 72? Give only the final answer.",
+   "referencia": "84",
+   "answer": "84",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq21",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 22, 34, 46, 58, 70? Give only the final answer.",
+   "referencia": "82",
+   "answer": "82",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq22",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 35, 40, 38, 43, 41, 46? Give only the final answer.",
+   "referencia": "44",
+   "answer": "44",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq23",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 28, 38, 48, 58, 68? Give only the final answer.",
+   "referencia": "78",
+   "answer": "78",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq24",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 37, 45, 41, 49, 45, 53? Give only the final answer.",
+   "referencia": "49",
+   "answer": "49",
+   "answer_type": "number"
+  },
+  {
+   "id": "seq25",
+   "categoria": "sequence",
+   "prompt": "What number comes next in the sequence: 13, 18, 23, 28, 33? Give only the final answer.",
+   "referencia": "38",
+   "answer": "38",
+   "answer_type": "number"
+  },
+  {
+   "id": "num01",
+   "categoria": "number_theory",
+   "prompt": "How many prime numbers are there between 32 and 60, inclusive? Give only the final answer.",
+   "referencia": "6",
+   "answer": "6",
+   "answer_type": "number"
+  },
+  {
+   "id": "num02",
+   "categoria": "number_theory",
+   "prompt": "What is the least common multiple of 4 and 7? Give only the final answer.",
+   "referencia": "28",
+   "answer": "28",
+   "answer_type": "number"
+  },
+  {
+   "id": "num03",
+   "categoria": "number_theory",
+   "prompt": "What is the least common multiple of 4 and 10? Give only the final answer.",
+   "referencia": "20",
+   "answer": "20",
+   "answer_type": "number"
+  },
+  {
+   "id": "num04",
+   "categoria": "number_theory",
+   "prompt": "What is the greatest common divisor of 99 and 143? Give only the final answer.",
+   "referencia": "11",
+   "answer": "11",
+   "answer_type": "number"
+  },
+  {
+   "id": "num05",
+   "categoria": "number_theory",
+   "prompt": "What is the least common multiple of 9 and 17? Give only the final answer.",
+   "referencia": "153",
+   "answer": "153",
+   "answer_type": "number"
+  },
+  {
+   "id": "num06",
+   "categoria": "number_theory",
+   "prompt": "What is the least common multiple of 8 and 15? Give only the final answer.",
+   "referencia": "120",
+   "answer": "120",
+   "answer_type": "number"
+  },
+  {
+   "id": "num07",
+   "categoria": "number_theory",
+   "prompt": "What is the least common multiple of 13 and 13? Give only the final answer.",
+   "referencia": "13",
+   "answer": "13",
+   "answer_type": "number"
+  },
+  {
+   "id": "num08",
+   "categoria": "number_theory",
+   "prompt": "What is the least common multiple of 9 and 9? Give only the final answer.",
+   "referencia": "9",
+   "answer": "9",
+   "answer_type": "number"
+  },
+  {
+   "id": "num09",
+   "categoria": "number_theory",
+   "prompt": "What is the remainder when 225 is divided by 11? Give only the final answer.",
+   "referencia": "5",
+   "answer": "5",
+   "answer_type": "number"
+  },
+  {
+   "id": "num10",
+   "categoria": "number_theory",
+   "prompt": "What is the sum of the digits of 691678? Give only the final answer.",
+   "referencia": "37",
+   "answer": "37",
+   "answer_type": "number"
+  },
+  {
+   "id": "num11",
+   "categoria": "number_theory",
+   "prompt": "What is the remainder when 902 is divided by 18? Give only the final answer.",
+   "referencia": "2",
+   "answer": "2",
+   "answer_type": "number"
+  },
+  {
+   "id": "num12",
+   "categoria": "number_theory",
+   "prompt": "What is the least common multiple of 8 and 6? Give only the final answer.",
+   "referencia": "24",
+   "answer": "24",
+   "answer_type": "number"
+  },
+  {
+   "id": "num13",
+   "categoria": "number_theory",
+   "prompt": "What is the remainder when 575 is divided by 19? Give only the final answer.",
+   "referencia": "5",
+   "answer": "5",
+   "answer_type": "number"
+  },
+  {
+   "id": "num14",
+   "categoria": "number_theory",
+   "prompt": "What is the sum of the digits of 963092? Give only the final answer.",
+   "referencia": "29",
+   "answer": "29",
+   "answer_type": "number"
+  },
+  {
+   "id": "num15",
+   "categoria": "number_theory",
+   "prompt": "What is the sum of the digits of 931915? Give only the final answer.",
+   "referencia": "28",
+   "answer": "28",
+   "answer_type": "number"
+  },
+  {
+   "id": "num16",
+   "categoria": "number_theory",
+   "prompt": "What is the greatest common divisor of 80 and 48? Give only the final answer.",
+   "referencia": "16",
+   "answer": "16",
+   "answer_type": "number"
+  },
+  {
+   "id": "num17",
+   "categoria": "number_theory",
+   "prompt": "What is the sum of the digits of 595293? Give only the final answer.",
+   "referencia": "33",
+   "answer": "33",
+   "answer_type": "number"
+  },
+  {
+   "id": "num18",
+   "categoria": "number_theory",
+   "prompt": "What is the greatest common divisor of 26 and 22? Give only the final answer.",
+   "referencia": "2",
+   "answer": "2",
+   "answer_type": "number"
+  },
+  {
+   "id": "num19",
+   "categoria": "number_theory",
+   "prompt": "What is the remainder when 774 is divided by 14? Give only the final answer.",
+   "referencia": "4",
+   "answer": "4",
+   "answer_type": "number"
+  },
+  {
+   "id": "num20",
+   "categoria": "number_theory",
+   "prompt": "What is the greatest common divisor of 156 and 120? Give only the final answer.",
+   "referencia": "12",
+   "answer": "12",
+   "answer_type": "number"
+  },
+  {
+   "id": "num21",
+   "categoria": "number_theory",
+   "prompt": "How many prime numbers are there between 59 and 85, inclusive? Give only the final answer.",
+   "referencia": "7",
+   "answer": "7",
+   "answer_type": "number"
+  },
+  {
+   "id": "num22",
+   "categoria": "number_theory",
+   "prompt": "How many prime numbers are there between 10 and 37, inclusive? Give only the final answer.",
+   "referencia": "8",
+   "answer": "8",
+   "answer_type": "number"
+  },
+  {
+   "id": "num23",
+   "categoria": "number_theory",
+   "prompt": "What is the remainder when 290 is divided by 15? Give only the final answer.",
+   "referencia": "5",
+   "answer": "5",
+   "answer_type": "number"
+  },
+  {
+   "id": "num24",
+   "categoria": "number_theory",
+   "prompt": "What is the greatest common divisor of 120 and 24? Give only the final answer.",
+   "referencia": "24",
+   "answer": "24",
+   "answer_type": "number"
+  },
+  {
+   "id": "num25",
+   "categoria": "number_theory",
+   "prompt": "What is the sum of the digits of 559271? Give only the final answer.",
+   "referencia": "29",
+   "answer": "29",
+   "answer_type": "number"
+  },
+  {
+   "id": "str01",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'painting' and 'sandwich' have in total? Give only the final answer.",
+   "referencia": "16",
+   "answer": "16",
+   "answer_type": "number"
+  },
+  {
+   "id": "str02",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'lantern' and 'factory' have in total? Give only the final answer.",
+   "referencia": "14",
+   "answer": "14",
+   "answer_type": "number"
+  },
+  {
+   "id": "str03",
+   "categoria": "string_ops",
+   "prompt": "How many times does the letter 'p' appear in the word 'hospital'? Give only the final answer.",
+   "referencia": "1",
+   "answer": "1",
+   "answer_type": "number"
+  },
+  {
+   "id": "str04",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'keyboard' and 'lantern' have in total? Give only the final answer.",
+   "referencia": "15",
+   "answer": "15",
+   "answer_type": "number"
+  },
+  {
+   "id": "str05",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'triangle' and 'hospital' have in total? Give only the final answer.",
+   "referencia": "16",
+   "answer": "16",
+   "answer_type": "number"
+  },
+  {
+   "id": "str06",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'calendar' and 'painting' have in total? Give only the final answer.",
+   "referencia": "16",
+   "answer": "16",
+   "answer_type": "number"
+  },
+  {
+   "id": "str07",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'blanket' and 'factory' have in total? Give only the final answer.",
+   "referencia": "14",
+   "answer": "14",
+   "answer_type": "number"
+  },
+  {
+   "id": "str08",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'calendar' and 'library' have in total? Give only the final answer.",
+   "referencia": "15",
+   "answer": "15",
+   "answer_type": "number"
+  },
+  {
+   "id": "str09",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'notebook' and 'planet' have in total? Give only the final answer.",
+   "referencia": "14",
+   "answer": "14",
+   "answer_type": "number"
+  },
+  {
+   "id": "str10",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'keyboard' and 'terminal' have in total? Give only the final answer.",
+   "referencia": "16",
+   "answer": "16",
+   "answer_type": "number"
+  },
+  {
+   "id": "str11",
+   "categoria": "string_ops",
+   "prompt": "How many times does the letter 'n' appear in the word 'sandwich'? Give only the final answer.",
+   "referencia": "1",
+   "answer": "1",
+   "answer_type": "number"
+  },
+  {
+   "id": "str12",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'diamond' and 'computer' have in total? Give only the final answer.",
+   "referencia": "15",
+   "answer": "15",
+   "answer_type": "number"
+  },
+  {
+   "id": "str13",
+   "categoria": "string_ops",
+   "prompt": "How many times does the letter 'i' appear in the word 'painting'? Give only the final answer.",
+   "referencia": "2",
+   "answer": "2",
+   "answer_type": "number"
+  },
+  {
+   "id": "str14",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'hospital' and 'library' have in total? Give only the final answer.",
+   "referencia": "15",
+   "answer": "15",
+   "answer_type": "number"
+  },
+  {
+   "id": "str15",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'banana' and 'computer' have in total? Give only the final answer.",
+   "referencia": "14",
+   "answer": "14",
+   "answer_type": "number"
+  },
+  {
+   "id": "str16",
+   "categoria": "string_ops",
+   "prompt": "How many times does the letter 'y' appear in the word 'bicycle'? Give only the final answer.",
+   "referencia": "1",
+   "answer": "1",
+   "answer_type": "number"
+  },
+  {
+   "id": "str17",
+   "categoria": "string_ops",
+   "prompt": "How many times does the letter 'e' appear in the word 'bicycle'? Give only the final answer.",
+   "referencia": "1",
+   "answer": "1",
+   "answer_type": "number"
+  },
+  {
+   "id": "str18",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'calendar' and 'giraffe' have in total? Give only the final answer.",
+   "referencia": "15",
+   "answer": "15",
+   "answer_type": "number"
+  },
+  {
+   "id": "str19",
+   "categoria": "string_ops",
+   "prompt": "How many times does the letter 'a' appear in the word 'mountain'? Give only the final answer.",
+   "referencia": "1",
+   "answer": "1",
+   "answer_type": "number"
+  },
+  {
+   "id": "str20",
+   "categoria": "string_ops",
+   "prompt": "How many vowels (a, e, i, o, u) are there in the word 'mountain'? Give only the final answer.",
+   "referencia": "4",
+   "answer": "4",
+   "answer_type": "number"
+  },
+  {
+   "id": "str21",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'rainbow' and 'hospital' have in total? Give only the final answer.",
+   "referencia": "15",
+   "answer": "15",
+   "answer_type": "number"
+  },
+  {
+   "id": "str22",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'bicycle' and 'lantern' have in total? Give only the final answer.",
+   "referencia": "14",
+   "answer": "14",
+   "answer_type": "number"
+  },
+  {
+   "id": "str23",
+   "categoria": "string_ops",
+   "prompt": "How many times does the letter 'm' appear in the word 'diamond'? Give only the final answer.",
+   "referencia": "1",
+   "answer": "1",
+   "answer_type": "number"
+  },
+  {
+   "id": "str24",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'calendar' and 'blanket' have in total? Give only the final answer.",
+   "referencia": "15",
+   "answer": "15",
+   "answer_type": "number"
+  },
+  {
+   "id": "str25",
+   "categoria": "string_ops",
+   "prompt": "How many letters do the words 'sandwich' and 'monster' have in total? Give only the final answer.",
+   "referencia": "15",
+   "answer": "15",
+   "answer_type": "number"
+  },
+  {
+   "id": "ord01",
+   "categoria": "ordering",
+   "prompt": "Fay is older than Ben. Fay is younger than Eli. Cruz is younger than Ben. Who is the oldest? Give only the final answer.",
+   "referencia": "Eli",
+   "answer": "Eli",
+   "answer_type": "choice",
+   "options": [
+    "Ben",
+    "Cruz",
+    "Eli",
+    "Fay"
+   ]
+  },
+  {
+   "id": "ord02",
+   "categoria": "ordering",
+   "prompt": "Ana is slower than Fay. Lena is slower than Ana. Lena is faster than Ben. Who is the second fastest? Give only the final answer.",
+   "referencia": "Ana",
+   "answer": "Ana",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Ben",
+    "Fay",
+    "Lena"
+   ]
+  },
+  {
+   "id": "ord03",
+   "categoria": "ordering",
+   "prompt": "Gus is taller than Kai. Ben is taller than Eli. Jude is taller than Gus. Eli is taller than Jude. Who is the second shortest? Give only the final answer.",
+   "referencia": "Gus",
+   "answer": "Gus",
+   "answer_type": "choice",
+   "options": [
+    "Ben",
+    "Eli",
+    "Gus",
+    "Jude",
+    "Kai"
+   ]
+  },
+  {
+   "id": "ord04",
+   "categoria": "ordering",
+   "prompt": "Jude is taller than Hana. Ana is shorter than Ivo. Ana is taller than Jude. Kai is shorter than Hana. Who is the shortest? Give only the final answer.",
+   "referencia": "Kai",
+   "answer": "Kai",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Hana",
+    "Ivo",
+    "Jude",
+    "Kai"
+   ]
+  },
+  {
+   "id": "ord05",
+   "categoria": "ordering",
+   "prompt": "Hana is younger than Fay. Jude is older than Fay. Eli is older than Jude. Who is the youngest? Give only the final answer.",
+   "referencia": "Hana",
+   "answer": "Hana",
+   "answer_type": "choice",
+   "options": [
+    "Eli",
+    "Fay",
+    "Hana",
+    "Jude"
+   ]
+  },
+  {
+   "id": "ord06",
+   "categoria": "ordering",
+   "prompt": "Fay is taller than Kai. Kai is taller than Cruz. Cruz is taller than Lena. Who is the second tallest? Give only the final answer.",
+   "referencia": "Kai",
+   "answer": "Kai",
+   "answer_type": "choice",
+   "options": [
+    "Cruz",
+    "Fay",
+    "Kai",
+    "Lena"
+   ]
+  },
+  {
+   "id": "ord07",
+   "categoria": "ordering",
+   "prompt": "Ana is slower than Jude. Ivo is slower than Gus. Jude is slower than Ivo. Lena is faster than Gus. Who is the slowest? Give only the final answer.",
+   "referencia": "Ana",
+   "answer": "Ana",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Gus",
+    "Ivo",
+    "Jude",
+    "Lena"
+   ]
+  },
+  {
+   "id": "ord08",
+   "categoria": "ordering",
+   "prompt": "Hana is taller than Eli. Lena is shorter than Eli. Dana is shorter than Ana. Hana is shorter than Dana. Who is the second tallest? Give only the final answer.",
+   "referencia": "Dana",
+   "answer": "Dana",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Dana",
+    "Eli",
+    "Hana",
+    "Lena"
+   ]
+  },
+  {
+   "id": "ord09",
+   "categoria": "ordering",
+   "prompt": "Dana is shorter than Lena. Ben is taller than Fay. Lena is shorter than Fay. Ben is shorter than Eli. Who is the second tallest? Give only the final answer.",
+   "referencia": "Ben",
+   "answer": "Ben",
+   "answer_type": "choice",
+   "options": [
+    "Ben",
+    "Dana",
+    "Eli",
+    "Fay",
+    "Lena"
+   ]
+  },
+  {
+   "id": "ord10",
+   "categoria": "ordering",
+   "prompt": "Dana is younger than Fay. Eli is younger than Cruz. Fay is younger than Eli. Gus is older than Cruz. Who is the youngest? Give only the final answer.",
+   "referencia": "Dana",
+   "answer": "Dana",
+   "answer_type": "choice",
+   "options": [
+    "Cruz",
+    "Dana",
+    "Eli",
+    "Fay",
+    "Gus"
+   ]
+  },
+  {
+   "id": "ord11",
+   "categoria": "ordering",
+   "prompt": "Kai is older than Ana. Kai is younger than Eli. Dana is older than Eli. Who is the youngest? Give only the final answer.",
+   "referencia": "Ana",
+   "answer": "Ana",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Dana",
+    "Eli",
+    "Kai"
+   ]
+  },
+  {
+   "id": "ord12",
+   "categoria": "ordering",
+   "prompt": "Fay is faster than Jude. Ivo is slower than Jude. Hana is slower than Ivo. Who is the slowest? Give only the final answer.",
+   "referencia": "Hana",
+   "answer": "Hana",
+   "answer_type": "choice",
+   "options": [
+    "Fay",
+    "Hana",
+    "Ivo",
+    "Jude"
+   ]
+  },
+  {
+   "id": "ord13",
+   "categoria": "ordering",
+   "prompt": "Ana is younger than Gus. Ivo is younger than Kai. Ana is older than Eli. Kai is younger than Eli. Who is the oldest? Give only the final answer.",
+   "referencia": "Gus",
+   "answer": "Gus",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Eli",
+    "Gus",
+    "Ivo",
+    "Kai"
+   ]
+  },
+  {
+   "id": "ord14",
+   "categoria": "ordering",
+   "prompt": "Ivo is older than Ana. Ben is younger than Hana. Ana is older than Hana. Ben is older than Fay. Who is the oldest? Give only the final answer.",
+   "referencia": "Ivo",
+   "answer": "Ivo",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Ben",
+    "Fay",
+    "Hana",
+    "Ivo"
+   ]
+  },
+  {
+   "id": "ord15",
+   "categoria": "ordering",
+   "prompt": "Dana is taller than Ana. Ivo is taller than Hana. Eli is taller than Dana. Hana is taller than Eli. Who is the second shortest? Give only the final answer.",
+   "referencia": "Dana",
+   "answer": "Dana",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Dana",
+    "Eli",
+    "Hana",
+    "Ivo"
+   ]
+  },
+  {
+   "id": "ord16",
+   "categoria": "ordering",
+   "prompt": "Ana is older than Hana. Hana is older than Lena. Ana is younger than Dana. Who is the second oldest? Give only the final answer.",
+   "referencia": "Ana",
+   "answer": "Ana",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Dana",
+    "Hana",
+    "Lena"
+   ]
+  },
+  {
+   "id": "ord17",
+   "categoria": "ordering",
+   "prompt": "Ivo is shorter than Ana. Ana is shorter than Gus. Ben is shorter than Ivo. Hana is taller than Gus. Who is the shortest? Give only the final answer.",
+   "referencia": "Ben",
+   "answer": "Ben",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Ben",
+    "Gus",
+    "Hana",
+    "Ivo"
+   ]
+  },
+  {
+   "id": "ord18",
+   "categoria": "ordering",
+   "prompt": "Fay is shorter than Cruz. Dana is shorter than Fay. Eli is shorter than Dana. Who is the second tallest? Give only the final answer.",
+   "referencia": "Fay",
+   "answer": "Fay",
+   "answer_type": "choice",
+   "options": [
+    "Cruz",
+    "Dana",
+    "Eli",
+    "Fay"
+   ]
+  },
+  {
+   "id": "ord19",
+   "categoria": "ordering",
+   "prompt": "Eli is younger than Ana. Ana is younger than Dana. Dana is younger than Hana. Who is the second youngest? Give only the final answer.",
+   "referencia": "Ana",
+   "answer": "Ana",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Dana",
+    "Eli",
+    "Hana"
+   ]
+  },
+  {
+   "id": "ord20",
+   "categoria": "ordering",
+   "prompt": "Lena is younger than Jude. Fay is younger than Lena. Kai is younger than Fay. Who is the oldest? Give only the final answer.",
+   "referencia": "Jude",
+   "answer": "Jude",
+   "answer_type": "choice",
+   "options": [
+    "Fay",
+    "Jude",
+    "Kai",
+    "Lena"
+   ]
+  },
+  {
+   "id": "ord21",
+   "categoria": "ordering",
+   "prompt": "Lena is faster than Hana. Cruz is faster than Lena. Kai is slower than Hana. Ivo is faster than Cruz. Who is the fastest? Give only the final answer.",
+   "referencia": "Ivo",
+   "answer": "Ivo",
+   "answer_type": "choice",
+   "options": [
+    "Cruz",
+    "Hana",
+    "Ivo",
+    "Kai",
+    "Lena"
+   ]
+  },
+  {
+   "id": "ord22",
+   "categoria": "ordering",
+   "prompt": "Cruz is younger than Gus. Ivo is older than Ana. Ivo is younger than Cruz. Who is the oldest? Give only the final answer.",
+   "referencia": "Gus",
+   "answer": "Gus",
+   "answer_type": "choice",
+   "options": [
+    "Ana",
+    "Cruz",
+    "Gus",
+    "Ivo"
+   ]
+  },
+  {
+   "id": "ord23",
+   "categoria": "ordering",
+   "prompt": "Ben is slower than Ivo. Dana is faster than Ivo. Hana is slower than Ben. Who is the second slowest? Give only the final answer.",
+   "referencia": "Ben",
+   "answer": "Ben",
+   "answer_type": "choice",
+   "options": [
+    "Ben",
+    "Dana",
+    "Hana",
+    "Ivo"
+   ]
+  },
+  {
+   "id": "ord24",
+   "categoria": "ordering",
+   "prompt": "Kai is shorter than Gus. Ben is taller than Gus. Kai is taller than Ivo. Dana is shorter than Ivo. Who is the shortest? Give only the final answer.",
+   "referencia": "Dana",
+   "answer": "Dana",
+   "answer_type": "choice",
+   "options": [
+    "Ben",
+    "Dana",
+    "Gus",
+    "Ivo",
+    "Kai"
+   ]
+  },
+  {
+   "id": "ord25",
+   "categoria": "ordering",
+   "prompt": "Lena is slower than Ivo. Hana is faster than Ivo. Eli is faster than Hana. Dana is slower than Lena. Who is the fastest? Give only the final answer.",
+   "referencia": "Eli",
+   "answer": "Eli",
+   "answer_type": "choice",
+   "options": [
+    "Dana",
+    "Eli",
+    "Hana",
+    "Ivo",
+    "Lena"
+   ]
+  },
+  {
+   "id": "cod01",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nvalues = [17, 18, 1, 7, 18, 18]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n Give only the final answer.",
+   "referencia": "57",
+   "answer": "57",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod02",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 10):\n    if i % 2 == 0:\n        total += i * 2\n    else:\n        total -= 9\nprint(total)\n Give only the final answer.",
+   "referencia": "-5",
+   "answer": "-5",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod03",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nx = 5\nfor _ in range(8):\n    x = x * 2 - 4\nprint(x)\n Give only the final answer.",
+   "referencia": "260",
+   "answer": "260",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod04",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nvalues = [9, 7, 17, 18, 14, 19]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))\n Give only the final answer.",
+   "referencia": "0",
+   "answer": "0",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod05",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 9):\n    if i % 2 == 0:\n        total += i * 7\n    else:\n        total -= 9\nprint(total)\n Give only the final answer.",
+   "referencia": "104",
+   "answer": "104",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod06",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        total += i * 3\n    else:\n        total -= 8\nprint(total)\n Give only the final answer.",
+   "referencia": "-6",
+   "answer": "-6",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod07",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nvalues = [10, 3, 19, 14, 17, 16]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))\n Give only the final answer.",
+   "referencia": "17",
+   "answer": "17",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod08",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nx = 2\nfor _ in range(5):\n    x = x * 2 - 6\nprint(x)\n Give only the final answer.",
+   "referencia": "-122",
+   "answer": "-122",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod09",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nvalues = [14, 8, 7, 15, 19, 5]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n Give only the final answer.",
+   "referencia": "24",
+   "answer": "24",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod10",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nx = 8\nfor _ in range(5):\n    x = x * 2 - 9\nprint(x)\n Give only the final answer.",
+   "referencia": "-23",
+   "answer": "-23",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod11",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        total += i * 5\n    else:\n        total -= 9\nprint(total)\n Give only the final answer.",
+   "referencia": "3",
+   "answer": "3",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod12",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nvalues = [11, 8, 8, 15, 1, 18]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))\n Give only the final answer.",
+   "referencia": "18",
+   "answer": "18",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod13",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 7):\n    if i % 2 == 0:\n        total += i * 8\n    else:\n        total -= 9\nprint(total)\n Give only the final answer.",
+   "referencia": "69",
+   "answer": "69",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod14",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nx = 7\nfor _ in range(4):\n    x = x * 2 - 3\nprint(x)\n Give only the final answer.",
+   "referencia": "67",
+   "answer": "67",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod15",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nvalues = [10, 15, 7, 7, 1, 3]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))\n Give only the final answer.",
+   "referencia": "0",
+   "answer": "0",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod16",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 7):\n    if i % 2 == 0:\n        total += i * 4\n    else:\n        total -= 9\nprint(total)\n Give only the final answer.",
+   "referencia": "21",
+   "answer": "21",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod17",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nx = 5\nfor _ in range(6):\n    x = x * 2 - 4\nprint(x)\n Give only the final answer.",
+   "referencia": "68",
+   "answer": "68",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod18",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 10):\n    if i % 2 == 0:\n        total += i * 2\n    else:\n        total -= 3\nprint(total)\n Give only the final answer.",
+   "referencia": "25",
+   "answer": "25",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod19",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 10):\n    if i % 2 == 0:\n        total += i * 3\n    else:\n        total -= 9\nprint(total)\n Give only the final answer.",
+   "referencia": "15",
+   "answer": "15",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod20",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nx = 4\nfor _ in range(6):\n    x = x * 2 - 3\nprint(x)\n Give only the final answer.",
+   "referencia": "67",
+   "answer": "67",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod21",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 7):\n    if i % 2 == 0:\n        total += i * 5\n    else:\n        total -= 2\nprint(total)\n Give only the final answer.",
+   "referencia": "54",
+   "answer": "54",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod22",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nx = 5\nfor _ in range(7):\n    x = x * 2 - 8\nprint(x)\n Give only the final answer.",
+   "referencia": "-376",
+   "answer": "-376",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod23",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nx = 2\nfor _ in range(6):\n    x = x * 2 - 2\nprint(x)\n Give only the final answer.",
+   "referencia": "2",
+   "answer": "2",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod24",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nx = 5\nfor _ in range(5):\n    x = x * 2 - 5\nprint(x)\n Give only the final answer.",
+   "referencia": "5",
+   "answer": "5",
+   "answer_type": "number"
+  },
+  {
+   "id": "cod25",
+   "categoria": "code_trace",
+   "prompt": "What does this Python code print?\n\nvalues = [20, 3, 9, 18, 5, 10]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n Give only the final answer.",
+   "referencia": "51",
+   "answer": "51",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim01",
+   "categoria": "time_units",
+   "prompt": "What time is it 244 minutes after 17:50? Use the 24-hour format HH:MM. Give only the final answer.",
+   "referencia": "21:54",
+   "answer": "21:54",
+   "answer_type": "time"
+  },
+  {
+   "id": "tim02",
+   "categoria": "time_units",
+   "prompt": "What time is it 59 minutes after 09:20? Use the 24-hour format HH:MM. Give only the final answer.",
+   "referencia": "10:19",
+   "answer": "10:19",
+   "answer_type": "time"
+  },
+  {
+   "id": "tim03",
+   "categoria": "time_units",
+   "prompt": "What time is it 261 minutes after 21:55? Use the 24-hour format HH:MM. Give only the final answer.",
+   "referencia": "02:16",
+   "answer": "02:16",
+   "answer_type": "time"
+  },
+  {
+   "id": "tim04",
+   "categoria": "time_units",
+   "prompt": "A runner does 8 laps of a track of 5 km and 400 m. How many metres does the runner cover? Give only the final answer.",
+   "referencia": "43200",
+   "answer": "43200",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim05",
+   "categoria": "time_units",
+   "prompt": "A runner does 8 laps of a track of 6 km and 400 m. How many metres does the runner cover? Give only the final answer.",
+   "referencia": "51200",
+   "answer": "51200",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim06",
+   "categoria": "time_units",
+   "prompt": "A runner does 8 laps of a track of 7 km and 750 m. How many metres does the runner cover? Give only the final answer.",
+   "referencia": "62000",
+   "answer": "62000",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim07",
+   "categoria": "time_units",
+   "prompt": "If today is Sunday, what day of the week will it be in 54 days? Give only the final answer.",
+   "referencia": "Friday",
+   "answer": "Friday",
+   "answer_type": "choice",
+   "options": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+   ]
+  },
+  {
+   "id": "tim08",
+   "categoria": "time_units",
+   "prompt": "If today is Saturday, what day of the week will it be in 21 days? Give only the final answer.",
+   "referencia": "Saturday",
+   "answer": "Saturday",
+   "answer_type": "choice",
+   "options": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+   ]
+  },
+  {
+   "id": "tim09",
+   "categoria": "time_units",
+   "prompt": "A runner does 7 laps of a track of 13 km and 750 m. How many metres does the runner cover? Give only the final answer.",
+   "referencia": "96250",
+   "answer": "96250",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim10",
+   "categoria": "time_units",
+   "prompt": "If today is Wednesday, what day of the week will it be in 57 days? Give only the final answer.",
+   "referencia": "Thursday",
+   "answer": "Thursday",
+   "answer_type": "choice",
+   "options": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+   ]
+  },
+  {
+   "id": "tim11",
+   "categoria": "time_units",
+   "prompt": "What time is it 157 minutes after 21:55? Use the 24-hour format HH:MM. Give only the final answer.",
+   "referencia": "00:32",
+   "answer": "00:32",
+   "answer_type": "time"
+  },
+  {
+   "id": "tim12",
+   "categoria": "time_units",
+   "prompt": "A runner does 6 laps of a track of 3 km and 750 m. How many metres does the runner cover? Give only the final answer.",
+   "referencia": "22500",
+   "answer": "22500",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim13",
+   "categoria": "time_units",
+   "prompt": "If today is Wednesday, what day of the week will it be in 53 days? Give only the final answer.",
+   "referencia": "Sunday",
+   "answer": "Sunday",
+   "answer_type": "choice",
+   "options": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+   ]
+  },
+  {
+   "id": "tim14",
+   "categoria": "time_units",
+   "prompt": "What time is it 175 minutes after 07:50? Use the 24-hour format HH:MM. Give only the final answer.",
+   "referencia": "10:45",
+   "answer": "10:45",
+   "answer_type": "time"
+  },
+  {
+   "id": "tim15",
+   "categoria": "time_units",
+   "prompt": "What time is it 87 minutes after 07:10? Use the 24-hour format HH:MM. Give only the final answer.",
+   "referencia": "08:37",
+   "answer": "08:37",
+   "answer_type": "time"
+  },
+  {
+   "id": "tim16",
+   "categoria": "time_units",
+   "prompt": "What time is it 314 minutes after 19:50? Use the 24-hour format HH:MM. Give only the final answer.",
+   "referencia": "01:04",
+   "answer": "01:04",
+   "answer_type": "time"
+  },
+  {
+   "id": "tim17",
+   "categoria": "time_units",
+   "prompt": "A runner does 7 laps of a track of 14 km and 250 m. How many metres does the runner cover? Give only the final answer.",
+   "referencia": "99750",
+   "answer": "99750",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim18",
+   "categoria": "time_units",
+   "prompt": "A runner does 4 laps of a track of 12 km and 750 m. How many metres does the runner cover? Give only the final answer.",
+   "referencia": "51000",
+   "answer": "51000",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim19",
+   "categoria": "time_units",
+   "prompt": "If today is Thursday, what day of the week will it be in 15 days? Give only the final answer.",
+   "referencia": "Friday",
+   "answer": "Friday",
+   "answer_type": "choice",
+   "options": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+   ]
+  },
+  {
+   "id": "tim20",
+   "categoria": "time_units",
+   "prompt": "A runner does 7 laps of a track of 10 km and 800 m. How many metres does the runner cover? Give only the final answer.",
+   "referencia": "75600",
+   "answer": "75600",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim21",
+   "categoria": "time_units",
+   "prompt": "If today is Friday, what day of the week will it be in 18 days? Give only the final answer.",
+   "referencia": "Tuesday",
+   "answer": "Tuesday",
+   "answer_type": "choice",
+   "options": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+   ]
+  },
+  {
+   "id": "tim22",
+   "categoria": "time_units",
+   "prompt": "A runner does 3 laps of a track of 5 km and 400 m. How many metres does the runner cover? Give only the final answer.",
+   "referencia": "16200",
+   "answer": "16200",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim23",
+   "categoria": "time_units",
+   "prompt": "A runner does 4 laps of a track of 8 km and 250 m. How many metres does the runner cover? Give only the final answer.",
+   "referencia": "33000",
+   "answer": "33000",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim24",
+   "categoria": "time_units",
+   "prompt": "A runner does 3 laps of a track of 9 km and 800 m. How many metres does the runner cover? Give only the final answer.",
+   "referencia": "29400",
+   "answer": "29400",
+   "answer_type": "number"
+  },
+  {
+   "id": "tim25",
+   "categoria": "time_units",
+   "prompt": "If today is Saturday, what day of the week will it be in 28 days? Give only the final answer.",
+   "referencia": "Saturday",
+   "answer": "Saturday",
+   "answer_type": "choice",
+   "options": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+   ]
+  }
+ ]
+}

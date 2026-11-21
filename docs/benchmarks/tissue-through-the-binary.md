@@ -1303,3 +1303,32 @@ What stands: with these four cells, started as the product starts them, the tiss
 answered more than the tissue that chooses on the same tasks, and neither answered more than its
 best cell.
 
+## 22. Is the record worth deferring to?
+
+### 22.1 What is asked, written before it is asked
+
+Section 21 left the tissue that chooses eighteen answers under its best cell, and a cause to test:
+when its cells disagree the tissue takes the voice of the cell with the best checked record, and
+that record is 80 checks in which `qwen2.5-3b` was right 65 times and `llama-3.2-3b` 60. The
+auditor's question (§21.3) is whether deferring to that record does anything at all.
+
+**The run.** A tenth bank, `examples/bank-verifiable-test-9.json` (seed 20261128, 200 tasks, shared
+with no other), the pool and the cells of section 21 pass 2 (the instruction of `up`), the binary
+of section 21. Two doors at once over the same cells, both `--tissue choose`, every cell asked:
+
+| door | what it knows |
+| --- | --- |
+| `record` | asked 80 tasks of the development bank first, with their answers |
+| `no-record` | asked nothing first: no cell has a checked record, nor a history of its sureness |
+
+The four cells are asked alone as well. The turned-round record of the auditor's proposal is not
+run: the binary takes a record only from checked answers and nothing is added to it to forge one.
+
+1. **If the record is worth deferring to, `record` answers more than `no-record`.** If it does
+   not answer more, deferring to a record of this size is refuted on this bank.
+2. Reported for each door: how many questions it had to choose, and how many of those it got
+   right; and for both, how they stand against the best cell alone.
+3. **Nothing in the binary changes on this run alone.** It says where the work on the vision's
+   point 10 goes next: to the record (how much evidence it needs before it decides) if
+   `no-record` is level or better, elsewhere if `record` is clearly better.
+

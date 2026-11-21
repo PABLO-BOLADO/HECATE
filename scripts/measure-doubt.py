@@ -128,12 +128,14 @@ def _warm_up(tissue: Any, doors: dict[str, str], args: argparse.Namespace, worke
     usually is.
     """
     post = tissue._post  # noqa: SLF001
+    only = {name for name in args.warm_up_doors.split(",") if name}
+    warmed = [url for name, url in doors.items() if not only or name in only]
     first = json.loads(Path(args.warm_up).read_text("utf-8"))["tareas"]
     random.Random(args.order_seed).shuffle(first)  # noqa: S311 - an order, not a secret
     for position, task in enumerate(first[: args.warm_up_tasks], 1):
         body = worked(task) | {"referencia": str(task["referencia"])}
-        with ThreadPoolExecutor(len(doors)) as pool:
-            list(pool.map(partial(_put, post, body), doors.values()))
+        with ThreadPoolExecutor(len(warmed)) as pool:
+            list(pool.map(partial(_put, post, body), warmed))
         if position % 20 == 0:
             print(f"warm-up {position}/{args.warm_up_tasks}", flush=True)
 
@@ -150,6 +152,11 @@ def main() -> int:
     parser.add_argument("--bank", default=str(ROOT / "examples" / "bank-verifiable-test-5.json"))
     parser.add_argument("--warm-up", help="a bank asked first at every door, with its answers")
     parser.add_argument("--warm-up-tasks", type=int, default=80)
+    parser.add_argument(
+        "--warm-up-doors",
+        default="",
+        help="the doors that get the warm-up, by commas; every door if empty",
+    )
     parser.add_argument("--order-seed", type=int, default=1)
     parser.add_argument("--out", default="doubt.json")
     parser.add_argument("--self-test", action="store_true")
@@ -224,6 +231,7 @@ def main() -> int:
         "order_seed": args.order_seed,
         "warm_up": Path(args.warm_up).name if args.warm_up else None,
         "warm_up_tasks": args.warm_up_tasks if args.warm_up else 0,
+        "warm_up_doors": args.warm_up_doors or "all",
         "judge": judged_by,
         "seconds": round(time.monotonic() - started, 1),
         **summary(rows, arms, len(tasks)),
