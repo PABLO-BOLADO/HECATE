@@ -10,7 +10,7 @@
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "095b15d2c30f77c72febd56ef3b8b3ee5d6852cd084605fc389d4d38310f0638",
+      "sha256": "f6ad7f96ec76f4125ef3ca7dce83cca699f5c7d0d667e665c1a37f5e663df03b",
       "cubo": 21
     },
     {
@@ -1195,7 +1195,7 @@
     },
     {
       "ruta": "docs/adr/0274-the-holders-vision-and-r82-restored.md",
-      "sha256": "b674165be93f2a2a897f3bacf563775625f7866c420e6a99f2884bf33712472e",
+      "sha256": "de6b6156b94ec5bf732cdad6fe1b0d6d47521f6ccb39fdb2373b7b204c763673",
       "cubo": 7
     },
     {
@@ -2425,7 +2425,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "de96b5e217de742565ac867c112737bc71f4395795f3ccecc42a875bbc983bf8",
+      "sha256": "7fb8a4fb4da0a62f715138417ccef84de641e237909ab15401ffbe9e99a92332",
       "cubo": 76
     },
     {
@@ -4935,7 +4935,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "0f62d535245109e6899a874d64910d4a4e41e43250b9a800039a71255d8ca6cb",
+      "sha256": "51c7f1783097e2747bec7e063d67898e7651a477042572f58e45734a359c5483",
       "cubo": 28
     },
     {

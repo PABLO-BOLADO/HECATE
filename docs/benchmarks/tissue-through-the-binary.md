@@ -1847,3 +1847,33 @@ its own door.
    the other learnt when they do it by themselves, and that is what would be reported.
 3. Each cell still knows at least 18 of its own 24.
 
+### 24.7 What the cells did by themselves
+
+One `hecate-node up --cells` with two cells, each told `--learn` with its own file; twenty rounds
+of two passes; nothing else was run. Each cell was then asked the 48 facts through its own door
+(`examples/tissue-runs/adapters-by-themselves.json`).
+
+| the cell | facts of cell `a`, of 24 | facts of cell `b`, of 24 |
+| --- | --- | --- |
+| `a`, which was given only the facts of `a` | 22 | **22** |
+| `b`, which was given only the facts of `b` | **22** | 22 |
+
+| what was written before | what happened |
+| --- | --- |
+| 1 · both cells complete the twenty rounds, each merged with its peer in every round | held: forty rounds merged with one peer, none alone; the engine started again forty times, with no failure |
+| 2 · each cell knows at least 18 of the 24 facts of the other | **held: 22 and 22** |
+| 3 · each cell still knows at least 18 of its own 24 | held: 22 and 22 |
+
+**Two cells learnt each other's facts with nobody in the middle.** Each trained on its own file,
+its node handed its adapter to the other and fetched the other's, and each started its engine
+again with the average. The figures are the ones the coordinating script reached in section
+24.4, which is what should happen if the cells do by themselves what the script did for them.
+
+**What it rests on, and what it is not.** One run, two cells of one model on one machine, facts
+that are memorised. An adapter is of one model: cells of different models cannot merge theirs,
+and nothing here says what a tissue of different models does about that. Each node needs the
+full-precision weights of its model and a Python environment to train; a board that cannot
+train can still carry an adapter others merged, and that has not been tried. While an engine
+starts again with a new adapter the cell does not answer for a few seconds. And a cell waits for
+its peers up to half an hour a round: a peer that leaves holds the others for that long.
+

@@ -9,6 +9,16 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### The cells exchange adapters by themselves
+
+The vision's point 13 without a script in the middle. `hecate-node up --learn <its own file>`
+starts beside the cell a process that trains an adapter on that file and on nothing else; the
+node serves the adapter of the cell's last round and fetches its peers'; the process averages
+them, and `up` starts the engine again with the result, round after round, each cell waiting for
+its peers to publish the round it is in. Two cells started with one command, twenty rounds: each
+knows 22 of the 24 facts of the other, which it was never given, and 22 of its own (report
+§24.7).
+
 ## [4.5.0] - 2026-11-21
 
 ### The API answers its errors in English
