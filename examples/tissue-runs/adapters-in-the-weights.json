@@ -1,0 +1,23 @@
+{
+ "_about": "A cell that carries an adapter: applied by the engine while it generates, written into the weights, and written into the weights and quantized again. qwen2.5-0.5b-instruct Q4_K_M with the adapter of report section 24.4; llama-server, 160 tokens generated, second run; the 48 facts of section 24 asked through a cell started with `up`.",
+ "tokens_per_second": {
+  "accelerator": {
+   "no adapter": 223.9,
+   "adapter applied while generating": 179.9,
+   "adapter in the weights (not quantized)": 141.1,
+   "adapter in the weights, quantized again (Q4_K_M)": 195.8
+  },
+  "processor": {
+   "no adapter": 56.6,
+   "adapter applied while generating": 31.3,
+   "adapter in the weights (not quantized)": 20.8,
+   "adapter in the weights, quantized again (Q4_K_M)": 21.5
+  }
+ },
+ "facts_known_of_48": {
+  "adapter applied while generating": 44,
+  "adapter in the weights (not quantized)": 46,
+  "adapter in the weights, quantized again (Q4_K_M)": 13
+ },
+ "tools": "llama-export-lora and llama-quantize of the same llama.cpp build as the engine"
+}

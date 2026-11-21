@@ -1674,3 +1674,23 @@ and the vision's point 10 is read from the two: in no kind of work may the large
 **What is not done.** No task is dropped after the run and no arm is asked again because of what
 it showed. Nothing here measures speed.
 
+### 24.5 Writing the adapter into the weights: tried, measured, not adopted
+
+Section 24.2 saw a cell that carries an adapter generate far slower than one that does not. The
+engine adds the adapter on every token; its own tools can instead write the adapter into the
+weights once, and quantize the result again. Both were measured on the same model and adapter
+(`examples/tissue-runs/adapters-in-the-weights.json`).
+
+| how the cell carries what it learnt | tokens a second, accelerator | tokens a second, processor | facts known, of 48 |
+| --- | --- | --- | --- |
+| no adapter | 223,9 | 56,6 | 0 |
+| **the engine applies it while it generates** (what `up --adapter` does) | 179,9 | 31,3 | 44 |
+| written into the weights | 141,1 | 20,8 | 46 |
+| written into the weights and quantized again | 195,8 | 21,5 | **13** |
+
+Written into the weights the cell is **slower**, not faster: the weights the adapter touches are
+left unquantized. Quantized again it is a little faster on the accelerator and **forgets what it
+learnt**: 13 of 48 facts. `up --adapter` stays as it was. What a cell pays for carrying what the
+tissue learnt is a fifth of its speed on the accelerator and almost half on the processor, and
+that is the figure to bring down another way.
+

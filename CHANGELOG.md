@@ -9,6 +9,14 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Writing an adapter into the weights: tried, measured, not adopted
+
+A cell that carries an adapter generates 180 tokens a second on the accelerator where the same
+model generates 224, and 31 against 57 on the processor. Writing the adapter into the weights
+with the engine's own tool made the cell slower (141 and 21), because those weights are left
+unquantized; quantizing them again made it forget what it learnt (13 of 48 facts, from 46).
+`up --adapter` is unchanged (report §24.5).
+
 ### Not knowing is not a vote
 
 Seen with thirteen cells: asked a fact only one cell had learnt, the others answered "it is not
