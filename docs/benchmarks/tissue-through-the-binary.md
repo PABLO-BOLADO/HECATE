@@ -1694,3 +1694,53 @@ learnt**: 13 of 48 facts. `up --adapter` stays as it was. What a cell pays for c
 tissue learnt is a fifth of its speed on the accelerator and almost half on the processor, and
 that is the figure to bring down another way.
 
+### 23.4 What two outside auditors said of the protocol and of the day's work, before anything was run
+
+The work of 2026-11-21 and protocol 23.3 were given to two outside models (`deepseek-flash` and
+`kimi-k3.1-pro`) with the vision's sixteen points and the order to look for drift and for a goal
+being moved. They agree with each other on what follows, and it is adopted **before the test is
+run**.
+
+**On the test.**
+
+- *A test of coverage is not the test of superiority.* "The tissue has no hole" is a fair,
+  falsifiable reading of the vision's points 9 and 10 and of the *sum* half of point 14. It says
+  nothing of the other half, the *interstice*, nor of point 11: a tissue that only hands each
+  question to the right cell passes it. **So both are reported, side by side, and neither stands
+  for the other**: the table of cells against kinds of work, and the tissue against its best
+  cell where several cells do the same kind of work — with every loss published, as in sections
+  11, 12, 21 and 22. Whatever the first shows, the second is what speaks of the interstice, and
+  so far it has shown none.
+- *Nothing is inferred that can be measured.* "Above every cell over all the kinds" is computed
+  from the answers, with its interval; it is not deduced from the cells being different.
+- *The margin is said to be a margin.* "At least eight tenths of the best cell of the kind" is a
+  margin of non-inferiority fixed beforehand, and wide. A difference the sign test cannot tell
+  from chance is reported as *not told apart*; it is never reported as *equal*.
+- *What answered is published with what was answered*: for every task, which cells proposed and
+  which one's answer was returned, so that a reader can see where the tissue composed and where
+  one cell answered alone.
+- *The cells reached over a network are marked in every table.* The tissue of the nine local
+  cells is the one that speaks for a tissue with no cloud; the thirteen show what more cells add
+  or take away, kind by kind (point 10).
+
+**On how the tissue now decides who answers** (section 23.3 depends on it).
+
+- A specialist left alone with a question of its niche, once its answers there were checked, is
+  one cell answering: the auditors call it routing. The vision's point 12 asks for exactly that
+  —only the cells a question needs— and point 11 forbids the tissue from being *only* that. Both
+  hold in the binary today: the cells compose when more than one proposes, and one cell answers
+  when the tissue has learnt that one is enough. Which of the two happened is in every reply.
+- Telling a niche by two of the words its specialist described it with is **brittle**, and both
+  auditors name it as the rule most likely to be wrong: a question about the niche asked in other
+  words escapes it, and a question that happens to use two of the words is taken for it. Their
+  check is adopted and will be published with the test: twenty questions of the niche that use
+  none of its words and twenty that are not of the niche and use two, with which cells were
+  activated and what was returned.
+
+**What the day's work neglected, in the auditors' order**: adding and removing a cell on the same
+questions (point 10); whether the tissue using a node disturbs that node's own local AI (point 4);
+two physical machines (points 3 and 6). **And what they think the project is fooling itself
+about**: taking a portfolio of different cells for intelligence. Different cells do not show that
+whatever coordinates them captures their strengths; the published evidence still fits a tissue
+that is sometimes worse than its best cell, with no interstice shown.
+

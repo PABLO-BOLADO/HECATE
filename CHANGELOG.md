@@ -9,6 +9,14 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Two outside auditors read the protocol and the day's work before the test is run
+
+`deepseek-flash` and `kimi-k3.1-pro`, given the vision's sixteen points, agree: a test of coverage
+is not the test of superiority and both must be reported side by side; nothing that can be
+measured is inferred; the margin is called a margin; what answered is published with what was
+answered; the cells reached over a network are marked. They name the lexical rule that tells a
+niche as the one most likely to be wrong, and their check is adopted. Report §23.4.
+
 ### Writing an adapter into the weights: tried, measured, not adopted
 
 A cell that carries an adapter generates 180 tokens a second on the accelerator where the same
