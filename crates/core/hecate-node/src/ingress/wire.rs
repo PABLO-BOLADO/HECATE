@@ -91,13 +91,13 @@ where
         }
         if buffer.len() > MAX_HEADER_BYTES {
             return Err(IngressError::TooLarge(format!(
-                "las cabeceras superan {MAX_HEADER_BYTES} bytes"
+                "the headers are larger than {MAX_HEADER_BYTES} bytes"
             )));
         }
         let read = stream.read(&mut chunk).await?;
         if read == 0 {
             return Err(IngressError::BadRequest(
-                "la conexión se cerró antes de completar las cabeceras".to_owned(),
+                "the connection was closed before the headers were complete".to_owned(),
             ));
         }
         buffer.extend_from_slice(&chunk[..read]);
@@ -107,17 +107,17 @@ where
     let mut lines = head.split("\r\n");
     let request_line = lines
         .next()
-        .ok_or_else(|| IngressError::BadRequest("falta la línea de petición".to_owned()))?;
+        .ok_or_else(|| IngressError::BadRequest("the request line is missing".to_owned()))?;
     let mut parts = request_line.split(' ');
     let method = parts
         .next()
         .filter(|value| !value.is_empty())
-        .ok_or_else(|| IngressError::BadRequest("falta el método".to_owned()))?
+        .ok_or_else(|| IngressError::BadRequest("the method is missing".to_owned()))?
         .to_owned();
     let path = parts
         .next()
         .filter(|value| !value.is_empty())
-        .ok_or_else(|| IngressError::BadRequest("falta la ruta".to_owned()))?
+        .ok_or_else(|| IngressError::BadRequest("the path is missing".to_owned()))?
         .to_owned();
 
     let mut content_length: Option<usize> = None;
@@ -130,12 +130,12 @@ where
         let value = value.trim();
         if name.eq_ignore_ascii_case("transfer-encoding") {
             return Err(IngressError::BadRequest(
-                "Transfer-Encoding no está soportado: usa Content-Length".to_owned(),
+                "Transfer-Encoding is not supported: use Content-Length".to_owned(),
             ));
         }
         if name.eq_ignore_ascii_case("content-length") {
             content_length = Some(value.parse().map_err(|_| {
-                IngressError::BadRequest(format!("Content-Length inválido: {value}"))
+                IngressError::BadRequest(format!("Content-Length is not a number: {value}"))
             })?);
         }
         headers.insert(name.to_lowercase(), value.to_owned());
@@ -160,7 +160,7 @@ where
             || method.eq_ignore_ascii_case("PATCH") =>
         {
             return Err(IngressError::BadRequest(format!(
-                "falta Content-Length en una petición {method}"
+                "a {method} request needs Content-Length"
             )));
         }
         // `GET`, `HEAD`, `DELETE`, `OPTIONS`: sin longitud no hay cuerpo, y eso es válido.
@@ -168,7 +168,7 @@ where
     };
     if content_length > MAX_BODY_BYTES {
         return Err(IngressError::TooLarge(format!(
-            "el cuerpo supera {MAX_BODY_BYTES} bytes"
+            "the body is larger than {MAX_BODY_BYTES} bytes"
         )));
     }
 

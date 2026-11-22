@@ -551,7 +551,6 @@ pub fn serve_arguments_for(
     // each other through the ingress; opening a second port on the network that the tissue does
     // not use would be exposure with nothing bought.
     default("--listen", "127.0.0.1:17010");
-    default("--layers", "0-11");
     // Asked for `hecate`, a cell started with `up` answers as a tissue, and cells that disagree
     // look again: measured on 200 unseen tasks, that answered 165 where choosing by record
     // answered 149 (report §21.2), for 38 % more generations.

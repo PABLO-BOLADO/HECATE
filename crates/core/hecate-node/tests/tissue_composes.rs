@@ -2481,6 +2481,11 @@ async fn a_question_between_two_cells_crosses_a_mobile_link() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_question_between_two_cells_crosses_a_lora_link() {
+    a_question_crosses("lora").await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn the_board_of_the_cell_bus_is_one_over_the_tissue() {
     // Two real nodes. `far` serves a request, so its bus has the state of its own cell on its
     // board. `near` has served nothing: what it has on its board of `far`'s cell, it took from

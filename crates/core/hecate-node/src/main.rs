@@ -226,7 +226,8 @@ OPTIONS OF `ask`:
 OPCIONES DE `serve`:
   --node-id <id>          Identificador del nodo (obligatorio)
   --listen <host:port>    Dirección de escucha (por defecto 127.0.0.1:17010)
-  --layers <a-b[,c-d]>    Fragmentos que ejecuta el nodo (obligatorio)
+  --layers <a-b[,c-d]>    Layers of the tensor pipeline of earlier phases this node runs
+                          (0-11 by default; a cell of the tissue does not use them)
   --data-plane <url>      Endpoint gRPC del plano de datos
   --route <L=host:port>   Destino para la capa siguiente L (repetible; repetir la misma L añade
                           una alternativa, que se prueba en el orden en que se declara)
@@ -285,20 +286,20 @@ OPCIONES DE `serve`:
                           célula `py_torch` lo declara sola por el tipo de su modelo.
                           Una pregunta con imagen sólo se hace a las células que lo declaran; el
                           motor tiene que ser un modelo de visión (llama.cpp con --mmproj)
-  --tissue <m>            Cómo se contesta una petición que no nombra modelo: `off` (un experto,
-                          por omisión), `choose` (proponen todas las células reclutadas y, si
-                          discrepan, se elige por competencia medida y confianza) o `synthesize`
-                          (si discrepan, la célula mejor situada compone una respuesta con todas
-                          las propuestas) o `reconcile` (si discrepan, cada célula ve lo que
-                          concluyeron las demás y lo resuelve una vez más; si entonces coinciden,
-                          esa es la respuesta). El coste en generaciones se publica en la respuesta
+  --tissue <m>            How a request that names no model is answered. `reconcile` (the
+                          default): the cells the question needs propose and, if they disagree,
+                          one cell of each family sees what the others concluded and works it
+                          out once more. `choose`: on a disagreement the answer is chosen by the
+                          record of the cells. `synthesize`: the best placed cell composes one
+                          answer from all. `off`: one expert answers, as before the tissue. The
+                          cost in generations is in every reply
   --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
                           no un límite del tejido)
   --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
   --tissue-classify <auto|cell|words>  Who says what kind of question it is, when there
                           are specialists: the fastest cell (cell) or a list of keywords
                           (words; auto, the default, is the same)
-  --link <wifi|bluetooth|mobile>  Open the door of this cell over that kind of link too
+  --link <wifi|bluetooth|mobile|lora>  Open the door of this cell over that kind of link too
                           (--link-listen host:port; the ordinary port plus 1000 by default)
   --prefer-link <kind>    Ask the peers that listen on that link through it
   --tissue-calibration <file>  A curve from a cell's confidence to its probability of being
@@ -885,7 +886,10 @@ async fn serve(args: &[String]) -> CliResult {
         .unwrap_or("127.0.0.1:17010")
         .parse()
         .map_err(|error| format!("--listen inválido: {error}"))?;
-    let layers = parse_layers(value(args, "--layers").ok_or("falta --layers")?)?;
+    // The layers are those of the tensor pipeline of earlier phases. A cell of the tissue
+    // does not run it, and is not asked to declare them (the vision's point 3: the tissue is
+    // not a model split across machines).
+    let layers = parse_layers(value(args, "--layers").unwrap_or("0-11"))?;
     let routing = parse_route(args)?;
     let data_plane = match value(args, "--data-plane") {
         Some(endpoint) => Some(DataPlane::new(endpoint, Duration::from_secs(5))?),
@@ -3605,7 +3609,11 @@ async fn spawn_mock(
 fn tissue_flags(args: &[String], config: &mut IngressConfig) -> CliResult {
     config.tissue = match value(args, "--tissue") {
         Some(raw) => ingress::TissueMode::parse(raw)?,
-        None => ingress::TissueMode::Off,
+        // The vision's point 5: the tissue is asked as one AI from any node. A node started
+        // with `serve` had the tissue off unless told, and a request for `hecate` went to the
+        // single-expert router; only `up` turned it on. A node alone is not affected: a
+        // tissue of one cell is served by that cell.
+        None => ingress::TissueMode::Reconcile,
     };
     if let Some(raw) = value(args, "--tissue-width") {
         let width: usize = raw

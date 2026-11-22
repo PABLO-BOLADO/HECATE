@@ -71,6 +71,10 @@ async fn a_question_with_an_image_reaches_the_cell_that_reads_images() {
         "words",
         "text-model",
         &[
+            // With the tissue off a question in text stays with this cell, and a picture still
+            // reaches the cell that reads pictures: that is what is tested here.
+            "--tissue",
+            "off",
             "--ingress-seed",
             &format!("eyes=http://{},vision-model,modality:vision", eyes.ingress),
         ],

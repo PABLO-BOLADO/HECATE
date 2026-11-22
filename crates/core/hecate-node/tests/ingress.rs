@@ -49,6 +49,10 @@ fn arrancar_nodo_con(extra: &[&str]) -> Nodo {
 fn arrancar_nodo_de(node_id: &str, modelo: &str, extra: &[&str]) -> Nodo {
     let mut args = vec![
         "serve",
+        // These tests are of the single-expert path. Asked for no model, a node answers as a
+        // tissue unless told otherwise.
+        "--tissue",
+        "off",
         "--node-id",
         node_id,
         "--layers",

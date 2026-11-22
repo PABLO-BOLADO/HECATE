@@ -817,6 +817,9 @@ pub fn family(model: &str) -> String {
     }
 }
 
+/// How many cells of a tissue must have a record before a cell without one is on probation.
+pub const PROBATION_NEEDS_MEASURED: usize = 2;
+
 /// How many **independent** voices stand behind a group of coinciding proposals.
 ///
 /// Cells of one family count once. Measured on 200 tasks with computed answers, with three cells
@@ -826,10 +829,21 @@ pub fn family(model: &str) -> String {
 /// agreement is one opinion said twice.
 #[must_use]
 pub fn independent_support(cells: &[Cell], proposals: &[Proposal], group: &[usize]) -> usize {
+    // A cell on probation: nobody has checked an answer of it, in a tissue whose other cells
+    // have a record. Its voice does not count towards settling a disagreement until it has
+    // one (the vision's point 10: adding a cell cannot make the tissue worse). It still
+    // proposes, its answer can still be the one taken, and it earns its record on every
+    // request that carries the right answer, for which every cell is asked. In a tissue
+    // where nobody has a record yet every cell counts, as before.
+    let measured = cells
+        .iter()
+        .filter(|cell| cell.competence.is_some())
+        .count();
     let mut families: Vec<String> = group
         .iter()
         .filter_map(|position| proposals.get(*position))
         .filter_map(|proposal| cells.get(proposal.cell))
+        .filter(|cell| cell.competence.is_some() || measured < PROBATION_NEEDS_MEASURED)
         .map(|cell| family(&cell.model))
         .collect();
     families.sort();
@@ -1659,6 +1673,58 @@ mod tests {
             confidence: None,
             working: None,
         }
+    }
+
+    /// The vision's point 10: a cell nobody has checked, added to a tissue that has a record
+    /// of its cells, cannot turn a disagreement into a wrong majority.
+    #[test]
+    fn a_cell_nobody_has_checked_does_not_settle_a_disagreement_until_it_has_a_record() {
+        let checked = |node: &str, model: &str| Cell {
+            competence: Some(0.8),
+            ..named(node, model)
+        };
+        // Two cells with a record disagree: nothing is settled, and the tissue composes.
+        let before = [checked("a", "qwen2.5-3b"), checked("b", "llama-3.2-3b")];
+        let two = [proposal(0, "42"), proposal(1, "41")];
+        let Agreement::Divided(groups) = agreement(&two) else {
+            panic!("two answers");
+        };
+        assert_eq!(settled(&before, &two, &groups), None);
+
+        // A third cell is added, of another family, never checked, and it sides with the
+        // wrong answer. Counted as a voice it made a majority of two families for `41`.
+        let after = [
+            checked("a", "qwen2.5-3b"),
+            checked("b", "llama-3.2-3b"),
+            named("c", "granite-3.0-3b"),
+        ];
+        let three = [proposal(0, "42"), proposal(1, "41"), proposal(2, "41")];
+        let Agreement::Divided(groups) = agreement(&three) else {
+            panic!("two answers");
+        };
+        assert_eq!(
+            settled(&after, &three, &groups),
+            None,
+            "MADE WORSE: a cell nobody has checked settled the disagreement for its side"
+        );
+        assert_eq!(independent_support(&after, &three, &groups[1]), 1);
+
+        // Once it has a record of its own, its voice counts like any other.
+        let known = [
+            checked("a", "qwen2.5-3b"),
+            checked("b", "llama-3.2-3b"),
+            checked("c", "granite-3.0-3b"),
+        ];
+        assert_eq!(settled(&known, &three, &groups), Some(1));
+
+        // In a tissue where nobody has a record yet, every cell counts: there is nothing to
+        // be on probation against.
+        let new = [
+            named("a", "qwen2.5-3b"),
+            named("b", "llama-3.2-3b"),
+            named("c", "granite-3.0-3b"),
+        ];
+        assert_eq!(settled(&new, &three, &groups), Some(1));
     }
 
     fn named(node: &str, model: &str) -> Cell {

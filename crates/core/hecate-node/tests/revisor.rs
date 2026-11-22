@@ -54,7 +54,8 @@ async fn con_tres_celulas_las_revisiones_no_van_todas_a_la_misma() {
         pares.push(par);
     }
     // Layer 5 is opt-in: it runs only when the operator asks for it.
-    let mut banderas = vec!["--review"];
+    // The review is a layer of the single-expert path: the tissue is turned off for it.
+    let mut banderas = vec!["--review", "--tissue", "off"];
     for semilla in &semillas {
         banderas.push("--ingress-seed");
         banderas.push(semilla.as_str());

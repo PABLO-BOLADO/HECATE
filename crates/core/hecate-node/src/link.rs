@@ -1,4 +1,4 @@
-//! The door of a cell over another kind of link: WiFi, Bluetooth, mobile.
+//! The door of a cell over another kind of link: WiFi, Bluetooth, mobile, LoRa.
 //!
 //! The vision's point 7: the tissue runs over whatever network there is. The transports for
 //! those links (`mesh_worker_net::wifi`, `bluetooth`, `movil`) segment a message to what the
@@ -41,7 +41,14 @@ pub enum Link {
     Bluetooth,
     /// A mobile link: a small frame and some loss.
     Mobile,
+    /// LoRa: datagrams of 255 bytes, each acknowledged and sent again when it is not.
+    Lora,
 }
+
+/// How long a LoRa datagram waits for its acknowledgement, and how many times it is sent
+/// again: the values the data plane uses for the same transport.
+const LORA_ACKNOWLEDGED_WITHIN: Duration = Duration::from_millis(200);
+const LORA_SENT_AGAIN: u32 = 5;
 
 /// How long one request and its reply may take over a link before the door moves on.
 const CONVERSATION: Duration = Duration::from_secs(120);
@@ -70,8 +77,9 @@ impl Link {
             "wifi" => Ok(Self::Wifi),
             "bluetooth" | "ble" => Ok(Self::Bluetooth),
             "mobile" | "movil" => Ok(Self::Mobile),
+            "lora" => Ok(Self::Lora),
             other => Err(format!(
-                "{other:?} is not a link: use `wifi`, `bluetooth` or `mobile`"
+                "{other:?} is not a link: use `wifi`, `bluetooth`, `mobile` or `lora`"
             )),
         }
     }
@@ -83,6 +91,7 @@ impl Link {
             Self::Wifi => "wifi",
             Self::Bluetooth => "bluetooth",
             Self::Mobile => "mobile",
+            Self::Lora => "lora",
         }
     }
 
@@ -91,6 +100,11 @@ impl Link {
             Self::Wifi => Box::new(mesh_worker_net::wifi::WifiConnector),
             Self::Bluetooth => Box::new(mesh_worker_net::bluetooth::BtConnector::nuevo()),
             Self::Mobile => Box::new(mesh_worker_net::movil::MovilConnector),
+            Self::Lora => Box::new(mesh_worker_net::udp::UdpConnector::new(
+                mesh_worker_net::udp::Mtu::LoRa,
+                LORA_ACKNOWLEDGED_WITHIN,
+                LORA_SENT_AGAIN,
+            )),
         }
     }
 
@@ -110,6 +124,10 @@ impl Link {
             Self::Mobile => Box::new(
                 mesh_worker_net::movil::MovilListener::bind(address)
                     .await
+                    .map_err(said)?,
+            ),
+            Self::Lora => Box::new(
+                mesh_worker_net::udp::UdpListener::bind(address, mesh_worker_net::udp::Mtu::LoRa)
                     .map_err(said)?,
             ),
         })

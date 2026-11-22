@@ -70,6 +70,10 @@ async fn arrancar(node_id: &str, modelo: &str, extra: &[String]) -> Nodo {
         .expect("direccion del ingress");
     let child = Command::new(env!("CARGO_BIN_EXE_hecate-node"))
         .arg("serve")
+        // The single-expert path is what is tested here; a node answers as a tissue unless
+        // told otherwise.
+        .arg("--tissue")
+        .arg("off")
         .arg("--node-id")
         .arg(node_id)
         .arg("--model")
