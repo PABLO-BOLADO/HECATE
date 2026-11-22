@@ -384,6 +384,9 @@ fn keep(endpoint: &Endpoint, stream: TcpStream) {
     }
 }
 
+/// The blank line a reply in chunks ends with, after its last chunk.
+const END_OF_CHUNKS: &[u8] = &[13, 10, 13, 10];
+
 /// What the peer said when a kept connection turned out to be closed: nothing at all.
 pub const CLOSED_BEFORE_REPLYING: &str = "the connection was closed before any reply";
 
@@ -446,7 +449,31 @@ where
         raw.truncate(wanted);
         return Ok((parse_response(&raw)?, stays));
     }
-    // No length to count: the reply ends when the peer closes, and the connection with it.
+    if chunked {
+        // A reply in chunks ends at its last chunk, not when the peer closes: on a connection
+        // that is kept the peer does not close, and waiting for it to was waiting for the
+        // deadline. Every service that streams its replies in chunks answers this way; a cell
+        // that is such a service stopped answering once its connection was kept.
+        let mut chunks = Dechunker::default();
+        let mut payload = Vec::new();
+        chunks.feed(&raw[head_end + 4..], &mut payload)?;
+        // Read to the blank line after the last chunk, so that nothing of this reply is left
+        // on the connection for the next one to trip on.
+        while !(chunks.finished && raw.ends_with(END_OF_CHUNKS)) {
+            let read = stream.read(&mut buffer).await.map_err(transport)?;
+            if read == 0 {
+                if chunks.finished {
+                    break;
+                }
+                return Err(BackendError::Protocol("la respuesta llegó cortada".into()));
+            }
+            chunks.feed(&buffer[..read], &mut payload)?;
+            raw.extend_from_slice(&buffer[..read]);
+        }
+        return Ok((parse_response(&raw)?, stays));
+    }
+    // No length to count and no chunks: the reply ends when the peer closes, and the
+    // connection with it.
     let _ = stream.read_to_end(&mut raw).await;
     Ok((parse_response(&raw)?, false))
 }

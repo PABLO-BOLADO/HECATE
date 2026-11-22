@@ -122,6 +122,25 @@ The engine `up` starts (llama.cpp server, build of November 2026) has these, and
 | reuse of a cached prompt that shifted | `--cache-reuse` | a conversation does not read its history again | 15 |
 | sleep when idle | `--sleep-idle-seconds` | an engine nobody asks gives its memory back | 2 |
 
+**Measured before changing anything, and nothing changed.** Two engines on the processor of
+this machine (sixteen cores of three kinds), asked at once for 96 tokens, three rounds each:
+
+| flags | tokens a second of each engine, by round |
+| --- | --- |
+| none (what `up` passes today) | 24,5 / 19,7 · 25,1 / 21,1 · 24,8 / 19,7 |
+| `--threads 7` | 26,0 / 27,2 · 15,9 / 14,7 · 17,5 / 16,6 |
+| `--threads 4` | 18,1 / 28,2 · 17,5 / 22,5 · 18,7 / 22,0 |
+| `--threads 7 --poll 0` | 9,9 / 8,8 · 22,6 / 22,0 · 23,7 / 25,4 |
+| `--threads 7 --prio -1` | 10,1 / 8,7 · 16,2 / 14,9 · 20,1 / 19,6 |
+| one engine alone, no flags | 14,0 · 21,5 · 36,1 |
+
+The rounds of one configuration differ more than the configurations do: on a processor with
+cores of different speeds the system moves the threads about, and one engine alone went from
+14 to 36 tokens a second with nothing changed. **No flag shows a gain that can be told from
+that noise, so `up` passes what it passed.** The quantised cache, the table-based speculation
+and the sleep when idle were not tried: each changes what a cell answers or when it is ready,
+and each needs a run of its own with answers checked.
+
 ### In the tissue (from the survey of 2026-11-21; each needs its own measurement)
 
 1. **Measure complementarity first**: on each kind of question, how many some cell gets right
