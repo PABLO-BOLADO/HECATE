@@ -19,9 +19,9 @@
 
 | Metric | Value | How it was obtained |
 | --- | --- | --- |
-| Rust tests **defined** | **1655** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Rust tests **run by default** | **1649**, 0 failures | `cargo test --workspace` |
-| Ignored Rust tests | **6** — they need a real `llama.cpp` | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, run with `just test-integration` |
+| Rust tests **defined** | **1662** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Rust tests **run by default** | **1655**, 0 failures | `cargo test --workspace` |
+| Ignored Rust tests | **7** — they need a real `llama.cpp` | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, run with `just test-integration` |
 | `clippy` warnings | **0** with `-D warnings` | `cargo clippy --workspace --all-targets` |
 | `clippy::pedantic` warnings | **0** outside the justified exceptions | see `Cargo.toml` `[workspace.lints]` |
 | Python tests | **1040**, 0 failures | `pytest` |
@@ -31,10 +31,10 @@
 | Repository coverage gate | **70 %** | `scripts/verify.sh` |
 | Rust coverage | **not measurable in this environment** | see §4.2 |
 | Verification steps | **197**, all green | `scripts/verify.sh` |
-| Documents | **1111** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
-| Control-plane crates | **10** | `crates/core/*/Cargo.toml` |
-| Published version | **4.7.0** | `[workspace.package] version` in `Cargo.toml` |
-| Next planned version | **4.8.0** | derived from the above; `docs/roadmap.md` has to agree |
+| Documents | **1113** `.md` files under `docs/` | `git ls-files 'docs/**/*.md'`, `scripts/count-tests.sh` |
+| Control-plane crates | **11** | `crates/core/*/Cargo.toml` |
+| Published version | **4.8.0** | `[workspace.package] version` in `Cargo.toml` |
+| Next planned version | **4.9.0** | derived from the above; `docs/roadmap.md` has to agree |
 
 The difference between 883 and 877 is not rounding: it is the 6 tests in
 `tests/rust/tests/backend_integration.rs`, which talk to a real `llama-server` and are therefore

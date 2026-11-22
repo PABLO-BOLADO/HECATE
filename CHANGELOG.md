@@ -9,6 +9,24 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.8.0] - 2026-11-22
+
+### The test of the tissue, run
+
+Thirteen cells of thirteen models and six types, started with one command; 250 tasks of six
+kinds of work never asked before, each asked of every cell alone and of the tissue as `hecate`
+(report §23.6, `examples/tissue-runs/coverage-13-cells.json`). What was written beforehand held:
+every cell alone leaves kinds of work undone (the best does 0,333 of the work counted by kinds),
+**the tissue does all six (0,867)**, each level with the cell that does that kind best — 137 of
+140 in reasoning against 140, 20 of 20 in code, the 30 pictures, the 6 masks and the 6 vectors
+of the only cell that can do each, 32 of the 33 facts one small cell had learnt.
+
+And what it did not show: **in no kind did the tissue get right a task its best cell got
+wrong** — it is superiority by sum, not by interstice; on text its answers were those of a
+remote model 151 times of 160; and **the same test on the nine local cells has no result**: two
+engines sharing the accelerator stopped generating seven minutes in, the run was stopped, and
+nothing in the node notices an engine that answers its health check and generates nothing.
+
 ### After the technical audit of 2026-11-22
 
 The holder asked for an audit of alignment, of efficiency, of recent technology and of what can

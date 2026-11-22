@@ -1877,3 +1877,113 @@ train can still carry an adapter others merged, and that has not been tried. Whi
 starts again with a new adapter the cell does not answer for a few seconds. And a cell waits for
 its peers up to half an hour a round: a peer that leaves holds the others for that long.
 
+### 23.6 The test of coverage, run: what thirteen cells and their tissue did
+
+Run on 2026-11-22 with the binary of that day (the changes of the technical audit in it), as
+section 23.5 fixed: thirteen cells started with one `hecate-node up --cells`, the tissue taught
+with 80 development tasks, 12 facts and 18 pictures, then the 250 tasks of the test asked once
+of each cell by the name of its model and of the tissue as `hecate`, all through the door of the
+first cell. No task was dropped and no arm was asked again. The output is
+`examples/tissue-runs/coverage-13-cells.json`; the tasks the tissue lost are in
+`examples/tissue-runs/coverage-13-cells-cases.md`.
+
+**A first attempt was stopped and is not counted.** Ten minutes into it the cells that are
+remote services were not answering: a defect of the release before (a reply in chunks on a
+connection that is kept, see the changelog). It was closed, with its test, and the run was
+started again from nothing; the tissue had been taught 46 tasks and asked none of the test.
+
+**Right answers, by cell and kind of work.**
+
+| cell | reasoning (140) | code (20) | picture (36) | mask (12) | vector (6) | learnt (36) | share, kinds counted alike |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `llama-3.2-3b` | 113 | 13 | 0 | 0 | 0 | 0 | 0,243 |
+| `qwen2.5-3b` | 103 | 16 | 0 | 0 | 0 | 0 | 0,256 |
+| `qwen2.5-coder-1.5b` | 66 | 7 | 0 | 0 | 0 | 0 | 0,137 |
+| `granite-3.0-3b-a800m` | 61 | 0 | 0 | 0 | 0 | 0 | 0,073 |
+| `qwen2-vl-2b` (vision) | 15 | 0 | **30** | 0 | 0 | 0 | 0,157 |
+| `qwen2.5-0.5b` + adapter | 42 | 0 | 0 | 0 | 0 | **33** | 0,203 |
+| `phi-3.5-mini` (neural processor) | 93 | 3 | 0 | 0 | 0 | 0 | 0,136 |
+| `sam2.1-hiera-tiny` | 0 | 0 | 3 | **6** | 0 | 0 | 0,097 |
+| `sonar-200` | 0 | 0 | 0 | 0 | **6** | 0 | 0,167 |
+| `deepseek-flash` (remote) | **140** | **20** | 0 | 0 | 0 | 0 | 0,333 |
+| `minimax-m3.1-flash` (remote) | 139 | **20** | 0 | 0 | 0 | 0 | 0,332 |
+| `kimi-k2.6` (remote) | **140** | **20** | 0 | 0 | 0 | 0 | 0,333 |
+| `claude-haiku` (remote) | **140** | **20** | 0 | 0 | 0 | 0 | 0,333 |
+| **the tissue (`hecate`)** | **137** | **20** | **30** | **6** | **6** | **32** | **0,867** |
+
+**The tissue against the best cell of each kind.**
+
+| kind | best cell alone | the tissue | only the tissue right | only the best cell right | sign test | the tissue is |
+| --- | --- | --- | --- | --- | --- | --- |
+| reasoning | 140 (`deepseek-flash`) | 137 | 0 | 3 | p = 0,25 | not told apart |
+| code | 20 (`deepseek-flash`) | 20 | 0 | 0 | — | not told apart |
+| picture | 30 (`qwen2-vl-2b`) | 30 | 0 | 0 | — | not told apart |
+| mask | 6 (`sam2.1`) | 6 | 0 | 0 | — | not told apart |
+| vector | 6 (`sonar-200`) | 6 | 0 | 0 | — | not told apart |
+| learnt | 33 (`qwen2.5-0.5b` + adapter) | 32 | 0 | 1 | p = 1 | not told apart |
+
+**What was written before, and what happened.**
+
+| | prediction | what happened |
+| --- | --- | --- |
+| 1 | every cell alone has a hole | **held**: no cell does more than two of the six kinds; the best does 0,333 of the work counted by kinds |
+| 2 | the tissue has none: at least eight tenths of the best cell in every kind, and not below it | **held** in the six kinds: 137 of 140, 20 of 20, 30 of 30, 6 of 6, 6 of 6, 32 of 33 |
+| 3 | over the kinds counted alike the tissue is above every cell | **held**: 0,867 against 0,333 |
+| 4 | where several cells do the same kind, the tissue against the best of them is reported, and is not required to be above | reasoning 137 against 140, code 20 against 20: level, as expected, and three tasks below |
+
+**What it shows.** Asked as one AI, with no word about which cell should answer, the tissue did
+every kind of work its cells can do between them — a question in text, a picture, a shape to cut
+out, the meaning of a sentence, a fact only one small cell had learnt — each about as well as
+the cell that does that kind best, and no cell alone does more than two of them. The right cell
+got the work without the caller naming it: the picture went to the vision cell and to nobody
+else (one generation a task), the fact to the cell that had learnt it (34 of 36 answers are
+its own), the question in text to four cells of four families.
+
+**What it does not show, said as plainly.**
+
+- **This is superiority by sum, not by interstice.** In no kind did the tissue get right a task
+  that its best cell alone got wrong: the column "only the tissue right" is zero six times. A
+  tissue of different cells covers more kinds of work than any of them; nothing here says it
+  thinks better than its best cell on a kind they share.
+- **In reasoning and code the tissue's answers are a remote model's.** 131 of the 140 answers of
+  reasoning and the 20 of code are the answer `claude-haiku` gave, with three local cells
+  agreeing or not. The four remote cells get 139 or 140 alone; the best local cell gets 113.
+  With those cells in the pool the test says little of what a tissue of local models does on
+  text: that is what the run with the nine local cells is for (below).
+- **The four tasks lost are two defects of the rule, not bad luck.**
+  - *Three of reasoning* (`ord17`, `ord20`, `seq14`): the cell that was right was outvoted by
+    two local families that agreed on a wrong answer. A majority of two voices settles a
+    question whatever the record of the cells in it: after the teaching the tissue held the
+    cell it outvoted right in 80 of 92 checked answers, and the two that outvoted it in 73 and
+    69 of 92. Voices are counted, not weighed. **This is the next work on the rule**, and it has to be chosen on another bank.
+  - *One fact* (`b-01`): the cell that had learnt it answered right; a remote cell wrote "I
+    don't have enough information to determine…", which the tissue did not recognise as not
+    knowing, counted as an answer, and preferred by that cell's record. The list of what counts
+    as not knowing was widened afterwards, with this case as its test; **the bank was not asked
+    again**, so the 32 stands.
+- **The masks**: six of twelve, the same six the segmentation cell gets alone. The tissue adds
+  nothing to a kind only one cell can do; six tasks returned no mask at all.
+- **Cost.** A question in text cost the tissue 5,3 generations (reasoning) and 8 (code) against
+  one of a cell alone; a picture, a vector and most facts cost one. Median time to answer a
+  reasoning task: 6,8 s for the tissue; 1,4 s to 9,6 s for the remote cells alone; 5 s for the
+  local cells on the accelerator; 23,5 s for the cell on the neural processor.
+- **What the changes of the audit did during the run**, read at the door: the tissue stopped
+  waiting for a cell 77 times in its first 175 questions, and each of the 77 was told to stop.
+
+**The run with the nine local cells: started, stopped, not counted.** The same test was then
+started on the tissue of the nine cells of this machine. Seven minutes into the test two of its
+engines — the one of `llama-3.2-3b`, on the accelerator, and the one of the cell that carries
+the adapter — stopped generating at the same instant: each answered `/health`, held one core
+busy, and returned nothing, while the accelerator showed no work and 94 % of its memory taken.
+Every question to those two cells then waited two minutes and failed. The run was stopped after
+twenty such failures of each; it has no result, and **point 10 of the vision — the larger tissue
+not below the smaller one in any kind — has not been read**.
+
+What was ruled out: a caller that leaves while the engine generates (which is what the tissue
+now does to a cell it stops waiting for) does not hang the engine — six callers leaving at
+random moments for a minute, on the accelerator and on the processor with the adapter, and the
+engine answered a short question in under a second after every round; memory and disk were not
+short. What is left, and is not shown: several engine processes sharing an accelerator whose
+memory is nearly all taken. The thirteen-cell run used the same local cells and did not stall.
+**This is an open defect of a node with several cells on one accelerator**: nothing in `up`
+notices an engine that answers its health check and generates nothing, and nothing restarts it.
