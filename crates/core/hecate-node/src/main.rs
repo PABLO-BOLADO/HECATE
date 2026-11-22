@@ -208,6 +208,9 @@ OPTIONS OF `up` (everything else is passed on to `serve`):
                           (4; fewer when the model and that many contexts do not fit)
   --engine-watch off      Do not start the engine again when it has exited or has stopped
                           generating (it is watched, and started again, by default)
+  --yield-to-host <f|off> The share of the processor that, taken by processes other than the
+                          tissue's, means somebody is using the machine: the tissue is then
+                          given one answer at a time (0.30; `off` not to look)
   --draft <auto|none|file>  The small model that drafts for the cell's model (speculative
                           decoding): the smallest of the same series beside it, when it fits
                           (auto), none, or a file
@@ -1325,6 +1328,7 @@ async fn serve(args: &[String]) -> CliResult {
                 "ingress HTTP en marcha"
             );
             open_the_links(args, &state, &node_id, ingress_port).await?;
+            give_way_to_the_host(args, &state)?;
             Some(tokio::spawn(ingress::serve_with_tls(
                 listener,
                 Arc::clone(&state),
@@ -4012,6 +4016,47 @@ fn keep_learning_from_the_others(
             }
         });
     }
+    Ok(())
+}
+
+/// The share of the processor that, taken by processes other than the tissue's, says
+/// somebody is using the machine.
+const HOST_IN_USE_ABOVE: f64 = 0.30;
+
+/// How often the machine is looked at.
+const HOST_LOOK_EVERY: Duration = Duration::from_secs(2);
+
+/// The beginnings of the names of the tissue's own processes: what is not counted as
+/// somebody else using the machine.
+const OWN_PROCESSES: [&str; 2] = ["hecate-node", "llama-server"];
+
+/// Looks at the machine every two seconds and tells the door when somebody other than the
+/// tissue is using it (`--yield-to-host <share>`, 0.30 by default; `off` not to look).
+fn give_way_to_the_host(args: &[String], state: &Arc<IngressState>) -> CliResult {
+    let above = match value(args, "--yield-to-host") {
+        Some("off") => return Ok(()),
+        Some(raw) => raw
+            .parse::<f64>()
+            .ok()
+            .filter(|share| (0.0..=1.0).contains(share))
+            .ok_or_else(|| format!("--yield-to-host has to be `off` or in [0, 1], not {raw:?}"))?,
+        None => HOST_IN_USE_ABOVE,
+    };
+    let state = Arc::clone(state);
+    std::thread::spawn(move || {
+        let mut sampler = HostSampler::new();
+        // The first reading counts every process as idle: it is thrown away.
+        let _ = sampler.cpu_of_the_others(&OWN_PROCESSES);
+        // Two looks in a row: one burst of something else is not somebody using the machine.
+        let mut before = false;
+        loop {
+            std::thread::sleep(HOST_LOOK_EVERY);
+            let others = sampler.cpu_of_the_others(&OWN_PROCESSES);
+            let now = others > above;
+            state.the_machine_was_looked_at(others, now && before);
+            before = now;
+        }
+    });
     Ok(())
 }
 

@@ -17,6 +17,18 @@ starts it only when it is told something of a pipeline (`--layers`, `--data-plan
 or `--transport`); a cell started with `up` or with a plain `serve` is a cell and nothing else.
 A test with a real node: its door answers and nothing listens for tensors.
 
+**The vision's points 2 and 4: a cell gives way to whoever is using its machine.** A cell gave
+way only when its own model was asked at its own door; somebody compiling or editing video on
+the machine was not seen. The guardian of the host could not be the answer: it reads the load
+of the whole machine, the cell's own engine included, and a cell that works would give way to
+itself. A cell now reads, every two seconds, the share of the processor taken by processes
+**other than the tissue's own** (its nodes and its engines); above 0,30 twice in a row, the
+tissue is given one answer at a time, as when the owner asks the cell itself
+(`--yield-to-host <share|off>`; `/health` → `host`). Seen on a real node: 0,14 with the machine
+at rest and not giving way; 0,56 with eight other processes working and giving way; back
+half a minute after they stop. What is not read is the accelerator: somebody using only that is
+not seen.
+
 **Corrections to how the test of 4.8.0 and 4.8.1 is to be read** (report §23.8), from an outside
 audit of them: the comparison of the tissue of thirteen cells with the one of nine **is not a
 test of the vision's point 10** — two tissues in two runs, one with a cell that failed — and

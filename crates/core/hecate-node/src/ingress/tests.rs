@@ -4,6 +4,31 @@ use super::peer_reliability::{MAX_PROMPTS_RECORDADOS, RANGO_CALIDAD_RELATIVA};
 use super::wire::find_header_end;
 use super::*;
 use mesh_orchestrator::{ModeAdmission, ModeConfig};
+
+#[test]
+fn a_machine_somebody_else_is_using_is_a_machine_the_tissue_gives_way_on() {
+    let state = state_with(None, NodeRegistry::default());
+    assert!(!state.in_use_by_its_owner());
+    // Looked at and found quiet: nothing changes, and the reading is published.
+    state.the_machine_was_looked_at(0.12, false);
+    assert!(!state.in_use_by_its_owner());
+    assert_eq!(
+        state.host_published()["others_cpu"],
+        serde_json::json!(0.12)
+    );
+    assert_eq!(
+        state.host_published()["gives_way"],
+        serde_json::json!(false)
+    );
+    // Found busy with something that is not the tissue: the cell gives way, as it does when
+    // its owner asks its own model.
+    state.the_machine_was_looked_at(0.64, true);
+    assert!(
+        state.in_use_by_its_owner(),
+        "IN THE WAY: somebody is using two thirds of the machine and the tissue is not told"
+    );
+    assert_eq!(state.host_published()["gives_way"], serde_json::json!(true));
+}
 use mesh_worker_net::MockBackend;
 
 fn state_with(

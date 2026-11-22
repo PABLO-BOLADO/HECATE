@@ -1322,6 +1322,11 @@ pub struct IngressState {
     /// When this node's own model was last asked at its own door, in milliseconds since the
     /// node started; `u64::MAX` when it never was.
     last_own_output_ms: std::sync::atomic::AtomicU64,
+    /// When the machine was last seen in use by something that is not the tissue, in
+    /// milliseconds since the node started (`u64::MAX`: never), and the share of the
+    /// processor the others took at the last look, in thousandths.
+    host_in_use_ms: std::sync::atomic::AtomicU64,
+    host_others_cpu: std::sync::atomic::AtomicU64,
     /// See [`IngressConfig::tissue_classify_by_cell`].
     tissue_classify_by_cell: Option<bool>,
     /// What each niche covers, in the words of the cell that declared it: this cell's own
@@ -1966,6 +1971,8 @@ impl IngressState {
                 .map(|slots| Arc::new(Semaphore::new(slots.max(1)))),
             while_in_use: Arc::new(Semaphore::new(1)),
             last_own_output_ms: std::sync::atomic::AtomicU64::new(u64::MAX),
+            host_in_use_ms: std::sync::atomic::AtomicU64::new(u64::MAX),
+            host_others_cpu: std::sync::atomic::AtomicU64::new(0),
             tissue_classify_by_cell: config.tissue_classify_by_cell,
             adapter_dir: config.adapter_dir.clone(),
             tissue_calibration: config.tissue_calibration.clone(),
@@ -3036,14 +3043,56 @@ impl IngressState {
             .store(now, std::sync::atomic::Ordering::Relaxed);
     }
 
-    /// Whether this node's own model was asked at its own door within [`OWN_USE_WINDOW`].
+    /// Whether somebody is using this machine: this node's own model was asked at its own
+    /// door, or the machine was seen busy with something that is not the tissue, within
+    /// [`OWN_USE_WINDOW`].
     fn in_use_by_its_owner(&self) -> bool {
-        let last = self
-            .last_own_output_ms
-            .load(std::sync::atomic::Ordering::Relaxed);
+        let window = u64::try_from(OWN_USE_WINDOW.as_millis()).unwrap_or(0);
         let now = since_the_node_started_ms();
-        last != u64::MAX
-            && now.saturating_sub(last) <= u64::try_from(OWN_USE_WINDOW.as_millis()).unwrap_or(0)
+        [&self.last_own_output_ms, &self.host_in_use_ms]
+            .iter()
+            .map(|at| at.load(std::sync::atomic::Ordering::Relaxed))
+            .any(|last| last != u64::MAX && now.saturating_sub(last) <= window)
+    }
+
+    /// Takes one look at the machine into account: `others` is the share of its processor
+    /// that processes other than the tissue's are using, and `busy` whether that is enough
+    /// to say somebody is using the machine.
+    ///
+    /// # Why it exists
+    ///
+    /// The vision's points 2 and 4: a cell leaves headroom and does not get in the way of
+    /// whoever is using the machine. A cell gave way only when its own model was asked at
+    /// its own door; a person compiling, editing video or playing on the machine was not
+    /// seen, and the tissue took what it could. While the machine is in use the tissue is
+    /// given one answer at a time, as when the owner asks the cell itself.
+    pub fn the_machine_was_looked_at(&self, others: f64, busy: bool) {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let thousandths = (others.clamp(0.0, 1.0) * 1000.0).round() as u64;
+        self.host_others_cpu
+            .store(thousandths, std::sync::atomic::Ordering::Relaxed);
+        if busy {
+            self.host_in_use_ms.store(
+                since_the_node_started_ms(),
+                std::sync::atomic::Ordering::Relaxed,
+            );
+        }
+    }
+
+    /// What this cell knows of who else is using its machine, as `/health` publishes it.
+    #[must_use]
+    pub fn host_published(&self) -> serde_json::Value {
+        #[allow(clippy::cast_precision_loss)]
+        let others = self
+            .host_others_cpu
+            .load(std::sync::atomic::Ordering::Relaxed) as f64
+            / 1000.0;
+        serde_json::json!({
+            // The share of the processor taken by what is not the tissue, at the last look.
+            "others_cpu": others,
+            // Whether the tissue is being given one answer at a time because of it.
+            "gives_way": self.in_use_by_its_owner(),
+        })
     }
 
     /// The board of this node's cell bus, as it travels.
@@ -4157,6 +4206,7 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // The kernel written in Goose (the grouping of the answers of a question):
                 // whether it is built into this binary, and what it answered and declined.
                 "goose": goose_published(),
+                "host": state.host_published(),
                 // The announcements this node sent to its peers and how many were taken: a
                 // node whose announcements nobody takes is a node nobody will find.
                 "gossip": gossip_published(),

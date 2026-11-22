@@ -279,6 +279,40 @@ impl HostSampler {
         (cpu.clamp(0.0, 1.0), ram.clamp(0.0, 1.0))
     }
 
+    /// The share of the machine's processor taken by processes that are not the tissue's
+    /// own, in `[0, 1]`: what the person at the machine, and everything else that runs on it,
+    /// is using. `own` are the beginnings of the names of the tissue's processes (the node,
+    /// its engines), in lower case.
+    ///
+    /// # Why it exists
+    ///
+    /// The load of the whole host cannot tell a cell whether to give way: the cell's own
+    /// engine is most of that load while it works, and a cell that read it would give way to
+    /// itself. What matters is what the others take.
+    ///
+    /// The first call after the sampler is made counts every process as idle, because the
+    /// use of a process is the difference between two readings: its result is to be thrown
+    /// away. An accelerator is not read: somebody using only the accelerator is not seen.
+    pub fn cpu_of_the_others(&mut self, own: &[&str]) -> f64 {
+        self.system.refresh_cpu_usage();
+        self.system
+            .refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+        let cores = f64::from(u32::try_from(self.system.cpus().len()).unwrap_or(1)).max(1.0);
+        let whole = f64::from(self.system.global_cpu_usage()) / 100.0;
+        let of_the_tissue: f64 = self
+            .system
+            .processes()
+            .values()
+            .filter(|process| {
+                let name = process.name().to_string_lossy().to_lowercase();
+                own.iter().any(|beginning| name.starts_with(beginning))
+            })
+            .map(|process| f64::from(process.cpu_usage()))
+            .sum::<f64>()
+            / (100.0 * cores);
+        share_of_the_others(whole, of_the_tissue)
+    }
+
     /// Memoria disponible según el último refresco, en GB.
     #[must_use]
     pub fn available_gb(&self) -> f64 {
@@ -290,6 +324,14 @@ impl Default for HostSampler {
     fn default() -> Self {
         Self::new()
     }
+}
+
+/// What is left of the load of the whole machine once the tissue's own is taken away, in
+/// `[0, 1]`. The two are read a moment apart and the second can come out above the first:
+/// that is nobody else using the machine, not a negative share.
+#[must_use]
+pub fn share_of_the_others(whole: f64, of_the_tissue: f64) -> f64 {
+    (whole - of_the_tissue).clamp(0.0, 1.0)
 }
 
 /// Milisegundos desde la época Unix.
@@ -320,6 +362,22 @@ mod tests {
     )]
 
     use super::*;
+
+    #[test]
+    fn what_the_others_use_is_the_load_of_the_machine_without_the_tissues_own() {
+        // The machine at nine tenths and the tissue's engines taking eight of them: the
+        // others use one tenth, and a cell that read the whole load would give way to itself.
+        assert!((share_of_the_others(0.9, 0.8) - 0.1).abs() < 1e-9);
+        // The two readings are a moment apart: the tissue's own above the whole is nobody.
+        assert!(share_of_the_others(0.5, 0.6).abs() < f64::EPSILON);
+        assert!((share_of_the_others(0.7, 0.0) - 0.7).abs() < 1e-9);
+        // The reading through the system: a share, and with no name of its own to leave out
+        // it is the load of the machine.
+        let mut sampler = HostSampler::new();
+        let _ = sampler.cpu_of_the_others(&[]);
+        let others = sampler.cpu_of_the_others(&["a-process-that-does-not-exist"]);
+        assert!((0.0..=1.0).contains(&others), "{others}");
+    }
 
     #[test]
     fn contention_is_zero_when_nothing_changed() {
