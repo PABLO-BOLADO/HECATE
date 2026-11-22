@@ -50,6 +50,19 @@ microseconds by the rule in Rust and 49 through the kernel, whose own work is a 
 microsecond: a Goose program is called from one thread, and handing it the work costs more than
 the work. `HECATE_GOOSE=off` turns it off.
 
+**A defect of 4.7.0, found and closed.** 4.7.0 kept the connections to engines under TLS and
+read a reply in chunks "until the peer closes"; on a kept connection the peer does not close.
+Every cell that is a remote service answering in chunks stopped answering: its replies arrived
+whole and the node waited for its deadline. The tests of 4.7.0 used a service that declares a
+length. It was seen the first time the thirteen cells were asked together; a reply in chunks now
+ends at its last chunk, with a test of a service that answers in chunks and keeps the
+connection. Against the three real services, sixteen questions each then cost one or two
+handshakes.
+
+**Measured and left as it was.** The engine's flags for threads, polling and priority, with two
+engines sharing this machine's processor: nothing that can be told from the noise between
+rounds (the table is in the audit). `up` passes what it passed.
+
 **Not done, and why:** the guardian of the host stays off under `up` — it reads the load of the
 whole host, its own engine included, and would make a cell give way to itself; the worker of the
 tensor pipeline still starts in every node; the help of `serve` and most logs are still in
