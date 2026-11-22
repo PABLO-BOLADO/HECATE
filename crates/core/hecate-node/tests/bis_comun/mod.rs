@@ -352,6 +352,12 @@ impl ServidorFalso {
         let _ = self.soltar.send(true);
     }
 
+    /// Holds every `POST` that arrives from now on, until [`Self::soltar`]: a cell that was
+    /// answering and has become slow.
+    pub fn retener(&self) {
+        let _ = self.soltar.send(false);
+    }
+
     /// The bodies of the `POST`s received on `ruta`.
     pub fn cuerpos(&self, ruta: &str) -> Vec<serde_json::Value> {
         self.vistas

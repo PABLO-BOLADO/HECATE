@@ -2496,6 +2496,96 @@ async fn a_question_between_two_cells_crosses_a_lora_link() {
     a_question_crosses("lora").await;
 }
 
+/// Seen in the test of coverage on nine local cells: the cell that is wrong most often answered
+/// first, the cells that are usually right were busy, and the tissue stopped waiting for them
+/// and returned the poor cell's answer alone. The answer of a poor cell does not start the wait
+/// for a cell with a clearly better record.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_tissue_holds_on_for_the_cell_with_the_better_record() {
+    let good = servidor_falso_que_contesta("b", false, "42".to_owned()).await;
+    let poor = servidor_falso_que_contesta("c", false, "41".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            // The least the others are waited for: well under what the good cell will take.
+            "--tissue-patience-ms",
+            "300",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", good.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", poor.direccion),
+        ],
+        &[],
+    )
+    .await;
+    // The tissue learns which of the two is right: ten questions that carry their answer.
+    for _ in 0..10 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?", "referencia": "42" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    // Now the good cell is busy: it answers seven hundred milliseconds after it is asked. The
+    // poor one answers at once; three hundred milliseconds later the tissue used to go on with
+    // what it had.
+    good.retener();
+    let ingress = nodo.ingress;
+    let asked = tokio::spawn(async move {
+        completar(
+            ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+    });
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    good.soltar();
+    let (estado, valor) = asked.await.expect("join").expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["text"],
+        serde_json::json!("42"),
+        "THE FASTEST, NOT THE BEST: the cell that is always wrong answered first and the tissue \
+         did not wait for the one that is always right: {valor}"
+    );
+    assert_eq!(
+        valor["tissue"]["not_waited_for"],
+        serde_json::json!(0),
+        "{valor}"
+    );
+
+    // It does not hold on for ever: a better cell that says nothing for three times the least
+    // wait is left behind, and the tissue answers with what it has.
+    good.retener();
+    let started = std::time::Instant::now();
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    let took = started.elapsed();
+    good.soltar();
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(valor["text"], serde_json::json!("41"), "{valor}");
+    assert!(
+        took >= Duration::from_millis(850) && took < Duration::from_secs(5),
+        "it holds on three times the least wait, and no longer: {took:?}"
+    );
+}
+
 /// The vision's point 3: the tissue is not a model split across machines. A cell is started
 /// without a word about layers, answers at its door, and opens no worker of the pipeline of
 /// earlier phases; told of layers, a node opens it as it always did.

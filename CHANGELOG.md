@@ -29,6 +29,18 @@ at rest and not giving way; 0,56 with eight other processes working and giving w
 half a minute after they stop. What is not read is the accelerator: somebody using only that is
 not seen.
 
+**The tissue holds on for the cell with the better record.** Read in the answers of the test
+on the nine local cells: the tissue waited for the others a few times what the *first* cell to
+answer took, and at least ten seconds. A vision cell that is right on one question in five
+answered a question in text in a second; the two cells that are right on four in five were busy
+and took longer; ten seconds later the tissue returned the vision cell's answer, alone — seven
+times, six of them wrong. The patience rewarded the fastest cell, and the fastest was the
+worst. An answer no longer starts that wait while a cell with a clearly better record (ten
+points) has not answered; the tissue holds on for it three times the least wait and then goes
+on with what it has. A test with a cell that is always right and slow and one that is always
+wrong and at once: it failed before and passes now. **What it does on real cells has not been
+measured**, and it cannot be on the bank that showed it.
+
 **Corrections to how the test of 4.8.0 and 4.8.1 is to be read** (report §23.8), from an outside
 audit of them: the comparison of the tissue of thirteen cells with the one of nine **is not a
 test of the vision's point 10** — two tissues in two runs, one with a cell that failed — and

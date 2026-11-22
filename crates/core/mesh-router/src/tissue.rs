@@ -906,6 +906,38 @@ pub fn settled(cells: &[Cell], proposals: &[Proposal], groups: &[Vec<usize>]) ->
     }
 }
 
+/// How much better the record of a cell that has not answered has to be, than the record of
+/// one that has, for the answer not to start the wait for the others.
+pub const CLEARLY_BETTER: f32 = 0.10;
+
+/// How many times the least wait a tissue holds on for a better cell before it goes on with
+/// what it has.
+pub const HELD_FOR_A_BETTER_CELL: u32 = 3;
+
+/// Whether an answer starts the count of how long the cells that have not answered are waited
+/// for. It does, unless one of them has a record clearly better than the cell that answered.
+///
+/// # Why it exists
+///
+/// The tissue waited for the others a few times what the **first** cell to answer took, and
+/// at least ten seconds. Seen in the test of coverage on nine local cells (report §23.7): a
+/// vision cell that is right on one question in five answered a question in text in a
+/// second; the two cells that are right on four in five were busy and took longer than the
+/// ten seconds; and the tissue returned the vision cell's answer, alone, seven times, six of
+/// them wrong. The patience rewarded the fastest cell, and the fastest cell was the worst.
+/// `own` and `waiting` are records where a cell has one; a cell without a record starts the
+/// wait as it always did, and is not held on for.
+#[must_use]
+pub fn starts_the_wait(own: Option<f32>, waiting: &[Option<f32>]) -> bool {
+    let Some(own) = own else {
+        return true;
+    };
+    !waiting
+        .iter()
+        .flatten()
+        .any(|other| *other > own + CLEARLY_BETTER)
+}
+
 /// How many independent voices there are among some cells: their families, counted once.
 ///
 /// It is what the cells still to answer can add to a group at most: two cells of one family
@@ -1751,6 +1783,19 @@ mod tests {
         ]);
         assert_eq!(left.len(), 1);
         assert_eq!(left[0].text, "4013");
+    }
+
+    #[test]
+    fn the_answer_of_a_poor_cell_does_not_start_the_wait_for_a_better_one() {
+        // The vision cell (right once in five) answers first; the two good cells are busy.
+        assert!(!starts_the_wait(Some(0.19), &[Some(0.79), Some(0.75)]));
+        // One good cell answers first: the other is waited for a few times what it took.
+        assert!(starts_the_wait(Some(0.75), &[Some(0.79), Some(0.19)]));
+        assert!(starts_the_wait(Some(0.79), &[Some(0.75)]));
+        // Nothing is known of the cell that answered, or of the ones still to answer: as before.
+        assert!(starts_the_wait(None, &[Some(0.9)]));
+        assert!(starts_the_wait(Some(0.2), &[None, None]));
+        assert!(starts_the_wait(Some(0.2), &[]));
     }
 
     /// The vision's point 10: a cell nobody has checked, added to a tissue that has a record

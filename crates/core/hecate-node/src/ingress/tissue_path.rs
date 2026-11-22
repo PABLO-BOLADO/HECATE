@@ -171,7 +171,7 @@ pub struct TissueLedger {
 }
 
 /// How a set of cells is asked: with what room, and how long each kind of silence is borne.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 struct Asking {
     /// Upper bound of new tokens for each cell.
     max_tokens: u32,
@@ -182,6 +182,18 @@ struct Asking {
     patience: Option<std::time::Duration>,
     /// How long a cell asked alone is waited for. `None`: it is not alone.
     alone_for: Option<std::time::Duration>,
+    /// The record of each cell that has one, by its index: an answer of a poor cell does not
+    /// start the wait for a clearly better one ([`tissue::starts_the_wait`]).
+    records: Vec<(usize, f32)>,
+}
+
+/// The records of the cells that have one, by index, as [`Asking`] carries them.
+fn records_of(cells: &[Cell]) -> Vec<(usize, f32)> {
+    cells
+        .iter()
+        .enumerate()
+        .filter_map(|(index, cell)| Some((index, cell.competence?)))
+        .collect()
 }
 
 /// How many of a cell's last confidences are kept to know what is low for it.
@@ -1714,8 +1726,15 @@ impl IngressState {
         max_tokens: u32,
         started: Instant,
     ) -> Vec<(usize, u16, Value)> {
-        self.ask_cells_with_patience(request, selections, indices, max_tokens, started, None)
-            .await
+        self.ask_cells_with_patience(
+            request,
+            selections,
+            indices,
+            max_tokens,
+            started,
+            (None, Vec::new()),
+        )
+        .await
     }
 
     /// As [`Self::ask_cells`], waiting for the cells that have not answered only a few times
@@ -1731,7 +1750,7 @@ impl IngressState {
         indices: &[usize],
         max_tokens: u32,
         started: Instant,
-        patience: Option<std::time::Duration>,
+        (patience, records): (Option<std::time::Duration>, Vec<(usize, f32)>),
     ) -> Vec<(usize, u16, Value)> {
         self.ask_cells_until(
             request,
@@ -1742,6 +1761,7 @@ impl IngressState {
                 started,
                 patience,
                 alone_for: None,
+                records,
             },
             |_, _| false,
         )
@@ -1765,7 +1785,14 @@ impl IngressState {
             started,
             patience,
             alone_for,
+            records,
         } = asking;
+        let record = |index: usize| {
+            records
+                .iter()
+                .find(|(of, _)| *of == index)
+                .map(|(_, record)| *record)
+        };
         let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
         // The id each cell was asked under: what it is told to stop by.
         let mut asked: Vec<(usize, String)> = Vec::new();
@@ -1791,8 +1818,11 @@ impl IngressState {
         // compared with and is given `alone_for` from the start.
         let mut until: Option<Instant> = alone_for.map(|limit| asked_at + limit);
         let alone = alone_for.is_some();
+        // While only poorer cells have answered and a clearly better one has not, the tissue
+        // holds on for it, up to this.
+        let mut held_until: Option<Instant> = None;
         loop {
-            let next = match until {
+            let next = match until.or(held_until) {
                 Some(deadline) => {
                     match tokio::time::timeout_at(deadline.into(), race_first(pending)).await {
                         Ok(next) => next,
@@ -1809,8 +1839,14 @@ impl IngressState {
                 && let Some(least) = patience
                 && text_of(status, &value).is_some()
             {
-                let took = asked_at.elapsed();
-                until = Some(asked_at + (took * super::TISSUE_PATIENCE_FACTOR).max(least));
+                let still: Vec<Option<f32>> =
+                    rest.iter().map(|(other, _)| record(*other)).collect();
+                if alone || tissue::starts_the_wait(record(index), &still) {
+                    let took = asked_at.elapsed();
+                    until = Some(asked_at + (took * super::TISSUE_PATIENCE_FACTOR).max(least));
+                } else if held_until.is_none() {
+                    held_until = Some(asked_at + least * tissue::HELD_FOR_A_BETTER_CELL);
+                }
             }
             replies.push((index, status, value));
             pending = rest;
@@ -2267,6 +2303,7 @@ impl IngressState {
                     // over.
                     patience: (!examining).then_some(self.tissue_patience),
                     alone_for,
+                    records: records_of(&cells),
                 },
                 |so_far, waiting| {
                     if examining
@@ -2335,7 +2372,7 @@ impl IngressState {
                         &called_up,
                         max_tokens,
                         started,
-                        later_patience,
+                        (later_patience, records_of(&cells)),
                     )
                     .await;
                 generations += called_up.len();
@@ -2398,7 +2435,7 @@ impl IngressState {
                     &held,
                     max_tokens,
                     started,
-                    later_patience,
+                    (later_patience, records_of(&cells)),
                 )
                 .await;
             generations += held.len();
@@ -2450,7 +2487,7 @@ impl IngressState {
                     &waiting,
                     max_tokens,
                     started,
-                    later_patience,
+                    (later_patience, records_of(&cells)),
                 )
                 .await;
             generations += waiting.len();
