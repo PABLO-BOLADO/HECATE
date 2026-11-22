@@ -155,36 +155,42 @@ fn print_help() {
     println!(
         "hecate-node {version}
 
-USO:
-  hecate-node <subcomando> [opciones]
+USAGE:
+  hecate-node <command> [options]
 
-SUBCOMANDOS:
-  up           Arranca una célula completa: mira la máquina, elige el modelo que cabe,
-               lanza el motor y sirve en la red (--models-dir o HECATE_MODELS). Con
-               --cell segmentation|concept|action arranca una célula cuyo modelo no
-               escribe texto, detrás del sidecar de handlers; con --cell remote, una
-               cuyo motor es un servicio remoto (reserva salvo que se diga otra cosa)
+COMMANDS:
+  up           Start a whole cell: look at the machine, choose the model that fits, start
+               the engine and serve on the network (--models-dir or HECATE_MODELS). With
+               --cell segmentation|concept|action, a cell whose model does not write text,
+               behind the handlers sidecar; with --cell remote, one whose engine is a
+               service somewhere else (a reserve unless told otherwise)
   check        Says, without starting anything, what would stop `up` on this machine: the
                engine, the models, the memory, the doors, and whether the cells it is told
                about answer and say who they are (it takes the options of `up`)
-  serve        Arranca un nodo del pipeline (control en Rust, datos por gRPC)
-  ask          Pregunta al tejido por cualquiera de sus nodos (--node URL o HECATE_NODE)
-  tissue       Lista lo que el tejido sirve, visto desde un nodo (--catalogue: each cell
+  serve        Start a node in front of an engine that is already running (what `up` does
+               after it has started the engine)
+  ask          Ask the tissue through any of its nodes (--node URL or HECATE_NODE)
+  tissue       List what the tissue serves, seen from a node (--catalogue: each cell
                and what was measured of it)
-  orchestrate  Levanta un clúster completo desde un fichero JSON de topología
-  plan         Imprime el plan de reparto de una topología
-  swarm        Planifica N pipelines concurrentes y decide el crecimiento
-  swarm-sim    Simula el ciclo de vida (caídas + nodos nuevos) sin red
-  swarm-live   Ciclo de vida contra nodos reales (perfil gRPC + telomerasa)
-  fine         Planifica la partición de grano fino (cabezas + sub-bloques FFN)
-  halda        Compara el reparto Halda con el uniforme (A/B intercalado)
-  speculative  Barre la aceptación especulativa según diverge el borrador
-  moe          Reparte expertos con el tronco replicado (cero tráfico por token)
-  profile      Perfila el nodo local (benchmark real) y clasifica su tier
-  zoo          Selecciona la variante de modelo que corresponde a este nodo
-  guard        Decide si la IA local debe continuar, degradarse o pausarse
-  probe        Consulta Describe/Forward de un plano de datos gRPC
-  bench        Mide latencia y concurrencia del pipeline (emite JSON)
+  profile      Measure this machine and say what each model would do on it
+               (--models-dir) before any is loaded
+  guard        Say whether the local AI should go on, step down or pause, from the load
+               of the host
+
+  Of the design of earlier phases, in which one model was split in layers across machines
+  (the tissue does not use them):
+  orchestrate  Start a whole cluster from a JSON file of its topology
+  plan         Print how a topology divides the layers
+  swarm        Plan N pipelines at once and decide the growth
+  swarm-sim    Simulate the life cycle (failures and new nodes) without a network
+  swarm-live   The life cycle against real nodes (gRPC profile and telomerase)
+  fine         Plan the fine partition (heads and sub-blocks of the FFN)
+  halda        Compare the Halda division with the uniform one
+  speculative  Sweep the speculative acceptance as the draft diverges
+  moe          Divide experts with the trunk replicated
+  zoo          Choose the variant of a model for this node
+  probe        Ask Describe/Forward of a gRPC data plane
+  bench        Measure latency and concurrency of the pipeline (JSON)
 
 OPTIONS OF `up` (everything else is passed on to `serve`):
   --cells <file>          Start every cell a file names, one after the other, as one tissue
@@ -227,7 +233,7 @@ OPTIONS OF `ask`:
   --token <t>             The token of the tissue (or HECATE_TOKEN)
   --json                  Print the whole reply
 
-OPCIONES DE `serve`:
+OPTIONS OF `serve` (most of what follows is still described in Spanish):
   --node-id <id>          Identificador del nodo (obligatorio)
   --listen <host:port>    Dirección de escucha (por defecto 127.0.0.1:17010)
   --layers <a-b[,c-d]>    Layers of the tensor pipeline of earlier phases this node runs

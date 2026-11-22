@@ -320,6 +320,9 @@ pub struct Pizarra {
     hipotesis: Vec<Hipotesis>,
 }
 
+/// The hypotheses a board keeps: the last ones announced.
+pub const MAX_HIPOTESIS: usize = 256;
+
 impl Pizarra {
     /// Pizarra vacía.
     #[must_use]
@@ -345,6 +348,13 @@ impl Pizarra {
 
     /// Publica una hipótesis.
     pub fn publicar_hipotesis(&mut self, hipotesis: Hipotesis) {
+        // The board keeps the last hypotheses, not every one a node ever announced: one was
+        // kept for every request for the life of the node, and each board a peer sent was
+        // searched against all of them under the lock a request takes.
+        if self.hipotesis.len() >= MAX_HIPOTESIS {
+            let surplus = self.hipotesis.len() + 1 - MAX_HIPOTESIS;
+            self.hipotesis.drain(..surplus);
+        }
         self.hipotesis.push(hipotesis);
     }
 

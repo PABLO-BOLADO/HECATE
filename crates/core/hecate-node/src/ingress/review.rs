@@ -287,7 +287,10 @@ impl IngressState {
         //
         // Por omisión **encendido**: un flag apagado por defecto convertiría el cableado en una
         // declaración, que es el fallo que R83 corrige (ADR 0112 §4).
-        if std::env::var("HECATE_BUS").is_ok_and(|v| v == "0") {
+        // Read once: the environment does not change under a running node, and this is on
+        // the path of every request.
+        static BUS_OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        if *BUS_OFF.get_or_init(|| std::env::var("HECATE_BUS").is_ok_and(|v| v == "0")) {
             return;
         }
         let marca = u64::try_from(

@@ -1118,7 +1118,22 @@ pub fn split_conclusion(reply: &str) -> (String, Option<String>) {
 }
 
 /// Ways a cell says it does not know. Lower case; matched inside the answer.
-const NOT_KNOWING: [&str; 16] = [
+const NOT_KNOWING: [&str; 28] = [
+    // Seen in the test of coverage (report 23.6): a cell that knew nothing of an invented
+    // fact wrote "I don't have enough information to determine …", none of the phrases below
+    // caught it, and the tissue took that for an answer over the cell that knew the fact.
+    "don't have information",
+    "don't have any information",
+    "don't have enough",
+    "do not have information",
+    "do not have any information",
+    "do not have enough",
+    "not enough information",
+    "no record of",
+    "not aware of",
+    "not familiar with",
+    "no tengo información",
+    "no dispongo de",
     "unknown",
     "not specified",
     "not provided",
@@ -1137,6 +1152,9 @@ const NOT_KNOWING: [&str; 16] = [
     "se desconoce",
 ];
 
+/// The apostrophe a model that writes with typographic quotes puts in `don't`.
+const TYPOGRAPHIC_APOSTROPHE: char = '’';
+
 /// An answer is long past this many words; a cell that explains at length is not shrugging.
 const WORDS_OF_A_SHRUG: usize = 30;
 
@@ -1147,7 +1165,8 @@ const WORDS_OF_A_SHRUG: usize = 30;
 /// knowing were counted as two voices for an answer, and outvoted the cell that knew.
 #[must_use]
 pub fn says_it_does_not_know(answer: &str) -> bool {
-    let lower = answer.to_lowercase();
+    // A typographic apostrophe is an apostrophe: the two spellings of `don't` are one.
+    let lower = answer.to_lowercase().replace(TYPOGRAPHIC_APOSTROPHE, "'");
     lower.split_whitespace().count() <= WORDS_OF_A_SHRUG
         && !lower.chars().any(|c| c.is_ascii_digit())
         && NOT_KNOWING.iter().any(|phrase| lower.contains(phrase))
@@ -1705,6 +1724,33 @@ mod tests {
             confidence: None,
             working: None,
         }
+    }
+
+    #[test]
+    fn a_cell_that_says_it_has_no_information_is_not_answering() {
+        // What three cells wrote of a fact only one cell of the tissue had learnt.
+        for shrug in [
+            "I don’t have enough information to determine the set pressure for that valve.",
+            "I don't have information on valve NokloptovB.",
+            "I do not have any information about that depot.",
+            "No tengo información sobre esa válvula.",
+        ] {
+            assert!(says_it_does_not_know(shrug), "taken for an answer: {shrug}");
+        }
+        // An answer that carries a value is an answer, whatever else it says.
+        assert!(!says_it_does_not_know(
+            "I don't have information on the valve, but the usual setting is 4013."
+        ));
+        // And the cell that knows is the one left.
+        let left = answers_only(vec![
+            proposal(0, "4013"),
+            proposal(
+                1,
+                "I don’t have enough information to determine the set pressure.",
+            ),
+        ]);
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].text, "4013");
     }
 
     /// The vision's point 10: a cell nobody has checked, added to a tissue that has a record
