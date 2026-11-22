@@ -2084,3 +2084,38 @@ on when that cell fails.
    voices are counted and not weighed, and a record of a few dozen checks decides between cells
    it cannot tell apart — and it has to be chosen on another bank than this one, which has now
    been looked at.
+
+### 23.8 What an outside auditor said of the two runs, and what is corrected
+
+The audit and the two runs were put to an outside model (`deepseek-flash`) with the vision and
+the changelog, asked to be critical. What it said that changes how sections 23.6 and 23.7 are to
+be read is taken here; the sections are not rewritten.
+
+- **The two runs are not a test of the vision's point 10.** Section 23.7 compared the tissue of
+  thirteen cells with the tissue of nine, task by task, and called the larger one *above* on
+  text and *below* on masks. They are two tissues in two separate runs, one of them with a cell
+  that failed: the comparison says what those two runs answered, not what adding a cell does.
+  "Above on text" is, in particular, the four remote models answering. **Point 10 has still not
+  been tested**: that takes one tissue asked the same tasks with and without one cell, the rest
+  unchanged.
+- **"Level with the best cell" said too much.** 137 of 140 and 32 of 33 are under the best cell;
+  the test cannot tell them apart from it, which is a statement about the test's power on 140
+  and 36 tasks, not about the tissue. The plain reading: in no kind is the tissue above its best
+  cell; in three it is a few tasks under.
+- **What the runs do not license.** Not "more hardware, more intelligence"; not that a tissue of
+  local models is better at text than its best cell (it was under it); not anything beyond this
+  bank; not resilience and not a network, which were not exercised. And the 0,867 of the
+  thirteen-cell tissue is a count of kinds of work covered, by cells some of which are remote
+  services: it is a portfolio, not a larger AI. The words of 23.6 and 23.7 that say so stand;
+  any other reading of the figure is the reader's.
+- **The watch on the engine is a workaround.** It restarts an engine that stopped generating; it
+  says nothing of why it stopped, and it has not been seen to recover a real stall.
+- **The kernel in Goose is on by default and slower than what it replaced.** The auditor calls
+  that drift and says it should be off until it wins on real work. It is on because the holder
+  asked for parts of the program in Goose; whether it stays on is his decision.
+
+What the auditor proposed for the rule that takes an answer when cells disagree, which is the
+next work: a composed answer, with the best cell composing its own samples at the same cost as
+the control; and voices weighed by the record of each cell without choosing one model, with
+equal weights and the majority of families as controls on the same candidates. Both are to be
+written down on the development bank before the other bank is looked at.

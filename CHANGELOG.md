@@ -9,6 +9,22 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### A cell of the tissue starts no worker of the tensor pipeline; what an outside auditor corrected
+
+**The vision's point 3.** Every node started, beside its door, the worker of the design of
+earlier phases — one model split in layers across machines — on a port of its own. A node now
+starts it only when it is told something of a pipeline (`--layers`, `--data-plane`, `--route`
+or `--transport`); a cell started with `up` or with a plain `serve` is a cell and nothing else.
+A test with a real node: its door answers and nothing listens for tensors.
+
+**Corrections to how the test of 4.8.0 and 4.8.1 is to be read** (report §23.8), from an outside
+audit of them: the comparison of the tissue of thirteen cells with the one of nine **is not a
+test of the vision's point 10** — two tissues in two runs, one with a cell that failed — and
+point 10 is still untested; "level with the best cell" said too much — in no kind is the tissue
+above its best cell and in three it is a few tasks under; the figure 0,867 counts kinds of work
+covered, partly by remote services, and is not a larger AI. The auditor calls the Goose kernel,
+on by default and slower, a drift: whether it stays on is the holder's decision.
+
 ## [4.8.1] - 2026-11-22
 
 ### An engine that stops generating is started again, and the test on the nine local cells

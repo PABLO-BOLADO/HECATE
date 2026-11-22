@@ -2496,6 +2496,38 @@ async fn a_question_between_two_cells_crosses_a_lora_link() {
     a_question_crosses("lora").await;
 }
 
+/// The vision's point 3: the tissue is not a model split across machines. A cell is started
+/// without a word about layers, answers at its door, and opens no worker of the pipeline of
+/// earlier phases; told of layers, a node opens it as it always did.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_of_the_tissue_starts_no_worker_of_the_tensor_pipeline() {
+    let cell = arrancar("cell", "model-a", &[], &[]).await;
+    let (estado, valor) = completar(
+        cell.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the cell answers at its door");
+    assert_eq!(estado, 200, "{valor}");
+    assert!(
+        tokio::net::TcpStream::connect(cell.listen).await.is_err(),
+        "STILL A STAGE OF A SPLIT MODEL: a cell that was told nothing of a pipeline listens \
+         for tensors on {}",
+        cell.listen
+    );
+    let stage = arrancar("stage", "model-b", &["--layers", "0-5"], &[]).await;
+    let mut listening = false;
+    for _ in 0..100 {
+        if tokio::net::TcpStream::connect(stage.listen).await.is_ok() {
+            listening = true;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert!(listening, "a node told of layers opens its worker");
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn the_board_of_the_cell_bus_is_one_over_the_tissue() {
     // Two real nodes. `far` serves a request, so its bus has the state of its own cell on its

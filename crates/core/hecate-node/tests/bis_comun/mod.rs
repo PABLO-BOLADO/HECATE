@@ -148,6 +148,9 @@ pub fn entorno_del_falso(
 pub struct Nodo {
     child: Child,
     pub ingress: SocketAddr,
+    /// The address the node was told to listen on for the pipeline of earlier phases. A cell
+    /// of the tissue declares it and opens nothing there.
+    pub listen: SocketAddr,
 }
 
 impl Drop for Nodo {
@@ -209,8 +212,8 @@ pub async fn intentar_arrancar(
         .arg(listen.to_string())
         .arg("--ingress")
         .arg(ingress.to_string())
-        .arg("--layers")
-        .arg("0-11")
+        // No `--layers`: these nodes are cells of the tissue, and a cell starts no worker of
+        // the tensor pipeline. A test of that pipeline passes `--layers` in `extra`.
         .arg("--no-guard")
         .arg("--no-discovery")
         .args(extra)
@@ -228,6 +231,7 @@ pub async fn intentar_arrancar(
     let mut nodo = Nodo {
         child: comando.spawn().expect("start hecate-node serve"),
         ingress,
+        listen,
     };
     // stderr is drained on a thread of its own: a node that logs more than a pipe holds would
     // otherwise block on its own log. What it wrote is only read if it never listens.

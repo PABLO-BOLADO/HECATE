@@ -238,8 +238,9 @@ OPTIONS OF `ask`:
 OPTIONS OF `serve` (most of what follows is still described in Spanish):
   --node-id <id>          Identificador del nodo (obligatorio)
   --listen <host:port>    Dirección de escucha (por defecto 127.0.0.1:17010)
-  --layers <a-b[,c-d]>    Layers of the tensor pipeline of earlier phases this node runs
-                          (0-11 by default; a cell of the tissue does not use them)
+  --layers <a-b[,c-d]>    Layers of the tensor pipeline of earlier phases this node runs.
+                          With none of --layers, --data-plane, --route or --transport the
+                          node is a cell of the tissue and starts no pipeline worker
   --data-plane <url>      Endpoint gRPC del plano de datos
   --route <L=host:port>   Destino para la capa siguiente L (repetible; repetir la misma L añade
                           una alternativa, que se prueba en el orden en que se declara)
@@ -948,13 +949,33 @@ async fn serve(args: &[String]) -> CliResult {
         codec: parse_frame_codec(args)?,
         kv_cache_type: parse_kv_cache_type(args)?,
     };
-    let worker = Worker::bind(config).await?;
-    let address = worker.local_addr()?;
+    // The worker is the tensor pipeline of earlier phases: one model split in layers across
+    // machines. A cell of the tissue does not run it (the vision's point 3: the tissue is not
+    // a model physically split across machines), and every cell used to start one, on a port
+    // of its own, for nothing. It starts when the node is told something of a pipeline.
+    let pipeline = ["--layers", "--data-plane", "--route", "--transport"]
+        .iter()
+        .any(|told| value(args, told).is_some());
+    let worker = if pipeline {
+        Some(Worker::bind(config).await?)
+    } else {
+        drop(config);
+        None
+    };
+    // Without a worker the address is the one declared: it is still what names this cell among
+    // the cells of one machine.
+    let address = match worker.as_ref() {
+        Some(worker) => worker.local_addr()?,
+        None => listen,
+    };
     // El guardián del host se engancha **aquí**, en el camino de producción, no en el
     // subcomando `guard` que simula la carga. Hasta la corrección de R1 (audit del
     // 2026-10-23) la política del ADR 0002 se evaluaba sólo en ese subcomando: un nodo al
     // 100 % de CPU seguía aceptando trabajo porque nadie consultaba la decisión.
-    let gate = worker.gate();
+    let gate = worker.as_ref().map_or_else(
+        || Arc::new(mesh_worker_net::ServiceGate::new()),
+        mesh_worker_net::Worker::gate,
+    );
     // El ingress se enlaza **antes** del descubrimiento: el anuncio tiene que llevar su
     // puerto efectivo, y con `:0` ese puerto sólo se conoce después de reservar el socket.
     let ingress_addr: Option<SocketAddr> = match value(args, "--ingress") {
@@ -1413,11 +1434,19 @@ async fn serve(args: &[String]) -> CliResult {
     } else {
         None
     };
-    worker
-        .serve_with_shutdown(async {
+    match worker {
+        Some(worker) => {
+            worker
+                .serve_with_shutdown(async {
+                    let _ = tokio::signal::ctrl_c().await;
+                })
+                .await?;
+        }
+        // A cell: it lives until it is stopped.
+        None => {
             let _ = tokio::signal::ctrl_c().await;
-        })
-        .await?;
+        }
+    }
     stop_discovery.store(true, Ordering::Relaxed);
     if let Some(task) = ingress_task {
         task.abort();
