@@ -1949,7 +1949,7 @@ its own), the question in text to four cells of four families.
   reasoning and the 20 of code are the answer `claude-haiku` gave, with three local cells
   agreeing or not. The four remote cells get 139 or 140 alone; the best local cell gets 113.
   With those cells in the pool the test says little of what a tissue of local models does on
-  text: that is what the run with the nine local cells is for (below).
+  text: that is what the run with the nine local cells is for (section 23.7).
 - **The four tasks lost are two defects of the rule, not bad luck.**
   - *Three of reasoning* (`ord17`, `ord20`, `seq14`): the cell that was right was outvoted by
     two local families that agreed on a wrong answer. A majority of two voices settles a
@@ -1970,20 +1970,117 @@ its own), the question in text to four cells of four families.
 - **What the changes of the audit did during the run**, read at the door: the tissue stopped
   waiting for a cell 77 times in its first 175 questions, and each of the 77 was told to stop.
 
-**The run with the nine local cells: started, stopped, not counted.** The same test was then
-started on the tissue of the nine cells of this machine. Seven minutes into the test two of its
-engines — the one of `llama-3.2-3b`, on the accelerator, and the one of the cell that carries
-the adapter — stopped generating at the same instant: each answered `/health`, held one core
-busy, and returned nothing, while the accelerator showed no work and 94 % of its memory taken.
-Every question to those two cells then waited two minutes and failed. The run was stopped after
-twenty such failures of each; it has no result, and **point 10 of the vision — the larger tissue
-not below the smaller one in any kind — has not been read**.
+**The run with the nine local cells: a first attempt that stalled, and is not counted.** The
+same test was then started on the tissue of the nine cells of this machine. Seven minutes into
+the test two of its engines — the one of `llama-3.2-3b`, on the accelerator, and the one of the
+cell that carries the adapter — stopped generating at the same instant: each answered `/health`,
+held one core busy, and returned nothing, while the accelerator showed no work and 94 % of its
+memory taken. Every question to those two cells then waited two minutes and failed. The run was
+stopped after twenty such failures of each and has no result.
 
 What was ruled out: a caller that leaves while the engine generates (which is what the tissue
 now does to a cell it stops waiting for) does not hang the engine — six callers leaving at
 random moments for a minute, on the accelerator and on the processor with the adapter, and the
 engine answered a short question in under a second after every round; memory and disk were not
 short. What is left, and is not shown: several engine processes sharing an accelerator whose
-memory is nearly all taken. The thirteen-cell run used the same local cells and did not stall.
-**This is an open defect of a node with several cells on one accelerator**: nothing in `up`
-notices an engine that answers its health check and generates nothing, and nothing restarts it.
+memory is nearly all taken. **What hangs an engine has not been found.** What was done is that
+a node now notices: `up` watches the slots of the engine it started, and an engine that exits,
+stops answering, or keeps a slot on one task for two minutes without a token further is started
+again. A second attempt was cut at thirty tasks when the session that ran it ended; it is not
+counted either.
+
+### 23.7 The same test on the nine local cells, and the vision's point 10
+
+Run on 2026-11-22 with the binary that carries the watch on the engine, from nothing learnt:
+the nine cells of this machine, the same teaching, the same 250 tasks
+(`examples/tissue-runs/coverage-9-local-cells.json`, the tasks lost in
+`examples/tissue-runs/coverage-9-local-cells-cases.md`). No engine stalled; the watch started
+none again.
+
+| cell | reasoning (140) | code (20) | picture (36) | mask (12) | vector (6) | learnt (36) | share, kinds counted alike |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `llama-3.2-3b` | **114** | 15 | 0 | 0 | 0 | 0 | 0,261 |
+| `qwen2.5-3b` | 103 | **16** | 0 | 0 | 0 | 0 | 0,256 |
+| `qwen2.5-coder-1.5b` | 66 | 7 | 0 | 0 | 0 | 0 | 0,137 |
+| `granite-3.0-3b-a800m` | 60 | 0 | 0 | 0 | 0 | 0 | 0,071 |
+| `qwen2-vl-2b` (vision) | 15 | 0 | **30** | 0 | 0 | 0 | 0,157 |
+| `qwen2.5-0.5b` + adapter | 42 | 0 | 0 | 0 | 0 | **34** | 0,207 |
+| `phi-3.5-mini` (neural processor) | 98 | 3 | 0 | 0 | 0 | 0 | 0,142 |
+| `sam2.1-hiera-tiny` | 0 | 0 | 3 | **12** | 0 | 0 | 0,181 |
+| `sonar-200` | 0 | 0 | 0 | 0 | **6** | 0 | 0,167 |
+| some cell had it | 137 | 19 | 30 | 12 | 6 | 34 | |
+| **the tissue (`hecate`)** | **108** | **14** | **30** | **12** | **6** | **33** | **0,870** |
+
+| kind | best cell alone | the tissue | only the tissue right | only the best cell right | sign test | the tissue is |
+| --- | --- | --- | --- | --- | --- | --- |
+| reasoning | 114 (`llama-3.2-3b`) | 108 | 6 | 12 | p = 0,24 | not told apart |
+| code | 16 (`qwen2.5-3b`) | 14 | 1 | 3 | p = 0,63 | not told apart |
+| picture | 30 | 30 | 0 | 0 | — | not told apart |
+| mask | 12 | 12 | 0 | 0 | — | not told apart |
+| vector | 6 | 6 | 0 | 0 | — | not told apart |
+| learnt | 34 | 33 | 0 | 1 | p = 1 | not told apart |
+
+| | prediction | what happened |
+| --- | --- | --- |
+| 1 | every cell alone has a hole | **held**: the best cell does 0,261 of the work counted by kinds |
+| 2 | the tissue has none: eight tenths of the best cell in every kind, and not below it | **held**: 108 of 114, 14 of 16, 30 of 30, 12 of 12, 6 of 6, 33 of 34; in no kind is it *below* by the test |
+| 3 | over the kinds counted alike the tissue is above every cell | **held**: 0,870 against 0,261 |
+| 4 | where several cells do the same kind, the tissue is reported against the best of them | reasoning 108 against 114, code 14 against 16: six and two tasks under, not told apart |
+
+**What a tissue of local cells did.** Everything the thirteen-cell run showed of coverage holds
+without any remote cell: the picture went to the vision cell, the mask to the segmentation cell
+(all twelve), the sentence to the concept cell, the fact to the cell that had learnt it, and no
+caller named any of them. A tissue of nine small local models does 0,870 of this work; its best
+cell does 0,261.
+
+**What it did not do, and this is the finding that matters for the next work.**
+
+- **On text the tissue of local cells is not better than its best cell.** 108 against 114 in
+  reasoning, 14 against 16 in code. It is not told apart from the best cell by the test, and
+  it is under it in both.
+- **It caught none of what its cells know between them.** Some cell had the right answer in 137
+  of the 140 reasoning tasks and in 19 of the 20 of code. The best cell alone gets 114; a rule
+  that always took the right answer when a cell had it would get 137. The tissue got 108. This
+  time there are tasks the tissue got right and its best cell did not — six in reasoning, one in
+  code — and twice as many the other way.
+- **Where it lost them.** Of its 32 wrong answers in reasoning: 14 when it chose by record among
+  cells that still disagreed after looking again, 8 by a majority of two families on a wrong
+  answer, 6 when one cell was left to answer alone, 3 after a reconciliation, 1 unanimous. 113 of
+  its 140 answers were the answer of `llama-3.2-3b`.
+- **Cost.** 3,9 generations a reasoning task, 4,8 a task of code, one a picture, a mask or a
+  vector. Median time: 10 s a reasoning task against 5 s of a local cell on the accelerator.
+  The tissue stopped waiting for a cell 97 times and told 90 of them to stop (the others were
+  cells of the same node, which need no telling).
+
+**The vision's point 10, read from the two runs** (the tissue of thirteen cells against the
+tissue of nine, task by task):
+
+| kind | only the larger tissue right | only the smaller right | the larger tissue is |
+| --- | --- | --- | --- |
+| reasoning | 29 | 0 | above (p < 0,001) |
+| code | 6 | 0 | above (p = 0,03) |
+| picture | 0 | 0 | not told apart |
+| mask | 0 | 6 | **below** (p = 0,03) |
+| vector | 0 | 0 | not told apart |
+| learnt | 0 | 1 | not told apart |
+
+Adding the four remote cells made the tissue better on text and no worse on pictures, vectors
+and facts. **In masks the larger tissue is below the smaller one, and the prediction is not
+held there.** The cause is not a voice that was added: in the thirteen-cell run the segmentation
+cell itself answered six of the twelve masks with an error, asked alone and asked through the
+tissue alike, and in the nine-cell run it answered all twelve. Why it failed in one run and not
+in the other was not found; a tissue with one cell for a kind of work has nothing to fall back
+on when that cell fails.
+
+**What follows from the two runs.**
+
+1. The claim of 23.3 holds, with thirteen cells and with nine: the tissue does every kind of
+   work its cells can do between them, each about as well as the cell that does it best, and no
+   cell alone does. It is superiority **by sum**.
+2. Nothing shows superiority **by interstice**. On the kinds several cells share, the tissue is
+   level with its best cell or a little under it, and it leaves on the table almost all of what
+   the other cells know: 23 reasoning tasks with nine local cells.
+3. The work that follows is therefore the rule that takes an answer when cells disagree —
+   voices are counted and not weighed, and a record of a few dozen checks decides between cells
+   it cannot tell apart — and it has to be chosen on another bank than this one, which has now
+   been looked at.

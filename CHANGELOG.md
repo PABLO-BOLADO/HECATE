@@ -9,6 +9,32 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.8.1] - 2026-11-22
+
+### An engine that stops generating is started again, and the test on the nine local cells
+
+**The watch on the engine.** With nine cells on one machine two engines stopped generating at
+the same instant: each still answered its health check and returned nothing, and every question
+to those cells waited two minutes and failed for as long as the node ran. `up` now watches the
+slots of the engine it started; an engine that exits, stops answering, or keeps a slot on one
+task for two minutes without a token further is started again with what it ran with
+(`--engine-watch off` turns it off). What hangs an engine was not found; a caller that leaves
+while it generates does not.
+
+**The test of the tissue on the nine local cells** (report §23.7,
+`examples/tissue-runs/coverage-9-local-cells.json`). The same 250 tasks, no remote cell: the
+tissue does the six kinds of work, **0,870** of it counted by kinds against 0,261 of its best
+cell, each kind level with the cell that does it best. **On text it is not better than its best
+cell** — 108 against 114 in reasoning, 14 against 16 in code — while some cell had the right
+answer in 137 and 19: it caught nothing of what its cells know between them. The vision's point
+10, from the two runs: the tissue of thirteen cells is above the one of nine on text, level on
+pictures, vectors and facts, and **below on masks**, where the segmentation cell failed six of
+twelve in the larger run.
+
+What the two runs say together: the tissue is superior to its cells **by sum** — it does what no
+cell alone does — and nothing shows it superior **by interstice**. The rule that takes an answer
+when cells disagree is the next work, on another bank.
+
 ## [4.8.0] - 2026-11-22
 
 ### The test of the tissue, run
