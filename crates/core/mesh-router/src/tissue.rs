@@ -768,8 +768,40 @@ pub enum Agreement {
 }
 
 /// Groups the proposals by what they say. Positions index into `proposals`.
+///
+/// The grouping is done by the kernel written in Goose where it is built into the binary and
+/// reads the answers (`hecate_goose`); otherwise by the same rule written here
+/// ([`agreement_by_this_rule`]). The two are compared on generated answers by a test.
 #[must_use]
 pub fn agreement(proposals: &[Proposal]) -> Agreement {
+    let texts: Vec<&str> = proposals
+        .iter()
+        .map(|proposal| proposal.text.as_str())
+        .collect();
+    let Some(numbered) = hecate_goose::agreement(&texts) else {
+        return agreement_by_this_rule(proposals);
+    };
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    for (position, group) in numbered.into_iter().enumerate() {
+        let Some(group) = group else {
+            continue;
+        };
+        if group >= groups.len() {
+            groups.resize(group + 1, Vec::new());
+        }
+        groups[group].push(position);
+    }
+    match groups.len() {
+        0 => Agreement::Empty,
+        1 => Agreement::Unanimous(groups[0][0]),
+        _ => Agreement::Divided(groups),
+    }
+}
+
+/// [`agreement`] by the rule as it is written in Rust: what decides for a text the Goose
+/// kernel does not read, and on a target where it is not built.
+#[must_use]
+pub fn agreement_by_this_rule(proposals: &[Proposal]) -> Agreement {
     // Each group is represented by its first member. `same_answer` is not transitive —`4`
     // agrees with `it is 4` and with `4 apples`, which need not agree with each other—, so a
     // proposal joins the first group whose representative it agrees with, and the order of

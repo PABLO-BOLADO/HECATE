@@ -9,6 +9,10 @@
 //! * `probe` — consulta `Describe`/`Forward` de un plano de datos gRPC.
 //! * `bench` — mide latencia y concurrencia del pipeline y emite JSON.
 
+// The document `/health` publishes is one `json!` of some ninety entries: more than the
+// compiler expands by default.
+#![recursion_limit = "256"]
+
 // Instrumento de medida, no código de producción: el conjunto de tareas solo sirve para
 // puntuar esas veinte preguntas, así que no puede ser el juez del camino de la petición. Vive en
 // `mesh_quality`, fuera de este binario, para que `tests/rust/` pueda usarlo (fila 25); el binario

@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "crates/core/hecate-goose",
     "crates/core/hecate-node",
     "crates/core/mesh-discovery",
     "crates/core/mesh-net-emulator",
@@ -24,6 +25,8 @@ repository = "https://github.com/PABLO-BOLADO/HECATE"
 homepage = "https://github.com/PABLO-BOLADO/HECATE"
 
 [workspace.dependencies]
+# The parts written in Goose (the comparison of the answers of a question), behind one door.
+hecate-goose = { path = "crates/core/hecate-goose" }
 mesh_proto = { path = "crates/core/mesh-proto" }
 mesh_scheduler = { path = "crates/core/mesh-scheduler" }
 mesh_profiler = { path = "crates/core/mesh-profiler" }

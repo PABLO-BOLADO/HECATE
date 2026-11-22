@@ -1364,6 +1364,17 @@ async fn the_tissue_does_not_wait_for_a_slow_cell_that_cannot_change_the_answer(
         "the cell that was not waited for was asked, and is paid for: {valor}"
     );
     assert_eq!(slow.cuerpos("/v1/completions").len(), 1, "it was asked");
+    // Where the kernel written in Goose is built in, it is what grouped these answers.
+    let (_, health) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    if health["goose"]["built_in"] == serde_json::json!(true) {
+        assert!(
+            health["goose"]["groupings"]
+                .as_u64()
+                .is_some_and(|count| count > 0),
+            "NOT REACHED: the answers of a question were grouped and the kernel was not asked:              {}",
+            health["goose"]
+        );
+    }
     // And it is told to stop, by the id it was asked under: a cell that is not waited for
     // must not go on generating for nobody.
     let asked_as = slow.cuerpos("/v1/completions")[0]["request_id"].clone();

@@ -508,10 +508,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 
 [[package]]
+name = "hecate-goose"
+version = "4.7.0"
+dependencies = [
+ "cc",
+]
+
+[[package]]
 name = "hecate_node"
 version = "4.7.0"
 dependencies = [
  "base64",
+ "hecate-goose",
  "mesh-worker-net",
  "mesh_discovery",
  "mesh_orchestrator",
@@ -877,6 +885,7 @@ version = "4.7.0"
 name = "mesh_router"
 version = "4.7.0"
 dependencies = [
+ "hecate-goose",
  "mesh_scheduler",
  "proptest",
  "serde",

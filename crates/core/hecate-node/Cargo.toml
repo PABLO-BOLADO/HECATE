@@ -17,6 +17,7 @@ name = "hecate-node"
 path = "src/main.rs"
 
 [dependencies]
+hecate-goose.workspace = true
 mesh_discovery.workspace = true
 # Certificados efimeros para el test de extremo a extremo de --transport quic.
 rcgen = "0.13.2"

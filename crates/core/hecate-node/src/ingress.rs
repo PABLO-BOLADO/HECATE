@@ -319,6 +319,31 @@ pub fn count_gossip(sent: usize, taken: usize) {
     GOSSIP_TAKEN.fetch_add(taken as u64, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// The announcements this node sent and how many were taken, as `/health` publishes them.
+fn gossip_published() -> serde_json::Value {
+    serde_json::json!({
+        "sent": GOSSIP_SENT.load(std::sync::atomic::Ordering::Relaxed),
+        "taken": GOSSIP_TAKEN.load(std::sync::atomic::Ordering::Relaxed),
+    })
+}
+
+/// What the TLS towards the engines cost, as `/health` publishes it.
+fn engine_connections_published() -> serde_json::Value {
+    let (handshakes, reused) = mesh_worker_net::backend::http::engine_tls_cost();
+    serde_json::json!({ "tls_handshakes": handshakes, "tls_reused": reused })
+}
+
+/// The kernel written in Goose, as `/health` publishes it: whether it is built into this
+/// binary, and the groupings of answers it made and declined.
+fn goose_published() -> serde_json::Value {
+    let (groupings, declined) = hecate_goose::counts();
+    serde_json::json!({
+        "built_in": hecate_goose::built_in(),
+        "groupings": groupings,
+        "declined": declined,
+    })
+}
+
 /// Ruta que recibe anuncios de gossip (desactivada salvo con `--gossip-ingest`).
 pub const GOSSIP_PATH: &str = "/v1/gossip";
 
@@ -4129,17 +4154,14 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 // What the TLS towards the peers cost: handshakes made, and requests that
                 // went out on a connection kept from an earlier one.
                 "peer_connections": crate::par::published(),
+                // The kernel written in Goose (the grouping of the answers of a question):
+                // whether it is built into this binary, and what it answered and declined.
+                "goose": goose_published(),
                 // The announcements this node sent to its peers and how many were taken: a
                 // node whose announcements nobody takes is a node nobody will find.
-                "gossip": {
-                    "sent": GOSSIP_SENT.load(std::sync::atomic::Ordering::Relaxed),
-                    "taken": GOSSIP_TAKEN.load(std::sync::atomic::Ordering::Relaxed),
-                },
+                "gossip": gossip_published(),
                 // The same towards the engines of this node that are services under TLS.
-                "engine_connections": {
-                    "tls_handshakes": mesh_worker_net::backend::http::engine_tls_cost().0,
-                    "tls_reused": mesh_worker_net::backend::http::engine_tls_cost().1,
-                },
+                "engine_connections": engine_connections_published(),
                 // The board of the cell bus of this node, as its peers take it: the bus is one
                 // over the tissue, not one a process.
                 "bus_board": state.bus_board(),

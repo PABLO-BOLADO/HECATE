@@ -13,6 +13,7 @@ description = "Enrutamiento por coste (latencia, carga, capacidad) y failover po
 workspace = true
 
 [dependencies]
+hecate-goose.workspace = true
 mesh_scheduler.workspace = true
 serde.workspace = true
 serde_json.workspace = true
