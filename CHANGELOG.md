@@ -9,6 +9,53 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### After the technical audit of 2026-11-22
+
+The holder asked for an audit of alignment, of efficiency, of recent technology and of what can
+be written in Goose, and for its findings to be applied. The audit is
+[`docs/audit/technical-audit-2026-11-22.md`](docs/audit/technical-audit-2026-11-22.md). What
+changed in the binary because of it:
+
+**Where the time went** (the tissue paid for generations nobody read, and waited):
+
+- A cell the tissue stops waiting for is told to stop, by the id it was asked under. It used to
+  go on generating to the end. `tissue.released` counts them.
+- The rounds after the first, and the reconciliation, wait for a slow cell a few times what the
+  first cell took, as the first round already did.
+- A cell that has not answered counts as a new voice only if its family has not spoken.
+- On a disagreement nothing settles, one cell of each family not yet heard is asked first, and
+  the rest only if that did not settle it. They were all asked at once.
+- In a reconciliation one cell of each family looks again, not every cell.
+- A proposal for the tissue no longer waits for the quality judge, whose score the tissue never
+  read.
+
+**Alignment with the vision:**
+
+- *Point 5.* Asked for no model, **any** node answers as a tissue. A node started with `serve`
+  had the tissue off and sent `hecate` to the single-expert router; only `up` turned it on.
+  `--tissue off` is the old behaviour.
+- *Point 10.* A cell nobody has checked, added to a tissue whose cells have a record, proposes
+  and is examined like any other, and does not count as a voice that settles a disagreement
+  until it has a record. It could make a wrong majority of two families by siding with a wrong
+  answer.
+- *Point 7.* `--link lora`: a question between two cells crosses in datagrams of 255 bytes, each
+  acknowledged. A test with two real nodes; the medium is a local socket.
+- *Point 3.* A cell is no longer asked to declare `--layers` of a pipeline it does not run.
+- The layer that reads a request answers its errors in English.
+
+**Goose.** The grouping of the answers of a question is written in Goose
+(`crates/core/hecate-goose`), checked against the rule in Rust on 7 806 generated pairs. Its C
+is kept in the tree; it is built in on 64-bit Windows. Grouping six answers takes 27
+microseconds by the rule in Rust and 49 through the kernel, whose own work is a fraction of a
+microsecond: a Goose program is called from one thread, and handing it the work costs more than
+the work. `HECATE_GOOSE=off` turns it off.
+
+**Not done, and why:** the guardian of the host stays off under `up` — it reads the load of the
+whole host, its own engine included, and would make a cell give way to itself; the worker of the
+tensor pipeline still starts in every node; the help of `serve` and most logs are still in
+Spanish; a tissue answer is not streamed; `--review`, `--evaluate-quality`, `--skill-aggregate`,
+`jev`, `swarm_route` and the epsilon exploration wait for the holder's word.
+
 ## [4.7.0] - 2026-11-21
 
 ### Between cells: one handshake, a gossip a TLS peer hears, a door in modules

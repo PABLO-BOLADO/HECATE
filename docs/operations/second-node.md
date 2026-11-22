@@ -69,6 +69,28 @@ built**: `bash scripts/build-aarch64.sh`):
 - **A specialist says what its niche covers** (`--role specialist:<niche> --niche-covers "…"`),
   and `hecate-node tissue --catalogue` shows what was measured of each cell.
 
+Added with 4.7.0 and the audit of 2026-11-22 (**the ARM64 binary has to be the one built from
+this tree**: `bash scripts/build-aarch64.sh`):
+
+- **Asked for no model, any node answers as a tissue**, however it was started. `--tissue off`
+  is the single-expert path of before.
+- **A cell the tissue stops waiting for is told to stop.** With a board several times slower than
+  the laptop this is what the day will exercise: the laptop's answer does not wait for the board
+  when the board cannot change it, and the board does not go on generating for nobody
+  (`/health` → `tissue.released`, `tissue.not_waited_for`).
+- **The board is a new cell: it is on probation.** Once the laptop's cells have a record (they
+  are taught with tasks that carry their answer), a cell nobody has checked proposes and is
+  examined, and does not settle a disagreement by itself until it has a record of its own. Ask
+  the tissue some tasks with `"referencia"` after the board joins, so that it earns one.
+- **Connections under TLS are kept**, and a peer behind TLS hears the gossip
+  (`/health` → `peer_connections`, `gossip`). Worth turning TLS on between the two machines
+  once the plain connection works.
+- **`--link lora|wifi|bluetooth|mobile`** opens the door of a cell over another kind of link; over
+  a radio none of them has been run.
+- **The kernel written in Goose is not in the ARM64 binary.** It is built in on 64-bit Windows
+  only; the board groups answers by the rule in Rust, which gives the same groups
+  (`/health` → `goose.built_in`).
+
 What has never been seen and the day will show: anything at all running on ARM64; the speed of a
 cell on the board; discovery and the token across two real machines; what a second machine adds.
 

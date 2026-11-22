@@ -30,6 +30,7 @@ resultado es un sistema real, pero es otro sistema.
 | [`estado-2026-10-23.md`](estado-2026-10-23.md) | 2026-10-23 | Estado del repositorio en esa fecha, con cifras verificadas |
 | [`residual-2026-10-23.md`](residual-2026-10-23.md) | 2026-10-23 | Inventario de la deuda residual: lo que quedaba sin hacer y por qué |
 | [`push-2026-10-27.md`](push-2026-10-27.md) | 2026-10-27 | Registro del incidente de publicación de esa fecha |
+| [`technical-audit-2026-11-22.md`](technical-audit-2026-11-22.md) | 2026-11-22 | Alignment with the sixteen points of the vision, where the time of a request goes, recent technology the program can take, and what was written in Goose and what it measured |
 
 ## Cómo leer un informe de este directorio
 
