@@ -468,7 +468,8 @@ pub fn adapter_arguments(adapter: &Path) -> Vec<String> {
 }
 
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 15] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 16] = [
+    "--engine-watch",
     "--learn",
     "--learn-rounds",
     "--learn-passes",
@@ -729,6 +730,184 @@ impl Engine {
         let _ = std::fs::write(&self.record, self.child.id().to_string());
         Ok(())
     }
+}
+
+/// How often the engine of a cell is looked at.
+pub const ENGINE_LOOK_EVERY: Duration = Duration::from_secs(10);
+
+/// Looks in a row without an answer after which the engine is started again.
+pub const ENGINE_SILENT_LOOKS: u32 = 6;
+
+/// How long a slot may be on the same task without getting further before the engine is
+/// started again. Two minutes: reading a long prompt on a slow board takes tens of seconds
+/// and shows no progress until it is done.
+pub const ENGINE_STALLED_AFTER: Duration = Duration::from_secs(120);
+
+/// What one look at an engine found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EngineLook {
+    /// It did not answer in time.
+    NoAnswer,
+    /// It answered something this node does not read: the engine is not watched by its slots.
+    Unreadable,
+    /// For each slot that is working: the task it is on, and how far it has got with it.
+    Working(Vec<(i64, i64)>),
+}
+
+/// Reads what an engine says of its slots (`GET /slots` of llama.cpp).
+#[must_use]
+pub fn engine_look_of(body: &str) -> EngineLook {
+    let Ok(serde_json::Value::Array(slots)) = serde_json::from_str::<serde_json::Value>(body)
+    else {
+        return EngineLook::Unreadable;
+    };
+    let mut working = Vec::new();
+    for slot in &slots {
+        if slot["is_processing"] != serde_json::json!(true) {
+            continue;
+        }
+        let Some(task) = slot["id_task"].as_i64() else {
+            return EngineLook::Unreadable;
+        };
+        // How far: the tokens of the prompt it has read and the tokens it has written. The
+        // engine has reported the second as an object and as a list of one object.
+        let next = &slot["next_token"];
+        let written = next["n_decoded"]
+            .as_i64()
+            .or_else(|| next[0]["n_decoded"].as_i64())
+            .unwrap_or(0);
+        let read = slot["n_prompt_tokens_processed"].as_i64().unwrap_or(0);
+        working.push((task, read + written));
+    }
+    EngineLook::Working(working)
+}
+
+/// The watch kept on the engine of a cell.
+///
+/// # Why it exists
+///
+/// Seen on 2026-11-22 with nine cells on one machine (report §23.6): two engines stopped
+/// generating at the same instant. Each still answered its health check, held one core busy
+/// and returned nothing; every question to those cells waited two minutes and failed, for as
+/// long as the node ran. Nothing noticed: a health check that answers says the model is
+/// loaded, not that the engine generates. The watch looks at what the slots of the engine
+/// are doing; an engine that stops answering that, or whose slot stays on one task without
+/// getting any further, is started again.
+#[derive(Debug, Default)]
+pub struct EngineWatch {
+    /// Looks in a row without an answer.
+    silent: u32,
+    /// What the working slots were doing at the last look.
+    last: Vec<(i64, i64)>,
+    /// Since when they have been doing exactly that.
+    unchanged_since: Option<Instant>,
+}
+
+impl EngineWatch {
+    /// Takes one look into account. `true`: the engine is to be started again.
+    pub fn look(&mut self, seen: EngineLook, now: Instant) -> bool {
+        match seen {
+            EngineLook::NoAnswer => {
+                self.silent += 1;
+                self.silent >= ENGINE_SILENT_LOOKS
+            }
+            EngineLook::Unreadable => {
+                *self = Self::default();
+                false
+            }
+            EngineLook::Working(slots) => {
+                self.silent = 0;
+                if slots.is_empty() || slots != self.last {
+                    // Idle, or getting somewhere.
+                    self.last = slots;
+                    self.unchanged_since = None;
+                    return false;
+                }
+                let since = *self.unchanged_since.get_or_insert(now);
+                now.duration_since(since) >= ENGINE_STALLED_AFTER
+            }
+        }
+    }
+}
+
+/// One `GET` to the engine on this machine, without the async runtime: the watch runs on a
+/// thread of its own. `None` when the engine does not answer in time.
+fn engine_get(port: u16, path: &str, within: Duration) -> Option<(u16, String)> {
+    use std::io::{Read, Write};
+    let address = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+    let mut stream = std::net::TcpStream::connect_timeout(&address, within).ok()?;
+    stream.set_read_timeout(Some(within)).ok()?;
+    stream.set_write_timeout(Some(within)).ok()?;
+    stream
+        .write_all(
+            format!("GET {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
+                .as_bytes(),
+        )
+        .ok()?;
+    let mut raw = Vec::new();
+    stream.read_to_end(&mut raw).ok()?;
+    let text = String::from_utf8_lossy(&raw);
+    let (head, body) = text.split_once("\r\n\r\n")?;
+    let status = head.split_whitespace().nth(1)?.parse().ok()?;
+    Some((status, body.to_owned()))
+}
+
+/// Watches the engine of a cell for as long as the process lives, and starts it again when it
+/// has exited or has stopped generating ([`EngineWatch`]).
+fn watch_the_engine(
+    engine: std::sync::Arc<std::sync::Mutex<Engine>>,
+    binary: PathBuf,
+    arguments: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+    port: u16,
+) {
+    std::thread::spawn(move || {
+        let mut watch = EngineWatch::default();
+        loop {
+            std::thread::sleep(ENGINE_LOOK_EVERY);
+            let exited = engine
+                .lock()
+                .ok()
+                .and_then(|mut engine| engine.child.try_wait().ok().flatten());
+            let seen = match engine_get(port, "/slots", Duration::from_secs(5)) {
+                None => EngineLook::NoAnswer,
+                Some((200, body)) => engine_look_of(&body),
+                // An engine started without the slots route: it is not watched by them.
+                Some(_) => EngineLook::Unreadable,
+            };
+            let stalled = watch.look(seen, Instant::now());
+            if exited.is_none() && !stalled {
+                continue;
+            }
+            warn!(
+                port,
+                exited = exited.is_some(),
+                "the engine stopped generating: it is started again"
+            );
+            let with = arguments
+                .lock()
+                .map(|arguments| arguments.clone())
+                .unwrap_or_default();
+            let again = engine
+                .lock()
+                .map_err(|_| std::io::Error::other("the engine is held by a thread that failed"))
+                .and_then(|mut engine| engine.restart(&binary, &with));
+            if let Err(error) = again {
+                warn!(%error, "the engine could not be started again");
+            }
+            watch = EngineWatch::default();
+            // Until it has loaded its model it answers nothing, and that is not a stall.
+            let loading = Instant::now();
+            while loading.elapsed() < ENGINE_START_TIMEOUT {
+                std::thread::sleep(Duration::from_secs(1));
+                if engine_get(port, "/health", Duration::from_secs(2))
+                    .is_some_and(|(status, _)| status == 200)
+                {
+                    info!(port, "the engine answers again");
+                    break;
+                }
+            }
+        }
+    });
 }
 
 /// The arguments of the process that learns beside a cell (`scripts/federated-cell.py`).
@@ -1714,6 +1893,26 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     // merges them, and the engine is started again with the result, round after round. The
     // file is read by that process and by nothing else.
     let engine = std::sync::Arc::new(std::sync::Mutex::new(engine));
+    // What the engine runs with now: what it is started again with, by the watch or with the
+    // adapter of a round.
+    let running_with = {
+        let mut arguments = engine_base.clone();
+        arguments.extend(
+            adapter
+                .as_deref()
+                .map(adapter_arguments)
+                .unwrap_or_default(),
+        );
+        std::sync::Arc::new(std::sync::Mutex::new(arguments))
+    };
+    if crate::value(args, "--engine-watch") != Some("off") {
+        watch_the_engine(
+            std::sync::Arc::clone(&engine),
+            binary.clone(),
+            std::sync::Arc::clone(&running_with),
+            port,
+        );
+    }
     let mut learner: Option<Engine> = None;
     if let Some(data) = crate::value(args, "--learn") {
         let data = PathBuf::from(data);
@@ -1757,6 +1956,7 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         // engine is started again with it.
         let current = directory.join("current.gguf");
         let (watched, binary, base) = (std::sync::Arc::clone(&engine), binary.clone(), engine_base);
+        let running_with = std::sync::Arc::clone(&running_with);
         std::thread::spawn(move || {
             let mut seen = written_at(&current);
             loop {
@@ -1769,6 +1969,9 @@ pub async fn up(args: &[String]) -> crate::CliResult {
                     if let Ok(mut engine) = watched.lock() {
                         match engine.restart(&binary, &arguments) {
                             Ok(()) => {
+                                if let Ok(mut with) = running_with.lock() {
+                                    with.clone_from(&arguments);
+                                }
                                 info!(
                                     "the engine was started again with the adapter of this round"
                                 );
@@ -1797,6 +2000,62 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use super::*;
+
+    #[test]
+    fn an_engine_that_answers_and_gets_nowhere_is_started_again_and_one_that_works_is_not() {
+        let start = Instant::now();
+        let at = |seconds: u64| start + Duration::from_secs(seconds);
+        // What the engine that hung on 2026-11-22 said of its slot: working, on one task,
+        // nothing of the prompt read, for as long as it was asked.
+        let stuck = r#"[{"id":0,"is_processing":true,"id_task":1872,"n_prompt_tokens":70,
+            "n_prompt_tokens_processed":0,"next_token":[{"n_decoded":0,"n_remain":64}]}]"#;
+        assert_eq!(engine_look_of(stuck), EngineLook::Working(vec![(1872, 0)]));
+        let mut watch = EngineWatch::default();
+        assert!(!watch.look(engine_look_of(stuck), at(0)));
+        assert!(!watch.look(engine_look_of(stuck), at(10)));
+        assert!(!watch.look(engine_look_of(stuck), at(100)));
+        assert!(
+            watch.look(engine_look_of(stuck), at(131)),
+            "LEFT HUNG: a slot on one task for two minutes without a token further"
+        );
+
+        // An engine that writes a long answer is on one task and gets further at every look.
+        let mut watch = EngineWatch::default();
+        for look in 0..40_i64 {
+            let writing = format!(
+                r#"[{{"id":0,"is_processing":true,"id_task":7,"n_prompt_tokens_processed":70,
+                    "next_token":{{"n_decoded":{}}}}}]"#,
+                look * 30
+            );
+            assert!(
+                !watch.look(
+                    engine_look_of(&writing),
+                    at(u64::try_from(look).unwrap() * 10)
+                ),
+                "an engine that was writing was started again"
+            );
+        }
+        // An idle engine says the same thing at every look, and is left alone.
+        let idle = r#"[{"id":0,"is_processing":false,"id_task":7}]"#;
+        let mut watch = EngineWatch::default();
+        for look in 0..40 {
+            assert!(!watch.look(engine_look_of(idle), at(look * 10)));
+        }
+        // One that stops answering its slots is started again after a minute of looks, and
+        // not for one look it missed while it was busy.
+        let mut watch = EngineWatch::default();
+        assert!(!watch.look(EngineLook::NoAnswer, at(0)));
+        assert!(!watch.look(engine_look_of(idle), at(10)));
+        for look in 0..5 {
+            assert!(!watch.look(EngineLook::NoAnswer, at(20 + look * 10)));
+        }
+        assert!(watch.look(EngineLook::NoAnswer, at(70)));
+        // What this node does not read is not a reason to stop an engine.
+        let mut watch = EngineWatch::default();
+        for look in 0..40 {
+            assert!(!watch.look(engine_look_of("<html>"), at(look * 10)));
+        }
+    }
 
     /// The choice of a model with one slot: what the tests written before slots existed ask.
     fn choose_model(
