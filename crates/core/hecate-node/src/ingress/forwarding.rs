@@ -38,6 +38,14 @@ impl IngressState {
                 &format!("the peer {node} announces no valid ingress port"),
             );
         };
+        // A proposal for the tissue is not scored here: the tissue compares what its cells
+        // said and never reads this score, and every proposal waited for the judge, one at a
+        // time under its lock, before it counted. With a tap the score is part of what the
+        // tap records, and it is kept.
+        let unscored = self.tap.is_none()
+            && request_id
+                .as_deref()
+                .is_some_and(|id| id.starts_with("tissue-"));
         let payload = PromptRequest {
             stop: request.stop.clone(),
             session: request.session.clone(),
@@ -91,6 +99,7 @@ impl IngressState {
                     }
                 }
                 match serde_json::from_str::<serde_json::Value>(&response.body) {
+                    Ok(value) if unscored => (response.status, value),
                     Ok(value) => {
                         // R159 · una sola puntuación por petición, calculada fuera del runtime async
                         // (T27) y llevada a las dos consumidoras (T29, T30).

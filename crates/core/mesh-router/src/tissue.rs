@@ -860,6 +860,45 @@ pub fn settled(cells: &[Cell], proposals: &[Proposal], groups: &[Vec<usize>]) ->
     }
 }
 
+/// How many independent voices there are among some cells: their families, counted once.
+///
+/// It is what the cells still to answer can add to a group at most: two cells of one family
+/// that have not answered are one voice, not two.
+#[must_use]
+pub fn voices_among(cells: &[Cell], indices: &[usize]) -> usize {
+    let mut families: Vec<String> = indices
+        .iter()
+        .filter_map(|index| cells.get(*index))
+        .map(|cell| family(&cell.model))
+        .collect();
+    families.sort();
+    families.dedup();
+    families.len()
+}
+
+/// Of the cells `left`, one of each family that is not among the cells `heard`: the first of
+/// its family, which is the best placed when `left` is in the order of recruitment.
+#[must_use]
+pub fn one_of_each_unheard_family(cells: &[Cell], left: &[usize], heard: &[usize]) -> Vec<usize> {
+    let mut families: Vec<String> = heard
+        .iter()
+        .filter_map(|index| cells.get(*index))
+        .map(|cell| family(&cell.model))
+        .collect();
+    let mut chosen = Vec::new();
+    for index in left {
+        let Some(cell) = cells.get(*index) else {
+            continue;
+        };
+        let kin = family(&cell.model);
+        if !families.contains(&kin) {
+            families.push(kin);
+            chosen.push(*index);
+        }
+    }
+    chosen
+}
+
 /// Whether the answer is already decided although `waiting` cells have not answered yet.
 ///
 /// # Why it exists

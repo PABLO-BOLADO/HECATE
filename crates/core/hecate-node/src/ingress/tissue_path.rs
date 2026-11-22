@@ -126,6 +126,8 @@ pub struct TissueLedger {
     /// The cells that have failed several times in a row ([`mesh_orchestrator::CellFailover`]):
     /// they are not asked first again until they answer.
     pub fallen: std::sync::Mutex<mesh_orchestrator::CellFailover>,
+    /// Cells told to stop because the tissue no longer waited for their answer.
+    pub released: AtomicU64,
     /// The tokens each cell has generated for the tissue and in how many answers: what an
     /// answer of that cell costs.
     pub tokens: std::sync::Mutex<std::collections::BTreeMap<String, (f64, u64)>>,
@@ -824,6 +826,7 @@ impl TissueLedger {
             "spread_under_load": read(&self.spread_under_load),
             "doubted": read(&self.doubted),
             "not_waited_for": read(&self.not_waited_for),
+            "released": read(&self.released),
             "silent": read(&self.silent),
             "classified_by_cell": read(&self.classified_by_cell),
         })
@@ -1635,13 +1638,15 @@ impl IngressState {
         (cells, selections)
     }
 
-    /// Asks one cell for its own answer to the request.
+    /// Asks one cell for its own answer to the request, under the id the tissue will name if
+    /// it stops waiting for it.
     async fn ask_cell(
         &self,
         request: &PromptRequest,
         selection: &ExpertSelection,
         max_tokens: u32,
         started: Instant,
+        id: String,
     ) -> (u16, Value) {
         let model = selection.handle.model_id.clone();
         if selection.is_local {
@@ -1662,13 +1667,42 @@ impl IngressState {
                 )
                 .await;
         }
-        let id = format!(
-            "tissue-{:016x}-{}",
-            super::process_salt(),
-            next_request_sequence()
-        );
         self.forward_once(request, selection, max_tokens, &model, Some(id))
             .await
+    }
+
+    /// Tells the cells the tissue stopped waiting for that their answer is no longer wanted.
+    ///
+    /// # Why it exists
+    ///
+    /// The tissue dropped the request of a cell it stopped waiting for, which closed a
+    /// connection and nothing else: the cell serves a request of the tissue in a task of its
+    /// own and went on generating to the end, for nobody. Every answer the tissue settled
+    /// early, and every cell that was too slow, left an engine busy; it is what made a node's
+    /// own answer slow while the tissue worked. A cell on this node needs no telling: dropping
+    /// its request closes the connection to its engine.
+    fn release_the_cells_not_waited_for(
+        &self,
+        selections: &[ExpertSelection],
+        asked: &[(usize, String)],
+        replies: &[(usize, u16, Value)],
+    ) {
+        let mut left: Vec<ExpertSelection> = Vec::new();
+        let mut ids: Vec<String> = Vec::new();
+        for (index, id) in asked {
+            if replies.iter().any(|(answered, ..)| answered == index) {
+                continue;
+            }
+            if let Some(selection) = selections.get(*index).filter(|one| !one.is_local) {
+                left.push(selection.clone());
+                ids.push(id.clone());
+            }
+        }
+        if !left.is_empty() {
+            // No winner among them: every one is told.
+            let told = self.cancel_remotes(&left, &ids, usize::MAX);
+            TissueLedger::add(&self.tissue_ledger.released, told as u64);
+        }
     }
 
     /// Asks a set of cells at once and returns each reply with the index of its cell.
@@ -1680,6 +1714,25 @@ impl IngressState {
         max_tokens: u32,
         started: Instant,
     ) -> Vec<(usize, u16, Value)> {
+        self.ask_cells_with_patience(request, selections, indices, max_tokens, started, None)
+            .await
+    }
+
+    /// As [`Self::ask_cells`], waiting for the cells that have not answered only a few times
+    /// what the first one of them took (`patience` is the least it waits).
+    ///
+    /// The rounds after the first —a cell called up from the reserve, the cells asked when one
+    /// doubts, the ones asked on a disagreement— waited for their slowest cell without limit:
+    /// the patience of the first round was not theirs.
+    async fn ask_cells_with_patience(
+        &self,
+        request: &PromptRequest,
+        selections: &[ExpertSelection],
+        indices: &[usize],
+        max_tokens: u32,
+        started: Instant,
+        patience: Option<std::time::Duration>,
+    ) -> Vec<(usize, u16, Value)> {
         self.ask_cells_until(
             request,
             selections,
@@ -1687,7 +1740,7 @@ impl IngressState {
             Asking {
                 max_tokens,
                 started,
-                patience: None,
+                patience,
                 alone_for: None,
             },
             |_, _| false,
@@ -1696,15 +1749,16 @@ impl IngressState {
     }
 
     /// As [`Self::ask_cells`], and stops waiting as soon as `enough(replies, still_waiting)`
-    /// says the cells that have not answered cannot change the outcome. Their requests are
-    /// dropped, which closes the connections they were made on.
+    /// says the cells that have not answered cannot change the outcome (`still_waiting` are
+    /// their indices). Their requests are dropped, and the cells are told to stop
+    /// ([`Self::release_the_cells_not_waited_for`]).
     async fn ask_cells_until(
         &self,
         request: &PromptRequest,
         selections: &[ExpertSelection],
         indices: &[usize],
         asking: Asking,
-        enough: impl Fn(&[(usize, u16, Value)], usize) -> bool,
+        enough: impl Fn(&[(usize, u16, Value)], &[usize]) -> bool,
     ) -> Vec<(usize, u16, Value)> {
         let Asking {
             max_tokens,
@@ -1713,13 +1767,21 @@ impl IngressState {
             alone_for,
         } = asking;
         let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
+        // The id each cell was asked under: what it is told to stop by.
+        let mut asked: Vec<(usize, String)> = Vec::new();
         for index in indices {
             let Some(selection) = selections.get(*index) else {
                 continue;
             };
+            let id = format!(
+                "tissue-{:016x}-{}",
+                super::process_salt(),
+                next_request_sequence()
+            );
+            asked.push((*index, id.clone()));
             pending.push((
                 *index,
-                Box::pin(self.ask_cell(request, selection, max_tokens, started)),
+                Box::pin(self.ask_cell(request, selection, max_tokens, started, id)),
             ));
         }
         let mut replies = Vec::with_capacity(pending.len());
@@ -1752,10 +1814,12 @@ impl IngressState {
             }
             replies.push((index, status, value));
             pending = rest;
-            if !pending.is_empty() && enough(&replies, pending.len()) {
+            let waiting: Vec<usize> = pending.iter().map(|(index, _)| *index).collect();
+            if !waiting.is_empty() && enough(&replies, &waiting) {
                 break;
             }
         }
+        self.release_the_cells_not_waited_for(selections, &asked, &replies);
         replies
     }
 
@@ -1903,7 +1967,20 @@ impl IngressState {
     async fn reconcile(&self, the: &Disagreement<'_>) -> Composed {
         let task = tissue::synthesis_prompt(&the.request.prompt, the.proposals, the.groups);
         let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
+        // One cell of each family looks again, the best placed: cells of one family are one
+        // voice when the answers are counted, and each of them wrote a second answer of up to
+        // the node's ceiling of tokens for a voice that was already there.
+        let mut families: Vec<String> = Vec::new();
         for proposal in the.proposals {
+            let kin = the
+                .cells
+                .get(proposal.cell)
+                .map(|cell| tissue::family(&cell.model))
+                .unwrap_or_default();
+            if families.contains(&kin) {
+                continue;
+            }
+            families.push(kin);
             if let Some(selection) = the.selections.get(proposal.cell) {
                 pending.push((
                     proposal.cell,
@@ -1917,13 +1994,38 @@ impl IngressState {
                 ));
             }
         }
-        let mut second: Vec<(usize, u16, Value)> = Vec::with_capacity(pending.len());
-        while let Some((index, (status, value), rest)) = race_first(pending).await {
+        let asked = pending.len();
+        let mut second: Vec<(usize, u16, Value)> = Vec::with_capacity(asked);
+        // The cells that have not answered are waited for a few times what the first one took,
+        // as in every other round.
+        let asked_at = Instant::now();
+        let mut until: Option<Instant> = None;
+        loop {
+            let next = match until {
+                Some(deadline) => {
+                    match tokio::time::timeout_at(deadline.into(), race_first(pending)).await {
+                        Ok(next) => next,
+                        Err(_) => break,
+                    }
+                }
+                None => race_first(pending).await,
+            };
+            let Some((index, (status, value), rest)) = next else {
+                break;
+            };
+            if until.is_none() && text_of(status, &value).is_some() {
+                until = Some(
+                    asked_at
+                        + (asked_at.elapsed() * super::TISSUE_PATIENCE_FACTOR)
+                            .max(self.tissue_patience),
+                );
+            }
             second.push((index, status, value));
             pending = rest;
         }
         let mut composed = Composed {
-            generations: second.len(),
+            // Every cell that was asked started generating, answered in time or not.
+            generations: asked,
             ..Composed::default()
         };
         let revised: Vec<Proposal> = second
@@ -2150,6 +2252,8 @@ impl IngressState {
             .as_deref()
             .map(|node| self.tissue_ledger.wait_alone(node, self.tissue_patience));
         let asked_at = Instant::now();
+        // The rounds after the first wait as the first does, unless every cell is examined.
+        let later_patience = (!examining).then_some(self.tissue_patience);
         let mut replies = self
             .ask_cells_until(
                 request,
@@ -2174,7 +2278,10 @@ impl IngressState {
                     }
                     let mut so_far = so_far.to_vec();
                     let proposals = proposals_of(&mut so_far, &recruitment.proposers, &[]);
-                    tissue::decided_without(&cells, &proposals, waiting)
+                    // Cells of one family are one voice: what can still change the outcome is
+                    // the number of families among the cells that have not answered.
+                    let voices = tissue::voices_among(&cells, waiting);
+                    tissue::decided_without(&cells, &proposals, voices)
                 },
             )
             .await;
@@ -2222,9 +2329,16 @@ impl IngressState {
             if !called_up.is_empty() {
                 TissueLedger::add(&self.tissue_ledger.reserve_called, called_up.len() as u64);
                 let extra = self
-                    .ask_cells(request, &selections, &called_up, max_tokens, started)
+                    .ask_cells_with_patience(
+                        request,
+                        &selections,
+                        &called_up,
+                        max_tokens,
+                        started,
+                        later_patience,
+                    )
                     .await;
-                generations += extra.len();
+                generations += called_up.len();
                 replies.extend(extra);
             }
         }
@@ -2278,9 +2392,16 @@ impl IngressState {
             TissueLedger::add(&self.tissue_ledger.doubted, 1);
             doubted = true;
             let extra = self
-                .ask_cells(request, &selections, &held, max_tokens, started)
+                .ask_cells_with_patience(
+                    request,
+                    &selections,
+                    &held,
+                    max_tokens,
+                    started,
+                    later_patience,
+                )
                 .await;
-            generations += extra.len();
+            generations += held.len();
             replies.extend(extra);
             called_up.extend(held.iter().copied());
             proposals = proposals_of(&mut replies, &recruitment.proposers, &called_up);
@@ -2290,26 +2411,52 @@ impl IngressState {
         // voice that has not spoken yet: asked only now, it costs nothing on the requests the
         // active cells settle among themselves, which measured on 200 worked tasks were 124, and
         // right in 106 of them. It is asked once, and every reserve cell that is left is asked.
-        if let Agreement::Divided(groups) = tissue::agreement(&proposals)
-            && tissue::settled(&cells, &proposals, &groups).is_none()
-        {
-            let waiting: Vec<usize> = recruitment
+        //
+        // In two steps. First one cell of every family that has not spoken: only a new family
+        // is a new voice. Then, if that did not settle it, the cells that are left — cells of
+        // families already heard, which can still side with another family's answer. All of
+        // them used to be asked at once: with thirteen cells, a question two cells disagreed
+        // on cost ten more generations whether or not the first two would have settled it.
+        for step in 0..2 {
+            let Agreement::Divided(groups) = tissue::agreement(&proposals) else {
+                break;
+            };
+            if tissue::settled(&cells, &proposals, &groups).is_some() {
+                break;
+            }
+            let left: Vec<usize> = recruitment
                 .reserve
                 .iter()
                 .copied()
                 .filter(|index| !called_up.contains(index))
                 .collect();
-            if !waiting.is_empty() {
-                TissueLedger::add(&self.tissue_ledger.reserve_called, waiting.len() as u64);
-                TissueLedger::add(&self.tissue_ledger.reserve_on_disagreement, 1);
-                let extra = self
-                    .ask_cells(request, &selections, &waiting, max_tokens, started)
-                    .await;
-                generations += extra.len();
-                replies.extend(extra);
-                called_up.extend(waiting);
-                proposals = proposals_of(&mut replies, &recruitment.proposers, &called_up);
+            let waiting = if step == 0 {
+                let heard: Vec<usize> = proposals.iter().map(|proposal| proposal.cell).collect();
+                tissue::one_of_each_unheard_family(&cells, &left, &heard)
+            } else {
+                left
+            };
+            if waiting.is_empty() {
+                continue;
             }
+            TissueLedger::add(&self.tissue_ledger.reserve_called, waiting.len() as u64);
+            if step == 0 {
+                TissueLedger::add(&self.tissue_ledger.reserve_on_disagreement, 1);
+            }
+            let extra = self
+                .ask_cells_with_patience(
+                    request,
+                    &selections,
+                    &waiting,
+                    max_tokens,
+                    started,
+                    later_patience,
+                )
+                .await;
+            generations += waiting.len();
+            replies.extend(extra);
+            called_up.extend(waiting);
+            proposals = proposals_of(&mut replies, &recruitment.proposers, &called_up);
         }
         // What the caller knows to be right teaches the tissue which of its cells to trust.
         // The reference is compared with what each cell proposed and is used for nothing else:
@@ -2692,7 +2839,8 @@ mod tests {
         assert_eq!(published["requests"], json!(3));
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(17));
+        assert_eq!(published["released"], json!(0));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(18));
     }
 
     #[test]

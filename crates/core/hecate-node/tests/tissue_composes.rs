@@ -1364,6 +1364,23 @@ async fn the_tissue_does_not_wait_for_a_slow_cell_that_cannot_change_the_answer(
         "the cell that was not waited for was asked, and is paid for: {valor}"
     );
     assert_eq!(slow.cuerpos("/v1/completions").len(), 1, "it was asked");
+    // And it is told to stop, by the id it was asked under: a cell that is not waited for
+    // must not go on generating for nobody.
+    let asked_as = slow.cuerpos("/v1/completions")[0]["request_id"].clone();
+    assert!(asked_as.is_string(), "the cell was asked under an id");
+    let mut told = Vec::new();
+    for _ in 0..60 {
+        told = slow.cuerpos("/v1/cancel");
+        if !told.is_empty() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert_eq!(
+        told.first().map(|body| body["request_id"].clone()),
+        Some(asked_as),
+        "LEFT GENERATING: the tissue stopped waiting for a cell and never told it: {told:?}"
+    );
 
     // A request that carries the right answer examines every cell: it waits for the slow one.
     let ingress = nodo.ingress;
