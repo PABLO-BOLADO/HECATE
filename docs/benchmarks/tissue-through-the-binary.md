@@ -2119,3 +2119,63 @@ next work: a composed answer, with the best cell composing its own samples at th
 the control; and voices weighed by the record of each cell without choosing one model, with
 equal weights and the majority of families as controls on the same candidates. Both are to be
 written down on the development bank before the other bank is looked at.
+
+### 23.9 Where the local tissue lost its text tasks, read from the stored answers
+
+Section 23.7 left a tissue of local cells under its best cell on text, with almost all of what
+its cells know between them untaken. Before any rule was changed the answers of that run were
+read again. The bank has now been looked at, so this is development work: **it replays stored
+answers, it is not a measurement of the product, and nothing here is a result.** It says what
+to build and what not to.
+
+On the 160 tasks in text (reasoning and code together): `llama-3.2-3b` alone 129, `qwen2.5-3b`
+119, `phi-3.5-mini` 101, the tissue 122, some cell 156.
+
+**1 · The tissue did worse than its own rule replayed on what its cells answer alone.** The rule
+— a majority of two families settles it, otherwise the cell with the best record — applied to
+the answers the cells gave alone gives 129, the best cell's. The tissue got 122. By the path
+each answer took:
+
+| path | answers | right |
+| --- | --- | --- |
+| unanimous | 66 | 64 |
+| majority of two families | 53 | 45 |
+| chosen by record after a disagreement | 25 | 7 |
+| reconciled | 9 | 5 |
+| one cell left to answer alone | 7 | 1 |
+
+- **Seven answers were the vision cell's, alone.** It is right on one question in text in five,
+  and it answers in a second. The two cells that are right on four in five were busy with the
+  other arms of the run and took more than ten seconds; ten seconds after the vision cell
+  answered, the tissue stopped waiting and returned what it had. Every one of the seven took
+  exactly 10,0 s. The patience was counted from the first cell to answer, whatever its record.
+  **Changed**: an answer no longer starts the wait while a cell with a clearly better record
+  has not answered (test with fake cells, red before and green now).
+- **The third voice was the wrong cell.** The cell on the neural processor (101 alone) is slow,
+  timed out seven times and was set aside; the voice that joined the two text cells on a
+  disagreement was the vision cell, 91 times.
+- **A disagreement the tissue has to choose in is mostly a question nobody has**: 7 right of 25.
+
+**2 · No rule that only takes one of the answers beats the best cell on this bank.** Replayed
+on the alone answers of the three cells that speak (and of four, and of five), a majority of
+families, the best record, and voices weighed by the log-odds of each cell's record all give
+129. Weighing all seven text cells gives 134, on records of three and four checks for three of
+them: not something to build on.
+
+**3 · A record by the kind of question was not learnt, and a finer one is worse.** The tissue
+keeps each cell's record by kind (`kind_of`: two words of a list). From the eighty tasks it was
+taught with it recognised sequences and stories and nothing else: "How many prime numbers are
+there between 37 and 53" shares one word with the list. On number theory `qwen2.5-3b` gets 17
+of 20, `llama-3.2-3b` 13, and the tissue 11. The obvious remedy was tried on the stored answers
+before writing a line of it: a record of each cell **by the words of the question**, learnt on
+half of the tasks and asked on the other half, both ways. Taking the cell with the best such
+record gives **126**; taking the cell with the best record overall gives 129. With a dozen
+examples a kind, which cell is better at which kind is not learnt — the differences seen in
+hindsight (17 against 13 of 20) are inside what a dozen examples leave open. **Not built.**
+
+**What follows.** Taking the best cell's answer in hindsight by kind would give 137; some cell
+has 156. Neither is reached by choosing better among whole answers with the evidence a tissue
+has after eighty checked tasks. What is left is (a) not to do worse than the best cell — the
+patience above, and the reconciliation, whose answers were right 5 times of 9 — and (b) to
+compose: an answer built from what several cells wrote, with the best cell composing its own
+samples at the same cost as the control. Both need a bank that has not been looked at.
