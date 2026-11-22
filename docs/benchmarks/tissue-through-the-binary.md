@@ -2179,3 +2179,33 @@ has after eighty checked tasks. What is left is (a) not to do worse than the bes
 patience above, and the reconciliation, whose answers were right 5 times of 9 — and (b) to
 compose: an answer built from what several cells wrote, with the best cell composing its own
 samples at the same cost as the control. Both need a bank that has not been looked at.
+
+### 23.10 The change of the patience on a bank not looked at: written before it is asked
+
+Section 23.9 read, in stored answers, that the tissue of nine local cells lost text tasks by
+returning the fastest cell's answer alone, and the rule was changed. That reading is not a
+measurement, and the bank it was read from has been looked at. What is run now:
+
+- **The bank.** `examples/bank-verifiable-test-11.json`: 400 tasks of seed 20261130, none of
+  which is in any earlier bank; the first 20 of each of the eight families, 160 tasks in text
+  (140 of reasoning and 20 of tracing code). **Never asked.**
+- **The cells and the teaching.** The nine cells of this machine, started with one
+  `hecate-node up --cells`, taught from nothing with the same 80 development tasks, 12 facts
+  and 18 pictures as in 23.7. The binary is the tree of this section's commit.
+- **The arms.** Each task asked once of each cell alone by the name of its model and of the
+  tissue as `hecate`, through one door, as in 23.7. Only the tasks in text are asked: the other
+  kinds were not touched by the change.
+
+**What is predicted, and what refutes it.**
+
+1. **No answer in text is the answer of the vision cell alone.** In 23.7 seven were. Refuted by
+   one.
+2. **The tissue is not more than three tasks under its best cell on the 160**, and not *below*
+   it by the sign test. In 23.7 it was seven under (122 against 129). Refuted by four or more
+   under, or by *below*.
+3. Not predicted, reported: the tissue against its best cell with the fixed words; how many
+   tasks some cell had; the answers by path with how many were right; the time of a task.
+
+**What it cannot say.** It is the same nine cells on the same machine, one run. A tissue level
+with its best cell is still not a tissue above it: nothing here looks for an interstice. No
+task is dropped after the run and no arm is asked again because of what it showed.
