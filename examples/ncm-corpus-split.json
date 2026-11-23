@@ -10,7 +10,7 @@
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "5e5bbe57695776c9ef3bc52bd350cd05bb0ef78ce655ad66e1b40b49194fe70d",
+      "sha256": "b6e356348e0ef19510286a290179a7f809c2301958673e1fb4fc1220b376374a",
       "cubo": 21
     },
     {
@@ -2455,7 +2455,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "18b1d45ceeed3f6bfaff2dab68d6ebdfee305662f8c3b927bdee9f55ea2130cb",
+      "sha256": "1cbc96ca65cbbac4a76be2db881d45b21d2e063ec5257118c589b2545a0dde36",
       "cubo": 76
     },
     {
@@ -4530,7 +4530,7 @@
     },
     {
       "ruta": "docs/operations/second-node.md",
-      "sha256": "be36245bcd9127b7f2aa9840faf6d4e1743a77b01c67f652b97f7cc9eb341a0e",
+      "sha256": "4c87fefa6c4b23819c2bba2962ae264b7fa820a2acd32c4a821958e3bba2e114",
       "cubo": 30
     },
     {
@@ -4965,7 +4965,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "d57405b3b25bf4f885925055207f4cf34dc577df2f896b3c9344f6d29843499f",
+      "sha256": "fd9a8becae0580d69686aade9fe2a6770a76ca7648ba068ca2d639ac043407df",
       "cubo": 28
     },
     {

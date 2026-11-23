@@ -17,7 +17,7 @@ Measured on one machine, release binary. Method and provenance live in
 
 | Property | Value |
 | --- | --- |
-| Rust tests | **1668** defined, **1661** run by default, 7 `#[ignore]` |
+| Rust tests | **1670** defined, **1663** run by default, 7 `#[ignore]` |
 | Python tests | **1040** |
 | Verification gates | **197**, all green, local only |
 | Control plane | **11** crates, Rust + Tokio |

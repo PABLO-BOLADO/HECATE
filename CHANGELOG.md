@@ -9,6 +9,20 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### A cell on the processor leaves the accelerator's memory alone
+
+`up` places a model on the processor when it does not fit in the share of the accelerator it
+may take, and started its engine with no layer offloaded. That is not the same as nothing on
+the accelerator: measured on a machine with 6 GiB of video memory, such an engine still took
+164 MiB of it, and a vision cell 1 082 MiB, because its projector is loaded there whatever
+the layers are. Nine local cells filled the memory the placement had left free. On a machine
+whose accelerator has memory of its own, an engine placed on the processor is now told
+`--device none`, and `--no-mmproj-offload` when it has a projector: 0 MiB in the same
+measurement. A machine whose accelerator shares the system memory (a Jetson) and a cell placed
+on the accelerator are started as before. The run of report §23.12 had been started without
+this and was stopped during the teaching, before any task of its bank was asked; it is run
+again with it.
+
 ### A declared specialist does not silence a better cell of its family
 
 Read on the bank of report §23.11: a question of code went to the cell that declares itself a

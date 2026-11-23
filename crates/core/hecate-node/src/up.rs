@@ -487,6 +487,33 @@ pub fn draft_arguments(draft: &Path, placement: Placement) -> Vec<String> {
     ]
 }
 
+/// What an engine placed on the processor is told on a machine whose accelerator has memory of
+/// its own: to take none of that memory.
+///
+/// # Why it exists
+///
+/// "No layer on the accelerator" is not "nothing on the accelerator". Measured on this machine
+/// (6 GiB of video memory, 2026-11-23): an engine of the accelerated build started with no
+/// layer offloaded still took 164 MiB of it, and a vision model 1 082 MiB, because its
+/// projector is loaded there whatever the layers are. Six cells placed on the processor
+/// filled the memory that had been left free for the cells placed on the accelerator. With
+/// these arguments the same engines take 0 MiB.
+#[must_use]
+pub fn off_the_accelerator(
+    placement: Placement,
+    accelerator: Accelerator,
+    projector: bool,
+) -> Vec<String> {
+    if placement != Placement::Cpu || !matches!(accelerator, Accelerator::Dedicated(_)) {
+        return Vec::new();
+    }
+    let mut arguments = vec!["--device".to_owned(), "none".to_owned()];
+    if projector {
+        arguments.push("--no-mmproj-offload".to_owned());
+    }
+    arguments
+}
+
 /// What the engine is told to carry an adapter: what this cell, or the tissue, learnt.
 ///
 /// The vision's point 13. An adapter is a small file of low-rank changes to the model's weights
@@ -1804,6 +1831,11 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     // learns starts its engine again with the adapter of every round.
     let mut engine_base =
         engine_arguments_with_slots(&model.path, port, placement, projector.as_deref(), slots);
+    engine_base.extend(off_the_accelerator(
+        placement,
+        accelerator,
+        projector.is_some(),
+    ));
     engine_base.extend(
         draft
             .as_deref()
@@ -2327,6 +2359,36 @@ mod tests {
         assert_eq!(said(&one, "-c"), Some(CONTEXT_TOKENS.to_string()));
         let processor = engine_arguments(Path::new("/m/a.gguf"), 9001, Placement::Cpu, None);
         assert!(processor.windows(2).any(|pair| pair == ["-ngl", "0"]));
+    }
+
+    #[test]
+    fn an_engine_on_the_processor_takes_no_memory_of_the_accelerator() {
+        let dedicated = Accelerator::Dedicated(5.0);
+        assert_eq!(
+            off_the_accelerator(Placement::Cpu, dedicated, false),
+            ["--device", "none"],
+            "LEFT ON THE ACCELERATOR: no layer offloaded still takes its memory"
+        );
+        assert_eq!(
+            off_the_accelerator(Placement::Cpu, dedicated, true),
+            ["--device", "none", "--no-mmproj-offload"],
+            "the projector of a vision model is loaded on the accelerator unless told"
+        );
+        // A cell placed on the accelerator uses it, and a machine without memory of its own
+        // for the accelerator has nothing to keep free: the engine is started as it was.
+        let nothing: [String; 0] = [];
+        assert_eq!(
+            off_the_accelerator(Placement::Gpu, dedicated, true),
+            nothing
+        );
+        assert_eq!(
+            off_the_accelerator(Placement::Cpu, Accelerator::Shared, true),
+            nothing
+        );
+        assert_eq!(
+            off_the_accelerator(Placement::Cpu, Accelerator::None, true),
+            nothing
+        );
     }
 
     #[test]
