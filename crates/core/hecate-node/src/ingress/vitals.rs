@@ -364,7 +364,7 @@ impl IngressState {
             .map_err(|error| format!("URL inválida: {error}"))?;
         match get(&endpoint, PEER_METRICS_TIMEOUT).await {
             Ok(response) if response.status < 400 => serde_json::from_str(&response.body)
-                .map_err(|error| format!("respuesta ilegible: {error}")),
+                .map_err(|error| format!("unreadable reply: {error}")),
             Ok(response) => Err(format!("respondió {}", response.status)),
             Err(error) => Err(error.to_string()),
         }

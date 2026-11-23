@@ -188,3 +188,33 @@ fn what_the_kernel_and_the_rule_in_rust_take() {
         hecate_goose::built_in()
     );
 }
+
+#[test]
+fn the_kernel_judges_rounds_finds_shrugs_and_splits_conclusions_as_the_rules_in_rust_do() {
+    if hecate_goose::state() != hecate_goose::State::Checked {
+        println!(
+            "the Goose kernel is {} here: nothing to compare",
+            hecate_goose::state().as_str()
+        );
+        return;
+    }
+    let found = mesh_router::goose_conformance::run(4_000);
+    assert!(
+        found.different.is_empty(),
+        "THE KERNEL AND THE RULES IN RUST DIFFER:\n{}",
+        found.different.join("\n")
+    );
+    println!(
+        "{} readings compared, {} declined; {} ns a reading in Rust, {} ns through the kernel",
+        found.compared,
+        found.declined,
+        found.by_rust.as_nanos() / u128::from(found.compared.max(1)),
+        found.by_kernel.as_nanos() / u128::from(found.compared.max(1)),
+    );
+    assert!(
+        found.compared >= 3_000,
+        "the kernel read {} of {} readings: too few to say the two agree",
+        found.compared,
+        found.rounds * 3
+    );
+}

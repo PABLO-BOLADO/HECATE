@@ -41,6 +41,7 @@ pub mod expert_catalog;
 pub mod expert_profile;
 pub mod expert_router;
 pub mod fallback_policy;
+pub mod goose_conformance;
 pub mod hybrid_policy;
 pub mod isotonic;
 pub mod route;

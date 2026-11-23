@@ -64,6 +64,8 @@ impl IngressState {
             wants: request.wants.clone(),
             // The cell that is asked answers whole: its pieces are not this connection's.
             pieces: None,
+            // Nor what it is doing: that is said to whoever asked the tissue.
+            progress: None,
             temperature: request.temperature,
             seed: request.seed,
         };
@@ -866,7 +868,7 @@ impl IngressState {
                         );
                     }
                     Err(error) => {
-                        debug!(peer = %peer, %error, "no se pudo cancelar en remoto");
+                        debug!(peer = %peer, %error, "could not cancel at the peer");
                     }
                 }
             });
@@ -954,7 +956,7 @@ impl IngressState {
             // This node cannot verify the peer's TLS: the peer did nothing wrong, and nothing is
             // counted against it.
             Err(error @ mesh_worker_net::backend::BackendError::Config(_)) => {
-                Err(format!("el par {node} no se puede sondear: {error}"))
+                Err(format!("the peer {node} cannot be probed: {error}"))
             }
             Err(error) => {
                 // A probe that gets no answer is a failure of the peer like any other. It used

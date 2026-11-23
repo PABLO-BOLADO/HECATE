@@ -151,7 +151,7 @@ impl TapLog {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Err(error) = fichero.write_all(linea.as_bytes()) {
             self.perdidas.fetch_add(1, Ordering::Relaxed);
-            tracing::warn!(%error, "no se pudo escribir en el tap: la entrada se pierde");
+            tracing::warn!(%error, "the tap could not be written: the entry is lost");
             return;
         }
         if let Err(error) = fichero.flush() {
@@ -159,7 +159,7 @@ impl TapLog {
             // Se cuenta como pérdida porque el contrato es que sobreviva al proceso, y sin el
             // `flush` no se puede afirmar.
             self.perdidas.fetch_add(1, Ordering::Relaxed);
-            tracing::warn!(%error, "no se pudo vaciar el tap: la entrada puede no sobrevivir");
+            tracing::warn!(%error, "the tap could not be flushed: the entry may not survive");
             return;
         }
         self.escritas.fetch_add(1, Ordering::Relaxed);

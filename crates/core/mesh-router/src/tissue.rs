@@ -1029,10 +1029,20 @@ pub fn one_of_each_unheard_family(cells: &[Cell], left: &[usize], heard: &[usize
 /// said cannot change which answer is taken, so the tissue does not wait for them.
 #[must_use]
 pub fn decided_without(cells: &[Cell], proposals: &[Proposal], waiting: usize) -> bool {
+    judge(cells, proposals, waiting).decided
+}
+
+/// [`decided_without`] by the rule as it is written in Rust, given how the proposals group.
+fn decided_given(
+    cells: &[Cell],
+    proposals: &[Proposal],
+    grouped: &Agreement,
+    waiting: usize,
+) -> bool {
     if waiting == 0 {
         return false;
     }
-    let Agreement::Divided(groups) = agreement(proposals) else {
+    let Agreement::Divided(groups) = grouped else {
         // One group so far: decided when it has two voices and the late cells, together,
         // could not outnumber it.
         let all: Vec<usize> = (0..proposals.len()).collect();
@@ -1047,6 +1057,109 @@ pub fn decided_without(cells: &[Cell], proposals: &[Proposal], waiting: usize) -
     let best = support.first().copied().unwrap_or(0);
     let second = support.get(1).copied().unwrap_or(0);
     best >= 2 && best > second + waiting
+}
+
+/// What a round of proposals comes to: how they group, whether one group is settled, and
+/// whether the cells still to answer could change which answer is taken.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Judgement {
+    /// How the proposals group ([`agreement`]).
+    pub agreement: Agreement,
+    /// The group the tissue can take without composing, when the proposals are divided and
+    /// there is one ([`settled`]).
+    pub settled: Option<usize>,
+    /// Whether the answer is decided without the voices still waited for
+    /// ([`decided_without`]).
+    pub decided: bool,
+}
+
+/// The whole judgement of a round, made once.
+///
+/// # Why it exists
+///
+/// The node asked for the grouping, then for the voices behind each group, then whether a
+/// group was settled, each on its own and several times a round. The three are one reading of
+/// the same answers. Where the kernel written in Goose is built in and reads the answers it
+/// makes that reading in one call (`hecate_goose::judge`); otherwise the same rule written
+/// here does ([`judge_by_this_rule`]). The two are compared on generated rounds by a test.
+#[must_use]
+pub fn judge(cells: &[Cell], proposals: &[Proposal], waiting: usize) -> Judgement {
+    judge_by_the_kernel(cells, proposals, waiting)
+        .unwrap_or_else(|| judge_by_this_rule(cells, proposals, waiting))
+}
+
+/// [`judge`] by the rule as it is written in Rust.
+#[must_use]
+pub fn judge_by_this_rule(cells: &[Cell], proposals: &[Proposal], waiting: usize) -> Judgement {
+    let grouped = agreement_by_this_rule(proposals);
+    let taken = match &grouped {
+        Agreement::Divided(groups) => settled(cells, proposals, groups),
+        _ => None,
+    };
+    Judgement {
+        decided: decided_given(cells, proposals, &grouped, waiting),
+        settled: taken,
+        agreement: grouped,
+    }
+}
+
+/// [`judge`] by the kernel written in Goose. `None` where it is not built in or does not read
+/// one of the answers.
+pub(crate) fn judge_by_the_kernel(
+    cells: &[Cell],
+    proposals: &[Proposal],
+    waiting: usize,
+) -> Option<Judgement> {
+    let measured = cells
+        .iter()
+        .filter(|cell| cell.competence.is_some())
+        .count();
+    let mut families: Vec<String> = Vec::new();
+    let voices: Vec<hecate_goose::Voice<'_>> = proposals
+        .iter()
+        .map(|proposal| {
+            let cell = cells.get(proposal.cell);
+            let kin = cell.map(|cell| family(&cell.model)).unwrap_or_default();
+            let number = families
+                .iter()
+                .position(|known| *known == kin)
+                .unwrap_or_else(|| {
+                    families.push(kin);
+                    families.len() - 1
+                });
+            hecate_goose::Voice {
+                text: &proposal.text,
+                family: i32::try_from(number).unwrap_or(i32::MAX),
+                // A proposal of a cell that is not in the tissue stands behind nothing, and
+                // neither does a cell on probation ([`independent_support`]).
+                counts: cell.is_some_and(|cell| {
+                    cell.competence.is_some() || measured < PROBATION_NEEDS_MEASURED
+                }),
+            }
+        })
+        .collect();
+    let judged = hecate_goose::judge(&voices, waiting)?;
+    if judged.groups.len() != proposals.len() {
+        return None;
+    }
+    let mut groups: Vec<Vec<usize>> = vec![Vec::new(); judged.count];
+    for (position, group) in judged.groups.iter().enumerate() {
+        if let Some(group) = group {
+            groups.get_mut(*group)?.push(position);
+        }
+    }
+    let grouped = match groups.len() {
+        0 => Agreement::Empty,
+        1 => Agreement::Unanimous(*groups.first()?.first()?),
+        _ => Agreement::Divided(groups),
+    };
+    Some(Judgement {
+        settled: judged
+            .settled
+            .filter(|_| matches!(grouped, Agreement::Divided(_))),
+        decided: judged.decided,
+        agreement: grouped,
+    })
 }
 
 /// Chooses the cell that composes: the best placed for the niche among those that proposed.
@@ -1186,6 +1299,37 @@ pub fn split_conclusion(reply: &str) -> (String, Option<String>) {
     )
 }
 
+/// [`split_conclusion`] for every reply of a round.
+///
+/// Where the kernel written in Goose is built in and reads the replies, all of them are split
+/// in one call to it; otherwise each by the rule written here. The two are compared on
+/// generated replies by a test.
+#[must_use]
+pub fn split_conclusions(replies: &[&str]) -> Vec<(String, Option<String>)> {
+    if let Some(found) = hecate_goose::conclusions(replies)
+        && found.len() == replies.len()
+    {
+        let split: Option<Vec<(String, Option<String>)>> = replies
+            .iter()
+            .zip(found)
+            .map(|(reply, found)| {
+                let working = match found.working {
+                    Some(range) => Some(reply.get(range)?.to_owned()),
+                    None => None,
+                };
+                Some((reply.get(found.answer)?.to_owned(), working))
+            })
+            .collect();
+        if let Some(split) = split {
+            return split;
+        }
+    }
+    replies
+        .iter()
+        .map(|reply| split_conclusion(reply))
+        .collect()
+}
+
 /// Ways a cell says it does not know. Lower case; matched inside the answer.
 const NOT_KNOWING: [&str; 28] = [
     // Seen in the test of coverage (report 23.6): a cell that knew nothing of an invented
@@ -1247,16 +1391,35 @@ pub fn says_it_does_not_know(answer: &str) -> bool {
 /// to say. Not knowing is not a vote; it is a cell standing aside for one that knows.
 #[must_use]
 pub fn answers_only(proposals: Vec<Proposal>) -> Vec<Proposal> {
-    if proposals
-        .iter()
-        .all(|proposal| says_it_does_not_know(&proposal.text))
-    {
+    let shrugs = who_does_not_know(&proposals);
+    if shrugs.iter().all(|shrug| *shrug) {
         return proposals;
     }
     proposals
         .into_iter()
-        .filter(|proposal| !says_it_does_not_know(&proposal.text))
+        .zip(shrugs)
+        .filter(|(_, shrug)| !shrug)
+        .map(|(proposal, _)| proposal)
         .collect()
+}
+
+/// For each proposal, whether it says that its cell does not know: all of them asked of the
+/// kernel written in Goose in one call where it is built in and reads them, otherwise by
+/// [`says_it_does_not_know`].
+#[must_use]
+pub fn who_does_not_know(proposals: &[Proposal]) -> Vec<bool> {
+    let texts: Vec<&str> = proposals
+        .iter()
+        .map(|proposal| proposal.text.as_str())
+        .collect();
+    hecate_goose::shrugs(&texts)
+        .filter(|shrugs| shrugs.len() == proposals.len())
+        .unwrap_or_else(|| {
+            texts
+                .iter()
+                .map(|text| says_it_does_not_know(text))
+                .collect()
+        })
 }
 
 /// How many words of what a niche covers a question has to use to be taken for that niche.

@@ -29,6 +29,8 @@ typedef struct { uint64_t e[1392]; } a1392_u64;
 
 typedef struct { uint8_t *data; int64_t len; } sl_u8;
 
+typedef struct { sl_u8 e[28]; } a28_sl_u8;
+
 typedef struct Span_g Span_g;
 typedef struct { Span_g *data; int64_t len; } sl_Span_g;
 
@@ -67,6 +69,9 @@ void goose_init(int argc, char **argv);
 void goose_exit(void);
 gs_i32 hecate_same_answer(sl_u8 gs_export_arg0, sl_u8 gs_export_arg1);
 gs_i32 hecate_agreement(sl_u8 gs_export_arg0_2, sl_i32 gs_export_arg1_2, sl_i32 gs_export_arg2);
+gs_i32 hecate_judge(sl_u8 gs_export_arg0_3, sl_i32 gs_export_arg1_3, sl_i32 gs_export_arg2_2, sl_i32 gs_export_arg3, gs_i32 gs_export_arg4, sl_i32 gs_export_arg5);
+gs_i32 hecate_shrugs(sl_u8 gs_export_arg0_4, sl_i32 gs_export_arg1_4, sl_i32 gs_export_arg2_3);
+gs_i32 hecate_conclusions(sl_u8 gs_export_arg0_5, sl_i32 gs_export_arg1_5, sl_i32 gs_export_arg2_4);
 #ifdef __cplusplus
 }
 #endif

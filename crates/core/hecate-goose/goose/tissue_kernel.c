@@ -3569,6 +3569,8 @@ typedef struct { uint64_t e[1392]; } a1392_u64;
 
 typedef struct { uint8_t *data; int64_t len; } sl_u8;
 
+typedef struct { sl_u8 e[28]; } a28_sl_u8;
+
 typedef struct Span_g Span_g;
 typedef struct { Span_g *data; int64_t len; } sl_Span_g;
 
@@ -3598,6 +3600,35 @@ struct ByteSet_g {
 
 typedef gs_i32 *r_i32 GS_ALIGN1;
 typedef gs_i64 *r_i64 GS_ALIGN1;
+static const uint8_t gs_str0[7] = "answer:";
+static const uint8_t gs_str1[22] = "don't have information";
+static const uint8_t gs_str2[26] = "don't have any information";
+static const uint8_t gs_str3[17] = "don't have enough";
+static const uint8_t gs_str4[23] = "do not have information";
+static const uint8_t gs_str5[27] = "do not have any information";
+static const uint8_t gs_str6[18] = "do not have enough";
+static const uint8_t gs_str7[22] = "not enough information";
+static const uint8_t gs_str8[12] = "no record of";
+static const uint8_t gs_str9[12] = "not aware of";
+static const uint8_t gs_str10[17] = "not familiar with";
+static const uint8_t gs_str11[21] = "no tengo informaci\303\263n";
+static const uint8_t gs_str12[14] = "no dispongo de";
+static const uint8_t gs_str13[7] = "unknown";
+static const uint8_t gs_str14[13] = "not specified";
+static const uint8_t gs_str15[12] = "not provided";
+static const uint8_t gs_str16[9] = "not given";
+static const uint8_t gs_str17[13] = "not mentioned";
+static const uint8_t gs_str18[14] = "no information";
+static const uint8_t gs_str19[10] = "don't know";
+static const uint8_t gs_str20[11] = "do not know";
+static const uint8_t gs_str21[20] = "cannot be determined";
+static const uint8_t gs_str22[19] = "can't be determined";
+static const uint8_t gs_str23[16] = "cannot determine";
+static const uint8_t gs_str24[19] = "unable to determine";
+static const uint8_t gs_str25[9] = "no lo s\303\251";
+static const uint8_t gs_str26[16] = "no se especifica";
+static const uint8_t gs_str27[12] = "no se indica";
+static const uint8_t gs_str28[12] = "se desconoce";
 #pragma pack(pop)
 
 /* ---- data ---- */
@@ -3610,6 +3641,7 @@ static int gs_program_initialized;
 typedef struct {
     gs_u64 float_text_MAX_EXACT_g10;
     gs_i64 float_text_POW10_128_MIN_g10;
+    a28_sl_u8 NOT_KNOWING_g;
 } gs_globals_t;
 static gs_globals_t gs_globals_main;
 #define GS_GL (&gs_globals_main)
@@ -5258,42 +5290,141 @@ GS_API int64_t gs_slice_pool_regrow(gs_rref nodes, void *tree, int64_t len, int6
 
 /* ---- prototypes ---- */
 static void main_g(void);
+static gs_i64 spacing_g(void *p0_data, int64_t p0_len, gs_i64 p1);
 static uint8_t plain_of_g(void *p0_data, int64_t p0_len, gs_rhdr *p1_hdr, gs_stack *p1_stk);
 static void words_of_g(void *p0_data, int64_t p0_len, gs_rhdr *p1_hdr, gs_stack *p1_stk);
 static uint8_t same_words_g(void *p0_data, int64_t p0_len, void *p1_data, int64_t p1_len, gs_i64 p2, void *p3_data, int64_t p3_len, void *p4_data, int64_t p4_len);
 static uint8_t carries_code_g(void *p0_data, int64_t p0_len);
 static uint8_t final_number_g(void *p0_data, int64_t p0_len, void *p1_data, int64_t p1_len, gs_rhdr *p2_hdr, gs_stack *p2_stk);
 static gs_i32 same_answer_g(void *p0_data, int64_t p0_len, void *p1_data, int64_t p1_len, int64_t gs_sp);
-static gs_i32 same_g(void *p0_data, int64_t p0_len, void *p1_data, int64_t p1_len, int64_t gs_sp);
+static gs_i32 same_g_22(void *p0_data, int64_t p0_len, void *p1_data, int64_t p1_len, int64_t gs_sp);
+static gs_i32 same_g_26(void *p0_data, int64_t p0_len, void *p1_data, int64_t p1_len, int64_t gs_sp);
 static gs_i32 agreement_g(void *p0_data, int64_t p0_len, void *p1_data, int64_t p1_len, void *p2_data, int64_t p2_len, int64_t gs_sp);
+static gs_i32 judge_g(void *p0_data, int64_t p0_len, void *p1_data, int64_t p1_len, void *p2_data, int64_t p2_len, void *p3_data, int64_t p3_len, gs_i32 p4, void *p5_data, int64_t p5_len, int64_t gs_sp);
+static gs_i32 support_of_g(gs_i32 p0, void *p1_data, int64_t p1_len, void *p2_data, int64_t p2_len, void *p3_data, int64_t p3_len, int64_t gs_sp);
+static gs_i32 shrugs_g(void *p0_data, int64_t p0_len, void *p1_data, int64_t p1_len, void *p2_data, int64_t p2_len, int64_t gs_sp);
+static uint8_t is_dress_g(uint8_t p0);
+static gs_i32 conclusions_g(void *p0_data, int64_t p0_len, void *p1_data, int64_t p1_len, void *p2_data, int64_t p2_len);
+static uint8_t conclusion_g(void *p0_data, int64_t p0_len, void *p1_data, int64_t p1_len);
 
 /* ---- code ---- */
 static void main_g(void) {
     return;
 }
 
+static gs_i64 spacing_g(void *text_g_data, int64_t text_g_len, gs_i64 i_g) {
+    sl_u8 text_g; text_g.data = text_g_data; text_g.len = text_g_len;
+    gs_i64 t2;
+    gs_i64 t6;
+    gs_i64 t7;
+    gs_i64 t9;
+    gs_i64 t13;
+    gs_i64 t14;
+    gs_i64 t16;
+    gs_i64 t18;
+    gs_i64 t23;
+    gs_i64 t24;
+    gs_i64 t25;
+    uint8_t *t0 = text_g.data;
+    uint8_t c_g = t0[i_g];
+    if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(194)))) goto L1;
+    if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 1, gs_file0, 38))) < (gs_i64)((text_g.len))))) goto L1;
+    {
+        t2 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 39);
+        uint8_t *t3 = text_g.data;
+        uint8_t s_g = t3[t2];
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(160))) goto L5;
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(161))) goto L5;
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(171))) goto L5;
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(176))) goto L5;
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(187))) goto L5;
+        if (!((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(191)))) goto L4;
+        L5:;
+        {
+            t6 = 2;
+            return t6;
+        }
+        L4:;
+        t7 = 0;
+        return t7;
+    }
+    L1:;
+    if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(195)))) goto L8;
+    if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 1, gs_file0, 43))) < (gs_i64)((text_g.len))))) goto L8;
+    {
+        t9 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 44);
+        uint8_t *t10 = text_g.data;
+        uint8_t s_g_2 = t10[t9];
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g_2)) == (uint8_t)(151))) goto L12;
+        if (!((uint8_t)((uint8_t)((uint8_t)(s_g_2)) == (uint8_t)(183)))) goto L11;
+        L12:;
+        {
+            t13 = 2;
+            return t13;
+        }
+        L11:;
+        t14 = 0;
+        return t14;
+    }
+    L8:;
+    if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(226)))) goto L15;
+    if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 2, gs_file0, 48))) < (gs_i64)((text_g.len))))) goto L15;
+    t16 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 48);
+    uint8_t *t17 = text_g.data;
+    if (!((uint8_t)((uint8_t)((uint8_t)(t17[t16])) == (uint8_t)(128)))) goto L15;
+    {
+        t18 = gs_add_i64((gs_i64)(i_g), 2, gs_file0, 49);
+        uint8_t *t19 = text_g.data;
+        uint8_t s_g_3 = t19[t18];
+        if (!((uint8_t)((uint8_t)((uint8_t)(s_g_3)) >= (uint8_t)(144)))) goto L22;
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g_3)) <= (uint8_t)(149))) goto L21;
+        L22:;
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g_3)) == (uint8_t)(152))) goto L21;
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g_3)) == (uint8_t)(153))) goto L21;
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g_3)) == (uint8_t)(156))) goto L21;
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g_3)) == (uint8_t)(157))) goto L21;
+        if ((uint8_t)((uint8_t)((uint8_t)(s_g_3)) == (uint8_t)(162))) goto L21;
+        if (!((uint8_t)((uint8_t)((uint8_t)(s_g_3)) == (uint8_t)(166)))) goto L20;
+        L21:;
+        {
+            t23 = 3;
+            return t23;
+        }
+        L20:;
+    }
+    L15:;
+    t24 = 0;
+    return t24;
+    GS_UNREACHABLE(gs_file0, 36);
+    t25 = (gs_i64){0};
+    return t25;
+}
+
 static uint8_t plain_of_g(void *text_g_data, int64_t text_g_len, gs_rhdr *out_g_hdr, gs_stack *out_g_stk) {
     sl_u8 text_g; text_g.data = text_g_data; text_g.len = text_g_len;
     gs_rref out_g; out_g.hdr = out_g_hdr; out_g.stk = out_g_stk;
     gs_i64 i_g;
+    gs_i64 t15;
+    gs_i64 t17;
     gs_i64 t18;
+    gs_i64 t22;
     gs_i32 cp_g;
     gs_i32 cp_g_2;
     i_g = 0;
-    uint8_t *t38 = out_g.stk->top;
-    int64_t t39 = out_g.hdr->len;
+    uint8_t *t42 = out_g.stk->top;
+    int64_t t43 = out_g.hdr->len;
     for (;;) {
         if (!((uint8_t)((gs_i64)((gs_i64)(i_g)) < (gs_i64)((text_g.len))))) goto L0;
         uint8_t *t2 = text_g.data;
-        uint8_t c_g = t2[i_g];
+        uint8_t c_g = t2[GS_IDX((int64_t)(i_g), text_g.len, gs_file0, 63)];
         if ((uint8_t)((uint8_t)((uint8_t)(c_g)) < (uint8_t)(128))) {
             if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) >= (uint8_t)(65)))) goto L3;
             if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) <= (uint8_t)(90)))) goto L3;
             {
                 uint8_t t4 = gs_add_u8((uint8_t)(c_g), 32);
-                *(uint8_t *)t38 = t4;
-                t38 += 1;
-                t39++;
+                *(uint8_t *)t42 = t4;
+                t42 += 1;
+                t43++;
             }
             goto L5;
             L3:;
@@ -5319,140 +5450,151 @@ static uint8_t plain_of_g(void *text_g_data, int64_t text_g_len, gs_rhdr *out_g_
                 if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(58)))) goto L6;
                 L7:;
                 {
-                    *(uint8_t *)t38 = c_g;
-                    t38 += 1;
-                    t39++;
+                    *(uint8_t *)t42 = c_g;
+                    t42 += 1;
+                    t43++;
                 }
                 goto L13;
                 L6:;
                 {
                     uint8_t t14 = 32;
-                    *(uint8_t *)t38 = t14;
-                    t38 += 1;
-                    t39++;
+                    *(uint8_t *)t42 = t14;
+                    t42 += 1;
+                    t43++;
                 }
                 L13:;
             }
             L5:;
-            i_g = gs_add_i64(i_g, 1, gs_file0, 46);
+            i_g = gs_add_i64(i_g, 1, gs_file0, 72);
         } else {
-            if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(195)))) goto L16;
-            if ((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 1, gs_file0, 48))) < (gs_i64)((text_g.len)))) goto L15;
-            L16:;
-            {
-                uint8_t t17;
-                t17 = 0;
-                out_g.stk->top = t38;
-                out_g.hdr->len = t39;
-                return t17;
-            }
-            L15:;
-            t18 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 49);
-            uint8_t *t19 = text_g.data;
-            uint8_t second_g = t19[t18];
-            if (!((uint8_t)((uint8_t)((uint8_t)(second_g)) >= (uint8_t)(128)))) goto L21;
-            if ((uint8_t)((uint8_t)((uint8_t)(second_g)) <= (uint8_t)(191))) goto L20;
-            L21:;
-            {
-                uint8_t t22;
-                t22 = 0;
-                out_g.stk->top = t38;
-                out_g.hdr->len = t39;
-                return t22;
-            }
-            L20:;
-            cp_g = 64;
-            cp_g = gs_add_i32(cp_g, second_g, gs_file0, 52);
-            if (!((uint8_t)((gs_i32)((gs_i32)(cp_g)) >= (gs_i32)(192)))) goto L23;
-            if (!((uint8_t)((gs_i32)((gs_i32)(cp_g)) <= (gs_i32)(222)))) goto L23;
-            if (!((uint8_t)(!((gs_i32)((gs_i32)(cp_g)) == (gs_i32)(215))))) goto L23;
-            {
-                cp_g = gs_add_i32(cp_g, 32, gs_file0, 53);
-            }
-            L23:;
-            uint8_t letter_g;
-            cp_g_2 = cp_g;
-            {
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(224))) goto L26;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(225))) goto L26;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(226))) goto L26;
-                if (!((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(228)))) goto L25;
-                L26:;
+            t15 = spacing_g(text_g.data, text_g.len, i_g);
+            if ((uint8_t)((gs_i64)((gs_i64)(t15)) > (gs_i64)(0))) {
+                uint8_t t16 = 32;
+                *(uint8_t *)t42 = t16;
+                t42 += 1;
+                t43++;
+                t17 = i_g;
+                t18 = spacing_g(text_g.data, text_g.len, i_g);
+                i_g = gs_add_i64(t17, t18, gs_file0, 75);
+            } else {
+                if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(195)))) goto L20;
+                if ((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 1, gs_file0, 77))) < (gs_i64)((text_g.len)))) goto L19;
+                L20:;
                 {
-                    letter_g = 97;
-                    goto L24;
+                    uint8_t t21;
+                    t21 = 0;
+                    out_g.stk->top = t42;
+                    out_g.hdr->len = t43;
+                    return t21;
                 }
+                L19:;
+                t22 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 78);
+                uint8_t *t23 = text_g.data;
+                uint8_t second_g = t23[t22];
+                if (!((uint8_t)((uint8_t)((uint8_t)(second_g)) >= (uint8_t)(128)))) goto L25;
+                if ((uint8_t)((uint8_t)((uint8_t)(second_g)) <= (uint8_t)(191))) goto L24;
                 L25:;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(232))) goto L28;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(233))) goto L28;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(234))) goto L28;
-                if (!((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(235)))) goto L27;
-                L28:;
                 {
-                    letter_g = 101;
-                    goto L24;
+                    uint8_t t26;
+                    t26 = 0;
+                    out_g.stk->top = t42;
+                    out_g.hdr->len = t43;
+                    return t26;
+                }
+                L24:;
+                cp_g = 64;
+                cp_g = gs_add_i32(cp_g, second_g, gs_file0, 81);
+                if (!((uint8_t)((gs_i32)((gs_i32)(cp_g)) >= (gs_i32)(192)))) goto L27;
+                if (!((uint8_t)((gs_i32)((gs_i32)(cp_g)) <= (gs_i32)(222)))) goto L27;
+                if (!((uint8_t)(!((gs_i32)((gs_i32)(cp_g)) == (gs_i32)(215))))) goto L27;
+                {
+                    cp_g = gs_add_i32(cp_g, 32, gs_file0, 82);
                 }
                 L27:;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(236))) goto L30;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(237))) goto L30;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(238))) goto L30;
-                if (!((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(239)))) goto L29;
-                L30:;
+                uint8_t letter_g;
+                cp_g_2 = cp_g;
                 {
-                    letter_g = 105;
-                    goto L24;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(224))) goto L30;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(225))) goto L30;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(226))) goto L30;
+                    if (!((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(228)))) goto L29;
+                    L30:;
+                    {
+                        letter_g = 97;
+                        goto L28;
+                    }
+                    L29:;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(232))) goto L32;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(233))) goto L32;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(234))) goto L32;
+                    if (!((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(235)))) goto L31;
+                    L32:;
+                    {
+                        letter_g = 101;
+                        goto L28;
+                    }
+                    L31:;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(236))) goto L34;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(237))) goto L34;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(238))) goto L34;
+                    if (!((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(239)))) goto L33;
+                    L34:;
+                    {
+                        letter_g = 105;
+                        goto L28;
+                    }
+                    L33:;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(242))) goto L36;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(243))) goto L36;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(244))) goto L36;
+                    if (!((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(246)))) goto L35;
+                    L36:;
+                    {
+                        letter_g = 111;
+                        goto L28;
+                    }
+                    L35:;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(249))) goto L38;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(250))) goto L38;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(251))) goto L38;
+                    if (!((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(252)))) goto L37;
+                    L38:;
+                    {
+                        letter_g = 117;
+                        goto L28;
+                    }
+                    L37:;
+                    if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(241))) {
+                        letter_g = 110;
+                        goto L28;
+                    }
+                    letter_g = 0;
+                    goto L28;
                 }
-                L29:;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(242))) goto L32;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(243))) goto L32;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(244))) goto L32;
-                if (!((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(246)))) goto L31;
-                L32:;
-                {
-                    letter_g = 111;
-                    goto L24;
+                L28:;
+                if (!((uint8_t)(!((uint8_t)((uint8_t)(letter_g)) == (uint8_t)(0))))) {
+                    uint8_t t39;
+                    t39 = 0;
+                    out_g.stk->top = t42;
+                    out_g.hdr->len = t43;
+                    return t39;
                 }
-                L31:;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(249))) goto L34;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(250))) goto L34;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(251))) goto L34;
-                if (!((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(252)))) goto L33;
-                L34:;
-                {
-                    letter_g = 117;
-                    goto L24;
-                }
-                L33:;
-                if ((uint8_t)((gs_i32)((gs_i32)(cp_g_2)) == (gs_i32)(241))) {
-                    letter_g = 110;
-                    goto L24;
-                }
-                letter_g = 0;
-                goto L24;
+                *(uint8_t *)t42 = letter_g;
+                t42 += 1;
+                t43++;
+                i_g = gs_add_i64(i_g, 2, gs_file0, 86);
             }
-            L24:;
-            if (!((uint8_t)(!((uint8_t)((uint8_t)(letter_g)) == (uint8_t)(0))))) {
-                uint8_t t35;
-                t35 = 0;
-                out_g.stk->top = t38;
-                out_g.hdr->len = t39;
-                return t35;
-            }
-            *(uint8_t *)t38 = letter_g;
-            t38 += 1;
-            t39++;
-            i_g = gs_add_i64(i_g, 2, gs_file0, 57);
         }
     }
     L0:;
-    out_g.stk->top = t38;
-    out_g.hdr->len = t39;
-    uint8_t t36;
-    t36 = 1;
-    return t36;
-    GS_UNREACHABLE(gs_file0, 34);
-    uint8_t t37 = {0};
-    return t37;
+    out_g.stk->top = t42;
+    out_g.hdr->len = t43;
+    uint8_t t40;
+    t40 = 1;
+    return t40;
+    GS_UNREACHABLE(gs_file0, 60);
+    uint8_t t41 = {0};
+    return t41;
 }
 
 static void words_of_g(void *plain_g_data, int64_t plain_g_len, gs_rhdr *out_g_hdr, gs_stack *out_g_stk) {
@@ -5476,7 +5618,7 @@ static void words_of_g(void *plain_g_data, int64_t plain_g_len, gs_rhdr *out_g_h
             if (!((uint8_t)((gs_i64)((gs_i64)(i_g)) < (gs_i64)((plain_g.len))))) goto L2;
             uint8_t *t4 = plain_g.data;
             if (!((uint8_t)((uint8_t)((uint8_t)(t4[i_g])) == (uint8_t)(32)))) goto L2;
-            i_g = gs_add_i64(i_g, 1, gs_file0, 67);
+            i_g = gs_add_i64(i_g, 1, gs_file0, 96);
         }
         L2:;
         start_g = i_g;
@@ -5484,14 +5626,14 @@ static void words_of_g(void *plain_g_data, int64_t plain_g_len, gs_rhdr *out_g_h
             if (!((uint8_t)((gs_i64)((gs_i64)(i_g)) < (gs_i64)((plain_g.len))))) goto L5;
             uint8_t *t7 = plain_g.data;
             if (!((uint8_t)(!((uint8_t)((uint8_t)(t7[i_g])) == (uint8_t)(32))))) goto L5;
-            i_g = gs_add_i64(i_g, 1, gs_file0, 69);
+            i_g = gs_add_i64(i_g, 1, gs_file0, 98);
         }
         L5:;
         end_g = i_g;
         for (;;) {
             if (!((uint8_t)((gs_i64)((gs_i64)(start_g)) < (gs_i64)(end_g)))) goto L8;
             uint8_t *t10 = plain_g.data;
-            uint8_t c_g = t10[GS_IDX((int64_t)(start_g), plain_g.len, gs_file0, 71)];
+            uint8_t c_g = t10[GS_IDX((int64_t)(start_g), plain_g.len, gs_file0, 100)];
             {
                 uint8_t c_g_2 = c_g;
                 {
@@ -5507,15 +5649,15 @@ static void words_of_g(void *plain_g_data, int64_t plain_g_len, gs_rhdr *out_g_h
                 L15:;
             }
             uint8_t *t16 = plain_g.data;
-            if (!((uint8_t)(!((uint8_t)((uint8_t)(t16[GS_IDX((int64_t)(start_g), plain_g.len, gs_file0, 71)])) == (uint8_t)(45))))) goto L8;
-            start_g = gs_add_i64(start_g, 1, gs_file0, 71);
+            if (!((uint8_t)(!((uint8_t)((uint8_t)(t16[GS_IDX((int64_t)(start_g), plain_g.len, gs_file0, 100)])) == (uint8_t)(45))))) goto L8;
+            start_g = gs_add_i64(start_g, 1, gs_file0, 100);
         }
         L8:;
         for (;;) {
             if (!((uint8_t)((gs_i64)((gs_i64)(end_g)) > (gs_i64)(start_g)))) goto L17;
-            t19 = gs_sub_i64((gs_i64)(end_g), 1, gs_file0, 72);
+            t19 = gs_sub_i64((gs_i64)(end_g), 1, gs_file0, 101);
             uint8_t *t20 = plain_g.data;
-            uint8_t c_g_3 = t20[GS_IDX((int64_t)(t19), plain_g.len, gs_file0, 72)];
+            uint8_t c_g_3 = t20[GS_IDX((int64_t)(t19), plain_g.len, gs_file0, 101)];
             {
                 uint8_t c_g_4 = c_g_3;
                 {
@@ -5530,19 +5672,19 @@ static void words_of_g(void *plain_g_data, int64_t plain_g_len, gs_rhdr *out_g_h
                 if ((uint8_t)((uint8_t)((uint8_t)(c_g_3)) <= (uint8_t)(90))) goto L17;
                 L25:;
             }
-            t26 = gs_sub_i64((gs_i64)(end_g), 1, gs_file0, 72);
+            t26 = gs_sub_i64((gs_i64)(end_g), 1, gs_file0, 101);
             uint8_t *t27 = plain_g.data;
-            if (!((uint8_t)(!((uint8_t)((uint8_t)(t27[GS_IDX((int64_t)(t26), plain_g.len, gs_file0, 72)])) == (uint8_t)(45))))) goto L17;
-            end_g = gs_sub_i64(end_g, 1, gs_file0, 72);
+            if (!((uint8_t)(!((uint8_t)((uint8_t)(t27[GS_IDX((int64_t)(t26), plain_g.len, gs_file0, 101)])) == (uint8_t)(45))))) goto L17;
+            end_g = gs_sub_i64(end_g, 1, gs_file0, 101);
         }
         L17:;
         if (!((uint8_t)((gs_i64)((gs_i64)(start_g)) < (gs_i64)(end_g)))) goto L28;
         uint8_t *t29 = plain_g.data;
-        if (!((uint8_t)((uint8_t)((uint8_t)(t29[GS_IDX((int64_t)(start_g), plain_g.len, gs_file0, 74)])) == (uint8_t)(45)))) goto L28;
-        if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(start_g), 1, gs_file0, 74))) < (gs_i64)(end_g)))) goto L30;
-        t31 = gs_add_i64((gs_i64)(start_g), 1, gs_file0, 74);
+        if (!((uint8_t)((uint8_t)((uint8_t)(t29[GS_IDX((int64_t)(start_g), plain_g.len, gs_file0, 103)])) == (uint8_t)(45)))) goto L28;
+        if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(start_g), 1, gs_file0, 103))) < (gs_i64)(end_g)))) goto L30;
+        t31 = gs_add_i64((gs_i64)(start_g), 1, gs_file0, 103);
         uint8_t *t32 = plain_g.data;
-        uint8_t c_g_5 = t32[GS_IDX((int64_t)(t31), plain_g.len, gs_file0, 74)];
+        uint8_t c_g_5 = t32[GS_IDX((int64_t)(t31), plain_g.len, gs_file0, 103)];
         {
             if (!((uint8_t)((uint8_t)((uint8_t)(c_g_5)) >= (uint8_t)(48)))) goto L34;
             if ((uint8_t)((uint8_t)((uint8_t)(c_g_5)) <= (uint8_t)(57))) goto L28;
@@ -5553,23 +5695,23 @@ static void words_of_g(void *plain_g_data, int64_t plain_g_len, gs_rhdr *out_g_h
             for (;;) {
                 if (!((uint8_t)((gs_i64)((gs_i64)(start_g)) < (gs_i64)(end_g)))) goto L35;
                 uint8_t *t37 = plain_g.data;
-                if (!((uint8_t)((uint8_t)((uint8_t)(t37[GS_IDX((int64_t)(start_g), plain_g.len, gs_file0, 75)])) == (uint8_t)(45)))) goto L35;
-                start_g = gs_add_i64(start_g, 1, gs_file0, 75);
+                if (!((uint8_t)((uint8_t)((uint8_t)(t37[GS_IDX((int64_t)(start_g), plain_g.len, gs_file0, 104)])) == (uint8_t)(45)))) goto L35;
+                start_g = gs_add_i64(start_g, 1, gs_file0, 104);
             }
             L35:;
             for (;;) {
                 if (!((uint8_t)((gs_i64)((gs_i64)(end_g)) > (gs_i64)(start_g)))) goto L38;
-                t40 = gs_sub_i64((gs_i64)(end_g), 1, gs_file0, 76);
+                t40 = gs_sub_i64((gs_i64)(end_g), 1, gs_file0, 105);
                 uint8_t *t41 = plain_g.data;
-                if (!((uint8_t)((uint8_t)((uint8_t)(t41[GS_IDX((int64_t)(t40), plain_g.len, gs_file0, 76)])) == (uint8_t)(45)))) goto L38;
-                end_g = gs_sub_i64(end_g, 1, gs_file0, 76);
+                if (!((uint8_t)((uint8_t)((uint8_t)(t41[GS_IDX((int64_t)(t40), plain_g.len, gs_file0, 105)])) == (uint8_t)(45)))) goto L38;
+                end_g = gs_sub_i64(end_g, 1, gs_file0, 105);
             }
             L38:;
         }
         L28:;
         if ((uint8_t)((gs_i64)((gs_i64)(start_g)) < (gs_i64)(end_g))) {
-            t42.at_g = (gs_i32)GS_RANGE((int64_t)(start_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 79);
-            t42.len_g = (gs_i32)GS_RANGE((int64_t)(gs_sub_i64((gs_i64)(end_g), start_g, gs_file0, 79)), (-2147483647 - 1), 2147483647, "i32", gs_file0, 79);
+            t42.at_g = (gs_i32)GS_RANGE((int64_t)(start_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 108);
+            t42.len_g = (gs_i32)GS_RANGE((int64_t)(gs_sub_i64((gs_i64)(end_g), start_g, gs_file0, 108)), (-2147483647 - 1), 2147483647, "i32", gs_file0, 108);
             t43 = t42;
             uint64_t t44;
             GS_MEMCPY(&t44, &t43, 8);
@@ -5601,15 +5743,15 @@ static uint8_t same_words_g(void *pa_g_data, int64_t pa_g_len, void *sa_g_data, 
     t0 = (sb_g.len);
     for (gs_i64 k_g = 0; k_g < t0; k_g++) {
         plain_g = pa_g;
-        t4 = gs_add_i64((gs_i64)(from_g), k_g, gs_file0, 137);
+        t4 = gs_add_i64((gs_i64)(from_g), k_g, gs_file0, 166);
         Span_g *t5 = sa_g.data;
         span_g = t5[t4];
         {
             uint8_t *t7 = plain_g.data;
             int64_t t8 = plain_g.len;
             int64_t t9 = span_g.at_g;
-            int64_t t10 = gs_add_i32((gs_i32)(span_g.at_g), span_g.len_g, gs_file0, 85);
-            if (t9 < 0 || t10 < t9 || t10 > t8) gs_abort(GS_E_SLICE, gs_file0, 85);
+            int64_t t10 = gs_add_i32((gs_i32)(span_g.at_g), span_g.len_g, gs_file0, 114);
+            if (t9 < 0 || t10 < t9 || t10 > t8) gs_abort(GS_E_SLICE, gs_file0, 114);
             t3.data = t7 + t9; t3.len = t10 - t9;
             goto L6;
         }
@@ -5622,8 +5764,8 @@ static uint8_t same_words_g(void *pa_g_data, int64_t pa_g_len, void *sa_g_data, 
             uint8_t *t15 = plain_g_2.data;
             int64_t t16 = plain_g_2.len;
             int64_t t17 = span_g_2.at_g;
-            int64_t t18 = gs_add_i32((gs_i32)(span_g_2.at_g), span_g_2.len_g, gs_file0, 85);
-            if (t17 < 0 || t18 < t17 || t18 > t16) gs_abort(GS_E_SLICE, gs_file0, 85);
+            int64_t t18 = gs_add_i32((gs_i32)(span_g_2.at_g), span_g_2.len_g, gs_file0, 114);
+            if (t17 < 0 || t18 < t17 || t18 > t16) gs_abort(GS_E_SLICE, gs_file0, 114);
             t12.data = t15 + t17; t12.len = t18 - t17;
             goto L14;
         }
@@ -5641,7 +5783,7 @@ static uint8_t same_words_g(void *pa_g_data, int64_t pa_g_len, void *sa_g_data, 
     uint8_t t21;
     t21 = 1;
     return t21;
-    GS_UNREACHABLE(gs_file0, 135);
+    GS_UNREACHABLE(gs_file0, 164);
     uint8_t t22 = {0};
     return t22;
 }
@@ -5662,11 +5804,11 @@ static uint8_t carries_code_g(void *text_g_data, int64_t text_g_len) {
         }
         L2:;
         if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(96)))) goto L5;
-        if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 2, gs_file0, 130))) < (gs_i64)((text_g.len))))) goto L5;
-        t6 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 130);
+        if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 2, gs_file0, 159))) < (gs_i64)((text_g.len))))) goto L5;
+        t6 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 159);
         uint8_t *t7 = text_g.data;
         if (!((uint8_t)((uint8_t)((uint8_t)(t7[t6])) == (uint8_t)(96)))) goto L5;
-        t8 = gs_add_i64((gs_i64)(i_g), 2, gs_file0, 130);
+        t8 = gs_add_i64((gs_i64)(i_g), 2, gs_file0, 159);
         uint8_t *t9 = text_g.data;
         if (!((uint8_t)((uint8_t)((uint8_t)(t9[t8])) == (uint8_t)(96)))) goto L5;
         {
@@ -5679,7 +5821,7 @@ static uint8_t carries_code_g(void *text_g_data, int64_t text_g_len) {
     uint8_t t11;
     t11 = 0;
     return t11;
-    GS_UNREACHABLE(gs_file0, 127);
+    GS_UNREACHABLE(gs_file0, 156);
     uint8_t t12 = {0};
     return t12;
 }
@@ -5721,8 +5863,8 @@ static uint8_t final_number_g(void *plain_g_data, int64_t plain_g_len, void *spa
             uint8_t *t7 = plain_g_2.data;
             int64_t t8 = plain_g_2.len;
             int64_t t9 = span_g.at_g;
-            int64_t t10 = gs_add_i32((gs_i32)(span_g.at_g), span_g.len_g, gs_file0, 85);
-            if (t9 < 0 || t10 < t9 || t10 > t8) gs_abort(GS_E_SLICE, gs_file0, 85);
+            int64_t t10 = gs_add_i32((gs_i32)(span_g.at_g), span_g.len_g, gs_file0, 114);
+            if (t9 < 0 || t10 < t9 || t10 > t8) gs_abort(GS_E_SLICE, gs_file0, 114);
             text_g.data = t7 + t9; text_g.len = t10 - t9;
             goto L6;
         }
@@ -5745,7 +5887,7 @@ static uint8_t final_number_g(void *plain_g_data, int64_t plain_g_len, void *spa
                 if (!((uint8_t)(!((uint8_t)((uint8_t)(t16[point_g])) == (uint8_t)(46))))) goto L14;
                 uint8_t *t17 = text_g.data;
                 if (!((uint8_t)(!((uint8_t)((uint8_t)(t17[point_g])) == (uint8_t)(44))))) goto L14;
-                point_g = gs_add_i64(point_g, 1, gs_file0, 95);
+                point_g = gs_add_i64(point_g, 1, gs_file0, 124);
             }
             L14:;
             if (!((uint8_t)((gs_i64)((gs_i64)(point_g)) > (gs_i64)(from_g)))) {
@@ -5770,7 +5912,7 @@ static uint8_t final_number_g(void *plain_g_data, int64_t plain_g_len, void *spa
             }
             fraction_from_g = point_g;
             if ((uint8_t)((gs_i64)((gs_i64)(point_g)) < (gs_i64)((text_g.len)))) {
-                fraction_from_g = gs_add_i64((gs_i64)(point_g), 1, gs_file0, 99);
+                fraction_from_g = gs_add_i64((gs_i64)(point_g), 1, gs_file0, 128);
             }
             t26 = fraction_from_g;
             t27 = (text_g.len);
@@ -5792,17 +5934,17 @@ static uint8_t final_number_g(void *plain_g_data, int64_t plain_g_len, void *spa
             for (;;) {
                 if (!((uint8_t)((gs_i64)((gs_i64)(whole_from_g)) < (gs_i64)(point_g)))) goto L34;
                 uint8_t *t36 = text_g.data;
-                if (!((uint8_t)((uint8_t)((uint8_t)(t36[GS_IDX((int64_t)(whole_from_g), text_g.len, gs_file0, 102)])) == (uint8_t)(48)))) goto L34;
-                whole_from_g = gs_add_i64(whole_from_g, 1, gs_file0, 102);
+                if (!((uint8_t)((uint8_t)((uint8_t)(t36[GS_IDX((int64_t)(whole_from_g), text_g.len, gs_file0, 131)])) == (uint8_t)(48)))) goto L34;
+                whole_from_g = gs_add_i64(whole_from_g, 1, gs_file0, 131);
             }
             L34:;
             fraction_to_g = (text_g.len);
             for (;;) {
                 if (!((uint8_t)((gs_i64)((gs_i64)(fraction_to_g)) > (gs_i64)(fraction_from_g)))) goto L37;
-                t39 = gs_sub_i64((gs_i64)(fraction_to_g), 1, gs_file0, 104);
+                t39 = gs_sub_i64((gs_i64)(fraction_to_g), 1, gs_file0, 133);
                 uint8_t *t40 = text_g.data;
                 if (!((uint8_t)((uint8_t)((uint8_t)(t40[t39])) == (uint8_t)(48)))) goto L37;
-                fraction_to_g = gs_sub_i64(fraction_to_g, 1, gs_file0, 104);
+                fraction_to_g = gs_sub_i64(fraction_to_g, 1, gs_file0, 133);
             }
             L37:;
             uint8_t no_whole_g = (uint8_t)((gs_i64)((gs_i64)(whole_from_g)) == (gs_i64)(point_g));
@@ -5828,7 +5970,7 @@ static uint8_t final_number_g(void *plain_g_data, int64_t plain_g_len, void *spa
                 int64_t t46 = text_g.len;
                 int64_t t47 = whole_from_g;
                 int64_t t48 = point_g;
-                if (t47 < 0 || t48 < t47 || t48 > t46) gs_abort(GS_E_SLICE, gs_file0, 108);
+                if (t47 < 0 || t48 < t47 || t48 > t46) gs_abort(GS_E_SLICE, gs_file0, 137);
                 t49.data = t45 + t47; t49.len = t48 - t47;
                 t50 = t49;
                 int64_t t51 = t50.len;
@@ -5845,7 +5987,7 @@ static uint8_t final_number_g(void *plain_g_data, int64_t plain_g_len, void *spa
                 int64_t t54 = text_g.len;
                 int64_t t55 = fraction_from_g;
                 int64_t t56 = fraction_to_g;
-                if (t55 < 0 || t56 < t55 || t56 > t54) gs_abort(GS_E_SLICE, gs_file0, 111);
+                if (t55 < 0 || t56 < t55 || t56 > t54) gs_abort(GS_E_SLICE, gs_file0, 140);
                 t57.data = t53 + t55; t57.len = t56 - t55;
                 t58 = t57;
                 int64_t t59 = t58.len;
@@ -5870,7 +6012,7 @@ static uint8_t final_number_g(void *plain_g_data, int64_t plain_g_len, void *spa
     uint8_t t61;
     t61 = 0;
     return t61;
-    GS_UNREACHABLE(gs_file0, 117);
+    GS_UNREACHABLE(gs_file0, 146);
     uint8_t t62 = {0};
     return t62;
 }
@@ -5881,15 +6023,15 @@ static gs_i32 same_answer_g(void *a_g_data, int64_t a_g_len, void *b_g_data, int
     gs_i32 t0;
     gs_i32 t1;
     gs_i32 t2;
-    t1 = same_g(a_g.data, a_g.len, b_g.data, b_g.len, gs_sp + 0);
+    t1 = same_g_22(a_g.data, a_g.len, b_g.data, b_g.len, gs_sp + 0);
     t0 = t1;
     return t0;
-    GS_UNREACHABLE(gs_file0, 176);
+    GS_UNREACHABLE(gs_file0, 205);
     t2 = (gs_i32){0};
     return t2;
 }
 
-static gs_i32 same_g(void *a_g_data, int64_t a_g_len, void *b_g_data, int64_t b_g_len, int64_t gs_sp) {
+static gs_i32 same_g_22(void *a_g_data, int64_t a_g_len, void *b_g_data, int64_t b_g_len, int64_t gs_sp) {
     sl_u8 a_g; a_g.data = a_g_data; a_g.len = a_g_len;
     sl_u8 b_g; b_g.data = b_g_data; b_g.len = b_g_len;
     gs_rhdr pa_g;
@@ -6125,7 +6267,7 @@ static gs_i32 same_g(void *a_g_data, int64_t a_g_len, void *b_g_data, int64_t b_
             return t87;
         }
         L86:;
-        t88 = gs_add_i64((gs_i64)(gs_sub_i64((gs_i64)(((sb_g.len))), ((sa_g.len)), gs_file0, 164)), 1, gs_file0, 164);
+        t88 = gs_add_i64((gs_i64)(gs_sub_i64((gs_i64)(((sb_g.len))), ((sa_g.len)), gs_file0, 193)), 1, gs_file0, 193);
         for (gs_i64 at_g = 0; at_g < t88; at_g++) {
             uint8_t *t92 = (pb_g.base);
             int64_t t93 = (pb_g.len);
@@ -6152,15 +6294,15 @@ static gs_i32 same_g(void *a_g_data, int64_t a_g_len, void *b_g_data, int64_t b_
                 t109 = (sb_g_2.len);
                 for (gs_i64 k_g = 0; k_g < t109; k_g++) {
                     plain_g = pa_g_2;
-                    t113 = gs_add_i64((gs_i64)(from_g), k_g, gs_file0, 137);
+                    t113 = gs_add_i64((gs_i64)(from_g), k_g, gs_file0, 166);
                     Span_g *t114 = sa_g_2.data;
-                    span_g = t114[GS_IDX((int64_t)(t113), sa_g_2.len, gs_file0, 137)];
+                    span_g = t114[GS_IDX((int64_t)(t113), sa_g_2.len, gs_file0, 166)];
                     {
                         uint8_t *t116 = plain_g.data;
                         int64_t t117 = plain_g.len;
                         int64_t t118 = span_g.at_g;
-                        int64_t t119 = gs_add_i32((gs_i32)(span_g.at_g), span_g.len_g, gs_file0, 85);
-                        if (t118 < 0 || t119 < t118 || t119 > t117) gs_abort(GS_E_SLICE, gs_file0, 85);
+                        int64_t t119 = gs_add_i32((gs_i32)(span_g.at_g), span_g.len_g, gs_file0, 114);
+                        if (t118 < 0 || t119 < t118 || t119 > t117) gs_abort(GS_E_SLICE, gs_file0, 114);
                         t112.data = t116 + t118; t112.len = t119 - t118;
                         goto L115;
                     }
@@ -6173,8 +6315,8 @@ static gs_i32 same_g(void *a_g_data, int64_t a_g_len, void *b_g_data, int64_t b_
                         uint8_t *t124 = plain_g_2.data;
                         int64_t t125 = plain_g_2.len;
                         int64_t t126 = span_g_2.at_g;
-                        int64_t t127 = gs_add_i32((gs_i32)(span_g_2.at_g), span_g_2.len_g, gs_file0, 85);
-                        if (t126 < 0 || t127 < t126 || t127 > t125) gs_abort(GS_E_SLICE, gs_file0, 85);
+                        int64_t t127 = gs_add_i32((gs_i32)(span_g_2.at_g), span_g_2.len_g, gs_file0, 114);
+                        if (t126 < 0 || t127 < t126 || t127 > t125) gs_abort(GS_E_SLICE, gs_file0, 114);
                         t121.data = t124 + t126; t121.len = t127 - t126;
                         goto L123;
                     }
@@ -6213,7 +6355,7 @@ static gs_i32 same_g(void *a_g_data, int64_t a_g_len, void *b_g_data, int64_t b_
             return t131;
         }
         L130:;
-        t132 = gs_add_i64((gs_i64)(gs_sub_i64((gs_i64)(((sa_g.len))), ((sb_g.len)), gs_file0, 169)), 1, gs_file0, 169);
+        t132 = gs_add_i64((gs_i64)(gs_sub_i64((gs_i64)(((sa_g.len))), ((sb_g.len)), gs_file0, 198)), 1, gs_file0, 198);
         for (gs_i64 at_g_2 = 0; at_g_2 < t132; at_g_2++) {
             uint8_t *t136 = (pa_g.base);
             int64_t t137 = (pa_g.len);
@@ -6240,15 +6382,15 @@ static gs_i32 same_g(void *a_g_data, int64_t a_g_len, void *b_g_data, int64_t b_
                 t153 = (sb_g_3.len);
                 for (gs_i64 k_g_2 = 0; k_g_2 < t153; k_g_2++) {
                     plain_g_3 = pa_g_3;
-                    t157 = gs_add_i64((gs_i64)(from_g_2), k_g_2, gs_file0, 137);
+                    t157 = gs_add_i64((gs_i64)(from_g_2), k_g_2, gs_file0, 166);
                     Span_g *t158 = sa_g_3.data;
-                    span_g_3 = t158[GS_IDX((int64_t)(t157), sa_g_3.len, gs_file0, 137)];
+                    span_g_3 = t158[GS_IDX((int64_t)(t157), sa_g_3.len, gs_file0, 166)];
                     {
                         uint8_t *t160 = plain_g_3.data;
                         int64_t t161 = plain_g_3.len;
                         int64_t t162 = span_g_3.at_g;
-                        int64_t t163 = gs_add_i32((gs_i32)(span_g_3.at_g), span_g_3.len_g, gs_file0, 85);
-                        if (t162 < 0 || t163 < t162 || t163 > t161) gs_abort(GS_E_SLICE, gs_file0, 85);
+                        int64_t t163 = gs_add_i32((gs_i32)(span_g_3.at_g), span_g_3.len_g, gs_file0, 114);
+                        if (t162 < 0 || t163 < t162 || t163 > t161) gs_abort(GS_E_SLICE, gs_file0, 114);
                         t156.data = t160 + t162; t156.len = t163 - t162;
                         goto L159;
                     }
@@ -6261,8 +6403,8 @@ static gs_i32 same_g(void *a_g_data, int64_t a_g_len, void *b_g_data, int64_t b_
                         uint8_t *t168 = plain_g_4.data;
                         int64_t t169 = plain_g_4.len;
                         int64_t t170 = span_g_4.at_g;
-                        int64_t t171 = gs_add_i32((gs_i32)(span_g_4.at_g), span_g_4.len_g, gs_file0, 85);
-                        if (t170 < 0 || t171 < t170 || t171 > t169) gs_abort(GS_E_SLICE, gs_file0, 85);
+                        int64_t t171 = gs_add_i32((gs_i32)(span_g_4.at_g), span_g_4.len_g, gs_file0, 114);
+                        if (t170 < 0 || t171 < t170 || t171 > t169) gs_abort(GS_E_SLICE, gs_file0, 114);
                         t165.data = t168 + t170; t165.len = t171 - t170;
                         goto L167;
                     }
@@ -6298,7 +6440,421 @@ static gs_i32 same_g(void *a_g_data, int64_t a_g_len, void *b_g_data, int64_t b_
     return t174;
     GS(gs_sp + 3)->top = sb_g.base;
     GS(gs_sp + 2)->top = sa_g.base;
-    GS_UNREACHABLE(gs_file0, 143);
+    GS_UNREACHABLE(gs_file0, 172);
+    t175 = (gs_i32){0};
+    return t175;
+}
+
+static gs_i32 same_g_26(void *a_g_data, int64_t a_g_len, void *b_g_data, int64_t b_g_len, int64_t gs_sp) {
+    sl_u8 a_g; a_g.data = a_g_data; a_g.len = a_g_len;
+    sl_u8 b_g; b_g.data = b_g_data; b_g.len = b_g_len;
+    gs_rhdr pa_g;
+    gs_rhdr pb_g;
+    gs_rref t2;
+    gs_rref t4;
+    gs_i32 t6;
+    gs_rhdr sa_g;
+    gs_rhdr sb_g;
+    sl_u8 t11;
+    gs_rref t12;
+    sl_u8 t17;
+    gs_rref t18;
+    gs_i32 t21;
+    sl_u8 t27;
+    sl_Span_g t32;
+    sl_u8 t37;
+    sl_Span_g t42;
+    gs_i32 t44;
+    gs_rhdr na_g;
+    gs_rhdr nb_g;
+    sl_u8 t53;
+    sl_Span_g t58;
+    gs_rref t59;
+    sl_u8 t65;
+    sl_Span_g t70;
+    gs_rref t71;
+    sl_u8 t77;
+    sl_u8 t82;
+    gs_i32 t84;
+    gs_i32 t85;
+    gs_i32 t87;
+    gs_i64 t88;
+    sl_u8 pa_g_2;
+    sl_Span_g sa_g_2;
+    gs_i64 from_g;
+    sl_u8 pb_g_2;
+    sl_Span_g sb_g_2;
+    gs_i64 t109;
+    sl_u8 t112;
+    sl_u8 plain_g;
+    gs_i64 t113;
+    Span_g span_g;
+    sl_u8 t120;
+    sl_u8 t121;
+    sl_u8 plain_g_2;
+    Span_g span_g_2;
+    gs_i32 t129;
+    gs_i32 t131;
+    gs_i64 t132;
+    sl_u8 pa_g_3;
+    sl_Span_g sa_g_3;
+    gs_i64 from_g_2;
+    sl_u8 pb_g_3;
+    sl_Span_g sb_g_3;
+    gs_i64 t153;
+    sl_u8 t156;
+    sl_u8 plain_g_3;
+    gs_i64 t157;
+    Span_g span_g_3;
+    sl_u8 t164;
+    sl_u8 t165;
+    sl_u8 plain_g_4;
+    Span_g span_g_4;
+    gs_i32 t173;
+    gs_i32 t174;
+    gs_i32 t175;
+    pa_g.base = GS(gs_sp + 0)->top; pa_g.len = 0;
+    pa_g.len = 0;
+    pb_g.base = GS(gs_sp + 1)->top; pb_g.len = 0;
+    pb_g.len = 0;
+    t2.hdr = (gs_rhdr *)&pa_g; t2.stk = GS(gs_sp + 0);
+    uint8_t t3 = plain_of_g(a_g.data, a_g.len, t2.hdr, t2.stk);
+    if (!(t3)) goto L1;
+    t4.hdr = (gs_rhdr *)&pb_g; t4.stk = GS(gs_sp + 1);
+    uint8_t t5 = plain_of_g(b_g.data, b_g.len, t4.hdr, t4.stk);
+    if (t5) goto L0;
+    L1:;
+    {
+        t6 = -1;
+        GS(gs_sp + 1)->top = pb_g.base;
+        GS(gs_sp + 0)->top = pa_g.base;
+        return t6;
+    }
+    L0:;
+    sa_g.base = GS(gs_sp + 2)->top; sa_g.len = 0;
+    sa_g.len = 0;
+    sb_g.base = GS(gs_sp + 3)->top; sb_g.len = 0;
+    sb_g.len = 0;
+    uint8_t *t7 = (pa_g.base);
+    int64_t t8 = (pa_g.len);
+    int64_t t9 = 0;
+    int64_t t10 = t8;
+    t11.data = (uint8_t *)(t7) + t9; t11.len = t10 - t9;
+    t12.hdr = (gs_rhdr *)&sa_g; t12.stk = GS(gs_sp + 2);
+    words_of_g(t11.data, t11.len, t12.hdr, t12.stk);
+    uint8_t *t13 = (pb_g.base);
+    int64_t t14 = (pb_g.len);
+    int64_t t15 = 0;
+    int64_t t16 = t14;
+    t17.data = (uint8_t *)(t13) + t15; t17.len = t16 - t15;
+    t18.hdr = (gs_rhdr *)&sb_g; t18.stk = GS(gs_sp + 3);
+    words_of_g(t17.data, t17.len, t18.hdr, t18.stk);
+    if ((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) == (gs_i64)(0))) goto L20;
+    if (!((uint8_t)((gs_i64)((gs_i64)(((sb_g.len)))) == (gs_i64)(0)))) goto L19;
+    L20:;
+    {
+        t21 = 0;
+        GS(gs_sp + 3)->top = sb_g.base;
+        GS(gs_sp + 2)->top = sa_g.base;
+        GS(gs_sp + 1)->top = pb_g.base;
+        GS(gs_sp + 0)->top = pa_g.base;
+        return t21;
+    }
+    L19:;
+    if (!((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) == (gs_i64)(((sb_g.len)))))) goto L22;
+    uint8_t *t23 = (pa_g.base);
+    int64_t t24 = (pa_g.len);
+    int64_t t25 = 0;
+    int64_t t26 = t24;
+    t27.data = (uint8_t *)(t23) + t25; t27.len = t26 - t25;
+    uint8_t *t28 = (sa_g.base);
+    int64_t t29 = (sa_g.len);
+    int64_t t30 = 0;
+    int64_t t31 = t29;
+    t32.data = (Span_g *)(t28) + t30; t32.len = t31 - t30;
+    uint8_t *t33 = (pb_g.base);
+    int64_t t34 = (pb_g.len);
+    int64_t t35 = 0;
+    int64_t t36 = t34;
+    t37.data = (uint8_t *)(t33) + t35; t37.len = t36 - t35;
+    uint8_t *t38 = (sb_g.base);
+    int64_t t39 = (sb_g.len);
+    int64_t t40 = 0;
+    int64_t t41 = t39;
+    t42.data = (Span_g *)(t38) + t40; t42.len = t41 - t40;
+    uint8_t t43 = same_words_g(t27.data, t27.len, t32.data, t32.len, 0, t37.data, t37.len, t42.data, t42.len);
+    if (!(t43)) goto L22;
+    {
+        t44 = 1;
+        GS(gs_sp + 3)->top = sb_g.base;
+        GS(gs_sp + 2)->top = sa_g.base;
+        GS(gs_sp + 1)->top = pb_g.base;
+        GS(gs_sp + 0)->top = pa_g.base;
+        return t44;
+    }
+    L22:;
+    if (!((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) <= (gs_i64)(40)))) goto L45;
+    if (!((uint8_t)((gs_i64)((gs_i64)(((sb_g.len)))) <= (gs_i64)(40)))) goto L45;
+    uint8_t t46 = carries_code_g(a_g.data, a_g.len);
+    if (t46) goto L45;
+    uint8_t t47 = carries_code_g(b_g.data, b_g.len);
+    if (t47) goto L45;
+    {
+        na_g.base = GS(gs_sp + 4)->top; na_g.len = 0;
+        na_g.len = 0;
+        nb_g.base = GS(gs_sp + 5)->top; nb_g.len = 0;
+        nb_g.len = 0;
+        uint8_t *t49 = (pa_g.base);
+        int64_t t50 = (pa_g.len);
+        int64_t t51 = 0;
+        int64_t t52 = t50;
+        t53.data = (uint8_t *)(t49) + t51; t53.len = t52 - t51;
+        uint8_t *t54 = (sa_g.base);
+        int64_t t55 = (sa_g.len);
+        int64_t t56 = 0;
+        int64_t t57 = t55;
+        t58.data = (Span_g *)(t54) + t56; t58.len = t57 - t56;
+        t59.hdr = (gs_rhdr *)&na_g; t59.stk = GS(gs_sp + 4);
+        uint8_t t60 = final_number_g(t53.data, t53.len, t58.data, t58.len, t59.hdr, t59.stk);
+        if (!(t60)) goto L48;
+        uint8_t *t61 = (pb_g.base);
+        int64_t t62 = (pb_g.len);
+        int64_t t63 = 0;
+        int64_t t64 = t62;
+        t65.data = (uint8_t *)(t61) + t63; t65.len = t64 - t63;
+        uint8_t *t66 = (sb_g.base);
+        int64_t t67 = (sb_g.len);
+        int64_t t68 = 0;
+        int64_t t69 = t67;
+        t70.data = (Span_g *)(t66) + t68; t70.len = t69 - t68;
+        t71.hdr = (gs_rhdr *)&nb_g; t71.stk = GS(gs_sp + 5);
+        uint8_t t72 = final_number_g(t65.data, t65.len, t70.data, t70.len, t71.hdr, t71.stk);
+        if (!(t72)) goto L48;
+        {
+            uint8_t *t73 = (na_g.base);
+            int64_t t74 = (na_g.len);
+            int64_t t75 = 0;
+            int64_t t76 = t74;
+            t77.data = (uint8_t *)(t73) + t75; t77.len = t76 - t75;
+            uint8_t *t78 = (nb_g.base);
+            int64_t t79 = (nb_g.len);
+            int64_t t80 = 0;
+            int64_t t81 = t79;
+            t82.data = (uint8_t *)(t78) + t80; t82.len = t81 - t80;
+            uint8_t t83 = t77.len == t82.len;
+            if (t83) {
+                t83 = gs_memeq(t77.data, t82.data, (size_t)((t77.len) * 1));
+            }
+            if (t83) {
+                t84 = 1;
+                GS(gs_sp + 5)->top = nb_g.base;
+                GS(gs_sp + 4)->top = na_g.base;
+                GS(gs_sp + 3)->top = sb_g.base;
+                GS(gs_sp + 2)->top = sa_g.base;
+                GS(gs_sp + 1)->top = pb_g.base;
+                GS(gs_sp + 0)->top = pa_g.base;
+                return t84;
+            }
+            t85 = 0;
+            GS(gs_sp + 5)->top = nb_g.base;
+            GS(gs_sp + 4)->top = na_g.base;
+            GS(gs_sp + 3)->top = sb_g.base;
+            GS(gs_sp + 2)->top = sa_g.base;
+            GS(gs_sp + 1)->top = pb_g.base;
+            GS(gs_sp + 0)->top = pa_g.base;
+            return t85;
+        }
+        L48:;
+        GS(gs_sp + 5)->top = nb_g.base;
+        GS(gs_sp + 4)->top = na_g.base;
+    }
+    L45:;
+    if ((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) <= (gs_i64)(((sb_g.len))))) {
+        if (!((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) == (gs_i64)(1)))) goto L86;
+        if (!((uint8_t)((gs_i64)((gs_i64)(((sb_g.len)))) > (gs_i64)(8)))) goto L86;
+        {
+            t87 = 0;
+            GS(gs_sp + 3)->top = sb_g.base;
+            GS(gs_sp + 2)->top = sa_g.base;
+            GS(gs_sp + 1)->top = pb_g.base;
+            GS(gs_sp + 0)->top = pa_g.base;
+            return t87;
+        }
+        L86:;
+        t88 = gs_add_i64((gs_i64)(gs_sub_i64((gs_i64)(((sb_g.len))), ((sa_g.len)), gs_file0, 193)), 1, gs_file0, 193);
+        for (gs_i64 at_g = 0; at_g < t88; at_g++) {
+            uint8_t *t92 = (pb_g.base);
+            int64_t t93 = (pb_g.len);
+            int64_t t94 = 0;
+            int64_t t95 = t93;
+            pa_g_2.data = (uint8_t *)(t92) + t94; pa_g_2.len = t95 - t94;
+            uint8_t *t96 = (sb_g.base);
+            int64_t t97 = (sb_g.len);
+            int64_t t98 = 0;
+            int64_t t99 = t97;
+            sa_g_2.data = (Span_g *)(t96) + t98; sa_g_2.len = t99 - t98;
+            from_g = at_g;
+            uint8_t *t100 = (pa_g.base);
+            int64_t t101 = (pa_g.len);
+            int64_t t102 = 0;
+            int64_t t103 = t101;
+            pb_g_2.data = (uint8_t *)(t100) + t102; pb_g_2.len = t103 - t102;
+            uint8_t *t104 = (sa_g.base);
+            int64_t t105 = (sa_g.len);
+            int64_t t106 = 0;
+            int64_t t107 = t105;
+            sb_g_2.data = (Span_g *)(t104) + t106; sb_g_2.len = t107 - t106;
+            {
+                t109 = (sb_g_2.len);
+                for (gs_i64 k_g = 0; k_g < t109; k_g++) {
+                    plain_g = pa_g_2;
+                    t113 = gs_add_i64((gs_i64)(from_g), k_g, gs_file0, 166);
+                    Span_g *t114 = sa_g_2.data;
+                    span_g = t114[GS_IDX((int64_t)(t113), sa_g_2.len, gs_file0, 166)];
+                    {
+                        uint8_t *t116 = plain_g.data;
+                        int64_t t117 = plain_g.len;
+                        int64_t t118 = span_g.at_g;
+                        int64_t t119 = gs_add_i32((gs_i32)(span_g.at_g), span_g.len_g, gs_file0, 114);
+                        if (t118 < 0 || t119 < t118 || t119 > t117) gs_abort(GS_E_SLICE, gs_file0, 114);
+                        t112.data = t116 + t118; t112.len = t119 - t118;
+                        goto L115;
+                    }
+                    L115:;
+                    t120 = t112;
+                    plain_g_2 = pb_g_2;
+                    Span_g *t122 = sb_g_2.data;
+                    span_g_2 = t122[k_g];
+                    {
+                        uint8_t *t124 = plain_g_2.data;
+                        int64_t t125 = plain_g_2.len;
+                        int64_t t126 = span_g_2.at_g;
+                        int64_t t127 = gs_add_i32((gs_i32)(span_g_2.at_g), span_g_2.len_g, gs_file0, 114);
+                        if (t126 < 0 || t127 < t126 || t127 > t125) gs_abort(GS_E_SLICE, gs_file0, 114);
+                        t121.data = t124 + t126; t121.len = t127 - t126;
+                        goto L123;
+                    }
+                    L123:;
+                    uint8_t t128 = t120.len == t121.len;
+                    if (t128) {
+                        t128 = gs_memeq(t120.data, t121.data, (size_t)((t120.len) * 1));
+                    }
+                    if (!(t128)) {
+                        goto L91;
+                        goto L108;
+                    }
+                }
+                goto L108;
+            }
+            L108:;
+            {
+                t129 = 1;
+                GS(gs_sp + 3)->top = sb_g.base;
+                GS(gs_sp + 2)->top = sa_g.base;
+                GS(gs_sp + 1)->top = pb_g.base;
+                GS(gs_sp + 0)->top = pa_g.base;
+                return t129;
+            }
+            L91:;
+        }
+    } else {
+        if (!((uint8_t)((gs_i64)((gs_i64)(((sb_g.len)))) == (gs_i64)(1)))) goto L130;
+        if (!((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) > (gs_i64)(8)))) goto L130;
+        {
+            t131 = 0;
+            GS(gs_sp + 3)->top = sb_g.base;
+            GS(gs_sp + 2)->top = sa_g.base;
+            GS(gs_sp + 1)->top = pb_g.base;
+            GS(gs_sp + 0)->top = pa_g.base;
+            return t131;
+        }
+        L130:;
+        t132 = gs_add_i64((gs_i64)(gs_sub_i64((gs_i64)(((sa_g.len))), ((sb_g.len)), gs_file0, 198)), 1, gs_file0, 198);
+        for (gs_i64 at_g_2 = 0; at_g_2 < t132; at_g_2++) {
+            uint8_t *t136 = (pa_g.base);
+            int64_t t137 = (pa_g.len);
+            int64_t t138 = 0;
+            int64_t t139 = t137;
+            pa_g_3.data = (uint8_t *)(t136) + t138; pa_g_3.len = t139 - t138;
+            uint8_t *t140 = (sa_g.base);
+            int64_t t141 = (sa_g.len);
+            int64_t t142 = 0;
+            int64_t t143 = t141;
+            sa_g_3.data = (Span_g *)(t140) + t142; sa_g_3.len = t143 - t142;
+            from_g_2 = at_g_2;
+            uint8_t *t144 = (pb_g.base);
+            int64_t t145 = (pb_g.len);
+            int64_t t146 = 0;
+            int64_t t147 = t145;
+            pb_g_3.data = (uint8_t *)(t144) + t146; pb_g_3.len = t147 - t146;
+            uint8_t *t148 = (sb_g.base);
+            int64_t t149 = (sb_g.len);
+            int64_t t150 = 0;
+            int64_t t151 = t149;
+            sb_g_3.data = (Span_g *)(t148) + t150; sb_g_3.len = t151 - t150;
+            {
+                t153 = (sb_g_3.len);
+                for (gs_i64 k_g_2 = 0; k_g_2 < t153; k_g_2++) {
+                    plain_g_3 = pa_g_3;
+                    t157 = gs_add_i64((gs_i64)(from_g_2), k_g_2, gs_file0, 166);
+                    Span_g *t158 = sa_g_3.data;
+                    span_g_3 = t158[GS_IDX((int64_t)(t157), sa_g_3.len, gs_file0, 166)];
+                    {
+                        uint8_t *t160 = plain_g_3.data;
+                        int64_t t161 = plain_g_3.len;
+                        int64_t t162 = span_g_3.at_g;
+                        int64_t t163 = gs_add_i32((gs_i32)(span_g_3.at_g), span_g_3.len_g, gs_file0, 114);
+                        if (t162 < 0 || t163 < t162 || t163 > t161) gs_abort(GS_E_SLICE, gs_file0, 114);
+                        t156.data = t160 + t162; t156.len = t163 - t162;
+                        goto L159;
+                    }
+                    L159:;
+                    t164 = t156;
+                    plain_g_4 = pb_g_3;
+                    Span_g *t166 = sb_g_3.data;
+                    span_g_4 = t166[k_g_2];
+                    {
+                        uint8_t *t168 = plain_g_4.data;
+                        int64_t t169 = plain_g_4.len;
+                        int64_t t170 = span_g_4.at_g;
+                        int64_t t171 = gs_add_i32((gs_i32)(span_g_4.at_g), span_g_4.len_g, gs_file0, 114);
+                        if (t170 < 0 || t171 < t170 || t171 > t169) gs_abort(GS_E_SLICE, gs_file0, 114);
+                        t165.data = t168 + t170; t165.len = t171 - t170;
+                        goto L167;
+                    }
+                    L167:;
+                    uint8_t t172 = t164.len == t165.len;
+                    if (t172) {
+                        t172 = gs_memeq(t164.data, t165.data, (size_t)((t164.len) * 1));
+                    }
+                    if (!(t172)) {
+                        goto L135;
+                        goto L152;
+                    }
+                }
+                goto L152;
+            }
+            L152:;
+            {
+                t173 = 1;
+                GS(gs_sp + 3)->top = sb_g.base;
+                GS(gs_sp + 2)->top = sa_g.base;
+                GS(gs_sp + 1)->top = pb_g.base;
+                GS(gs_sp + 0)->top = pa_g.base;
+                return t173;
+            }
+            L135:;
+        }
+    }
+    t174 = 0;
+    GS(gs_sp + 3)->top = sb_g.base;
+    GS(gs_sp + 2)->top = sa_g.base;
+    GS(gs_sp + 1)->top = pb_g.base;
+    GS(gs_sp + 0)->top = pa_g.base;
+    return t174;
+    GS(gs_sp + 3)->top = sb_g.base;
+    GS(gs_sp + 2)->top = sa_g.base;
+    GS_UNREACHABLE(gs_file0, 172);
     t175 = (gs_i32){0};
     return t175;
 }
@@ -6308,6 +6864,9 @@ static gs_i32 agreement_g(void *texts_g_data, int64_t texts_g_len, void *ends_g_
     sl_i32 ends_g; ends_g.data = ends_g_data; ends_g.len = ends_g_len;
     sl_i32 groups_g; groups_g.data = groups_g_data; groups_g.len = groups_g_len;
     gs_i32 t0;
+    sl_u8 texts_g_2;
+    sl_i32 ends_g_2;
+    sl_i32 groups_g_2;
     gs_rhdr first_g;
     gs_i64 from_g;
     gs_i32 end_g;
@@ -6315,648 +6874,1348 @@ static gs_i32 agreement_g(void *texts_g_data, int64_t texts_g_len, void *ends_g_
     gs_i32 empty_g;
     sl_u8 text_g_2;
     gs_rhdr plain_g;
-    gs_rref t8;
+    gs_rref t9;
     gs_rhdr spans_g;
-    sl_u8 t14;
-    gs_rref t15;
-    gs_i32 t16;
+    sl_u8 t15;
+    gs_rref t16;
     gs_i32 joined_g;
     gs_i32 representative_g;
     gs_i64 start_g;
     gs_i32 t19;
     gs_i32 verdict_g;
-    sl_u8 a_g;
-    sl_u8 b_g;
-    gs_rhdr pa_g;
-    gs_rhdr pb_g;
-    gs_rref t29;
-    gs_rref t31;
-    gs_rhdr sa_g;
-    gs_rhdr sb_g;
-    sl_u8 t37;
-    gs_rref t38;
-    sl_u8 t43;
-    gs_rref t44;
-    sl_u8 pa_g_2;
-    sl_Span_g sa_g_2;
-    sl_u8 pb_g_2;
-    sl_Span_g sb_g_2;
-    gs_i64 t65;
-    sl_u8 t68;
-    sl_u8 plain_g_2;
-    gs_i64 t69;
-    Span_g span_g;
-    sl_u8 t76;
-    sl_u8 t77;
-    sl_u8 plain_g_3;
-    Span_g span_g_2;
-    sl_u8 text_g_3;
-    gs_i64 t92;
-    gs_i64 t94;
-    sl_u8 text_g_4;
-    gs_i64 t102;
-    gs_i64 t104;
-    gs_rhdr na_g;
-    gs_rhdr nb_g;
-    sl_u8 t111;
-    sl_Span_g t116;
-    gs_rref t117;
-    sl_u8 t123;
-    sl_Span_g t128;
-    gs_rref t129;
-    sl_u8 t135;
-    sl_u8 t140;
-    gs_i64 t143;
-    sl_u8 pa_g_3;
-    sl_Span_g sa_g_3;
-    gs_i64 from_g_2;
-    sl_u8 pb_g_3;
-    sl_Span_g sb_g_3;
-    gs_i64 t164;
-    sl_u8 t167;
-    sl_u8 plain_g_4;
-    gs_i64 t168;
-    Span_g span_g_3;
-    sl_u8 t175;
-    sl_u8 t176;
-    sl_u8 plain_g_5;
-    Span_g span_g_4;
-    gs_i64 t185;
-    sl_u8 pa_g_4;
-    sl_Span_g sa_g_4;
-    gs_i64 from_g_3;
-    sl_u8 pb_g_4;
-    sl_Span_g sb_g_4;
-    gs_i64 t206;
-    sl_u8 t209;
-    sl_u8 plain_g_6;
-    gs_i64 t210;
-    Span_g span_g_5;
-    sl_u8 t217;
-    sl_u8 t218;
-    sl_u8 plain_g_7;
-    Span_g span_g_6;
-    gs_i32 t226;
-    gs_i32 t227;
-    gs_i32 t229;
-    gs_i32 t230;
-    if (!((uint8_t)((gs_i64)((gs_i64)((groups_g.len))) == (gs_i64)((ends_g.len))))) {
+    sl_u8 t26;
+    gs_i32 t27;
+    gs_i32 t28;
+    gs_i32 t30;
+    texts_g_2 = texts_g;
+    ends_g_2 = ends_g;
+    groups_g_2 = groups_g;
+    {
+        if (!((uint8_t)((gs_i64)((gs_i64)((groups_g_2.len))) == (gs_i64)((ends_g_2.len))))) {
+            t0 = -1;
+            goto L1;
+        }
+        first_g.base = GS(gs_sp + 0)->top; first_g.len = 0;
+        first_g.len = 0;
+        from_g = 0;
+        uint8_t *t31 = GS(gs_sp + 0)->top;
+        for (int64_t position_g = 0; position_g < (ends_g_2.len); position_g++) {
+            end_g = ends_g_2.data[position_g];
+            uint8_t *t4 = texts_g_2.data;
+            int64_t t5 = texts_g_2.len;
+            int64_t t6 = from_g;
+            int64_t t7 = end_g;
+            if (t6 < 0 || t7 < t6 || t7 > t5) gs_abort(GS_E_SLICE, gs_file0, 230);
+            text_g.data = t4 + t6; text_g.len = t7 - t6;
+            text_g_2 = text_g;
+            {
+                plain_g.base = GS(gs_sp + 1)->top; plain_g.len = 0;
+                plain_g.len = 0;
+                t9.hdr = (gs_rhdr *)&plain_g; t9.stk = GS(gs_sp + 1);
+                uint8_t t10 = plain_of_g(text_g_2.data, text_g_2.len, t9.hdr, t9.stk);
+                if (!(t10)) {
+                    empty_g = -1;
+                    GS(gs_sp + 1)->top = plain_g.base;
+                    goto L8;
+                }
+                spans_g.base = GS(gs_sp + 2)->top; spans_g.len = 0;
+                spans_g.len = 0;
+                uint8_t *t11 = (plain_g.base);
+                int64_t t12 = (plain_g.len);
+                int64_t t13 = 0;
+                int64_t t14 = t12;
+                t15.data = (uint8_t *)(t11) + t13; t15.len = t14 - t13;
+                t16.hdr = (gs_rhdr *)&spans_g; t16.stk = GS(gs_sp + 2);
+                words_of_g(t15.data, t15.len, t16.hdr, t16.stk);
+                if ((uint8_t)((gs_i64)((gs_i64)(((spans_g.len)))) == (gs_i64)(0))) {
+                    empty_g = 1;
+                    GS(gs_sp + 2)->top = spans_g.base;
+                    GS(gs_sp + 1)->top = plain_g.base;
+                    goto L8;
+                }
+                empty_g = 0;
+                GS(gs_sp + 2)->top = spans_g.base;
+                GS(gs_sp + 1)->top = plain_g.base;
+                goto L8;
+                GS(gs_sp + 2)->top = spans_g.base;
+                GS(gs_sp + 1)->top = plain_g.base;
+            }
+            L8:;
+            if (!((uint8_t)((gs_i32)((gs_i32)(empty_g)) >= (gs_i32)(0)))) {
+                t0 = -1;
+                t31 = first_g.base;
+                GS(gs_sp + 0)->top = t31;
+                goto L1;
+            }
+            joined_g = -1;
+            if ((uint8_t)((gs_i32)((gs_i32)(empty_g)) == (gs_i32)(0))) {
+                for (int64_t group_g = 0; group_g < ((first_g.len)); group_g++) {
+                    representative_g = (*(gs_i32 *)(((first_g.base)) + group_g * 4));
+                    start_g = 0;
+                    if ((uint8_t)((gs_i32)((gs_i32)(representative_g)) > (gs_i32)(0))) {
+                        t19 = gs_sub_i32((gs_i32)(representative_g), 1, gs_file0, 237);
+                        gs_i32 *t20 = ends_g_2.data;
+                        start_g = t20[GS_IDX((int64_t)(t19), ends_g_2.len, gs_file0, 237)];
+                    }
+                    uint8_t *t21 = texts_g_2.data;
+                    int64_t t22 = texts_g_2.len;
+                    int64_t t23 = start_g;
+                    gs_i32 *t25 = ends_g_2.data;
+                    int64_t t24 = t25[GS_IDX((int64_t)(representative_g), ends_g_2.len, gs_file0, 238)];
+                    if (t23 < 0 || t24 < t23 || t24 > t22) gs_abort(GS_E_SLICE, gs_file0, 238);
+                    t26.data = t21 + t23; t26.len = t24 - t23;
+                    t27 = same_g_26(t26.data, t26.len, text_g.data, text_g.len, gs_sp + 1);
+                    verdict_g = t27;
+                    if (!((uint8_t)((gs_i32)((gs_i32)(verdict_g)) >= (gs_i32)(0)))) {
+                        t0 = -1;
+                        t31 = first_g.base;
+                        GS(gs_sp + 0)->top = t31;
+                        goto L1;
+                    }
+                    if ((uint8_t)((gs_i32)((gs_i32)(verdict_g)) == (gs_i32)(1))) {
+                        joined_g = (gs_i32)GS_RANGE((int64_t)(group_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 240);
+                        goto L17;
+                    }
+                }
+                L17:;
+                if ((uint8_t)((gs_i32)((gs_i32)(joined_g)) < (gs_i32)(0))) {
+                    joined_g = (gs_i32)GS_RANGE((int64_t)(((first_g.len))), (-2147483647 - 1), 2147483647, "i32", gs_file0, 243);
+                    t28 = (gs_i32)GS_RANGE((int64_t)(position_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 244);
+                    *(gs_i32 *)t31 = t28;
+                    t31 += 4;
+                    first_g.len++;
+                }
+            }
+            gs_i32 *t29 = groups_g_2.data;
+            t29[position_g] = joined_g;
+            from_g = end_g;
+        }
+        GS(gs_sp + 0)->top = t31;
+        t0 = (gs_i32)GS_RANGE((int64_t)(((first_g.len))), (-2147483647 - 1), 2147483647, "i32", gs_file0, 250);
+        GS(gs_sp + 0)->top = first_g.base;
+        goto L1;
+        GS(gs_sp + 0)->top = first_g.base;
+    }
+    L1:;
+    return t0;
+    GS_UNREACHABLE(gs_file0, 253);
+    t30 = (gs_i32){0};
+    return t30;
+}
+
+static gs_i32 judge_g(void *texts_g_data, int64_t texts_g_len, void *ends_g_data, int64_t ends_g_len, void *families_g_data, int64_t families_g_len, void *counts_g_data, int64_t counts_g_len, gs_i32 waiting_g, void *out_g_data, int64_t out_g_len, int64_t gs_sp) {
+    sl_u8 texts_g; texts_g.data = texts_g_data; texts_g.len = texts_g_len;
+    sl_i32 ends_g; ends_g.data = ends_g_data; ends_g.len = ends_g_len;
+    sl_i32 families_g; families_g.data = families_g_data; families_g.len = families_g_len;
+    sl_i32 counts_g; counts_g.data = counts_g_data; counts_g.len = counts_g_len;
+    sl_i32 out_g; out_g.data = out_g_data; out_g.len = out_g_len;
+    gs_i64 n_g;
+    gs_i32 t2;
+    gs_rhdr groups_g;
+    gs_i64 t3;
+    gs_i32 t6;
+    gs_i32 count_g;
+    sl_u8 texts_g_2;
+    sl_i32 ends_g_2;
+    sl_i32 groups_g_2;
+    gs_rhdr first_g;
+    gs_i64 from_g;
+    gs_i32 end_g;
+    sl_u8 text_g;
+    gs_i32 empty_g;
+    sl_u8 text_g_2;
+    gs_rhdr plain_g;
+    gs_rref t19;
+    gs_rhdr spans_g;
+    sl_u8 t25;
+    gs_rref t26;
+    gs_i32 joined_g;
+    gs_i32 representative_g;
+    gs_i64 start_g;
+    gs_i32 t29;
+    gs_i32 verdict_g;
+    sl_u8 t36;
+    gs_i32 t37;
+    gs_i32 t38;
+    gs_i32 t40;
+    gs_i32 best_g;
+    gs_i32 best_at_g;
+    gs_i32 second_g;
+    gs_i32 t41;
+    gs_i32 behind_g;
+    gs_i32 group_g_2;
+    sl_i32 groups_g_3;
+    sl_i32 families_g_2;
+    sl_i32 counts_g_2;
+    gs_rhdr seen_g;
+    gs_i32 g_g_2;
+    gs_i32 family_g;
+    gs_i32 t59;
+    gs_i32 settled_g;
+    gs_i32 decided_g;
+    gs_i32 all_g;
+    sl_i32 t66;
+    gs_i32 t67;
+    gs_i32 g_g_3;
+    gs_i64 t74;
+    gs_i32 t76;
+    gs_i32 t77;
+    n_g = (ends_g.len);
+    if (!((uint8_t)((gs_i64)((gs_i64)((families_g.len))) == (gs_i64)(n_g)))) goto L1;
+    if (!((uint8_t)((gs_i64)((gs_i64)((counts_g.len))) == (gs_i64)(n_g)))) goto L1;
+    if ((uint8_t)((gs_i64)((gs_i64)((out_g.len))) == (gs_i64)(gs_add_i64((gs_i64)(n_g), 3, gs_file0, 290)))) goto L0;
+    L1:;
+    {
+        t2 = -1;
+        return t2;
+    }
+    L0:;
+    groups_g.base = GS(gs_sp + 0)->top; groups_g.len = 0;
+    groups_g.len = 0;
+    t3 = n_g;
+    uint8_t *t78 = GS(gs_sp + 0)->top;
+    for (gs_i64 k_g = 0; k_g < t3; k_g++) {
+        t6 = -1;
+        *(gs_i32 *)t78 = t6;
+        t78 += 4;
+        groups_g.len++;
+    }
+    GS(gs_sp + 0)->top = t78;
+    texts_g_2 = texts_g;
+    ends_g_2 = ends_g;
+    uint8_t *t7 = (groups_g.base);
+    int64_t t8 = (groups_g.len);
+    int64_t t9 = 0;
+    int64_t t10 = t8;
+    groups_g_2.data = (gs_i32 *)(t7) + t9; groups_g_2.len = t10 - t9;
+    {
+        if (!((uint8_t)((gs_i64)((gs_i64)((groups_g_2.len))) == (gs_i64)((ends_g_2.len))))) {
+            count_g = -1;
+            goto L11;
+        }
+        first_g.base = GS(gs_sp + 1)->top; first_g.len = 0;
+        first_g.len = 0;
+        from_g = 0;
+        uint8_t *t79 = GS(gs_sp + 1)->top;
+        for (int64_t position_g = 0; position_g < (ends_g_2.len); position_g++) {
+            end_g = ends_g_2.data[position_g];
+            uint8_t *t14 = texts_g_2.data;
+            int64_t t15 = texts_g_2.len;
+            int64_t t16 = from_g;
+            int64_t t17 = end_g;
+            if (t16 < 0 || t17 < t16 || t17 > t15) gs_abort(GS_E_SLICE, gs_file0, 230);
+            text_g.data = t14 + t16; text_g.len = t17 - t16;
+            text_g_2 = text_g;
+            {
+                plain_g.base = GS(gs_sp + 2)->top; plain_g.len = 0;
+                plain_g.len = 0;
+                t19.hdr = (gs_rhdr *)&plain_g; t19.stk = GS(gs_sp + 2);
+                uint8_t t20 = plain_of_g(text_g_2.data, text_g_2.len, t19.hdr, t19.stk);
+                if (!(t20)) {
+                    empty_g = -1;
+                    GS(gs_sp + 2)->top = plain_g.base;
+                    goto L18;
+                }
+                spans_g.base = GS(gs_sp + 3)->top; spans_g.len = 0;
+                spans_g.len = 0;
+                uint8_t *t21 = (plain_g.base);
+                int64_t t22 = (plain_g.len);
+                int64_t t23 = 0;
+                int64_t t24 = t22;
+                t25.data = (uint8_t *)(t21) + t23; t25.len = t24 - t23;
+                t26.hdr = (gs_rhdr *)&spans_g; t26.stk = GS(gs_sp + 3);
+                words_of_g(t25.data, t25.len, t26.hdr, t26.stk);
+                if ((uint8_t)((gs_i64)((gs_i64)(((spans_g.len)))) == (gs_i64)(0))) {
+                    empty_g = 1;
+                    GS(gs_sp + 3)->top = spans_g.base;
+                    GS(gs_sp + 2)->top = plain_g.base;
+                    goto L18;
+                }
+                empty_g = 0;
+                GS(gs_sp + 3)->top = spans_g.base;
+                GS(gs_sp + 2)->top = plain_g.base;
+                goto L18;
+                GS(gs_sp + 3)->top = spans_g.base;
+                GS(gs_sp + 2)->top = plain_g.base;
+            }
+            L18:;
+            if (!((uint8_t)((gs_i32)((gs_i32)(empty_g)) >= (gs_i32)(0)))) {
+                count_g = -1;
+                t79 = first_g.base;
+                GS(gs_sp + 1)->top = t79;
+                goto L11;
+            }
+            joined_g = -1;
+            if ((uint8_t)((gs_i32)((gs_i32)(empty_g)) == (gs_i32)(0))) {
+                for (int64_t group_g = 0; group_g < ((first_g.len)); group_g++) {
+                    representative_g = (*(gs_i32 *)(((first_g.base)) + group_g * 4));
+                    start_g = 0;
+                    if ((uint8_t)((gs_i32)((gs_i32)(representative_g)) > (gs_i32)(0))) {
+                        t29 = gs_sub_i32((gs_i32)(representative_g), 1, gs_file0, 237);
+                        gs_i32 *t30 = ends_g_2.data;
+                        start_g = t30[GS_IDX((int64_t)(t29), ends_g_2.len, gs_file0, 237)];
+                    }
+                    uint8_t *t31 = texts_g_2.data;
+                    int64_t t32 = texts_g_2.len;
+                    int64_t t33 = start_g;
+                    gs_i32 *t35 = ends_g_2.data;
+                    int64_t t34 = t35[GS_IDX((int64_t)(representative_g), ends_g_2.len, gs_file0, 238)];
+                    if (t33 < 0 || t34 < t33 || t34 > t32) gs_abort(GS_E_SLICE, gs_file0, 238);
+                    t36.data = t31 + t33; t36.len = t34 - t33;
+                    t37 = same_g_26(t36.data, t36.len, text_g.data, text_g.len, gs_sp + 2);
+                    verdict_g = t37;
+                    if (!((uint8_t)((gs_i32)((gs_i32)(verdict_g)) >= (gs_i32)(0)))) {
+                        count_g = -1;
+                        t79 = first_g.base;
+                        GS(gs_sp + 1)->top = t79;
+                        goto L11;
+                    }
+                    if ((uint8_t)((gs_i32)((gs_i32)(verdict_g)) == (gs_i32)(1))) {
+                        joined_g = (gs_i32)GS_RANGE((int64_t)(group_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 240);
+                        goto L27;
+                    }
+                }
+                L27:;
+                if ((uint8_t)((gs_i32)((gs_i32)(joined_g)) < (gs_i32)(0))) {
+                    joined_g = (gs_i32)GS_RANGE((int64_t)(((first_g.len))), (-2147483647 - 1), 2147483647, "i32", gs_file0, 243);
+                    t38 = (gs_i32)GS_RANGE((int64_t)(position_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 244);
+                    *(gs_i32 *)t79 = t38;
+                    t79 += 4;
+                    first_g.len++;
+                }
+            }
+            gs_i32 *t39 = groups_g_2.data;
+            t39[position_g] = joined_g;
+            from_g = end_g;
+        }
+        GS(gs_sp + 1)->top = t79;
+        count_g = (gs_i32)GS_RANGE((int64_t)(((first_g.len))), (-2147483647 - 1), 2147483647, "i32", gs_file0, 250);
+        GS(gs_sp + 1)->top = first_g.base;
+        goto L11;
+        GS(gs_sp + 1)->top = first_g.base;
+    }
+    L11:;
+    if (!((uint8_t)((gs_i32)((gs_i32)(count_g)) >= (gs_i32)(0)))) {
+        t40 = -1;
+        GS(gs_sp + 0)->top = groups_g.base;
+        return t40;
+    }
+    best_g = 0;
+    best_at_g = -1;
+    second_g = 0;
+    t41 = count_g;
+    for (gs_i32 g_g = 0; g_g < t41; g_g++) {
+        group_g_2 = g_g;
+        uint8_t *t44 = (groups_g.base);
+        int64_t t45 = (groups_g.len);
+        int64_t t46 = 0;
+        int64_t t47 = t45;
+        groups_g_3.data = (gs_i32 *)(t44) + t46; groups_g_3.len = t47 - t46;
+        families_g_2 = families_g;
+        counts_g_2 = counts_g;
+        {
+            seen_g.base = GS(gs_sp + 1)->top; seen_g.len = 0;
+            seen_g.len = 0;
+            uint8_t *t80 = GS(gs_sp + 1)->top;
+            for (int64_t i_g = 0; i_g < (groups_g_3.len); i_g++) {
+                g_g_2 = groups_g_3.data[i_g];
+                if ((uint8_t)((gs_i32)((gs_i32)(group_g_2)) < (gs_i32)(0))) goto L52;
+                if (!((uint8_t)((gs_i32)((gs_i32)(g_g_2)) == (gs_i32)(group_g_2)))) goto L51;
+                L52:;
+                gs_i32 *t53 = counts_g_2.data;
+                if (!((uint8_t)(!((gs_i32)((gs_i32)(t53[i_g])) == (gs_i32)(0))))) goto L51;
+                {
+                    uint8_t known_g = 0;
+                    for (int64_t t54 = 0; t54 < ((seen_g.len)); t54++) {
+                        family_g = (*(gs_i32 *)(((seen_g.base)) + t54 * 4));
+                        gs_i32 *t57 = families_g_2.data;
+                        if ((uint8_t)((gs_i32)((gs_i32)(family_g)) == (gs_i32)(t57[i_g]))) {
+                            known_g = 1;
+                        }
+                    }
+                    if ((uint8_t)(!known_g)) {
+                        gs_i32 *t58 = families_g_2.data;
+                        t59 = t58[i_g];
+                        *(gs_i32 *)t80 = t59;
+                        t80 += 4;
+                        seen_g.len++;
+                    }
+                }
+                L51:;
+            }
+            GS(gs_sp + 1)->top = t80;
+            behind_g = (gs_i32)GS_RANGE((int64_t)(((seen_g.len))), (-2147483647 - 1), 2147483647, "i32", gs_file0, 270);
+            GS(gs_sp + 1)->top = seen_g.base;
+            goto L48;
+            GS(gs_sp + 1)->top = seen_g.base;
+        }
+        L48:;
+        if ((uint8_t)((gs_i32)((gs_i32)(behind_g)) > (gs_i32)(best_g))) {
+            second_g = best_g;
+            best_g = behind_g;
+            best_at_g = g_g;
+        } else {
+            if ((uint8_t)((gs_i32)((gs_i32)(behind_g)) > (gs_i32)(second_g))) {
+                second_g = behind_g;
+            }
+        }
+    }
+    settled_g = -1;
+    if (!((uint8_t)((gs_i32)((gs_i32)(count_g)) >= (gs_i32)(2)))) goto L60;
+    if (!((uint8_t)((gs_i32)((gs_i32)(best_g)) >= (gs_i32)(2)))) goto L60;
+    if (!((uint8_t)((gs_i32)((gs_i32)(second_g)) < (gs_i32)(best_g)))) goto L60;
+    {
+        settled_g = best_at_g;
+    }
+    L60:;
+    decided_g = 0;
+    if ((uint8_t)((gs_i32)((gs_i32)(waiting_g)) > (gs_i32)(0))) {
+        if ((uint8_t)((gs_i32)((gs_i32)(count_g)) >= (gs_i32)(2))) {
+            if (!((uint8_t)((gs_i32)((gs_i32)(best_g)) >= (gs_i32)(2)))) goto L61;
+            if (!((uint8_t)((gs_i32)((gs_i32)(best_g)) > (gs_i32)(gs_add_i32((gs_i32)(second_g), waiting_g, gs_file0, 313))))) goto L61;
+            {
+                decided_g = 1;
+            }
+            L61:;
+        } else {
+            uint8_t *t62 = (groups_g.base);
+            int64_t t63 = (groups_g.len);
+            int64_t t64 = 0;
+            int64_t t65 = t63;
+            t66.data = (gs_i32 *)(t62) + t64; t66.len = t65 - t64;
+            t67 = support_of_g(-1, t66.data, t66.len, families_g.data, families_g.len, counts_g.data, counts_g.len, gs_sp + 1);
+            all_g = t67;
+            if (!((uint8_t)((gs_i32)((gs_i32)(all_g)) >= (gs_i32)(2)))) goto L68;
+            if (!((uint8_t)((gs_i32)((gs_i32)(all_g)) > (gs_i32)(waiting_g)))) goto L68;
+            {
+                decided_g = 1;
+            }
+            L68:;
+        }
+    }
+    gs_i32 *t69 = out_g.data;
+    t69[0] = count_g;
+    gs_i32 *t70 = out_g.data;
+    t70[1] = settled_g;
+    gs_i32 *t71 = out_g.data;
+    t71[2] = decided_g;
+    for (int64_t i_g_2 = 0; i_g_2 < ((groups_g.len)); i_g_2++) {
+        g_g_3 = (*(gs_i32 *)(((groups_g.base)) + i_g_2 * 4));
+        t74 = gs_add_i64((gs_i64)(i_g_2), 3, gs_file0, 322);
+        gs_i32 *t75 = out_g.data;
+        t75[t74] = g_g_3;
+    }
+    t76 = 0;
+    GS(gs_sp + 0)->top = groups_g.base;
+    return t76;
+    GS(gs_sp + 0)->top = groups_g.base;
+    GS_UNREACHABLE(gs_file0, 287);
+    t77 = (gs_i32){0};
+    return t77;
+}
+
+static gs_i32 support_of_g(gs_i32 group_g, void *groups_g_data, int64_t groups_g_len, void *families_g_data, int64_t families_g_len, void *counts_g_data, int64_t counts_g_len, int64_t gs_sp) {
+    sl_i32 groups_g; groups_g.data = groups_g_data; groups_g.len = groups_g_len;
+    sl_i32 families_g; families_g.data = families_g_data; families_g.len = families_g_len;
+    sl_i32 counts_g; counts_g.data = counts_g_data; counts_g.len = counts_g_len;
+    gs_rhdr seen_g;
+    gs_i32 g_g;
+    gs_i32 family_g;
+    gs_i32 t10;
+    gs_i32 t11;
+    gs_i32 t12;
+    seen_g.base = GS(gs_sp + 0)->top; seen_g.len = 0;
+    seen_g.len = 0;
+    uint8_t *t13 = GS(gs_sp + 0)->top;
+    for (int64_t i_g = 0; i_g < (groups_g.len); i_g++) {
+        g_g = groups_g.data[i_g];
+        if ((uint8_t)((gs_i32)((gs_i32)(group_g)) < (gs_i32)(0))) goto L3;
+        if (!((uint8_t)((gs_i32)((gs_i32)(g_g)) == (gs_i32)(group_g)))) goto L2;
+        L3:;
+        gs_i32 *t4 = counts_g.data;
+        if (!((uint8_t)(!((gs_i32)((gs_i32)(t4[i_g])) == (gs_i32)(0))))) goto L2;
+        {
+            uint8_t known_g = 0;
+            for (int64_t t5 = 0; t5 < ((seen_g.len)); t5++) {
+                family_g = (*(gs_i32 *)(((seen_g.base)) + t5 * 4));
+                gs_i32 *t8 = families_g.data;
+                if ((uint8_t)((gs_i32)((gs_i32)(family_g)) == (gs_i32)(t8[i_g]))) {
+                    known_g = 1;
+                }
+            }
+            if ((uint8_t)(!known_g)) {
+                gs_i32 *t9 = families_g.data;
+                t10 = t9[i_g];
+                *(gs_i32 *)t13 = t10;
+                t13 += 4;
+                seen_g.len++;
+            }
+        }
+        L2:;
+    }
+    GS(gs_sp + 0)->top = t13;
+    t11 = (gs_i32)GS_RANGE((int64_t)(((seen_g.len))), (-2147483647 - 1), 2147483647, "i32", gs_file0, 270);
+    GS(gs_sp + 0)->top = seen_g.base;
+    return t11;
+    GS_UNREACHABLE(gs_file0, 259);
+    t12 = (gs_i32){0};
+    return t12;
+}
+
+static gs_i32 shrugs_g(void *texts_g_data, int64_t texts_g_len, void *ends_g_data, int64_t ends_g_len, void *out_g_data, int64_t out_g_len, int64_t gs_sp) {
+    sl_u8 texts_g; texts_g.data = texts_g_data; texts_g.len = texts_g_len;
+    sl_i32 ends_g; ends_g.data = ends_g_data; ends_g.len = ends_g_len;
+    sl_i32 out_g; out_g.data = out_g_data; out_g.len = out_g_len;
+    gs_i32 t0;
+    gs_i64 from_g;
+    gs_i32 end_g;
+    gs_i32 verdict_g;
+    sl_u8 text_g;
+    gs_rhdr lower_g;
+    gs_i64 words_g;
+    gs_i64 i_g;
+    gs_i64 t21;
+    gs_i64 t23;
+    gs_i64 t28;
+    gs_i64 t30;
+    gs_i64 t34;
+    gs_i64 taken_g;
+    gs_i64 t35;
+    gs_i64 t36;
+    gs_i64 t39;
+    gs_i64 t44;
+    sl_u8 phrase_g;
+    gs_i64 t52;
+    sl_u8 xs_g;
+    sl_u8 sub_g;
+    gs_i64 i_g_2;
+    sl_u8 t67;
+    gs_i32 t69;
+    gs_i32 t71;
+    gs_i32 t72;
+    if (!((uint8_t)((gs_i64)((gs_i64)((out_g.len))) == (gs_i64)((ends_g.len))))) {
         t0 = -1;
         return t0;
     }
-    first_g.base = GS(gs_sp + 0)->top; first_g.len = 0;
-    first_g.len = 0;
     from_g = 0;
-    uint8_t *t231 = GS(gs_sp + 0)->top;
     for (int64_t position_g = 0; position_g < (ends_g.len); position_g++) {
         end_g = ends_g.data[position_g];
         uint8_t *t3 = texts_g.data;
         int64_t t4 = texts_g.len;
         int64_t t5 = from_g;
         int64_t t6 = end_g;
-        if (t5 < 0 || t6 < t5 || t6 > t4) gs_abort(GS_E_SLICE, gs_file0, 201);
+        if (t5 < 0 || t6 < t5 || t6 > t4) gs_abort(GS_E_SLICE, gs_file0, 419);
         text_g.data = t3 + t5; text_g.len = t6 - t5;
-        text_g_2 = text_g;
         {
-            plain_g.base = GS(gs_sp + 1)->top; plain_g.len = 0;
-            plain_g.len = 0;
-            t8.hdr = (gs_rhdr *)&plain_g; t8.stk = GS(gs_sp + 1);
-            uint8_t t9 = plain_of_g(text_g_2.data, text_g_2.len, t8.hdr, t8.stk);
-            if (!(t9)) {
-                empty_g = -1;
-                GS(gs_sp + 1)->top = plain_g.base;
-                goto L7;
-            }
-            spans_g.base = GS(gs_sp + 2)->top; spans_g.len = 0;
-            spans_g.len = 0;
-            uint8_t *t10 = (plain_g.base);
-            int64_t t11 = (plain_g.len);
-            int64_t t12 = 0;
-            int64_t t13 = t11;
-            t14.data = (uint8_t *)(t10) + t12; t14.len = t13 - t12;
-            t15.hdr = (gs_rhdr *)&spans_g; t15.stk = GS(gs_sp + 2);
-            words_of_g(t14.data, t14.len, t15.hdr, t15.stk);
-            if ((uint8_t)((gs_i64)((gs_i64)(((spans_g.len)))) == (gs_i64)(0))) {
-                empty_g = 1;
-                GS(gs_sp + 2)->top = spans_g.base;
-                GS(gs_sp + 1)->top = plain_g.base;
-                goto L7;
-            }
-            empty_g = 0;
-            GS(gs_sp + 2)->top = spans_g.base;
-            GS(gs_sp + 1)->top = plain_g.base;
-            goto L7;
-            GS(gs_sp + 2)->top = spans_g.base;
-            GS(gs_sp + 1)->top = plain_g.base;
-        }
-        L7:;
-        if (!((uint8_t)((gs_i32)((gs_i32)(empty_g)) >= (gs_i32)(0)))) {
-            t16 = -1;
-            t231 = first_g.base;
-            GS(gs_sp + 0)->top = t231;
-            return t16;
-        }
-        joined_g = -1;
-        if ((uint8_t)((gs_i32)((gs_i32)(empty_g)) == (gs_i32)(0))) {
-            for (int64_t group_g = 0; group_g < ((first_g.len)); group_g++) {
-                representative_g = (*(gs_i32 *)(((first_g.base)) + group_g * 4));
-                start_g = 0;
-                if ((uint8_t)((gs_i32)((gs_i32)(representative_g)) > (gs_i32)(0))) {
-                    t19 = gs_sub_i32((gs_i32)(representative_g), 1, gs_file0, 208);
-                    gs_i32 *t20 = ends_g.data;
-                    start_g = t20[GS_IDX((int64_t)(t19), ends_g.len, gs_file0, 208)];
-                }
-                uint8_t *t21 = texts_g.data;
-                int64_t t22 = texts_g.len;
-                int64_t t23 = start_g;
-                gs_i32 *t25 = ends_g.data;
-                int64_t t24 = t25[GS_IDX((int64_t)(representative_g), ends_g.len, gs_file0, 209)];
-                if (t23 < 0 || t24 < t23 || t24 > t22) gs_abort(GS_E_SLICE, gs_file0, 209);
-                a_g.data = t21 + t23; a_g.len = t24 - t23;
-                b_g = text_g;
-                {
-                    pa_g.base = GS(gs_sp + 1)->top; pa_g.len = 0;
-                    pa_g.len = 0;
-                    pb_g.base = GS(gs_sp + 2)->top; pb_g.len = 0;
-                    pb_g.len = 0;
-                    t29.hdr = (gs_rhdr *)&pa_g; t29.stk = GS(gs_sp + 1);
-                    uint8_t t30 = plain_of_g(a_g.data, a_g.len, t29.hdr, t29.stk);
-                    if (!(t30)) goto L28;
-                    t31.hdr = (gs_rhdr *)&pb_g; t31.stk = GS(gs_sp + 2);
-                    uint8_t t32 = plain_of_g(b_g.data, b_g.len, t31.hdr, t31.stk);
-                    if (t32) goto L27;
-                    L28:;
+            lower_g.base = GS(gs_sp + 0)->top; lower_g.len = 0;
+            lower_g.len = 0;
+            words_g = 0;
+            uint8_t inside_g = 0;
+            i_g = 0;
+            uint8_t *t73 = GS(gs_sp + 0)->top;
+            for (;;) {
+                if (!((uint8_t)((gs_i64)((gs_i64)(i_g)) < (gs_i64)((text_g.len))))) goto L8;
+                uint8_t *t10 = text_g.data;
+                uint8_t c_g = t10[GS_IDX((int64_t)(i_g), text_g.len, gs_file0, 369)];
+                if ((uint8_t)((uint8_t)((uint8_t)(c_g)) < (uint8_t)(128))) {
+                    uint8_t c_g_2 = c_g;
                     {
-                        verdict_g = -1;
-                        GS(gs_sp + 2)->top = pb_g.base;
-                        GS(gs_sp + 1)->top = pa_g.base;
-                        goto L26;
+                        if (!((uint8_t)((uint8_t)((uint8_t)(c_g_2)) >= (uint8_t)(48)))) goto L11;
+                        if (!((uint8_t)((uint8_t)((uint8_t)(c_g_2)) <= (uint8_t)(57)))) goto L11;
                     }
-                    L27:;
-                    sa_g.base = GS(gs_sp + 3)->top; sa_g.len = 0;
-                    sa_g.len = 0;
-                    sb_g.base = GS(gs_sp + 4)->top; sb_g.len = 0;
-                    sb_g.len = 0;
-                    uint8_t *t33 = (pa_g.base);
-                    int64_t t34 = (pa_g.len);
-                    int64_t t35 = 0;
-                    int64_t t36 = t34;
-                    t37.data = (uint8_t *)(t33) + t35; t37.len = t36 - t35;
-                    t38.hdr = (gs_rhdr *)&sa_g; t38.stk = GS(gs_sp + 3);
-                    words_of_g(t37.data, t37.len, t38.hdr, t38.stk);
-                    uint8_t *t39 = (pb_g.base);
-                    int64_t t40 = (pb_g.len);
-                    int64_t t41 = 0;
-                    int64_t t42 = t40;
-                    t43.data = (uint8_t *)(t39) + t41; t43.len = t42 - t41;
-                    t44.hdr = (gs_rhdr *)&sb_g; t44.stk = GS(gs_sp + 4);
-                    words_of_g(t43.data, t43.len, t44.hdr, t44.stk);
-                    if ((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) == (gs_i64)(0))) goto L46;
-                    if (!((uint8_t)((gs_i64)((gs_i64)(((sb_g.len)))) == (gs_i64)(0)))) goto L45;
-                    L46:;
                     {
                         verdict_g = 0;
-                        GS(gs_sp + 4)->top = sb_g.base;
-                        GS(gs_sp + 3)->top = sa_g.base;
-                        GS(gs_sp + 2)->top = pb_g.base;
-                        GS(gs_sp + 1)->top = pa_g.base;
-                        goto L26;
+                        t73 = lower_g.base;
+                        GS(gs_sp + 0)->top = t73;
+                        goto L7;
                     }
-                    L45:;
-                    if (!((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) == (gs_i64)(((sb_g.len)))))) goto L47;
-                    uint8_t *t48 = (pa_g.base);
-                    int64_t t49 = (pa_g.len);
-                    int64_t t50 = 0;
-                    int64_t t51 = t49;
-                    pa_g_2.data = (uint8_t *)(t48) + t50; pa_g_2.len = t51 - t50;
-                    uint8_t *t52 = (sa_g.base);
-                    int64_t t53 = (sa_g.len);
-                    int64_t t54 = 0;
-                    int64_t t55 = t53;
-                    sa_g_2.data = (Span_g *)(t52) + t54; sa_g_2.len = t55 - t54;
-                    uint8_t *t56 = (pb_g.base);
-                    int64_t t57 = (pb_g.len);
-                    int64_t t58 = 0;
-                    int64_t t59 = t57;
-                    pb_g_2.data = (uint8_t *)(t56) + t58; pb_g_2.len = t59 - t58;
-                    uint8_t *t60 = (sb_g.base);
-                    int64_t t61 = (sb_g.len);
-                    int64_t t62 = 0;
-                    int64_t t63 = t61;
-                    sb_g_2.data = (Span_g *)(t60) + t62; sb_g_2.len = t63 - t62;
+                    L11:;
+                    uint8_t c_g_3 = c_g;
                     {
-                        t65 = (sb_g_2.len);
-                        for (gs_i64 k_g = 0; k_g < t65; k_g++) {
-                            plain_g_2 = pa_g_2;
-                            t69 = gs_add_i64((gs_i64)(0), k_g, gs_file0, 137);
-                            Span_g *t70 = sa_g_2.data;
-                            span_g = t70[t69];
-                            {
-                                uint8_t *t72 = plain_g_2.data;
-                                int64_t t73 = plain_g_2.len;
-                                int64_t t74 = span_g.at_g;
-                                int64_t t75 = gs_add_i32((gs_i32)(span_g.at_g), span_g.len_g, gs_file0, 85);
-                                if (t74 < 0 || t75 < t74 || t75 > t73) gs_abort(GS_E_SLICE, gs_file0, 85);
-                                t68.data = t72 + t74; t68.len = t75 - t74;
-                                goto L71;
-                            }
-                            L71:;
-                            t76 = t68;
-                            plain_g_3 = pb_g_2;
-                            Span_g *t78 = sb_g_2.data;
-                            span_g_2 = t78[k_g];
-                            {
-                                uint8_t *t80 = plain_g_3.data;
-                                int64_t t81 = plain_g_3.len;
-                                int64_t t82 = span_g_2.at_g;
-                                int64_t t83 = gs_add_i32((gs_i32)(span_g_2.at_g), span_g_2.len_g, gs_file0, 85);
-                                if (t82 < 0 || t83 < t82 || t83 > t81) gs_abort(GS_E_SLICE, gs_file0, 85);
-                                t77.data = t80 + t82; t77.len = t83 - t82;
-                                goto L79;
-                            }
-                            L79:;
-                            uint8_t t84 = t76.len == t77.len;
-                            if (t84) {
-                                t84 = gs_memeq(t76.data, t77.data, (size_t)((t76.len) * 1));
-                            }
-                            if (!(t84)) {
-                                goto L47;
-                                goto L64;
-                            }
+                        if ((uint8_t)((uint8_t)((uint8_t)(c_g_3)) == (uint8_t)(32))) goto L15;
+                        if (!((uint8_t)((uint8_t)((uint8_t)(c_g_3)) >= (uint8_t)(9)))) goto L13;
+                        if (!((uint8_t)((uint8_t)((uint8_t)(c_g_3)) <= (uint8_t)(13)))) goto L13;
+                        L15:;
+                    }
+                    {
+                        inside_g = 0;
+                        *(uint8_t *)t73 = c_g;
+                        t73 += 1;
+                        lower_g.len++;
+                    }
+                    goto L16;
+                    L13:;
+                    {
+                        if ((uint8_t)(!inside_g)) {
+                            inside_g = 1;
+                            words_g = gs_add_i64(words_g, 1, gs_file0, 376);
                         }
-                        goto L64;
-                    }
-                    L64:;
-                    {
-                        verdict_g = 1;
-                        GS(gs_sp + 4)->top = sb_g.base;
-                        GS(gs_sp + 3)->top = sa_g.base;
-                        GS(gs_sp + 2)->top = pb_g.base;
-                        GS(gs_sp + 1)->top = pa_g.base;
-                        goto L26;
-                    }
-                    L47:;
-                    if (!((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) <= (gs_i64)(40)))) goto L85;
-                    if (!((uint8_t)((gs_i64)((gs_i64)(((sb_g.len)))) <= (gs_i64)(40)))) goto L85;
-                    text_g_3 = a_g;
-                    {
-                        for (int64_t i_g = 0; i_g < (text_g_3.len); i_g++) {
-                            uint8_t c_g = text_g_3.data[i_g];
-                            if ((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(123))) goto L90;
-                            if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(40)))) goto L89;
-                            L90:;
-                            {
-                                goto L85;
-                                goto L86;
-                            }
-                            L89:;
-                            if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(96)))) goto L91;
-                            if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 2, gs_file0, 130))) < (gs_i64)((text_g_3.len))))) goto L91;
-                            t92 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 130);
-                            uint8_t *t93 = text_g_3.data;
-                            if (!((uint8_t)((uint8_t)((uint8_t)(t93[t92])) == (uint8_t)(96)))) goto L91;
-                            t94 = gs_add_i64((gs_i64)(i_g), 2, gs_file0, 130);
-                            uint8_t *t95 = text_g_3.data;
-                            if (!((uint8_t)((uint8_t)((uint8_t)(t95[t94])) == (uint8_t)(96)))) goto L91;
-                            {
-                                goto L85;
-                                goto L86;
-                            }
-                            L91:;
-                        }
-                        goto L86;
-                    }
-                    L86:;
-                    text_g_4 = b_g;
-                    {
-                        for (int64_t i_g_2 = 0; i_g_2 < (text_g_4.len); i_g_2++) {
-                            uint8_t c_g_2 = text_g_4.data[i_g_2];
-                            if ((uint8_t)((uint8_t)((uint8_t)(c_g_2)) == (uint8_t)(123))) goto L100;
-                            if (!((uint8_t)((uint8_t)((uint8_t)(c_g_2)) == (uint8_t)(40)))) goto L99;
-                            L100:;
-                            {
-                                goto L85;
-                                goto L96;
-                            }
-                            L99:;
-                            if (!((uint8_t)((uint8_t)((uint8_t)(c_g_2)) == (uint8_t)(96)))) goto L101;
-                            if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g_2), 2, gs_file0, 130))) < (gs_i64)((text_g_4.len))))) goto L101;
-                            t102 = gs_add_i64((gs_i64)(i_g_2), 1, gs_file0, 130);
-                            uint8_t *t103 = text_g_4.data;
-                            if (!((uint8_t)((uint8_t)((uint8_t)(t103[t102])) == (uint8_t)(96)))) goto L101;
-                            t104 = gs_add_i64((gs_i64)(i_g_2), 2, gs_file0, 130);
-                            uint8_t *t105 = text_g_4.data;
-                            if (!((uint8_t)((uint8_t)((uint8_t)(t105[t104])) == (uint8_t)(96)))) goto L101;
-                            {
-                                goto L85;
-                                goto L96;
-                            }
-                            L101:;
-                        }
-                        goto L96;
-                    }
-                    L96:;
-                    {
-                        na_g.base = GS(gs_sp + 5)->top; na_g.len = 0;
-                        na_g.len = 0;
-                        nb_g.base = GS(gs_sp + 6)->top; nb_g.len = 0;
-                        nb_g.len = 0;
-                        uint8_t *t107 = (pa_g.base);
-                        int64_t t108 = (pa_g.len);
-                        int64_t t109 = 0;
-                        int64_t t110 = t108;
-                        t111.data = (uint8_t *)(t107) + t109; t111.len = t110 - t109;
-                        uint8_t *t112 = (sa_g.base);
-                        int64_t t113 = (sa_g.len);
-                        int64_t t114 = 0;
-                        int64_t t115 = t113;
-                        t116.data = (Span_g *)(t112) + t114; t116.len = t115 - t114;
-                        t117.hdr = (gs_rhdr *)&na_g; t117.stk = GS(gs_sp + 5);
-                        uint8_t t118 = final_number_g(t111.data, t111.len, t116.data, t116.len, t117.hdr, t117.stk);
-                        if (!(t118)) goto L106;
-                        uint8_t *t119 = (pb_g.base);
-                        int64_t t120 = (pb_g.len);
-                        int64_t t121 = 0;
-                        int64_t t122 = t120;
-                        t123.data = (uint8_t *)(t119) + t121; t123.len = t122 - t121;
-                        uint8_t *t124 = (sb_g.base);
-                        int64_t t125 = (sb_g.len);
-                        int64_t t126 = 0;
-                        int64_t t127 = t125;
-                        t128.data = (Span_g *)(t124) + t126; t128.len = t127 - t126;
-                        t129.hdr = (gs_rhdr *)&nb_g; t129.stk = GS(gs_sp + 6);
-                        uint8_t t130 = final_number_g(t123.data, t123.len, t128.data, t128.len, t129.hdr, t129.stk);
-                        if (!(t130)) goto L106;
+                        if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) >= (uint8_t)(65)))) goto L17;
+                        if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) <= (uint8_t)(90)))) goto L17;
                         {
-                            uint8_t *t131 = (na_g.base);
-                            int64_t t132 = (na_g.len);
-                            int64_t t133 = 0;
-                            int64_t t134 = t132;
-                            t135.data = (uint8_t *)(t131) + t133; t135.len = t134 - t133;
-                            uint8_t *t136 = (nb_g.base);
-                            int64_t t137 = (nb_g.len);
-                            int64_t t138 = 0;
-                            int64_t t139 = t137;
-                            t140.data = (uint8_t *)(t136) + t138; t140.len = t139 - t138;
-                            uint8_t t141 = t135.len == t140.len;
-                            if (t141) {
-                                t141 = gs_memeq(t135.data, t140.data, (size_t)((t135.len) * 1));
-                            }
-                            if (t141) {
-                                verdict_g = 1;
-                                GS(gs_sp + 6)->top = nb_g.base;
-                                GS(gs_sp + 5)->top = na_g.base;
-                                GS(gs_sp + 4)->top = sb_g.base;
-                                GS(gs_sp + 3)->top = sa_g.base;
-                                GS(gs_sp + 2)->top = pb_g.base;
-                                GS(gs_sp + 1)->top = pa_g.base;
-                                goto L26;
-                            }
-                            verdict_g = 0;
-                            GS(gs_sp + 6)->top = nb_g.base;
-                            GS(gs_sp + 5)->top = na_g.base;
-                            GS(gs_sp + 4)->top = sb_g.base;
-                            GS(gs_sp + 3)->top = sa_g.base;
-                            GS(gs_sp + 2)->top = pb_g.base;
-                            GS(gs_sp + 1)->top = pa_g.base;
-                            goto L26;
+                            uint8_t t18 = gs_add_u8((uint8_t)(c_g), 32);
+                            *(uint8_t *)t73 = t18;
+                            t73 += 1;
+                            lower_g.len++;
                         }
-                        L106:;
-                        GS(gs_sp + 6)->top = nb_g.base;
-                        GS(gs_sp + 5)->top = na_g.base;
-                    }
-                    L85:;
-                    if ((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) <= (gs_i64)(((sb_g.len))))) {
-                        if (!((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) == (gs_i64)(1)))) goto L142;
-                        if (!((uint8_t)((gs_i64)((gs_i64)(((sb_g.len)))) > (gs_i64)(8)))) goto L142;
+                        goto L19;
+                        L17:;
                         {
-                            verdict_g = 0;
-                            GS(gs_sp + 4)->top = sb_g.base;
-                            GS(gs_sp + 3)->top = sa_g.base;
-                            GS(gs_sp + 2)->top = pb_g.base;
-                            GS(gs_sp + 1)->top = pa_g.base;
-                            goto L26;
+                            *(uint8_t *)t73 = c_g;
+                            t73 += 1;
+                            lower_g.len++;
                         }
-                        L142:;
-                        t143 = gs_add_i64((gs_i64)(gs_sub_i64((gs_i64)(((sb_g.len))), ((sa_g.len)), gs_file0, 164)), 1, gs_file0, 164);
-                        for (gs_i64 at_g = 0; at_g < t143; at_g++) {
-                            uint8_t *t147 = (pb_g.base);
-                            int64_t t148 = (pb_g.len);
-                            int64_t t149 = 0;
-                            int64_t t150 = t148;
-                            pa_g_3.data = (uint8_t *)(t147) + t149; pa_g_3.len = t150 - t149;
-                            uint8_t *t151 = (sb_g.base);
-                            int64_t t152 = (sb_g.len);
-                            int64_t t153 = 0;
-                            int64_t t154 = t152;
-                            sa_g_3.data = (Span_g *)(t151) + t153; sa_g_3.len = t154 - t153;
-                            from_g_2 = at_g;
-                            uint8_t *t155 = (pa_g.base);
-                            int64_t t156 = (pa_g.len);
-                            int64_t t157 = 0;
-                            int64_t t158 = t156;
-                            pb_g_3.data = (uint8_t *)(t155) + t157; pb_g_3.len = t158 - t157;
-                            uint8_t *t159 = (sa_g.base);
-                            int64_t t160 = (sa_g.len);
-                            int64_t t161 = 0;
-                            int64_t t162 = t160;
-                            sb_g_3.data = (Span_g *)(t159) + t161; sb_g_3.len = t162 - t161;
-                            {
-                                t164 = (sb_g_3.len);
-                                for (gs_i64 k_g_2 = 0; k_g_2 < t164; k_g_2++) {
-                                    plain_g_4 = pa_g_3;
-                                    t168 = gs_add_i64((gs_i64)(from_g_2), k_g_2, gs_file0, 137);
-                                    Span_g *t169 = sa_g_3.data;
-                                    span_g_3 = t169[GS_IDX((int64_t)(t168), sa_g_3.len, gs_file0, 137)];
-                                    {
-                                        uint8_t *t171 = plain_g_4.data;
-                                        int64_t t172 = plain_g_4.len;
-                                        int64_t t173 = span_g_3.at_g;
-                                        int64_t t174 = gs_add_i32((gs_i32)(span_g_3.at_g), span_g_3.len_g, gs_file0, 85);
-                                        if (t173 < 0 || t174 < t173 || t174 > t172) gs_abort(GS_E_SLICE, gs_file0, 85);
-                                        t167.data = t171 + t173; t167.len = t174 - t173;
-                                        goto L170;
-                                    }
-                                    L170:;
-                                    t175 = t167;
-                                    plain_g_5 = pb_g_3;
-                                    Span_g *t177 = sb_g_3.data;
-                                    span_g_4 = t177[k_g_2];
-                                    {
-                                        uint8_t *t179 = plain_g_5.data;
-                                        int64_t t180 = plain_g_5.len;
-                                        int64_t t181 = span_g_4.at_g;
-                                        int64_t t182 = gs_add_i32((gs_i32)(span_g_4.at_g), span_g_4.len_g, gs_file0, 85);
-                                        if (t181 < 0 || t182 < t181 || t182 > t180) gs_abort(GS_E_SLICE, gs_file0, 85);
-                                        t176.data = t179 + t181; t176.len = t182 - t181;
-                                        goto L178;
-                                    }
-                                    L178:;
-                                    uint8_t t183 = t175.len == t176.len;
-                                    if (t183) {
-                                        t183 = gs_memeq(t175.data, t176.data, (size_t)((t175.len) * 1));
-                                    }
-                                    if (!(t183)) {
-                                        goto L146;
-                                        goto L163;
-                                    }
-                                }
-                                goto L163;
-                            }
-                            L163:;
-                            {
-                                verdict_g = 1;
-                                GS(gs_sp + 4)->top = sb_g.base;
-                                GS(gs_sp + 3)->top = sa_g.base;
-                                GS(gs_sp + 2)->top = pb_g.base;
-                                GS(gs_sp + 1)->top = pa_g.base;
-                                goto L26;
-                            }
-                            L146:;
-                        }
-                    } else {
-                        if (!((uint8_t)((gs_i64)((gs_i64)(((sb_g.len)))) == (gs_i64)(1)))) goto L184;
-                        if (!((uint8_t)((gs_i64)((gs_i64)(((sa_g.len)))) > (gs_i64)(8)))) goto L184;
-                        {
-                            verdict_g = 0;
-                            GS(gs_sp + 4)->top = sb_g.base;
-                            GS(gs_sp + 3)->top = sa_g.base;
-                            GS(gs_sp + 2)->top = pb_g.base;
-                            GS(gs_sp + 1)->top = pa_g.base;
-                            goto L26;
-                        }
-                        L184:;
-                        t185 = gs_add_i64((gs_i64)(gs_sub_i64((gs_i64)(((sa_g.len))), ((sb_g.len)), gs_file0, 169)), 1, gs_file0, 169);
-                        for (gs_i64 at_g_2 = 0; at_g_2 < t185; at_g_2++) {
-                            uint8_t *t189 = (pa_g.base);
-                            int64_t t190 = (pa_g.len);
-                            int64_t t191 = 0;
-                            int64_t t192 = t190;
-                            pa_g_4.data = (uint8_t *)(t189) + t191; pa_g_4.len = t192 - t191;
-                            uint8_t *t193 = (sa_g.base);
-                            int64_t t194 = (sa_g.len);
-                            int64_t t195 = 0;
-                            int64_t t196 = t194;
-                            sa_g_4.data = (Span_g *)(t193) + t195; sa_g_4.len = t196 - t195;
-                            from_g_3 = at_g_2;
-                            uint8_t *t197 = (pb_g.base);
-                            int64_t t198 = (pb_g.len);
-                            int64_t t199 = 0;
-                            int64_t t200 = t198;
-                            pb_g_4.data = (uint8_t *)(t197) + t199; pb_g_4.len = t200 - t199;
-                            uint8_t *t201 = (sb_g.base);
-                            int64_t t202 = (sb_g.len);
-                            int64_t t203 = 0;
-                            int64_t t204 = t202;
-                            sb_g_4.data = (Span_g *)(t201) + t203; sb_g_4.len = t204 - t203;
-                            {
-                                t206 = (sb_g_4.len);
-                                for (gs_i64 k_g_3 = 0; k_g_3 < t206; k_g_3++) {
-                                    plain_g_6 = pa_g_4;
-                                    t210 = gs_add_i64((gs_i64)(from_g_3), k_g_3, gs_file0, 137);
-                                    Span_g *t211 = sa_g_4.data;
-                                    span_g_5 = t211[GS_IDX((int64_t)(t210), sa_g_4.len, gs_file0, 137)];
-                                    {
-                                        uint8_t *t213 = plain_g_6.data;
-                                        int64_t t214 = plain_g_6.len;
-                                        int64_t t215 = span_g_5.at_g;
-                                        int64_t t216 = gs_add_i32((gs_i32)(span_g_5.at_g), span_g_5.len_g, gs_file0, 85);
-                                        if (t215 < 0 || t216 < t215 || t216 > t214) gs_abort(GS_E_SLICE, gs_file0, 85);
-                                        t209.data = t213 + t215; t209.len = t216 - t215;
-                                        goto L212;
-                                    }
-                                    L212:;
-                                    t217 = t209;
-                                    plain_g_7 = pb_g_4;
-                                    Span_g *t219 = sb_g_4.data;
-                                    span_g_6 = t219[k_g_3];
-                                    {
-                                        uint8_t *t221 = plain_g_7.data;
-                                        int64_t t222 = plain_g_7.len;
-                                        int64_t t223 = span_g_6.at_g;
-                                        int64_t t224 = gs_add_i32((gs_i32)(span_g_6.at_g), span_g_6.len_g, gs_file0, 85);
-                                        if (t223 < 0 || t224 < t223 || t224 > t222) gs_abort(GS_E_SLICE, gs_file0, 85);
-                                        t218.data = t221 + t223; t218.len = t224 - t223;
-                                        goto L220;
-                                    }
-                                    L220:;
-                                    uint8_t t225 = t217.len == t218.len;
-                                    if (t225) {
-                                        t225 = gs_memeq(t217.data, t218.data, (size_t)((t217.len) * 1));
-                                    }
-                                    if (!(t225)) {
-                                        goto L188;
-                                        goto L205;
-                                    }
-                                }
-                                goto L205;
-                            }
-                            L205:;
-                            {
-                                verdict_g = 1;
-                                GS(gs_sp + 4)->top = sb_g.base;
-                                GS(gs_sp + 3)->top = sa_g.base;
-                                GS(gs_sp + 2)->top = pb_g.base;
-                                GS(gs_sp + 1)->top = pa_g.base;
-                                goto L26;
-                            }
-                            L188:;
-                        }
+                        L19:;
                     }
-                    verdict_g = 0;
-                    GS(gs_sp + 4)->top = sb_g.base;
-                    GS(gs_sp + 3)->top = sa_g.base;
-                    GS(gs_sp + 2)->top = pb_g.base;
-                    GS(gs_sp + 1)->top = pa_g.base;
+                    L16:;
+                    i_g = gs_add_i64(i_g, 1, gs_file0, 379);
+                } else {
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(194)))) goto L20;
+                    if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 1, gs_file0, 380))) < (gs_i64)((text_g.len))))) goto L20;
+                    t21 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 380);
+                    uint8_t *t22 = text_g.data;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(t22[t21])) == (uint8_t)(160)))) goto L20;
+                    {
+                        inside_g = 0;
+                        *(uint8_t *)t73 = c_g;
+                        t73 += 1;
+                        lower_g.len++;
+                        t23 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 384);
+                        uint8_t *t24 = text_g.data;
+                        uint8_t t25 = t24[t23];
+                        *(uint8_t *)t73 = t25;
+                        t73 += 1;
+                        lower_g.len++;
+                        i_g = gs_add_i64(i_g, 2, gs_file0, 385);
+                    }
                     goto L26;
-                    GS(gs_sp + 4)->top = sb_g.base;
-                    GS(gs_sp + 3)->top = sa_g.base;
-                    GS(gs_sp + 2)->top = pb_g.base;
-                    GS(gs_sp + 1)->top = pa_g.base;
-                }
-                L26:;
-                if (!((uint8_t)((gs_i32)((gs_i32)(verdict_g)) >= (gs_i32)(0)))) {
-                    t226 = -1;
-                    t231 = first_g.base;
-                    GS(gs_sp + 0)->top = t231;
-                    return t226;
-                }
-                if ((uint8_t)((gs_i32)((gs_i32)(verdict_g)) == (gs_i32)(1))) {
-                    joined_g = (gs_i32)GS_RANGE((int64_t)(group_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 211);
-                    goto L17;
+                    L20:;
+                    {
+                        if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(226)))) goto L27;
+                        if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 2, gs_file0, 386))) < (gs_i64)((text_g.len))))) goto L27;
+                        t28 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 386);
+                        uint8_t *t29 = text_g.data;
+                        if (!((uint8_t)((uint8_t)((uint8_t)(t29[t28])) == (uint8_t)(128)))) goto L27;
+                        t30 = gs_add_i64((gs_i64)(i_g), 2, gs_file0, 386);
+                        uint8_t *t31 = text_g.data;
+                        if (!((uint8_t)((uint8_t)((uint8_t)(t31[t30])) == (uint8_t)(153)))) goto L27;
+                        {
+                            if ((uint8_t)(!inside_g)) {
+                                inside_g = 1;
+                                words_g = gs_add_i64(words_g, 1, gs_file0, 388);
+                            }
+                            uint8_t t32 = 39;
+                            *(uint8_t *)t73 = t32;
+                            t73 += 1;
+                            lower_g.len++;
+                            i_g = gs_add_i64(i_g, 3, gs_file0, 390);
+                        }
+                        goto L33;
+                        L27:;
+                        {
+                            t34 = spacing_g(text_g.data, text_g.len, i_g);
+                            if ((uint8_t)((gs_i64)((gs_i64)(t34)) > (gs_i64)(0))) {
+                                if ((uint8_t)(!inside_g)) {
+                                    inside_g = 1;
+                                    words_g = gs_add_i64(words_g, 1, gs_file0, 392);
+                                }
+                                t35 = spacing_g(text_g.data, text_g.len, i_g);
+                                taken_g = t35;
+                                t36 = taken_g;
+                                for (gs_i64 k_g = 0; k_g < t36; k_g++) {
+                                    t39 = gs_add_i64((gs_i64)(i_g), k_g, gs_file0, 394);
+                                    uint8_t *t40 = text_g.data;
+                                    uint8_t t41 = t40[GS_IDX((int64_t)(t39), text_g.len, gs_file0, 394)];
+                                    *(uint8_t *)t73 = t41;
+                                    t73 += 1;
+                                    lower_g.len++;
+                                }
+                                i_g = gs_add_i64(i_g, taken_g, gs_file0, 395);
+                            } else {
+                                if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(195)))) goto L43;
+                                if ((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 1, gs_file0, 397))) < (gs_i64)((text_g.len)))) goto L42;
+                                L43:;
+                                {
+                                    verdict_g = -1;
+                                    t73 = lower_g.base;
+                                    GS(gs_sp + 0)->top = t73;
+                                    goto L7;
+                                }
+                                L42:;
+                                t44 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 398);
+                                uint8_t *t45 = text_g.data;
+                                uint8_t second_g = t45[t44];
+                                if (!((uint8_t)((uint8_t)((uint8_t)(second_g)) >= (uint8_t)(128)))) goto L47;
+                                if ((uint8_t)((uint8_t)((uint8_t)(second_g)) <= (uint8_t)(191))) goto L46;
+                                L47:;
+                                {
+                                    verdict_g = -1;
+                                    t73 = lower_g.base;
+                                    GS(gs_sp + 0)->top = t73;
+                                    goto L7;
+                                }
+                                L46:;
+                                if ((uint8_t)(!inside_g)) {
+                                    inside_g = 1;
+                                    words_g = gs_add_i64(words_g, 1, gs_file0, 400);
+                                }
+                                *(uint8_t *)t73 = c_g;
+                                t73 += 1;
+                                lower_g.len++;
+                                if ((uint8_t)((uint8_t)((uint8_t)(second_g)) <= (uint8_t)(158))) {
+                                    uint8_t t48 = gs_add_u8((uint8_t)(second_g), 32);
+                                    *(uint8_t *)t73 = t48;
+                                    t73 += 1;
+                                    lower_g.len++;
+                                } else {
+                                    *(uint8_t *)t73 = second_g;
+                                    t73 += 1;
+                                    lower_g.len++;
+                                }
+                                i_g = gs_add_i64(i_g, 2, gs_file0, 403);
+                            }
+                        }
+                        L33:;
+                    }
+                    L26:;
                 }
             }
-            L17:;
-            if ((uint8_t)((gs_i32)((gs_i32)(joined_g)) < (gs_i32)(0))) {
-                joined_g = (gs_i32)GS_RANGE((int64_t)(((first_g.len))), (-2147483647 - 1), 2147483647, "i32", gs_file0, 214);
-                t227 = (gs_i32)GS_RANGE((int64_t)(position_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 215);
-                *(gs_i32 *)t231 = t227;
-                t231 += 4;
-                first_g.len++;
+            L8:;
+            GS(gs_sp + 0)->top = t73;
+            if ((uint8_t)((gs_i64)((gs_i64)(words_g)) > (gs_i64)(30))) {
+                verdict_g = 0;
+                GS(gs_sp + 0)->top = lower_g.base;
+                goto L7;
             }
+            for (int64_t t49 = 0; t49 < (28); t49++) {
+                phrase_g = GS_GL->NOT_KNOWING_g.e[t49];
+                uint8_t *t53 = (lower_g.base);
+                int64_t t54 = (lower_g.len);
+                int64_t t55 = 0;
+                int64_t t56 = t54;
+                xs_g.data = (uint8_t *)(t53) + t55; xs_g.len = t56 - t55;
+                sub_g = phrase_g;
+                {
+                    if ((uint8_t)((gs_i64)((gs_i64)((sub_g.len))) == (gs_i64)(0))) {
+                        t52 = 0;
+                        goto L57;
+                    }
+                    i_g_2 = 0;
+                    for (;;) {
+                        if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g_2), (sub_g.len), gs_file0, 408))) <= (gs_i64)((xs_g.len))))) goto L58;
+                        uint8_t *t61 = xs_g.data;
+                        uint8_t *t62 = sub_g.data;
+                        if (!((uint8_t)((uint8_t)((uint8_t)(t61[GS_IDX((int64_t)(i_g_2), xs_g.len, gs_file0, 408)])) == (uint8_t)(t62[0])))) goto L60;
+                        uint8_t *t63 = xs_g.data;
+                        int64_t t64 = xs_g.len;
+                        int64_t t65 = i_g_2;
+                        int64_t t66 = gs_add_i64((gs_i64)(i_g_2), (sub_g.len), gs_file0, 408);
+                        if (t65 < 0 || t66 < t65 || t66 > t64) gs_abort(GS_E_SLICE, gs_file0, 408);
+                        t67.data = t63 + t65; t67.len = t66 - t65;
+                        uint8_t t68 = t67.len == sub_g.len;
+                        if (t68) {
+                            t68 = gs_memeq(t67.data, sub_g.data, (size_t)((t67.len) * 1));
+                        }
+                        if (!(t68)) goto L60;
+                        {
+                            t52 = i_g_2;
+                            goto L57;
+                        }
+                        L60:;
+                        i_g_2 = gs_add_i64(i_g_2, 1, gs_file0, 408);
+                    }
+                    L58:;
+                    t52 = -1;
+                    goto L57;
+                }
+                L57:;
+                if ((uint8_t)((gs_i64)((gs_i64)(t52)) >= (gs_i64)(0))) {
+                    verdict_g = 1;
+                    GS(gs_sp + 0)->top = lower_g.base;
+                    goto L7;
+                }
+            }
+            verdict_g = 0;
+            GS(gs_sp + 0)->top = lower_g.base;
+            goto L7;
+            GS(gs_sp + 0)->top = lower_g.base;
         }
-        gs_i32 *t228 = groups_g.data;
-        t228[position_g] = joined_g;
+        L7:;
+        if (!((uint8_t)((gs_i32)((gs_i32)(verdict_g)) >= (gs_i32)(0)))) {
+            t69 = -1;
+            return t69;
+        }
+        gs_i32 *t70 = out_g.data;
+        t70[position_g] = verdict_g;
         from_g = end_g;
     }
-    GS(gs_sp + 0)->top = t231;
-    t229 = (gs_i32)GS_RANGE((int64_t)(((first_g.len))), (-2147483647 - 1), 2147483647, "i32", gs_file0, 221);
-    GS(gs_sp + 0)->top = first_g.base;
-    return t229;
-    GS(gs_sp + 0)->top = first_g.base;
-    GS_UNREACHABLE(gs_file0, 196);
-    t230 = (gs_i32){0};
-    return t230;
+    t71 = 0;
+    return t71;
+    GS_UNREACHABLE(gs_file0, 415);
+    t72 = (gs_i32){0};
+    return t72;
+}
+
+static uint8_t is_dress_g(uint8_t c_g) {
+    uint8_t t0;
+    uint8_t t1 = (uint8_t)((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(42)) != 0);
+    if (!t1) {
+        t1 = (uint8_t)((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(96)) != 0);
+    }
+    uint8_t t2 = (uint8_t)(t1 != 0);
+    if (!t2) {
+        uint8_t t3;
+        uint8_t c_g_2 = c_g;
+        {
+            uint8_t t5 = (uint8_t)((uint8_t)((uint8_t)((uint8_t)(c_g_2)) == (uint8_t)(32)) != 0);
+            if (!t5) {
+                uint8_t t6 = (uint8_t)((uint8_t)((uint8_t)((uint8_t)(c_g_2)) >= (uint8_t)(9)) != 0);
+                if (t6) {
+                    t6 = (uint8_t)((uint8_t)((uint8_t)((uint8_t)(c_g_2)) <= (uint8_t)(13)) != 0);
+                }
+                t5 = (uint8_t)(t6 != 0);
+            }
+            t3 = t5;
+        }
+        t2 = (uint8_t)(t3 != 0);
+    }
+    t0 = t2;
+    return t0;
+}
+
+static gs_i32 conclusions_g(void *texts_g_data, int64_t texts_g_len, void *ends_g_data, int64_t ends_g_len, void *out_g_data, int64_t out_g_len) {
+    sl_u8 texts_g; texts_g.data = texts_g_data; texts_g.len = texts_g_len;
+    sl_i32 ends_g; ends_g.data = ends_g_data; ends_g.len = ends_g_len;
+    sl_i32 out_g; out_g.data = out_g_data; out_g.len = out_g_len;
+    gs_i32 t0;
+    gs_i64 from_g;
+    gs_i32 end_g;
+    sl_u8 t7;
+    sl_i32 t12;
+    gs_i32 t14;
+    gs_i32 t15;
+    gs_i32 t16;
+    if (!((uint8_t)((gs_i64)((gs_i64)((out_g.len))) == (gs_i64)(gs_mul_i64((gs_i64)((ends_g.len)), 4, gs_file0, 538))))) {
+        t0 = -1;
+        return t0;
+    }
+    from_g = 0;
+    for (int64_t position_g = 0; position_g < (ends_g.len); position_g++) {
+        end_g = ends_g.data[position_g];
+        uint8_t *t3 = texts_g.data;
+        int64_t t4 = texts_g.len;
+        int64_t t5 = from_g;
+        int64_t t6 = end_g;
+        if (t5 < 0 || t6 < t5 || t6 > t4) gs_abort(GS_E_SLICE, gs_file0, 541);
+        t7.data = t3 + t5; t7.len = t6 - t5;
+        gs_i32 *t8 = out_g.data;
+        int64_t t9 = out_g.len;
+        int64_t t10 = gs_mul_i64((gs_i64)(position_g), 4, gs_file0, 541);
+        int64_t t11 = gs_add_i64((gs_i64)(gs_mul_i64((gs_i64)(position_g), 4, gs_file0, 541)), 4, gs_file0, 541);
+        t12.data = t8 + t10; t12.len = t11 - t10;
+        uint8_t t13 = conclusion_g(t7.data, t7.len, t12.data, t12.len);
+        if (!(t13)) {
+            t14 = -1;
+            return t14;
+        }
+        from_g = end_g;
+    }
+    t15 = 0;
+    return t15;
+    GS_UNREACHABLE(gs_file0, 537);
+    t16 = (gs_i32){0};
+    return t16;
+}
+
+static uint8_t conclusion_g(void *text_g_data, int64_t text_g_len, void *out_g_data, int64_t out_g_len) {
+    sl_u8 text_g; text_g.data = text_g_data; text_g.len = text_g_len;
+    sl_i32 out_g; out_g.data = out_g_data; out_g.len = out_g_len;
+    sl_u8 text_g_2;
+    gs_i64 i_g;
+    gs_i64 t5;
+    gs_i64 t9;
+    sl_u8 t18;
+    sl_u8 marker_g;
+    gs_i64 at_g;
+    gs_i64 k_g;
+    gs_i64 t21;
+    gs_i64 t24;
+    gs_i64 from_g;
+    gs_i64 to_g;
+    gs_i64 t35;
+    gs_i64 a_g;
+    gs_i64 b_g;
+    gs_i64 t47;
+    gs_i64 wa_g;
+    gs_i64 wb_g;
+    gs_i64 t57;
+    gs_i64 t64;
+    gs_i64 t66;
+    gs_i64 t68;
+    gs_i64 t72;
+    gs_i64 words_g;
+    gs_i64 line_g;
+    gs_i64 t90;
+    gs_i64 t91;
+    gs_i64 a_g_2;
+    gs_i64 b_g_2;
+    gs_i64 t111;
+    gs_i64 wb_g_2;
+    gs_i64 t119;
+    text_g_2 = text_g;
+    {
+        i_g = 0;
+        for (;;) {
+            if (!((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 1, gs_file0, 431))) < (gs_i64)((text_g_2.len))))) goto L2;
+            uint8_t *t4 = text_g_2.data;
+            uint8_t c_g = t4[i_g];
+            t5 = gs_add_i64((gs_i64)(i_g), 1, gs_file0, 433);
+            uint8_t *t6 = text_g_2.data;
+            uint8_t s_g = t6[t5];
+            if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(194)))) goto L7;
+            if ((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(133))) goto L8;
+            if (!((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(160)))) goto L7;
+            L8:;
+            {
+                goto L1;
+            }
+            L7:;
+            if ((uint8_t)((gs_i64)((gs_i64)(gs_add_i64((gs_i64)(i_g), 2, gs_file0, 435))) < (gs_i64)((text_g_2.len)))) {
+                t9 = gs_add_i64((gs_i64)(i_g), 2, gs_file0, 436);
+                uint8_t *t10 = text_g_2.data;
+                uint8_t t_g = t10[t9];
+                if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(225)))) goto L11;
+                if (!((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(154)))) goto L11;
+                if (!((uint8_t)((uint8_t)((uint8_t)(t_g)) == (uint8_t)(128)))) goto L11;
+                {
+                    goto L1;
+                }
+                L11:;
+                if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(226)))) goto L12;
+                if (!((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(128)))) goto L12;
+                if (!((uint8_t)((uint8_t)((uint8_t)(t_g)) >= (uint8_t)(128)))) goto L14;
+                if ((uint8_t)((uint8_t)((uint8_t)(t_g)) <= (uint8_t)(138))) goto L13;
+                L14:;
+                if ((uint8_t)((uint8_t)((uint8_t)(t_g)) == (uint8_t)(168))) goto L13;
+                if ((uint8_t)((uint8_t)((uint8_t)(t_g)) == (uint8_t)(169))) goto L13;
+                if (!((uint8_t)((uint8_t)((uint8_t)(t_g)) == (uint8_t)(175)))) goto L12;
+                L13:;
+                {
+                    goto L1;
+                }
+                L12:;
+                if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(226)))) goto L15;
+                if (!((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(129)))) goto L15;
+                if (!((uint8_t)((uint8_t)((uint8_t)(t_g)) == (uint8_t)(159)))) goto L15;
+                {
+                    goto L1;
+                }
+                L15:;
+                if (!((uint8_t)((uint8_t)((uint8_t)(c_g)) == (uint8_t)(227)))) goto L16;
+                if (!((uint8_t)((uint8_t)((uint8_t)(s_g)) == (uint8_t)(128)))) goto L16;
+                if (!((uint8_t)((uint8_t)((uint8_t)(t_g)) == (uint8_t)(128)))) goto L16;
+                {
+                    goto L1;
+                }
+                L16:;
+            }
+            i_g = gs_add_i64(i_g, 1, gs_file0, 444);
+        }
+        L2:;
+        goto L0;
+        goto L1;
+    }
+    L1:;
+    {
+        uint8_t t17;
+        t17 = 0;
+        return t17;
+    }
+    L0:;
+    t18.data = ((uint8_t *)gs_str0); t18.len = 7;
+    marker_g = t18;
+    at_g = -1;
+    k_g = gs_sub_i64((gs_i64)((text_g.len)), (marker_g.len), gs_file0, 461);
+    for (;;) {
+        if (!((uint8_t)((gs_i64)((gs_i64)(k_g)) >= (gs_i64)(0)))) goto L19;
+        if (!((uint8_t)((gs_i64)((gs_i64)(at_g)) < (gs_i64)(0)))) goto L19;
+        uint8_t same_g = 1;
+        t21 = (marker_g.len);
+        for (gs_i64 m_g = 0; m_g < t21; m_g++) {
+            t24 = gs_add_i64((gs_i64)(k_g), m_g, gs_file0, 465);
+            uint8_t *t25 = text_g.data;
+            uint8_t c_g_2 = t25[GS_IDX((int64_t)(t24), text_g.len, gs_file0, 465)];
+            uint8_t t26 = (uint8_t)((uint8_t)((uint8_t)((uint8_t)(c_g_2)) >= (uint8_t)(65)) != 0);
+            if ((uint8_t)(t26 & (uint8_t)((uint8_t)((uint8_t)((uint8_t)(c_g_2)) <= (uint8_t)(90)) != 0))) {
+                c_g_2 = gs_add_u8(c_g_2, 32);
+            }
+            uint8_t *t27 = marker_g.data;
+            if ((uint8_t)(!((uint8_t)((uint8_t)(c_g_2)) == (uint8_t)(t27[m_g])))) {
+                same_g = 0;
+            }
+        }
+        if (same_g) {
+            at_g = k_g;
+        }
+        k_g = gs_sub_i64(k_g, 1, gs_file0, 470);
+    }
+    L19:;
+    from_g = 0;
+    to_g = (text_g.len);
+    for (;;) {
+        if (!((uint8_t)((gs_i64)((gs_i64)(from_g)) < (gs_i64)(to_g)))) goto L28;
+        uint8_t *t30 = text_g.data;
+        uint8_t c_g_3 = t30[from_g];
+        {
+            if ((uint8_t)((uint8_t)((uint8_t)(c_g_3)) == (uint8_t)(32))) goto L32;
+            if (!((uint8_t)((uint8_t)((uint8_t)(c_g_3)) >= (uint8_t)(9)))) goto L28;
+            if (!((uint8_t)((uint8_t)((uint8_t)(c_g_3)) <= (uint8_t)(13)))) goto L28;
+            L32:;
+        }
+        from_g = gs_add_i64(from_g, 1, gs_file0, 474);
+    }
+    L28:;
+    for (;;) {
+        if (!((uint8_t)((gs_i64)((gs_i64)(to_g)) > (gs_i64)(from_g)))) goto L33;
+        t35 = gs_sub_i64((gs_i64)(to_g), 1, gs_file0, 475);
+        uint8_t *t36 = text_g.data;
+        uint8_t c_g_4 = t36[GS_IDX((int64_t)(t35), text_g.len, gs_file0, 475)];
+        {
+            if ((uint8_t)((uint8_t)((uint8_t)(c_g_4)) == (uint8_t)(32))) goto L38;
+            if (!((uint8_t)((uint8_t)((uint8_t)(c_g_4)) >= (uint8_t)(9)))) goto L33;
+            if (!((uint8_t)((uint8_t)((uint8_t)(c_g_4)) <= (uint8_t)(13)))) goto L33;
+            L38:;
+        }
+        to_g = gs_sub_i64(to_g, 1, gs_file0, 475);
+    }
+    L33:;
+    gs_i32 *t39 = out_g.data;
+    t39[2] = -1;
+    gs_i32 *t40 = out_g.data;
+    t40[3] = -1;
+    if ((uint8_t)((gs_i64)((gs_i64)(at_g)) >= (gs_i64)(0))) {
+        a_g = gs_add_i64((gs_i64)(at_g), (marker_g.len), gs_file0, 479);
+        b_g = (text_g.len);
+        for (;;) {
+            if (!((uint8_t)((gs_i64)((gs_i64)(a_g)) < (gs_i64)(b_g)))) goto L41;
+            uint8_t *t43 = text_g.data;
+            uint8_t t44 = is_dress_g(t43[GS_IDX((int64_t)(a_g), text_g.len, gs_file0, 481)]);
+            if (!(t44)) goto L41;
+            a_g = gs_add_i64(a_g, 1, gs_file0, 481);
+        }
+        L41:;
+        for (;;) {
+            if (!((uint8_t)((gs_i64)((gs_i64)(b_g)) > (gs_i64)(a_g)))) goto L45;
+            t47 = gs_sub_i64((gs_i64)(b_g), 1, gs_file0, 482);
+            uint8_t *t48 = text_g.data;
+            uint8_t t49 = is_dress_g(t48[GS_IDX((int64_t)(t47), text_g.len, gs_file0, 482)]);
+            if (!(t49)) goto L45;
+            b_g = gs_sub_i64(b_g, 1, gs_file0, 482);
+        }
+        L45:;
+        if ((uint8_t)((gs_i64)((gs_i64)(a_g)) < (gs_i64)(b_g))) {
+            wa_g = 0;
+            wb_g = at_g;
+            for (;;) {
+                if (!((uint8_t)((gs_i64)((gs_i64)(wa_g)) < (gs_i64)(wb_g)))) goto L50;
+                uint8_t *t52 = text_g.data;
+                uint8_t c_g_5 = t52[GS_IDX((int64_t)(wa_g), text_g.len, gs_file0, 486)];
+                {
+                    if ((uint8_t)((uint8_t)((uint8_t)(c_g_5)) == (uint8_t)(32))) goto L54;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_5)) >= (uint8_t)(9)))) goto L50;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_5)) <= (uint8_t)(13)))) goto L50;
+                    L54:;
+                }
+                wa_g = gs_add_i64(wa_g, 1, gs_file0, 486);
+            }
+            L50:;
+            for (;;) {
+                if (!((uint8_t)((gs_i64)((gs_i64)(wb_g)) > (gs_i64)(wa_g)))) goto L55;
+                t57 = gs_sub_i64((gs_i64)(wb_g), 1, gs_file0, 487);
+                uint8_t *t58 = text_g.data;
+                uint8_t c_g_6 = t58[GS_IDX((int64_t)(t57), text_g.len, gs_file0, 487)];
+                {
+                    if ((uint8_t)((uint8_t)((uint8_t)(c_g_6)) == (uint8_t)(32))) goto L60;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_6)) >= (uint8_t)(9)))) goto L55;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_6)) <= (uint8_t)(13)))) goto L55;
+                    L60:;
+                }
+                wb_g = gs_sub_i64(wb_g, 1, gs_file0, 487);
+            }
+            L55:;
+            for (;;) {
+                if (!((uint8_t)((gs_i64)((gs_i64)(wb_g)) > (gs_i64)(wa_g)))) goto L61;
+                t64 = gs_sub_i64((gs_i64)(wb_g), 1, gs_file0, 488);
+                uint8_t *t65 = text_g.data;
+                if ((uint8_t)((uint8_t)((uint8_t)(t65[GS_IDX((int64_t)(t64), text_g.len, gs_file0, 488)])) == (uint8_t)(42))) goto L63;
+                t66 = gs_sub_i64((gs_i64)(wb_g), 1, gs_file0, 488);
+                uint8_t *t67 = text_g.data;
+                if ((uint8_t)((uint8_t)((uint8_t)(t67[t66])) == (uint8_t)(96))) goto L63;
+                t68 = gs_sub_i64((gs_i64)(wb_g), 1, gs_file0, 488);
+                uint8_t *t69 = text_g.data;
+                if (!((uint8_t)((uint8_t)((uint8_t)(t69[t68])) == (uint8_t)(35)))) goto L61;
+                L63:;
+                wb_g = gs_sub_i64(wb_g, 1, gs_file0, 488);
+            }
+            L61:;
+            for (;;) {
+                if (!((uint8_t)((gs_i64)((gs_i64)(wb_g)) > (gs_i64)(wa_g)))) goto L70;
+                t72 = gs_sub_i64((gs_i64)(wb_g), 1, gs_file0, 489);
+                uint8_t *t73 = text_g.data;
+                uint8_t c_g_7 = t73[GS_IDX((int64_t)(t72), text_g.len, gs_file0, 489)];
+                {
+                    if ((uint8_t)((uint8_t)((uint8_t)(c_g_7)) == (uint8_t)(32))) goto L75;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_7)) >= (uint8_t)(9)))) goto L70;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_7)) <= (uint8_t)(13)))) goto L70;
+                    L75:;
+                }
+                wb_g = gs_sub_i64(wb_g, 1, gs_file0, 489);
+            }
+            L70:;
+            gs_i32 *t76 = out_g.data;
+            gs_i32 *t77 = &(t76[0]);
+            (*t77) = (gs_i32)GS_RANGE((int64_t)(a_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 490);
+            gs_i32 *t78 = out_g.data;
+            gs_i32 *t79 = &(t78[1]);
+            (*t79) = (gs_i32)GS_RANGE((int64_t)(b_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 491);
+            if ((uint8_t)((gs_i64)((gs_i64)(wa_g)) < (gs_i64)(wb_g))) {
+                gs_i32 *t80 = out_g.data;
+                gs_i32 *t81 = &(t80[2]);
+                (*t81) = (gs_i32)GS_RANGE((int64_t)(wa_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 493);
+                gs_i32 *t82 = out_g.data;
+                gs_i32 *t83 = &(t82[3]);
+                (*t83) = (gs_i32)GS_RANGE((int64_t)(wb_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 494);
+            }
+            uint8_t t84;
+            t84 = 1;
+            return t84;
+        }
+        gs_i32 *t85 = out_g.data;
+        gs_i32 *t86 = &(t85[0]);
+        (*t86) = (gs_i32)GS_RANGE((int64_t)(from_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 498);
+        gs_i32 *t87 = out_g.data;
+        gs_i32 *t88 = &(t87[1]);
+        (*t88) = (gs_i32)GS_RANGE((int64_t)(to_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 499);
+        uint8_t t89;
+        t89 = 1;
+        return t89;
+    }
+    words_g = 0;
+    uint8_t inside_g = 0;
+    line_g = -1;
+    t90 = from_g;
+    t91 = to_g;
+    for (gs_i64 i_g_2 = t90; i_g_2 < t91; i_g_2++) {
+        uint8_t *t95 = text_g.data;
+        uint8_t c_g_8 = t95[GS_IDX((int64_t)(i_g_2), text_g.len, gs_file0, 506)];
+        {
+            uint8_t t97 = (uint8_t)((uint8_t)((uint8_t)((uint8_t)(c_g_8)) == (uint8_t)(32)) != 0);
+            uint8_t t98 = (uint8_t)((uint8_t)((uint8_t)((uint8_t)(c_g_8)) >= (uint8_t)(9)) != 0);
+            if (!((uint8_t)(t97 | (uint8_t)((uint8_t)(t98 & (uint8_t)((uint8_t)((uint8_t)((uint8_t)(c_g_8)) <= (uint8_t)(13)) != 0)) != 0)))) goto L94;
+        }
+        {
+            inside_g = 0;
+            uint8_t *t99 = text_g.data;
+            if ((uint8_t)((uint8_t)((uint8_t)(t99[i_g_2])) == (uint8_t)(10))) {
+                line_g = i_g_2;
+            }
+        }
+        goto L100;
+        L94:;
+        {
+            if ((uint8_t)(!inside_g)) {
+                inside_g = 1;
+                words_g = gs_add_i64(words_g, 1, gs_file0, 511);
+            }
+        }
+        L100:;
+    }
+    if (!((uint8_t)((gs_i64)((gs_i64)(words_g)) > (gs_i64)(40)))) goto L101;
+    if (!((uint8_t)((gs_i64)((gs_i64)(line_g)) >= (gs_i64)(0)))) goto L101;
+    {
+        a_g_2 = gs_add_i64((gs_i64)(line_g), 1, gs_file0, 515);
+        b_g_2 = to_g;
+        for (;;) {
+            if (!((uint8_t)((gs_i64)((gs_i64)(a_g_2)) < (gs_i64)(b_g_2)))) goto L102;
+            uint8_t *t104 = text_g.data;
+            uint8_t c_g_9 = t104[GS_IDX((int64_t)(a_g_2), text_g.len, gs_file0, 517)];
+            {
+                if ((uint8_t)((uint8_t)((uint8_t)(c_g_9)) == (uint8_t)(42))) goto L106;
+                if ((uint8_t)((uint8_t)((uint8_t)(c_g_9)) == (uint8_t)(96))) goto L106;
+                uint8_t c_g_10 = c_g_9;
+                {
+                    if ((uint8_t)((uint8_t)((uint8_t)(c_g_10)) == (uint8_t)(32))) goto L108;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_10)) >= (uint8_t)(9)))) goto L102;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_10)) <= (uint8_t)(13)))) goto L102;
+                    L108:;
+                }
+                L106:;
+            }
+            a_g_2 = gs_add_i64(a_g_2, 1, gs_file0, 517);
+        }
+        L102:;
+        for (;;) {
+            if (!((uint8_t)((gs_i64)((gs_i64)(b_g_2)) > (gs_i64)(a_g_2)))) goto L109;
+            t111 = gs_sub_i64((gs_i64)(b_g_2), 1, gs_file0, 518);
+            uint8_t *t112 = text_g.data;
+            uint8_t c_g_11 = t112[GS_IDX((int64_t)(t111), text_g.len, gs_file0, 518)];
+            {
+                if ((uint8_t)((uint8_t)((uint8_t)(c_g_11)) == (uint8_t)(42))) goto L114;
+                if ((uint8_t)((uint8_t)((uint8_t)(c_g_11)) == (uint8_t)(96))) goto L114;
+                uint8_t c_g_12 = c_g_11;
+                {
+                    if ((uint8_t)((uint8_t)((uint8_t)(c_g_12)) == (uint8_t)(32))) goto L116;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_12)) >= (uint8_t)(9)))) goto L109;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_12)) <= (uint8_t)(13)))) goto L109;
+                    L116:;
+                }
+                L114:;
+            }
+            b_g_2 = gs_sub_i64(b_g_2, 1, gs_file0, 518);
+        }
+        L109:;
+        if ((uint8_t)((gs_i64)((gs_i64)(a_g_2)) < (gs_i64)(b_g_2))) {
+            wb_g_2 = line_g;
+            for (;;) {
+                if (!((uint8_t)((gs_i64)((gs_i64)(wb_g_2)) > (gs_i64)(from_g)))) goto L117;
+                t119 = gs_sub_i64((gs_i64)(wb_g_2), 1, gs_file0, 521);
+                uint8_t *t120 = text_g.data;
+                uint8_t c_g_13 = t120[GS_IDX((int64_t)(t119), text_g.len, gs_file0, 521)];
+                {
+                    if ((uint8_t)((uint8_t)((uint8_t)(c_g_13)) == (uint8_t)(32))) goto L122;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_13)) >= (uint8_t)(9)))) goto L117;
+                    if (!((uint8_t)((uint8_t)((uint8_t)(c_g_13)) <= (uint8_t)(13)))) goto L117;
+                    L122:;
+                }
+                wb_g_2 = gs_sub_i64(wb_g_2, 1, gs_file0, 521);
+            }
+            L117:;
+            gs_i32 *t123 = out_g.data;
+            gs_i32 *t124 = &(t123[0]);
+            (*t124) = (gs_i32)GS_RANGE((int64_t)(a_g_2), (-2147483647 - 1), 2147483647, "i32", gs_file0, 522);
+            gs_i32 *t125 = out_g.data;
+            gs_i32 *t126 = &(t125[1]);
+            (*t126) = (gs_i32)GS_RANGE((int64_t)(b_g_2), (-2147483647 - 1), 2147483647, "i32", gs_file0, 523);
+            gs_i32 *t127 = out_g.data;
+            gs_i32 *t128 = &(t127[2]);
+            (*t128) = (gs_i32)GS_RANGE((int64_t)(from_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 524);
+            gs_i32 *t129 = out_g.data;
+            gs_i32 *t130 = &(t129[3]);
+            (*t130) = (gs_i32)GS_RANGE((int64_t)(wb_g_2), (-2147483647 - 1), 2147483647, "i32", gs_file0, 525);
+            uint8_t t131;
+            t131 = 1;
+            return t131;
+        }
+    }
+    L101:;
+    gs_i32 *t132 = out_g.data;
+    gs_i32 *t133 = &(t132[0]);
+    (*t133) = (gs_i32)GS_RANGE((int64_t)(from_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 529);
+    gs_i32 *t134 = out_g.data;
+    gs_i32 *t135 = &(t134[1]);
+    (*t135) = (gs_i32)GS_RANGE((int64_t)(to_g), (-2147483647 - 1), 2147483647, "i32", gs_file0, 530);
+    uint8_t t136;
+    t136 = 1;
+    return t136;
+    GS_UNREACHABLE(gs_file0, 457);
+    uint8_t t137 = {0};
+    return t137;
 }
 
 static void gs_init_globals(void) {
+    a28_sl_u8 t0;
+    sl_u8 t1;
+    sl_u8 t2;
+    sl_u8 t3;
+    sl_u8 t4;
+    sl_u8 t5;
+    sl_u8 t6;
+    sl_u8 t7;
+    sl_u8 t8;
+    sl_u8 t9;
+    sl_u8 t10;
+    sl_u8 t11;
+    sl_u8 t12;
+    sl_u8 t13;
+    sl_u8 t14;
+    sl_u8 t15;
+    sl_u8 t16;
+    sl_u8 t17;
+    sl_u8 t18;
+    sl_u8 t19;
+    sl_u8 t20;
+    sl_u8 t21;
+    sl_u8 t22;
+    sl_u8 t23;
+    sl_u8 t24;
+    sl_u8 t25;
+    sl_u8 t26;
+    sl_u8 t27;
+    sl_u8 t28;
     GS_GL->float_text_MAX_EXACT_g10 = 9007199254740992LL;
     GS_GL->float_text_POW10_128_MIN_g10 = -348;
+    t1.data = ((uint8_t *)gs_str1); t1.len = 22;
+    t0.e[0] = t1;
+    t2.data = ((uint8_t *)gs_str2); t2.len = 26;
+    t0.e[1] = t2;
+    t3.data = ((uint8_t *)gs_str3); t3.len = 17;
+    t0.e[2] = t3;
+    t4.data = ((uint8_t *)gs_str4); t4.len = 23;
+    t0.e[3] = t4;
+    t5.data = ((uint8_t *)gs_str5); t5.len = 27;
+    t0.e[4] = t5;
+    t6.data = ((uint8_t *)gs_str6); t6.len = 18;
+    t0.e[5] = t6;
+    t7.data = ((uint8_t *)gs_str7); t7.len = 22;
+    t0.e[6] = t7;
+    t8.data = ((uint8_t *)gs_str8); t8.len = 12;
+    t0.e[7] = t8;
+    t9.data = ((uint8_t *)gs_str9); t9.len = 12;
+    t0.e[8] = t9;
+    t10.data = ((uint8_t *)gs_str10); t10.len = 17;
+    t0.e[9] = t10;
+    t11.data = ((uint8_t *)gs_str11); t11.len = 21;
+    t0.e[10] = t11;
+    t12.data = ((uint8_t *)gs_str12); t12.len = 14;
+    t0.e[11] = t12;
+    t13.data = ((uint8_t *)gs_str13); t13.len = 7;
+    t0.e[12] = t13;
+    t14.data = ((uint8_t *)gs_str14); t14.len = 13;
+    t0.e[13] = t14;
+    t15.data = ((uint8_t *)gs_str15); t15.len = 12;
+    t0.e[14] = t15;
+    t16.data = ((uint8_t *)gs_str16); t16.len = 9;
+    t0.e[15] = t16;
+    t17.data = ((uint8_t *)gs_str17); t17.len = 13;
+    t0.e[16] = t17;
+    t18.data = ((uint8_t *)gs_str18); t18.len = 14;
+    t0.e[17] = t18;
+    t19.data = ((uint8_t *)gs_str19); t19.len = 10;
+    t0.e[18] = t19;
+    t20.data = ((uint8_t *)gs_str20); t20.len = 11;
+    t0.e[19] = t20;
+    t21.data = ((uint8_t *)gs_str21); t21.len = 20;
+    t0.e[20] = t21;
+    t22.data = ((uint8_t *)gs_str22); t22.len = 19;
+    t0.e[21] = t22;
+    t23.data = ((uint8_t *)gs_str23); t23.len = 16;
+    t0.e[22] = t23;
+    t24.data = ((uint8_t *)gs_str24); t24.len = 19;
+    t0.e[23] = t24;
+    t25.data = ((uint8_t *)gs_str25); t25.len = 9;
+    t0.e[24] = t25;
+    t26.data = ((uint8_t *)gs_str26); t26.len = 16;
+    t0.e[25] = t26;
+    t27.data = ((uint8_t *)gs_str27); t27.len = 12;
+    t0.e[26] = t27;
+    t28.data = ((uint8_t *)gs_str28); t28.len = 12;
+    t0.e[27] = t28;
+    GS_GL->NOT_KNOWING_g = t0;
 }
 
 static void gs_program_init(int argc, char **argv) {
     if (gs_program_initialized) return;
-    gs_rt_init(argc, argv, 7, 7, 0);
+    gs_rt_init(argc, argv, 8, 8, 0);
     gs_gl = &gs_globals_main;
     gs_init_globals();
     gs_program_initialized = 1;
@@ -6987,5 +8246,23 @@ gs_i32 hecate_agreement(sl_u8 gs_export_arg0_2, sl_i32 gs_export_arg1_2, sl_i32 
     if (!gs_program_initialized)
         gs_panic("goose_init must be called before exported functions");
     return agreement_g(gs_export_arg0_2.data, gs_export_arg0_2.len, gs_export_arg1_2.data, gs_export_arg1_2.len, gs_export_arg2.data, gs_export_arg2.len, 0);
+}
+
+gs_i32 hecate_judge(sl_u8 gs_export_arg0_3, sl_i32 gs_export_arg1_3, sl_i32 gs_export_arg2_2, sl_i32 gs_export_arg3, gs_i32 gs_export_arg4, sl_i32 gs_export_arg5) {
+    if (!gs_program_initialized)
+        gs_panic("goose_init must be called before exported functions");
+    return judge_g(gs_export_arg0_3.data, gs_export_arg0_3.len, gs_export_arg1_3.data, gs_export_arg1_3.len, gs_export_arg2_2.data, gs_export_arg2_2.len, gs_export_arg3.data, gs_export_arg3.len, gs_export_arg4, gs_export_arg5.data, gs_export_arg5.len, 0);
+}
+
+gs_i32 hecate_shrugs(sl_u8 gs_export_arg0_4, sl_i32 gs_export_arg1_4, sl_i32 gs_export_arg2_3) {
+    if (!gs_program_initialized)
+        gs_panic("goose_init must be called before exported functions");
+    return shrugs_g(gs_export_arg0_4.data, gs_export_arg0_4.len, gs_export_arg1_4.data, gs_export_arg1_4.len, gs_export_arg2_3.data, gs_export_arg2_3.len, 0);
+}
+
+gs_i32 hecate_conclusions(sl_u8 gs_export_arg0_5, sl_i32 gs_export_arg1_5, sl_i32 gs_export_arg2_4) {
+    if (!gs_program_initialized)
+        gs_panic("goose_init must be called before exported functions");
+    return conclusions_g(gs_export_arg0_5.data, gs_export_arg0_5.len, gs_export_arg1_5.data, gs_export_arg1_5.len, gs_export_arg2_4.data, gs_export_arg2_4.len);
 }
 

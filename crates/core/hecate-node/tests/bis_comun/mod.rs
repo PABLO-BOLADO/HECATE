@@ -195,12 +195,27 @@ pub async fn intentar_arrancar(
     extra: &[&str],
     entorno: &[(String, String)],
 ) -> Result<Nodo, String> {
-    let listen: SocketAddr = format!("127.0.0.1:{}", mesh_worker_net::testing::free_port())
+    intentar_arrancar_en(node_id, modelo, direccion_libre(), extra, entorno).await
+}
+
+/// An address of this machine nobody listens on: where a node of a test is told to open its
+/// door, when the test has to know the address before the node starts.
+pub fn direccion_libre() -> SocketAddr {
+    format!("127.0.0.1:{}", mesh_worker_net::testing::free_port())
         .parse()
-        .expect("address");
-    let ingress: SocketAddr = format!("127.0.0.1:{}", mesh_worker_net::testing::free_port())
-        .parse()
-        .expect("ingress address");
+        .expect("address")
+}
+
+/// As [`intentar_arrancar`], with the door at an address the caller chose: two nodes that
+/// name each other as seeds, or a node started again where it was.
+pub async fn intentar_arrancar_en(
+    node_id: &str,
+    modelo: &str,
+    ingress: SocketAddr,
+    extra: &[&str],
+    entorno: &[(String, String)],
+) -> Result<Nodo, String> {
+    let listen: SocketAddr = direccion_libre();
     let mut comando = Command::new(env!("CARGO_BIN_EXE_hecate-node"));
     comando
         .arg("serve")

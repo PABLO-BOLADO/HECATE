@@ -160,7 +160,7 @@ impl IngressState {
                 }
                 Err(error) => {
                     LibroDeRevision::sumar(&libro.fallidas);
-                    debug!(peer = %revisor, %error, "no se pudo enviar la revisión");
+                    debug!(peer = %revisor, %error, "the review could not be sent");
                 }
             }
         });

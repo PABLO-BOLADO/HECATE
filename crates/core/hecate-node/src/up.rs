@@ -769,6 +769,28 @@ fn default_node_id() -> String {
 struct Engine {
     child: Child,
     record: PathBuf,
+    /// What the engine is started with besides its arguments: the variables of its
+    /// environment. Empty for an engine that needs none.
+    environment: Vec<(String, std::ffi::OsString)>,
+    /// Whether what the engine writes when it fails is kept ([`engine_log`]).
+    keeps_log: bool,
+}
+
+/// Where what an engine wrote before it stopped is kept: a file beside its record.
+///
+/// # Why it exists
+///
+/// Seen on 2026-11-23 with nine cells on one machine (report 23.13): the engine of the cell on
+/// the neural processor stopped while the tissue was being taught, and nothing said why. Its
+/// output went nowhere, so the reason went with it. The engines written in Python — the one
+/// of the neural processor and the handlers sidecar — now write their errors to this file;
+/// the engine of a text cell does not, because it writes a line for every request.
+fn engine_log(record: &Path) -> Stdio {
+    std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(record.with_extension("log"))
+        .map_or_else(|_| Stdio::null(), Stdio::from)
 }
 
 impl Engine {
@@ -776,13 +798,27 @@ impl Engine {
     /// the tissue hands it a new adapter. The node keeps asking the same address; a question
     /// that arrives while the engine loads fails, and the tissue goes on with its other cells.
     fn restart(&mut self, binary: &Path, arguments: &[String]) -> std::io::Result<()> {
+        // The whole tree, as when it is dropped: on Windows the Python of a virtual
+        // environment is a launcher and the engine is its child.
+        if cfg!(windows) {
+            let _ = Command::new("taskkill")
+                .args(["/T", "/F", "/PID", &self.child.id().to_string()])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
         let _ = self.child.kill();
         let _ = self.child.wait();
         self.child = Command::new(binary)
             .args(arguments)
+            .envs(self.environment.iter().map(|(name, value)| (name, value)))
             .stdin(Stdio::null())
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
+            .stderr(if self.keeps_log {
+                engine_log(&self.record)
+            } else {
+                Stdio::null()
+            })
             .spawn()?;
         let _ = std::fs::write(&self.record, self.child.id().to_string());
         Ok(())
@@ -915,7 +951,7 @@ fn watch_the_engine(
     engine: std::sync::Arc<std::sync::Mutex<Engine>>,
     binary: PathBuf,
     arguments: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
-    port: u16,
+    (port, ready): (u16, &'static str),
 ) {
     std::thread::spawn(move || {
         let mut watch = EngineWatch::default();
@@ -956,7 +992,7 @@ fn watch_the_engine(
             let loading = Instant::now();
             while loading.elapsed() < ENGINE_START_TIMEOUT {
                 std::thread::sleep(Duration::from_secs(1));
-                if engine_get(port, "/health", Duration::from_secs(2))
+                if engine_get(port, ready, Duration::from_secs(2))
                     .is_some_and(|(status, _)| status == 200)
                 {
                     info!(port, "the engine answers again");
@@ -1221,13 +1257,26 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
         python = %python.display(),
         "the model this cell serves, behind the handlers sidecar"
     );
+    let sidecar_arguments = vec![
+        "-m".to_owned(),
+        "hecate.handlers.sidecar".to_owned(),
+        "--port".to_owned(),
+        port.to_string(),
+    ];
+    let environment = vec![
+        (
+            "PYTHONPATH".to_owned(),
+            root.join("python").into_os_string(),
+        ),
+        ("PYTHONDONTWRITEBYTECODE".to_owned(), "1".into()),
+    ];
+    let _ = std::fs::remove_file(record.with_extension("log"));
     let child = Command::new(&python)
-        .args(["-m", "hecate.handlers.sidecar", "--port", &port.to_string()])
-        .env("PYTHONPATH", root.join("python"))
-        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .args(&sidecar_arguments)
+        .envs(environment.iter().map(|(name, value)| (name, value)))
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(engine_log(&record))
         .spawn()
         .map_err(|error| {
             format!(
@@ -1237,7 +1286,12 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
             )
         })?;
     let _ = std::fs::write(&record, child.id().to_string());
-    let mut engine = Engine { child, record };
+    let mut engine = Engine {
+        child,
+        record,
+        environment,
+        keeps_log: true,
+    };
     let health = mesh_worker_net::backend::http::Endpoint::parse(&format!(
         "http://127.0.0.1:{port}/health"
     ))?;
@@ -1275,6 +1329,15 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
         lan.as_deref(),
         false,
     );
+    let engine = std::sync::Arc::new(std::sync::Mutex::new(engine));
+    if crate::value(args, "--engine-watch") != Some("off") {
+        watch_the_engine(
+            std::sync::Arc::clone(&engine),
+            python,
+            std::sync::Arc::new(std::sync::Mutex::new(sidecar_arguments)),
+            (port, "/health"),
+        );
+    }
     let outcome = Box::pin(crate::serve(&serve)).await;
     drop(engine);
     outcome
@@ -1341,14 +1404,15 @@ async fn up_openvino_cell(args: &[String]) -> crate::CliResult {
     let record = engine_record(&node_id);
     stop_leftover_engine(&record, &python);
     info!(model = %name, device, "the model this cell serves, on the device it was told");
+    let engine_arguments = openvino_engine_arguments(&script, &model, device, port, &name);
+    let environment = vec![("PYTHONDONTWRITEBYTECODE".to_owned(), "1".into())];
+    let _ = std::fs::remove_file(record.with_extension("log"));
     let child = Command::new(&python)
-        .args(openvino_engine_arguments(
-            &script, &model, device, port, &name,
-        ))
-        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .args(&engine_arguments)
+        .envs(environment.iter().map(|(name, value)| (name, value)))
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(engine_log(&record))
         .spawn()
         .map_err(|error| {
             format!(
@@ -1358,7 +1422,12 @@ async fn up_openvino_cell(args: &[String]) -> crate::CliResult {
             )
         })?;
     let _ = std::fs::write(&record, child.id().to_string());
-    let mut engine = Engine { child, record };
+    let mut engine = Engine {
+        child,
+        record,
+        environment,
+        keeps_log: true,
+    };
     let listing = mesh_worker_net::backend::http::Endpoint::parse(&format!(
         "http://127.0.0.1:{port}/v1/models"
     ))?;
@@ -1397,6 +1466,17 @@ async fn up_openvino_cell(args: &[String]) -> crate::CliResult {
         lan.as_deref(),
         false,
     );
+    // This engine has no slots to look at: it is started again when it has exited or has
+    // stopped accepting connections, which is how it was lost on 2026-11-23.
+    let engine = std::sync::Arc::new(std::sync::Mutex::new(engine));
+    if crate::value(args, "--engine-watch") != Some("off") {
+        watch_the_engine(
+            std::sync::Arc::clone(&engine),
+            python,
+            std::sync::Arc::new(std::sync::Mutex::new(engine_arguments)),
+            (port, "/v1/models"),
+        );
+    }
     let outcome = Box::pin(crate::serve(&serve)).await;
     drop(engine);
     outcome
@@ -1509,7 +1589,12 @@ async fn up_cells(args: &[String], path: &str) -> crate::CliResult {
             .spawn()
             .map_err(|error| format!("the cell {} did not start: {error}", cell.name))?;
         let record = std::env::temp_dir().join(format!("hecate-cells-{}.pid", child.id()));
-        let mut engine = Engine { child, record };
+        let mut engine = Engine {
+            child,
+            record,
+            environment: Vec::new(),
+            keeps_log: false,
+        };
         // The next cell is started when this one answers at its door, or has given up.
         let started = Instant::now();
         loop {
@@ -1862,7 +1947,12 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             )
         })?;
     let _ = std::fs::write(&record, child.id().to_string());
-    let mut engine = Engine { child, record };
+    let mut engine = Engine {
+        child,
+        record,
+        environment: Vec::new(),
+        keeps_log: false,
+    };
     let health = mesh_worker_net::backend::http::Endpoint::parse(&format!(
         "http://127.0.0.1:{port}/health"
     ))?;
@@ -1972,7 +2062,7 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             std::sync::Arc::clone(&engine),
             binary.clone(),
             std::sync::Arc::clone(&running_with),
-            port,
+            (port, "/health"),
         );
     }
     let mut learner: Option<Engine> = None;
@@ -2012,7 +2102,12 @@ pub async fn up(args: &[String]) -> crate::CliResult {
                 )
             })?;
         let record = std::env::temp_dir().join(format!("hecate-learner-{}.pid", child.id()));
-        learner = Some(Engine { child, record });
+        learner = Some(Engine {
+            child,
+            record,
+            environment: Vec::new(),
+            keeps_log: false,
+        });
         info!(directory = %directory.display(), "this cell learns from its own data");
         // The engine takes the adapter of every round: when the learner writes a new one, the
         // engine is started again with it.

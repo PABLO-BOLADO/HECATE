@@ -9,6 +9,105 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### More of the program in Goose: a reader of runs, and a whole round judged in one call
+
+The holder said that hardly anything was written in Goose. Two outside auditors, asked apart,
+agreed on what is worth writing in it (report §23.15): a program that stands alone and does a
+whole job, and, in the node, nothing smaller than a whole round.
+
+- **`goose/read_run.goose`, a program that stands alone** (`bash scripts/read-run.sh <run>`):
+  it reads a run of the test of coverage and counts it again by itself — every arm in every
+  kind of work, the best cell, the tissue against it task by task with the exact sign test,
+  what some cell had, what the tissue got right that no cell did, how the tissue arrived and
+  what some cell had on each path. `--check` compares its count with the summary the file
+  carries; `--against` puts the tissue of one run against the tissue of another, task by task,
+  which is what the test of the vision's point 10 needs. On the three stored runs it agrees
+  with the summary the measuring script computed. The runs from here on are read with it.
+- **`goose/merge_adapters.goose`, the merging of what the cells learnt**: the adapters of
+  several cells averaged tensor by tensor into one. Compared with the merge the learning cells
+  did with torch on three generated adapters of 94 tensors and 659 462 values: the same
+  values, bit for bit. It is not faster on this machine (97 ms with its process against 55 ms
+  of torch once torch is loaded); what it saves is torch itself, which takes two seconds to
+  load and is the heaviest thing a learning cell needs for this step.
+  `scripts/federated-adapters.py` merges with it when a C compiler is there and with torch
+  otherwise.
+- **The kernel judges a round in one call** (`hecate_judge`): the grouping of the answers, the
+  independent voices behind each group, whether one is settled and whether the cells still to
+  answer could change it. It also says, for every answer of a round, which ones say their cell
+  does not know (`hecate_shrugs`) and where every reply concludes (`hecate_conclusions`), and
+  it now reads the punctuation of typography instead of declining a text for a curly quote.
+  The node asks for the judgement of a round once where it asked for the grouping and for the
+  voices several times. Compared with the rules written in Rust on 4 000 generated rounds:
+  7 068 readings the kernel made, none different (4 932 it declined, a text it does not
+  read). **It is still slower through its thread**: 12,2 µs a reading against 4,6 µs by the
+  rules in Rust, and 16,5 µs against 14,3 µs to group six answers, where it had been 49
+  against 27. The hand-over to its thread is what is left of the difference; a question
+  takes seconds of generation.
+- **The kernel is not taken at its word.** When it starts it is asked questions whose answers
+  are known, and it is left aside for the life of the process if one comes back different
+  (`/health` → `goose.state`). The comparison with the rules written in Rust on generated
+  rounds is a function of the library, and **`hecate-node goose`** runs it on the machine the
+  binary is on.
+- **It is built for 64-bit Linux too, x86 and ARM, and there it is off** until that command
+  has been run on such a machine: its C compiles for them and had never been run
+  (`HECATE_GOOSE=on` turns it on, `off` turns it off anywhere).
+
+### A cell whose engine is written in Python is started again when it falls
+
+Read from the stored runs: the six masks the segmentation cell "failed" in the run of thirteen
+cells were not answers of the model. It got the first six right and every request after that
+came back with an error in hundredths of a second: its engine had stopped in the middle of the
+run. On 2026-11-23 the engine of the cell on the neural processor stopped the same way, while
+the tissue was being taught, and stayed stopped for the whole run. The watch `up` keeps on an
+engine only watched the engine of a text cell. It now watches the handlers sidecar and the
+engine of the neural processor as well — an engine that has exited, or that no longer accepts
+a connection, is started again — and what such an engine writes when it fails is kept in a
+file beside its record instead of going nowhere, so that the next time the reason can be read.
+
+### The tissue says what it is doing while it does it
+
+A tissue of several cells compares their answers whole, so nothing of the answer can be sent
+before it is taken, and a caller that asked for a stream waited in silence. It now receives, as
+events of the same stream with an empty `delta`, what the tissue is doing: which cells were
+asked, each one as it answers and whether it had an answer, when the cells look again and when
+one composes (`hecate.progress`). A client that reads only the text sees none of it;
+`hecate-node ask` prints the steps beside the answer. **They are not the answer**: the text
+still arrives in one piece, and `hecate.incremental` still says so.
+
+### A node that was lost and comes back is asked again
+
+Two outside auditors asked, before a second machine joins, for what that day will ask of the
+binary: two nodes that name each other, the tissue asked at either door, one node stopped while
+it answers a question of the other, and started again where it was
+(`two_nodes_faults.rs`, two real nodes on one machine).
+
+- Asked at either door, both cells propose. **Held.**
+- A node stopped in the middle of answering does not take the answer with it: the one that is
+  left answers by itself. **Held.**
+- **A node that came back was never asked again. Found, and corrected.** A cell that fails
+  three times is set aside to the end of the reserve and "comes back the first time it
+  answers"; in a tissue of two nodes nobody calls the reserve, so it was never asked and never
+  answered. Ninety seconds after it was started again the node that had stayed still answered
+  alone, and would have for as long as it ran. Now a cell that is down and answers its health
+  — which every cell reads from the others every thirty seconds — is given one more chance: it
+  is asked again, and one more failure sets it aside again, so a node that is alive and whose
+  engine is not costs one question and not three. The same test: red before, green after, the
+  node back in the tissue within the half minute.
+
+What two machines do to this — a network that loses and delays — is still to be seen on two
+machines.
+
+### Every cell is asked at once for what it learnt
+
+A cell read from the others what they had learnt of the tissue one after another, and a cell
+that was gone held the rest for the three seconds it was waited for (the audit's finding 11).
+They are asked at once.
+
+### More of the surface in English
+
+Thirty-six errors and log lines of the node that were still in Spanish. The errors of the
+other crates, some flags and several keys of the JSON are still to do.
+
 ### A cell on the processor leaves the accelerator's memory alone
 
 `up` places a model on the processor when it does not fit in the share of the accelerator it
@@ -29,8 +128,13 @@ Read on the bank of report §23.11: a question of code went to the cell that dec
 specialist of code (4 of 20 alone) and the cell of the same family that gets 18 was held as
 its duplicate, so the tissue had 12. A specialist that has not proven itself in its niche no
 longer silences a sibling whose record is clearly better: both are asked, and they are one
-voice. A proven specialist still answers alone. Tested on the rule; **what it does through the
-binary is being measured on a bank not looked at** (report §23.12, written before).
+voice. A proven specialist still answers alone. **Measured through the binary on a bank not
+looked at** (report §23.12 written before, §23.13 the result): on the 20 tasks of code the
+tissue has 13 and its best cell of code 13, where it had been six under; on the 160 tasks 131
+against 132, eight tasks only the tissue had and nine only the cell. The three predictions
+held. It is not above its best cell: three banks, three times level. The run was of eight live
+cells and a dead one — the engine of the cell on the neural processor stopped during the
+teaching and nothing started it again.
 
 ### An action cell has run
 

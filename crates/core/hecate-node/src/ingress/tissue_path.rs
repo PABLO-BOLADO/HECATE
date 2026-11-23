@@ -25,7 +25,7 @@ use std::time::Instant;
 use mesh_router::tissue::{self, Agreement, Cell, CellRole, Proposal};
 use mesh_router::{ExpertRouter, ExpertSelection, Query};
 use serde_json::{Value, json};
-use tracing::warn;
+use tracing::{info, warn};
 
 use super::{
     COMPLETIONS_PATH, Endpoint, ForwardFuture, IngressState, PromptRequest, error_body,
@@ -730,6 +730,15 @@ impl TissueLedger {
         recruitment
     }
 
+    /// Gives a cell that is down and alive again one more chance to answer
+    /// (`CellFailover::otra_oportunidad`). Returns whether it was down.
+    pub fn another_chance(&self, node: &str) -> bool {
+        self.fallen
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .otra_oportunidad(node)
+    }
+
     /// Notes which of the cells that were asked answered and which did not.
     pub fn note_who_answered(&self, cells: &[Cell], replies: &[(usize, u16, Value)]) {
         let mut fallen = self
@@ -965,22 +974,23 @@ fn proposals_of(
             .chain(called_up)
             .position(|recruited| recruited == index)
     });
-    replies
+    let answered: Vec<(usize, &str, &Value)> = replies
         .iter()
-        .filter_map(|(index, status, value)| {
-            text_of(*status, value).map(|text| {
-                let (conclusion, working) = tissue::split_conclusion(text);
-                Proposal {
-                    cell: *index,
-                    text: conclusion,
-                    working,
-                    #[allow(clippy::cast_possible_truncation)]
-                    confidence: value
-                        .get("confianza")
-                        .and_then(Value::as_f64)
-                        .map(|confidence| confidence as f32),
-                }
-            })
+        .filter_map(|(index, status, value)| Some((*index, text_of(*status, value)?, value)))
+        .collect();
+    let texts: Vec<&str> = answered.iter().map(|(_, text, _)| *text).collect();
+    answered
+        .iter()
+        .zip(tissue::split_conclusions(&texts))
+        .map(|((index, _, value), (conclusion, working))| Proposal {
+            cell: *index,
+            text: conclusion,
+            working,
+            #[allow(clippy::cast_possible_truncation)]
+            confidence: value
+                .get("confianza")
+                .and_then(Value::as_f64)
+                .map(|confidence| confidence as f32),
         })
         .collect()
 }
@@ -1135,31 +1145,35 @@ impl IngressState {
         let Ok(snapshot) = self.registry.snapshot() else {
             return 0;
         };
+        // Every cell is asked at once. They were asked one after another, and a cell that was
+        // gone held the others for the three seconds it was waited for.
+        let endpoints: Vec<(String, Endpoint)> = snapshot
+            .iter()
+            .filter(|peer| peer.node_id != self.node_id)
+            .filter_map(|peer| {
+                let base =
+                    self.peer_ingress_url(&mesh_router::NodeId::from(peer.node_id.as_str()))?;
+                let endpoint =
+                    crate::par::Endpoint::parse(&format!("{base}{}", super::HEALTH_PATH)).ok()?;
+                Some((peer.node_id.clone(), endpoint))
+            })
+            .collect();
+        let answers =
+            super::futures_join_all(endpoints.into_iter().map(|(node, endpoint)| async move {
+                let reply = crate::par::get(&endpoint, std::time::Duration::from_secs(3))
+                    .await
+                    .ok()
+                    .filter(|reply| reply.status == 200)?;
+                let health = serde_json::from_str::<Value>(&reply.body).ok()?;
+                Some((node, endpoint, health))
+            }))
+            .await;
         let mut taken = 0;
-        for peer in snapshot {
-            if peer.node_id == self.node_id {
-                continue;
+        for (node, endpoint, health) in answers.into_iter().flatten() {
+            // A cell that was down and answers its health is alive again: it is asked again.
+            if self.tissue_ledger.another_chance(&node) {
+                info!(node = %self.node_id, cell = %node, "a cell that was down answers again: it is asked again");
             }
-            let Some(base) =
-                self.peer_ingress_url(&mesh_router::NodeId::from(peer.node_id.as_str()))
-            else {
-                continue;
-            };
-            let Ok(endpoint) =
-                crate::par::Endpoint::parse(&format!("{base}{}", super::HEALTH_PATH))
-            else {
-                continue;
-            };
-            let Ok(reply) = crate::par::get(&endpoint, std::time::Duration::from_secs(3)).await
-            else {
-                continue;
-            };
-            if reply.status != 200 {
-                continue;
-            }
-            let Ok(health) = serde_json::from_str::<Value>(&reply.body) else {
-                continue;
-            };
             crate::packed::learn_from_health(endpoint.host(), endpoint.port(), &health);
             crate::link::learn_from_health(endpoint.host(), endpoint.port(), &health);
             self.learn_what_a_niche_covers(&health);
@@ -1578,6 +1592,7 @@ impl IngressState {
             images: Vec::new(),
             wants: None,
             pieces: None,
+            progress: None,
             ..request.clone()
         };
         let replies = self
@@ -1811,6 +1826,15 @@ impl IngressState {
                 Box::pin(self.ask_cell(request, selection, max_tokens, started, id)),
             ));
         }
+        let name = |index: usize| {
+            selections
+                .get(index)
+                .and_then(|selection| selection.node.as_ref())
+                .map_or_else(|| self.node_id.clone(), ToString::to_string)
+        };
+        request.tell(
+            || json!({ "asked": asked.iter().map(|(index, _)| name(*index)).collect::<Vec<_>>() }),
+        );
         let mut replies = Vec::with_capacity(pending.len());
         let asked_at = Instant::now();
         // Until when the cells that have not answered are waited for: set when the first one
@@ -1848,6 +1872,13 @@ impl IngressState {
                     held_until = Some(asked_at + least * tissue::HELD_FOR_A_BETTER_CELL);
                 }
             }
+            request.tell(|| {
+                json!({
+                    "answered": name(index),
+                    "with_an_answer": text_of(status, &value).is_some(),
+                    "ms": u64::try_from(asked_at.elapsed().as_millis()).unwrap_or(u64::MAX),
+                })
+            });
             replies.push((index, status, value));
             pending = rest;
             let waiting: Vec<usize> = pending.iter().map(|(index, _)| *index).collect();
@@ -1960,6 +1991,8 @@ impl IngressState {
             return Composed::default();
         };
         let task = tissue::synthesis_prompt(&the.request.prompt, the.proposals, the.groups);
+        the.request
+            .tell(|| json!({ "composing": the.cells.get(cell).map(|cell| cell.node.clone()) }));
         let (status, mut value) = self
             .ask_to_synthesize(
                 &task,
@@ -2031,6 +2064,14 @@ impl IngressState {
             }
         }
         let asked = pending.len();
+        the.request.tell(|| {
+            json!({
+                "looking_again": pending
+                    .iter()
+                    .filter_map(|(index, _)| the.cells.get(*index).map(|cell| cell.node.clone()))
+                    .collect::<Vec<_>>(),
+            })
+        });
         let mut second: Vec<(usize, u16, Value)> = Vec::with_capacity(asked);
         // The cells that have not answered are waited for a few times what the first one took,
         // as in every other round.
@@ -2064,22 +2105,24 @@ impl IngressState {
             generations: asked,
             ..Composed::default()
         };
-        let revised: Vec<Proposal> = second
+        let answered: Vec<(usize, &str)> = second
             .iter()
-            .filter_map(|(index, status, value)| {
-                text_of(*status, value).map(|text| {
-                    let (conclusion, working) = tissue::split_conclusion(text);
-                    Proposal {
-                        cell: *index,
-                        text: conclusion,
-                        working,
-                        confidence: None,
-                    }
-                })
+            .filter_map(|(index, status, value)| Some((*index, text_of(*status, value)?)))
+            .collect();
+        let texts: Vec<&str> = answered.iter().map(|(_, text)| *text).collect();
+        let revised: Vec<Proposal> = answered
+            .iter()
+            .zip(tissue::split_conclusions(&texts))
+            .map(|((index, _), (conclusion, working))| Proposal {
+                cell: *index,
+                text: conclusion,
+                working,
+                confidence: None,
             })
             .collect();
         // One voice that came back is not an agreement.
-        let again = match tissue::agreement(&revised) {
+        let judged = tissue::judge(the.cells, &revised, 0);
+        let again = match judged.agreement {
             Agreement::Empty => Vec::new(),
             Agreement::Unanimous(_) => vec![(0..revised.len()).collect()],
             Agreement::Divided(again) => again,
@@ -2087,7 +2130,8 @@ impl IngressState {
         let agreed = match again.len() {
             1 if revised.len() > 1 => Some(0),
             0 | 1 => None,
-            _ => tissue::settled(the.cells, &revised, &again)
+            _ => judged
+                .settled
                 .and_then(|group| again.get(group))
                 .and_then(|members| members.first().copied()),
         };
@@ -2455,10 +2499,8 @@ impl IngressState {
         // them used to be asked at once: with thirteen cells, a question two cells disagreed
         // on cost ten more generations whether or not the first two would have settled it.
         for step in 0..2 {
-            let Agreement::Divided(groups) = tissue::agreement(&proposals) else {
-                break;
-            };
-            if tissue::settled(&cells, &proposals, &groups).is_some() {
+            let judged = tissue::judge(&cells, &proposals, 0);
+            if !matches!(judged.agreement, Agreement::Divided(_)) || judged.settled.is_some() {
                 break;
             }
             let left: Vec<usize> = recruitment
@@ -2562,7 +2604,8 @@ impl IngressState {
         let mut left_the_best_for: Option<String> = None;
         let mut looked_again: Vec<(usize, Option<usize>)> = Vec::new();
         let groups: Vec<Vec<usize>>;
-        let (path, answer): (&str, Option<(u16, Value)>) = match tissue::agreement(&proposals) {
+        let judged = tissue::judge(&cells, &proposals, 0);
+        let (path, answer): (&str, Option<(u16, Value)>) = match judged.agreement {
             Agreement::Empty => {
                 groups = Vec::new();
                 TissueLedger::add(&self.tissue_ledger.unanswered, 1);
@@ -2588,12 +2631,10 @@ impl IngressState {
                     reply_of(proposals[position].cell),
                 )
             }
-            Agreement::Divided(divided)
-                if tissue::settled(&cells, &proposals, &divided).is_some() =>
-            {
+            Agreement::Divided(divided) if judged.settled.is_some() => {
                 // Two independent voices behind one answer, and fewer behind any other: the
                 // tissue takes it. No generation is spent composing what is already settled.
-                let group = tissue::settled(&cells, &proposals, &divided).unwrap_or(0);
+                let group = judged.settled.unwrap_or(0);
                 let chosen = divided
                     .get(group)
                     .and_then(|members| members.first())

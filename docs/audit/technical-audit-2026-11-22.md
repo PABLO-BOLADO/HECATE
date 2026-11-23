@@ -206,9 +206,96 @@ it, and `HECATE_GOOSE=off` turns it off. The lesson for the next part to be writ
 it pays only for work that is heavy and can be handed over once — a whole pass over many
 texts, not a call a request makes many times.
 
+**Written since (2026-11-23).** The holder said that hardly anything was in Goose, and two
+outside auditors were asked what belongs in it. Three things were written:
+
+| | what | checked how | what it takes |
+| --- | --- | --- | --- |
+| in the node | the whole judgement of a round in one call (grouping, voices by family, settled, decided without the rest), the shrugs of a round and the conclusions of a round | 7 068 readings on 4 000 generated rounds against the rules in Rust: none different | 12,2 µs a reading through its thread, 4,6 µs by the rules in Rust; grouping six answers 16,5 µs against 14,3 µs (it was 49 against 27) |
+| a program | `goose/read_run.goose`: reads a run of the test and counts it again | the three stored runs: it agrees with the summary each carries | a run of 3 250 rows in a blink |
+| a program | `goose/merge_adapters.goose`: averages the adapters of the cells | three generated adapters, 659 462 values: the same as the merge with torch, bit for bit | 97 ms with its process, against 55 ms of torch once loaded and 2,1 s to load it |
+
+The lesson of the first kernel held: inside a request the hand-over to the kernel's thread is
+most of what a call costs, and one call a round narrows the difference without closing it.
+Where Goose pays is a job that stands alone. The kernel is built for 64-bit Linux too and is
+off there until `hecate-node goose` has compared it with the rules in Rust on such a machine.
+
 ---
 
 ## 5. What was done about it
 
 See the changelog of the release that follows this audit: each drift and each finding above is
 either closed there, with its test, or listed as left open with the reason.
+
+---
+
+## 6. Where each finding stands (2026-11-23)
+
+Asked for by the holder, who said that much of this audit had been skipped. Every finding and
+drift of sections 1 to 4, and the eight techniques of section 3, with what was done and what
+was not. "Open" is work owed; "measured, left" is something tried and not changed, with the
+figures in the place named.
+
+### The drifts (section 1)
+
+| | drift | state |
+| --- | --- | --- |
+| D1 | headroom | **partly.** A cell gives way while other processes take a third of the processor; a named model leaves a gigabyte of the accelerator and four of memory; a model placed on the processor takes no video memory. **Open:** nothing reads who uses the accelerator, and the cell's own engines written in Python count as "somebody else"; threads of an engine are not bounded (measured, left: section 3) |
+| D2 | the tissue off under `serve` | done (4.7.0) |
+| D3 | the split-model plane mandatory | done: no worker of it starts unless a pipeline is asked for. The nine subcommands of that design are still in the binary: the holder's decision (ADR 0282) |
+| D4 | nothing behind point 10 | **partly.** A cell without a record does not count as a voice. The test — one tissue with and without each cell — is written before it is run (report 23.14); **open until it is run** |
+| D5 | LoRa | done as a link over a local socket; no radio has carried anything |
+| D6 | English | **partly.** The help, the errors of the HTTP layer and some seventy log lines and errors of the node. **Open:** the errors of the other crates, flags such as `--instruccion-sistema`, keys of the JSON (`referencia`, `tareas`), identifiers |
+| D7 | remnants of the router and the judge | **open, the holder's decision** (ADR 0282). Two outside auditors say: out of the default binary |
+| D8 | most answers are one cell's | **open: the open question of the project.** Nothing built has passed the best cell by more than noise (report 23.11, 23.16) |
+
+### Where the time goes (section 2)
+
+| # | finding | state |
+| --- | --- | --- |
+| 1 | cells not told to stop | done (4.7.0) |
+| 2 | patience | done (4.7.0), and by record (4.9.0) |
+| 3 | every cell asked on a disagreement | done (4.7.0) |
+| 4 | the judge on the path | done (4.7.0) |
+| 5 | cells of one machine do not know of each other | **open.** What exists is between a cell and the rest of the host, not between cells |
+| 6 | the engine started with six flags | measured, left (section 3); three flags **never tried** |
+| 7 | a request copied and deflated once a cell | **open** |
+| 8 | an answer waits for the tissue's memory to be written | left as it is: a few hundred bytes, written off the async threads; waited for so that the file is whole when the answer returns |
+| 9 | the bus without a bound | done (4.8.0) |
+| 10 | token probabilities on every generation | **open**; the doubt of a lone cell reads them |
+| 11 | learning from the others, one peer after another | done: every peer at once |
+| 12 | `up` starts cells one after another | left as it is, on purpose: each cell is placed by the memory that is free when it starts, which is what the cells before it left. Started at once they would all count the same memory |
+
+### Recent technology (section 3)
+
+| | technique | state |
+| --- | --- | --- |
+| 1 | measure complementarity first | done: every run says what some cell had; the reader in Goose says it for each path |
+| 2 | synthesis with its control | **open**; a run of its own |
+| 3 | count what the second look turns right and wrong | **open**; the stored runs do not keep the first answers of the cells that looked again |
+| 4 | weighing voices without labels | replayed on stored answers, **not built**: it does not pass the best cell even with the labels (report 23.16) |
+| 5 | a classifier of the kind of question | **open** for the niches; replayed with the kind known for certain, it does not pass the best cell on text (23.16) |
+| 6 | adapters merged as the change of the weights | **open** |
+| 7 | learning across different models | **open** |
+| 8 | joining next-token distributions | **open**; needs the engines to give their distributions step by step |
+| | quantised cache, table speculation, sleep when idle | **never tried** |
+
+### Goose (section 4)
+
+| | state |
+| --- | --- |
+| the comparison of answers | done (4.7.0) |
+| a whole round judged in one call, the shrugs and the conclusions of a round | written on 2026-11-23, compared with the rules in Rust on generated rounds |
+| built for the board | built for 64-bit Linux, x86 and ARM; off there until `hecate-node goose` has been run on one |
+| a program that stands alone | `goose/read_run.goose`, the reader of a run; it agrees with the stored runs and is what the runs are read with |
+| the merging of adapters | `goose/merge_adapters.goose`: the same values as the merge with torch, bit for bit; the learning cells merge with it when a C compiler is there |
+| **not written, on purpose** | the checker of answers of the banks: it is the instrument every figure of the report was read with, it leans on the rules of Unicode of the language it is written in, and a second copy of it could only disagree with the first |
+
+### Not in the audit, found since
+
+- An engine written in Python that stops is not started again (the segmentation cell in the run
+  of thirteen cells, the cell of the neural processor on 2026-11-23): watched since.
+- A cell placed on the processor took video memory: fixed.
+- The development machine stops with hardware errors of its discrete graphics card; six times
+  in four days. It is not the program's, and it has cost several runs.
+- Nothing has run on two machines.

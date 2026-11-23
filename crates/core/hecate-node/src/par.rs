@@ -128,7 +128,7 @@ impl ClienteDePares {
             tokio_rustls::rustls::crypto::ring::default_provider(),
         ))
         .with_safe_default_protocol_versions()
-        .map_err(|error| format!("no se pudo fijar las versiones de TLS: {error}"))?
+        .map_err(|error| format!("the versions of TLS could not be set: {error}"))?
         .with_root_certificates(raices);
         let config = match identidad {
             Some((cert, clave)) => base
@@ -254,7 +254,7 @@ impl ClienteDePares {
                     .await
                     .map_err(|error| {
                         BackendError::Transport(format!(
-                            "no se pudo conectar a {}:{}: {error}",
+                            "could not connect to {}:{}: {error}",
                             destino.host(),
                             destino.port()
                         ))

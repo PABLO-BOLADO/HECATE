@@ -269,6 +269,47 @@ async fn a_tissue_of_several_cells_answers_in_one_piece_and_says_so() {
         last["hecate"]["tissue"]["composition"], "unanimous",
         "{last}"
     );
+
+    // What it did send while it worked: which cells it asked, and each one as it answered,
+    // before the answer and apart from it.
+    let steps: Vec<&serde_json::Value> = events
+        .iter()
+        .map(|(event, _)| &event["hecate"]["progress"])
+        .filter(|step| !step.is_null())
+        .collect();
+    let mut asked: Vec<&str> = steps
+        .iter()
+        .filter_map(|step| step["asked"].as_array())
+        .flatten()
+        .filter_map(serde_json::Value::as_str)
+        .collect();
+    asked.sort_unstable();
+    assert_eq!(
+        asked,
+        ["b", "cell"],
+        "SILENT: the tissue did not say which cells it asked: {events:?}"
+    );
+    let mut answered: Vec<&str> = steps
+        .iter()
+        .filter_map(|step| step["answered"].as_str())
+        .collect();
+    answered.sort_unstable();
+    assert_eq!(answered, ["b", "cell"], "{events:?}");
+    let first_step = events
+        .iter()
+        .position(|(event, _)| !event["hecate"]["progress"].is_null())
+        .expect("a step");
+    let first_text = events
+        .iter()
+        .position(|(event, _)| event["choices"][0]["delta"]["content"].is_string())
+        .expect("the answer");
+    assert!(first_step < first_text, "the steps come before the answer");
+    assert!(
+        steps
+            .iter()
+            .all(|step| step.get("text").is_none() && step.get("content").is_none()),
+        "a step says what the tissue does, never what a cell wrote"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

@@ -398,6 +398,41 @@ pub async fn ask(args: &[String]) -> crate::CliResult {
     Ok(())
 }
 
+/// One step of the tissue's work, as a line for a person.
+fn progress_line(step: &Value) -> String {
+    let names = |value: &Value| {
+        value
+            .as_array()
+            .map(|cells| {
+                cells
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            })
+            .unwrap_or_default()
+    };
+    if let Some(cells) = step.get("asked") {
+        return format!("asked: {}", names(cells));
+    }
+    if let Some(cell) = step.get("answered").and_then(Value::as_str) {
+        let ms = step.get("ms").and_then(Value::as_u64).unwrap_or(0);
+        let how = if step.get("with_an_answer") == Some(&json!(true)) {
+            "answered"
+        } else {
+            "gave no answer"
+        };
+        return format!("{cell} {how} ({ms} ms)");
+    }
+    if let Some(cell) = step.get("composing").and_then(Value::as_str) {
+        return format!("{cell} composes one answer out of the ones that disagree");
+    }
+    if let Some(cells) = step.get("looking_again") {
+        return format!("the cells disagree; looking again: {}", names(cells));
+    }
+    step.to_string()
+}
+
 /// Asks and prints each piece of the answer when it arrives.
 ///
 /// What is printed as it is written is what the node sends as it is written: when one cell
@@ -424,7 +459,10 @@ async fn ask_streaming(args: &AskArgs, endpoint: &Endpoint, mut body: Value) -> 
             print!("{piece}");
             let _ = std::io::stdout().flush();
         }
-        if chunk.get("hecate").is_some() {
+        if let Some(step) = chunk.pointer("/hecate/progress") {
+            // What the tissue is doing, beside the answer and not in it.
+            eprintln!("· {}", progress_line(step));
+        } else if chunk.get("hecate").is_some() {
             last = Some(chunk);
         }
     };

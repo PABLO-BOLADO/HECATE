@@ -2382,7 +2382,11 @@ else changed. What is run:
 - **The whole tissue is asked twice**, first and last. Who is waited for depends on the clock,
   so two runs of one tissue need not agree; the difference between those two is what a
   difference between two tissues has to exceed before it means anything.
-- **The binary** is the one of the run of 23.12.
+- **The binary** is the one of the run of 23.12. *Changed on 2026-11-23, before anything of
+  this bank was asked, and said in 23.13:* it is the binary that starts again an engine written
+  in Python that has stopped, and that asks again a cell that was down and is alive. With the
+  binary of 23.12 a cell that died in one arrangement and not in another would be read as the
+  effect of the cell taken out.
 
 **What is predicted, and what refutes it.**
 
@@ -2404,3 +2408,170 @@ work is to gather that cell's strengths until it does not, and the cell stays.
 
 No task is dropped after the run and no tissue is asked again because of what it showed; a
 tissue that did not come up whole is said and is run again whole.
+
+### 23.15 What two outside auditors said of the list of what is owed
+
+On 2026-11-23 the holder said that much of the audit's work had been skipped and that hardly
+anything was written in Goose. The list of what is owed — thirty points: Goose, efficiency,
+alignment with the vision, the techniques of the survey that were never built, the open
+measurements and defects — was put to two outside models, each alone, with the vision, the
+audit's section on Goose and the changelog since. Neither saw the other's answer. What they
+said, and what is done about it:
+
+| what was said | by | what is done |
+| --- | --- | --- |
+| The Goose worth writing is a program that stands alone and does a whole job: a reader and scorer of a run, used for the real runs and checked against what the scripts computed | both | written (`goose/read_run.goose`); it counts the three stored runs again and agrees with the summary each carries; the runs after it are read with it |
+| One call that judges a whole round is the only shape in which the rules of a round belong in Goose; a call for each comparison is decoration | the first | written (`hecate_judge`, `hecate_shrugs`, `hecate_conclusions`): one hand-over a round |
+| Even so the hand-over costs more than the work: keep the rules of a request in Rust | the second | not settled by argument: what each takes is measured and published (below), and the holder decides which is the default |
+| The kernel has to be in the ARM64 binary before a board joins | the first | it is built for 64-bit Linux, x86 and ARM |
+| On a target it was never run on it must not be on | the second | there it is built in and off; `hecate-node goose` compares it with the rules in Rust on the machine it runs on, and that is how a target earns it |
+| Before a second machine: ask at both doors, stop a node in the middle of a request, stop it and bring it back | both | a test with two real nodes on one machine (`two_nodes_faults.rs`); on two machines it is still owed |
+| "A cell gives way to the host" looks at the processor and not at the accelerator | both | true and open: nothing in the node reads who uses the accelerator |
+| A cell on probation is silenced, and silencing is not gathering its strengths | the second | true; it is what stands behind point 10 until the weighting of voices exists |
+| "Not more than three under its best cell" is an allowance point 10 does not give | the second | the predictions of 23.10 and 23.12 are about the tissue and its best cell, which the vision's point 14 speaks of; point 10 is 23.14, and its prediction has no allowance of tasks, only the sign test |
+| The older design should be taken out of the default binary without waiting for the holder | both | not done: the holder said nothing is removed without his word (ADR 0282 sets the choice out) |
+| Build first: the weighting of voices without labels, then the count of answers the second look turns from right to wrong | the first | next, in that order |
+| Build first: synthesis with its control, then the weighting | the second | the weighting is what both name; synthesis asks every cell, which point 12 does not want by default |
+| The project says "larger AI" of what is coverage, part of it remote; 133 against 130 is noise; an action that runs is not an action that is right | both | the report says each of the three where it gives the figure; they stay said |
+
+One of them read "some cell right, 156" as contradicting "best cell 130": they are two
+figures — what the best single cell had, and what at least one cell had — and the distance
+between them is what a tissue could gain and has not.
+
+### 23.16 Weighing the voices, replayed on stored answers before anything is built: it does not pass the best cell
+
+Both auditors named the weighing of voices without labels as the first technique to build
+(23.15). Before building it, it was replayed on what the cells answered alone in the two runs
+of the nine local cells (banks 10 and 11, both looked at: development data). A replay chooses,
+for each task, one of the answers the cells gave alone, and counts whether that cell was right.
+It asks no engine, and it is limited: the stored answers are cut at 300 characters, so the
+grouping of the replay is coarser than the node's.
+
+| of 160 tasks in text | bank 11 | bank 10 |
+| --- | --- | --- |
+| best single cell | 130 | 129 |
+| the three best cells, every voice equal | 129 | 129 |
+| every text cell, every voice equal, a family once | 128 | 129 |
+| every text cell, every voice equal, every cell a voice | 124 | 129 |
+| every text cell, weighed by their checked answers (uses the labels: a ceiling) | 131 | 129 |
+| every text cell, weighed by agreement alone, no label | 111 | 108 |
+| some cell right | 156 | 156 |
+
+**What it says.**
+
+- **Choosing among the answers, however the voices are weighed, ends at the best cell.** With
+  weights taken from the right answers themselves — which no tissue has — the vote gets 131
+  and 129 against 130 and 129. The twenty-six tasks between the best cell and "some cell" are
+  tasks where the cell that is right is alone or outvoted, and no weight that is the same for
+  every question finds it.
+- **Weights are worth something only as protection**: with weak cells given a whole voice each
+  the equal vote falls to 124, and the labelled weights bring it back. That is the vision's
+  point 10, and the node already does a version of it (a cell without a record does not count
+  as a voice).
+- **The weights without labels that were tried are worse than no weights.** Two estimates of a
+  cell's accuracy from agreement alone were replayed (an iterated one, which collapsed onto one
+  cell, and the share of a cell's answers that a cell of another family repeats). Both rank the
+  cells roughly and both lose ten to twenty tasks against the equal vote. Part of that is the
+  replay's coarse grouping; it is not evidence for building it.
+
+- **Knowing the kind of a question does not do it either.** With the kind of every task known
+  for certain (the family the bank gives it) and the cell that was best at that kind **on the
+  other bank** asked alone, the replay gets 130 on bank 11 and 121 on bank 10, against 130 and
+  129 of the best single cell. Which cell is best at a kind is not the same from one bank to
+  the next, except for code. A better classifier of the kind of a question is owed for the
+  niches of the specialists; it is not where the tasks are.
+
+**What follows.** The weighing is not built on this. What the stored runs point at is the path
+the reader written in Goose now counts (`scripts/read-run.sh`): on bank 11, when the cells
+disagreed and nothing settled it, the tissue took one of their answers and was right in 17 of
+31 tasks, on which some cell was right in 29. Twelve tasks lost in one path. What can win them
+is not a weight but a way of telling, for one question, which answer is right — the second
+look, a check of the answer, or a composed answer with its control — and each is a run of its
+own on a bank not looked at.
+
+### 23.13 The specialist and its sibling on the bank not looked at: what happened, and a cell that was dead the whole time
+
+Run on 2026-11-23, 160 tasks of `bank-verifiable-test-12.json`, as 23.12 wrote before
+(`examples/tissue-runs/coverage-9-local-cells-bank-12.json`, read with
+`scripts/read-run.sh`, which counts the rows again and agrees with the summary in the file).
+
+**Two things were not as 23.12 said, and both are said first.**
+
+- **The binary.** A first start of this run was stopped while the tissue was being taught,
+  before any task of the bank was asked: the cells placed on the processor were taking the
+  video memory the placement had left free (changelog, "A cell on the processor leaves the
+  accelerator's memory alone"). That was corrected and the run started again from nothing with
+  the binary of that correction. With it the accelerator held 4,3 of its 6 GiB for the whole
+  run, where it had held 5,8.
+- **A tissue of nine cells was a tissue of eight.** The engine of the cell on the neural
+  processor stopped at 20:39, while the tissue was being taught, and every request to it for the
+  rest of the run was refused: that cell has 0 of 160, alone, and it proposed nothing in the
+  tissue. Nothing started it again and nothing kept what it wrote when it stopped, so why it
+  stopped is not known. The tissue marked it as down and went on; **the run is of eight live
+  cells and a dead one.** Read back, the run of thirteen cells of 23.6 has the same thing in
+  it: the six masks the segmentation cell "failed" were six requests refused in hundredths of a
+  second after its engine had stopped. Both engines are written in Python and `up` did not
+  watch them; it does now (changelog).
+
+Besides: three cells ran on the processor, shared it, and ran out of time on some tasks asked
+of them alone — the second general cell on 14 of 160, the cell of arithmetic on 9, the small
+one on 18. A task a cell did not answer in two minutes counts as wrong for it.
+
+| of 160 tasks | reasoning (140) | code (20) | all |
+| --- | --- | --- | --- |
+| first general cell (accelerator) | 119 | 13 | 132 |
+| second general cell (processor) | 93 | 9 | 102 |
+| cell of arithmetic | 68 | 0 | 68 |
+| specialist of code | 59 | 8 | 67 |
+| small cell with its adapter | 38 | 1 | 39 |
+| vision cell | 26 | 0 | 26 |
+| cell on the neural processor | 0 | 0 | 0 (dead) |
+| **the tissue** | **118** | **13** | **131** |
+| some cell | 134 | 16 | 150 |
+
+**The three predictions.**
+
+1. *On the 20 tasks of code the tissue is not more than three under the best cell of code.*
+   **Held**: 13 and 13. On the bank of 23.11 it was six under. The cell of the specialist's
+   family was no longer held for it: it proposed on 14 of the 20 tasks of code, beside the
+   specialist. The best cell of code on this bank is the first general cell and not the one of
+   23.11, which ran on the processor here and ran out of time on some.
+2. *On the 160 tasks the tissue is not more than three under its best cell, and not below it by
+   the sign test.* **Held**: 131 and 132; eight tasks only the tissue had, nine only the cell,
+   p = 1.
+3. *No answer in text is the answer of the vision cell alone.* **Held**: no answer came from one
+   cell asked alone. The vision cell's answer was the one returned 12 times, each time with two
+   to four cells asked: 11 after the cells had looked again, of which 8 right.
+
+**How the tissue arrived**, and what some cell alone had on the same tasks:
+
+| path | tasks | right | some cell right |
+| --- | --- | --- | --- |
+| two families behind one answer | 45 | 45 | 45 |
+| the cells looked again and agreed | 40 | 35 | 39 |
+| every cell asked said the same | 24 | 20 | 22 |
+| nothing settled it and one answer was taken | 51 | 31 | 44 |
+
+4,9 generations a task; 17 s a task, the median (4 s for the first general cell alone).
+
+**What it shows.** The change of 23.12 did what it was made for: the code the tissue lost to a
+declared specialist is no longer lost. And the tissue is again where its best cell is — one
+task under on this bank, three over on the last, neither told apart from nothing.
+
+**What it does not show.**
+
+- **Not that the tissue is above its best cell.** Three banks, three times level. One task in
+  160 was right in the tissue and in no cell.
+- **Where the tasks are lost is the same as on the last bank, and larger**: 51 tasks where
+  nothing settled the disagreement, 31 right, 44 within reach. With the second general cell
+  slow and a third family dead, more questions ended there.
+- **It is not a run of the tissue as it was meant to be**: one cell dead, three slowed by
+  sharing a processor. A tissue should stand that, and it did; the figures of the cells alone
+  are of this machine on this evening.
+- One bank, one run.
+
+**For the test of point 10 (23.14).** It was written that its binary would be this run's. It
+will not be: in this binary nothing starts a dead engine again, and a cell that dies in some of
+the eight arrangements and not in others would be read as the effect of the cell that was taken
+out. The binary of 23.14 is the one that watches those engines; nothing of its bank has been
+asked.

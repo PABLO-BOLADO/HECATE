@@ -334,11 +334,13 @@ fn engine_connections_published() -> serde_json::Value {
 }
 
 /// The kernel written in Goose, as `/health` publishes it: whether it is built into this
-/// binary, and the groupings of answers it made and declined.
+/// binary, whether it answered its known questions when it was started, and the calls it
+/// answered and declined (`groupings` keeps its first name: a call is now a whole round).
 fn goose_published() -> serde_json::Value {
     let (groupings, declined) = hecate_goose::counts();
     serde_json::json!({
         "built_in": hecate_goose::built_in(),
+        "state": hecate_goose::state().as_str(),
         "groupings": groupings,
         "declined": declined,
     })
@@ -1163,6 +1165,21 @@ pub struct PromptRequest {
     /// forwarded request does not carry it and a cell that is asked by another answers whole.
     #[serde(skip)]
     pub pieces: Option<tokio::sync::mpsc::UnboundedSender<String>>,
+    /// Where the tissue says what it is doing while it does it —which cells it asks, which
+    /// have answered, which one composes—, when the caller reads a stream. As `pieces`, it
+    /// belongs to this node and this connection and is never serialized.
+    #[serde(skip)]
+    pub progress: Option<tokio::sync::mpsc::UnboundedSender<serde_json::Value>>,
+}
+
+impl PromptRequest {
+    /// Tells whoever reads the stream of this request what the tissue is doing.
+    pub fn tell(&self, what: impl FnOnce() -> serde_json::Value) {
+        if let Some(progress) = &self.progress {
+            // A caller that stopped reading is not an error of the tissue.
+            let _ = progress.send(what());
+        }
+    }
 }
 
 /// What a cell is asked: the text, and the images it is about.
@@ -2128,18 +2145,18 @@ impl IngressState {
 
         // Qué se buscó. Si la consulta llevaba skill, es lo que discrimina.
         let buscado = match (&query.skill, query.model_id.is_empty()) {
-            (Some(skill), true) => format!("ningún experto declara la skill {:?}", skill.as_str()),
+            (Some(skill), true) => format!("no expert declares the skill {:?}", skill.as_str()),
             (Some(skill), false) => {
                 format!(
-                    "ningún experto sirve el modelo {model_id:?} con la skill {:?}",
+                    "no expert serves the model {model_id:?} with the skill {:?}",
                     skill.as_str()
                 )
             }
-            (None, _) => format!("ningún experto sirve el modelo {model_id:?}"),
+            (None, _) => format!("no expert serves the model {model_id:?}"),
         };
 
         let nota_espera = if coste_espera.is_zero() {
-            "no se esperó a que llegara un anuncio".to_owned()
+            "no announcement was waited for".to_owned()
         } else {
             format!(
                 "se esperó {coste_espera:?} a que el gossip trajera un experto y no llegó ninguno"
@@ -2216,7 +2233,7 @@ impl IngressState {
                     let Some(model) = node.local_models.first().cloned() else {
                         debug!(
                             peer = %node.node_id,
-                            "el par no declara ningún modelo: no se le enruta una petición"
+                            "the peer declares no model: no request is routed to it"
                         );
                         continue;
                     };
@@ -2273,7 +2290,7 @@ impl IngressState {
                 }
             }
             Err(error) => {
-                warn!(%error, "no se pudo leer el registro de pares; se sirve en local");
+                warn!(%error, "the record of peers could not be read; serving locally");
             }
         }
         ExpertRegistry { local, remote }
@@ -2604,7 +2621,7 @@ impl IngressState {
         if registradas.is_empty() {
             debug!(
                 request_id,
-                "cancelación para una petición que ya no está en vuelo"
+                "a cancellation for a request that is no longer in flight"
             );
             return false;
         }
@@ -2614,7 +2631,7 @@ impl IngressState {
         debug!(
             request_id,
             abortadas = registradas.len(),
-            "petición cancelada por indicación de un par"
+            "request cancelled at a peer's word"
         );
         true
     }
@@ -2631,7 +2648,7 @@ impl IngressState {
             }
         };
         if parsed.request_id.trim().is_empty() {
-            return error_body(400, "`request_id` no puede estar vacío");
+            return error_body(400, "`request_id` cannot be empty");
         }
         let cancelled = self.cancel(&parsed.request_id);
         // `200` en ambos casos: que la petición ya hubiera terminado es un resultado normal de una
@@ -3521,8 +3538,8 @@ impl std::fmt::Display for IngressError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Io(error) => write!(formatter, "E/S: {error}"),
-            Self::BadRequest(message) => write!(formatter, "petición inválida: {message}"),
-            Self::TooLarge(message) => write!(formatter, "petición demasiado grande: {message}"),
+            Self::BadRequest(message) => write!(formatter, "bad request: {message}"),
+            Self::TooLarge(message) => write!(formatter, "request too large: {message}"),
         }
     }
 }

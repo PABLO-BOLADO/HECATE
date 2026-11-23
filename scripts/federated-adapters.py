@@ -21,7 +21,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -137,8 +140,62 @@ def train(data: Path, out: Path, start: Path | None, epochs: int, rank: int) -> 
     return loss_value
 
 
+def _merger() -> Path | None:
+    """The merger written in Goose, built the first time from the C kept in the tree.
+
+    `goose/merge_adapters.goose`. None when there is no C compiler: the merge below is used.
+    """
+    root = Path(__file__).resolve().parent.parent
+    source = root / "goose" / "merge_adapters.c"
+    binary = (
+        Path(os.environ.get("CARGO_TARGET_DIR", root / "target"))
+        / "goose"
+        / ("merge_adapters.exe" if os.name == "nt" else "merge_adapters")
+    )
+    if binary.is_file() and binary.stat().st_mtime >= source.stat().st_mtime:
+        return binary
+    compiler = os.environ.get("CC") or next(
+        (name for name in ("cc", "gcc", "clang") if shutil.which(name)), None
+    )
+    if not compiler or not source.is_file():
+        return None
+    binary.parent.mkdir(parents=True, exist_ok=True)
+    built = subprocess.run(
+        [compiler, "-O2", "-w", "-o", str(binary), str(source), "-lm"], check=False
+    )
+    return binary if built.returncode == 0 and binary.is_file() else None
+
+
+def os_wants_goose() -> bool:
+    """Whether the merger written in Goose is to be tried: yes, unless HECATE_GOOSE is `off`."""
+    return os.environ.get("HECATE_GOOSE") != "off"
+
+
 def merge(adapters: list[Path], out: Path) -> int:
-    """The adapters of the cells, averaged tensor by tensor. No data is read here."""
+    """The adapters of the cells, averaged tensor by tensor. No data is read here.
+
+    By the program written in Goose when it can be built: it writes the same values bit for
+    bit and needs neither torch nor its two seconds of import, which is what a cell on a
+    small board has least of. Otherwise, or when it declines the adapters, by torch.
+    """
+    out.mkdir(parents=True, exist_ok=True)
+    config = (adapters[0] / "adapter_config.json").read_text("utf-8")
+    merger = _merger() if os_wants_goose() else None
+    if merger is not None:
+        done = subprocess.run(
+            [
+                str(merger),
+                str(out / "adapter_model.safetensors"),
+                *(str(path / "adapter_model.safetensors") for path in adapters),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if done.returncode == 0:
+            (out / "adapter_config.json").write_text(config, "utf-8")
+            found = re.search(r": (\d+) tensors", done.stdout)
+            return int(found.group(1)) if found else 0
     from safetensors.torch import load_file, save_file  # noqa: PLC0415
 
     states = [load_file(str(path / "adapter_model.safetensors")) for path in adapters]
@@ -146,9 +203,7 @@ def merge(adapters: list[Path], out: Path) -> int:
     if any(set(state) != keys for state in states):
         raise SystemExit("the adapters do not have the same tensors: they cannot be averaged")
     merged = {key: sum(state[key] for state in states) / len(states) for key in sorted(keys)}
-    out.mkdir(parents=True, exist_ok=True)
     save_file(merged, str(out / "adapter_model.safetensors"))
-    config = (adapters[0] / "adapter_config.json").read_text("utf-8")
     (out / "adapter_config.json").write_text(config, "utf-8")
     return len(merged)
 

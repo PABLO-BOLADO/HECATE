@@ -981,6 +981,7 @@ fn todo_campo_de_la_peticion_esta_en_la_lista_de_conocidos() {
         images: vec!["data:image/png;base64,AAAA".to_owned()],
         wants: Some("mask".to_owned()),
         pieces: None,
+        progress: None,
         temperature: Some(0.7),
         seed: Some(3),
     };

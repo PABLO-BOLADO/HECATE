@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Writes the C of the Goose kernel from its source.
+# Writes the C of everything written in Goose from its source: the kernel and the programs.
 #
 # Needs the Goose compiler: `goose` on the PATH, or its path in GOOSE. The compiler is run from
 # the directory of the source and given a relative name, because it writes the name it was given
@@ -15,3 +15,14 @@ if grep -q -E '[A-Za-z]:[/\\]|/home/|/Users/' tissue_kernel.c tissue_kernel.h; t
     exit 1
 fi
 echo "written: crates/core/hecate-goose/goose/tissue_kernel.c and tissue_kernel.h"
+
+# The programs written in Goose that stand alone (goose/): their C is kept in the tree too.
+cd "$ROOT/goose"
+for source in *.goose; do
+    "$GOOSE" --standalone -o "${source%.goose}.c" "$source"
+    if grep -q -E '[A-Za-z]:[/\]|/home/|/Users/' "${source%.goose}.c"; then
+        echo "the generated C of $source names a path of this machine: not kept" >&2
+        exit 1
+    fi
+    echo "written: goose/${source%.goose}.c"
+done

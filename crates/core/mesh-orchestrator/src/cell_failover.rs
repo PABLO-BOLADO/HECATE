@@ -83,6 +83,29 @@ impl CellFailover {
         self.fallos.remove(celula);
     }
 
+    /// Gives a cell that is down one more chance: it is asked again, and one more failure
+    /// puts it down again.
+    ///
+    /// # Why it exists
+    ///
+    /// A cell that was down came back only "the first time it answers", and a cell that is
+    /// down is not asked: in a tissue of two nodes, the one that was stopped and started
+    /// again was never asked again (seen with two real nodes, report 23.13). Whoever learns
+    /// that the cell is alive again — it answers its health — calls this. Its failures are
+    /// not forgotten: it is left one failure short of down, so a cell that is alive and
+    /// still does not answer costs one question and not three.
+    ///
+    /// Returns whether the cell was down.
+    pub fn otra_oportunidad(&mut self, celula: &str) -> bool {
+        match self.fallos.get_mut(celula) {
+            Some(fallos) if *fallos >= FALLOS_PARA_CAIDA => {
+                *fallos = FALLOS_PARA_CAIDA - 1;
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// `true` si la célula ha superado el umbral de fallos consecutivos.
     #[must_use]
     pub fn caida(&self, celula: &str) -> bool {
@@ -174,6 +197,26 @@ mod tests {
         assert!(!failover.caida("a"));
         assert_eq!(failover.registrar_fallo("a"), 3);
         assert!(failover.caida("a"), "tres seguidos ya no son un parpadeo");
+    }
+
+    #[test]
+    fn a_cell_that_is_down_and_alive_again_gets_one_more_chance_and_no_more() {
+        let mut failover = CellFailover::nuevo();
+        assert!(!failover.otra_oportunidad("a"), "a cell that is not down");
+        for _ in 0..5 {
+            failover.registrar_fallo("a");
+        }
+        assert!(failover.caida("a"));
+        assert!(failover.otra_oportunidad("a"));
+        assert!(!failover.caida("a"), "NEVER ASKED AGAIN: it is still down");
+        // Alive and still not answering: one question, and it is down again.
+        failover.registrar_fallo("a");
+        assert!(failover.caida("a"));
+        // Alive and answering: it is a cell like the others again.
+        assert!(failover.otra_oportunidad("a"));
+        failover.registrar_exito("a");
+        failover.registrar_fallo("a");
+        assert!(!failover.caida("a"));
     }
 
     #[test]

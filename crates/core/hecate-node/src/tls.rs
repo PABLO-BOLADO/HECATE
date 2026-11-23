@@ -103,7 +103,7 @@ fn construir(cert: &Path, key: &Path, cliente_ca: Option<&Path>) -> Result<TlsAc
         tokio_rustls::rustls::crypto::ring::default_provider(),
     ))
     .with_safe_default_protocol_versions()
-    .map_err(|error| format!("no se pudo fijar las versiones de TLS: {error}"))?;
+    .map_err(|error| format!("the versions of TLS could not be set: {error}"))?;
 
     // La única diferencia entre TLS y mTLS está en esta elección. Todo lo demás —versiones,
     // certificado, clave— es idéntico, y por eso se comparte el constructor en vez de duplicarlo.
@@ -147,7 +147,7 @@ pub(crate) fn leer_raices(ruta: &Path) -> Result<RootCertStore, String> {
     for certificado in leer_certificados(ruta)? {
         raices.add(certificado).map_err(|error| {
             format!(
-                "el certificado de {} no se pudo añadir como ancla de confianza: {error}",
+                "the certificate of {} could not be added as a trust anchor: {error}",
                 ruta.display()
             )
         })?;
@@ -167,7 +167,7 @@ pub(crate) fn leer_certificados(
 ) -> Result<Vec<tokio_rustls::rustls::pki_types::CertificateDer<'static>>, String> {
     let fichero = std::fs::File::open(ruta).map_err(|error| {
         format!(
-            "no se pudo abrir el certificado {}: {error}",
+            "the certificate {} could not be opened: {error}",
             ruta.display()
         )
     })?;
@@ -194,7 +194,7 @@ pub(crate) fn leer_clave(
     ruta: &Path,
 ) -> Result<tokio_rustls::rustls::pki_types::PrivateKeyDer<'static>, String> {
     let fichero = std::fs::File::open(ruta)
-        .map_err(|error| format!("no se pudo abrir la clave {}: {error}", ruta.display()))?;
+        .map_err(|error| format!("the key {} could not be opened: {error}", ruta.display()))?;
     let mut lector = std::io::BufReader::new(fichero);
     // `private_key` acepta PKCS#8, PKCS#1 y SEC1, que son los tres formatos en los que una clave
     // RSA o ECDSA aparece en un fichero. Una clave cifrada devuelve `None` con un mensaje propio:

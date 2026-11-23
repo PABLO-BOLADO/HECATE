@@ -112,11 +112,76 @@ async fn main() -> ExitCode {
     }
 }
 
+/// `hecate-node goose`: the kernel written in Goose against the rules written in Rust, on
+/// this machine.
+///
+/// # Why it exists
+///
+/// The kernel is C written by a compiler, and this project ran it on one kind of machine.
+/// On any other it is built in and left off until it has been compared there: this is the
+/// comparison. It fails when the two differ, so that a script can ask.
+fn goose(args: &[String]) -> CliResult {
+    let rounds = match value(args, "--rounds") {
+        Some(raw) => raw
+            .parse::<u32>()
+            .map_err(|_| format!("--rounds has to be a number, not {raw:?}"))?,
+        None => 4_000,
+    };
+    if !hecate_goose::built_in() {
+        println!("the Goose kernel is not built into this binary: the rules in Rust are used");
+        return Ok(());
+    }
+    let before = hecate_goose::state();
+    hecate_goose::turn(true);
+    let state = hecate_goose::state();
+    println!(
+        "the Goose kernel: built in · without this command it is {} · started for it: {}",
+        before.as_str(),
+        state.as_str()
+    );
+    if state != hecate_goose::State::Checked {
+        return Err("the kernel did not answer its known questions: it is not used".into());
+    }
+    let found = mesh_router::goose_conformance::run(rounds);
+    println!(
+        "{} rounds · {} readings compared · {} declined (a text the kernel does not read; the \
+         rule in Rust decides those) · {} different",
+        found.rounds,
+        found.compared,
+        found.declined,
+        found.different.len()
+    );
+    if found.compared > 0 {
+        let each = |took: std::time::Duration| took.as_nanos() / u128::from(found.compared);
+        println!(
+            "a reading: {} ns by the rules in Rust · {} ns through the kernel, its thread included",
+            each(found.by_rust),
+            each(found.by_kernel)
+        );
+    }
+    for line in &found.different {
+        println!("DIFFERENT {line}");
+    }
+    if !found.different.is_empty() {
+        return Err(
+            "the kernel and the rules in Rust differ: leave it off (HECATE_GOOSE=off)".into(),
+        );
+    }
+    if found.compared == 0 {
+        return Err("nothing was compared".into());
+    }
+    println!(
+        "they agree. Where the kernel is off unless told, HECATE_GOOSE=on turns it on for a node"
+    );
+    Ok(())
+}
+
 async fn run(args: &[String]) -> CliResult {
     match args.first().map(String::as_str) {
         Some("serve") => serve(&args[1..]).await,
         Some("up") => up::up(&args[1..]).await,
         Some("check") => check::check(&args[1..]).await,
+        Some("goose") => goose(&args[1..]),
         Some("ask") => ask::ask(&args[1..]).await,
         Some("tissue") => ask::tissue(&args[1..]).await,
         Some("orchestrate") => orchestrate(&args[1..]).await,
@@ -174,6 +239,10 @@ COMMANDS:
                and what was measured of it)
   profile      Measure this machine and say what each model would do on it
                (--models-dir) before any is loaded
+  goose        Compare the kernel written in Goose with the rules written in Rust on this
+               machine (--rounds N, 4000 unless told): whether it is built in, whether the
+               two agree, and what each takes. A machine of a kind the kernel had not been
+               run on turns it on (HECATE_GOOSE=on) after this says they agree
   guard        Say whether the local AI should go on, step down or pause, from the load
                of the host
 
@@ -699,7 +768,7 @@ fn parse_seeds(args: &[String]) -> Result<Vec<IngressSeed>, String> {
             ("", raw.as_str())
         } else {
             raw.split_once('=')
-                .ok_or_else(|| format!("--ingress-seed inválida: {raw} (falta '=')"))?
+                .ok_or_else(|| format!("--ingress-seed is not valid: {raw} ('=' is missing)"))?
         };
         if node_id.trim().is_empty() && !anonymous {
             return Err(format!("--ingress-seed sin identificador: {raw}"));
@@ -822,7 +891,7 @@ fn parse_skills(args: &[String]) -> Result<BTreeMap<String, mesh_router::SkillTa
             .ok_or_else(|| "--skill necesita modelo=skill".to_owned())?;
         let (model, skill) = raw
             .split_once('=')
-            .ok_or_else(|| format!("--skill inválida: {raw} (falta '=')"))?;
+            .ok_or_else(|| format!("--skill is not valid: {raw} ('=' is missing)"))?;
         let (model, skill) = (model.trim(), skill.trim());
         if model.is_empty() || skill.is_empty() {
             return Err(format!("--skill con campo vacío: {raw}"));
@@ -855,7 +924,7 @@ fn parse_layers(raw: &str) -> Result<Vec<LayerRange>, String> {
         ranges.push(LayerRange::new(first, last).map_err(|error| error.to_string())?);
     }
     if ranges.is_empty() {
-        return Err("no se especificó ningún rango de capas".to_owned());
+        return Err("no range of layers was given".to_owned());
     }
     Ok(ranges)
 }
@@ -896,7 +965,7 @@ fn parse_route(args: &[String]) -> Result<mesh_worker_net::RoutingTable, String>
 
 async fn serve(args: &[String]) -> CliResult {
     let node_id = value(args, "--node-id")
-        .ok_or("falta --node-id")?
+        .ok_or("--node-id is missing")?
         .to_owned();
     let listen: SocketAddr = value(args, "--listen")
         .unwrap_or("127.0.0.1:17010")
@@ -1275,7 +1344,7 @@ async fn serve(args: &[String]) -> CliResult {
                     return Err("--tap necesita una ruta de fichero".into());
                 }
                 let tap = tap::TapLog::open(ruta)
-                    .map_err(|error| format!("no se pudo abrir el tap {ruta}: {error}"))?;
+                    .map_err(|error| format!("the tap {ruta} could not be opened: {error}"))?;
                 info!(
                     node = %node_id,
                     path = %tap.path().display(),
@@ -1595,7 +1664,7 @@ fn spawn_discovery(
             discovery.start_listening()
         };
         if let Err(error) = started {
-            warn!(node = %node_id, %error, "mDNS no disponible; el nodo sirve en local");
+            warn!(node = %node_id, %error, "mDNS is not available; the node serves locally");
             return;
         }
         let mut observer = controller;
@@ -2217,7 +2286,7 @@ fn load_topology(path: &PathBuf) -> Result<Topology, Box<dyn std::error::Error>>
 }
 
 fn plan(args: &[String]) -> CliResult {
-    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let path = value(args, "--topology").ok_or("--topology is missing")?;
     let topology = load_topology(&PathBuf::from(path))?;
     let options = AssignOptions {
         replicate_head_ratio: topology.head_ratio.unwrap_or(0.25),
@@ -2267,7 +2336,7 @@ fn plan(args: &[String]) -> CliResult {
 /// medición, y así se etiqueta en la salida. Lo que sí se mide es el tiempo de planificación
 /// (pared) y el reparto de capas, que son propiedades reales del código.
 fn halda_cmd(args: &[String]) -> CliResult {
-    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let path = value(args, "--topology").ok_or("--topology is missing")?;
     let topology = load_swarm_topology(&PathBuf::from(path))?;
     let jitter_ms = number(args, "--jitter-ms")?.unwrap_or(0.0);
     let compute_ms = number(args, "--compute-latency-ms")?.unwrap_or(MS_PER_LAYER);
@@ -2495,7 +2564,7 @@ fn swarm_summary(plan: &SwarmPlan) -> serde_json::Value {
 }
 
 fn swarm(args: &[String]) -> CliResult {
-    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let path = value(args, "--topology").ok_or("--topology is missing")?;
     let topology = load_swarm_topology(&PathBuf::from(path))?;
     let model_id = topology.model_id.clone().unwrap_or_default();
     let model_id = if model_id.is_empty() {
@@ -2612,7 +2681,7 @@ fn swarm_lifecycle(
 }
 
 fn swarm_simulate(args: &[String]) -> CliResult {
-    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let path = value(args, "--topology").ok_or("--topology is missing")?;
     let topology = load_swarm_topology(&PathBuf::from(path))?;
     let target = value(args, "--pipelines")
         .and_then(|raw| raw.parse::<usize>().ok())
@@ -2663,7 +2732,7 @@ async fn discover_profiles(
 
 /// Ciclo de vida contra nodos reales: perfiles por gRPC, plan, y ronda de telomerasa.
 async fn swarm_live(args: &[String]) -> CliResult {
-    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let path = value(args, "--topology").ok_or("--topology is missing")?;
     let topology = load_swarm_topology(&PathBuf::from(path))?;
     if topology.data_plane.is_empty() {
         return Err("la topología no declara `data_plane` por nodo".into());
@@ -2794,7 +2863,7 @@ async fn run_telomerase_round(
 }
 
 async fn orchestrate(args: &[String]) -> CliResult {
-    let path = value(args, "--topology").ok_or("falta --topology")?;
+    let path = value(args, "--topology").ok_or("--topology is missing")?;
     let topology = load_topology(&PathBuf::from(path))?;
     let mut config = ClusterConfig::new(topology.nodes.clone(), topology.total_layers)?;
     if let Some(endpoint) = topology.shared_data_plane.clone() {
@@ -2836,7 +2905,7 @@ async fn orchestrate(args: &[String]) -> CliResult {
 
 /// Planificador de grano fino: parte cabezas de atención y sub-bloques FFN.
 fn fine(args: &[String]) -> CliResult {
-    let path = PathBuf::from(value(args, "--topology").ok_or("falta --topology")?);
+    let path = PathBuf::from(value(args, "--topology").ok_or("--topology is missing")?);
     let topology = load_swarm_topology(&path)?;
 
     let mut options = PlanOptions::default();
@@ -2884,7 +2953,7 @@ fn fine(args: &[String]) -> CliResult {
 
 /// Reparto de expertos MoE con el tronco replicado en cada nodo.
 fn moe(args: &[String]) -> CliResult {
-    let path = PathBuf::from(value(args, "--topology").ok_or("falta --topology")?);
+    let path = PathBuf::from(value(args, "--topology").ok_or("--topology is missing")?);
     let topology = load_swarm_topology(&path)?;
 
     let model = match value(args, "--profile").unwrap_or("olmoe") {
@@ -3147,7 +3216,7 @@ fn guard_cmd(args: &[String]) -> CliResult {
 }
 
 async fn probe(args: &[String]) -> CliResult {
-    let endpoint = value(args, "--data-plane").ok_or("falta --data-plane")?;
+    let endpoint = value(args, "--data-plane").ok_or("--data-plane is missing")?;
     let plane = DataPlane::new(endpoint, Duration::from_secs(5))?;
     let descriptor = plane.describe().await?;
     let health = plane.health().await?;
@@ -3257,7 +3326,7 @@ async fn bench(args: &[String]) -> CliResult {
         .parse()
         .map_err(|_| "--compute-latency-ms inválido")?;
     if !compute_ms.is_finite() || compute_ms < 0.0 {
-        return Err("--compute-latency-ms debe ser un número no negativo".into());
+        return Err("--compute-latency-ms has to be a number, not negative".into());
     }
     let compute_latency = Duration::from_secs_f64(compute_ms / 1000.0);
 
@@ -3426,7 +3495,7 @@ async fn bench_engine(args: &[String]) -> CliResult {
         .parse()
         .map_err(|_| "--nodes inválido")?;
     if stages == 0 {
-        return Err("--nodes debe ser al menos 1".into());
+        return Err("--nodes has to be at least 1".into());
     }
     let tokens: u32 = value(args, "--tokens")
         .unwrap_or("16")
@@ -3467,7 +3536,7 @@ async fn bench_engine(args: &[String]) -> CliResult {
                 }
             })
             .collect::<Result<Vec<_>, _>>()
-            .map_err(|error| format!("no se pudo construir el motor: {error}"))?,
+            .map_err(|error| format!("the engine could not be built: {error}"))?,
     );
 
     // Comprobación de salud previa: si el motor no responde, es mejor decirlo aquí que
@@ -3854,7 +3923,7 @@ fn door_tls(
             info!(
                 node = %node_id,
                 cert,
-                cliente_ca = tls_cliente_ca.unwrap_or("ninguna"),
+                cliente_ca = tls_cliente_ca.unwrap_or("none"),
                 mtls,
                 "TLS is on at the door: certificate and key loaded"
             );
@@ -3877,10 +3946,10 @@ fn door_tls(
             None
         }
         (Some(_), None) => {
-            return Err("--tls-cert sin --tls-key: hacen falta los dos".into());
+            return Err("--tls-cert without --tls-key: both are needed".into());
         }
         (None, Some(_)) => {
-            return Err("--tls-key sin --tls-cert: hacen falta los dos".into());
+            return Err("--tls-key without --tls-cert: both are needed".into());
         }
     };
     Ok(tls_acceptor)

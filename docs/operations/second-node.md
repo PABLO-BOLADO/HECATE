@@ -87,9 +87,18 @@ this tree**: `bash scripts/build-aarch64.sh`):
   once the plain connection works.
 - **`--link lora|wifi|bluetooth|mobile`** opens the door of a cell over another kind of link; over
   a radio none of them has been run.
-- **The kernel written in Goose is not in the ARM64 binary.** It is built in on 64-bit Windows
-  only; the board groups answers by the rule in Rust, which gives the same groups
-  (`/health` → `goose.built_in`).
+- **The kernel written in Goose is in the ARM64 binary, and off.** Its C compiles for the
+  board and had never been run on one, so the board judges the answers of a round by the
+  rules in Rust until the kernel has been compared with them there. That is one command, and
+  it is the first thing to run on the board:
+
+  ```sh
+  ./hecate-node goose          # built in? do the two agree? what does each take?
+  ```
+
+  If it says they agree, `HECATE_GOOSE=on` in the environment of the node turns the kernel
+  on (`/health` → `goose.state` then says `checked`); if it says they differ, or it stops,
+  leave it off and keep what it printed.
 
 Added with 4.8.1 and 4.9.0:
 

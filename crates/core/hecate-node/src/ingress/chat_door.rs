@@ -133,6 +133,10 @@ pub(super) async fn chat_answer(
     )
 }
 
+/// The head of a stream of events.
+const STREAM_HEAD: &[u8] = b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream; charset=utf-8\r\n\
+                             Cache-Control: no-cache\r\nConnection: close\r\n\r\n";
+
 /// Serves a chat request whose caller reads a stream: every piece the engine writes is sent
 /// when it is written. Returns the status that was answered.
 ///
@@ -144,6 +148,12 @@ pub(super) async fn chat_answer(
 /// sent before that; when another cell serves the request, its answer arrives whole. In both
 /// cases the caller gets the same events as before —the answer in one piece— and
 /// `hecate.incremental` says `false`. It says `true` only when the pieces were sent as written.
+///
+/// What a tissue of several cells does send while it works is **what it is doing**: an event
+/// when cells are asked, one when each answers, one when a cell composes. They are events of
+/// the same shape with an empty `delta` and the step under `hecate.progress`, so a client that
+/// reads only the text sees none of it and its connection is not silent for the whole of the
+/// tissue's work. They are not the answer and say nothing of what it will be.
 ///
 /// # Errors
 /// If the socket does not take what is written.
@@ -160,6 +170,8 @@ where
     } = chat;
     let (pieces, mut arriving) = tokio::sync::mpsc::unbounded_channel::<String>();
     parsed.pieces = Some(pieces);
+    let (progress, mut steps) = tokio::sync::mpsc::unbounded_channel::<serde_json::Value>();
+    parsed.progress = Some(progress);
     let id = format!("chatcmpl-{}-{}", state.node_id(), next_request_sequence());
     let created = unix_seconds();
     let chunk = |delta: serde_json::Value| {
@@ -173,26 +185,52 @@ where
         format!("data: {event}\n\n")
     };
 
+    let step = |what: serde_json::Value| {
+        let event = serde_json::json!({
+            "id": id,
+            "object": "chat.completion.chunk",
+            "created": created,
+            "model": asked,
+            "choices": [{ "index": 0, "delta": {}, "finish_reason": null }],
+            "hecate": { "progress": what },
+        });
+        format!("data: {event}\n\n")
+    };
+
     let mut sent = String::new();
+    // Whether the head of the stream is written: after it, whatever happens is an event.
+    let mut opened = false;
+    let mut steps_open = true;
     let mut serving = Box::pin(completar_y_registrar(parsed, state));
     let (status, answer) = loop {
         tokio::select! {
             biased;
+            what = steps.recv(), if steps_open => {
+                let Some(what) = what else {
+                    steps_open = false;
+                    continue;
+                };
+                if !opened {
+                    stream.write_all(STREAM_HEAD).await?;
+                    stream
+                        .write_all(chunk(serde_json::json!({ "role": "assistant" })).as_bytes())
+                        .await?;
+                    opened = true;
+                }
+                stream.write_all(step(what).as_bytes()).await?;
+                stream.flush().await?;
+            }
             piece = arriving.recv() => {
                 let Some(piece) = piece else {
                     // Every sender is gone: the request is over, its result is next.
                     break (&mut serving).await;
                 };
-                if sent.is_empty() {
-                    stream
-                        .write_all(
-                            b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream; charset=utf-8\r\n\
-                              Cache-Control: no-cache\r\nConnection: close\r\n\r\n",
-                        )
-                        .await?;
+                if !opened {
+                    stream.write_all(STREAM_HEAD).await?;
                     stream
                         .write_all(chunk(serde_json::json!({ "role": "assistant" })).as_bytes())
                         .await?;
+                    opened = true;
                 }
                 stream
                     .write_all(chunk(serde_json::json!({ "content": piece })).as_bytes())
@@ -204,6 +242,18 @@ where
         }
     };
     drop(serving);
+    // The steps the tissue took while the result was being put together: the last cell to
+    // answer says so in the same instant the answer is ready.
+    while let Ok(what) = steps.try_recv() {
+        if !opened {
+            stream.write_all(STREAM_HEAD).await?;
+            stream
+                .write_all(chunk(serde_json::json!({ "role": "assistant" })).as_bytes())
+                .await?;
+            opened = true;
+        }
+        stream.write_all(step(what).as_bytes()).await?;
+    }
     // What was written while the result was being put together.
     while let Ok(piece) = arriving.try_recv() {
         if !sent.is_empty() {
@@ -224,7 +274,16 @@ where
     // answer in one piece, as it always did.
     let incremental = status == 200 && !sent.is_empty() && sent == whole;
     if sent.is_empty() || (status == 200 && !incremental && !whole.starts_with(&sent)) {
-        if sent.is_empty() {
+        if sent.is_empty() && opened && status == 200 {
+            // The steps of the tissue were sent: the head is written, the answer follows it.
+            let body = crate::chat::completion(&answer, &asked, &id, created);
+            stream
+                .write_all(crate::chat::events(&body).as_bytes())
+                .await?;
+            stream.flush().await?;
+            return Ok(200);
+        }
+        if sent.is_empty() && !opened {
             if status == 200 {
                 let body = crate::chat::completion(&answer, &asked, &id, created);
                 write_body(
@@ -241,10 +300,12 @@ where
             }
             return Ok(status);
         }
-        warn!(
-            node = %state.node_id(),
-            "pieces of one cell were sent and the node answers something else: the stream is closed with what the node answers"
-        );
+        if !sent.is_empty() {
+            warn!(
+                node = %state.node_id(),
+                "pieces of one cell were sent and the node answers something else: the stream is closed with what the node answers"
+            );
+        }
     }
     if status != 200 {
         // The head said 200 before the engine failed: the failure is an event, not a status.
