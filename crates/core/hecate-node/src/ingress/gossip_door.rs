@@ -373,7 +373,7 @@ impl IngressState {
             debug!(
                 origin = %message.origin,
                 hop = message.hop,
-                "anuncio de gossip sin saltos disponibles: no se reenvía"
+                "an announcement with no hops left: it is not passed on"
             );
             return 0;
         }

@@ -238,70 +238,43 @@ OPTIONS OF `ask`:
   --token <t>             The token of the tissue (or HECATE_TOKEN)
   --json                  Print the whole reply
 
-OPTIONS OF `serve` (most of what follows is still described in Spanish):
-  --node-id <id>          Identificador del nodo (obligatorio)
-  --listen <host:port>    Dirección de escucha (por defecto 127.0.0.1:17010)
-  --layers <a-b[,c-d]>    Layers of the tensor pipeline of earlier phases this node runs.
-                          With none of --layers, --data-plane, --route or --transport the
-                          node is a cell of the tissue and starts no pipeline worker
-  --data-plane <url>      Endpoint gRPC del plano de datos
-  --route <L=host:port>   Destino para la capa siguiente L (repetible; repetir la misma L añade
-                          una alternativa, que se prueba en el orden en que se declara)
-  --model <nombre>        Nombre del modelo para telemetría
-  --d-model <n>           Dimensión de activaciones (se descubre si se omite)
-  --guard-interval-ms <n> Cada cuánto evalúa el guardián del host (por defecto 1000)
-  --no-guard              No evalúa la carga del host (el nodo nunca cede el equipo)
-  --no-discovery          No anuncia el nodo por mDNS ni busca pares
-  --no-mdns               Alias de --no-discovery
-  --discovery-window-ms <n> Ventana de escucha mDNS por ciclo (por defecto 1000)
-  --ingress <host:port>   Abre el ingress HTTP (POST /v1/completions)
-  --backend <kind>        Motor del ingress: llama_cpp | vllm | mlc | py_torch | remote | mock
-                          `remote` es una célula cuyo modelo sirve una API HTTPS con el dialecto
-                          de chat de OpenAI: --backend-endpoint https://…/v1, --backend-model
-                          <nombre en el servicio> y --backend-key-env <VARIABLE con la clave>
-  --mock-backend          Atajo de --backend mock (no genera texto real)
-  --backend-endpoint <url> Endpoint HTTP del motor (por defecto el de cada tipo)
-  --ingress-seed <url>    La dirección de una célula del tejido (repetible). Se le pregunta
-                          quién es —nombre, modelo, rol, qué lee— y lo que diga manda.
-  --ingress-seed <id=url[,modelo][,skill:v][,latencia:ms]>  La forma antigua: lo declarado vale
-                          hasta que la célula contesta. Sin modelo no recibe reenvíos;
-                          `skill:v` declara la especialidad de ese par (gana a `--skill`) y
-                          `latencia:ms` su latencia declarada, para flotas heterogéneas.
-  --ingress-max-tokens <n> Techo de tokens nuevos que el ingress acepta (512)
-  --instruccion-sistema <t> Texto de sistema que se manda al modelo antes del enunciado. Por
-                          defecto el del contrato (examples/instruccion-sistema.txt). Sin el, el
-                          modelo continua texto en vez de responder
-  --sin-instruccion       No manda mensaje de sistema: reproduce el camino anterior a la ronda 92.
-                          Es la otra rama del A/B de R3, con el mismo binario
-  --gossip-ingest         Acepta POST /v1/gossip sin autenticación (desactivado por defecto)
-  --gossip-token <t>      Exige `Authorization: Bearer <t>` en POST /v1/gossip
---require-signed-gossip Exige firma ed25519 en POST /v1/gossip (semilla en HECATE_GOSSIP_SEED)
---gossip-seed-file <f>  Lee la semilla de firma de un fichero (64 hex) en vez del entorno
-  --gossip-emit           Anuncia este nodo por gossip a los pares conocidos
-  --gossip-interval-ms <n> Periodo del anuncio de gossip (5000)
-  --gossip-host <ip>      Dirección que se publica en el anuncio (la de --listen)
-  --gossip-fanout <n>     Pares a los que reenviar cada ronda (3 por defecto; 0 = todos)
-  --peer-query-fanout <n> Pares a los que preguntar cuando falta un experto (3; 0 = no preguntar)
-  --peer-failure-threshold <n>  Fallos seguidos antes de dejar de llamar a un par (3; 0 = nunca)
-  --tap <path>            Guarda cada consulta a un par en un JSONL. Se exporta por
-                          `GET /v1/tap/export`. Apagado por omision
-  --tls-cert <path>       Certificado PEM del ingress. Con --tls-key enciende TLS 1.2/1.3
-  --tls-key <path>        Clave privada PEM (sin contrasena) del certificado anterior
-  --tls-client-ca <path>  CA en PEM que firma los certificados de cliente. Exige que el cliente
-                          presente uno (TLS mutuo) y rechaza en el handshake a quien no lo traiga
-  --peer-ca <path>        CA en PEM que firma los certificados de los PARES. Con ella este nodo
-                          alcanza por https:// a un par cuyo ingress sirve TLS (declarado con una
-                          semilla https:// o descubierto porque contesta que habla TLS). Sin ella,
-                          un par con TLS se rechaza diciendo por qué; nunca se confía sin verificar
-  --role <r>              Papel de esta célula en el tejido: `specialist:<nicho>` (sólo contesta
-                          tareas de su nicho: code, math, creative), `multipotential` (cualquier
-                          tarea; por omisión) o `reserve` (espera, y entra si faltan células o
-                          una falla). Viaja en cada anuncio de gossip
-  --modality <tipos>      Lo que esta célula lee además de texto: `vision` (varios con comas),
-                          y lo que contesta si no es texto: `mask`, `vector`, `action`. Una
-                          célula `py_torch` lo declara sola por el tipo de su modelo.
-                          Una pregunta con imagen sólo se hace a las células que lo declaran; el
-                          motor tiene que ser un modelo de visión (llama.cpp con --mmproj)
+OPTIONS OF `serve`:
+  --node-id <id>          The name of this node (required)
+  --ingress <host:port>   Open the door of the cell (POST /v1/completions, /v1/chat/completions)
+  --model <name>          The name of the model this cell serves
+  --backend <kind>        The engine of the cell: llama_cpp | vllm | mlc | py_torch | remote | mock
+                          `remote` is a cell whose model is served by an HTTPS API in the chat
+                          dialect of OpenAI: --backend-endpoint https://…/v1, --backend-model
+                          <its name at the service> and --backend-key-env <VARIABLE with the key>
+  --mock-backend          Short for --backend mock (it generates no real text)
+  --backend-endpoint <url> The HTTP address of the engine (each kind has its default)
+  --ingress-seed <url>    The address of one cell of the tissue (repeatable). It is asked who
+                          it is — name, model, role, what it reads — and what it says holds
+  --ingress-seed <id=url[,model][,skill:v][,latencia:ms]>  The older form: what is declared
+                          holds until the cell answers. Without a model it receives no
+                          forwards; `skill:v` declares that peer's speciality (it wins over
+                          `--skill`) and `latencia:ms` its declared latency
+  --ingress-max-tokens <n> Ceiling of new tokens the door accepts (512)
+  --instruccion-sistema <t> The system text sent to the model before the question. By default
+                          the one of the contract (examples/instruccion-sistema.txt). Without
+                          one the model continues the text instead of answering
+  --sin-instruccion       Send no system message
+  --token <secret>        The token of the tissue (or HECATE_TOKEN). With it every route asks
+                          for `Authorization: Bearer <secret>` and the node presents it to its
+                          peers; `/health` without it only says the node is alive. Without a
+                          token the node answers anyone who reaches its port
+  --read-timeout-ms <ms>  How long a caller has to finish sending its request (15000). A
+                          connection that sends nothing stops taking a place when it expires
+  --role <r>              The role of this cell in the tissue: `specialist:<niche>` (it only
+                          answers tasks of its niche: code, math, creative, or one it names),
+                          `multipotential` (any task; the default) or `reserve` (it waits, and
+                          comes in when cells are missing or one fails). It travels in every
+                          announcement
+  --modality <kinds>      What this cell reads besides text: `vision` (several by commas), and
+                          what it answers when that is not text: `mask`, `vector`, `action`. A
+                          `py_torch` cell declares it by itself from the type of its model. A
+                          question with a picture is put only to the cells that declare it; the
+                          engine has to be a vision model (llama.cpp with --mmproj)
   --tissue <m>            How a request that names no model is answered. `reconcile` (the
                           default): the cells the question needs propose and, if they disagree,
                           one cell of each family sees what the others concluded and works it
@@ -309,165 +282,192 @@ OPTIONS OF `serve` (most of what follows is still described in Spanish):
                           record of the cells. `synthesize`: the best placed cell composes one
                           answer from all. `off`: one expert answers, as before the tissue. The
                           cost in generations is in every reply
-  --tissue-width <n>      Tope de células que proponen (sin tope por omisión: es un presupuesto,
-                          no un límite del tejido)
-  --tissue-min-cells <n>  Células que el tejido quiere antes de dejar en paz a la reserva (2)
+  --tissue-activate <needed|all>  Which cells are activated: only the ones the question needs
+                          (the specialist of its niche, or one of each family of models; the
+                          rest wait and come in if the one that answers doubts or they do not
+                          agree), or every cell that qualifies (needed)
+  --tissue-width <n>      The most cells that propose (no limit by default: it is a budget,
+                          not a limit of the tissue)
+  --tissue-min-cells <n>  Cells the tissue wants before it leaves the reserve alone (2)
   --tissue-classify <auto|cell|words>  Who says what kind of question it is, when there
                           are specialists: the fastest cell (cell) or a list of keywords
                           (words; auto, the default, is the same)
-  --link <wifi|bluetooth|mobile|lora>  Open the door of this cell over that kind of link too
-                          (--link-listen host:port; the ordinary port plus 1000 by default)
-  --prefer-link <kind>    Ask the peers that listen on that link through it
+  --niche-covers <words>  What the niche of this specialist covers, in words: a question that
+                          uses two of them is of that niche, whoever classifies
+  --tissue-patience-ms <ms>  The least the tissue waits for the cells that have not answered
+                          once a cell has (10000). It waits up to three times what that cell
+                          took and never less than this; the answer of a cell with a clearly
+                          poorer record than one still to answer does not start the wait
+  --tissue-doubt <f>      Confidence under which a cell asked alone is not left alone: the
+                          others are asked too (0.718; 0 turns it off)
+  --tissue-doubt-share <f>  What share of a cell's answers counts as doubtful: the least sure
+                          of its own (0.3). With 0 only the fixed threshold counts
   --tissue-calibration <file>  A curve from a cell's confidence to its probability of being
                           wrong, fitted on checked answers: a cell asked alone also doubts an
                           answer the curve holds more likely wrong than right
   --tissue-slots <n>      Answers this cell generates for the tissue at once, always. Without
                           it: one at a time while its own model is being asked at its own
-                          door, and no limit the rest of the time
-  --niche-covers <words>  What the niche of this specialist covers, in words: a question that
-                          uses two of them is of that niche, whoever classifies
-  --tissue-activate <needed|all>  Qué células se activan: sólo las que la pregunta necesita
-                          (la especialista de su nicho, o una por familia de modelos; el resto
-                          espera y entra si la que contesta duda o no se ponen de acuerdo), o
-                          todas las que valen (needed)
-  --tissue-spread-after <n>  Con más de n peticiones entre manos, cada petición nueva va a UNA
-                          célula, por turno: el tejido sirve lo que sus células sirven juntas.
-                          Sin él, toda petición se pregunta a todas
-  --tissue-share-ms <ms>  Cada cuánto lee de las demás células lo que han aprendido de las
-                          células del tejido (30000; 0 lo apaga)
-  --tissue-patience-ms <ms>  Lo mínimo que el tejido espera a las células que no han contestado
-                          una vez que otra lo ha hecho (10000). Espera hasta tres veces lo que
-                          tardó la primera, y nunca menos que esto
-  --tissue-doubt-share <f>  Qué parte de las respuestas de una célula cuenta como dudosa: las
-                          menos seguras de las suyas (0.3). Con 0 sólo vale el umbral fijo
-  --tissue-doubt <f>      Confianza por debajo de la cual una célula preguntada sola no se queda
-                          sola: se pregunta también a las demás (0.718; 0 lo apaga)
-  --tissue-memory <fich>  Dónde guarda el tejido lo que aprende de sus células (las respuestas
-                          comprobadas de cada una). Sin él, un nodo que se reinicia vuelve a no
-                          saber nada de ellas
-  --tissue-floor <f>      No preguntar a una célula cuya competencia comprobada esté por debajo de
-                          esta fracción de la mejor (0 = preguntar a todas; por omisión). Una
-                          célula que acierta menos sigue zanjando respuestas cuando coincide con
-                          otra familia: el presupuesto es --tissue-width
-  --token <secreto>       Token del tejido (o HECATE_TOKEN). Con él, toda ruta exige
-                          `Authorization: Bearer <secreto>` y el nodo lo presenta a sus pares;
-                          `/health` sin token sólo dice que el nodo está vivo. Sin él, el nodo
-                          atiende a cualquiera que alcance el puerto
-  --read-timeout-ms <ms>  Plazo para que un cliente termine de mandar su petición (15000). Una
-                          conexión que no manda nada deja de ocupar sitio al vencer
-  --review                Enciende la capa 5: pide a otra célula que revise una respuesta con señal
-                          baja. Apagada por omisión: cuesta una generación en el par y su
-                          respuesta no se usa; sirve para medirla, no para servir
-  --skill-top-k <n>       Especialistas con modelos distintos a reclutar (1; 8 como máximo)
-  --skill-aggregate <m>   Con varios especialistas: `first` (el más rápido, por omisión), `longest`
-                          (el texto más largo), `quality` (la puntuación más alta) o `vote` (la
-                          respuesta que más especialistas repiten). Los tres últimos esperan al
-                          más lento de los k; `first` no.
-  --routing-policy <p>    Cómo se ordenan los pares antes de elegir: `odar` (por omisión,
-                          ordena por `mu - lambda*sigma`, determinista y pesimista) o `thompson`
-                          (muestrea de `N(mu, sigma)`, explora por construcción sin épsilon). Se
-                          publica en `/health` (`routing_policy`).
-  --cascade-conformal <a> Filtra los pares por el umbral calibrado de la cascada conformal
-                          (Conformal Cascade, arXiv:2607.25018). `a` es el error aceptado, en
-                          (0,1): un par cuya calidad ajustada no supera el cuantil 1-a no entra
-                          en el registro y el router escala. Sin el flag no se filtra nada. Si el
-                          umbral dejara cero células, no se aplica: un enjambre vacío es una
-                          caída, no prudencia. Se publica en `/health` (`cascade_conformal`).
-  --evaluate-quality      Puntúa cada respuesta y publica `quality_score` en el JSON
-  --enable-telomerase     Dispara rondas de fusión de adaptadores cada --telomerase-interval-secs
-  --telomerase-interval-secs <n>  Segundos entre rondas (60 por omisión)
-  --telomerase-endpoint <url>     Telomerasa propia, si este nodo la tiene
-  --telomerase-merge-node <id>    Nodo que fusiona (por omisión, el primero que responda)
-  --frame-codec <c>       Códec de trama del cliente de workers: `json` (por omisión) o `compact`
-  --kv-cache-type <t>     Tipo de caché KV con el que se arrancó el motor: auto (por omisión), f16,
-                          q8_0 o q4_0. NO se pasa al motor —el nodo no lo lanza—: se declara para que
-                          el plano de control sepa cuánto contexto cabe en la misma VRAM. `q8_0`
-                          deja 1,88x el contexto de `f16` y `q4_0` 3,56x. Ver
-                          docs/architecture/backend-flags.md
-  --replicated-read-fanout <n>  Réplicas remotas a consultar a la vez (2; 1 = desactivado)
-  --discovery-wait-ms <n>  Espera a que el gossip traiga el experto que falta antes del 404
-                           (200; 0 = desactivado)
-  --transport <t>         Transporte del plano de datos: tcp (por defecto) | quic | udp
-  --udp-mtu <m>           MTU de UDP: red (1200) | lora (255) | bytes
-  --udp-ack-ms <n>        Plazo de ACK de UDP en milisegundos (200)
-  --quic-cert <f>         PEM con la cadena del servidor QUIC (obligatorio con quic)
-  --quic-key <f>          PEM con la clave privada del servidor QUIC (obligatorio con quic)
-  --quic-server-name <n>  Nombre validado contra el certificado del par (localhost)
-  --skill <modelo=skill>  Skill que cubre un modelo (repetible). Sin declarar,
-                          el experto es de propósito general.
+                          door or somebody is using the machine, and no limit the rest of
+                          the time
+  --tissue-spread-after <n>  With more than n requests in hand, each new request goes to ONE
+                          cell, by turn: the tissue serves what its cells serve together.
+                          Without it every request is put to the cells it needs
+  --tissue-share-ms <ms>  How often this cell reads from the others what they learnt of the
+                          cells of the tissue (30000; 0 turns it off)
+  --tissue-memory <file>  Where the tissue keeps what it learns of its cells (the checked
+                          answers of each). Without it a node that restarts knows nothing of
+                          them again
+  --tissue-floor <f>      Do not ask a cell whose checked competence is under this fraction of
+                          the best (0 = ask every cell; the default)
+  --link <wifi|bluetooth|mobile|lora>  Open the door of this cell over that kind of link too
+                          (--link-listen host:port; the ordinary port plus 1000 by default)
+  --prefer-link <kind>    Ask the peers that listen on that link through it
+  --gossip-ingest         Accept POST /v1/gossip (off by default)
+  --gossip-token <t>      Ask for `Authorization: Bearer <t>` on POST /v1/gossip
+  --require-signed-gossip Ask for an ed25519 signature on POST /v1/gossip (seed in
+                          HECATE_GOSSIP_SEED)
+  --gossip-seed-file <f>  Read the signing seed from a file (64 hex) and not the environment
+  --gossip-emit           Announce this node to the peers it knows
+  --gossip-interval-ms <n> How often it announces itself (5000)
+  --gossip-host <ip>      The address published in the announcement (the one of --listen)
+  --gossip-fanout <n>     Peers each announcement is passed on to (3 by default; 0 = all)
+  --no-discovery          Do not announce the node by mDNS nor look for peers (--no-mdns)
+  --discovery-window-ms <n> How long mDNS listens in each cycle (1000)
+  --peer-query-fanout <n> Peers asked when an expert is missing (3; 0 = do not ask)
+  --peer-failure-threshold <n>  Failures in a row before a peer is no longer called (3; 0 = never)
+  --tls-cert <path>       The PEM certificate of the door. With --tls-key it turns TLS 1.2/1.3 on
+  --tls-key <path>        The PEM private key (without a passphrase) of that certificate
+  --tls-client-ca <path>  The CA in PEM that signs the certificates of callers. The caller has
+                          to present one (mutual TLS) and is refused in the handshake otherwise
+  --peer-ca <path>        The CA in PEM that signs the certificates of the PEERS. With it this
+                          node reaches over https:// a peer whose door serves TLS (declared with
+                          an https:// seed, or found out because it answers that it speaks TLS).
+                          Without it a peer with TLS is refused, saying why; it is never trusted
+                          unverified
+  --tap <path>            Keep every question put to a peer in a JSONL file, exported by
+                          `GET /v1/tap/export`. Off by default
 
-OPCIONES DE `orchestrate`:
-  --topology <fichero>    JSON con nodos, capas y endpoints gRPC
-  --serve                 Además expone los nodos hasta Ctrl-C (por defecto solo imprime)
+  Of the single-expert path of before the tissue (`--tissue off`):
+  --review                Ask another cell to review an answer with a low signal. Off by
+                          default: it costs a generation at the peer and its answer is not
+                          used; it is there to be measured, not to serve
+  --skill-top-k <n>       Specialists with different models to recruit (1; 8 at most)
+  --skill-aggregate <m>   With several specialists: `first` (the fastest, the default),
+                          `longest`, `quality` (the highest score) or `vote` (the answer most of
+                          them repeat). The last three wait for the slowest of the k
+  --routing-policy <p>    How the peers are ordered before one is chosen: `odar` (the default,
+                          by `mu - lambda*sigma`) or `thompson` (it samples from `N(mu, sigma)`)
+  --cascade-conformal <a> Filter the peers by the calibrated threshold of the conformal cascade
+                          (arXiv:2607.25018); `a` is the accepted error, in (0,1)
+  --evaluate-quality      Score every answer and publish `quality_score` in the reply
 
-OPCIONES DE `plan`:
-  --topology <fichero>    JSON con la topología
+  Of the tensor pipeline of earlier phases (one model split in layers across machines):
+  --listen <host:port>    The address of the pipeline worker (127.0.0.1:17010)
+  --layers <a-b[,c-d]>    The layers this node runs. With none of --layers, --data-plane,
+                          --route or --transport the node is a cell of the tissue and starts
+                          no pipeline worker
+  --data-plane <url>      The gRPC address of the data plane
+  --route <L=host:port>   Where the next layer L is (repeatable; the same L again adds an
+                          alternative, tried in the order they are declared)
+  --d-model <n>           The dimension of the activations (found out if left out)
+  --guard-interval-ms <n> How often the guardian of the host looks (1000)
+  --no-guard              Do not look at the load of the host for the pipeline worker
+  --enable-telomerase     Start rounds of merging adapters every --telomerase-interval-secs
+  --telomerase-interval-secs <n>  Seconds between rounds (60)
+  --telomerase-endpoint <url>     This node's own telomerase, if it has one
+  --telomerase-merge-node <id>    The node that merges (by default the first that answers)
+  --frame-codec <c>       The frame codec of the client of the workers: `json` (default) or
+                          `compact`
+  --kv-cache-type <t>     The type of KV cache the engine was started with: auto (default),
+                          f16, q8_0 or q4_0. It is NOT passed to the engine: it is declared so
+                          that the control plane knows how much context fits in the same
+                          memory (docs/architecture/backend-flags.md)
+  --transport <t>         The transport of the data plane: tcp (default) | quic | udp
+  --udp-mtu <m>           The MTU of UDP: red (1200) | lora (255) | bytes
+  --udp-ack-ms <n>        How long a UDP datagram waits for its acknowledgement (200)
+  --quic-cert <f>         PEM with the chain of the QUIC server (required with quic)
+  --quic-key <f>          PEM with the private key of the QUIC server (required with quic)
+  --quic-server-name <n>  The name checked against the peer's certificate (localhost)
+  --replicated-read-fanout <n>  Remote replicas asked at once on the single-expert path (2; 1
+                          turns it off)
+  --discovery-wait-ms <n>  How long to wait for an announcement to bring the missing expert
+                           before answering 404 (200; 0 turns it off)
+  --skill <model=skill>   The skill a model covers (repeatable). Undeclared, the expert is
+                          general
 
-OPCIONES DE `swarm`:
-  --topology <fichero>    JSON con perfiles de nodo, capas y pipelines objetivo
-  --newcomers <a,b>       Nodos de `newcomers` de los que se imprime la decisión
+OPTIONS OF `orchestrate`:
+  --topology <file>       JSON with nodes, layers and gRPC endpoints
+  --serve                 Also expose the nodes until Ctrl-C (by default it only prints)
 
-OPCIONES DE `swarm-sim`:
-  --topology <fichero>    JSON con perfiles de nodo y nodos que llegan
-  --kill <a,b>            Nodos que se caen durante la simulación
-  --pipelines <n>         Pipelines objetivo (por defecto, el de la topología)
+OPTIONS OF `plan`:
+  --topology <file>       JSON with the topology
 
-OPCIONES DE `swarm-live`:
-  --topology <fichero>    JSON con `data_plane` por nodo y `merge_node`
-  --kill <a,b>            Nodos que se marcan caídos
-  --pipelines <n>         Pipelines objetivo
-  --merge                 Ejecuta una ronda de telomerasa contra los nodos
+OPTIONS OF `swarm`:
+  --topology <file>       JSON with node profiles, layers and the pipelines wanted
+  --newcomers <a,b>       Nodes of `newcomers` whose decision is printed
 
-OPCIONES DE `fine`:
-  --topology <fichero>      JSON con perfiles de nodo y capas del modelo
-  --granularity <g>         layer | attention | attention_and_ffn (por defecto, la mejor)
-  --hop-ms <ms>             Coste de un salto de red entre etapas (por defecto 0.4)
-  --rate <rps>              Peticiones por segundo para el test de estabilidad (4)
+OPTIONS OF `swarm-sim`:
+  --topology <file>       JSON with node profiles and nodes that arrive
+  --kill <a,b>            Nodes that fall during the simulation
+  --pipelines <n>         Pipelines wanted (by default, the topology's)
 
-OPCIONES DE `moe`:
-  --topology <fichero>      JSON con perfiles de nodo
-  --profile <nombre>        olmoe | mixtral (por defecto olmoe)
-  --overlap <n>             Nodos que alojan cada experto (por defecto 1)
+OPTIONS OF `swarm-live`:
+  --topology <file>       JSON with `data_plane` per node and `merge_node`
+  --kill <a,b>            Nodes marked as fallen
+  --pipelines <n>         Pipelines wanted
+  --merge                 Run one round of telomerase against the nodes
 
-OPCIONES DE `profile`:
-  --node-id <id>            Identificador del nodo (por defecto `local`)
-  --npu-tops <n>            TOPS de NPU declarados (no son medibles)
-  --fast                    Omite los benchmarks de disco y red
-  --out <fichero>           Guarda el perfil en JSON además de imprimirlo
+OPTIONS OF `fine`:
+  --topology <file>         JSON with node profiles and the layers of the model
+  --granularity <g>         layer | attention | attention_and_ffn (by default, the best)
+  --hop-ms <ms>             Cost of a network hop between stages (0.4)
+  --rate <rps>              Requests a second for the stability test (4)
 
-OPCIONES DE `zoo`:
-  --catalog <fichero>       Catálogo JSON (por defecto, el de referencia)
-  --task <nombre>           Tarea a servir (por defecto `chat`)
+OPTIONS OF `moe`:
+  --topology <file>         JSON with node profiles
+  --profile <name>          olmoe | mixtral (olmoe by default)
+  --overlap <n>             Nodes that host each expert (1)
+
+OPTIONS OF `profile`:
+  --node-id <id>            The name of the node (`local` by default)
+  --models-dir <dir>        Say what each model there would do on this machine
+  --npu-tops <n>            Declared TOPS of the neural processor (they cannot be measured)
+  --fast                    Leave out the disk and network benchmarks
+  --out <file>              Also save the profile as JSON
+
+OPTIONS OF `zoo`:
+  --catalog <file>          JSON catalogue (the reference one by default)
+  --task <name>             The task to serve (`chat` by default)
   --objective <obj>         balanced | latency | accuracy | energy
-  --profile <fichero>       Perfil medido; si se omite, se perfila el nodo local
-  --latency-budget <ms>     Presupuesto duro de latencia
-  --min-accuracy <f>        Precisión mínima exigida
-  --emit                    Imprime el catálogo en JSON y termina
+  --profile <file>          A measured profile; left out, the local node is profiled
+  --latency-budget <ms>     Hard latency budget
+  --min-accuracy <f>        Least accuracy asked for
+  --emit                    Print the catalogue as JSON and end
 
-OPCIONES DE `guard`:
-  --cpu <0..1>              Carga de CPU del sistema simulada (por defecto 0.75)
-  --mem <0..1>              Uso de memoria del sistema simulado (por defecto 0.50)
-  --process-cpu <0..1>      CPU consumida por este proceso (por defecto 0)
-  --process-ram <0..1>      Memoria de este proceso como fracción del total (por defecto 0)
-  --task <nombre>           Tarea servida (por defecto `chat`)
-  --catalog <fichero>       Catálogo JSON (por defecto, el de referencia)
-  --vram-gb <n>             VRAM del nodo simulado (por defecto 8)
-  --ramp                    Recorre una rampa de carga y muestra cada decisión
+OPTIONS OF `guard`:
+  --cpu <0..1>              Simulated load of the system's processor (0.75)
+  --mem <0..1>              Simulated use of the system's memory (0.50)
+  --process-cpu <0..1>      Processor taken by this process (0)
+  --process-ram <0..1>      Memory of this process as a fraction of the total (0)
+  --task <name>             The task served (`chat` by default)
+  --catalog <file>          JSON catalogue (the reference one by default)
+  --vram-gb <n>             Video memory of the simulated node (8)
+  --ramp                    Walk a ramp of load and show each decision
 
-OPCIONES DE `bench`:
-  --nodes <n>             Número de nodos del clúster (por defecto 3)
-  --layers <n>            Capas del modelo (por defecto 12)
-  --tokens <n>            Tokens por petición (por defecto 8)
-  --d-model <n>           Dimensión de activaciones (por defecto 24)
-  --requests <n>          Peticiones por configuración (por defecto 200)
-  --concurrency <n[,m]>   Niveles de concurrencia a medir (por defecto 1,8,32)
-  --mock                  Usa el plano de datos simulado en Rust (aisla el control)
+OPTIONS OF `bench`:
+  --nodes <n>             Nodes of the cluster (3)
+  --layers <n>            Layers of the model (12)
+  --tokens <n>            Tokens a request (8)
+  --d-model <n>           Dimension of the activations (24)
+  --requests <n>          Requests per configuration (200)
+  --concurrency <n[,m]>   Levels of concurrency to measure (1,8,32)
+  --mock                  Use the data plane simulated in Rust (it isolates the control)
   --compute-latency-ms <n>
-                          Latencia inyectada por fragmento en el mock (por defecto 0).
-                          Sin ella el mock responde en microsegundos y el benchmark mide
-                          TCP, no el camino caliente.
-  --data-plane <url>      Endpoint gRPC real (si no se usa --mock)
-  --json                  Emite el resultado como JSON
+                          Latency injected per fragment in the mock (0). Without it the mock
+                          answers in microseconds and the benchmark measures TCP, not the
+                          hot path
+  --data-plane <url>      A real gRPC endpoint (when --mock is not used)
+  --json                  Print the result as JSON
 ",
         version = env!("CARGO_PKG_VERSION")
     );
@@ -1100,7 +1100,7 @@ async fn serve(args: &[String]) -> CliResult {
             stop: Arc::clone(&stop_discovery),
         })?)
     } else {
-        warn!(node = %node_id, "descubrimiento mDNS desactivado por --no-discovery");
+        warn!(node = %node_id, "mDNS discovery is off (--no-discovery)");
         None
     };
     let guard_enabled = !flag(args, "--no-guard");
@@ -1155,7 +1155,7 @@ async fn serve(args: &[String]) -> CliResult {
             if kind == BackendKind::Mock {
                 warn!(
                     node = %node_id,
-                    "ingress con motor mock: responde texto determinista, NO ejecuta un modelo"
+                    "the door has a mock engine: it answers fixed text and runs NO model"
                 );
             }
             let max_tokens = value(args, "--ingress-max-tokens")
@@ -1279,7 +1279,7 @@ async fn serve(args: &[String]) -> CliResult {
                 info!(
                     node = %node_id,
                     path = %tap.path().display(),
-                    "tap de conocimiento activo: cada consulta a un par se guarda en JSONL"
+                    "the tap is on: every question put to a peer is kept in a JSONL file"
                 );
                 ingress_config.tap = Some(std::sync::Arc::new(tap));
             }
@@ -1325,7 +1325,7 @@ async fn serve(args: &[String]) -> CliResult {
                 port = ingress_port.unwrap_or_default(),
                 backend = kind.as_str(),
                 tls = tls_enabled,
-                "ingress HTTP en marcha"
+                "the door is open"
             );
             open_the_links(args, &state, &node_id, ingress_port).await?;
             give_way_to_the_host(args, &state)?;
@@ -1383,14 +1383,14 @@ async fn serve(args: &[String]) -> CliResult {
         }))
     } else {
         if flag(args, "--gossip-emit") {
-            warn!(node = %node_id, "--gossip-emit requiere --ingress: no hay dónde anunciarse");
+            warn!(node = %node_id, "--gossip-emit needs --ingress: there is no door to announce");
         }
         None
     };
     let guard_task = if guard_enabled {
         Some(spawn_host_guard(&node_id, gate, guard_interval, estado_para_salud).await?)
     } else {
-        warn!(node = %node_id, "guardián del host desactivado por --no-guard");
+        warn!(node = %node_id, "the guardian of the host is off (--no-guard)");
         None
     };
     // # Telomerasa automática
@@ -1943,11 +1943,11 @@ async fn deliver(
             match par::post_json_with_headers(&endpoint, &body, &headers, timeout).await {
                 Ok(response) if response.is_success() => true,
                 Ok(response) => {
-                    tracing::debug!(peer = %target, status = response.status, "el par rechazó el anuncio");
+                    tracing::debug!(peer = %target, status = response.status, "the peer refused the announcement");
                     false
                 }
                 Err(error) => {
-                    tracing::debug!(peer = %target, %error, "no se pudo entregar el anuncio");
+                    tracing::debug!(peer = %target, %error, "the announcement could not be delivered");
                     false
                 }
             }
@@ -1980,7 +1980,7 @@ fn spawn_gossip_emitter(mut config: GossipEmitConfig) -> tokio::task::JoinHandle
         let node_id = config.node_id.clone();
         let interval = config.interval;
         let stop = Arc::clone(&config.stop);
-        info!(node = %node_id, ?interval, "emisor de gossip en marcha");
+        info!(node = %node_id, ?interval, "this node announces itself to its peers");
         while !stop.load(Ordering::Relaxed) {
             // Se drena el canal **antes** de publicar: lo recibido es lo que hay que reenviar en
             // esta ronda, y dejarlo para la siguiente sólo añadiría un periodo de retardo.
@@ -1999,13 +1999,13 @@ fn spawn_gossip_emitter(mut config: GossipEmitConfig) -> tokio::task::JoinHandle
                 let (sent, accepted) =
                     deliver(&config, &propio, &peers, false, origen, timeout).await;
                 if sent > 0 {
-                    tracing::debug!(node = %node_id, sent, accepted, "anuncio propio");
+                    tracing::debug!(node = %node_id, sent, accepted, "its own announcement");
                 }
             }
 
             for (index, message) in relayed.iter().enumerate() {
                 if !seen.insert(message.message_id.clone()) {
-                    tracing::debug!(id = %message.message_id, "anuncio ya reenviado: se descarta");
+                    tracing::debug!(id = %message.message_id, "an announcement already passed on: dropped");
                     continue;
                 }
                 let rondas = sequence_now.wrapping_add(index as u64);
@@ -2018,7 +2018,7 @@ fn spawn_gossip_emitter(mut config: GossipEmitConfig) -> tokio::task::JoinHandle
                         hop = message.hop,
                         sent,
                         accepted,
-                        "anuncio ajeno reenviado"
+                        "another node's announcement passed on"
                     );
                 }
             }
@@ -2084,7 +2084,7 @@ fn spawn_telomerase_scheduler(
             node = %node_id,
             cada_segundos = intervalos.as_secs(),
             participantes = endpoints.len(),
-            "telomerasa automatica en marcha"
+            "automatic telomerase rounds are running"
         );
         // El primer tic de `interval` se dispara de inmediato; se consume para que la primera
         // ronda real llegue al cabo del intervalo. Una ronda instantánea al arrancar subiría
@@ -2137,12 +2137,12 @@ fn spawn_telomerase_scheduler(
                         node = %node_id,
                         cedieron = reporte.contributed.len(),
                         aplicados = reporte.applied.len(),
-                        "ronda de telomerasa sin adaptador colectivo"
+                        "a telomerase round ended without a merged adapter"
                     );
                 }
                 Err(error) => {
                     counters.anotar_ronda(0);
-                    warn!(node = %node_id, %error, "ronda de telomerasa fallida");
+                    warn!(node = %node_id, %error, "a telomerase round failed");
                 }
             }
         }
@@ -2190,7 +2190,7 @@ async fn spawn_host_guard(
             )
             .await;
         if let Err(error) = result {
-            warn!(node = %owner, %error, "el guardián del host se detuvo");
+            warn!(node = %owner, %error, "the guardian of the host stopped");
         }
     });
     Ok(handle)
@@ -3856,12 +3856,12 @@ fn door_tls(
                 cert,
                 cliente_ca = tls_cliente_ca.unwrap_or("ninguna"),
                 mtls,
-                "TLS activo en el ingress: certificado y clave cargados"
+                "TLS is on at the door: certificate and key loaded"
             );
             if mtls {
                 info!(
                     node = %node_id,
-                    "TLS mutuo: un cliente sin certificado de la CA no pasa el handshake"
+                    "mutual TLS: a caller without a certificate of the CA does not pass the handshake"
                 );
             }
             Some(acceptor)
@@ -3908,7 +3908,7 @@ fn peer_client(
             node = %node_id,
             autoridad,
             presenta_certificado = identidad.is_some(),
-            "los pares con TLS se verifican contra --peer-ca"
+            "peers with TLS are verified against --peer-ca"
         );
         par::ClienteDePares::con_autoridad(std::path::Path::new(autoridad), identidad)?
     } else {

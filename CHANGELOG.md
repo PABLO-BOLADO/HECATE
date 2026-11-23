@@ -41,6 +41,17 @@ on with what it has. A test with a cell that is always right and slow and one th
 wrong and at once: it failed before and passes now. **What it does on real cells has not been
 measured**, and it cannot be on the bank that showed it.
 
+**The help and the log lines an operator sees are in English.** The whole of `--help`, which now
+says which commands and options belong to the single-expert path and to the tensor pipeline of
+earlier phases, and thirty-one log lines of the start-up and of the path of a request. What is
+still in Spanish: the notes a reply carries (`routing_note`), some errors of the command line,
+and the keys `referencia`, `es_revision` and `confianza`, which tests and other programs read.
+
+**The code of the older design: set out for the holder to decide** (ADR 0282, proposed). The
+pieces no request to the tissue reaches are not three loose modules but one older design, a
+model split in layers across machines: what it is, what the tissue takes from it, and the three
+options — keep, retire, set apart. Nothing is decided and nothing was removed.
+
 **Corrections to how the test of 4.8.0 and 4.8.1 is to be read** (report §23.8), from an outside
 audit of them: the comparison of the tissue of thirteen cells with the one of nine **is not a
 test of the vision's point 10** — two tissues in two runs, one with a cell that failed — and

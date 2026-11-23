@@ -312,7 +312,7 @@ impl IngressState {
             );
             warn!(
                 peers = ?inalcanzables,
-                "el agregado de métricas no pudo leer a algunos pares"
+                "the aggregate of metrics could not read some peers"
             );
         }
 

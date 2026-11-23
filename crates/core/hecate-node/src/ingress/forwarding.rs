@@ -83,7 +83,7 @@ impl IngressState {
                 // apartando al par, así que no toca el contador.
                 if response.status >= 500 {
                     let fallos = self.reliability.registrar_fallo(node.as_str());
-                    warn!(peer = %node, fallos, "el par contestó un error de servidor");
+                    warn!(peer = %node, fallos, "the peer answered a server error");
                 } else {
                     // Se lee **antes** de borrar: `registrar_exito` elimina la entrada, y sin esta
                     // lectura no habría forma de saber si el par volvió o si nunca se fue. La
@@ -94,7 +94,7 @@ impl IngressState {
                         info!(
                             peer = %node,
                             previos,
-                            "el par volvió a contestar: fallos consecutivos borrados"
+                            "the peer answers again: its failures in a row are forgotten"
                         );
                     }
                 }
@@ -149,7 +149,7 @@ impl IngressState {
                     fallos,
                     umbral = self.reliability.umbral(),
                     %error,
-                    "reenvío fallido"
+                    "the forward failed"
                 );
                 error_body(
                     502,
@@ -856,13 +856,13 @@ impl IngressState {
                 match post_json_with_headers(&endpoint, &body, &headers, timeout).await {
                     Ok(response) if response.is_success() => {
                         counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                        debug!(peer = %peer, "cancelación remota aceptada");
+                        debug!(peer = %peer, "the peer took the cancellation");
                     }
                     Ok(response) => {
                         debug!(
                             peer = %peer,
                             status = response.status,
-                            "el par rechazó la cancelación"
+                            "the peer refused the cancellation"
                         );
                     }
                     Err(error) => {
@@ -886,7 +886,10 @@ impl IngressState {
         if count > 0 {
             self.hedges_cancelled
                 .fetch_add(count, std::sync::atomic::Ordering::Relaxed);
-            debug!(cancelled = count, "lectura replicada: perdedoras cerradas");
+            debug!(
+                cancelled = count,
+                "replicated read: the losing requests were closed"
+            );
         }
         count
     }

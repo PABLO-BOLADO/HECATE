@@ -2900,7 +2900,7 @@ impl IngressState {
                         node = %self.node_id,
                         peer = %selection.node.as_ref().map_or_else(String::new, ToString::to_string),
                         %motivo,
-                        "el par no confirmó; se busca otra réplica"
+                        "the peer did not confirm; another replica is looked for"
                     );
                     self.peers_rejected
                         .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -3616,7 +3616,7 @@ where
                     if let Err(error) =
                         handle_connection(stream, state, acceptor, (permit, turns)).await
                     {
-                        debug!(%peer, %error, "conexión de ingress terminada con error");
+                        debug!(%peer, %error, "a connection at the door ended with an error");
                     }
                 });
             }
@@ -3761,7 +3761,7 @@ async fn handle_connection(
         Err(error) => {
             // Un handshake fallido no es un error del servidor: un cliente con un certificado que
             // no corresponde, o un sondeo de puerto, acaban aquí. Se registra y se cierra.
-            debug!(%error, "handshake TLS fallido: la conexión se cierra");
+            debug!(%error, "the TLS handshake failed: the connection is closed");
             return Ok(());
         }
     };
@@ -3774,7 +3774,7 @@ async fn handle_connection(
     // correcto recibiría la respuesta completa y aun así un error. Lo destapó la prueba de
     // integración, no una lectura del código.
     if let Err(error) = tls.shutdown().await {
-        debug!(%error, "no se pudo cerrar el TLS con close_notify");
+        debug!(%error, "the TLS could not be closed with close_notify");
     }
     resultado
 }
