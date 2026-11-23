@@ -495,15 +495,27 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
     if policy.needed_only {
         let mut families: Vec<String> = Vec::new();
         let mut needed: Vec<usize> = Vec::new();
+        // The specialists of the niche that have not proven themselves in it, by family, with
+        // their record: a cell of their family that is clearly better is not held for them.
+        let mut unproven: Vec<(String, Option<f32>)> = Vec::new();
         for index in active {
             let cell = &cells[index];
             let in_niche = in_its_niche(index);
             let kin = family(&cell.model);
             if in_niche {
                 // A specialist of the niche is always asked a question of its niche.
+                if !cell.proven {
+                    unproven.push((kin.clone(), cell.competence));
+                }
                 if !families.contains(&kin) {
                     families.push(kin);
                 }
+                needed.push(index);
+            } else if !covered_by_specialist
+                && silenced_by_a_weaker_specialist(cell.competence, &kin, &unproven)
+            {
+                // Declaring a niche does not silence a sibling that is clearly better, until
+                // the specialist has proven itself: both are asked, and they are one voice.
                 needed.push(index);
             } else if covered_by_specialist || families.contains(&kin) {
                 held.push(index);
@@ -904,6 +916,31 @@ pub fn settled(cells: &[Cell], proposals: &[Proposal], groups: &[Vec<usize>]) ->
         }
         _ => None,
     }
+}
+
+/// Whether a cell would be held only because a specialist of its family, not yet proven in
+/// the niche, speaks for that family while the cell's own record is clearly better.
+///
+/// # Why it exists
+///
+/// Seen on a bank not looked at (report §23.11): a question of code was put to the cell that
+/// declares itself a specialist of code, which alone gets 4 tasks of code in 20, and the cell
+/// of the same family that gets 18 was held as a duplicate of it. One cell of each family is
+/// asked so that the same answer is not paid for twice; a declared niche turned that into the
+/// weaker of two cells speaking for both. A specialist that has proven itself in its niche
+/// still answers alone.
+fn silenced_by_a_weaker_specialist(
+    own: Option<f32>,
+    kin: &str,
+    unproven: &[(String, Option<f32>)],
+) -> bool {
+    let Some(own) = own else {
+        return false;
+    };
+    unproven
+        .iter()
+        .filter(|(family, _)| family == kin)
+        .any(|(_, record)| record.is_none_or(|record| own > record + CLEARLY_BETTER))
 }
 
 /// How much better the record of a cell that has not answered has to be, than the record of
@@ -1783,6 +1820,56 @@ mod tests {
         ]);
         assert_eq!(left.len(), 1);
         assert_eq!(left[0].text, "4013");
+    }
+
+    #[test]
+    fn a_declared_specialist_does_not_silence_a_sibling_that_is_clearly_better() {
+        let specialist = |competence: Option<f32>, proven: bool| Cell {
+            role: CellRole::Specialist("code".to_owned()),
+            competence,
+            proven,
+            ..named("coder", "qwen2.5-coder-1.5b")
+        };
+        let sibling = Cell {
+            competence: Some(0.75),
+            ..named("qwen", "qwen2.5-3b")
+        };
+        let other = Cell {
+            competence: Some(0.79),
+            ..named("llama", "llama-3.2-3b")
+        };
+        let asked = |cells: &[Cell]| {
+            let recruited = recruit(cells, Some("code"), &RecruitPolicy::default());
+            let mut names: Vec<String> = recruited
+                .proposers
+                .iter()
+                .map(|index| cells[*index].node.clone())
+                .collect();
+            names.sort();
+            names
+        };
+        // The specialist of code is right once in four and has not proven itself: its sibling,
+        // right three times in four, was held as a duplicate of it.
+        let cells = [
+            specialist(Some(0.25), false),
+            sibling.clone(),
+            other.clone(),
+        ];
+        assert_eq!(
+            asked(&cells),
+            ["coder", "llama", "qwen"],
+            "SILENCED: the better cell of the family was held for the declared specialist"
+        );
+        // A specialist as good as its sibling speaks for the family, as before.
+        let cells = [
+            specialist(Some(0.75), false),
+            sibling.clone(),
+            other.clone(),
+        ];
+        assert_eq!(asked(&cells), ["coder", "llama"]);
+        // And one that has proven itself in its niche answers alone, as before.
+        let cells = [specialist(Some(0.9), true), sibling, other];
+        assert_eq!(asked(&cells), ["coder"]);
     }
 
     #[test]

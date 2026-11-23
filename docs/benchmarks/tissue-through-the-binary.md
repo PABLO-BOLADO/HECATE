@@ -2330,3 +2330,34 @@ action, and a remote service.
   machines; none was tried.
 - The reply carries the action as text in the standard field and the numbers in the node's own
   part of the reply (`hecate.output`); a standard chat client sees only the text.
+
+### 23.12 A declared specialist and its better sibling, on another bank: written before it is asked
+
+Section 23.11 read, on a bank now looked at, that a question of code went to the cell that
+declares itself a specialist of code and that the better cell of its family was held for it.
+The rule was changed: a specialist that has not proven itself in its niche no longer silences
+a cell of its family whose record is clearly better; both are asked and they are one voice.
+What is run:
+
+- **The bank.** `examples/bank-verifiable-test-12.json`: 400 tasks of seed 20261201, none of
+  them in any earlier bank; the first 20 of each family, 160 tasks in text. **Never asked.**
+- **The cells, the teaching and the arms** as in 23.10: the nine local cells, taught from
+  nothing, every task asked once of each cell alone and of the tissue. The binary is the tree of
+  this section's commit.
+- **One thing is not as in 23.10**, and it is said before the run: since 4.9.0 a model the
+  operator names leaves a gigabyte of the accelerator free, so the second text cell, which ran
+  on the accelerator, now runs on the processor and is slower. The cells answer what they
+  answered; who is waited for may differ.
+
+**What is predicted, and what refutes it.**
+
+1. **On the 20 tasks of code the tissue is not more than three under the best cell of code.**
+   On the bank of 23.11 it was six under. Refuted by four or more under.
+2. **On the 160 tasks the tissue is not more than three under its best cell, and not *below*
+   it by the sign test** — the prediction of 23.10 again, on another bank and with the cells
+   placed differently. Refuted by four or more under, or by *below*.
+3. **No answer in text is the answer of the vision cell alone.** Refuted by one.
+4. Not predicted, reported: which cells spoke on the tasks of code; the answers by path; what
+   some cell had; the time of a task.
+
+No task is dropped after the run and no arm is asked again because of what it showed.

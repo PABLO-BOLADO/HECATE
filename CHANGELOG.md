@@ -9,6 +9,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### A declared specialist does not silence a better cell of its family
+
+Read on the bank of report §23.11: a question of code went to the cell that declares itself a
+specialist of code (4 of 20 alone) and the cell of the same family that gets 18 was held as
+its duplicate, so the tissue had 12. A specialist that has not proven itself in its niche no
+longer silences a sibling whose record is clearly better: both are asked, and they are one
+voice. A proven specialist still answers alone. Tested on the rule; **what it does through the
+binary is being measured on a bank not looked at** (report §23.12, written before).
+
 ### An action cell has run
 
 The vision's point 9 names action among the types of cell, and none had ever run: the model the
