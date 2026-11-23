@@ -2271,3 +2271,62 @@ and not something the node does. What the node did wrong on that machine is in w
 six engines, each with a model named by the operator, had been allowed to take the video memory
 to 94 %. A named model now leaves a gigabyte of the accelerator and four of the system memory
 free (see the changelog); the figures of this section were taken before that change.
+
+## 26. An action cell: a model that answers with a movement
+
+The vision's point 9 names action among the types a tissue has to hold. The handler, the
+sidecar and `hecate-node up --cell action` were written for it and **no action model had ever
+run**: the model they name, `openvla/openvla-7b`, is 15 GB, runs code published with it, and
+that code asks for libraries several versions older than the ones this project uses. On
+2026-11-23 it was run.
+
+**How.** The model's own Python environment, apart from the project's and outside the
+repository (Python 3.10, `torch` 2.2, `transformers` 4.40, `timm` 0.9), and the model in the
+directory of the other models. The cell is started with that Python and told where the model
+is and that its code may run:
+
+```sh
+export HECATE_HANDLER_LAM=<directory of openvla-7b>
+export HECATE_HANDLER_TRUST_REMOTE_CODE=1
+hecate-node up --cell action --python <python of that environment>
+```
+
+Nothing of the project's code changed for it: the handlers run on the older Python as they are.
+The model ran on the processor, in full precision, in some 30 GB of memory; the machine's
+accelerator has 6.
+
+**What was asked.** A picture drawn for the purpose — a table, a red block and a blue block —
+and an instruction. First of the sidecar alone, then through the binary: a tissue of two cells,
+the action cell and a cell that only writes text, asked **as a tissue at the door of the text
+cell**, with the picture and wanting an action (`hecate-node ask --image … --want action`).
+
+| asked at the text cell, of the tissue | who answered | what came back | time |
+| --- | --- | --- | --- |
+| the picture, "pick up the red block", wanting an action | the action cell, alone; the text cell was left out because it does not read pictures | "Move the end effector by dx +0.0000, dy +0.0184, dz -0.0179, droll -0.0027, dpitch +0.0448, dyaw -0.0017; open the gripper (1.00)", with the seven numbers beside it | 16 s |
+| the picture, "push the blue block to the left", wanting an action | the action cell, alone | "Move the end effector by dx -0.0027, dy +0.0174, dz +0.0070, droll +0.0267, dpitch -0.0015, dyaw +0.0741; close the gripper (0.00)" | 10 s |
+| "How many?", in text | the text cell | text | — |
+
+Asked of the sidecar alone, the first instruction again gave the same seven numbers: the answer
+is the model's and not noise. The first answer after a start took 23 s, of which the load of
+the model is some thirteen.
+
+**What it shows.** An action model runs as a cell, and a tissue asked as one AI hands it the
+question that is its own — a picture and an action wanted — without the caller naming it, and
+keeps the question in text for the cell that writes text. With it, every type the vision's
+point 9 names has run as a cell: dense, mixture of experts, vision, segmentation, concept,
+action, and a remote service.
+
+**What it does not show.**
+
+- **Nothing says the action is right.** There is no bank of actions with known answers, no
+  robot and no simulator behind the numbers. What is seen is that the model answers, that
+  different instructions give different actions, and that the same one gives the same.
+- It ran on the processor, ten seconds an action. On an accelerator that holds it this would
+  be another figure; no machine of the project has one.
+- It runs code published with the model, in an environment of old libraries kept apart for
+  it. That is a thing an operator has to accept by setting a variable, and a second Python on
+  the machine to keep up.
+- One model, one picture, two instructions, one run. A smaller action model would fit more
+  machines; none was tried.
+- The reply carries the action as text in the standard field and the numbers in the node's own
+  part of the reply (`hecate.output`); a standard chat client sees only the text.

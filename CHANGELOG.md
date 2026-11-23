@@ -9,6 +9,17 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### An action cell has run
+
+The vision's point 9 names action among the types of cell, and none had ever run: the model the
+handler names (`openvla/openvla-7b`) needs libraries older than the project's. It was run on
+2026-11-23 in a Python environment of its own, apart from the project's, on the processor
+(report §26). Asked as a tissue at the door of a cell that only writes text, with a picture and
+wanting an action, the tissue handed the question to the action cell alone and returned its
+seven numbers, ten seconds an action; a question in text stayed with the text cell. Every type
+the vision names has now run as a cell. **Nothing says the action is right**: there is no bank
+of actions, no robot and no simulator. No code of the project changed for it.
+
 ## [4.9.0] - 2026-11-23
 
 ### The tissue waits for its better cell: measured on a bank not looked at

@@ -1,0 +1,35 @@
+{
+ "_about": "the action cell (openvla-7b behind the handlers sidecar, on the processor): what was asked and what came back, report section 26",
+ "date": "2026-11-23",
+ "sidecar_alone": [
+  "health: {'tipos': {'LAM': 'sin_cargar', 'LCM': 'sin_cargar', 'SAM': 'sin_cargar'}}",
+  "instruction: pick up the red block | status 200 | seconds 23.3",
+  "    {\"tipo\": \"accion\", \"texto\": \"Move the end effector by dx +0.0000, dy +0.0184, dz -0.0179, droll -0.0027, dpitch +0.0448, dyaw -0.0017; open the gripper (1.00).\", \"mascara\": null, \"accion\": [1.4886919189882608e-05, 0.01835394707848037, -0.01790936258128461, -0.002693257723368994, 0.044770202238770054, -0.0016785094141960888, 0.996078431372549], \"vector\": null}",
+  "instruction: push the blue block to the left | status 200 | seconds 10.0",
+  "    {\"tipo\": \"accion\", \"texto\": \"Move the end effector by dx -0.0027, dy +0.0174, dz +0.0070, droll +0.0267, dpitch -0.0015, dyaw +0.0741; close the gripper (0.00).\", \"mascara\": null, \"accion\": [-0.0026692039756214085, 0.017382667616886185, 0.007033863924443714, 0.026682076803609248, -0.0014504625534310367, 0.07407600005117107, 0.0], \"vector\": null}",
+  "instruction: pick up the red block | status 200 | seconds 9.7",
+  "    {\"tipo\": \"accion\", \"texto\": \"Move the end effector by dx +0.0000, dy +0.0184, dz -0.0179, droll -0.0027, dpitch +0.0448, dyaw -0.0017; open the gripper (1.00).\", \"mascara\": null, \"accion\": [1.4886919189882608e-05, 0.01835394707848037, -0.01790936258128461, -0.002693257723368994, 0.044770202238770054, -0.0016785094141960888, 0.996078431372549], \"vector\": null}",
+  "health after: {'tipos': {'LAM': 'cargado', 'LCM': 'sin_cargar', 'SAM': 'sin_cargar'}}",
+  "all done"
+ ],
+ "through_the_binary": [
+  "--- the tissue, seen from the text cell:",
+  "hecate  (the tissue: 2 cells reachable from http://127.0.0.1:18601)",
+  "text-model  served by words",
+  "openvla-7b  served by hand",
+  "words  text-model  [multipotential]  never checked",
+  "hand  openvla-7b  [multipotential]  never checked",
+  "--- asked of the tissue at the text cell, with a picture, wanting an action:",
+  "instruction: pick up the red block | exit 0 | 16 s",
+  "   text: Move the end effector by dx +0.0000, dy +0.0184, dz -0.0179, droll -0.0027, dpitch +0.0448, dyaw -0.0017; open the gripper (1.00).",
+  "   action: None",
+  "   served_by: hand | composition: single_survivor | proposers: [('hand', True)] | excluded: [('words', 'cannot_read')]",
+  "instruction: push the blue block to the left | exit 0 | 10 s",
+  "   text: Move the end effector by dx -0.0027, dy +0.0174, dz +0.0070, droll +0.0267, dpitch -0.0015, dyaw +0.0741; close the gripper (0.00).",
+  "   action: None",
+  "   served_by: hand | composition: single_survivor | proposers: [('hand', True)] | excluded: [('words', 'cannot_read')]",
+  "--- a question in text, at the same door:",
+  "   served_by: None | text: None",
+  "all done"
+ ]
+}
