@@ -9,6 +9,28 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.9.0] - 2026-11-23
+
+### The tissue waits for its better cell: measured on a bank not looked at
+
+Nine local cells, 160 tasks in text of a new bank (`bank-verifiable-test-11.json`), with what
+was predicted written before (report §23.10, §23.11). **No answer in text is the vision cell's
+alone** (seven were), and **the tissue has 133 of 160 against the 130 of its best cell** (it had
+122 against 129): eight tasks only the tissue has, five only the best cell, which the test
+cannot tell apart. It is a tissue that no longer does worse than its best cell on text, not one
+above it. In code it is six under the best cell of code: the declared specialist of code speaks
+for its family and is the weaker of that family's two cells. Not changed in this release.
+
+### A named model leaves room on the machine
+
+A model the operator names is served beyond the cell's share of the memory, and that meant
+"whatever is free": six engines with named models took the video memory of one machine to
+94 %. That machine restarted without warning five times in three days, with hardware and
+graphics-driver errors in its system log, each time under that load; the engine stall of
+report §23.7 is most likely that. A named model now goes to the accelerator only if it leaves a
+gigabyte of it free, and is started only if it leaves four of the system memory free. **The
+second cell of a machine may now run on the processor where it ran on the accelerator.**
+
 ### A cell of the tissue starts no worker of the tensor pipeline; what an outside auditor corrected
 
 **The vision's point 3.** Every node started, beside its door, the worker of the design of

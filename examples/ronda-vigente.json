@@ -1,7 +1,7 @@
 {
   "_about": "The round the tree is in, derived from Cargo.toml and the release-decision ADR that names that version (R211). Written by scripts/ronda-vigente.py; never edited by hand.",
   "ronda": 104,
-  "version": "4.8.1",
-  "fuente": "docs/adr/0281-release-decision-v104-a-patch-for-the-engine-watch-and-the-local-tissue.md",
+  "version": "4.9.0",
+  "fuente": "docs/adr/0283-release-decision-v104-a-minor-for-a-tissue-that-waits-for-its-better-cell.md",
   "generado_por": "scripts/ronda-vigente.py --escribe"
 }

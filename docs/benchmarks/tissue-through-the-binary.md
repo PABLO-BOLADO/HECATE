@@ -2209,3 +2209,65 @@ measurement, and the bank it was read from has been looked at. What is run now:
 **What it cannot say.** It is the same nine cells on the same machine, one run. A tissue level
 with its best cell is still not a tissue above it: nothing here looks for an interstice. No
 task is dropped after the run and no arm is asked again because of what it showed.
+
+### 23.11 What the change of the patience did on the bank not looked at
+
+Run on 2026-11-23 as section 23.10 fixed: the nine local cells, taught from nothing, the 160
+tasks in text of `bank-verifiable-test-11.json`, each asked once of every cell alone and of the
+tissue (`examples/tissue-runs/coverage-9-local-cells-bank-11.json`; the tasks lost in
+`coverage-9-local-cells-bank-11-cases.md`). The binary is the tree of 23.10 plus a commit that
+changes only the text of the help and of log lines. A first attempt, the evening before, ended
+seventeen minutes in when the machine restarted, during the teaching: no task of the bank had
+been asked. No task was dropped and no arm asked again.
+
+| | reasoning (140) | code (20) | text (160) |
+| --- | --- | --- | --- |
+| `llama-3.2-3b` alone | 118 | 12 | **130** |
+| `qwen2.5-3b` alone | 101 | **18** | 119 |
+| `phi-3.5-mini` (neural processor) alone | 84 | 3 | 87 |
+| `qwen2.5-coder-1.5b` alone | 60 | 4 | 64 |
+| `granite-3.0-3b-a800m` alone | 61 | 0 | 61 |
+| `qwen2.5-0.5b` + adapter alone | 32 | 2 | 34 |
+| `qwen2-vl-2b` (vision) alone | 20 | 0 | 20 |
+| some cell had it | 136 | 20 | 156 |
+| **the tissue** | **121** | 12 | **133** |
+
+| what was written before | what happened |
+| --- | --- |
+| 1 · no answer in text is the answer of the vision cell alone | **held**: two answers were one cell's alone, both of `llama-3.2-3b`; in 23.7 seven were the vision cell's |
+| 2 · the tissue is not more than three tasks under its best cell on the 160, and not *below* it | **held**: 133 against 130. Eight tasks only the tissue has, five only the best cell; p = 0,58, *not told apart* |
+
+**What it shows.** With the patience counted from a cell worth waiting for, the tissue of nine
+local cells no longer does worse than its best cell on text: it was seven tasks under it on the
+bank of 23.7 and is three over it here. That is the whole of the claim. Three tasks over, with
+eight one way and five the other, is not a tissue above its best cell: the test cannot tell
+them apart, and this is one run.
+
+**What it does not show, and what it found.**
+
+- **Code: the tissue is six under the best cell of code** — 12 against the 18 of `qwen2.5-3b`;
+  one task only the tissue has, seven only that cell, p = 0,07. The cause can be read in who
+  spoke: a question of code is put to the cell that declares itself a specialist of code
+  (`qwen2.5-coder-1.5b`, 4 of 20 alone) and to one cell of each other family; `qwen2.5-3b` is of
+  the specialist's family, so it is held, and the voice of that family on code is the weaker
+  of its two cells. Declaring a niche gave a cell the word over a sibling that is better at it.
+  **Not changed here**: it was read on this bank, and what replaces it has to be chosen on
+  another.
+- **Reasoning: 121 against 118**, six tasks only the tissue has and three only the best cell
+  (p = 0,51). Some cell had 136.
+- **By the path an answer took** (right of answers): unanimous 80 of 84, a majority of two
+  families 21 of 24, reconciled 14 of 19, chosen by record 17 of 31, one cell alone 1 of 2. The
+  answers the tissue has to choose among are still the ones it gets least.
+- **Cost.** 4,3 generations a task; median 13,8 s, against 7 s of the two cells on the
+  accelerator alone. The tissue stopped waiting for a cell 144 times and told all 144 to stop.
+- No engine stopped generating and the machine did not restart. The watch on the engine
+  started none again: **it has still not been seen to recover a real stall.**
+
+**The machine these runs were made on.** Read in its system log on 2026-11-23: it restarted
+without warning five times in three days, each time while many cells were loaded, with errors
+of hardware and of the graphics driver logged, one of them minutes into the engine stall of
+section 23.7. The stall, the two runs that were cut and the restart above are most likely that,
+and not something the node does. What the node did wrong on that machine is in what it loaded:
+six engines, each with a model named by the operator, had been allowed to take the video memory
+to 94 %. A named model now leaves a gigabyte of the accelerator and four of the system memory
+free (see the changelog); the figures of this section were taken before that change.

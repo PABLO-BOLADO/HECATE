@@ -47,6 +47,33 @@ pub const ENGINE_VARIABLE: &str = "HECATE_LLAMA_SERVER";
 /// moment it starts would leave nothing for the next program the owner opens.
 pub const DEFAULT_MEMORY_SHARE: f64 = 0.5;
 
+/// Video memory a model the operator named leaves free on an accelerator with memory of its
+/// own, in GiB.
+///
+/// # Why it exists
+///
+/// A model the operator names is served beyond the cell's share of the memory: he asked for
+/// it. "Beyond the share" was "as long as it fits in what is free", and a machine with several
+/// cells, each with a named model, filled its accelerator cell after cell: seen on 2026-11-22,
+/// six engines left 94 % of the video memory taken, the desktop and everything else the owner
+/// runs had the rest, and that machine's graphics driver reported errors and its engines
+/// stopped generating. A named model now goes to the accelerator only if it leaves this much
+/// of it free; otherwise it runs on the processor.
+pub const ACCELERATOR_HEADROOM_GIB: f64 = 1.0;
+
+/// System memory a model the operator named leaves free, in GiB: the same, for the processor.
+pub const RAM_HEADROOM_GIB: f64 = 4.0;
+
+/// The accelerator as a named model may count on it: what is free, less the headroom.
+fn leaving_headroom(accelerator: Accelerator) -> Accelerator {
+    match accelerator {
+        Accelerator::Dedicated(free) => {
+            Accelerator::Dedicated((free - ACCELERATOR_HEADROOM_GIB).max(0.0))
+        }
+        other => other,
+    }
+}
+
 /// Memory a model needs beyond its file, as a factor of the file size.
 ///
 /// The weights are the file; the context, the scratch buffers and the runtime come on top. A
@@ -220,13 +247,16 @@ pub fn choose_named(
     slots_asked: bool,
 ) -> Option<(Placement, u32)> {
     let one = std::slice::from_ref(model);
+    // Beyond its share, and not beyond the headroom of the machine.
+    let whole = leaving_headroom(accelerator);
+    let ram = (free_ram_gib - RAM_HEADROOM_GIB).max(0.0);
     if slots_asked {
-        return choose_model_and_slots(one, accelerator, free_ram_gib, 1.0, slots, false)
+        return choose_model_and_slots(one, whole, ram, 1.0, slots, false)
             .map(|(_, placement, with)| (placement, with));
     }
     choose_model_and_slots(one, accelerator, free_ram_gib, share, slots, true)
         .filter(|(_, placement, _)| *placement == Placement::Gpu)
-        .or_else(|| choose_model_and_slots(one, accelerator, free_ram_gib, 1.0, 1, true))
+        .or_else(|| choose_model_and_slots(one, whole, ram, 1.0, 1, true))
         // On the processor the slots cost system memory, which is not what was short.
         .map(|(_, placement, with)| {
             if placement == Placement::Cpu {
@@ -2535,6 +2565,24 @@ mod tests {
             choose_named(&llama, Accelerator::Dedicated(1.0), 32.0, 0.5, 4, false),
             Some((Placement::Cpu, 4)),
             "on the processor the slots are not what is short"
+        );
+        // The second cell of a machine: 3,3 GiB of video memory are left and its model needs
+        // 2,7. It fitted, and the accelerator was left with half a GiB for everything else.
+        assert_eq!(
+            choose_named(&llama, Accelerator::Dedicated(3.3), 32.0, 0.5, 4, false),
+            Some((Placement::Cpu, 4)),
+            "NO HEADROOM: a named model took the accelerator down to its last half GiB"
+        );
+        assert_eq!(
+            choose_named(&llama, Accelerator::Dedicated(3.8), 32.0, 0.5, 4, false),
+            Some((Placement::Gpu, 1)),
+            "with a GiB left over it goes to the accelerator"
+        );
+        // And a model that would leave the machine without system memory is not started.
+        assert_eq!(
+            choose_named(&llama, Accelerator::None, 5.0, 0.5, 4, false),
+            None,
+            "it would leave the owner 2 GiB of memory"
         );
         // The slots give way before the model does, and before the accelerator is given up.
         let shaped = |name: &str, gib: f64| ModelFile {

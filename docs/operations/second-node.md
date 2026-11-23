@@ -91,6 +91,24 @@ this tree**: `bash scripts/build-aarch64.sh`):
   only; the board groups answers by the rule in Rust, which gives the same groups
   (`/health` → `goose.built_in`).
 
+Added with 4.8.1 and 4.9.0:
+
+- **`up` starts again an engine that has exited or has stopped generating** (`--engine-watch
+  off` not to). On a board whose engine hangs this is what keeps the cell in the tissue; it has
+  not been seen to recover a real stall.
+- **A cell gives way to whoever is using its machine**: above 0,30 of the processor taken by
+  processes that are not the tissue's, the tissue is given one answer at a time
+  (`--yield-to-host <share|off>`, `/health` → `host`). On the laptop, with somebody working on
+  it, expect the tissue to slow down: that is the point.
+- **The tissue holds on for the cell with the better record.** The board will be slow; once the
+  tissue has a record of both machines' cells, an answer from the poorer one does not make it
+  stop waiting for the better one (up to three times `--tissue-patience-ms`).
+- **A cell starts no worker of the older pipeline**: only the door (`--ingress`) is opened, and
+  only that port has to be reachable between the two machines.
+- **A named model leaves a gigabyte of the accelerator and four of the system memory free.** On
+  a board with 8 GB of shared memory, `--model` with a model that leaves less than four free
+  is refused: let `up` choose, or name a smaller one.
+
 What has never been seen and the day will show: anything at all running on ARM64; the speed of a
 cell on the board; discovery and the token across two real machines; what a second machine adds.
 
