@@ -2361,3 +2361,46 @@ What is run:
    some cell had; the time of a task.
 
 No task is dropped after the run and no arm is asked again because of what it showed.
+
+### 23.14 The vision's point 10, asked of the binary: the same tissue with and without each cell — written before it is asked
+
+"Adding a cell cannot make the tissue worse." Section 23.7 compared a tissue of thirteen cells
+with one of nine and an outside auditor said, rightly (23.8), that it is not a test of this
+point: four cells differed at once and two runs of different days were compared. What the
+point asks for is one tissue asked the same questions **with and without one cell**, nothing
+else changed. What is run:
+
+- **The bank.** `examples/bank-verifiable-test-13.json`: 400 tasks of seed 20261203, none of
+  them in any earlier bank; the first 20 of each family, 160 tasks in text, 20 of them of
+  code. **Never asked.**
+- **The tissues.** The nine local cells of 23.12, and the same nine without one, for each of
+  the seven cells that write text: the two general cells, the specialist of code, the
+  specialist of arithmetic, the vision cell, the small cell with its adapter, and the cell on
+  the NPU. Eight tissues. Each is started from nothing, taught with the same development tasks
+  as every run of this section, and then **only the tissue** is asked, each task once
+  (`scripts/measure-coverage.py --tissue-only`).
+- **The whole tissue is asked twice**, first and last. Who is waited for depends on the clock,
+  so two runs of one tissue need not agree; the difference between those two is what a
+  difference between two tissues has to exceed before it means anything.
+- **The binary** is the one of the run of 23.12.
+
+**What is predicted, and what refutes it.**
+
+1. **For none of the seven cells is the whole tissue *below* the tissue without it.** *Below*
+   is the sign test over the tasks the two answer differently, two-sided, p < 0.05, the first
+   run of the whole tissue against the tissue without the cell, with no correction for the
+   seven comparisons — which makes the prediction easier to refute, not harder. Refuted by one
+   cell.
+2. Not predicted, reported for each cell: the tasks the tissue gains and loses by having it,
+   whatever their number; the same count between the two runs of the whole tissue; the tasks of
+   code apart; the time of a task with and without the cell.
+
+**What a pass would not show.** Seven cells, one bank, one kind of work, one run of each
+tissue. A cell whose removal changes nothing has not been shown to add anything: point 10 says
+the tissue is not worse for it, and that is all this asks. Cells that answer with pictures,
+masks or vectors are not removed here, because the questions are in text; and no remote cell
+is in these tissues. If a cell does make the tissue worse, the vision says what follows: the
+work is to gather that cell's strengths until it does not, and the cell stays.
+
+No task is dropped after the run and no tissue is asked again because of what it showed; a
+tissue that did not come up whole is said and is run again whole.

@@ -434,6 +434,11 @@ def main() -> int:
     parser.add_argument("--teach-seed", type=int, default=20261119)
     parser.add_argument("--teach-pictures", type=int, default=6)
     parser.add_argument("--only", default="", help="kinds of work to ask, by commas (all if empty)")
+    parser.add_argument(
+        "--tissue-only",
+        action="store_true",
+        help="ask only the tissue: for the same tissue with and without one of its cells",
+    )
     parser.add_argument("--out", default="coverage.json")
     parser.add_argument("--cases")
     parser.add_argument("--self-test", action="store_true")
@@ -448,7 +453,7 @@ def main() -> int:
     print("taught", taught, flush=True)
     rows: list[dict[str, Any]] = []
     started = time.monotonic()
-    arms = [*cells, TISSUE]
+    arms = [TISSUE] if args.tissue_only else [*cells, TISSUE]
     for position, task in enumerate(tasks, 1):
         with ThreadPoolExecutor(AT_ONCE) as pool:
             rows.extend(pool.map(lambda arm, task=task: ask_task(args.node, arm, task), arms))
@@ -461,10 +466,17 @@ def main() -> int:
         "tasks": len(tasks),
         "taught": taught,
         "seconds": round(time.monotonic() - started, 1),
-        **summary(rows, cells, remote),
+        **(
+            {"cells_of_the_tissue": cells, "table": table(rows, [TISSUE])}
+            if args.tissue_only
+            else summary(rows, cells, remote)
+        ),
         "rows": rows,
     }
     Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=1), "utf-8")
+    if args.tissue_only:
+        print(json.dumps(result["table"], indent=1))
+        return 0
     if args.cases:
         Path(args.cases).write_text(cases(rows, tasks, cells), "utf-8")
     shown = (
