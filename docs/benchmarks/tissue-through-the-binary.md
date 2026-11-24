@@ -3016,3 +3016,95 @@ answer differed from the first's:
 Not done, and said: a run with a cell of another family held and in time (this laptop has
 none once its first general cell is out — the other family is a specialist, asked only in its
 niche); several runs of the change.
+
+### 23.23 The second cell of the same family: what happened, and what it showed instead
+
+The three runs of 23.22, on 2026-11-24: the tissue without its first general cell, 160 tasks
+never asked. The run of the change was made twice — in the first the engine of the cell on the
+NPU stopped generating while the tissue was being taught and every question waited for it; that
+run was stopped before it asked the bank and is not a result (what it showed is below).
+
+| run | right | seconds | generations a task | one answer in hand | the late cell proposed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4.11.0 | 118 | 1 820 | 2,56 | 115 | 17 |
+| with the second cell | 118 | 772 | 3,85 | 5 | 18 |
+| 4.11.0 again | 118 | 1 800 | 2,56 | 115 | 17 |
+
+**No task was answered differently by any two of the three runs.**
+
+| | predicted | found | |
+| --- | --- | --- | --- |
+| 1 | one answer in hand on fewer than half the tasks | 5 against 115 | holds (by construction, as said) |
+| 2 | not below either run of 4.11.0 | the same tasks right | holds |
+| 3 | no longer | 0,427 of the mean | holds |
+| **5** | on the tasks where the two answers differ, right on **more** than each run of 4.11.0 | 125 such tasks; right on 86, and 4.11.0 on 86 and 86 | **refuted** |
+
+**The change is taken out**, as written. The second cell was asked 109 times, its answer
+differed from the first's on nearly all of them, and the tissue took the first cell's answer
+every time: 125 tasks ended "one answer chosen among several" and the right ones are the same.
+A second cell of the same family is here a duplicated expert, which the vision's point 12
+rules out, and it cost one generation and a third more a task. The fault of 23.17 — a tissue
+of one family does not check itself — **stays open**: nothing on this laptop closes it, and
+what is predicted to is a cell of another family that is in time (23.18).
+
+**What it showed instead.** The time fell to 0,427 and the second cell is not why: it is that
+the round stopped being held for the late cell. With 4.11.0 the tissue of one family waits ten
+seconds a task for the cell on the NPU, which proposed 17 times in 160, and those 17 answers
+changed no task. Both outside reviewers had said it before the runs: separate the wait from
+the voice. That is section 23.24.
+
+**An engine that answers its door and does not generate.** In the run that was stopped, the
+engine of the cell on the NPU (written in Python) went on accepting connections and listing
+its model and returned no generation: 70 questions waited two minutes each. The watch starts
+an engine again when it has exited, when it stops accepting connections, or — the engines
+with slots — when a slot stays on one task; this one did none of those. Corrected with the
+change of 23.24: the node tells the watch when a generation it asked for did not come in
+time, and after two in a row the engine is started again. A unit test; **not seen to recover a
+real engine**.
+
+The three runs are kept: `examples/tissue-runs/one-family-bank-16-{old,second-voice,old-again}.json`.
+
+### 23.24 A round is not held for a late cell once every cell in time has answered: written before it is asked
+
+**The change.** One constant: the families that have to have answered before a round stops
+waiting for a cell that is late again and again go from two to one
+(`FAMILIES_BEFORE_NOT_HOLDING`). The rest is the rule of 23.21 as it is: the cell is late after
+five waits in a row that ran out with it silent; it is asked in every round and its answer is
+used when it arrives before the others have finished; one round in twenty is held for it as
+before; the first time it is in time it is a cell like the others. A test drives the binary.
+
+**What it gives up, said first.** Section 23.20 was amended by two outside reviewers to
+require two families, because a round that ends with one family ends with one voice. That is
+still true. What 23.23 adds is that holding the round for *this* voice did not buy another: in
+two runs of 160 tasks it came 17 times and changed nothing. A voice that has not come in five
+waits in a row is not one the round can count on. If the bank of this section shows the
+contrary — tasks lost by not waiting — the change is not kept.
+
+**What it does not touch.** A tissue with two families in time (the whole tissue of the
+laptop; the laptop and a board that answers in time): the round already stopped being held
+there. A board that is late five waits in a row is, with this change, no longer waited for by
+a tissue of one family either — which is the case of 23.18's third arrangement, and that
+section is amended if this is kept.
+
+**What is run.** As 23.22: the tissue without its first general cell (eight cells), on a bank
+never asked (`examples/bank-verifiable-test-17.json`, seed 20261231, the first 20 of each
+family, 160 tasks), three times: the binary of 4.11.0; the binary of this change; the binary
+of 4.11.0 again.
+
+**What is predicted, and what refutes it.**
+
+1. **Its seconds are at most 0,60 of the mean of the two runs of 4.11.0.** Refuted above.
+2. **It is not below either run of 4.11.0**: sign test over the tasks answered differently,
+   two-sided, p < 0,05 — and, because 23.23 found the three runs equal task by task, **more
+   than three tasks lost against either run** also refutes it, whatever the test says.
+3. **Not predicted, reported**: how often the late cell proposed (expected: nearly never, where
+   it proposed 17 times; that is the cost); on which tasks its answer had been the one taken
+   in the runs of 4.11.0 and whether those are the tasks lost; the generations a task (the
+   same: nothing more is asked).
+
+**Which is kept.** The change if 1 and 2 hold; otherwise the constant goes back to two.
+
+**What a pass would not show.** One machine, one bank, one late cell that is nearly never
+right when it does come. A late cell that is *good* — a strong model on a slow board — is
+exactly the cell this rule stops waiting for, and nothing here measures that: it is the
+question of what such a cell is for, which 23.17 left open and the day of the board can ask.
