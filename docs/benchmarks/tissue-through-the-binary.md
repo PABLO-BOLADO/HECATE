@@ -2787,3 +2787,41 @@ first general cell), and it says yes to a right one about half the time — it i
 checker and not a sharp one. A verdict of yes or no from cells of this size does not recover
 the right answer that is on the table in two tasks of three; the next thing to try is not
 another way of counting these verdicts.
+
+### 23.20 A cell that never arrives in time is left out of the round: written before it is asked
+
+Section 23.17 found that the cell on the neural processor did not propose once in the two
+runs of the whole tissue, and that the same tasks took 2 045 s and 2 084 s with it and 1 457 s
+without it. Read from those runs: every task cost one generation more (3,0 against 2,0 where
+the cells agreed), and every task the two general cells disagreed on waited for it as long as
+the tissue waits — it is the slowest cell and had never answered by then.
+
+**The change** (`TissueLedger::set_aside_the_late`). A cell that was still silent when the
+time ran out in five rounds in a row is left out of the first round, as long as two cells are
+left to ask. It is not put in the reserve the tissue calls when its cells disagree, where it
+would be waited for just the same: it is kept for when a cell fails and no other is left. One
+round in twenty it is asked as before, and the first time it answers in time it is a cell
+like the others again. A cell that was not waited for because the others had already decided
+is not late; only running out of the time counts. Two tests drive the binary: the cell is left
+out from the sixth round on, and it is not left out when that would leave one voice.
+
+**What is run.** The nine local cells of 23.17, twice, on a bank never asked
+(`examples/bank-verifiable-test-15.json`, seed 20261217, the first 20 of each family, 160
+tasks): first with the binary of 4.10.1, then with the binary of this change. Each tissue
+started from nothing and taught the same development tasks; only the tissue is asked.
+
+**What is predicted, and what refutes it.**
+
+1. **The time of asking falls by at least a fifth**: the seconds the 160 tasks take with the
+   change are at most 0,80 of the seconds they take without it. Refuted above 0,80.
+2. **The tissue is not below itself**: sign test over the tasks the two answer differently,
+   two-sided, p < 0,05. Refuted if the tissue with the change is below.
+3. **Not predicted, reported**: the generations a task; how many times a cell was left out
+   and how many times the cell on the NPU proposed; the right answers of each run, knowing
+   that two runs of one tissue differed by eight tasks in 23.17.
+
+**What a pass would not show.** One machine, one slow cell, one bank, one run of each. The
+time of a run also depends on what else the machine is doing; nothing else is run on it
+meanwhile. That the rule is right for a slow *board* is not shown here: a board that is slow
+and sometimes in time is exactly the case the rule lets through, and the day of the second
+machine (23.18) is still run with the binary of 4.10.1 unless that section is amended first.
