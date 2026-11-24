@@ -3200,6 +3200,13 @@ impl IngressState {
             Some(pieces) => backend.complete_streaming(request, pieces.clone()).await,
             None => backend.complete(request).await,
         };
+        // The watch of the engine is told how it ended: an engine that answers its door and
+        // returns no generation is seen here and nowhere else.
+        crate::up::note_the_generation(match &generated {
+            Ok(_) => Some(true),
+            Err(mesh_worker_net::backend::BackendError::Transport(_)) => Some(false),
+            Err(_) => None,
+        });
         match generated {
             Ok(response) => {
                 let body = PromptResponse {

@@ -134,10 +134,6 @@ pub struct TissueLedger {
     pub late: std::sync::Mutex<std::collections::BTreeMap<String, (u32, u32)>>,
     /// Rounds that were not held for a cell that is late again and again.
     pub not_held_for_the_late: AtomicU64,
-    /// Rounds in which a cell that was held was asked from the start, because the only other
-    /// family among the cells asked was a cell that is late again and again
-    /// ([`Self::a_second_voice_in_time`]).
-    pub second_voice_in_time: AtomicU64,
     /// The tokens each cell has generated for the tissue and in how many answers: what an
     /// answer of that cell costs.
     pub tokens: std::sync::Mutex<std::collections::BTreeMap<String, (f64, u64)>>,
@@ -187,14 +183,15 @@ pub const LATE_AFTER: u32 = 5;
 /// One round in this many, a cell that is late is waited for as any other.
 pub const LATE_PROBE_EVERY: u32 = 20;
 
-/// Families that have to have answered before a round stops waiting for a late cell: with
-/// one, the late cell may be the only other voice.
-pub const FAMILIES_BEFORE_NOT_HOLDING: usize = 2;
-
-/// Cells that have to have answered before a round stops waiting for a late cell when every
-/// cell that is in time has answered and they are of one family: the late cell is then the
-/// only other family, and two answers in hand are what the tissue can have without it.
-pub const VOICES_BEFORE_NOT_HOLDING: usize = 2;
+/// Families that have to have answered before a round stops waiting for a late cell.
+///
+/// It was two: with one, the late cell may be the only other voice. Measured on 2026-11-24
+/// (report 23.23) on a tissue of one family and a late cell: held for it ten seconds a task,
+/// the tissue was right on the same 118 tasks of 160, one by one, as when it was not, and
+/// took 1 810 s where 772 were enough. A voice that does not come in five waits in a row is
+/// not a voice the round can count on; one round in twenty still finds out whether it has
+/// become one.
+pub const FAMILIES_BEFORE_NOT_HOLDING: usize = 1;
 
 /// How a set of cells is asked: with what room, and how long each kind of silence is borne.
 #[derive(Debug, Clone)]
@@ -771,84 +768,6 @@ impl TissueLedger {
         recruitment
     }
 
-    /// Gives the round a second cell that answers in time when it would otherwise have one.
-    ///
-    /// One cell of each family is asked. When the only other family is a cell that is late
-    /// again and again, the tissue asks two cells and has one answer in hand: measured on
-    /// 2026-11-24 (report 23.17), a tissue left without its first general cell answered 117 of
-    /// 160 tasks with a single answer, because the cell on the neural processor, the only
-    /// other family, was in time 18 times.
-    ///
-    /// So when a cell asked is late and the cells asked that are in time are of fewer than
-    /// two families, the first cell held that is in time and standing is asked from the
-    /// start: one of a family not yet asked if there is one, and otherwise the best placed of
-    /// those held, of the family already asked. Two cells of one family are one voice when
-    /// they agree — the tissue does not take their agreement for more — but when they differ
-    /// the tissue knows that the answer it had was not the only one, and that is what it
-    /// could not know with one. The late cell is asked as before.
-    #[must_use]
-    pub fn a_second_voice_in_time(
-        &self,
-        cells: &[Cell],
-        mut recruitment: tissue::Recruitment,
-    ) -> tissue::Recruitment {
-        let in_time = |index: &usize| {
-            cells
-                .get(*index)
-                .is_some_and(|cell| !self.is_late(&cell.node))
-        };
-        if recruitment.proposers.iter().all(in_time) {
-            return recruitment;
-        }
-        let family_of = |index: &usize| {
-            cells
-                .get(*index)
-                .map(|cell| tissue::family(&cell.model))
-                .unwrap_or_default()
-        };
-        let mut families: Vec<String> = recruitment
-            .proposers
-            .iter()
-            .filter(|index| in_time(index))
-            .map(family_of)
-            .collect();
-        families.sort_unstable();
-        families.dedup();
-        if families.len() >= FAMILIES_BEFORE_NOT_HOLDING {
-            return recruitment;
-        }
-        let standing: Vec<usize> = {
-            let fallen = self
-                .fallen
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            recruitment
-                .held
-                .iter()
-                .copied()
-                .filter(|index| in_time(index))
-                .filter(|index| {
-                    cells
-                        .get(*index)
-                        .is_some_and(|cell| !fallen.caida(&cell.node))
-                })
-                .collect()
-        };
-        let Some(second) = standing
-            .iter()
-            .copied()
-            .find(|index| !families.contains(&family_of(index)))
-            .or_else(|| standing.first().copied())
-        else {
-            return recruitment;
-        };
-        recruitment.proposers.push(second);
-        recruitment.held.retain(|index| *index != second);
-        recruitment.reserve.retain(|index| *index != second);
-        Self::add(&self.second_voice_in_time, 1);
-        recruitment
-    }
-
     /// Notes how a wait for several cells ended: who answered, and who was still silent
     /// **when the time ran out**.
     ///
@@ -894,7 +813,8 @@ impl TissueLedger {
     /// each alone, said the same of it: being late is not having nothing to say, and a cell
     /// left out cannot show that it has. So the cell is asked as before and its answer is
     /// used whenever it arrives before the others have finished; what changes is that, once
-    /// cells of two families have answered, the round does not go on waiting for a cell that
+    /// every cell that is in time has answered and one of them with something
+    /// ([`FAMILIES_BEFORE_NOT_HOLDING`]), the round does not go on waiting for a cell that
     /// has not been in time in five waits in a row. It costs the generation it always cost.
     #[must_use]
     pub fn held_for_the_late(&self, asked: &[String]) -> bool {
@@ -1036,7 +956,6 @@ impl TissueLedger {
             "not_waited_for": read(&self.not_waited_for),
             "released": read(&self.released),
             "not_held_for_the_late": read(&self.not_held_for_the_late),
-            "second_voice_in_time": read(&self.second_voice_in_time),
             "silent": read(&self.silent),
             "classified_by_cell": read(&self.classified_by_cell),
         })
@@ -2084,8 +2003,8 @@ impl IngressState {
             if !waiting.is_empty() && enough(&replies, &waiting) {
                 break;
             }
-            // Only cells that are late again and again are still to answer, and cells of
-            // enough families have: the round is not held for them.
+            // Only cells that are late again and again are still to answer, and a cell that
+            // is in time has answered with something: the round is not held for them.
             if !held_for_the_late
                 && !waiting.is_empty()
                 && waiting
@@ -2097,13 +2016,9 @@ impl IngressState {
                     .filter(|(_, status, value)| text_of(*status, value).is_some())
                     .filter_map(|(index, ..)| known.families.get(*index).map(String::as_str))
                     .collect();
-                // Every cell that is in time has answered. Two of them with an answer are
-                // what the tissue can have without the late one, whatever their families.
-                let voices = heard.len();
                 heard.sort_unstable();
                 heard.dedup();
-                if heard.len() >= FAMILIES_BEFORE_NOT_HOLDING || voices >= VOICES_BEFORE_NOT_HOLDING
-                {
+                if heard.len() >= FAMILIES_BEFORE_NOT_HOLDING {
                     TissueLedger::add(&self.tissue_ledger.not_held_for_the_late, 1);
                     break;
                 }
@@ -2494,14 +2409,6 @@ impl IngressState {
         let recruitment = tissue::recruit(&cells, niche.as_deref(), &policy);
         // A cell that has failed several times in a row is not asked first again.
         let recruitment = self.tissue_ledger.set_aside_the_fallen(&cells, recruitment);
-        // A round whose only other family is a cell that is late again and again is given a
-        // second cell that answers in time. Not in an examination: every cell is asked there.
-        let recruitment = if request.referencia.is_none() {
-            self.tissue_ledger
-                .a_second_voice_in_time(&cells, recruitment)
-        } else {
-            recruitment
-        };
         // A conversation goes back to the same cell of a family of equal cells.
         let recruitment = match request.session.as_deref() {
             Some(conversation) => tissue::keep_the_conversation(&cells, recruitment, conversation),
@@ -3204,7 +3111,7 @@ mod tests {
         assert_eq!(published["synthesized"], json!(0));
         assert_eq!(published["released"], json!(0));
         assert_eq!(published["not_held_for_the_late"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(20));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(19));
     }
 
     #[test]

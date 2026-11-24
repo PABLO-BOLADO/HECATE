@@ -917,6 +917,37 @@ pub const ENGINE_SILENT_LOOKS: u32 = 6;
 /// and shows no progress until it is done.
 pub const ENGINE_STALLED_AFTER: Duration = Duration::from_secs(120);
 
+/// Generations in a row the engine of this cell was asked for and did not answer in time.
+///
+/// Seen on 2026-11-24 with an engine written in Python (the cell on the neural processor): it
+/// went on accepting connections and listing its model, and returned no generation for an
+/// hour — 70 questions waited two minutes each. Such an engine has no slots to look at, so
+/// the watch saw nothing. What the node itself sees is the surest sign there is: it asked
+/// and nothing came. One process is one cell, so the count is the process's.
+pub static ENGINE_UNANSWERED: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// Generations in a row without an answer after which the engine is started again.
+pub const ENGINE_UNANSWERED_BEFORE_RESTART: u32 = 2;
+
+/// Notes how a generation asked of this cell's engine ended: `Some(true)` it answered,
+/// `Some(false)` it did not answer in time, `None` anything else (an error of its own says
+/// the engine is alive).
+pub fn note_the_generation(answered_in_time: Option<bool>) {
+    use std::sync::atomic::Ordering;
+    match answered_in_time {
+        Some(false) => {
+            ENGINE_UNANSWERED.fetch_add(1, Ordering::Relaxed);
+        }
+        Some(true) | None => ENGINE_UNANSWERED.store(0, Ordering::Relaxed),
+    }
+}
+
+/// Whether the engine has left enough generations unanswered to be started again.
+#[must_use]
+pub fn engine_is_deaf() -> bool {
+    ENGINE_UNANSWERED.load(std::sync::atomic::Ordering::Relaxed) >= ENGINE_UNANSWERED_BEFORE_RESTART
+}
+
 /// What one look at an engine found.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EngineLook {
@@ -1049,7 +1080,9 @@ fn watch_the_engine(
                 Some(_) => EngineLook::Unreadable,
             };
             let stalled = watch.look(seen, Instant::now());
-            if exited.is_none() && !stalled {
+            // An engine that answers its door and returns no generation: the node says so.
+            let deaf = engine_is_deaf();
+            if exited.is_none() && !stalled && !deaf {
                 continue;
             }
             // Which engine: its record carries the name of the cell. Seen on 2026-11-24, a
@@ -1061,6 +1094,7 @@ fn watch_the_engine(
             warn!(
                 port,
                 exited = exited.is_some(),
+                deaf,
                 engine = %binary.display(),
                 record = %record,
                 "the engine stopped generating: it is started again"
@@ -1077,6 +1111,7 @@ fn watch_the_engine(
                 warn!(%error, "the engine could not be started again");
             }
             watch = EngineWatch::default();
+            note_the_generation(None);
             // Until it has loaded its model it answers nothing, and that is not a stall.
             let loading = Instant::now();
             while loading.elapsed() < ENGINE_START_TIMEOUT {
@@ -2250,6 +2285,28 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use super::*;
+
+    #[test]
+    fn an_engine_that_leaves_generations_unanswered_is_deaf_until_it_answers() {
+        // One test for the whole of it: the count is the process's.
+        super::note_the_generation(None);
+        assert!(!super::engine_is_deaf());
+        super::note_the_generation(Some(false));
+        assert!(
+            !super::engine_is_deaf(),
+            "one generation without an answer is not enough"
+        );
+        super::note_the_generation(Some(false));
+        assert!(super::engine_is_deaf(), "two in a row are");
+        // An error of its own says the engine is alive, and so does an answer.
+        super::note_the_generation(None);
+        assert!(!super::engine_is_deaf());
+        super::note_the_generation(Some(false));
+        super::note_the_generation(Some(true));
+        super::note_the_generation(Some(false));
+        assert!(!super::engine_is_deaf(), "not in a row");
+        super::note_the_generation(None);
+    }
 
     #[test]
     fn an_engine_that_answers_and_gets_nowhere_is_started_again_and_one_that_works_is_not() {
