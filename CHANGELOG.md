@@ -9,6 +9,17 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### The board set up from the laptop
+
+`scripts/board-setup.sh <user@board> <step>` runs the board's half of the guide for the second
+machine over ssh: what the board is (its architecture, its C library against what the binary
+asks for, whether it is a Jetson, its memory, the tools to build the engine), the copy of the
+binary and its first run there, the copy of the model, the build of the engine in the
+background, `check`, `up` until the cell generates, its state, its logs, stopping it. The
+token of the tissue travels on the standard input of ssh and is kept on the board in a file
+only its user reads; it is never an argument of a command. **Not run against a board**: the
+steps that look and copy were rehearsed against a stand-in for ssh, the rest only read.
+
 ### Tried and not built: a second look that ends in a verdict
 
 On the 51 tasks of a bank already seen where the tissue had taken one answer among several,

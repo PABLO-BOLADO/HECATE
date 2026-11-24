@@ -175,6 +175,29 @@ cell does while the tissue is using it (its tokens per second asked alone, and a
 board's questions arrive), and what the second machine adds or takes away on a few questions with
 a known answer (right answers, generations, how often the cells disagreed).
 
+## The board's half, from the laptop
+
+`scripts/board-setup.sh` runs the board's half of this guide from the laptop, over ssh, one
+step at a time, and says after each what it found. Every step can be run again.
+
+```bash
+ssh-copy-id user@board                          # once: a shell on the board without a password
+bash scripts/board-setup.sh user@board look     # what the board is; nothing is changed
+bash scripts/board-setup.sh user@board binary   # copies hecate-node and runs it there: the first run on ARM64
+bash scripts/board-setup.sh user@board model    # copies the model of "Which model for the board"
+bash scripts/board-setup.sh user@board engine   # builds llama.cpp there, in the background (engine-log follows it)
+
+export HECATE_TOKEN='…'                         # the secret of the tissue: sent on ssh's input, never an argument
+export HECATE_LAPTOP=http://<laptop-ip>:8080    # the laptop's cell has to be up (step 3 below)
+bash scripts/board-setup.sh user@board check    # hecate-node check on the board, the laptop as its seed
+bash scripts/board-setup.sh user@board up       # starts the cell and waits until it generates
+bash scripts/board-setup.sh user@board status   # · log · stop · forget
+```
+
+Everything of HECATE on the board goes in `~/hecate`. **It has not been run against a board.**
+Its steps that look and copy were rehearsed on this machine against a stand-in for ssh; the
+ones that build the engine, start the cell and stop it have only been read.
+
 ## What has to be true first
 
 | | |
