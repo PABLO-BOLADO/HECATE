@@ -2761,3 +2761,29 @@ on the table, on a third of the tasks. Not started.
 
 The script also counted `25` and `25 minutes` as two answers where the node would have
 grouped them; it makes the table above a little pessimistic for every row alike.
+
+**The rule put to two other banks, with what would decide written first: not built.** The
+one way of taking the verdicts that looked better on bank 12 was fixed as a rule — the answer
+of the cell with the best record stays, unless the second general cell says no to it and yes
+to exactly one other answer — and what would decide was written down before anything was
+asked: build it in the node only if, over two other banks together, it gains at least twice
+what it loses and at least six tasks against the best cell's answer. The banks: the tasks the
+tissue had ended by taking one answer among several in the stored run of bank 11 and in the
+first whole run of bank 13. Same three engines; answers that end in the same number counted
+as one answer this time.
+
+| | bank 11 (30 tasks) | bank 13 (41 tasks) |
+| --- | --- | --- |
+| as the tissue ran | 17 | 13 |
+| the answer of the cell with the best record | 16 | 16 |
+| the rule | 17 (two gained, one lost) | 17 (two gained, one lost) |
+| most cells of different families said yes | 19 | 17 |
+| some answer on the table was right | 27 | 26 |
+
+Four gained and two lost over 71 tasks: under both thresholds. **It is not built.** What held
+on the three banks is the other finding: the second general cell says yes to a wrong answer
+far less often than the other two (9 of 76, 7 of 56, 13 of 86, against 37, 24 and 34 for the
+first general cell), and it says yes to a right one about half the time — it is a careful
+checker and not a sharp one. A verdict of yes or no from cells of this size does not recover
+the right answer that is on the table in two tasks of three; the next thing to try is not
+another way of counting these verdicts.

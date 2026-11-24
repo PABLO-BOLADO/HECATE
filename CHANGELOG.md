@@ -20,6 +20,10 @@ yes to nearly everything and one no to nearly everything — so a cell would hav
 *measured as a checker* before its verdict is given any weight, and the tissue keeps no such
 record today.
 
+The one rule that looked better there — the careful cell alone may overrule the best cell's
+answer — was then fixed and put to two other banks, with what would decide written first:
+four tasks gained and two lost over 71. **Not built either.**
+
 ## [4.10.1] - 2026-11-24
 
 Release decision: [ADR 0285](docs/adr/0285-release-decision-v104-a-patch-for-the-guide-rehearsed-before-the-second-machine.md).
