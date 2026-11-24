@@ -429,15 +429,27 @@ step_stop() {
     on_board "pkill -INT -x hecate-node 2>/dev/null
               for round in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do pgrep -x hecate-node >/dev/null || break; sleep 1; done
               pkill -x hecate-node 2>/dev/null; pkill -x llama-server 2>/dev/null; rm -f $HOME_ON_BOARD/cell.pid; true"
-    if on_board "pgrep -x hecate-node >/dev/null || pgrep -x llama-server >/dev/null"; then
-        bad "something of the cell is still running on the board"
-        return 1
-    fi
-    good "nothing of the cell runs on the board"
+    # Three answers, not two: an ssh that fails is not "nothing runs there".
+    local left
+    left="$(on_board "(pgrep -x hecate-node >/dev/null || pgrep -x llama-server >/dev/null) && echo running || echo nothing" 2> /dev/null || true)"
+    case "$left" in
+        nothing) good "nothing of the cell runs on the board" ;;
+        running)
+            bad "something of the cell is still running on the board"
+            return 1
+            ;;
+        *)
+            bad "the board did not answer over ssh: whether the cell runs there is not known"
+            return 1
+            ;;
+    esac
 }
 
 step_forget() {
-    on_board "rm -f ~/.hecate/*-competence.json; ls ~/.hecate 2>/dev/null | grep -c competence || true" > /dev/null
+    if ! on_board "rm -f ~/.hecate/*-competence.json" > /dev/null 2>&1; then
+        bad "the board did not answer over ssh: what its node learnt is still there"
+        return 1
+    fi
     good "what the board's node had learnt of the cells is removed (a measurement starts from nothing)"
 }
 
