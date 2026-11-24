@@ -17,7 +17,7 @@ from this tree that day; it has never been run.
 | --- | --- | --- | --- |
 | 1 | laptop | plug it in; `hecate-node check --models-dir <dir> --engine <llama-server>` | no line says `FAIL`, and none says `power … on battery` |
 | 2 | laptop | open the firewall and start its cell: `hecate-node up …` as in step 3 below. **Before the board is asked anything**: the board's check asks the laptop who it is | it prints `the cell generates tokens_per_second=…`; from another device on the network `curl http://<laptop-ip>:8080/health` answers |
-| 3 | laptop → Jetson | copy the ARM64 `hecate-node` and one small model file; build `llama.cpp` on the board (steps 1 and 2 below) | `~/hecate-node --version` answers on the board. **This is the first time the binary runs anywhere**: if it does not, see "If the binary does not start" |
+| 3 | laptop → Jetson | copy the ARM64 `hecate-node` and one model file (see "Which model for the board"); build `llama.cpp` on the board (steps 1 and 2 below) | `~/hecate-node --version` answers on the board. **This is the first time the binary runs anywhere**: if it does not, see "If the binary does not start" |
 | 4 | Jetson | `~/hecate-node check --models-dir ~/models --engine ~/llama.cpp/build/bin/llama-server --ingress-seed http://<laptop-ip>:8080 --token "$TOKEN"` | every line `ok`; the machine line says `shares the system memory`; the seed line names the laptop's cell |
 | 5 | Jetson | `~/hecate-node up …` as in step 3 below, **the first time with `--draft none --engine-slots 1`** | it prints `the cell generates tokens_per_second=…`, above 5 |
 | 6 | either | `hecate-node tissue --node http://<ip>:8080 --token "$TOKEN"` | both cells are listed, each with its model |
@@ -150,6 +150,22 @@ ARM64 binary has never been executed**, and `file` saying "ARM64" does not say i
   and on `up`.
 - **The table above was in the wrong order**: the board's check asks the laptop who it is, and
   the laptop was started after it. The laptop's cell is now step 2.
+
+Added the same day, after the guide was **rehearsed on one machine** — a "laptop" of two
+cells and a "board" that was a second node with its own models folder, one token, a seed, and
+the measuring script — which found two things the day would have stopped on:
+
+- **`hecate-node --version` did not exist**, and this guide had it as the first thing to see on
+  the board. It does now (4.10.1): `hecate-node 4.10.1 (aarch64-linux)` is what the board has
+  to say.
+- **The script that asks the tissue a bank carried no token**, so on two machines with a token
+  every request would have come back 401. `scripts/measure-coverage.py --token "$TOKEN"`, or
+  `HECATE_TOKEN` in the environment.
+
+The rest of the rehearsal went as written: the door refuses without the token (401), the
+board's `check` names the laptop's cell, the three cells are listed from either door, a
+question asked at the board's door is answered by the tissue, and the bank is asked with the
+token. It was one machine and a loopback network.
 
 What has never been seen and the day will show: anything at all running on ARM64; the speed of a
 cell on the board; discovery and the token across two real machines; what a second machine adds.
@@ -337,6 +353,41 @@ To put the two machines under load and see what they serve together:
 ```bash
 python scripts/measure-load.py --node http://<laptop-ip>:8080 --clients 8 --requests 64 --work --token "$TOKEN"
 ```
+
+## Which model for the board
+
+**One of a family the laptop does not have**: `Phi-3.5-mini-instruct-Q4_K_M.gguf` (2,2 GiB,
+from `bartowski/Phi-3.5-mini-instruct-GGUF`). The laptop's two general cells are a Llama and a
+Qwen; two cells of one family make the same mistakes and count as one voice, so a second Qwen
+on the board would be asked only when the first is busy. The same Phi is on the laptop's NPU,
+where it is too slow to be waited for (report §23.17); on the board's GPU it is the third
+voice. If the board cannot hold it beside its system, `granite-3.0-3b-a800m-instruct` (1,9 GiB)
+is the next choice. Copy the one file to `~/models` and nothing else, so that `up` has one
+model to choose.
+
+## The measurement of the day
+
+Written before the day, with what is predicted: report §23.18. In short — the same bank,
+never asked, put to the laptop's tissue without the board and with it:
+
+```bash
+# on both machines, before each arrangement: stop the cells, forget what was learnt, start them
+rm -f ~/.hecate/*-competence.json
+
+# on the laptop, once every cell is listed by `hecate-node tissue`
+export HECATE_TOKEN="$TOKEN"
+python scripts/measure-coverage.py --node http://<laptop-ip>:8080 --tissue-only \
+    --cells <the models of every cell, by commas, as `hecate-node tissue` lists them> \
+    --bank examples/bank-verifiable-test-14.json --only reasoning,code \
+    --teach examples/bank-verifiable.json --out with-board.json
+
+# the same with the board's cell stopped  ->  without-board.json ; then, task by task:
+bash scripts/read-run.sh without-board.json --against with-board.json
+```
+
+An arrangement takes about an hour. **Rehearse first** with `--per-family 5 --bank
+examples/bank-verifiable-test-12.json` (a bank that has been looked at): a quarter of an hour
+that shows the commands work before the bank that counts is spent.
 
 ## What to write down the first time
 

@@ -9,6 +9,30 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.10.1] - 2026-11-24
+
+Release decision: [ADR 0285](docs/adr/0285-release-decision-v104-a-patch-for-the-guide-rehearsed-before-the-second-machine.md).
+
+### The guide for the second machine, rehearsed on one
+
+The guide was followed on one machine — a "laptop" of two cells, a "board" that was a second
+node with its own models folder and a model of a third family, one token, a seed — and the
+tissue asked a bank with the measuring script. Two things the day would have stopped on:
+
+- **`hecate-node --version`** did not exist, and the guide has it as the first thing to see on
+  the board: the binary answered "unknown subcommand". It prints the version and what the
+  binary was built for (`hecate-node 4.10.1 (aarch64-linux)`), with a test that runs the
+  binary.
+- **`scripts/measure-coverage.py` carried no token**: on two machines started with one, every
+  request of a run would have come back 401. `--token`, or `HECATE_TOKEN`.
+
+Everything else went as written (the guide says what). And for the day itself:
+
+- **What will be measured is written before the machine is there** (report, section 23.18):
+  the tissue with and without the board on a bank never asked
+  (`examples/bank-verifiable-test-14.json`), with what is predicted and what refutes it.
+- **Which model the board carries, and why**: one of a family the laptop does not have.
+
 ## [4.10.0] - 2026-11-24
 
 Release decision: [ADR 0284](docs/adr/0284-release-decision-v104-a-minor-for-goose-where-it-is-faster-and-a-node-that-comes-back.md).

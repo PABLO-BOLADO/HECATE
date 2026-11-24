@@ -2660,3 +2660,55 @@ was started again. (2) A tissue left with one family asks a second cell anyway w
 one, instead of answering alone. (3) What the cell on the NPU is for: asked first where the
 accelerator is full, or as the reserve, rather than in every round. Each goes through the
 binary with its prediction written first; none is done here.
+
+### 23.18 The tissue with and without a second machine: written before the machine is there
+
+Nothing of this has been asked. It is what will be run the day a second machine (a Jetson) is
+joined, written on 2026-11-24 so that what the day shows cannot choose what was predicted.
+
+**Why this and not something else.** Section 23.17 left two things. The cells of this laptop
+that are not its two general cells have not been shown to add anything; and a tissue left
+with cells of one family answers nearly alone, because the only cell of another family — the
+one on the NPU — is too slow to be waited for. A second machine with an accelerator of its
+own can carry **a model of a family the laptop does not have, fast enough to be waited for**:
+that is the one thing the laptop cannot give itself.
+
+- **The board's model**: `Phi-3.5-mini-instruct`, 4-bit GGUF (2,2 GiB), on the board's GPU. Its
+  family is on the laptop only as the cell on the NPU.
+- **The bank**: `examples/bank-verifiable-test-14.json`, seed 20261210, 400 tasks none of which
+  is in any earlier bank; the first 20 of each family, 160 tasks, 20 of code. **Never asked.**
+- **The tissues, in this order**, each started from nothing (what the nodes learnt of the cells
+  is removed on both machines), taught the same development tasks, and only the tissue asked:
+  1. the laptop's nine cells;
+  2. the same nine and the board;
+  3. the nine without the first general cell, and the board;
+  4. the laptop's nine cells again.
+  The fifth arrangement of 23.17 — the nine without the first general cell and no board — is
+  already known on another bank and is run on this one only if the day is long enough; without
+  it, prediction 2 is read against 23.17 and said to be so.
+- **The binary**: 4.10.1 on both machines, the laptop's built here and the board's by
+  `scripts/build-aarch64.sh` from the same commit.
+
+**What is predicted, and what refutes it.**
+
+1. **Point 10 across two machines: the tissue with the board is not below the tissue without
+   it** — arrangement 2 against 1, sign test over the tasks answered differently, two-sided,
+   p < 0,05. Refuted if it is below.
+2. **The board is waited for where the NPU was not.** In arrangement 3 the tissue answers with
+   a single answer in hand on **fewer than half** the tasks on which it did in 23.17 without
+   the first general cell (117 of 160): fewer than 59. Refuted at 59 or more. This holds only
+   if the board generates at more than 5 tokens a second; if it does not, the prediction is
+   void and that is what is reported.
+3. **Not predicted, reported**: whether arrangement 2 is *above* 1 (the difference between 1
+   and 4 is the noise it has to exceed; 23.17 found eight tasks); the tasks gained and lost;
+   how many times the board proposed and was not waited for; the seconds of a task with and
+   without it; what crossed the network (`/health` → `between_nodes`).
+
+**What a pass would not show.** One board, one model, one bank, one run of each. That a
+second machine makes the tissue better is not predicted and a pass of 1 does not say it. The
+laptop's cells and the board's are not of the same strength, so nothing here compares
+machines.
+
+**If the day is short.** Arrangements 1 and 2 alone test prediction 1 and take about two
+hours and a half. With `--per-family 5` the same commands take a quarter of an hour: that is
+a rehearsal, on a bank that has been looked at, and none of it is reported as a result.

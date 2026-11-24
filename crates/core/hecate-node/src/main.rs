@@ -183,8 +183,28 @@ fn goose(args: &[String]) -> CliResult {
     Ok(())
 }
 
+/// What `--version` prints: the version of the tree the binary was built from and what it was
+/// built for.
+///
+/// The guide for a second machine had "`hecate-node --version` answers" as the first thing to
+/// see on the board, and the command did not exist: found on 2026-11-24 by rehearsing that
+/// guide on one machine. It is the cheapest way to see that a binary built on another machine
+/// starts at all, so it reads nothing and opens nothing.
+fn version_line() -> String {
+    format!(
+        "hecate-node {} ({}-{})",
+        env!("CARGO_PKG_VERSION"),
+        std::env::consts::ARCH,
+        std::env::consts::OS
+    )
+}
+
 async fn run(args: &[String]) -> CliResult {
     match args.first().map(String::as_str) {
+        Some("--version" | "-V" | "version") => {
+            println!("{}", version_line());
+            Ok(())
+        }
         Some("serve") => serve(&args[1..]).await,
         Some("up") => up::up(&args[1..]).await,
         Some("check") => check::check(&args[1..]).await,
@@ -246,6 +266,7 @@ COMMANDS:
                and what was measured of it)
   profile      Measure this machine and say what each model would do on it
                (--models-dir) before any is loaded
+  --version    The version of this binary and what it was built for
   goose        Compare the kernel written in Goose with the rules written in Rust on this
                machine (--rounds N, 4000 unless told): whether it is built in, whether the
                two agree, and what each takes. The node does not use the kernel unless

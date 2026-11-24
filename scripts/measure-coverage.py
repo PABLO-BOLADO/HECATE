@@ -22,6 +22,7 @@ import argparse
 import base64
 import importlib.util
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -50,11 +51,23 @@ def _load(name: str) -> Any:
     return module
 
 
+# The token of the tissue, when its nodes ask for one (`--token` or HECATE_TOKEN). Two machines
+# on a network are started with one; without this every request of a run came back 401.
+TOKEN: list[str] = []
+
+
+def headers() -> dict[str, str]:
+    carried = {"Content-Type": "application/json"}
+    if TOKEN:
+        carried["Authorization"] = f"Bearer {TOKEN[0]}"
+    return carried
+
+
 def post(node: str, path: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     request = urllib.request.Request(
         f"{node.rstrip('/')}{path}",
         data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers=headers(),
     )
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_S) as reply:
@@ -439,12 +452,17 @@ def main() -> int:
         action="store_true",
         help="ask only the tissue: for the same tissue with and without one of its cells",
     )
+    parser.add_argument(
+        "--token", default="", help="the token of the tissue, if its nodes ask for one"
+    )
     parser.add_argument("--out", default="coverage.json")
     parser.add_argument("--cases")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
+    if args.token or os.environ.get("HECATE_TOKEN"):
+        TOKEN.append(args.token or os.environ["HECATE_TOKEN"])
     cells = [name for name in args.cells.split(",") if name]
     remote = [name for name in args.remote.split(",") if name]
     only = {kind for kind in args.only.split(",") if kind}
