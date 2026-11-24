@@ -2825,3 +2825,37 @@ time of a run also depends on what else the machine is doing; nothing else is ru
 meanwhile. That the rule is right for a slow *board* is not shown here: a board that is slow
 and sometimes in time is exactly the case the rule lets through, and the day of the second
 machine (23.18) is still run with the binary of 4.10.1 unless that section is amended first.
+
+**Amended on 2026-11-24, while the first of the two runs was still going and before any
+result of this bank had been read.** The change and this section were put to two outside
+models, each alone and without the project's opinion. Both found the same faults in the
+rule, and both proposed the same simpler one:
+
+| what both said | what is done |
+| --- | --- |
+| being late is not having nothing to say: a cell left out of the round cannot show that it has, and one that is always slower than the wait can never pass its one round in twenty | **a second form of the rule**: the cell is asked as before and its answer is used whenever it arrives before the others have finished; what changes is that, once cells of two families have answered, the round is no longer held for a cell that has not been in time in five waits in a row |
+| "two cells are left" is not the safeguard: two cells of one family are one voice, and that is the fault 23.17 itself found | the second form stops waiting only when cells of **two families** have answered |
+| whether the time ran out was inferred from the clock afterwards, not said by the wait | the wait says how it ended |
+| with two late cells of three, neither was left out | the second form has no such count: it looks at who is still to answer |
+| one run before and one after cannot tell the rule from the drift of the machine | the binary of 4.10.1 is run **again at the end**; the difference between its two runs is what a difference has to exceed |
+| "not below by the sign test" is not "no worse": a loss inside the noise passes | true, and it stays said: with one run of each, a loss of fewer than about eight tasks cannot be seen. What is reported is the count, not a claim of equal |
+
+Not done, and said: several runs of each, both orders, runs under concurrent load, a cell
+that is slow and alone in being right, two entry nodes. One machine and a day do not hold
+them.
+
+**What is run now, in this order**: the binary of 4.10.1; the first form (the cell left out);
+the second form (the round not held for it); the binary of 4.10.1 again.
+
+**What is predicted of the second form**, beside what was written of the first:
+
+4. Its seconds of asking are at most 0,85 of the mean of the two runs of 4.10.1. It still
+   pays the generation of the late cell, so less is asked of it than of the first form.
+5. It is not below either run of 4.10.1 by the sign test.
+6. The generations a task do not fall (the late cell is still asked), where with the first
+   form they do.
+
+**Which is kept.** The second form, if 4 and 5 hold: it never leaves a cell out. The first
+form only if the second fails 4 and the first passes 1 and 2 — and then with the faults above
+corrected before it is anybody's default. If neither holds, neither is kept and the tree goes
+back to what 4.10.1 does.
