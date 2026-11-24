@@ -1,7 +1,7 @@
 <!-- R216 · the gate reads this block. The keys are not translated (R170.2): a translated search
      string does not turn a step red, it leaves the step blind. -->
 <!-- estado
-version = 4.10.1
+version = 4.11.0
 capacidad = 70.43
 puerta = 197/192/190/185
 ultima_regla = R217

@@ -2686,8 +2686,8 @@ that is the one thing the laptop cannot give itself.
   The fifth arrangement of 23.17 — the nine without the first general cell and no board — is
   already known on another bank and is run on this one only if the day is long enough; without
   it, prediction 2 is read against 23.17 and said to be so.
-- **The binary**: 4.10.1 on both machines, the laptop's built here and the board's by
-  `scripts/build-aarch64.sh` from the same commit.
+- **The binary**: 4.11.0 on both machines (it was 4.10.1 when this was written; amended below),
+  the laptop's built here and the board's by `scripts/build-aarch64.sh` from the same commit.
 
 **What is predicted, and what refutes it.**
 
@@ -2712,6 +2712,19 @@ machines.
 **If the day is short.** Arrangements 1 and 2 alone test prediction 1 and take about two
 hours and a half. With `--per-family 5` the same commands take a quarter of an hour: that is
 a rehearsal, on a bank that has been looked at, and none of it is reported as a result.
+
+**Amended on 2026-11-24, before the board is there and with its bank still not asked.** The
+binary of the day is 4.11.0 and not 4.10.1: section 23.21 kept a change in how long a round is
+held, and the day is run with what the tree does. What that changes here:
+
+- A cell that has not been in time in five waits in a row is no longer waited for once cells
+  of two families have answered. If the board is that slow it will propose less in
+  arrangement 2, and that is reported (it is already in 3 above). Prediction 1 is unchanged.
+- In arrangement 3 the laptop's cells left are of one family and the cell on the NPU, so the
+  round is still held until a cell of a second family answers: the board is waited for as
+  before. Prediction 2 and its number (fewer than 59) are unchanged; the 117 it is read
+  against was measured with 4.10.0 and that is said with the result.
+- The seconds of the day are compared between arrangements of the day only, never with 23.17.
 
 ### 23.19 A second look that ends in a verdict, tried on answers already seen: not built
 
@@ -2859,3 +2872,72 @@ the second form (the round not held for it); the binary of 4.10.1 again.
 form only if the second fails 4 and the first passes 1 and 2 — and then with the faults above
 corrected before it is anybody's default. If neither holds, neither is kept and the tree goes
 back to what 4.10.1 does.
+
+### 23.21 A round not held for a cell that is late again and again: what happened
+
+The four runs of 23.20, in the order they were made, on 2026-11-24, with nothing else running
+on the machine. Nine cells, 160 tasks never asked, only the tissue.
+
+| run | right | reasoning | code | seconds | of the mean of the two runs of 4.10.1 | generations a task | the NPU cell proposed | one answer in hand |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4.10.1 | 125 | 113 | 12 | 1 828 | 1,015 | 4,16 | 0 | 14 |
+| first form (the cell left out) | 126 | 114 | 12 | 1 605 | 0,891 | 3,61 | 15 | 7 |
+| **second form (the round not held)** | 124 | 112 | 12 | **1 349** | **0,749** | 4,20 | 0 | 4 |
+| 4.10.1 again | 124 | 112 | 12 | 1 773 | 0,985 | 4,20 | 0 | 3 |
+
+**Against what was written.**
+
+| | predicted | found | |
+| --- | --- | --- | --- |
+| 1 | the first form takes at most 0,80 of the seconds of 4.10.1 | 0,878 of the first run, 0,891 of the mean | **refuted** |
+| 2 | the first form is not below | 8 tasks only it has right, 7 only 4.10.1 has, p = 1,0 | holds |
+| 4 | the second form takes at most 0,85 of the mean of the two runs of 4.10.1 | 1 349 of 1 800,5: **0,749** | holds |
+| 5 | the second form is not below either run of 4.10.1 | against the first: 6 and 7, p = 1,0; against the second: **no task answered differently** | holds |
+| 6 | the generations a task do not fall with the second form | 4,20, as 4.10.1 again | holds |
+
+**What is kept: the second form.** Its seconds are a quarter less than either run of the binary
+before it, and the two runs of that binary differ from each other by 55 s: the difference is
+five times what two runs of one binary differ by. The tasks it has right are those of the
+second run of 4.10.1, one by one.
+
+**Where the time went.** The round was not held for the late cell 55 times in 160 tasks
+(`tissue.composition.ledger.not_held_for_the_late`). By how the tissue ended:
+
+| how the task ended | 4.10.1 | 4.10.1 again | second form |
+| --- | ---: | ---: | ---: |
+| one answer chosen among several | 726 s (35 tasks) | 765 s (36) | 527 s (36) |
+| a majority | 286 s (19) | 265 s (20) | 166 s (20) |
+| reconciled | 198 s (10) | 219 s (11) | 137 s (11) |
+| unanimous | 467 s (82) | 487 s (90) | 471 s (89) |
+
+The tasks the cells agree on at once cost what they cost; the time comes off the tasks where
+they disagree, which were the ones that waited for the slowest cell as long as the tissue
+waits.
+
+**What the first form showed, and why it is not kept.** Left out of the first round, the cell
+on the NPU was asked when a round was held for it one time in twenty and proposed 15 times —
+with the rule of 4.10.1 and with the second form it proposes none, because it is never in time.
+So the first form did let a late cell speak, which is not what its auditors expected; but it
+failed its own prediction of time, it leaves a cell out, and the second form is faster without
+leaving any out. Its counter (`late_set_aside`, 87) went with it.
+
+**What this does not show.**
+
+- **The late cell still proposes nothing.** The tissue no longer pays for waiting for it; it
+  still pays its generation, and gets nothing for it. A cell that is always slower than the
+  wait is, in this tissue, a cost with no voice. Nothing here decides what such a cell is for.
+- One machine, one bank, one run of each form. Two runs of one binary differed by 13 tasks
+  answered differently (7 and 6) and by one right answer: a loss of that size could not be
+  seen here.
+- The rule stops holding the round only once cells of two families have answered. A tissue
+  whose only other family *is* the late cell is not helped by it; that is the fault 23.17
+  found and it is still open.
+- That it is right for a slow board is not shown. A board that is late five rounds in a row
+  will stop being waited for; one that is sometimes in time will not.
+
+The four runs are kept: `examples/tissue-runs/late-bank-15-{old,first-form,second-form,old-again}.json`.
+
+**Section 23.18 is amended by this**, openly and before the board is there: the day of the
+second machine is run with the binary of 4.11.0, which carries the second form, on both
+machines. Its bank (14) has still not been asked. What that changes in what is predicted there
+is written in that section.

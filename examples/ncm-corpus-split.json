@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 995,
+    "train": 996,
     "validacion": 108,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "bbc317f4c9d681c52fc6c080ad6aef06e19af3304d489c3f6c9b34be9b74328f",
+      "sha256": "1b7d8dd8a9fdac6e2b74473be87c51242cc9d0f411efed308a5b7f6733f733ef",
       "cubo": 21
     },
     {
@@ -1249,8 +1249,13 @@
       "cubo": 14
     },
     {
+      "ruta": "docs/adr/0286-release-decision-v104-a-minor-for-a-round-not-held-for-a-late-cell.md",
+      "sha256": "5c296c888a8f0b81be17daefb95d335dcdd39bc0001b85c020275e4374d52bbd",
+      "cubo": 8
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "40eea40c497ca2b495d27d991174110003c15ced174663a9e14fe10bf4fe193d",
+      "sha256": "6713acebf6f9eb9061f75ceaeec0865fdefb059c34fe4147224a1be7888296b4",
       "cubo": 0
     },
     {
@@ -2465,7 +2470,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "51f7782bb7365cd4d5d0b9a170f18206c91166599e80bb629a937f1014214fc4",
+      "sha256": "d5a278eb36a211d49f1ceca91a2f1a880c98f06bbe6ca38460b7d6fcc35bb367",
       "cubo": 76
     },
     {
@@ -4540,7 +4545,7 @@
     },
     {
       "ruta": "docs/operations/second-node.md",
-      "sha256": "a9a2823395a5fff131ed040798795e9031cc3e17d7b70be148775b2acd3f1b08",
+      "sha256": "e997fb07d0c5f407396c3b90c2dab283cc2360711e39877c1a76368f439ca1ca",
       "cubo": 30
     },
     {
@@ -4975,7 +4980,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "dd11d5b486789090a5f8c29b74b74a389ef4a5612a824f1354ba34154ba2ac5a",
+      "sha256": "cd70b004bff71821772a1d03611e1e65cb2d5b45665c37ea7c7f32984733d2b9",
       "cubo": 28
     },
     {
@@ -5512,7 +5517,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "d16dc09450de2d2b14eaef6c5a2f660210d9cb5b7d158926f1299b0ebf99761b",
+      "sha256": "81db5154f801a38d14ec733e80710da473acedc26dbf277bc3f10db3a1052b64",
       "cubo": 89
     },
     {

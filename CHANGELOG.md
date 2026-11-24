@@ -9,7 +9,50 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.11.0] - 2026-11-24
+
+Release decision: [ADR 0286](docs/adr/0286-release-decision-v104-a-minor-for-a-round-not-held-for-a-late-cell.md).
+
+### A round is not held for a cell that is late again and again
+
+The tissue waits for its cells as long as its patience says. A cell that had not answered
+when that time ran out in five waits in a row is still asked, and its answer is used whenever
+it arrives before the others have finished; but once cells of **two families** have answered,
+the round is no longer held for it. One round in twenty is held as before, and the first time
+the cell is in time it is a cell like the others. `/health` counts it in
+`tissue.composition.ledger.not_held_for_the_late`.
+
+Measured through the binary on a bank never asked (160 tasks, nine cells; report, sections
+23.20 and 23.21), with what would decide written first and the binary before it run twice:
+**1 349 s against 1 828 s and 1 773 s** (0,749 of their mean; predicted at most 0,85), 124
+right against 125 and 124, and against the second of those runs no task answered
+differently. The time comes off the tasks where the cells disagree.
+
+A first form of the rule — the late cell left out of the round — was measured too and **not
+kept**: 0,878 of the time where at most 0,80 was predicted. Two outside models, asked blind
+before any result was read, had both said that leaving a cell out was the wrong rule and
+proposed the one that is kept.
+
+What it does not do: the late cell still proposes nothing, and its generation is still paid;
+and a tissue whose only second family is the late cell is not helped (report, 23.17).
+
+The day of the second machine (report, 23.18) is run with this binary; that section is
+amended, before the board is there and with its bank not asked.
+
 ### The board set up from the laptop
+
+A second outside model read `scripts/board-setup.sh` blind. Corrected from it: on `up` only the
+node goes to the background (the whole list did, and could keep the session), the cell's log is
+emptied before the node starts so that a line of an earlier start is not read as this one's,
+and only its user reads it; the token's files are made the user's only even when they were
+there before; the name of the model file and the commit of the engine are refused when they
+carry anything a name or a commit does not; the engine built is kept with its commit and what
+it was built for, and said when it is not the one asked for; no `curl` on the board is no
+longer read as "the laptop is not reached"; `stop` gives the node fifteen seconds to stop its
+engine. Not done, and said: `stop` still stops every hecate-node and llama-server of the
+board's user (the board is taken to carry one cell); the model's copy is checked by size, not
+by digest, and does not resume.
+
 
 And the measurement of that day with one command: `scripts/board-day.sh <user@board>
 rehearse|run|read` runs the arrangements of the report's section 23.18 from the laptop —

@@ -102,6 +102,18 @@ checked_values() {
             exit 2
             ;;
     esac
+    case "$ENGINE_COMMIT" in
+        "" | *[!0-9a-f]*)
+            bad "HECATE_BOARD_ENGINE_COMMIT is not a commit: hexadecimal digits only"
+            exit 2
+            ;;
+    esac
+    case "$(basename "$MODEL")" in
+        *[!A-Za-z0-9._-]*)
+            bad "the name of the model file has characters other than letters, digits, dot, dash and underscore: rename it"
+            exit 2
+            ;;
+    esac
 }
 
 need_token_and_laptop() {
@@ -122,7 +134,8 @@ send_token() {
     # shellcheck disable=SC2086
     printf '%s' "$HECATE_TOKEN" | $SSH -o BatchMode=yes -o ConnectTimeout=10 "$BOARD" \
         'umask 077 && mkdir -p ~/.hecate && chmod 700 ~/.hecate && cat > ~/.hecate/token \
-         && printf "Authorization: Bearer %s\n" "$(cat ~/.hecate/token)" > ~/.hecate/header'
+         && printf "Authorization: Bearer %s\n" "$(cat ~/.hecate/token)" > ~/.hecate/header \
+         && chmod 600 ~/.hecate/token ~/.hecate/header'
 }
 
 step_look() {
@@ -193,8 +206,9 @@ step_look() {
     if [ -n "${HECATE_LAPTOP:-}" ]; then
         checked_values
         local reached
-        reached="$(on_board "curl -s -m 5 -o /dev/null -w '%{http_code}' $HECATE_LAPTOP/health" 2>/dev/null || true)"
+        reached="$(on_board "command -v curl >/dev/null || { echo nocurl; exit 0; }; curl -s -m 5 -o /dev/null -w '%{http_code}' $HECATE_LAPTOP/health" 2>/dev/null || true)"
         case "$reached" in
+            nocurl) note "no curl on the board: whether it reaches the laptop was not looked at (sudo apt-get install -y curl)" ;;
             200 | 401) good "the board reaches the laptop's door ($HECATE_LAPTOP answered $reached)" ;;
             *) bad "the board does not reach $HECATE_LAPTOP (it answered \`${reached:-nothing}\`): the laptop's cell is not up, or its firewall closes port 8080"; failed=1 ;;
         esac
@@ -246,6 +260,7 @@ step_model() {
         bad "no model file at $MODEL: set HECATE_BOARD_MODEL"
         exit 2
     fi
+    checked_values
     local name size there
     name="$(basename "$MODEL")"
     size="$(wc -c < "$MODEL" | tr -d ' ')"
@@ -267,8 +282,19 @@ step_model() {
 }
 
 step_engine() {
+    checked_values
     if on_board "test -x $HOME_ON_BOARD/llama.cpp/build/bin/llama-server"; then
         good "the engine is built: $(on_board "$HOME_ON_BOARD/llama.cpp/build/bin/llama-server --version 2>&1 | head -1")"
+        local built
+        built="$(on_board "cat $HOME_ON_BOARD/engine-built.txt 2>/dev/null" || true)"
+        say "built as: ${built:-not written down (this script did not build it)}"
+        case "$built" in
+            "$ENGINE_COMMIT "*) ;;
+            *) note "that is not the commit asked for ($ENGINE_COMMIT): to build it again, remove ~/hecate/llama.cpp/build on the board and run this step" ;;
+        esac
+        case "$built" in
+            *processor*) note "it was built for the processor, without CUDA: the cell will be slow" ;;
+        esac
         return 0
     fi
     if on_board "pgrep -f '[c]make --build build' >/dev/null"; then
@@ -286,15 +312,18 @@ step_engine() {
             if [ ! -d llama.cpp ]; then git clone https://github.com/ggml-org/llama.cpp; fi
             cd llama.cpp
             git fetch --quiet origin || true
-            git checkout --quiet $ENGINE_COMMIT
+            git checkout --quiet --detach $ENGINE_COMMIT
             if command -v nvcc >/dev/null; then
                 echo \"HECATE: building with CUDA\"
+                built=CUDA
                 cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON
             else
                 echo \"HECATE: no nvcc, building for the processor\"
+                built=processor
                 cmake -B build -DCMAKE_BUILD_TYPE=Release
             fi
             cmake --build build --config Release -j 2 --target llama-server
+            echo \"$ENGINE_COMMIT \$built\" > ../engine-built.txt
             echo \"HECATE: build finished\"
         ' < /dev/null > engine-build.log 2>&1 &
         echo started
@@ -334,18 +363,31 @@ step_up() {
         return $?
     fi
     # Detached from this ssh session: its own session, nothing of ssh's on its input or output.
-    on_board "cd $HOME_ON_BOARD && export HECATE_TOKEN=\"\$(cat ~/.hecate/token)\" &&
-              setsid nohup ./hecate-node up $(node_options) < /dev/null > cell.log 2>&1 &
+    # Only the node goes to the background: a whole list sent there would keep the session's
+    # output. The log is emptied before the node starts, so a line of an earlier start is not
+    # read as this one's, and only the board's user reads it.
+    on_board "cd $HOME_ON_BOARD || exit 1
+              umask 077
+              : > cell.log
+              chmod 600 cell.log
+              export HECATE_TOKEN=\"\$(cat ~/.hecate/token)\"
+              setsid nohup ./hecate-node up $(node_options) < /dev/null >> cell.log 2>&1 &
+              echo \$! > cell.pid
               echo started" || { bad "the cell could not be started"; return 1; }
     say "the cell is starting; waiting for it to generate (the engine loads the model first)"
-    local waited=0
+    sleep 3
+    local waited=0 answered
     while [ "$waited" -lt 360 ]; do
         if on_board "sed 's/\x1b\[[0-9;]*m//g' $HOME_ON_BOARD/cell.log | grep -q 'the cell generates'"; then
             good "$(on_board "sed 's/\x1b\[[0-9;]*m//g' $HOME_ON_BOARD/cell.log | grep 'the cell generates' | tail -1 | cut -c1-200")"
             on_board "sed 's/\x1b\[[0-9;]*m//g' $HOME_ON_BOARD/cell.log | grep -E 'the machine this cell runs on|the model this cell serves|runs on the processor|slow' | cut -c1-220"
             return 0
         fi
-        if ! on_board "pgrep -x hecate-node >/dev/null"; then
+        # Three answers: the node is there, it is not, or the board did not say.
+        answered="$(on_board "pgrep -x hecate-node >/dev/null && echo there || echo gone" 2>/dev/null || true)"
+        if [ -z "$answered" ]; then
+            note "the board did not answer over ssh this time; asking again"
+        elif [ "$answered" = gone ]; then
             bad "the cell stopped while starting; what it wrote last:"
             on_board "tail -n 25 $HOME_ON_BOARD/cell.log | sed 's/\x1b\[[0-9;]*m//g'"
             return 1
@@ -383,7 +425,10 @@ step_log() {
 
 step_stop() {
     # The node first, by a signal it handles: it stops its engine. Then an engine left behind.
-    on_board "pkill -INT -x hecate-node 2>/dev/null; sleep 3; pkill -x hecate-node 2>/dev/null; pkill -x llama-server 2>/dev/null; true"
+    # Every hecate-node and llama-server of this user: the board is taken to carry one cell.
+    on_board "pkill -INT -x hecate-node 2>/dev/null
+              for round in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do pgrep -x hecate-node >/dev/null || break; sleep 1; done
+              pkill -x hecate-node 2>/dev/null; pkill -x llama-server 2>/dev/null; rm -f $HOME_ON_BOARD/cell.pid; true"
     if on_board "pgrep -x hecate-node >/dev/null || pgrep -x llama-server >/dev/null"; then
         bad "something of the cell is still running on the board"
         return 1
@@ -429,6 +474,12 @@ self_test() {
     fi
     (HECATE_LAPTOP='http://192.168.1.160:8080' UP_OPTIONS='--draft none --engine-slots 1 --model phi-3.5' checked_values) > /dev/null 2>&1 \
         || { echo "FAIL: an ordinary address and options were refused"; failed=1; }
+    if (ENGINE_COMMIT='19cce69;reboot' checked_values) > /dev/null 2>&1; then
+        echo "FAIL: a commit with a command in it was let through"; failed=1
+    fi
+    if (MODEL='/x/a model$(reboot).gguf' checked_values) > /dev/null 2>&1; then
+        echo "FAIL: a model name with a command in it was let through"; failed=1
+    fi
     if [ "$failed" -eq 0 ]; then echo "self-test: ok"; else echo "self-test: FAILED"; fi
     return "$failed"
 }
