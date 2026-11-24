@@ -2712,3 +2712,52 @@ machines.
 **If the day is short.** Arrangements 1 and 2 alone test prediction 1 and take about two
 hours and a half. With `--per-family 5` the same commands take a quarter of an hour: that is
 a rehearsal, on a bank that has been looked at, and none of it is reported as a result.
+
+### 23.19 A second look that ends in a verdict, tried on answers already seen: not built
+
+Section 23.16 ended on where the tasks are lost — where the cells disagree and looking again
+does not bring them together — and on what to try: a second look that ends in something that
+can be counted. Tried on 2026-11-24 **outside the node**, on the 51 tasks of bank 12 (a bank
+that has been looked at) on which the tissue had ended by taking one answer among several.
+Three engines (the two general cells and the specialist of arithmetic) answered each task
+again; then each was shown the question and each different answer and asked to work it out
+and end with `Verdict: yes` or `Verdict: no`. It is a replay to choose what to build, not a
+measurement of the tissue.
+
+| the answer taken | right of 51 |
+| --- | --- |
+| as the tissue ran | 31 |
+| the answer of the cell with the best record | 29 |
+| the one most cells of different families said yes to (a tie to the best cell's) | 33 |
+| the best cell checking alone, the same number of looks (the control) | 27 |
+| some answer on the table was right | 44 |
+
+Leaving the best cell's answer for another was right 10 times and wrong 6 (sign test
+p = 0,45). **Two tasks above what the tissue did, inside what two runs of one tissue differ
+by: not built.**
+
+What the verdicts themselves show is worth more than the count:
+
+| the cell that checks | of 52 right answers, said yes to | of 76 wrong answers, said yes to |
+| --- | --- | --- |
+| the first general cell (llama 3B) | 37 | 37 |
+| the second general cell (qwen 3B) | 31 | 9 |
+| the specialist of arithmetic (granite 3B) | 17 | 15 |
+
+**One cell of the three can tell a right answer from a wrong one; one says yes to nearly
+everything and one says no to nearly everything.** Counting their verdicts as equal voices
+drowns the one that can check. Taking the verdicts already collected another way — the second
+general cell alone may overrule the best cell's answer — gives 34 of 51 (seven gained, two
+lost, p = 0,18): chosen after the fact among nine ways on a bank that has been seen, so it is
+a thing to test and not a finding.
+
+**What would be worth building, and what it would need first.** Not "every cell checks", but
+a cell *measured as a checker*: the tissue already keeps what each cell gets right when it
+answers, and keeps nothing about how often its yes is right. That record would have to be
+kept from the tasks that carry their answer, and the rule — the best checker may overrule,
+nobody else — written with its prediction and put to a bank not looked at, against the
+control that matters: the same cell answering twice. It costs a generation for every answer
+on the table, on a third of the tasks. Not started.
+
+The script also counted `25` and `25 minutes` as two answers where the node would have
+grouped them; it makes the table above a little pessimistic for every row alike.

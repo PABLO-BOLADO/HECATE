@@ -9,6 +9,17 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Tried and not built: a second look that ends in a verdict
+
+On the 51 tasks of a bank already seen where the tissue had taken one answer among several,
+every cell was asked to check every answer and say yes or no (report, section 23.19). Taking
+the answer most cells said yes to gives 33 right against the 31 of the tissue as it ran, with
+44 within reach: inside the noise, **not built**. What it showed instead: of three cells, one
+tells a right answer from a wrong one (yes to 31 of 52 right and to 9 of 76 wrong), one says
+yes to nearly everything and one no to nearly everything — so a cell would have to be
+*measured as a checker* before its verdict is given any weight, and the tissue keeps no such
+record today.
+
 ## [4.10.1] - 2026-11-24
 
 Release decision: [ADR 0285](docs/adr/0285-release-decision-v104-a-patch-for-the-guide-rehearsed-before-the-second-machine.md).
