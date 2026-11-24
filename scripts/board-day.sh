@@ -33,6 +33,8 @@
 #                           (default: phi-3.5-mini-instruct)
 #   HECATE_DAY_LESS    the cell left out in `board-less-one` (default: llama)
 #   HECATE_DAY_OUT     where the results go (default: ./board-day)
+#   HECATE_DAY_NO_BOARD  1 to go on when the board does not answer: only to rehearse the
+#                        laptop's half without a board
 #
 # It stops, on the laptop, every hecate-node and llama-server it finds before each arrangement:
 # do not run it while another measurement is running on this machine.
@@ -90,8 +92,16 @@ arrangement() {
     if [ -s "$out" ]; then say "$name: already there"; return 0; fi
     mkdir -p "$work"
     stop_the_laptop
-    board stop >> "$work/board.log" 2>&1 || true
-    board forget >> "$work/board.log" 2>&1 || true
+    # A board whose cell could not be stopped may still be in the tissue: the arrangement
+    # "without the board" would not be that. HECATE_DAY_NO_BOARD=1 goes on without it, to
+    # rehearse the laptop's half where there is no board.
+    if ! { board stop && board forget; } >> "$work/board.log" 2>&1; then
+        if [ "${HECATE_DAY_NO_BOARD:-0}" != 1 ]; then
+            say "$name: NOT RUN, the board's cell could not be stopped and made to forget (see $work/board.log)"
+            return 1
+        fi
+        say "$name: the board does not answer; going on without it (HECATE_DAY_NO_BOARD=1)"
+    fi
     rm -f "${USERPROFILE:-$HOME}"/.hecate/*-competence.json
     # The laptop's cells, without the one left out; and the names of their models.
     "$PYTHON" -I -c "
@@ -183,7 +193,7 @@ for name in ('laptop', 'board', 'board-less-one', 'laptop-again'):
 }
 
 if [ $# -lt 2 ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
-    sed -n '3,41p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '3,43p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 2
 fi
 BOARD="$1"

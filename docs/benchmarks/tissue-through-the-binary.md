@@ -2993,3 +2993,26 @@ generation in a tissue that has another family in time: there the change does no
 machine, one bank. With two runs of the old binary, a loss smaller than what they differ by
 cannot be seen. And the remedy this section does not replace: a cell of another family that
 *is* in time, which is what the second machine is predicted to bring (23.18).
+
+**Amended on 2026-11-24, before any of the three runs was started.** The change and this
+section were put to an outside model, blind. What it said, and what is done:
+
+| what it said | what is done |
+| --- | --- |
+| a second cell of the same family is a duplicated expert: the vision's point 12 says the tissue activates only what a question needs, *without duplicating experts* | **true, and it changes what decides.** The change is not kept for firing; it is kept only if the second answer is shown to be *needed* (below) |
+| predictions 1 and 3 are true nearly by construction: a second cell is asked, so fewer tasks have one answer; a wait is dropped, so it takes no longer | true. They stay as checks that the binary does what the change says, and **no longer decide** |
+| prediction 2 passes when nothing happens | true: it can only take the change out |
+| the wait's guard is widened from two families to two cells, which is the guard 23.21 defended | it applies only when every cell that is in time has answered (the cells still waited for are all late): no voice in time is given up. It does give up the late cell's own answer, which in 23.17 came 18 times in 160 when it was waited for to the end — **reported**: how often the late cell proposed in each run |
+| the counter counts a second cell of another family too | it does and is meant to: it counts rounds given a second cell, of whatever family |
+
+**What decides now.** Over the tasks on which, in the run of the change, the second cell's
+answer differed from the first's:
+
+5. the run of the change is right on **more** of those tasks than **each** of the two runs of
+   4.11.0 is on the same tasks. If it is not, the second answer was not needed and the change
+   is **taken out** — whatever 1, 2 and 3 say — and the fault of 23.17 stays open until a cell
+   of another family is in time, which is what 23.18 asks of the second machine.
+
+Not done, and said: a run with a cell of another family held and in time (this laptop has
+none once its first general cell is out — the other family is a specialist, asked only in its
+niche); several runs of the change.
