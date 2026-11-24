@@ -400,7 +400,8 @@ fn model(args: &[String], accelerator: up::Accelerator, free_ram_gib: f64) -> Ve
 /// Everything the command looks at, in order.
 pub async fn report(args: &[String]) -> Vec<Line> {
     let hardware = mesh_profiler::detect();
-    let accelerator = up::accelerator();
+    // A value of the option that cannot be read is said by `up`; here the machine is asked.
+    let accelerator = up::accelerator_for(args).unwrap_or_else(|_| up::accelerator());
     let mut lines = vec![Line::note(
         "machine",
         format!(

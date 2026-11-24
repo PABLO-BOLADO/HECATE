@@ -525,7 +525,8 @@ pub fn adapter_arguments(adapter: &Path) -> Vec<String> {
 }
 
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 16] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 17] = [
+    ACCELERATOR_FLAG,
     "--engine-watch",
     "--learn",
     "--learn-rounds",
@@ -715,12 +716,51 @@ pub fn models_in(directory: &Path) -> Vec<ModelFile> {
     models
 }
 
+/// The option that says what the accelerator is, for a machine the node reads wrongly.
+pub const ACCELERATOR_FLAG: &str = "--accelerator";
+
+/// The accelerator of this machine: what the operator said with [`ACCELERATOR_FLAG`], else what
+/// the machine says.
+///
+/// # Errors
+///
+/// A value of the option that is none of `auto`, `shared`, `none`.
+pub fn accelerator_for(args: &[String]) -> Result<Accelerator, String> {
+    match crate::value(args, ACCELERATOR_FLAG) {
+        None | Some("auto") => Ok(accelerator()),
+        Some("shared") => Ok(Accelerator::Shared),
+        Some("none") => Ok(Accelerator::None),
+        Some(other) => Err(format!(
+            "{ACCELERATOR_FLAG} has to be auto, shared (a GPU that shares the system memory, as \
+             on a Jetson) or none (the model runs on the processor), not {other:?}"
+        )),
+    }
+}
+
+/// What the accelerator is, given what the machine said.
+///
+/// A board that says it is a Jetson shares its memory **whatever** `nvidia-smi` answers there:
+/// some of its system images carry an `nvidia-smi` that prints a number, and a number read as a
+/// card's own free memory would have the model placed by a figure that is not one.
+#[must_use]
+pub fn accelerator_from(is_a_jetson: bool, free_mib_of_a_card: Option<f64>) -> Accelerator {
+    if is_a_jetson {
+        return Accelerator::Shared;
+    }
+    free_mib_of_a_card.map_or(Accelerator::None, |mib| {
+        Accelerator::Dedicated(mib / 1024.0)
+    })
+}
+
 /// The accelerator of this machine, asked of the machine.
 ///
-/// A discrete NVIDIA card answers `nvidia-smi` with the memory that is free now. A Jetson has no
-/// `nvidia-smi` that answers that query and says what it is in `/etc/nv_tegra_release`; its GPU
-/// shares the system memory. Anything else is "none": the engine runs on the processor.
+/// A Jetson says what it is in `/etc/nv_tegra_release`; its GPU shares the system memory. A
+/// discrete NVIDIA card answers `nvidia-smi` with the memory that is free now. Anything else is
+/// "none": the engine runs on the processor.
 pub fn accelerator() -> Accelerator {
+    if Path::new("/etc/nv_tegra_release").exists() {
+        return accelerator_from(true, None);
+    }
     let free = Command::new("nvidia-smi")
         .args(["--query-gpu=memory.free", "--format=csv,noheader,nounits"])
         .output()
@@ -734,13 +774,7 @@ pub fn accelerator() -> Accelerator {
                     Some(best.map_or(mib, |current| current.max(mib)))
                 })
         });
-    if let Some(mib) = free {
-        return Accelerator::Dedicated(mib / 1024.0);
-    }
-    if Path::new("/etc/nv_tegra_release").exists() {
-        return Accelerator::Shared;
-    }
-    Accelerator::None
+    accelerator_from(false, free)
 }
 
 /// The engine binary: `--engine`, the environment, or `llama-server` on the path.
@@ -783,14 +817,61 @@ struct Engine {
 /// Seen on 2026-11-23 with nine cells on one machine (report 23.13): the engine of the cell on
 /// the neural processor stopped while the tissue was being taught, and nothing said why. Its
 /// output went nowhere, so the reason went with it. The engines written in Python — the one
-/// of the neural processor and the handlers sidecar — now write their errors to this file;
-/// the engine of a text cell does not, because it writes a line for every request.
+/// of the neural processor and the handlers sidecar — now write their errors to this file.
+/// So does the engine of a text cell ([`fresh_engine_log`]).
 fn engine_log(record: &Path) -> Stdio {
     std::fs::OpenOptions::new()
         .create(true)
         .append(true)
         .open(record.with_extension("log"))
         .map_or_else(|_| Stdio::null(), Stdio::from)
+}
+
+/// The same file, emptied, for the two outputs of an engine that is being started for the
+/// first time by this process.
+///
+/// # Why the engine of a text cell keeps what it writes
+///
+/// It did not: it writes a line for every request, and its output went nowhere. On a machine
+/// nobody has started it on — a board, an engine built that morning — an engine that does
+/// not know an option, or has no memory for the model, says why in its first lines and then
+/// exits, and the node could only say "run it by hand to see why". The file is emptied at
+/// every start, so it holds one run; the lines of a request are short.
+fn fresh_engine_log(record: &Path) -> (Stdio, Stdio) {
+    let Ok(file) = std::fs::File::create(record.with_extension("log")) else {
+        return (Stdio::null(), Stdio::null());
+    };
+    match file.try_clone() {
+        Ok(other) => (Stdio::from(file), Stdio::from(other)),
+        Err(_) => (Stdio::null(), Stdio::from(file)),
+    }
+}
+
+/// The last lines an engine wrote, for the message that says it did not come up. Empty when
+/// it wrote nothing or the file cannot be read.
+fn last_of_the_engine_log(record: &Path, lines: usize) -> String {
+    let Ok(bytes) = std::fs::read(record.with_extension("log")) else {
+        return String::new();
+    };
+    last_lines(&String::from_utf8_lossy(&bytes), lines)
+}
+
+/// The last `lines` lines of a text that are not blank, each indented, after a heading; empty
+/// for a text with none.
+fn last_lines(text: &str, lines: usize) -> String {
+    let kept: Vec<&str> = text
+        .lines()
+        .map(str::trim_end)
+        .filter(|line| !line.trim().is_empty())
+        .collect();
+    if kept.is_empty() {
+        return String::new();
+    }
+    let from = kept.len().saturating_sub(lines);
+    format!(
+        "\nthe last lines the engine wrote:\n    {}",
+        kept[from..].join("\n    ")
+    )
 }
 
 impl Engine {
@@ -971,9 +1052,17 @@ fn watch_the_engine(
             if exited.is_none() && !stalled {
                 continue;
             }
+            // Which engine: its record carries the name of the cell. Seen on 2026-11-24, a
+            // line that gave a port and nothing else, with nine cells on the machine.
+            let record = engine
+                .lock()
+                .map(|engine| engine.record.display().to_string())
+                .unwrap_or_default();
             warn!(
                 port,
                 exited = exited.is_some(),
+                engine = %binary.display(),
+                record = %record,
                 "the engine stopped generating: it is started again"
             );
             let with = arguments
@@ -1715,7 +1804,7 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         None => DEFAULT_MEMORY_SHARE,
     };
     let hardware = mesh_profiler::detect();
-    let accelerator = accelerator();
+    let accelerator = accelerator_for(args)?;
     info!(
         cpu = %hardware.cpu_brand,
         ram_free_gib = format!("{:.1}", hardware.ram_available_gb),
@@ -1927,6 +2016,7 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             .map(|draft| draft_arguments(draft, placement))
             .unwrap_or_default(),
     );
+    let (engine_output, engine_errors) = fresh_engine_log(&record);
     let child = Command::new(&binary)
         .args(&engine_base)
         .args(
@@ -1936,8 +2026,8 @@ pub async fn up(args: &[String]) -> crate::CliResult {
                 .unwrap_or_default(),
         )
         .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stdout(engine_output)
+        .stderr(engine_errors)
         .spawn()
         .map_err(|error| {
             format!(
@@ -1951,7 +2041,7 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         child,
         record,
         environment: Vec::new(),
-        keeps_log: false,
+        keeps_log: true,
     };
     let health = mesh_worker_net::backend::http::Endpoint::parse(&format!(
         "http://127.0.0.1:{port}/health"
@@ -1961,10 +2051,12 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         if let Some(status) = engine.child.try_wait()? {
             return Err(format!(
                 "the engine exited with {status} while loading {}: run it by hand to see why \
-                 ({} {})",
+                 ({} {}){}\nif it does not know an option, start the cell with --draft none; \
+                 if it has no memory for the model, with --engine-slots 1 or a smaller model",
                 model.name,
                 binary.display(),
-                engine_arguments(&model.path, port, placement, projector.as_deref()).join(" ")
+                engine_arguments(&model.path, port, placement, projector.as_deref()).join(" "),
+                last_of_the_engine_log(&engine.record, 12)
             )
             .into());
         }
@@ -1974,8 +2066,9 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         }
         if started.elapsed() > ENGINE_START_TIMEOUT {
             return Err(format!(
-                "the engine did not answer in {} s",
-                ENGINE_START_TIMEOUT.as_secs()
+                "the engine did not answer in {} s{}",
+                ENGINE_START_TIMEOUT.as_secs(),
+                last_of_the_engine_log(&engine.record, 12)
             )
             .into());
         }
@@ -2454,6 +2547,41 @@ mod tests {
         assert_eq!(said(&one, "-c"), Some(CONTEXT_TOKENS.to_string()));
         let processor = engine_arguments(Path::new("/m/a.gguf"), 9001, Placement::Cpu, None);
         assert!(processor.windows(2).any(|pair| pair == ["-ngl", "0"]));
+    }
+
+    #[test]
+    fn what_an_engine_wrote_last_is_what_is_shown() {
+        assert_eq!(last_lines("", 3), "");
+        assert_eq!(last_lines("\n  \n", 3), "");
+        let shown = last_lines("one\ntwo\n\nthree\nerror: invalid argument: --x\n", 2);
+        assert!(
+            shown.ends_with("three\n    error: invalid argument: --x"),
+            "{shown}"
+        );
+        assert!(!shown.contains("two"));
+        // Fewer lines than asked for: all of them.
+        assert!(last_lines("only", 12).ends_with("    only"));
+    }
+
+    #[test]
+    fn a_jetson_shares_its_memory_whatever_its_nvidia_smi_prints() {
+        // The board: its file is there. A number from `nvidia-smi` does not make it a card.
+        assert_eq!(accelerator_from(true, Some(7_000.0)), Accelerator::Shared);
+        assert_eq!(accelerator_from(true, None), Accelerator::Shared);
+        // A machine with a card of its own, and one with nothing.
+        assert_eq!(
+            accelerator_from(false, Some(2_048.0)),
+            Accelerator::Dedicated(2.0)
+        );
+        assert_eq!(accelerator_from(false, None), Accelerator::None);
+    }
+
+    #[test]
+    fn the_operator_can_say_what_the_accelerator_is() {
+        let said = |value: &str| accelerator_for(&[ACCELERATOR_FLAG.to_owned(), value.to_owned()]);
+        assert_eq!(said("shared"), Ok(Accelerator::Shared));
+        assert_eq!(said("none"), Ok(Accelerator::None));
+        assert!(said("cuda").is_err());
     }
 
     #[test]

@@ -16,12 +16,13 @@ from this tree that day; it has never been run.
 | # | where | do | it is right when |
 | --- | --- | --- | --- |
 | 1 | laptop | plug it in; `hecate-node check --models-dir <dir> --engine <llama-server>` | no line says `FAIL`, and none says `power … on battery` |
-| 2 | laptop | copy the ARM64 `hecate-node`, a model file and build `llama.cpp` on the board (steps 1 and 2 below) | `~/hecate-node --version` answers on the board |
-| 3 | Jetson | `~/hecate-node check --models-dir ~/models --engine ~/llama.cpp/build/bin/llama-server --ingress-seed http://<laptop-ip>:8080 --token "$TOKEN"` | every line `ok`; the seed line names the laptop's cell |
-| 4 | both | `hecate-node up …` as in step 3 below | each prints `the cell generates tokens_per_second=…` |
-| 5 | either | `hecate-node tissue --node http://<ip>:8080 --token "$TOKEN"` | both cells are listed, each with its model |
-| 6 | either | `hecate-node ask --node http://<ip>:8080 --token "$TOKEN" "…"` | the line under the answer says which cells proposed |
-| 7 | — | stop one cell and ask again (step 5 below) | the other answers |
+| 2 | laptop | open the firewall and start its cell: `hecate-node up …` as in step 3 below. **Before the board is asked anything**: the board's check asks the laptop who it is | it prints `the cell generates tokens_per_second=…`; from another device on the network `curl http://<laptop-ip>:8080/health` answers |
+| 3 | laptop → Jetson | copy the ARM64 `hecate-node` and one small model file; build `llama.cpp` on the board (steps 1 and 2 below) | `~/hecate-node --version` answers on the board. **This is the first time the binary runs anywhere**: if it does not, see "If the binary does not start" |
+| 4 | Jetson | `~/hecate-node check --models-dir ~/models --engine ~/llama.cpp/build/bin/llama-server --ingress-seed http://<laptop-ip>:8080 --token "$TOKEN"` | every line `ok`; the machine line says `shares the system memory`; the seed line names the laptop's cell |
+| 5 | Jetson | `~/hecate-node up …` as in step 3 below, **the first time with `--draft none --engine-slots 1`** | it prints `the cell generates tokens_per_second=…`, above 5 |
+| 6 | either | `hecate-node tissue --node http://<ip>:8080 --token "$TOKEN"` | both cells are listed, each with its model |
+| 7 | either | `hecate-node ask --node http://<ip>:8080 --token "$TOKEN" "…"` | the line under the answer says which cells proposed |
+| 8 | — | stop one cell and ask again (step 5 below) | the other answers |
 
 Three things that are new since this guide was written, and matter on the board:
 
@@ -87,18 +88,14 @@ this tree**: `bash scripts/build-aarch64.sh`):
   once the plain connection works.
 - **`--link lora|wifi|bluetooth|mobile`** opens the door of a cell over another kind of link; over
   a radio none of them has been run.
-- **The kernel written in Goose is in the ARM64 binary, and off.** Its C compiles for the
-  board and had never been run on one, so the board judges the answers of a round by the
-  rules in Rust until the kernel has been compared with them there. That is one command, and
-  it is the first thing to run on the board:
+- **The kernel written in Goose is in the ARM64 binary, and off, as on every machine.** The
+  rules in Rust are faster than reaching it, so nothing needs it. Its C compiles for the board
+  and had never been run on one; if there is a minute on the day, this says whether it works
+  there and what it takes, and it is worth keeping what it prints:
 
   ```sh
   ./hecate-node goose          # built in? do the two agree? what does each take?
   ```
-
-  If it says they agree, `HECATE_GOOSE=on` in the environment of the node turns the kernel
-  on (`/health` → `goose.state` then says `checked`); if it says they differ, or it stops,
-  leave it off and keep what it printed.
 
 Added with 4.8.1 and 4.9.0:
 
@@ -117,6 +114,42 @@ Added with 4.8.1 and 4.9.0:
 - **A named model leaves a gigabyte of the accelerator and four of the system memory free.** On
   a board with 8 GB of shared memory, `--model` with a model that leaves less than four free
   is refused: let `up` choose, or name a smaller one.
+
+Added since 4.9.0:
+
+- **A machine that is stopped and started again is asked again**, within the half minute, by
+  the one that stayed (`--tissue-share-ms` is how often each reads the other; do not set it to
+  0 between two machines). Before this a node that had failed three times was never asked
+  again in a tissue of two. Tried with two nodes on one machine; pulling the board's power on
+  the day is the same test on two.
+- **A node stopped in the middle of an answer does not take the answer with it**: the other
+  answers by itself. Also tried on one machine only.
+- **The tissue says what it is doing on a stream**: `hecate-node ask` prints which cells were
+  asked and each one as it answers, beside the answer. With a slow board this is where it is
+  seen waiting, and for whom.
+- **Read a run with one command**: `bash scripts/read-run.sh <run.json>`, and
+  `--against <other.json>` for the tissue with the board against the tissue without it, task
+  by task. It needs a C compiler and nothing else.
+- **A model placed on the processor takes no video memory** (on the laptop; the board shares
+  its memory and is started as before).
+
+Added on 2026-11-24, after two outside models were each asked, alone and without being told
+what the project thought, what would break on the day. Both put the same thing first: **the
+ARM64 binary has never been executed**, and `file` saying "ARM64" does not say it starts.
+
+- **What the binary asks of the board's system is now read when it is built**
+  (`scripts/build-aarch64.sh`): its loader is `/lib/ld-linux-aarch64.so.1` and the newest C
+  library it needs is glibc 2.30; the build is told 2.31 and fails if the binary asks for
+  more. Ubuntu 20.04 (JetPack 5) has 2.31 and Ubuntu 22.04 (JetPack 6) has 2.35: `ldd
+  --version` on the board says which. That removes one way of not starting. **It is still not
+  a run**: this machine has nothing that executes ARM64.
+- **A Jetson is read as a Jetson first.** The node used to ask `nvidia-smi` before it looked
+  for `/etc/nv_tegra_release`, and a board whose `nvidia-smi` prints a number would have been
+  taken for a card with memory of its own. Now the file decides. And if the board is still read
+  wrongly, say it: **`--accelerator shared`** (or `none`, to run on the processor) on `check`
+  and on `up`.
+- **The table above was in the wrong order**: the board's check asks the laptop who it is, and
+  the laptop was started after it. The laptop's cell is now step 2.
 
 What has never been seen and the day will show: anything at all running on ARM64; the speed of a
 cell on the board; discovery and the token across two real machines; what a second machine adds.
@@ -149,12 +182,32 @@ ELF for AArch64. **Whether that binary runs on the board has not been seen.**
 ## 2 · Prepare the board (on the Jetson)
 
 ```bash
-# the engine, with the GPU
+# the engine, with the GPU: the commit the laptop's engine was built from, so that both
+# machines know the same options (the node passes `--spec-draft-model`, `--parallel`, …)
 git clone https://github.com/ggml-org/llama.cpp && cd llama.cpp
-cmake -B build -DGGML_CUDA=ON && cmake --build build --config Release -j
-# a model: any GGUF that fits in half of the free memory
+git checkout 19cce69
+cmake -B build -DGGML_CUDA=ON
+cmake --build build --config Release -j 2    # two jobs: a board with 8 GB runs out with more
+# a model: start with ONE small GGUF (1 to 2 GB), whatever else is copied later
 mkdir -p ~/models   # copy a .gguf here, e.g. with scp from the laptop
 ```
+
+The build takes a long while on a board; start it first and do the rest meanwhile. If CUDA is
+not found, `cmake -B build` (no option) builds an engine for the processor: slow, and enough to
+see the two machines as one tissue while the other build is sorted out. That the engine uses
+the GPU is seen in its own first lines (`offloaded N/N layers to GPU`; `up` keeps what the
+engine writes in `/tmp/hecate-engine-<node-id>.log`, and prints the last of it when the engine
+does not come up) and in `tegrastats` (`GR3D_FREQ` above 0 %
+while it generates).
+
+### If the binary does not start
+
+| what the board says | what it is | what to do |
+| --- | --- | --- |
+| `version 'GLIBC_2.xx' not found` | the board's C library is older than the build asked for | `HECATE_GLIBC_MAX=<the board's, from ldd --version> bash scripts/build-aarch64.sh` on the laptop, and copy again |
+| `cannot execute binary file: Exec format error` | the board is not 64-bit ARM, or the copy was cut | `uname -m` has to say `aarch64`; compare `sha256sum` on both sides |
+| `Illegal instruction` or it stops with no line | not seen, and the worst case | build on the board itself: `git clone` the repository there, install Rust (`rustup`), `bash scripts/build-aarch64.sh --native` — a quarter of an hour or more |
+| `Permission denied` | the copy lost its mode | `chmod +x ~/hecate-node` |
 
 Copy the node from the laptop: `scp <…>/release/hecate-node user@jetson:~/hecate-node` and
 `chmod +x ~/hecate-node`.
@@ -199,17 +252,32 @@ On the laptop (PowerShell, once, as administrator, to open the door):
 New-NetFirewallRule -DisplayName "HECATE tissue" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow
 ```
 
+The rule is for every profile of the network. If the board still cannot reach the laptop,
+Windows has the network as *public* and something else is closing it: `Get-NetConnectionProfile`
+says which it is, and `curl http://<laptop-ip>:8080/health` from the board is the test.
+
+The commands below are written for a POSIX shell (on the laptop, Git Bash). The secret is the
+same string on both: `TOKEN='…'` in bash, `$TOKEN = '…'` in PowerShell — in single quotes, and
+without `$`, `!` or spaces in it, so that neither shell changes it.
+
 ```bash
 # laptop
 hecate-node up --models-dir C:/hecate-engines/models \
     --engine C:/hecate-engines/llama.cpp/build-gpu/bin/Release/llama-server.exe \
     --node-id laptop --token "$TOKEN"
 
-# jetson: it is told the address of ONE cell of the tissue
+# jetson: it is told the address of ONE cell of the tissue.
+# The first time with no draft model and one slot: the least memory, the fewest things to go
+# wrong. Take the two options away once the cell has answered.
 ~/hecate-node up --models-dir ~/models --engine ~/llama.cpp/build/bin/llama-server \
     --node-id jetson --token "$TOKEN" \
-    --ingress-seed http://<laptop-ip>:8080
+    --ingress-seed http://<laptop-ip>:8080 \
+    --draft none --engine-slots 1
 ```
+
+To stop a cell, Ctrl-C in its terminal: the node stops its engine. If the node was killed
+instead, `pgrep -a llama-server` on the board shows an engine left behind; the next `up` of
+the same cell stops it, or `pkill llama-server`.
 
 A seed is an address. The cell asks whoever is there for its name, its model, its role and what it
 reads, and writes down what it says; it asks again, a little later each time, until the other cell

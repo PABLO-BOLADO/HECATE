@@ -174,13 +174,17 @@ def os_wants_goose() -> bool:
 def merge(adapters: list[Path], out: Path) -> int:
     """The adapters of the cells, averaged tensor by tensor. No data is read here.
 
-    By the program written in Goose when it can be built: it writes the same values bit for
-    bit and needs neither torch nor its two seconds of import, which is what a cell on a
-    small board has least of. Otherwise, or when it declines the adapters, by torch.
+    By the program written in Goose when torch is not loaded in this process and the program
+    can be built: it writes the same values bit for bit and saves the load of torch. In a
+    process that has torch already, or when the program declines the adapters, by torch.
     """
     out.mkdir(parents=True, exist_ok=True)
     config = (adapters[0] / "adapter_config.json").read_text("utf-8")
-    merger = _merger() if os_wants_goose() else None
+    # Measured (three adapters, 659 462 values): in a process of its own the program in Goose
+    # takes 21 ms and torch 1 652 ms, nearly all of it loading torch; in a process that has
+    # torch loaded already, torch takes 12 ms. So the program is used only where torch is
+    # not there yet. A cell that has just trained has it, and merges with it.
+    merger = _merger() if os_wants_goose() and "torch" not in sys.modules else None
     if merger is not None:
         done = subprocess.run(
             [

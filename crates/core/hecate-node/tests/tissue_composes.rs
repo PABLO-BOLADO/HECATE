@@ -1364,14 +1364,20 @@ async fn the_tissue_does_not_wait_for_a_slow_cell_that_cannot_change_the_answer(
         "the cell that was not waited for was asked, and is paid for: {valor}"
     );
     assert_eq!(slow.cuerpos("/v1/completions").len(), 1, "it was asked");
-    // Where the kernel written in Goose is built in, it is what grouped these answers.
+    // The kernel written in Goose is off unless asked for (it is slower than the rules in
+    // Rust through its thread): the node says so, and these answers were not grouped by it.
     let (_, health) = salud(nodo.ingress, PLAZO).await.expect("/health");
-    if health["goose"]["built_in"] == serde_json::json!(true) {
-        assert!(
-            health["goose"]["groupings"]
-                .as_u64()
-                .is_some_and(|count| count > 0),
-            "NOT REACHED: the answers of a question were grouped and the kernel was not asked:              {}",
+    if std::env::var("HECATE_GOOSE").as_deref() != Ok("on") {
+        assert_ne!(
+            health["goose"]["state"],
+            serde_json::json!("checked"),
+            "{}",
+            health["goose"]
+        );
+        assert_eq!(
+            health["goose"]["groupings"],
+            serde_json::json!(0),
+            "the kernel was asked without having been turned on: {}",
             health["goose"]
         );
     }

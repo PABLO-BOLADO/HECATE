@@ -33,6 +33,11 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="aarch64-unknown-linux-gnu"
 BIN="hecate-node"
+# The newest C library the binary may ask of the board. 2.31 is Ubuntu 20.04 (JetPack 5);
+# JetPack 6 is Ubuntu 22.04 with 2.35. With zig the build is told this version, and whatever
+# built it, the binary is read afterwards: one that asks for a newer library than the board
+# has does not start there, and `file` does not say so.
+GLIBC_MAX="${HECATE_GLIBC_MAX:-2.31}"
 TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
 SALIDA="$TARGET_DIR/$TARGET/release/$BIN"
 
@@ -151,7 +156,12 @@ else
     elif [[ -n "$ENLAZADOR" && "$ENLAZADOR" != "aarch64-linux-gnu-gcc" ]]; then
         export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$ENLAZADOR"
     fi
-    pasos_previos=$(cd "$ROOT" && "${CONSTRUIR[@]}" --release --locked --target "$TARGET" -p hecate_node 2>&1) || {
+    OBJETIVO="$TARGET"
+    if [[ "${CONSTRUIR[1]}" == "zigbuild" ]]; then
+        OBJETIVO="$TARGET.$GLIBC_MAX"
+        paso "C library asked of the board: glibc $GLIBC_MAX or newer"
+    fi
+    pasos_previos=$(cd "$ROOT" && "${CONSTRUIR[@]}" --release --locked --target "$OBJETIVO" -p hecate_node 2>&1) || {
         fallo "la compilación cruzada falló"
         printf '%s\n' "$pasos_previos" >&2
         exit 1
@@ -177,6 +187,21 @@ if [[ -n "$DESCRIPCION" ]]; then
     esac
 else
     aviso "no hay \`file\` para comprobar la arquitectura; el binario existe pero no se ha verificado"
+fi
+
+# What the binary asks of the board's system: its loader and the newest version of the C
+# library among the symbols it needs.
+if command -v readelf >/dev/null 2>&1; then
+    CARGADOR="$(readelf -l "$SALIDA" 2>/dev/null | sed -n 's/.*program interpreter: \(.*\)]/\1/p')"
+    PIDE="$(readelf -V "$SALIDA" 2>/dev/null | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -1)"
+    paso "loader: ${CARGADOR:-not stated} · newest glibc symbol needed: ${PIDE:-none}"
+    if [[ -n "$PIDE" && "$(printf '%s\n%s\n' "$PIDE" "$GLIBC_MAX" | sort -V | tail -1)" != "$GLIBC_MAX" ]]; then
+        fallo "the binary needs glibc $PIDE, newer than $GLIBC_MAX: it would not start on the board"
+        exit 1
+    fi
+    ok "the binary asks for nothing newer than glibc $GLIBC_MAX"
+else
+    aviso "no \`readelf\`: what the binary asks of the board's C library was not read"
 fi
 
 ok "hecho: $SALIDA"

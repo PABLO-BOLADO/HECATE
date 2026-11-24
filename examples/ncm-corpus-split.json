@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 993,
+    "train": 994,
     "validacion": 108,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "b4f18e29b3113836c8ac8490a66e9abe4d68d9be5a8f11877be024bb0c12f33c",
+      "sha256": "7e8c7d2f090735d2965d6672982ddb75174b177c615db281e810d48cc09a9eab",
       "cubo": 21
     },
     {
@@ -1239,8 +1239,13 @@
       "cubo": 30
     },
     {
+      "ruta": "docs/adr/0284-release-decision-v104-a-minor-for-goose-where-it-is-faster-and-a-node-that-comes-back.md",
+      "sha256": "72aa622aca79c75452aa45fcd57f52418b82705641fe63535ffa4c0e929e61c4",
+      "cubo": 52
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "191dc6dedb286f5044c273f9c8d3d19b4ad6044daac8f02fa9a6c6c1dd32224c",
+      "sha256": "23b02257fab322fa0fc1cff4d9baa6ebad298a1aea008d51fef46aaa9bba725d",
       "cubo": 0
     },
     {
@@ -1405,7 +1410,7 @@
     },
     {
       "ruta": "docs/audit/technical-audit-2026-11-22.md",
-      "sha256": "11e7266df8a46f012949c714af56a36c147ff2bd890911084b693df359375991",
+      "sha256": "ff062fbb2b5cf61945f23fde1e3c715335d39ad403f46592a256fcd023781509",
       "cubo": 67
     },
     {
@@ -2455,7 +2460,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "a7235b44c2789e316fdf0d71a1c81cdf7d4ad86e7e7f1272183da38e52d24d03",
+      "sha256": "575499e1a7737a0329330b399dc8b3553c461050597dfc7c5b7784283f6cf9ed",
       "cubo": 76
     },
     {
@@ -4530,7 +4535,7 @@
     },
     {
       "ruta": "docs/operations/second-node.md",
-      "sha256": "8486f91d8ab8dd92fd58b39ee455c851794a2942e58690ed4ebba3cd944d5553",
+      "sha256": "72151aae1a243827bbb42c99252930bb49f0e5400cb9c3812ada5f0df79c6205",
       "cubo": 30
     },
     {
@@ -4965,7 +4970,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "0abda2bcc2530074dac8fc926252b1b7ed1e3de401dec5035a00100014f39d2b",
+      "sha256": "253272c9be1334c7d8aba860429cdbe8db97931ebff58100885db0cb4b966e38",
       "cubo": 28
     },
     {
@@ -5502,7 +5507,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "f8721d94e717145a2c35d389e06553617ffaeacc3c24d97709eb22151fb5e29a",
+      "sha256": "cfa56422f0649c86eb4f7c4269bf2f875fbab6b123b63305b8b876cf37aaf182",
       "cubo": 89
     },
     {

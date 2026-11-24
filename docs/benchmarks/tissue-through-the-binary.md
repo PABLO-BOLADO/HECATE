@@ -2422,9 +2422,9 @@ said, and what is done about it:
 | --- | --- | --- |
 | The Goose worth writing is a program that stands alone and does a whole job: a reader and scorer of a run, used for the real runs and checked against what the scripts computed | both | written (`goose/read_run.goose`); it counts the three stored runs again and agrees with the summary each carries; the runs after it are read with it |
 | One call that judges a whole round is the only shape in which the rules of a round belong in Goose; a call for each comparison is decoration | the first | written (`hecate_judge`, `hecate_shrugs`, `hecate_conclusions`): one hand-over a round |
-| Even so the hand-over costs more than the work: keep the rules of a request in Rust | the second | not settled by argument: what each takes is measured and published (below), and the holder decides which is the default |
+| Even so the hand-over costs more than the work: keep the rules of a request in Rust | the second | measured: 12,2 µs a reading through the kernel against 4,6 µs by the rules in Rust. The holder's rule the same day — Goose only where it is the faster one — settles it: **the kernel is off by default** |
 | The kernel has to be in the ARM64 binary before a board joins | the first | it is built for 64-bit Linux, x86 and ARM |
-| On a target it was never run on it must not be on | the second | there it is built in and off; `hecate-node goose` compares it with the rules in Rust on the machine it runs on, and that is how a target earns it |
+| On a target it was never run on it must not be on | the second | it is off everywhere now; `hecate-node goose` compares it with the rules in Rust on the machine it runs on |
 | Before a second machine: ask at both doors, stop a node in the middle of a request, stop it and bring it back | both | a test with two real nodes on one machine (`two_nodes_faults.rs`); on two machines it is still owed |
 | "A cell gives way to the host" looks at the processor and not at the accelerator | both | true and open: nothing in the node reads who uses the accelerator |
 | A cell on probation is silenced, and silencing is not gathering its strengths | the second | true; it is what stands behind point 10 until the weighting of voices exists |
@@ -2575,3 +2575,88 @@ will not be: in this binary nothing starts a dead engine again, and a cell that 
 the eight arrangements and not in others would be read as the effect of the cell that was taken
 out. The binary of 23.14 is the one that watches those engines; nothing of its bank has been
 asked.
+
+**Added after the run of 23.13: the same reading on two banks.** On the tasks where nothing
+settled the disagreement and one answer was taken, what the cells that proposed formed, and
+what other ways of taking an answer would have got (replayed, each cell's answer alone taken
+as what it proposed):
+
+| | bank 11 (31 tasks) | bank 12 (51 tasks) |
+| --- | --- | --- |
+| as it ran | 17 | 31 |
+| the answer with most cells behind it | 18 | 28 |
+| the answer of the cell with most right answers overall | 18 | 31 |
+| some cell that proposed was right | 26 | 37 |
+| some cell of the tissue was right | 29 | 44 |
+
+On most of those tasks every cell that proposed said something different (20 of 31 with three
+answers from three cells; 33 of 51 with two from two): there is no group to count, and every
+rule comes down to taking the best cell's answer. Where the cells looked again and came to
+agree, the tissue was right in 14 of 19 and 35 of 40. The tasks are lost where the second look
+does not bring them together, and that is the step to work on: not who to believe, but a
+second look that ends in something that can be checked.
+
+### 23.17 The vision's point 10, asked of the binary: what happened
+
+Run on 2026-11-23 and 24, nine arrangements one after another, as written in 23.14: the bank
+never asked before, each tissue started from nothing and taught the same tasks, only the
+tissue asked, each task once. Every tissue came up whole (nine cells of nine, or eight of
+eight). The nine runs are in `examples/tissue-runs/point-10-bank-13-*.json`, and
+`bash scripts/read-run.sh <whole-first> --against <without-…>` counts any pair again.
+
+| the tissue | right of 160 | reasoning (140) | code (20) | only the whole tissue right | only this one right | sign test | seconds a task, median | generations a task |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| whole, first run | **121** | 107 | 14 | — | — | — | 8,0 | 4,28 |
+| without the first general cell (llama 3B) | 110 | 95 | 15 | 19 | 8 | p = 0,052 | 10,0 | 2,52 |
+| without the second general cell (qwen 3B) | 112 | 103 | 9 | 21 | 12 | p = 0,163 | 14,2 | 4,80 |
+| without the specialist of code | 121 | 108 | 13 | 5 | 5 | p = 1 | 8,0 | 4,12 |
+| without the specialist of arithmetic | 123 | 108 | 15 | 3 | 5 | p = 0,727 | 10,0 | 4,36 |
+| without the vision cell | 126 | 112 | 14 | 3 | 8 | p = 0,227 | 8,4 | 3,95 |
+| without the small cell with its adapter | 123 | 108 | 15 | 3 | 5 | p = 0,727 | 9,9 | 4,38 |
+| without the cell on the NPU | 122 | 108 | 14 | 4 | 5 | p = 1 | 6,3 | 3,38 |
+| whole, last run | 123 | 108 | 15 | 3 | 5 | p = 0,727 | 9,7 | 4,36 |
+
+**The prediction held: for none of the seven cells is the whole tissue below the tissue
+without it.** No comparison reaches p < 0,05 in either direction.
+
+**What that is worth, said as it is.**
+
+- **Two runs of the same whole tissue differ by eight tasks** (three right only in the first,
+  five only in the last; 121 and 123). Five of the seven comparisons are inside that: taking
+  out the specialist of code, the specialist of arithmetic, the vision cell, the small cell or
+  the cell on the NPU moves the count no more than asking the same tissue twice does. On this
+  bank those five cells **have not been shown to add anything**; point 10 asks that the tissue
+  is not worse for them, and it is not.
+- **The two general cells are what the tissue stands on.** Without the first it loses eleven
+  tasks (twelve of reasoning: 107 to 95, which alone is p = 0,017, a comparison that was not
+  the one written down); without the second it loses nine, five of them of code (14 to 9,
+  p = 0,063). Neither reaches the threshold on the whole bank.
+- **Without the first general cell the tissue is nearly one cell.** On 117 of its 160 tasks a
+  single answer was in hand when it answered (72 of them right), where the whole tissue had one
+  answer in hand on 3. The cells that are left are four of one family, a specialist of
+  arithmetic and the cell on the NPU; one cell a family is asked, and the cell on the NPU,
+  the only other family, answered in time 18 times. **A tissue whose cells are of one family
+  does not check itself**: that is a fault of the tissue, not a virtue of the cell taken out,
+  and it is what a second machine with a model of another family would change.
+- **The cell on the NPU costs time and gives nothing here.** In the two runs of the whole
+  tissue it did not propose once; it is asked, is the slowest, and is not waited for. Without
+  it the same tasks take 1 457 s instead of 2 045 and 2 084, with the same right answers. By
+  point 10 it does not make the tissue *worse at answering*; it makes it slower, which the
+  point does not speak of and a person using it would notice. The vision says what follows:
+  the cell stays and its strength is what has to be found — it is the one cell that takes
+  nothing from the accelerator.
+- **No engine fell during the asking.** In the last run one engine exited while the tissue was
+  being started and the watch started it again: the first time the watch is seen to recover an
+  engine outside its own test. Which engine it was is not in what was kept (a port, not a
+  name).
+
+**What this does not show.** One bank, one kind of work, one run of each tissue: a cell that
+adds two or three tasks could not be seen under a noise of eight. That adding a cell *improves*
+the tissue is not point 10 and nothing here says it. No arrangement had a cell of another
+machine.
+
+**What follows for the work, in order.** (1) The name of an engine in the line that says it
+was started again. (2) A tissue left with one family asks a second cell anyway when it has
+one, instead of answering alone. (3) What the cell on the NPU is for: asked first where the
+accelerator is full, or as the reserve, rather than in every round. Each goes through the
+binary with its prediction written first; none is done here.

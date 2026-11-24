@@ -28,13 +28,20 @@
 //! # Where it is built, and what it does before it is trusted
 //!
 //! On 64-bit Windows and on 64-bit Linux, x86 and ARM. On Windows it was built and run by this
-//! project; for Linux its C compiles and **had not been run when this was written**, so there
-//! it is built in and left off unless [`SWITCH`] says `on`: `hecate-node goose` compares it
-//! with the rules written in Rust on the machine it is run on, and that is how a new target
-//! earns it. Nor is the kernel taken at its word where it is on: the first time it is needed
-//! it is asked a set of questions whose answers are known ([`CHECKS`]), and if one comes back
-//! different it is left aside for the life of the process and the caller applies its own
-//! rule, as it does where the kernel is not built. [`state`] says which happened.
+//! project; for Linux its C compiles and **had not been run when this was written**.
+//!
+//! # It is off unless asked for
+//!
+//! Measured on 2026-11-23, release build: a reading of a round takes 4,6 µs by the rules
+//! written in Rust and 12,2 µs through the kernel, because the work has to be handed to its
+//! thread and waited for. The holder's rule is that a part goes to Goose where that is faster
+//! and does not where it is slower, so the node applies the rules in Rust and the kernel is
+//! used only when [`SWITCH`] says `on`. `hecate-node goose` turns it on for one comparison
+//! with the rules in Rust on the machine it is run on. Nor is the kernel taken at its word
+//! when it is on: the first time it is needed it is asked a set of questions whose answers
+//! are known ([`CHECKS`]), and if one comes back different it is left aside for the life of
+//! the process and the caller applies its own rule, as it does where the kernel is not
+//! built. [`state`] says which happened.
 //!
 //! # Unsafe
 //!
@@ -64,14 +71,9 @@ pub fn counts() -> (u64, u64) {
     )
 }
 
-/// The variable that turns the kernel on (`on`) or off (`off`). Left unset, the kernel is
-/// used where this project has run it against the rules written in Rust ([`RUN_HERE`]) and
-/// is not used elsewhere, until it has been (`hecate-node goose` runs that comparison).
+/// The variable that turns the kernel on (`on`). Left unset, or with anything else, the
+/// kernel is not used: the rules written in Rust are faster than reaching it.
 pub const SWITCH: &str = "HECATE_GOOSE";
-
-/// Whether this is a target on which the kernel has been compared with the rules written in
-/// Rust by this project: 64-bit Windows. On Linux its C compiles and had not been run.
-pub const RUN_HERE: bool = cfg!(all(target_os = "windows", target_arch = "x86_64"));
 
 /// What [`turn`] set: 0 nothing, 1 on, 2 off.
 static TURNED: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
@@ -82,18 +84,13 @@ pub fn turn(on: bool) {
     TURNED.store(if on { 1 } else { 2 }, Ordering::Relaxed);
 }
 
-/// Whether the kernel is to be used: what [`turn`] set, else what [`SWITCH`] says, else
-/// [`RUN_HERE`].
+/// Whether the kernel is to be used: what [`turn`] set, else whether [`SWITCH`] says `on`.
 fn wanted() -> bool {
     static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     match TURNED.load(Ordering::Relaxed) {
         1 => true,
         2 => false,
-        _ => *WANTED.get_or_init(|| match std::env::var(SWITCH).as_deref() {
-            Ok("on") => true,
-            Ok("off") => false,
-            _ => RUN_HERE,
-        }),
+        _ => *WANTED.get_or_init(|| std::env::var(SWITCH).as_deref() == Ok("on")),
     }
 }
 
@@ -538,6 +535,8 @@ mod tests {
 
     #[test]
     fn where_the_kernel_is_built_it_groups_answers_and_declines_what_it_does_not_read() {
+        // Off unless asked for: the tests of the kernel ask for it.
+        turn(true);
         if !built_in() {
             assert_eq!(agreement(&["4", "5"]), None);
             assert_eq!(state(), State::NotBuilt);
@@ -564,6 +563,7 @@ mod tests {
 
     #[test]
     fn a_round_is_judged_in_one_call() {
+        turn(true);
         if !built_in() {
             return;
         }
@@ -626,6 +626,7 @@ mod tests {
 
     #[test]
     fn shrugs_and_conclusions_are_read_for_a_whole_round() {
+        turn(true);
         if !built_in() {
             return;
         }

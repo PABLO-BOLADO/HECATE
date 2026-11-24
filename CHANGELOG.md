@@ -9,6 +9,82 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.10.0] - 2026-11-24
+
+Release decision: [ADR 0284](docs/adr/0284-release-decision-v104-a-minor-for-goose-where-it-is-faster-and-a-node-that-comes-back.md).
+
+### The vision's point 10, put to the binary
+
+"Adding a cell cannot make the tissue worse." The tissue of nine local cells was asked a bank
+never asked before, whole and without each of its seven cells that write text, each tissue
+started from nothing (report, sections 23.14 and 23.17; the nine runs are in
+`examples/tissue-runs/point-10-bank-13-*.json`).
+
+- **The prediction held**: for none of the seven cells is the whole tissue below the tissue
+  without it (sign test over the tasks answered differently, p < 0,05).
+- **Two runs of the same whole tissue differ by eight tasks** (121 and 123 of 160). Five of the
+  seven cells move the count no more than that: they have not been shown to add anything.
+- **The two general cells are what the tissue stands on**: 110 without the first, 112 without
+  the second (five of the nine lost are of code).
+- **Two faults seen, neither corrected here.** Without its first general cell the tissue that
+  is left is of one family and answered with a single answer in hand on 117 of 160 tasks. And
+  the cell on the NPU never proposed in the whole tissue, which takes a third longer for
+  having it (2 045 s against 1 457 s) with the same right answers.
+
+### Before the second machine: what two outside models said would break
+
+Two outside models were each asked, alone and without being told what the project thought,
+what would go wrong the day a Jetson is switched on and the guide is followed. Both put first
+that **the ARM64 binary has never been executed**, then that the model would be misplaced or
+the board run out of memory, then that the guide's own order failed. Done, without a board:
+
+- **An engine that does not come up says why.** The engine of a text cell wrote to nowhere:
+  when it exited while loading — an option it does not know, no memory for the model — the
+  node could only say "run it by hand". What it writes is now kept beside its record, one run
+  at a time, and the last twelve lines are in the message, with the two options that usually
+  cure it (`--draft none`, `--engine-slots 1`). Tried through the binary with a model file
+  that is not one: the message carries the engine's `invalid magic characters … expected
+  'GGUF'`.
+- **The line that says an engine was started again names it** (its binary and its record,
+  which carries the name of the cell). It gave a port: seen in the last run of the report's
+  section 23.17, where one engine of nine was started again and nothing kept says which.
+- **A Jetson is read as a Jetson first.** `nvidia-smi` was asked before the board's own file
+  was looked for; a board whose `nvidia-smi` prints a number would have been taken for a card
+  with memory of its own and its model placed by a figure that is not one. The file decides
+  now, and **`--accelerator shared|none|auto`** on `up` and `check` says it by hand.
+- **The build reads what the binary asks of the board's system**: its loader and the newest C
+  library among the symbols it needs (2.30 today). With zig the build is told 2.31 — Ubuntu
+  20.04 and after — and the script fails on a binary that asks for more
+  (`HECATE_GLIBC_MAX` to change it).
+- **The guide** ([second-node.md](docs/operations/second-node.md)): the laptop's cell is
+  started before the board is asked to check it; the board's engine is built from the commit
+  the laptop's was, with two jobs; the first start is with no draft model and one slot; a
+  table of what to do if the binary does not start; how to see that the engine uses the GPU.
+
+**Still true: nothing has run on ARM64 or on Linux.** This machine has nothing that executes
+either, and the project runs no gates in the cloud. Reading the binary removes one way of not
+starting; it is not a run.
+
+### Goose only where it is the faster one
+
+The holder's rule, said on 2026-11-23: parts of the program go to Goose where that is faster,
+and where it is slower they do not. Each part was timed with everything it takes — the start
+of a process, the load of a library, the hand-over to a thread:
+
+| | as it was | in Goose | what is done |
+| --- | --- | --- | --- |
+| reading a run of the test (3 250 rows), the whole process | Python, 238 ms | 10 ms | Goose |
+| merging three adapters (659 462 values) in a process of its own | Python with torch, 1 652 ms, nearly all of it loading torch | 21 ms | Goose |
+| the same inside a cell that has torch loaded, having just trained | 12 ms | 21 ms | **torch**: the program is used only where torch is not loaded |
+| the rules of a round inside the node | Rust, 4,6 µs a reading | 12,2 µs through the kernel's thread | **Rust**: the kernel is off unless `HECATE_GOOSE=on` |
+
+So the kernel written in Goose, which had been on by default since 4.7.0 because it was asked
+for, **is now off by default on every machine**. It stays in the binary, compared with the
+rules in Rust by the tests and by `hecate-node goose`, for whoever wants to turn it on. Nothing
+else was found that Goose would make faster: the node's time is spent waiting for engines, and
+the cells written in Python spend theirs inside torch and OpenVINO; the one slow script of the
+gates (34 s) spends it in `cargo` and `pytest`.
+
 ### More of the program in Goose: a reader of runs, and a whole round judged in one call
 
 The holder said that hardly anything was written in Goose. Two outside auditors, asked apart,
@@ -26,11 +102,8 @@ whole job, and, in the node, nothing smaller than a whole round.
 - **`goose/merge_adapters.goose`, the merging of what the cells learnt**: the adapters of
   several cells averaged tensor by tensor into one. Compared with the merge the learning cells
   did with torch on three generated adapters of 94 tensors and 659 462 values: the same
-  values, bit for bit. It is not faster on this machine (97 ms with its process against 55 ms
-  of torch once torch is loaded); what it saves is torch itself, which takes two seconds to
-  load and is the heaviest thing a learning cell needs for this step.
-  `scripts/federated-adapters.py` merges with it when a C compiler is there and with torch
-  otherwise.
+  values, bit for bit. `scripts/federated-adapters.py` merges with it where torch is not
+  loaded yet, and with torch where it is (the figures are in the entry above).
 - **The kernel judges a round in one call** (`hecate_judge`): the grouping of the answers, the
   independent voices behind each group, whether one is settled and whether the cells still to
   answer could change it. It also says, for every answer of a round, which ones say their cell
@@ -48,9 +121,8 @@ whole job, and, in the node, nothing smaller than a whole round.
   (`/health` → `goose.state`). The comparison with the rules written in Rust on generated
   rounds is a function of the library, and **`hecate-node goose`** runs it on the machine the
   binary is on.
-- **It is built for 64-bit Linux too, x86 and ARM, and there it is off** until that command
-  has been run on such a machine: its C compiles for them and had never been run
-  (`HECATE_GOOSE=on` turns it on, `off` turns it off anywhere).
+- **It is built for 64-bit Linux too, x86 and ARM**: its C compiles for them and had never
+  been run, and `hecate-node goose` is how it is tried on such a machine.
 
 ### A cell whose engine is written in Python is started again when it falls
 

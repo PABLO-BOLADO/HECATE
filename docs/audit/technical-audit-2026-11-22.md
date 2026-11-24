@@ -212,13 +212,20 @@ outside auditors were asked what belongs in it. Three things were written:
 | | what | checked how | what it takes |
 | --- | --- | --- | --- |
 | in the node | the whole judgement of a round in one call (grouping, voices by family, settled, decided without the rest), the shrugs of a round and the conclusions of a round | 7 068 readings on 4 000 generated rounds against the rules in Rust: none different | 12,2 µs a reading through its thread, 4,6 µs by the rules in Rust; grouping six answers 16,5 µs against 14,3 µs (it was 49 against 27) |
-| a program | `goose/read_run.goose`: reads a run of the test and counts it again | the three stored runs: it agrees with the summary each carries | a run of 3 250 rows in a blink |
-| a program | `goose/merge_adapters.goose`: averages the adapters of the cells | three generated adapters, 659 462 values: the same as the merge with torch, bit for bit | 97 ms with its process, against 55 ms of torch once loaded and 2,1 s to load it |
+| a program | `goose/read_run.goose`: reads a run of the test and counts it again | the three stored runs: it agrees with the summary each carries | 10 ms the whole process, against 238 ms of the same count in Python |
+| a program | `goose/merge_adapters.goose`: averages the adapters of the cells | three generated adapters, 659 462 values: the same as the merge with torch, bit for bit | 21 ms the whole process, against 1 652 ms of Python loading torch for it; inside a process that has torch already, torch takes 12 ms |
 
 The lesson of the first kernel held: inside a request the hand-over to the kernel's thread is
 most of what a call costs, and one call a round narrows the difference without closing it.
-Where Goose pays is a job that stands alone. The kernel is built for 64-bit Linux too and is
-off there until `hecate-node goose` has compared it with the rules in Rust on such a machine.
+Where Goose pays is a job that stands alone.
+
+**The holder's rule, the same day: Goose only where it is the faster one.** By it the reader of
+runs stays in Goose; the merger is used only where torch is not loaded; and **the kernel inside
+the node is off by default on every machine**, since the rules in Rust are faster than reaching
+it. It stays in the binary, built for Windows and for 64-bit Linux, and `HECATE_GOOSE=on` turns
+it on. Nothing else was found that Goose would make faster: the node waits for engines, the
+cells written in Python spend their time inside torch and OpenVINO, and the one slow script of
+the gates spends its 34 s in `cargo` and `pytest`.
 
 ---
 
@@ -286,7 +293,8 @@ figures in the place named.
 | --- | --- |
 | the comparison of answers | done (4.7.0) |
 | a whole round judged in one call, the shrugs and the conclusions of a round | written on 2026-11-23, compared with the rules in Rust on generated rounds |
-| built for the board | built for 64-bit Linux, x86 and ARM; off there until `hecate-node goose` has been run on one |
+| built for the board | built for 64-bit Linux, x86 and ARM |
+| on by default | **no longer** (2026-11-23): slower than the rules in Rust through its thread, so off unless `HECATE_GOOSE=on` |
 | a program that stands alone | `goose/read_run.goose`, the reader of a run; it agrees with the stored runs and is what the runs are read with |
 | the merging of adapters | `goose/merge_adapters.goose`: the same values as the merge with torch, bit for bit; the learning cells merge with it when a C compiler is there |
 | **not written, on purpose** | the checker of answers of the banks: it is the instrument every figure of the report was read with, it leans on the rules of Unicode of the language it is written in, and a second copy of it could only disagree with the first |

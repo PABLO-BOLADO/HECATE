@@ -117,9 +117,11 @@ async fn main() -> ExitCode {
 ///
 /// # Why it exists
 ///
-/// The kernel is C written by a compiler, and this project ran it on one kind of machine.
-/// On any other it is built in and left off until it has been compared there: this is the
-/// comparison. It fails when the two differ, so that a script can ask.
+/// The kernel is C written by a compiler, and this project ran it on one kind of machine. A
+/// node does not use it unless told, because the rules in Rust are faster than reaching it;
+/// this command turns it on for one comparison, which says whether it works on this machine
+/// and what each of the two takes here. It fails when the two differ, so that a script can
+/// ask.
 fn goose(args: &[String]) -> CliResult {
     let rounds = match value(args, "--rounds") {
         Some(raw) => raw
@@ -170,9 +172,14 @@ fn goose(args: &[String]) -> CliResult {
     if found.compared == 0 {
         return Err("nothing was compared".into());
     }
-    println!(
-        "they agree. Where the kernel is off unless told, HECATE_GOOSE=on turns it on for a node"
-    );
+    // Said of this run, not of the one the default was decided on: a build that is not
+    // optimised, or another machine, can have the kernel as the faster.
+    let faster = if found.by_kernel < found.by_rust {
+        "here the kernel was the faster"
+    } else {
+        "here the rules in Rust were the faster"
+    };
+    println!("they agree; {faster}. A node uses the rules in Rust unless HECATE_GOOSE=on");
     Ok(())
 }
 
@@ -241,8 +248,8 @@ COMMANDS:
                (--models-dir) before any is loaded
   goose        Compare the kernel written in Goose with the rules written in Rust on this
                machine (--rounds N, 4000 unless told): whether it is built in, whether the
-               two agree, and what each takes. A machine of a kind the kernel had not been
-               run on turns it on (HECATE_GOOSE=on) after this says they agree
+               two agree, and what each takes. The node does not use the kernel unless
+               HECATE_GOOSE=on: the rules in Rust are the faster of the two
   guard        Say whether the local AI should go on, step down or pause, from the load
                of the host
 
@@ -271,6 +278,10 @@ OPTIONS OF `up` (everything else is passed on to `serve`):
   --mmproj <file>         The projector of a vision model (found by itself when it sits next
                           to the model)
   --memory-share <f>      Fraction of the free memory the cell may take (0.5)
+  --accelerator <auto|shared|none>
+                          What the accelerator is, when the machine is read wrongly:
+                          shared (a GPU on the system memory, a Jetson), none (the
+                          model runs on the processor). auto asks the machine
   --engine <file>         The llama-server binary (or HECATE_LLAMA_SERVER)
   --engine-port <port>    Port of the engine (a free one by default)
   --engine-slots <n>      Answers the engine generates at once, each with the whole context

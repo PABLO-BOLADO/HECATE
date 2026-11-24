@@ -99,6 +99,7 @@ fn proposals(texts: &[String]) -> Vec<Proposal> {
 
 #[test]
 fn the_goose_kernel_groups_answers_as_the_rule_in_rust_does() {
+    hecate_goose::turn(true);
     if !hecate_goose::built_in() {
         println!("the Goose kernel is not built into this binary: nothing to compare");
         return;
@@ -150,6 +151,7 @@ fn the_goose_kernel_groups_answers_as_the_rule_in_rust_does() {
 #[test]
 #[ignore = "a timing, run by hand"]
 fn what_the_kernel_and_the_rule_in_rust_take() {
+    hecate_goose::turn(true);
     let mut seeded = Seeded(7);
     let sets: Vec<Vec<Proposal>> = (0..2_000)
         .map(|_| {
@@ -191,6 +193,7 @@ fn what_the_kernel_and_the_rule_in_rust_take() {
 
 #[test]
 fn the_kernel_judges_rounds_finds_shrugs_and_splits_conclusions_as_the_rules_in_rust_do() {
+    hecate_goose::turn(true);
     if hecate_goose::state() != hecate_goose::State::Checked {
         println!(
             "the Goose kernel is {} here: nothing to compare",
