@@ -128,12 +128,12 @@ pub struct TissueLedger {
     pub fallen: std::sync::Mutex<mesh_orchestrator::CellFailover>,
     /// Cells told to stop because the tissue no longer waited for their answer.
     pub released: AtomicU64,
-    /// By cell: how many rounds in a row the tissue waited for it as long as it waits and it
-    /// had not answered, and how many rounds it has been left out for that
-    /// ([`Self::set_aside_the_late`]).
+    /// By cell: how many waits in a row ran out with the cell still silent, and how many
+    /// rounds have gone by since it was last waited for to the end
+    /// ([`Self::held_for_the_late`]).
     pub late: std::sync::Mutex<std::collections::BTreeMap<String, (u32, u32)>>,
-    /// Times a cell was left out of a round because it never arrives in time.
-    pub late_set_aside: AtomicU64,
+    /// Rounds that were not held for a cell that is late again and again.
+    pub not_held_for_the_late: AtomicU64,
     /// The tokens each cell has generated for the tissue and in how many answers: what an
     /// answer of that cell costs.
     pub tokens: std::sync::Mutex<std::collections::BTreeMap<String, (f64, u64)>>,
@@ -176,12 +176,16 @@ pub struct TissueLedger {
     pub memory: Option<std::path::PathBuf>,
 }
 
-/// Rounds in a row a cell has to be still silent when the time runs out before it is left out
-/// of the first round ([`TissueLedger::set_aside_the_late`]).
+/// Waits in a row that have to run out with a cell still silent before a round is no longer
+/// held for it ([`TissueLedger::held_for_the_late`]).
 pub const LATE_AFTER: u32 = 5;
 
-/// One round in this many, a cell that is left out for being late is asked as before.
+/// One round in this many, a cell that is late is waited for as any other.
 pub const LATE_PROBE_EVERY: u32 = 20;
+
+/// Families that have to have answered before a round stops waiting for a late cell: with
+/// one, the late cell may be the only other voice.
+pub const FAMILIES_BEFORE_NOT_HOLDING: usize = 2;
 
 /// How a set of cells is asked: with what room, and how long each kind of silence is borne.
 #[derive(Debug, Clone)]
@@ -195,18 +199,33 @@ struct Asking {
     patience: Option<std::time::Duration>,
     /// How long a cell asked alone is waited for. `None`: it is not alone.
     alone_for: Option<std::time::Duration>,
-    /// The record of each cell that has one, by its index: an answer of a poor cell does not
-    /// start the wait for a clearly better one ([`tissue::starts_the_wait`]).
-    records: Vec<(usize, f32)>,
+    /// What is known of the cells, by their index.
+    known: Known,
 }
 
-/// The records of the cells that have one, by index, as [`Asking`] carries them.
-fn records_of(cells: &[Cell]) -> Vec<(usize, f32)> {
-    cells
-        .iter()
-        .enumerate()
-        .filter_map(|(index, cell)| Some((index, cell.competence?)))
-        .collect()
+/// What a wait knows of the cells it may be asked about.
+#[derive(Debug, Clone, Default)]
+struct Known {
+    /// The record of each cell that has one: an answer of a poor cell does not start the wait
+    /// for a clearly better one ([`tissue::starts_the_wait`]).
+    records: Vec<(usize, f32)>,
+    /// The family of the model of every cell, in the order of the cells.
+    families: Vec<String>,
+}
+
+/// What is known of the cells, as [`Asking`] carries it.
+fn known_of(cells: &[Cell]) -> Known {
+    Known {
+        records: cells
+            .iter()
+            .enumerate()
+            .filter_map(|(index, cell)| Some((index, cell.competence?)))
+            .collect(),
+        families: cells
+            .iter()
+            .map(|cell| tissue::family(&cell.model))
+            .collect(),
+    }
 }
 
 /// How many of a cell's last confidences are kept to know what is low for it.
@@ -743,97 +762,72 @@ impl TissueLedger {
         recruitment
     }
 
-    /// Notes, after a round of several cells that was not an examination, who answered and
-    /// who was still silent when the tissue stopped waiting **because the time ran out**.
+    /// Notes how a wait for several cells ended: who answered, and who was still silent
+    /// **when the time ran out**.
     ///
     /// A cell that was not waited for because the others had already decided the answer is
-    /// not late: it was not needed. Only running out of the time counts.
-    pub fn note_who_was_late(
-        &self,
-        cells: &[Cell],
-        asked: &[usize],
-        replies: &[(usize, u16, Value)],
-        the_time_ran_out: bool,
-    ) {
+    /// not late: it was not needed. Only running out of the time counts, and the wait itself
+    /// says that it did. With several requests at once the count is of waits as they end,
+    /// not of questions in the order they were asked.
+    pub fn note_the_wait(&self, answered: &[String], silent_at_the_end: &[String]) {
         let mut late = self
             .late
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        for index in asked {
-            let Some(cell) = cells.get(*index) else {
-                continue;
-            };
-            let reply = replies.iter().find(|(answered, ..)| answered == index);
-            match reply {
-                Some((_, status, value)) if text_of(*status, value).is_some() => {
-                    late.remove(&cell.node);
-                }
-                None if the_time_ran_out => {
-                    late.entry(cell.node.clone()).or_insert((0, 0)).0 += 1;
-                }
-                _ => {}
-            }
+        for node in answered {
+            late.remove(node);
+        }
+        for node in silent_at_the_end {
+            late.entry(node.clone()).or_insert((0, 0)).0 += 1;
         }
     }
 
-    /// Takes out of a round the cells that never arrive in time, and returns them apart.
+    /// Whether a cell has been still silent at the end of [`LATE_AFTER`] waits in a row.
+    #[must_use]
+    pub fn is_late(&self, node: &str) -> bool {
+        self.late
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(node)
+            .is_some_and(|(in_a_row, _)| *in_a_row >= LATE_AFTER)
+    }
+
+    /// Whether this round is held for the cells that are late, of those it asks: one round
+    /// in every [`LATE_PROBE_EVERY`] a late cell is waited for as any other, so that a cell
+    /// that has become fast enough is seen to be.
     ///
-    /// # Why it exists
+    /// # Why the round is not held, and the cell is still asked
     ///
     /// Measured on 2026-11-24 with nine cells on one machine (report 23.17): the cell on the
-    /// neural processor was asked in every round, did not propose once in 320 tasks, and the
-    /// same tasks took 2 045 s with it and 1 457 s without it, with the same right answers.
-    /// It is the slowest cell and the tissue stops waiting before it has answered; every
-    /// question the others disagreed on waited for it the whole time, for nothing, and every
-    /// question cost one generation more.
+    /// neural processor did not propose once in 320 tasks, and the same tasks took 2 045 s
+    /// with it and 1 457 s without it, with the same right answers. Every question the others
+    /// disagreed on waited for it the whole time, for nothing.
     ///
-    /// # The rule
-    ///
-    /// A cell that was still silent when the time ran out in [`LATE_AFTER`] rounds in a row is
-    /// left out of the first round, **as long as two cells are left to ask**: a tissue of two
-    /// voices is not made a tissue of one. It is not put in the reserve the tissue calls when
-    /// its cells disagree — it would be waited for there just the same — but kept apart, for
-    /// when a cell fails and no other is left. One round in every [`LATE_PROBE_EVERY`] it is
-    /// asked as before, and the first time it answers in time it is a cell like the others
-    /// again: a machine that was busy and is free, a model that was changed.
+    /// The first form of the rule left such a cell out of the round. Two outside reviewers,
+    /// each alone, said the same of it: being late is not having nothing to say, and a cell
+    /// left out cannot show that it has. So the cell is asked as before and its answer is
+    /// used whenever it arrives before the others have finished; what changes is that, once
+    /// cells of two families have answered, the round does not go on waiting for a cell that
+    /// has not been in time in five waits in a row. It costs the generation it always cost.
     #[must_use]
-    pub fn set_aside_the_late(
-        &self,
-        cells: &[Cell],
-        mut recruitment: tissue::Recruitment,
-    ) -> (tissue::Recruitment, Vec<usize>) {
+    pub fn held_for_the_late(&self, asked: &[String]) -> bool {
         let mut late = self
             .late
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let is_late = |index: &usize, late: &std::collections::BTreeMap<String, (u32, u32)>| {
-            cells
-                .get(*index)
-                .and_then(|cell| late.get(&cell.node))
-                .is_some_and(|(in_a_row, _)| *in_a_row >= LATE_AFTER)
-        };
-        let candidates: Vec<usize> = recruitment
-            .proposers
-            .iter()
-            .copied()
-            .filter(|index| is_late(index, &late))
-            .collect();
-        if candidates.is_empty() || recruitment.proposers.len() - candidates.len() < 2 {
-            return (recruitment, Vec::new());
-        }
-        let mut apart: Vec<usize> = Vec::new();
-        for index in candidates {
-            let Some(kept) = cells.get(index).and_then(|cell| late.get_mut(&cell.node)) else {
-                continue;
-            };
-            kept.1 += 1;
-            if kept.1 % LATE_PROBE_EVERY != 0 {
-                apart.push(index);
+        let mut held = false;
+        for node in asked {
+            if let Some((in_a_row, since)) = late.get_mut(node)
+                && *in_a_row >= LATE_AFTER
+            {
+                *since += 1;
+                if *since >= LATE_PROBE_EVERY {
+                    *since = 0;
+                    held = true;
+                }
             }
         }
-        recruitment.proposers.retain(|index| !apart.contains(index));
-        Self::add(&self.late_set_aside, apart.len() as u64);
-        (recruitment, apart)
+        held
     }
 
     /// Gives a cell that is down and alive again one more chance to answer
@@ -954,7 +948,7 @@ impl TissueLedger {
             "doubted": read(&self.doubted),
             "not_waited_for": read(&self.not_waited_for),
             "released": read(&self.released),
-            "late_set_aside": read(&self.late_set_aside),
+            "not_held_for_the_late": read(&self.not_held_for_the_late),
             "silent": read(&self.silent),
             "classified_by_cell": read(&self.classified_by_cell),
         })
@@ -1854,7 +1848,7 @@ impl IngressState {
             indices,
             max_tokens,
             started,
-            (None, Vec::new()),
+            (None, Known::default()),
         )
         .await
     }
@@ -1872,7 +1866,7 @@ impl IngressState {
         indices: &[usize],
         max_tokens: u32,
         started: Instant,
-        (patience, records): (Option<std::time::Duration>, Vec<(usize, f32)>),
+        (patience, known): (Option<std::time::Duration>, Known),
     ) -> Vec<(usize, u16, Value)> {
         self.ask_cells_until(
             request,
@@ -1883,7 +1877,7 @@ impl IngressState {
                 started,
                 patience,
                 alone_for: None,
-                records,
+                known,
             },
             |_, _| false,
         )
@@ -1907,10 +1901,11 @@ impl IngressState {
             started,
             patience,
             alone_for,
-            records,
+            known,
         } = asking;
         let record = |index: usize| {
-            records
+            known
+                .records
                 .iter()
                 .find(|(of, _)| *of == index)
                 .map(|(_, record)| *record)
@@ -1944,6 +1939,13 @@ impl IngressState {
         );
         let mut replies = Vec::with_capacity(pending.len());
         let asked_at = Instant::now();
+        // A cell that is late again and again is asked like the others and the round is not
+        // held for it, except one round in so many ([`TissueLedger::held_for_the_late`]). Not
+        // in an examination, where every cell is waited for, nor for a cell asked alone.
+        let judged_by_time = patience.is_some() && alone_for.is_none() && asked.len() > 1;
+        let names: Vec<String> = asked.iter().map(|(index, _)| name(*index)).collect();
+        let held_for_the_late = !judged_by_time || self.tissue_ledger.held_for_the_late(&names);
+        let mut the_time_ran_out = false;
         // Until when the cells that have not answered are waited for: set when the first one
         // answers something, from how long it took. A cell asked alone has nobody to be
         // compared with and is given `alone_for` from the start.
@@ -1955,11 +1957,13 @@ impl IngressState {
         loop {
             let next = match until.or(held_until) {
                 Some(deadline) => {
-                    match tokio::time::timeout_at(deadline.into(), race_first(pending)).await {
-                        Ok(next) => next,
-                        // The cells still to answer took too long beside the ones that did.
-                        Err(_) => break,
-                    }
+                    let raced = tokio::time::timeout_at(deadline.into(), race_first(pending)).await;
+                    // The cells still to answer took too long beside the ones that did.
+                    let Ok(next) = raced else {
+                        the_time_ran_out = true;
+                        break;
+                    };
+                    next
                 }
                 None => race_first(pending).await,
             };
@@ -1992,6 +1996,43 @@ impl IngressState {
             if !waiting.is_empty() && enough(&replies, &waiting) {
                 break;
             }
+            // Only cells that are late again and again are still to answer, and cells of
+            // enough families have: the round is not held for them.
+            if !held_for_the_late
+                && !waiting.is_empty()
+                && waiting
+                    .iter()
+                    .all(|index| self.tissue_ledger.is_late(&name(*index)))
+            {
+                let mut heard: Vec<&str> = replies
+                    .iter()
+                    .filter(|(_, status, value)| text_of(*status, value).is_some())
+                    .filter_map(|(index, ..)| known.families.get(*index).map(String::as_str))
+                    .collect();
+                heard.sort_unstable();
+                heard.dedup();
+                if heard.len() >= FAMILIES_BEFORE_NOT_HOLDING {
+                    TissueLedger::add(&self.tissue_ledger.not_held_for_the_late, 1);
+                    break;
+                }
+            }
+        }
+        if judged_by_time {
+            let answered: Vec<String> = replies
+                .iter()
+                .filter(|(_, status, value)| text_of(*status, value).is_some())
+                .map(|(index, ..)| name(*index))
+                .collect();
+            let silent: Vec<String> = if the_time_ran_out {
+                asked
+                    .iter()
+                    .filter(|(index, _)| !replies.iter().any(|(answered, ..)| answered == index))
+                    .map(|(index, _)| name(*index))
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            self.tissue_ledger.note_the_wait(&answered, &silent);
         }
         self.release_the_cells_not_waited_for(selections, &asked, &replies);
         replies
@@ -2361,13 +2402,6 @@ impl IngressState {
         let recruitment = tissue::recruit(&cells, niche.as_deref(), &policy);
         // A cell that has failed several times in a row is not asked first again.
         let recruitment = self.tissue_ledger.set_aside_the_fallen(&cells, recruitment);
-        // A cell that never arrives in time is not asked in every round. Not while the cells
-        // are being examined: there every cell is waited for.
-        let (recruitment, late) = if request.referencia.is_some() {
-            (recruitment, Vec::new())
-        } else {
-            self.tissue_ledger.set_aside_the_late(&cells, recruitment)
-        };
         // A conversation goes back to the same cell of a family of equal cells.
         let recruitment = match request.session.as_deref() {
             Some(conversation) => tissue::keep_the_conversation(&cells, recruitment, conversation),
@@ -2461,7 +2495,7 @@ impl IngressState {
                     // over.
                     patience: (!examining).then_some(self.tissue_patience),
                     alone_for,
-                    records: records_of(&cells),
+                    known: known_of(&cells),
                 },
                 |so_far, waiting| {
                     if examining
@@ -2480,16 +2514,6 @@ impl IngressState {
                 },
             )
             .await;
-        // Who was still silent when the time ran out, in a round of several cells that was
-        // not an examination: a cell that is late again and again is left out of the round.
-        if !examining && lone.is_none() && asked > 1 {
-            self.tissue_ledger.note_who_was_late(
-                &cells,
-                &recruitment.proposers,
-                &replies,
-                asked_at.elapsed() >= self.tissue_patience,
-            );
-        }
         // Every cell that was asked started generating: all of them are paid for, including
         // the ones the tissue did not wait for.
         let not_waited_for = asked - replies.len();
@@ -2530,14 +2554,7 @@ impl IngressState {
         let mut called_up: Vec<usize> = Vec::new();
         if failures > 0 {
             TissueLedger::add(&self.tissue_ledger.proposer_failures, failures as u64);
-            // The reserve first; a cell left out for being late is the last resort.
-            called_up = recruitment
-                .reserve
-                .iter()
-                .chain(late.iter())
-                .copied()
-                .take(failures)
-                .collect();
+            called_up = recruitment.reserve.iter().copied().take(failures).collect();
             if !called_up.is_empty() {
                 TissueLedger::add(&self.tissue_ledger.reserve_called, called_up.len() as u64);
                 let extra = self
@@ -2547,7 +2564,7 @@ impl IngressState {
                         &called_up,
                         max_tokens,
                         started,
-                        (later_patience, records_of(&cells)),
+                        (later_patience, known_of(&cells)),
                     )
                     .await;
                 generations += called_up.len();
@@ -2610,7 +2627,7 @@ impl IngressState {
                     &held,
                     max_tokens,
                     started,
-                    (later_patience, records_of(&cells)),
+                    (later_patience, known_of(&cells)),
                 )
                 .await;
             generations += held.len();
@@ -2660,7 +2677,7 @@ impl IngressState {
                     &waiting,
                     max_tokens,
                     started,
-                    (later_patience, records_of(&cells)),
+                    (later_patience, known_of(&cells)),
                 )
                 .await;
             generations += waiting.len();
@@ -2910,8 +2927,6 @@ impl IngressState {
             "spread_under_load": spread,
             // Cells that were asked and not waited for: the answer was decided without them.
             "not_waited_for": not_waited_for,
-            // Cells left out of the round because they never arrive in time.
-            "late_set_aside": late.len(),
             // Its cell doubted what it wrote, and the cells that were held were asked too.
             "doubted": doubted,
             // Cells that qualified and were not activated because the task did not need them.
@@ -3042,6 +3057,43 @@ mod tests {
     }
 
     #[test]
+    fn a_cell_is_late_after_waits_in_a_row_and_is_not_once_it_answers() {
+        let ledger = TissueLedger::default();
+        let slow = vec!["npu".to_owned()];
+        let nobody: Vec<String> = Vec::new();
+        for _ in 0..LATE_AFTER - 1 {
+            ledger.note_the_wait(&nobody, &slow);
+        }
+        assert!(!ledger.is_late("npu"), "one wait short");
+        ledger.note_the_wait(&nobody, &slow);
+        assert!(ledger.is_late("npu"));
+        assert!(!ledger.is_late("llama"), "a cell nothing is known of");
+        // A wait that ended because the answer was decided says nothing of it.
+        ledger.note_the_wait(&nobody, &nobody);
+        assert!(ledger.is_late("npu"));
+        // The first answer in time and it is a cell like the others.
+        ledger.note_the_wait(&slow, &nobody);
+        assert!(!ledger.is_late("npu"));
+    }
+
+    #[test]
+    fn one_round_in_so_many_is_held_for_a_late_cell() {
+        let ledger = TissueLedger::default();
+        let asked = vec!["llama".to_owned(), "npu".to_owned()];
+        // Nobody is late: nothing to hold a round for.
+        assert!(!ledger.held_for_the_late(&asked));
+        for _ in 0..LATE_AFTER {
+            ledger.note_the_wait(&[], &["npu".to_owned()]);
+        }
+        let held: Vec<bool> = (0..2 * LATE_PROBE_EVERY)
+            .map(|_| ledger.held_for_the_late(&asked))
+            .collect();
+        assert_eq!(held.iter().filter(|held| **held).count(), 2, "{held:?}");
+        assert!(held[LATE_PROBE_EVERY as usize - 1], "the twentieth round");
+        assert!(!held[0]);
+    }
+
+    #[test]
     fn the_ledger_publishes_every_counter() {
         let ledger = TissueLedger::default();
         TissueLedger::add(&ledger.requests, 3);
@@ -3051,7 +3103,7 @@ mod tests {
         assert_eq!(published["generations"], json!(7));
         assert_eq!(published["synthesized"], json!(0));
         assert_eq!(published["released"], json!(0));
-        assert_eq!(published["late_set_aside"], json!(0));
+        assert_eq!(published["not_held_for_the_late"], json!(0));
         assert_eq!(published.as_object().map(serde_json::Map::len), Some(19));
     }
 

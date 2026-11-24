@@ -2700,12 +2700,70 @@ async fn preguntar_veces(nodo: &bis_comun::Nodo, times: usize) -> serde_json::Va
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn a_cell_that_never_arrives_in_time_is_left_out_of_the_round() {
+async fn a_round_is_not_held_for_a_cell_that_is_late_again_and_again() {
     // Two cells of two families answer at once and do not agree, so the tissue waits for the
     // third as long as it waits; the third never answers. Seen with the cell on the neural
     // processor (report 23.17): every such question waited for it, for nothing.
     let llama = servidor_falso_que_contesta("b", false, "42".to_owned()).await;
     let qwen = servidor_falso_que_contesta("c", false, "It is 41.".to_owned()).await;
+    let slow = servidor_falso_que_contesta("d", true, "40".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--tissue-patience-ms",
+            "600",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", llama.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", qwen.direccion),
+            "--ingress-seed",
+            &format!("d=http://{},granite-3.0-3b", slow.direccion),
+        ],
+        &[],
+    )
+    .await;
+    // Five rounds in which the time runs out on it.
+    let started = std::time::Instant::now();
+    preguntar_veces(&nodo, 5).await;
+    assert!(
+        started.elapsed() >= Duration::from_secs(3),
+        "the first rounds wait for it: {:?}",
+        started.elapsed()
+    );
+    // From the sixth on the round is not held for it: three rounds take less than one wait
+    // and a half, where they took three. It is still asked: its answer would be used.
+    let started = std::time::Instant::now();
+    preguntar_veces(&nodo, 3).await;
+    assert!(
+        started.elapsed() < Duration::from_millis(900),
+        "HELD: three rounds still waited for a cell that is never in time: {:?}",
+        started.elapsed()
+    );
+    assert_eq!(
+        slow.cuerpos("/v1/completions").len(),
+        8,
+        "it is asked in every round"
+    );
+    let (_, health) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        health["tissue"]["composition"]["ledger"]["not_held_for_the_late"].as_u64(),
+        Some(3),
+        "{health}"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_round_is_still_held_for_a_late_cell_when_one_family_has_answered() {
+    // One cell answers and the other never does: not waiting for the late one would make the
+    // tissue answer with one voice, so the round goes on being held for it.
+    let llama = servidor_falso_que_contesta("b", false, "42".to_owned()).await;
     let slow = servidor_falso_que_contesta("d", true, "40".to_owned()).await;
     let nodo = arrancar(
         "cell-a",
@@ -2722,82 +2780,23 @@ async fn a_cell_that_never_arrives_in_time_is_left_out_of_the_round() {
             "--ingress-seed",
             &format!("b=http://{},llama-3.2-3b", llama.direccion),
             "--ingress-seed",
-            &format!("c=http://{},qwen2.5-3b", qwen.direccion),
-            "--ingress-seed",
             &format!("d=http://{},granite-3.0-3b", slow.direccion),
         ],
         &[],
     )
     .await;
-    // Five rounds in which the time runs out on it: it is asked in each.
-    let before = preguntar_veces(&nodo, 5).await;
-    assert_eq!(slow.cuerpos("/v1/completions").len(), 5, "asked in each");
-    assert_eq!(
-        before["tissue"]["late_set_aside"],
-        serde_json::json!(0),
-        "{before}"
-    );
-    // From the sixth on it is left out: not asked, not waited for, and the reply says so.
+    preguntar_veces(&nodo, 6).await;
     let started = std::time::Instant::now();
-    let after = preguntar_veces(&nodo, 3).await;
-    assert_eq!(
-        slow.cuerpos("/v1/completions").len(),
-        5,
-        "NOT LEFT OUT: a cell that never arrives in time is still asked in every round"
-    );
-    assert_eq!(
-        after["tissue"]["late_set_aside"],
-        serde_json::json!(1),
-        "{after}"
-    );
+    preguntar_veces(&nodo, 2).await;
     assert!(
-        started.elapsed() < Duration::from_millis(900),
-        "three rounds without the wait: {:?}",
+        started.elapsed() >= Duration::from_millis(2 * 300),
+        "NOT HELD: a tissue of two answered with one voice without waiting: {:?}",
         started.elapsed()
     );
     let (_, health) = salud(nodo.ingress, PLAZO).await.expect("/health");
     assert_eq!(
-        health["tissue"]["composition"]["ledger"]["late_set_aside"].as_u64(),
-        Some(3),
+        health["tissue"]["composition"]["ledger"]["not_held_for_the_late"].as_u64(),
+        Some(0),
         "{health}"
-    );
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn a_late_cell_is_not_left_out_when_that_would_leave_one_voice() {
-    // One cell answers and the other never does: leaving the late one out would make the
-    // tissue a single cell, so it goes on being asked.
-    let llama = servidor_falso_que_contesta("b", false, "42".to_owned()).await;
-    let slow = servidor_falso_que_contesta("d", true, "40".to_owned()).await;
-    let nodo = arrancar(
-        "cell-a",
-        "model-a",
-        &[
-            "--tissue-classify",
-            "words",
-            "--tissue",
-            "choose",
-            "--tissue-patience-ms",
-            "200",
-            "--role",
-            "specialist:creative",
-            "--ingress-seed",
-            &format!("b=http://{},llama-3.2-3b", llama.direccion),
-            "--ingress-seed",
-            &format!("d=http://{},granite-3.0-3b", slow.direccion),
-        ],
-        &[],
-    )
-    .await;
-    let last = preguntar_veces(&nodo, 8).await;
-    assert_eq!(
-        slow.cuerpos("/v1/completions").len(),
-        8,
-        "asked in every round"
-    );
-    assert_eq!(
-        last["tissue"]["late_set_aside"],
-        serde_json::json!(0),
-        "{last}"
     );
 }
