@@ -2760,6 +2760,72 @@ async fn a_round_is_not_held_for_a_cell_that_is_late_again_and_again() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_round_whose_other_family_is_late_asks_a_second_cell_that_is_in_time() {
+    // Two cells of one family and a cell of another that never answers. One cell a family is
+    // asked, so the tissue has one answer in hand and waits for nothing (report 23.17: 117 of
+    // 160 tasks). Once the other family is late again and again, the cell that was held is
+    // asked from the start, and the round is not held for the late one.
+    let llama = servidor_falso_que_contesta("b", false, "42".to_owned()).await;
+    let sibling = servidor_falso_que_contesta("c", false, "It is 41.".to_owned()).await;
+    let slow = servidor_falso_que_contesta("d", true, "40".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--tissue-patience-ms",
+            "600",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", llama.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},llama-3.2-1b", sibling.direccion),
+            "--ingress-seed",
+            &format!("d=http://{},granite-3.0-3b", slow.direccion),
+        ],
+        &[],
+    )
+    .await;
+    preguntar_veces(&nodo, 5).await;
+    let (_, health) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        health["tissue"]["composition"]["ledger"]["second_voice_in_time"].as_u64(),
+        Some(0),
+        "before the other family is late nothing changes: {health}"
+    );
+    let asked_before =
+        llama.cuerpos("/v1/completions").len() + sibling.cuerpos("/v1/completions").len();
+    let started = std::time::Instant::now();
+    preguntar_veces(&nodo, 3).await;
+    assert!(
+        started.elapsed() < Duration::from_millis(900),
+        "HELD: with two answers in hand the rounds still waited for the late cell: {:?}",
+        started.elapsed()
+    );
+    let asked_after =
+        llama.cuerpos("/v1/completions").len() + sibling.cuerpos("/v1/completions").len();
+    assert!(
+        asked_after - asked_before >= 6,
+        "ONE VOICE: both cells of the family are asked in each of the three rounds: {asked_before} -> {asked_after}"
+    );
+    assert_eq!(
+        slow.cuerpos("/v1/completions").len(),
+        8,
+        "the late cell is asked in every round"
+    );
+    let (_, health) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        health["tissue"]["composition"]["ledger"]["second_voice_in_time"].as_u64(),
+        Some(3),
+        "{health}"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_round_is_still_held_for_a_late_cell_when_one_family_has_answered() {
     // One cell answers and the other never does: not waiting for the late one would make the
     // tissue answer with one voice, so the round goes on being held for it.

@@ -2941,3 +2941,55 @@ The four runs are kept: `examples/tissue-runs/late-bank-15-{old,first-form,secon
 second machine is run with the binary of 4.11.0, which carries the second form, on both
 machines. Its bank (14) has still not been asked. What that changes in what is predicted there
 is written in that section.
+
+### 23.22 A tissue whose other family is late asks a second cell that is in time: written before it is asked
+
+Section 23.17 left this as the second thing owed: a tissue left without its first general
+cell answered 117 of 160 tasks with a single answer in hand. One cell a family is asked; the
+cells left were four of one family and the cell on the NPU, which is never in time. The tissue
+asked two cells, got one answer, and waited for the other as long as it waits.
+
+**The change** (`TissueLedger::a_second_voice_in_time`). When a cell that is asked is late
+again and again (five waits in a row, as in 23.21) and the cells asked that are in time are
+of fewer than two families, the first cell that was held and is in time is asked from the
+start: one of a family not yet asked if there is one, otherwise the best placed of those
+held, of the family already asked. The late cell is asked as before. And the round stops
+being held for the late cell once two cells have answered with something, when every cell
+that is in time has answered — before, only once two *families* had. `/health` counts the
+rounds in `tissue.composition.ledger.second_voice_in_time`. A test drives the binary.
+
+**What is known against it, and said first.** Two cells of one family are one voice: the
+tissue does not take their agreement for more, and nothing here changes that. Section 17.3
+measured a cell with one other small cell to ask at 139 right against 144 left alone, for a
+third more work. So this is **not predicted to make the tissue more right**. What it can
+change is that the tissue knows when the answer it had was not the only one, and that it no
+longer waits ten seconds a task for a cell that does not come.
+
+**What is run.** The tissue of the laptop **without its first general cell** (eight cells), on
+a bank never asked (`examples/bank-verifiable-test-16.json`, seed 20261224, the first 20 of
+each family, 160 tasks), three times and in this order: the binary of 4.11.0; the binary of
+this change; the binary of 4.11.0 again. Each started from nothing and taught the same
+development tasks; only the tissue is asked; nothing else runs on the machine.
+
+**What is predicted, and what refutes it.**
+
+1. **The tissue answers with a single answer in hand on fewer than half the tasks it did**:
+   the count with the change is below half the mean of the two runs of 4.11.0. Refuted at half
+   or more.
+2. **It is not below either run of 4.11.0**: sign test over the tasks answered differently,
+   two-sided, p < 0,05. Refuted if it is below.
+3. **It takes no longer**: its seconds are at most 1,00 of the mean of the two runs of 4.11.0
+   — it pays one generation more a task and stops waiting for the late cell. Refuted above.
+4. **Not predicted, reported**: the right answers (see above: no gain is expected); the
+   generations a task; how the tasks ended (chosen, majority, single survivor); how often the
+   second cell disagreed with the first and which of the two was right.
+
+**Which is kept.** The change, if 1, 2 and 3 hold. If 2 fails it is taken out. If 1 or 3
+fails and 2 holds it is taken out too: a second cell that neither gives a second answer nor
+saves the wait is only a cost.
+
+**What a pass would not show.** That a second cell of the same family is worth its
+generation in a tissue that has another family in time: there the change does nothing. One
+machine, one bank. With two runs of the old binary, a loss smaller than what they differ by
+cannot be seen. And the remedy this section does not replace: a cell of another family that
+*is* in time, which is what the second machine is predicted to bring (23.18).
