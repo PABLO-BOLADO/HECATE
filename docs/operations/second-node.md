@@ -412,6 +412,23 @@ An arrangement takes about an hour. **Rehearse first** with `--per-family 5 --ba
 examples/bank-verifiable-test-12.json` (a bank that has been looked at): a quarter of an hour
 that shows the commands work before the bank that counts is spent.
 
+**All of it with one command**, from the laptop, once `scripts/board-setup.sh … up` has
+worked by hand: `scripts/board-day.sh` stops both machines, forgets what was learnt, starts
+the laptop's cells and the board's (or leaves the board stopped), teaches, asks, and goes on
+to the next arrangement; one whose result is there is skipped, so the day can be cut and taken
+up again.
+
+```bash
+export HECATE_TOKEN='…' HECATE_LAPTOP=http://<laptop-ip>:8080
+export HECATE_DAY_CELLS=<the laptop's cells file> HECATE_DAY_MODELS=<its models folder>        HECATE_DAY_ENGINE=<its llama-server> HECATE_DAY_PYTHON=<the Python of the engines>
+bash scripts/board-day.sh user@board rehearse   # a quarter of an hour, a bank already seen: no result
+bash scripts/board-day.sh user@board run        # the four arrangements of §23.18: four to five hours
+bash scripts/board-day.sh user@board read       # pair by pair, and the tasks answered with one voice
+```
+
+It stops every `hecate-node` and `llama-server` on the laptop before each arrangement. **Not
+run with a board**: `rehearse` is how the day finds out early whether it works.
+
 ## What to write down the first time
 
 - `uname -a` of the board, and the lines `the machine this cell runs on` and `the cell generates`

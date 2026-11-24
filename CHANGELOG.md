@@ -11,6 +11,12 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### The board set up from the laptop
 
+And the measurement of that day with one command: `scripts/board-day.sh <user@board>
+rehearse|run|read` runs the arrangements of the report's section 23.18 from the laptop —
+both machines started from nothing each time, the board's cell started or left stopped, the
+bank never asked put to the tissue — and reads them pair by pair. An arrangement whose result
+is there is skipped. Not run with a board either.
+
 `scripts/board-setup.sh <user@board> <step>` runs the board's half of the guide for the second
 machine over ssh: what the board is (its architecture, its C library against what the binary
 asks for, whether it is a Jetson, its memory, the tools to build the engine), the copy of the
