@@ -22,7 +22,9 @@
 # What it reads from the environment:
 #   HECATE_TOKEN      the secret of the tissue (needed by check and up). It is sent to the board
 #                     on the standard input of ssh and kept there in ~/.hecate/token, readable
-#                     by its user only. It is never an argument of a command and never printed.
+#                     by its user only. The node on the board takes it from its environment
+#                     and curl from a file: it is never an argument of a command (what `ps`
+#                     shows) and never printed.
 #   HECATE_LAPTOP     the address of the laptop's door, e.g. http://192.168.1.160:8080
 #                     (needed by check and up)
 #   HECATE_BOARD_BINARY  the ARM64 binary (default: what scripts/build-aarch64.sh wrote)
@@ -31,6 +33,7 @@
 #   HECATE_BOARD_ENGINE_COMMIT  the commit of llama.cpp to build (default: the laptop's, 19cce69)
 #   HECATE_BOARD_UP      what else to give `up` (default: --draft none --engine-slots 1)
 #   HECATE_SSH           the ssh command (default: ssh). Options go here: "ssh -p 2222"
+#   HECATE_SCP           the scp command, if it cannot be told from HECATE_SSH ("scp -P 2222")
 #
 # Nothing here has been run against a board. Its steps were run against this script's own
 # `--self-test`, which checks the pieces that need no board. Exit code: 0 when the step did
@@ -62,15 +65,43 @@ at_least() {
 
 # The scp that goes with $SSH: the same options, with -P for the port.
 copy_command() {
+    if [ -n "${HECATE_SCP:-}" ]; then
+        printf '%s' "$HECATE_SCP"
+        return
+    fi
     local command="${SSH/#ssh/scp}"
     printf '%s' "${command/ -p / -P }"
 }
 
-# Runs a script on the board. The script is the first argument; it is sent on the command
-# line, quoted once, so what it prints comes back as it is.
+# Copies a file to the board. The destination is relative to the home of its user.
+copy_to_board() {
+    # shellcheck disable=SC2046
+    $(copy_command) -q -o BatchMode=yes -o ConnectTimeout=10 "$1" "$BOARD:$2"
+}
+
+# Runs a script on the board. It is sent on the standard input of a bash there: nothing of
+# it is an argument, so no shell on either side —nor the path conversion of Git Bash— reads
+# it before that bash does, whatever the login shell of the board's user is.
 on_board() {
     # shellcheck disable=SC2086
-    $SSH -o BatchMode=yes -o ConnectTimeout=10 "$BOARD" "bash -c $(printf '%q' "$1")"
+    printf '%s\n' "$1" | $SSH -o BatchMode=yes -o ConnectTimeout=10 "$BOARD" bash -s
+}
+
+# What the operator passes on to the node is typed on the laptop and run on the board: it is
+# checked to be what it says, an address and a list of options, before it travels.
+checked_values() {
+    case "${HECATE_LAPTOP:-}" in
+        *[!A-Za-z0-9.:/_-]*)
+            bad "HECATE_LAPTOP has characters an address does not have"
+            exit 2
+            ;;
+    esac
+    case "$UP_OPTIONS" in
+        *[!A-Za-z0-9\ .:/_=,-]*)
+            bad "HECATE_BOARD_UP has characters the options of \`up\` do not have"
+            exit 2
+            ;;
+    esac
 }
 
 need_token_and_laptop() {
@@ -82,14 +113,16 @@ need_token_and_laptop() {
         bad "HECATE_LAPTOP is not set: the door of the laptop's cell, e.g. http://192.168.1.160:8080"
         exit 2
     fi
+    checked_values
 }
 
 # Puts the token on the board without it ever being an argument: it travels on the standard
 # input of ssh and is written to a file only its user can read.
 send_token() {
     # shellcheck disable=SC2086
-    printf '%s' "$HECATE_TOKEN" | $SSH -o BatchMode=yes "$BOARD" \
-        'mkdir -p ~/.hecate && umask 077 && cat > ~/.hecate/token && chmod 600 ~/.hecate/token'
+    printf '%s' "$HECATE_TOKEN" | $SSH -o BatchMode=yes -o ConnectTimeout=10 "$BOARD" \
+        'umask 077 && mkdir -p ~/.hecate && chmod 700 ~/.hecate && cat > ~/.hecate/token \
+         && printf "Authorization: Bearer %s\n" "$(cat ~/.hecate/token)" > ~/.hecate/header'
 }
 
 step_look() {
@@ -111,6 +144,12 @@ step_look() {
         echo "node=$(ls $HOME/hecate/hecate-node 2>/dev/null || true)"
         echo "models=$(ls $HOME/hecate/models/*.gguf 2>/dev/null | wc -l)"
         echo "address=$(hostname -I 2>/dev/null | cut -d" " -f1)"
+        echo "compiler=$(command -v g++ >/dev/null && command -v make >/dev/null && echo yes || echo no)"
+        echo "curl=$(command -v curl >/dev/null && echo yes || echo no)"
+        echo "python3=$(command -v python3 >/dev/null && echo yes || echo no)"
+        echo "port=$( (ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null) | grep -c ":8080 " )"
+        echo "swap_mib=$(awk "/SwapTotal/ {print int(\$2/1024)}" /proc/meminfo)"
+        echo "running=$(pgrep -x hecate-node >/dev/null 2>&1 && echo node; pgrep -x llama-server >/dev/null 2>&1 && echo engine)"
     ')"; then
         bad "the board does not answer over ssh: \`$SSH $BOARD\` has to open a shell without asking for a password (ssh-copy-id)"
         return 1
@@ -143,6 +182,25 @@ step_look() {
     if [ -n "$disk" ] && [ "$disk" -lt 6000 ]; then note "under 6 GiB of disk: the engine's build and one model need about that"; fi
     if [ "$git" = yes ] && [ "$cmake" != no ]; then good "git and cmake $cmake are there, to build the engine"; else note "to build the engine the board needs git and cmake: sudo apt-get install -y git cmake build-essential"; fi
     if [ -n "$nvcc" ]; then good "the CUDA compiler is there: $nvcc"; else note "no nvcc found: the engine would be built for the processor (install the CUDA toolkit of JetPack, or accept a slow cell)"; fi
+    local field
+    field() { printf '%s\n' "$seen" | sed -n "s/^$1=//p" | tr '\n' ' ' | sed 's/ *$//'; }
+    if [ "$(field compiler)" = yes ]; then good "a C++ compiler and make are there"; else note "no g++ or make: sudo apt-get install -y build-essential"; fi
+    if [ "$(field curl)" != yes ]; then note "no curl on the board: \`status\` will not read the node"; fi
+    if [ "$(field port)" != 0 ] && [ -z "$(field running)" ]; then note "something that is not HECATE listens on port 8080 of the board"; fi
+    if [ -n "$(field running)" ]; then note "already running on the board: $(field running)"; fi
+    say "swap: $(field swap_mib) MiB (a board with none stops a build that runs out of memory)"
+    # Whether the board reaches the laptop: asked now, before gigabytes are copied.
+    if [ -n "${HECATE_LAPTOP:-}" ]; then
+        checked_values
+        local reached
+        reached="$(on_board "curl -s -m 5 -o /dev/null -w '%{http_code}' $HECATE_LAPTOP/health" 2>/dev/null || true)"
+        case "$reached" in
+            200 | 401) good "the board reaches the laptop's door ($HECATE_LAPTOP answered $reached)" ;;
+            *) bad "the board does not reach $HECATE_LAPTOP (it answered \`${reached:-nothing}\`): the laptop's cell is not up, or its firewall closes port 8080"; failed=1 ;;
+        esac
+    else
+        note "HECATE_LAPTOP is not set: whether the board reaches the laptop was not looked at"
+    fi
     if [ -n "$node" ]; then good "hecate-node is on the board"; else say "hecate-node is not on the board yet (step: binary)"; fi
     say "model files on the board: ${models:-0} (step: model)"
     if [ -n "$engine" ]; then good "the engine is built"; else say "the engine is not built yet (step: engine)"; fi
@@ -162,8 +220,7 @@ step_binary() {
         good "the board already has this binary"
     else
         say "copying the binary ($(du -h "$BINARY" | cut -f1))"
-        # shellcheck disable=SC2046
-        $(copy_command) -q "$BINARY" "$BOARD:hecate/hecate-node.new" || { bad "the copy failed"; return 1; }
+        copy_to_board "$BINARY" "hecate/hecate-node.new" || { bad "the copy failed"; return 1; }
         on_board "chmod +x $HOME_ON_BOARD/hecate-node.new && mv $HOME_ON_BOARD/hecate-node.new $HOME_ON_BOARD/hecate-node"
         there="$(on_board "sha256sum $HOME_ON_BOARD/hecate-node | cut -d' ' -f1")"
         if [ "$here" != "$there" ]; then bad "the copy on the board is not the file that was sent"; return 1; fi
@@ -199,8 +256,7 @@ step_model() {
     fi
     say "copying $name ($(du -h "$MODEL" | cut -f1)): minutes on a wireless network"
     on_board "mkdir -p $HOME_ON_BOARD/models"
-    # shellcheck disable=SC2046
-    $(copy_command) -q "$MODEL" "$BOARD:hecate/models/$name.part" || { bad "the copy failed"; return 1; }
+    copy_to_board "$MODEL" "hecate/models/$name.part" || { bad "the copy failed"; return 1; }
     on_board "mv $HOME_ON_BOARD/models/$name.part $HOME_ON_BOARD/models/$name"
     there="$(on_board "wc -c < $HOME_ON_BOARD/models/$name | tr -d ' '")"
     if [ "$size" != "$there" ]; then bad "the file on the board has $there bytes and the one sent has $size"; return 1; fi
@@ -215,7 +271,7 @@ step_engine() {
         good "the engine is built: $(on_board "$HOME_ON_BOARD/llama.cpp/build/bin/llama-server --version 2>&1 | head -1")"
         return 0
     fi
-    if on_board "pgrep -f 'cmake --build build' >/dev/null"; then
+    if on_board "pgrep -f '[c]make --build build' >/dev/null"; then
         say "the build is running: bash scripts/board-setup.sh $BOARD engine-log"
         return 0
     fi
@@ -224,7 +280,7 @@ step_engine() {
     # there, for the processor when it is not — said in the log's first line.
     on_board "
         mkdir -p $HOME_ON_BOARD && cd $HOME_ON_BOARD || exit 1
-        nohup bash -c '
+        setsid nohup bash -c '
             set -e
             export PATH=/usr/local/cuda/bin:\$PATH
             if [ ! -d llama.cpp ]; then git clone https://github.com/ggml-org/llama.cpp; fi
@@ -233,14 +289,14 @@ step_engine() {
             git checkout --quiet $ENGINE_COMMIT
             if command -v nvcc >/dev/null; then
                 echo \"HECATE: building with CUDA\"
-                cmake -B build -DGGML_CUDA=ON
+                cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON
             else
                 echo \"HECATE: no nvcc, building for the processor\"
-                cmake -B build
+                cmake -B build -DCMAKE_BUILD_TYPE=Release
             fi
             cmake --build build --config Release -j 2 --target llama-server
             echo \"HECATE: build finished\"
-        ' > engine-build.log 2>&1 &
+        ' < /dev/null > engine-build.log 2>&1 &
         echo started
     " || { bad "the build could not be started"; return 1; }
     good "started; it takes a long while. Follow it with: bash scripts/board-setup.sh $BOARD engine-log"
@@ -250,7 +306,7 @@ step_engine_log() {
     on_board "tail -n 15 $HOME_ON_BOARD/engine-build.log 2>/dev/null || echo 'no build log on the board'"
     if on_board "test -x $HOME_ON_BOARD/llama.cpp/build/bin/llama-server"; then
         good "the engine is built"
-    elif on_board "pgrep -f 'cmake --build build' >/dev/null"; then
+    elif on_board "pgrep -f '[c]make --build build' >/dev/null"; then
         say "still building"
     else
         bad "the build is not running and there is no engine: read the log above"
@@ -266,7 +322,7 @@ node_options() {
 step_check() {
     need_token_and_laptop
     send_token || { bad "the token could not be put on the board"; return 1; }
-    on_board "cd $HOME_ON_BOARD && ./hecate-node check $(node_options) --token \"\$(cat ~/.hecate/token)\""
+    on_board "cd $HOME_ON_BOARD && HECATE_TOKEN=\"\$(cat ~/.hecate/token)\" ./hecate-node check $(node_options)"
 }
 
 step_up() {
@@ -277,14 +333,16 @@ step_up() {
         step_status
         return $?
     fi
-    on_board "cd $HOME_ON_BOARD && nohup ./hecate-node up $(node_options) --token \"\$(cat ~/.hecate/token)\" > cell.log 2>&1 &
+    # Detached from this ssh session: its own session, nothing of ssh's on its input or output.
+    on_board "cd $HOME_ON_BOARD && export HECATE_TOKEN=\"\$(cat ~/.hecate/token)\" &&
+              setsid nohup ./hecate-node up $(node_options) < /dev/null > cell.log 2>&1 &
               echo started" || { bad "the cell could not be started"; return 1; }
     say "the cell is starting; waiting for it to generate (the engine loads the model first)"
     local waited=0
     while [ "$waited" -lt 360 ]; do
-        if on_board "grep -q 'the cell generates' $HOME_ON_BOARD/cell.log"; then
-            good "$(on_board "grep 'the cell generates' $HOME_ON_BOARD/cell.log | tail -1 | sed 's/\x1b\[[0-9;]*m//g' | cut -c1-200")"
-            on_board "grep -E 'the machine this cell runs on|the model this cell serves|runs on the processor|slow' $HOME_ON_BOARD/cell.log | sed 's/\x1b\[[0-9;]*m//g' | cut -c1-220"
+        if on_board "sed 's/\x1b\[[0-9;]*m//g' $HOME_ON_BOARD/cell.log | grep -q 'the cell generates'"; then
+            good "$(on_board "sed 's/\x1b\[[0-9;]*m//g' $HOME_ON_BOARD/cell.log | grep 'the cell generates' | tail -1 | cut -c1-200")"
+            on_board "sed 's/\x1b\[[0-9;]*m//g' $HOME_ON_BOARD/cell.log | grep -E 'the machine this cell runs on|the model this cell serves|runs on the processor|slow' | cut -c1-220"
             return 0
         fi
         if ! on_board "pgrep -x hecate-node >/dev/null"; then
@@ -307,7 +365,7 @@ step_status() {
         bad "no cell is running on the board"
         return 1
     fi
-    on_board "curl -s -m 5 -H \"Authorization: Bearer \$(cat ~/.hecate/token 2>/dev/null)\" http://127.0.0.1:8080/health \
+    on_board "curl -s -m 5 -H @\$HOME/.hecate/header http://127.0.0.1:8080/health \
         | python3 -c 'import json,sys
 h=json.load(sys.stdin)
 t=h.get(\"tissue\",{})
@@ -351,13 +409,26 @@ self_test() {
     # What is run on the board arrives there as it was written: quotes, dollars and all.
     local sent='echo "a $HOME b" && echo '"'"'c d'"'"''
     local arrived
-    arrived="$(bash -c "bash -c $(printf '%q' "$sent")")"
+    arrived="$(printf '%s\n' "$sent" | bash -s)"
     [ "$arrived" = "$(bash -c "$sent")" ] || { echo "FAIL quoting: $arrived"; failed=1; }
     # The token never appears among the arguments of what is run on the board.
     HECATE_LAPTOP="http://192.0.2.1:8080"
     case "$(node_options)" in
         *token*) echo "FAIL: the options of the node name the token"; failed=1 ;;
     esac
+    # pgrep is given a pattern that does not match the command that carries it.
+    case "$(declare -f step_engine step_engine_log)" in
+        *"pgrep -f 'cmake"*) echo "FAIL: pgrep would find its own command line"; failed=1 ;;
+    esac
+    # An address or options that carry a command are refused.
+    if (HECATE_LAPTOP='http://x:8080;reboot' checked_values) > /dev/null 2>&1; then
+        echo "FAIL: an address with a command in it was let through"; failed=1
+    fi
+    if (UP_OPTIONS='--draft none $(reboot)' checked_values) > /dev/null 2>&1; then
+        echo "FAIL: options with a command in them were let through"; failed=1
+    fi
+    (HECATE_LAPTOP='http://192.168.1.160:8080' UP_OPTIONS='--draft none --engine-slots 1 --model phi-3.5' checked_values) > /dev/null 2>&1 \
+        || { echo "FAIL: an ordinary address and options were refused"; failed=1; }
     if [ "$failed" -eq 0 ]; then echo "self-test: ok"; else echo "self-test: FAILED"; fi
     return "$failed"
 }

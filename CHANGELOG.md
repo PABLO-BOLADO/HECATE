@@ -17,8 +17,17 @@ asks for, whether it is a Jetson, its memory, the tools to build the engine), th
 binary and its first run there, the copy of the model, the build of the engine in the
 background, `check`, `up` until the cell generates, its state, its logs, stopping it. The
 token of the tissue travels on the standard input of ssh and is kept on the board in a file
-only its user reads; it is never an argument of a command. **Not run against a board**: the
-steps that look and copy were rehearsed against a stand-in for ssh, the rest only read.
+only its user reads; the node there takes it from its environment and curl from a file, so
+it is never an argument of a command. **Not run against a board**: the steps that look and
+copy were rehearsed against a stand-in for ssh, the rest only read.
+
+The script was put to an outside model, blind, before anybody ran it. What it found and is
+corrected: `pgrep` matched its own command line, so the build of the engine would never have
+started; a cell started over ssh kept the session's input and could hang it; the token *was*
+among the arguments of the node and of curl, whatever the comment said; what is run on the
+board now travels on the standard input of a shell there instead of being quoted into an
+argument; an address or options that carry a command are refused; and `look` now asks whether
+the board reaches the laptop before gigabytes are copied.
 
 ### Tried and not built: a second look that ends in a verdict
 
