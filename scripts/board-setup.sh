@@ -261,13 +261,20 @@ step_model() {
         exit 2
     fi
     checked_values
-    local name size there
+    local name size there sum sum_there
     name="$(basename "$MODEL")"
     size="$(wc -c < "$MODEL" | tr -d ' ')"
+    # The same bytes, not the same number of them: a copy cut and resumed, or a disk that
+    # wrote badly, keeps the size (asked for by an outside reviewer on 2026-11-25).
+    sum="$(sha256sum "$MODEL" | cut -c1-64)"
     there="$(on_board "(wc -c < $HOME_ON_BOARD/models/$name) 2>/dev/null | tr -d ' '" || true)"
     if [ "$size" = "$there" ]; then
-        good "the board already has $name ($size bytes)"
-        return 0
+        sum_there="$(on_board "sha256sum $HOME_ON_BOARD/models/$name | cut -c1-64" || true)"
+        if [ "$sum" = "$sum_there" ]; then
+            good "the board already has $name ($size bytes, the same digest)"
+            return 0
+        fi
+        note "the board has a $name of the same size and another digest: it is copied again"
     fi
     say "copying $name ($(du -h "$MODEL" | cut -f1)): minutes on a wireless network"
     on_board "mkdir -p $HOME_ON_BOARD/models"
@@ -275,6 +282,8 @@ step_model() {
     on_board "mv $HOME_ON_BOARD/models/$name.part $HOME_ON_BOARD/models/$name"
     there="$(on_board "wc -c < $HOME_ON_BOARD/models/$name | tr -d ' '")"
     if [ "$size" != "$there" ]; then bad "the file on the board has $there bytes and the one sent has $size"; return 1; fi
+    sum_there="$(on_board "sha256sum $HOME_ON_BOARD/models/$name | cut -c1-64" || true)"
+    if [ "$sum" != "$sum_there" ]; then bad "the file on the board does not have the digest of the one sent"; return 1; fi
     good "copied: $name"
     local others
     others="$(on_board "ls $HOME_ON_BOARD/models/*.gguf | wc -l")"
