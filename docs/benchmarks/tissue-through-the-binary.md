@@ -3278,6 +3278,15 @@ tests, not by this run: the models of this laptop keep their names in all three 
 pass is not the interstice: this decides who is asked and whose agreement counts, not which
 of two answers that differ is right.
 
+**Stopped on 2026-11-25 during the third run, at the holder's request** (he needed the
+machine). The first two runs had ended and were read: 4.12.0, 122 right of 160, 1 454 s,
+4,08 generations a task; the change, 130 right, 2 215 s, 3,56 generations a task; 12 tasks
+right only with the change and 4 only without (sign test, p = 0,077). They are stored as
+`examples/tissue-runs/nine-cells-bank-18-{old,voice}.json`. **Nothing is decided on two runs
+of three**: the second run of 4.12.0 is owed, on the same bank, and the section of the
+result is written when it has run. That the first two were seen before the third is said
+here so that it is known.
+
 ### 23.27 What two outside auditors found before the second machine
 
 On 2026-11-25 the holder asked for a deep audit by two outside models, each alone and blind
