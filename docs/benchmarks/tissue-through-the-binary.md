@@ -3208,3 +3208,135 @@ the runs were going; their answers were read together with the result, not befor
 **What this does not show.** What 23.24 said a pass would not show, unchanged. And the fault
 of 23.17 is not repaired by any of it: this tissue answers with one answer in hand on 114 of
 160 tasks, sooner. A second family that comes in time is still what it lacks.
+
+### 23.26 A voice is what a cell was seen to do, not what its model is called: written before it is asked
+
+**What the holder said, and what the code did.** The tissue has to be agnostic of what its
+cells are. It was not: `family()` read the letters a model's name starts with, and cells whose
+names start alike were one voice — one of them was asked and the others held, and their
+agreement counted once. `qwen2.5-3b`, `qwen2.5-coder-1.5b` and `qwen2-vl-2b` were one voice
+because of five letters. That is why 23.25's tissue answered with one answer in hand on 114
+tasks of 160: three of its cells were held behind the fourth for their name.
+
+**What the name was worth, looked at on answers already stored** (57 runs under
+`examples/tissue-runs/`; a look at stored answers, not a measurement of the product): pairs
+of cells whose names start alike gave the same answer on 253 of the 2 319 tasks both
+answered (11 %); pairs whose names do not, on 2 056 of 5 278 (39 %). The name did not say who
+answers like whom.
+
+**The change.** No name is read. Three things are decided from what was seen instead, on the
+tasks a caller sent with the right answer (the teaching every measurement here starts with):
+
+- **One voice.** Cells that serve the same model are one voice: they are the same weights.
+  So are two models seen to make the same mistakes: of the tasks both got wrong, eight at
+  least, they wrote the same wrong answer in half or more. Two cells nothing is known of are
+  two voices, and both are asked.
+- **Adds nothing.** A cell is held —not left out— behind a cell with a better record that is
+  asked anyway when, where that cell was wrong, on eight tasks at least, it was right in
+  fewer than one of eight. It is still the first called when the cells cannot settle it,
+  when one doubts, or when one fails. A specialist of the niche asked is never held so.
+- **A specialist found poor.** A specialist was left alone with its niche once ten of its
+  answers there had been checked, whatever they were. It is now left alone only while no
+  other cell has a record clearly better than its own (0,10).
+
+The node keeps what it saw of each pair of models beside what it checked of each cell, in the
+same file, publishes it under `/health` (`tissue.composition.seen_together`) and takes it
+from the other nodes as it takes their records. The catalogue names each cell's `voice`.
+
+**In the same binary, and not told apart by this run** (each has a test of its own): a round
+in which a cell wrote that it does not know is not ended early on that; an engine whose slots
+can be read is not started again for generations left unanswered, only for a slot that stops;
+what the tissue learnt is written by one writer at a time.
+
+**What it costs, said first.** A tissue that has been taught nothing asks every general cell
+of a different model: there is nothing to tell them apart by. A test that counted on names
+to keep three cells quiet now sees thirty-one requests where it saw eleven. The measurement
+below is of a tissue that was taught, as every measurement of this report is.
+
+**What is run.** The laptop's nine cells, bank 18 never asked
+(`examples/bank-verifiable-test-18.json`, seed 20270107, the first 20 of each family, 160
+tasks), three times, each started from nothing and taught the same development tasks: the
+binary of 4.12.0; the binary of this change; the binary of 4.12.0 again.
+
+**What is predicted, and what refutes it.**
+
+1. **It is not below either run of 4.12.0**: sign test over the tasks answered differently,
+   two-sided, p < 0,05. Refuted if it is below.
+2. **It does not ask more** (the vision's point 12): its generations a task are at most 1,15
+   times the mean of the two runs of 4.12.0. Refuted above.
+3. **Not predicted, reported**: whether it is above; the voices and the cells held as adding
+   nothing, read from `/health` after the teaching; how many tasks were answered with one
+   answer in hand; the seconds; and the tasks gained and lost against each run.
+
+**Which is kept.** The change if 1 and 2 hold. If 1 fails it is not released. If only 2
+fails it is not released as it is: the numbers that hold a cell (eight tasks, one in eight)
+are looked at again on the teaching, never on bank 18. In neither case is the reading of the
+name put back without the holder's word: he asked for it to go.
+
+**What a pass would not show.** One machine, one bank. That no name is read is shown by
+tests, not by this run: the models of this laptop keep their names in all three runs. And a
+pass is not the interstice: this decides who is asked and whose agreement counts, not which
+of two answers that differ is right.
+
+### 23.27 What two outside auditors found before the second machine
+
+On 2026-11-25 the holder asked for a deep audit by two outside models, each alone and blind
+—not told what the project thinks of itself—, before a second machine is joined: what is
+still a bottleneck, and where the work has left the vision. Each was given the vision and
+three bundles, one a pass: the code that decides (`tissue.rs`, `tissue_path.rs`), the code of
+a node (`up.rs`, forwarding, gossip, the HTTP client), and the status file with the changelog
+and the recent sections of this report. Six answers. What follows is what they said, what was
+checked against the code, and what was done. Their text is not in the repository.
+
+**Where both said the same, and it was true.**
+
+| what | checked | done |
+| --- | --- | --- |
+| Independence and duplication are decided by the model's **name** (`family`); it should be error correlation seen on checked answers | true; it is also what the holder had just said | 23.26 |
+| A specialist is "proven" by ten checked answers of any correctness and then silences every other cell | true (`measured_in`) | 23.26 |
+| The late cell is asked in every round and its answer thrown away: against point 12 | true (23.25 says so) | **not done**: both also said to stop changing the wait before the board, which is its control (23.18) |
+| The count of unanswered generations is the process's and would start a slow board's engine again and again | true for an engine without slots | an engine read by its slots is judged by them only |
+| 4.12.0 was released with a fix the measured binary did not have | true, and said in 23.25 | what is released after 23.26 is built from the sources that were measured, with the number of the version changed and nothing else |
+| Nothing has run on ARM64 or Linux; the scripts for the board have not met a board | true | only the board can |
+| Prompts and answers cross the network in clear unless TLS is asked for; the token crosses with them | true | **not done**: TLS by default was planned after the day of the board and stays there; the day is on the holder's own network, and that is said |
+| Plain connections between nodes are opened and closed for every request | true (`Connection: close`; only TLS is kept) | **not done**, same reason |
+| The vision's point 14: superiority by sum shows, by interstice nothing does | true: every run of this report | open; it is the question |
+
+**Where one said it, and it was true.**
+
+- Two cells that both write "unknown" agree, and the wait ended on them with a cell that knew
+  still to answer. True. Fixed (23.26).
+- Two requests that teach the tissue at once write the same file beside the memory. True.
+  Fixed.
+- `same_answer` takes "4 cats" and "4 dogs" for the same answer, and reads `1,000` as 1.
+  True of the rule as written; the banks of this report have one number an answer. **Not
+  done**: it changes every figure here and is a block of its own.
+- The round of doubt can ask again a cell already called. Not checked.
+- `board-setup.sh stop` stops every `hecate-node` and `llama-server` of the board's user.
+  True, and written in the script: the board is taken to carry one cell.
+- On Linux a cell started with `up --cells` leaves its engines behind when stopped: only the
+  child is stopped there. True. **Not done**: the board runs one cell with `up`.
+
+**Where they were wrong.**
+
+- "Forwarded requests carry no token": they do. The client of peers is given the token when
+  the node starts (`par::configurar`), which is outside what they were shown.
+- "`--no-guard` opens the node": it turns off the watch of the host's load, not a check of
+  who asks.
+- "On two machines a slow, strong board is late against the fast cell": a cell is late
+  against the tissue's patience, not against the fastest cell (23.25).
+
+**What they said of the drift, in their words shortened.** Recent work went into the wait
+for a late cell on a tissue of one family, and into scripts and reviews for a board that is
+not there, while what the vision asks and nothing measures stood still: superiority (14),
+roles shown to be useful (8), a remote API as a cell through the binary (9), federated
+adapters improving answers (13), the streaming of the tissue's answer (15). One of them: "do
+not spend more runs on this machine tuning the wait; only the board can answer that". That
+is taken: after 23.26 nothing more is changed in how long a round is held until the board
+has run 23.18.
+
+**The sixteen points, as both read them from the evidence.** Neither called any point done
+beyond one machine. Both called 3 and 14 contradicted as results today (the tissue is level
+with its best cell, not above it), 12 contradicted by the late cell, 10 not established
+(not failing to find a loss is not showing there is none), and 1, 6, 7, 16 not done until a
+second machine runs. This report agrees with all of it.

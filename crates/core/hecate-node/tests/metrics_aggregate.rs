@@ -226,9 +226,12 @@ fn el_agregado_compone_lo_de_dos_pares_vivos_y_marca_el_muerto() {
     let total = agregado["summary"]["total_requests"]
         .as_u64()
         .expect("el resumen suma peticiones");
-    // Cabeza 10 + par-uno 1 + par-dos 0. El muerto no suma porque no se pudo leer.
+    // Cabeza 10 + par-uno 11 + par-dos 10: nothing has been seen of these cells, so each is a
+    // voice of its own and the tissue asks the two that are alive every one of the ten
+    // questions (their names start alike, and that is not read). El muerto no suma porque no
+    // se pudo leer.
     assert_eq!(
-        total, 11,
+        total, 31,
         "el resumen tiene que sumar a los pares vivos y sólo a ellos: {agregado}"
     );
     assert_eq!(

@@ -114,6 +114,15 @@ pub struct Cell {
     /// with a question of its niche only when this holds: a niche that is declared and was never
     /// checked is a claim, and a question may have been taken for that niche by mistake.
     pub proven: bool,
+    /// The voice the cell speaks with when answers are counted ([`voice`]): cells of one voice
+    /// are one opinion. It is given by whoever has seen the cells answer
+    /// ([`voices_by_what_was_seen`]); empty, the cell is a voice of its own with every cell
+    /// that serves the same model.
+    pub voice: String,
+    /// Whether the cell has been seen to add nothing to a cell that is asked anyway
+    /// ([`adds_nothing`]). It is then held, not left out: it is the first called when the cell
+    /// that answered doubts, when the cells cannot settle it, or when one fails.
+    pub shadowed: bool,
 }
 
 /// The kind of input every cell reads.
@@ -501,7 +510,7 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
         for index in active {
             let cell = &cells[index];
             let in_niche = in_its_niche(index);
-            let kin = family(&cell.model);
+            let kin = voice(cell).to_owned();
             if in_niche {
                 // A specialist of the niche is always asked a question of its niche.
                 if !cell.proven {
@@ -517,7 +526,7 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
                 // Declaring a niche does not silence a sibling that is clearly better, until
                 // the specialist has proven itself: both are asked, and they are one voice.
                 needed.push(index);
-            } else if covered_by_specialist || families.contains(&kin) {
+            } else if covered_by_specialist || families.contains(&kin) || cell.shadowed {
                 held.push(index);
             } else {
                 families.push(kin);
@@ -578,9 +587,9 @@ pub fn keep_the_conversation(
         };
         let kin: Vec<usize> = std::iter::once(asked)
             .chain(recruitment.held.iter().copied().filter(|index| {
-                cells.get(*index).is_some_and(|other| {
-                    other.role == cell.role && family(&other.model) == family(&cell.model)
-                })
+                cells
+                    .get(*index)
+                    .is_some_and(|other| other.role == cell.role && voice(other) == voice(cell))
             }))
             .collect();
         if kin.len() < 2 {
@@ -841,24 +850,168 @@ pub fn agreement_by_this_rule(proposals: &[Proposal]) -> Agreement {
     }
 }
 
-/// The family a model belongs to, from its name: the letters it starts with, lower case.
+/// The voice a cell speaks with when answers are counted.
 ///
-/// `qwen2.5-3b` and `qwen2.5-coder-1.5b` are both `qwen`; `llama-3.2-3b` is `llama`. It is a
-/// reading of the name and nothing more, and it errs on the safe side: two models with different
-/// names from one lineage may be counted as two families, never the other way round for the
-/// names in use.
+/// # Why it is not read from the name
+///
+/// It was: the letters a model's name starts with were its "family", and cells of one family
+/// were one voice. A tissue is agnostic of what its cells are called. Looked at on the answers
+/// of 57 stored runs, cells whose names start alike gave the same answer in 11 % of the tasks
+/// both answered, and cells whose names do not in 39 %: the name said nothing of who answers
+/// like whom. A voice is now what was **seen**: cells that serve the same model are one voice,
+/// because they are the same weights, and so are cells seen to make the same mistakes
+/// ([`voices_by_what_was_seen`]). Two cells nothing is known of are two voices.
 #[must_use]
-pub fn family(model: &str) -> String {
-    let letters: String = model
-        .chars()
-        .take_while(char::is_ascii_alphabetic)
-        .collect::<String>()
-        .to_lowercase();
-    if letters.is_empty() {
-        model.to_lowercase()
+pub fn voice(cell: &Cell) -> &str {
+    if cell.voice.is_empty() {
+        &cell.model
     } else {
-        letters
+        &cell.voice
     }
+}
+
+/// What two cells did on the tasks both answered and somebody checked, seen from the first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SeenTogether {
+    /// Tasks both answered on which the first was wrong.
+    pub first_wrong: u32,
+    /// Of those, the ones the second got right.
+    pub second_right: u32,
+    /// Of those, the ones on which the second gave the same answer as the first.
+    pub same_mistake: u32,
+}
+
+/// What was seen of pairs of models, by the first and the second.
+pub type SeenOfPairs = BTreeMap<(String, String), SeenTogether>;
+
+/// Tasks a pair of cells must have been seen on before anything is said of the pair.
+pub const SEEN_TOGETHER_NEEDED: u32 = 8;
+
+impl SeenTogether {
+    /// Counts one task both cells answered, on which the first was wrong.
+    pub fn record(&mut self, second_was_right: bool, same_answer: bool) {
+        self.first_wrong = self.first_wrong.saturating_add(1);
+        if second_was_right {
+            self.second_right = self.second_right.saturating_add(1);
+        } else if same_answer {
+            self.same_mistake = self.same_mistake.saturating_add(1);
+        }
+    }
+
+    /// Whether the two make the same mistakes: of the tasks both got wrong, enough of them,
+    /// they wrote the same wrong answer in at least half. Their agreement is then one opinion
+    /// said twice. It reads the same from either cell of the pair.
+    #[must_use]
+    pub fn same_mistakes(self) -> bool {
+        let both_wrong = self.first_wrong.saturating_sub(self.second_right);
+        both_wrong >= SEEN_TOGETHER_NEEDED && self.same_mistake.saturating_mul(2) >= both_wrong
+    }
+
+    /// Whether the second adds nothing to the first: where the first was wrong, on enough
+    /// tasks, the second was right in fewer than one of eight.
+    #[must_use]
+    pub fn adds_nothing(self) -> bool {
+        self.first_wrong >= SEEN_TOGETHER_NEEDED
+            && self.second_right.saturating_mul(8) < self.first_wrong
+    }
+}
+
+/// The voice of each of `models`, in their order, from what was seen of them.
+///
+/// Cells that serve the same model are one voice. So are two models seen to make the same
+/// mistakes ([`SeenTogether::same_mistakes`]), and whatever is one voice with either of them.
+/// The voice is named after the first of its models in the order of their names, so that every
+/// node that has seen the same gives it the same name.
+#[must_use]
+pub fn voices_by_what_was_seen(models: &[&str], seen: &SeenOfPairs) -> Vec<String> {
+    let mut voice_of: Vec<usize> = (0..models.len()).collect();
+    for first in 0..models.len() {
+        for second in (first + 1)..models.len() {
+            let alike = models[first] == models[second]
+                || seen
+                    .get(&(models[first].to_owned(), models[second].to_owned()))
+                    .is_some_and(|pair| pair.same_mistakes());
+            if alike {
+                let (kept, gone) = (voice_of[first], voice_of[second]);
+                for slot in &mut voice_of {
+                    if *slot == gone {
+                        *slot = kept;
+                    }
+                }
+            }
+        }
+    }
+    (0..models.len())
+        .map(|index| {
+            (0..models.len())
+                .filter(|other| voice_of[*other] == voice_of[index])
+                .map(|other| models[other])
+                .min()
+                .unwrap_or(models[index])
+                .to_owned()
+        })
+        .collect()
+}
+
+/// Which of `cells` have been seen to add nothing to a better cell that is asked anyway.
+///
+/// A cell is shadowed by another when the other has the better record, can take the task, is
+/// asked for it whatever happens —multipotential, or a specialist of the niche— and, where it
+/// was wrong, the cell was right in fewer than one of eight ([`SeenTogether::adds_nothing`]).
+/// A specialist of the niche is never shadowed: its niche is declared. A cell without a
+/// record shadows nobody and is shadowed by nobody: not knowing is a reason to ask.
+#[must_use]
+pub fn shadowed(cells: &[Cell], niche: Option<&str>, seen: &SeenOfPairs) -> Vec<bool> {
+    let in_niche = |cell: &Cell| matches!((&cell.role, niche), (CellRole::Specialist(own), Some(wanted)) if own == wanted);
+    let mut order: Vec<usize> = (0..cells.len()).collect();
+    order.sort_by_key(|index| standing(&cells[*index], niche));
+    let mut hidden = vec![false; cells.len()];
+    for (place, index) in order.iter().enumerate() {
+        let cell = &cells[*index];
+        let Some(own) = cell.competence else {
+            continue;
+        };
+        if in_niche(cell) {
+            continue;
+        }
+        hidden[*index] = order[..place].iter().any(|better| {
+            let other = &cells[*better];
+            !hidden[*better]
+                && other.unable.is_none()
+                && (other.role == CellRole::Multipotential || in_niche(other))
+                && other.competence.is_some_and(|record| record >= own)
+                && seen
+                    .get(&(other.model.clone(), cell.model.clone()))
+                    .is_some_and(|pair| pair.adds_nothing())
+        });
+    }
+    hidden
+}
+
+/// Which of `cells` are still proven in the niche once the other cells are looked at.
+///
+/// A specialist was proven by having enough of its answers to its niche checked, whatever
+/// they were: ten checked answers, all wrong, left it alone with its niche and held every
+/// other cell behind it. Two outside reviewers each found it in the code. A specialist is
+/// left alone with its niche only while no other cell that can take the task has a record
+/// clearly better than its own ([`CLEARLY_BETTER`]).
+#[must_use]
+pub fn still_proven(cells: &[Cell]) -> Vec<bool> {
+    cells
+        .iter()
+        .enumerate()
+        .map(|(index, cell)| {
+            cell.proven
+                && !cells.iter().enumerate().any(|(other, rival)| {
+                    other != index
+                        && rival.unable.is_none()
+                        && matches!(
+                            (cell.competence, rival.competence),
+                            (Some(own), Some(theirs)) if theirs > own + CLEARLY_BETTER
+                        )
+                })
+        })
+        .collect()
 }
 
 /// How many cells of a tissue must have a record before a cell without one is on probation.
@@ -888,7 +1041,7 @@ pub fn independent_support(cells: &[Cell], proposals: &[Proposal], group: &[usiz
         .filter_map(|position| proposals.get(*position))
         .filter_map(|proposal| cells.get(proposal.cell))
         .filter(|cell| cell.competence.is_some() || measured < PROBATION_NEEDS_MEASURED)
-        .map(|cell| family(&cell.model))
+        .map(|cell| voice(cell).to_owned())
         .collect();
     families.sort();
     families.dedup();
@@ -984,7 +1137,7 @@ pub fn voices_among(cells: &[Cell], indices: &[usize]) -> usize {
     let mut families: Vec<String> = indices
         .iter()
         .filter_map(|index| cells.get(*index))
-        .map(|cell| family(&cell.model))
+        .map(|cell| voice(cell).to_owned())
         .collect();
     families.sort();
     families.dedup();
@@ -998,14 +1151,14 @@ pub fn one_of_each_unheard_family(cells: &[Cell], left: &[usize], heard: &[usize
     let mut families: Vec<String> = heard
         .iter()
         .filter_map(|index| cells.get(*index))
-        .map(|cell| family(&cell.model))
+        .map(|cell| voice(cell).to_owned())
         .collect();
     let mut chosen = Vec::new();
     for index in left {
         let Some(cell) = cells.get(*index) else {
             continue;
         };
-        let kin = family(&cell.model);
+        let kin = voice(cell).to_owned();
         if !families.contains(&kin) {
             families.push(kin);
             chosen.push(*index);
@@ -1119,7 +1272,7 @@ pub(crate) fn judge_by_the_kernel(
         .iter()
         .map(|proposal| {
             let cell = cells.get(proposal.cell);
-            let kin = cell.map(|cell| family(&cell.model)).unwrap_or_default();
+            let kin = cell.map(|cell| voice(cell).to_owned()).unwrap_or_default();
             let number = families
                 .iter()
                 .position(|known| *known == kin)
@@ -1614,8 +1767,8 @@ pub fn choose(cells: &[Cell], proposals: &[Proposal], groups: &[Vec<usize>]) -> 
             else {
                 continue;
             };
-            let voice = by_family.entry(family(&cell.model)).or_insert(0.0);
-            *voice = voice.max(competence(*position));
+            let heard = by_family.entry(voice(cell).to_owned()).or_insert(0.0);
+            *heard = heard.max(competence(*position));
         }
         by_family.values().sum()
     };
@@ -1665,6 +1818,16 @@ mod tests {
 
     use super::*;
 
+    /// The voice these tests give a cell: the letters its model's name starts with. It is how
+    /// the tests say which cells are one voice, and nothing outside the tests reads a name.
+    fn voice_in_tests(model: &str) -> String {
+        model
+            .chars()
+            .take_while(char::is_ascii_alphabetic)
+            .collect::<String>()
+            .to_lowercase()
+    }
+
     fn cell(node: &str, role: CellRole, competence: Option<f32>) -> Cell {
         Cell {
             node: node.to_owned(),
@@ -1674,6 +1837,8 @@ mod tests {
             competence,
             unable: None,
             proven: false,
+            voice: "model".to_owned(),
+            shadowed: false,
         }
     }
 
@@ -1688,6 +1853,7 @@ mod tests {
     fn of_model(node: &str, model: &str, role: CellRole) -> Cell {
         Cell {
             model: model.to_owned(),
+            voice: voice_in_tests(model),
             ..cell(node, role, None)
         }
     }
@@ -2109,6 +2275,8 @@ mod tests {
             competence: None,
             unable: None,
             proven: false,
+            voice: voice_in_tests(model),
+            shadowed: false,
         }
     }
 
@@ -2613,17 +2781,193 @@ mod tests {
         assert!(!reads_all(&eyes, &["audio"]));
     }
 
+    /// What was seen of a pair, the same from both sides: `both_wrong` tasks both got wrong,
+    /// `same` of them with the same wrong answer, and each right `covers` times where the
+    /// other was wrong.
+    fn seen_of(pairs: &[(&str, &str, u32, u32, u32)]) -> SeenOfPairs {
+        let mut seen = SeenOfPairs::new();
+        for (first, second, both_wrong, same, covers) in pairs {
+            let pair = SeenTogether {
+                first_wrong: both_wrong + covers,
+                second_right: *covers,
+                same_mistake: *same,
+            };
+            seen.insert(((*first).to_owned(), (*second).to_owned()), pair);
+            seen.insert(((*second).to_owned(), (*first).to_owned()), pair);
+        }
+        seen
+    }
+
     #[test]
-    fn the_family_is_read_from_the_name() {
-        assert_eq!(family("qwen2.5-3b"), "qwen");
-        assert_eq!(family("Qwen2.5-Coder-1.5B"), "qwen");
-        assert_eq!(family("llama-3.2-3b"), "llama");
-        assert_eq!(family("granite-3.0-3b-a800m"), "granite");
+    fn a_voice_is_what_was_seen_and_not_what_the_model_is_called() {
+        // Two models whose names start alike, and nothing seen of them: two voices.
+        let models = ["qwen2.5-3b", "qwen2.5-coder-1.5b", "llama-3.2-3b"];
         assert_eq!(
-            family("3b-model"),
-            "3b-model",
-            "no letters to read: the name itself"
+            voices_by_what_was_seen(&models, &SeenOfPairs::new()),
+            models.map(str::to_owned).to_vec(),
+            "READ FROM THE NAME: nothing was seen of these cells"
         );
+        // Cells that serve the same model are the same weights: one voice.
+        assert_eq!(
+            voices_by_what_was_seen(&["m", "m", "n"], &SeenOfPairs::new()),
+            ["m", "m", "n"]
+        );
+        // Two models with nothing in common in their names, seen to write the same wrong
+        // answer in 6 of the 10 tasks both got wrong: one voice, named after the first.
+        let seen = seen_of(&[("zeta", "alpha", 10, 6, 0), ("zeta", "omega", 10, 1, 0)]);
+        assert_eq!(
+            voices_by_what_was_seen(&["zeta", "alpha", "omega"], &seen),
+            ["alpha", "alpha", "omega"]
+        );
+        // Too few tasks say nothing, and neither do mistakes that differ.
+        let few = seen_of(&[("a", "b", 7, 7, 0), ("a", "c", 20, 9, 0)]);
+        assert_eq!(
+            voices_by_what_was_seen(&["a", "b", "c"], &few),
+            ["a", "b", "c"]
+        );
+        // One voice with either is one voice with both.
+        let chain = seen_of(&[("a", "b", 8, 8, 0), ("b", "c", 8, 4, 0)]);
+        assert_eq!(
+            voices_by_what_was_seen(&["a", "b", "c"], &chain),
+            ["a", "a", "a"]
+        );
+    }
+
+    #[test]
+    fn the_decisions_do_not_change_when_the_models_are_renamed() {
+        // The same three cells under two sets of names: by the old reading the first set had
+        // two cells of one family and the second none. With nothing seen, both are three
+        // voices, and two of them that agree settle it in both.
+        for models in [["qwen-a", "qwen-b", "llama"], ["x1", "y2", "z3"]] {
+            let voices = voices_by_what_was_seen(&models, &SeenOfPairs::new());
+            let cells: Vec<Cell> = models
+                .iter()
+                .zip(voices)
+                .map(|(model, voice)| Cell {
+                    voice,
+                    competence: Some(0.7),
+                    ..named(model, model)
+                })
+                .collect();
+            let proposals = [proposal(0, "15"), proposal(1, "15"), proposal(2, "12")];
+            let Agreement::Divided(groups) = agreement(&proposals) else {
+                panic!("two different answers");
+            };
+            assert_eq!(settled(&cells, &proposals, &groups), Some(0), "{models:?}");
+            assert_eq!(
+                recruit(&cells, None, &RecruitPolicy::default())
+                    .proposers
+                    .len(),
+                3,
+                "{models:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_specialist_checked_and_found_poor_is_not_left_alone_with_its_niche() {
+        let with = |node: &str, role: CellRole, competence: f32, proven: bool| Cell {
+            competence: Some(competence),
+            proven,
+            role,
+            voice: node.to_owned(),
+            ..named(node, node)
+        };
+        let code = || CellRole::Specialist("code".to_owned());
+        // Checked ten times in its niche and right twice; a generalist is right eight in ten.
+        let mut cells = vec![
+            with("coder", code(), 0.2, true),
+            with("general", CellRole::Multipotential, 0.8, false),
+        ];
+        let proven = still_proven(&cells);
+        assert_eq!(proven, [false, false]);
+        for (cell, proven) in cells.iter_mut().zip(proven) {
+            cell.proven = proven;
+        }
+        let recruited = recruit(&cells, Some("code"), &RecruitPolicy::default());
+        assert_eq!(
+            recruited.proposers.len(),
+            2,
+            "LEFT ALONE: a specialist found poor answered its niche by itself: {recruited:?}"
+        );
+        // One as good as the others, or better, still answers alone.
+        let cells = [
+            with("coder", code(), 0.75, true),
+            with("general", CellRole::Multipotential, 0.8, false),
+        ];
+        assert_eq!(still_proven(&cells), [true, false]);
+        assert_eq!(
+            recruit(&cells, Some("code"), &RecruitPolicy::default()).proposers,
+            vec![0]
+        );
+    }
+
+    #[test]
+    fn a_cell_seen_to_add_nothing_to_a_better_one_is_held_and_not_left_out() {
+        let with = |competence: f32, model: &str| Cell {
+            competence: Some(competence),
+            voice: model.to_owned(),
+            ..named(model, model)
+        };
+        let mut cells = vec![with(0.8, "strong"), with(0.3, "weak"), with(0.7, "other")];
+        // Where `strong` was wrong, 16 times, `weak` was right once and `other` six times.
+        let mut seen = SeenOfPairs::new();
+        seen.insert(
+            ("strong".to_owned(), "weak".to_owned()),
+            SeenTogether {
+                first_wrong: 16,
+                second_right: 1,
+                same_mistake: 2,
+            },
+        );
+        seen.insert(
+            ("strong".to_owned(), "other".to_owned()),
+            SeenTogether {
+                first_wrong: 16,
+                second_right: 6,
+                same_mistake: 1,
+            },
+        );
+        // And where `weak` was wrong `strong` was nearly always right: that hides nobody.
+        seen.insert(
+            ("weak".to_owned(), "strong".to_owned()),
+            SeenTogether {
+                first_wrong: 40,
+                second_right: 30,
+                same_mistake: 2,
+            },
+        );
+        let hidden = shadowed(&cells, None, &seen);
+        assert_eq!(hidden, [false, true, false]);
+        for (cell, hidden) in cells.iter_mut().zip(&hidden) {
+            cell.shadowed = *hidden;
+        }
+        let recruited = recruit(&cells, None, &RecruitPolicy::default());
+        assert_eq!(recruited.proposers, vec![0, 2]);
+        assert_eq!(
+            recruited.held,
+            vec![1],
+            "held: it is called if they cannot settle it"
+        );
+        assert_eq!(recruited.excluded, vec![]);
+
+        // Too few tasks hide nobody; a cell without a record is never hidden; and a specialist
+        // of the niche that is asked is not hidden in its niche.
+        let mut few = seen.clone();
+        few.insert(
+            ("strong".to_owned(), "weak".to_owned()),
+            SeenTogether {
+                first_wrong: 7,
+                second_right: 0,
+                same_mistake: 0,
+            },
+        );
+        assert_eq!(shadowed(&cells, None, &few), [false, false, false]);
+        cells[1].competence = None;
+        assert_eq!(shadowed(&cells, None, &seen), [false, false, false]);
+        cells[1].competence = Some(0.3);
+        cells[1].role = CellRole::Specialist("code".to_owned());
+        assert_eq!(shadowed(&cells, Some("code"), &seen), [false, false, false]);
     }
 
     #[test]

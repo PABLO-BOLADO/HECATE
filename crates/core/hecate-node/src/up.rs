@@ -1097,9 +1097,15 @@ fn watch_the_engine(
                 // An engine started without the slots route: it is not watched by them.
                 Some(_) => EngineLook::Unreadable,
             };
+            // An engine whose slots can be read is judged by them: it is stalled when a slot
+            // stops getting anywhere, and one that is slow and still writing is left alone. Two
+            // outside reviewers said it of a board slower than the caller's limit: counted by
+            // unanswered generations it would be started again and again while it worked.
+            let read_by_its_slots = matches!(seen, EngineLook::Working(_));
             let stalled = watch.look(seen, Instant::now());
-            // An engine that answers its door and returns no generation: the node says so.
-            let deaf = engine_is_deaf();
+            // An engine that answers its door, shows no slots and returns no generation: the
+            // node says so.
+            let deaf = engine_is_deaf() && !read_by_its_slots;
             if exited.is_none() && !stalled && !deaf {
                 continue;
             }

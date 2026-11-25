@@ -494,10 +494,10 @@ async fn a_bad_role_or_mode_stops_the_node_at_start() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn two_families_that_agree_settle_it_and_two_cells_of_one_family_do_not() {
+async fn two_voices_that_agree_settle_it_and_two_cells_seen_to_err_alike_do_not() {
     // The local cell (`model-a`) always says something else. What changes between the two
-    // tissues is only **who** the two agreeing cells are.
-    let ask = |seeds: Vec<String>| async move {
+    // tissues is only **what has been seen** of the two agreeing cells: no name is read.
+    let ask = |seeds: Vec<String>, taught: usize| async move {
         let mut banderas = vec!["--tissue".to_owned(), "synthesize".to_owned()];
         for seed in seeds {
             banderas.push("--ingress-seed".to_owned());
@@ -505,6 +505,17 @@ async fn two_families_that_agree_settle_it_and_two_cells_of_one_family_do_not() 
         }
         let referencias: Vec<&str> = banderas.iter().map(String::as_str).collect();
         let nodo = arrancar("cell-a", "model-a", &referencias, &[]).await;
+        // What the caller knows to be right is seven: the two cells are wrong, alike.
+        for _ in 0..taught {
+            let (estado, valor) = completar(
+                nodo.ingress,
+                &serde_json::json!({ "prompt": "How many?", "referencia": "7" }),
+                PLAZO,
+            )
+            .await
+            .expect("the tissue answers");
+            assert_eq!(estado, 200, "{valor}");
+        }
         let (estado, valor) = completar(
             nodo.ingress,
             &serde_json::json!({ "prompt": "How many?" }),
@@ -516,13 +527,17 @@ async fn two_families_that_agree_settle_it_and_two_cells_of_one_family_do_not() 
         valor
     };
 
-    // Two families behind "42": settled, and no synthesis is paid for.
+    // Two cells nothing is known of behind "42": two voices. Settled, and no synthesis is
+    // paid for. Their names start alike, which once made them one voice: it is not read.
     let llama = servidor_falso_que_contesta("b", false, "It is 42.".to_owned()).await;
     let granite = servidor_falso_que_contesta("c", false, "42".to_owned()).await;
-    let valor = ask(vec![
-        format!("b=http://{},llama-3.2-3b", llama.direccion),
-        format!("c=http://{},granite-3.0-3b", granite.direccion),
-    ])
+    let valor = ask(
+        vec![
+            format!("b=http://{},qwen2.5-3b", llama.direccion),
+            format!("c=http://{},qwen2.5-coder-1.5b", granite.direccion),
+        ],
+        0,
+    )
     .await;
     assert_eq!(
         valor["tissue"]["composition"],
@@ -539,21 +554,25 @@ async fn two_families_that_agree_settle_it_and_two_cells_of_one_family_do_not() 
         valor["text"]
             .as_str()
             .is_some_and(|texto| texto.contains("42")),
-        "the answer is the one two families gave: {valor}"
+        "the answer is the one two voices gave: {valor}"
     );
 
-    // The same two answers from two cells of ONE family: one voice said twice. Not settled.
+    // The same two answers from two cells seen to write the same wrong answer eight times,
+    // whose names have nothing in common: one voice said twice. Not settled.
     let qwen = servidor_falso_que_contesta("b", false, "It is 42.".to_owned()).await;
     let coder = servidor_falso_que_contesta("c", false, "42".to_owned()).await;
-    let valor = ask(vec![
-        format!("b=http://{},qwen2.5-3b", qwen.direccion),
-        format!("c=http://{},qwen2.5-coder-1.5b", coder.direccion),
-    ])
+    let valor = ask(
+        vec![
+            format!("b=http://{},llama-3.2-3b", qwen.direccion),
+            format!("c=http://{},granite-3.0-3b", coder.direccion),
+        ],
+        8,
+    )
     .await;
     assert_eq!(
         valor["tissue"]["composition"],
         serde_json::json!("synthesized"),
-        "ONE FAMILY COUNTED TWICE if this is `majority`: {valor}"
+        "ONE VOICE COUNTED TWICE if this is `majority`: {valor}"
     );
     assert_eq!(valor["tissue"]["generations"], serde_json::json!(4));
 }
@@ -667,9 +686,9 @@ async fn checked_answers_teach_the_tissue_which_cell_to_defer_to() {
         "{catalogo}"
     );
     assert_eq!(
-        celula("c")["family"],
-        serde_json::json!("qwen"),
-        "{catalogo}"
+        celula("c")["voice"],
+        serde_json::json!("qwen2.5-3b"),
+        "a voice of its own: nothing was seen that makes it one with another: {catalogo}"
     );
     assert_eq!(celula("c")["right"], serde_json::json!(10), "{catalogo}");
     assert_eq!(celula("b")["checked"], serde_json::json!(16), "{catalogo}");
@@ -1742,7 +1761,8 @@ async fn a_question_in_a_specialists_niche_is_answered_by_the_specialist_and_the
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn one_cell_of_each_family_proposes_and_the_kin_waits_until_they_disagree() {
+async fn one_cell_of_each_voice_proposes_and_the_kin_waits_until_they_disagree() {
+    // Two cells that serve the same model are the same weights: one voice.
     let big = servidor_falso_que_contesta("big", false, "12".to_owned()).await;
     let small = servidor_falso_que_contesta("small", false, "15".to_owned()).await;
     let other = servidor_falso_que_contesta("other", false, "15".to_owned()).await;
@@ -1758,7 +1778,7 @@ async fn one_cell_of_each_family_proposes_and_the_kin_waits_until_they_disagree(
             "--ingress-seed",
             &format!("big=http://{},llama-3.2-3b", big.direccion),
             "--ingress-seed",
-            &format!("small=http://{},llama-3.2-1b", small.direccion),
+            &format!("small=http://{},llama-3.2-3b", small.direccion),
             "--ingress-seed",
             &format!("other=http://{},qwen2.5-3b", other.direccion),
         ],
@@ -1801,7 +1821,7 @@ async fn one_cell_of_each_family_proposes_and_the_kin_waits_until_they_disagree(
             "--ingress-seed",
             &format!("same=http://{},llama-3.2-3b", same.direccion),
             "--ingress-seed",
-            &format!("kin=http://{},llama-3.2-1b", kin.direccion),
+            &format!("kin=http://{},llama-3.2-3b", kin.direccion),
             "--ingress-seed",
             &format!("agree=http://{},qwen2.5-3b", agree.direccion),
         ],
@@ -1825,7 +1845,7 @@ async fn one_cell_of_each_family_proposes_and_the_kin_waits_until_they_disagree(
     assert_eq!(
         asked(&same) + asked(&kin),
         1,
-        "DUPLICATED: two cells of one family were asked a question two families settled: {valor}"
+        "DUPLICATED: two cells of one voice were asked a question two voices settled: {valor}"
     );
 }
 

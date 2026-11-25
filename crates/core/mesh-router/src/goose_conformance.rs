@@ -197,6 +197,12 @@ pub fn run(rounds: u32) -> Conformance {
                 competence: (seeded.below(3) > 0).then_some(0.5),
                 unable: None,
                 proven: false,
+                // The letters the name starts with: how this test says which cells are one voice.
+                voice: model
+                    .chars()
+                    .take_while(char::is_ascii_alphabetic)
+                    .collect(),
+                shadowed: false,
             })
             .collect();
         let proposals: Vec<Proposal> = texts

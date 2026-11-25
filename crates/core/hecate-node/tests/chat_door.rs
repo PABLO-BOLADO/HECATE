@@ -66,7 +66,9 @@ async fn any_node_answers_for_the_tissue_and_for_a_model_on_another_cell() {
     assert_eq!(valor["hecate"]["served_by"], serde_json::json!("cell-a"));
     assert_eq!(valor["hecate"]["asked_for"], serde_json::json!("hecate"));
 
-    // 2 · a model that only the other cell serves, through the same door.
+    // 2 · a model that only the other cell serves, through the same door. The tissue asked
+    // that cell too in 1: nothing is known of the two cells, so they are two voices.
+    let before = par.cuerpos("/v1/completions").len();
     let (estado, texto) = chat(
         nodo.ingress,
         &serde_json::json!({
@@ -85,8 +87,8 @@ async fn any_node_answers_for_the_tissue_and_for_a_model_on_another_cell() {
     assert_eq!(valor["hecate"]["forwarded"], serde_json::json!(true));
     assert_eq!(
         par.cuerpos("/v1/completions").len(),
-        1,
-        "exactly one request reached the peer, and it was the second one"
+        before + 1,
+        "exactly one more request reached the peer for the model only it serves"
     );
 
     // 3 · what the tissue can be asked for.

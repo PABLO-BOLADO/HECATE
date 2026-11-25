@@ -171,6 +171,10 @@ pub struct TissueLedger {
     /// back serving another model is a cell nobody has checked, and it used to inherit the
     /// record of the model it replaced.
     pub checked: std::sync::Mutex<std::collections::BTreeMap<CellAndNiche, tissue::Checked>>,
+    /// What pairs of models did on the tasks both answered and somebody checked: which make
+    /// the same mistakes, and which is right where the other is wrong
+    /// ([`tissue::SeenTogether`]). It is what says which cells are one voice; no name does.
+    pub seen: std::sync::Mutex<tissue::SeenOfPairs>,
     /// Where what was checked is kept between runs (`--tissue-memory`). `None`: it is forgotten
     /// when the node stops.
     pub memory: Option<std::path::PathBuf>,
@@ -215,7 +219,7 @@ struct Known {
     /// The record of each cell that has one: an answer of a poor cell does not start the wait
     /// for a clearly better one ([`tissue::starts_the_wait`]).
     records: Vec<(usize, f32)>,
-    /// The family of the model of every cell, in the order of the cells.
+    /// The voice of every cell, in the order of the cells ([`tissue::voice`]).
     families: Vec<String>,
 }
 
@@ -229,7 +233,7 @@ fn known_of(cells: &[Cell]) -> Known {
             .collect(),
         families: cells
             .iter()
-            .map(|cell| tissue::family(&cell.model))
+            .map(|cell| tissue::voice(cell).to_owned())
             .collect(),
     }
 }
@@ -334,6 +338,19 @@ struct Memory {
     /// Version of this file's shape.
     version: u32,
     cells: Vec<Remembered>,
+    /// What was seen of pairs of models. A file written before this existed has none.
+    #[serde(default)]
+    pairs: Vec<RememberedPair>,
+}
+
+/// One row of what was seen of a pair of models ([`tissue::SeenTogether`]).
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+struct RememberedPair {
+    first: String,
+    second: String,
+    first_wrong: u32,
+    second_right: u32,
+    same_mistake: u32,
 }
 
 impl TissueLedger {
@@ -375,6 +392,7 @@ impl TissueLedger {
     /// file. A file that does not exist yet is an empty memory, not an error.
     pub fn remembering(memory: std::path::PathBuf) -> Result<Self, String> {
         let mut table = std::collections::BTreeMap::new();
+        let mut seen = tissue::SeenOfPairs::new();
         match std::fs::read_to_string(&memory) {
             Ok(text) => {
                 let stored: Memory = serde_json::from_str(&text)
@@ -388,12 +406,23 @@ impl TissueLedger {
                         },
                     );
                 }
+                for row in stored.pairs {
+                    seen.insert(
+                        (row.first, row.second),
+                        tissue::SeenTogether {
+                            first_wrong: row.first_wrong,
+                            second_right: row.second_right.min(row.first_wrong),
+                            same_mistake: row.same_mistake.min(row.first_wrong),
+                        },
+                    );
+                }
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
             Err(error) => return Err(format!("--tissue-memory {}: {error}", memory.display())),
         }
         Ok(Self {
             checked: std::sync::Mutex::new(table),
+            seen: std::sync::Mutex::new(seen),
             memory: Some(memory),
             ..Self::default()
         })
@@ -408,6 +437,13 @@ impl TissueLedger {
         let Some(path) = self.memory.as_ref() else {
             return;
         };
+        // One writer at a time, from reading what is known to renaming the file: two requests
+        // that taught the tissue at once wrote the same file beside it, and the older of the
+        // two could be the one renamed over.
+        static ONE_WRITER: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let _writing = ONE_WRITER
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let stored = Memory {
             version: 1,
             cells: self
@@ -421,6 +457,19 @@ impl TissueLedger {
                     niche: niche.clone(),
                     checked: counts.asked,
                     right: counts.right,
+                })
+                .collect(),
+            pairs: self
+                .seen
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .iter()
+                .map(|((first, second), pair)| RememberedPair {
+                    first: first.clone(),
+                    second: second.clone(),
+                    first_wrong: pair.first_wrong,
+                    second_right: pair.second_right,
+                    same_mistake: pair.same_mistake,
                 })
                 .collect(),
         };
@@ -540,6 +589,98 @@ impl TissueLedger {
                 .or_default()
                 .record(was_right);
         }
+    }
+
+    /// Counts one task two models both answered and somebody checked, on which `first` was
+    /// wrong: whether `second` was right there, and whether it wrote the same answer.
+    pub fn record_seen_together(
+        &self,
+        first: &str,
+        second: &str,
+        second_was_right: bool,
+        same_answer: bool,
+    ) {
+        self.seen
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry((first.to_owned(), second.to_owned()))
+            .or_default()
+            .record(second_was_right, same_answer);
+    }
+
+    /// What was seen of pairs of models, as it is published: one row a pair and a side.
+    #[must_use]
+    pub fn seen_to_json(&self) -> Value {
+        Value::Array(
+            self.seen
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .iter()
+                .map(|((first, second), pair)| {
+                    json!({
+                        "first": first,
+                        "second": second,
+                        "first_wrong": pair.first_wrong,
+                        "second_right": pair.second_right,
+                        "same_mistake": pair.same_mistake,
+                        "same_mistakes": pair.same_mistakes(),
+                        "second_adds_nothing": pair.adds_nothing(),
+                    })
+                })
+                .collect(),
+        )
+    }
+
+    /// Takes from another node what it has seen of pairs of models, where it has seen more:
+    /// the record with more tasks wins whole and nothing is added together, as in
+    /// [`Self::adopt`]. Returns how many rows were taken.
+    pub fn adopt_seen(&self, rows: &Value) -> usize {
+        let Some(rows) = rows.as_array() else {
+            return 0;
+        };
+        let mut seen = self
+            .seen
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut taken = 0;
+        for row in rows {
+            let text = |key: &str| row.get(key).and_then(Value::as_str).map(str::to_owned);
+            let count = |key: &str| {
+                row.get(key)
+                    .and_then(Value::as_u64)
+                    .and_then(|count| u32::try_from(count).ok())
+            };
+            let (Some(first), Some(second), Some(first_wrong), Some(second_right), Some(same)) = (
+                text("first"),
+                text("second"),
+                count("first_wrong"),
+                count("second_right"),
+                count("same_mistake"),
+            ) else {
+                continue;
+            };
+            if first.is_empty()
+                || second.is_empty()
+                || first == second
+                || second_right.saturating_add(same) > first_wrong
+            {
+                continue;
+            }
+            let theirs = tissue::SeenTogether {
+                first_wrong,
+                second_right,
+                same_mistake: same,
+            };
+            let key = (first, second);
+            if seen.get(&key).is_none_or(|own| {
+                (theirs.first_wrong, theirs.second_right, theirs.same_mistake)
+                    > (own.first_wrong, own.second_right, own.same_mistake)
+            }) {
+                seen.insert(key, theirs);
+                taken += 1;
+            }
+        }
+        taken
     }
 
     /// Takes from another cell's record what it knows better than this one.
@@ -1289,6 +1430,9 @@ impl IngressState {
             taken += self
                 .tissue_ledger
                 .adopt(&health["tissue"]["composition"]["competence"]);
+            taken += self
+                .tissue_ledger
+                .adopt_seen(&health["tissue"]["composition"]["seen_together"]);
         }
         if taken > 0 && self.tissue_ledger.memory.is_some() {
             let ledger = std::sync::Arc::clone(&self.tissue_ledger);
@@ -1357,7 +1501,8 @@ impl IngressState {
                 json!({
                     "node": cell.node,
                     "model": cell.model,
-                    "family": tissue::family(&cell.model),
+                    "voice": tissue::voice(cell),
+                    "seen_to_add_nothing": cell.shadowed,
                     "role": cell.role.as_wire(),
                     "here": cell.is_local,
                     "reads": reads(&cell.node, cell.is_local),
@@ -1640,6 +1785,9 @@ impl IngressState {
             // What each cell is known to get right, from answers that were checked. It is what
             // orders the cells and decides whom the tissue defers to when they disagree.
             "competence": self.tissue_ledger.checked_to_json(),
+            // What pairs of models did on the same checked tasks: which are one voice, and
+            // which adds nothing to which. No name is read for it.
+            "seen_together": self.tissue_ledger.seen_to_json(),
         })
     }
 
@@ -1717,6 +1865,33 @@ impl IngressState {
         (true, kind)
     }
 
+    /// Gives each cell its voice and says which have been seen to add nothing, from what the
+    /// node has seen pairs of models do ([`TissueLedger::seen`]).
+    fn with_what_was_seen(&self, mut cells: Vec<Cell>, niche: Option<&str>) -> Vec<Cell> {
+        let seen = self
+            .tissue_ledger
+            .seen
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let voices = {
+            let models: Vec<&str> = cells.iter().map(|cell| cell.model.as_str()).collect();
+            tissue::voices_by_what_was_seen(&models, &seen)
+        };
+        for (cell, voice) in cells.iter_mut().zip(voices) {
+            cell.voice = voice;
+        }
+        let hidden = tissue::shadowed(&cells, niche, &seen);
+        for (cell, hidden) in cells.iter_mut().zip(hidden) {
+            cell.shadowed = hidden;
+        }
+        // A specialist checked and found clearly poorer than another cell is not left alone.
+        let proven = tissue::still_proven(&cells);
+        for (cell, proven) in cells.iter_mut().zip(proven) {
+            cell.proven = proven;
+        }
+        cells
+    }
+
     fn tissue_cells(
         &self,
         niche: Option<&str>,
@@ -1767,10 +1942,12 @@ impl IngressState {
                     is_local: selection.is_local,
                     node,
                     role,
+                    voice: String::new(),
+                    shadowed: false,
                 }
             })
             .collect();
-        (cells, selections)
+        (self.with_what_was_seen(cells, niche), selections)
     }
 
     /// Asks one cell for its own answer to the request, under the id the tissue will name if
@@ -2199,7 +2376,7 @@ impl IngressState {
             let kin = the
                 .cells
                 .get(proposal.cell)
-                .map(|cell| tissue::family(&cell.model))
+                .map(|cell| tissue::voice(cell).to_owned())
                 .unwrap_or_default();
             if families.contains(&kin) {
                 continue;
@@ -2514,8 +2691,17 @@ impl IngressState {
                     }
                     let mut so_far = so_far.to_vec();
                     let proposals = proposals_of(&mut so_far, &recruitment.proposers, &[]);
-                    // Cells of one family are one voice: what can still change the outcome is
-                    // the number of families among the cells that have not answered.
+                    // Not knowing is not a vote: two cells that both wrote "unknown" agreed,
+                    // and the wait ended on them with a cell that knew still to answer (found
+                    // by an outside reviewer in the code). A round with a shrug waits.
+                    if proposals
+                        .iter()
+                        .any(|proposal| tissue::says_it_does_not_know(&proposal.text))
+                    {
+                        return false;
+                    }
+                    // Cells of one voice count once: what can still change the outcome is
+                    // the number of voices among the cells that have not answered.
                     let voices = tissue::voices_among(&cells, waiting);
                     tissue::decided_without(&cells, &proposals, voices)
                 },
@@ -2721,6 +2907,23 @@ impl IngressState {
                             {
                                 self.tissue_ledger
                                     .record_duel(asks_for, &cell.node, &loser.node);
+                            }
+                        }
+                    }
+                    // And what the pair did, where this one was wrong and both said something:
+                    // whether the other was right there, and whether it wrote the same.
+                    if !was_right && !tissue::says_it_does_not_know(&proposal.text) {
+                        for other in &proposals {
+                            if let Some(second) = cells.get(other.cell)
+                                && second.model != cell.model
+                                && !tissue::says_it_does_not_know(&other.text)
+                            {
+                                self.tissue_ledger.record_seen_together(
+                                    &cell.model,
+                                    &second.model,
+                                    tissue::same_answer(&other.text, reference),
+                                    tissue::same_answer(&other.text, &proposal.text),
+                                );
                             }
                         }
                     }
