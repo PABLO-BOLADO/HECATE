@@ -2686,7 +2686,8 @@ that is the one thing the laptop cannot give itself.
   The fifth arrangement of 23.17 — the nine without the first general cell and no board — is
   already known on another bank and is run on this one only if the day is long enough; without
   it, prediction 2 is read against 23.17 and said to be so.
-- **The binary**: 4.11.0 on both machines (it was 4.10.1 when this was written; amended below),
+- **The binary**: 4.12.0 on both machines (it was 4.10.1 when this was written; amended below,
+  twice),
   the laptop's built here and the board's by `scripts/build-aarch64.sh` from the same commit.
 
 **What is predicted, and what refutes it.**
@@ -2725,6 +2726,28 @@ held, and the day is run with what the tree does. What that changes here:
   before. Prediction 2 and its number (fewer than 59) are unchanged; the 117 it is read
   against was measured with 4.10.0 and that is said with the result.
 - The seconds of the day are compared between arrangements of the day only, never with 23.17.
+
+**Amended again on 2026-11-25, before the board is there and with its bank still not asked.**
+The binary of the day is 4.12.0: section 23.25 kept the round not being held for a late cell
+once every cell in time has answered, whatever their families. What that changes here:
+
+- **Arrangement 3 is no longer protected.** The second point of the amendment above is
+  withdrawn: if the board has not answered when the wait runs out in five waits in a row, the
+  tissue of one family stops waiting for it too, and answers with one answer in hand.
+  Prediction 2 and its number are unchanged, and so is its condition; a board that falls on
+  the wrong side of the wait refutes it, and that is what it would mean.
+- **The cell the rule was warned about, and what is done if it is met.** Two outside reviewers
+  said of 23.24 that its bank could not show the loss the rule risks, because its late cell
+  changed no answer: the missing control is a late cell that is *good*. The board with a
+  stronger model of another family is that cell if it is late. So: `/health` →
+  `not_held_for_the_late` is read after arrangements 2 and 3. **If in arrangement 3 it is 16
+  or more (a tenth of the tasks), arrangement 3 is run again with the binary of 4.11.0 on the
+  laptop**, which holds the round for it, started from nothing in the same way. The tasks
+  right with 4.11.0 and not with 4.12.0, against those the other way, sign test two-sided,
+  p < 0,05: **if 4.12.0 is below, the constant goes back to two** and that is released. If it
+  is under 16 the rule did not act and nothing is said of it. This run is by hand
+  (`scripts/board-day.sh` does not know it) and is done only if the day is long enough; if it
+  is not done, that is said and the question stays open.
 
 ### 23.19 A second look that ends in a verdict, tried on answers already seen: not built
 
@@ -3108,3 +3131,80 @@ of 4.11.0 again.
 right when it does come. A late cell that is *good* — a strong model on a slow board — is
 exactly the cell this rule stops waiting for, and nothing here measures that: it is the
 question of what such a cell is for, which 23.17 left open and the day of the board can ask.
+
+### 23.25 A round not held for a late cell once every cell in time has answered: what happened
+
+Run on 2026-11-24 and 25 as 23.24 says: the tissue without its first general cell (eight
+cells), bank 17, 160 tasks, three runs one after another, each started from nothing. The
+stored runs are `examples/tissue-runs/one-family-bank-17-{old,change,old-again}.json`.
+
+| run | right | seconds | median of a task | one answer in hand | rounds not held for the late cell | the late cell proposed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4.11.0 | 104 | 1 838 | 10,0 s | 112 | 6 | 16 |
+| **the change** | 104 | **728** | **2,7 s** | 114 | 129 | 14 |
+| 4.11.0 again | 104 | 1 798 | 10,0 s | 114 | 6 | 14 |
+
+**Against what was written.**
+
+1. *Seconds at most 0,60 of the mean of the two runs of 4.11.0.* 728 / 1 818 = **0,400**.
+   Holds.
+2. *Not below either run; no more than three tasks lost.* **No task is answered differently
+   in any of the three runs**: the same 104 right, the same text in all 160. Holds; nothing
+   lost.
+3. *Reported.* The late cell proposed 14 times with the change where it proposed 16 and 14: it
+   was expected to propose nearly never and it proposed as often, in the rounds that are still
+   held for it and when it came before the others finished. On the tasks where it proposed,
+   the tissue was right in every run — 16 of 16, 14 of 14, 14 of 14 — and was right on the
+   same tasks in the runs where it did not propose there. Generations a task: 2,67, 2,68,
+   2,67.
+
+**Kept**, as written: the constant stays at one.
+
+**What happened to an engine during the run of the change, and what it showed.** Half an hour
+into it the engine of the cell on the neural processor stopped returning generations (two
+questions waited 120 s each, as on 2026-11-24 when it did so for a whole run). The node
+counted the two, the watch started the engine again, it answered six seconds later and the
+cell was asked again within the minute: five questions failed where 70 had. It is the first
+time this has been seen on a real engine and not in a test of the count. It also showed a
+fault: the questions cut by stopping the engine, and one refused while it loaded, counted as
+two more, and it was started a second time sixteen seconds after the first. Fixed after the
+run and before the release: nothing is counted against an engine while it is being started
+again. **The binary released is therefore not, byte for byte, the one measured**; the
+difference is that fix, which acts only when an engine is started again.
+
+Why that engine stops is not known. It has done so in the two runs in which rounds were not
+held for it and in none of the six in which they were; in the first of the two it had stopped
+before the rule could act. Whether being asked at the pace of rounds that no longer wait for
+it — a question every few seconds to an engine that takes more than ten — is what stops it has
+not been measured. It is asked in every round and its answer is thrown away in most: that
+work is paid and buys nothing here, and it is against the vision's "only what is useful is
+activated". Open.
+
+**What two outside reviewers said of 23.24**, each alone and blind. They were sent it while
+the runs were going; their answers were read together with the result, not before it.
+
+- *The count of unanswered generations.* Both: errors while the engine is being started count
+  against it (seen in the run; fixed). Both also: the count is the process's, so overlapping
+  questions can add up or clear each other, a caller that gives up is not counted, and two
+  long generations that both run past the node's limit start a healthy engine again. True,
+  and not changed: a cell is one process with one engine, and the limit is two minutes.
+- *The rule.* Both: on two machines a slow, strong board would be late against the fast cell
+  every time and its answers thrown away — the vision's point 10 broken. Half of that is not
+  what the code does: a cell is late against the tissue's patience, not against the fastest
+  cell, and one that answers within the patience is waited for in every round. And a cell
+  that had not answered when the patience ran out gave nothing to that round in 4.11.0
+  either. What the rule takes away is narrower and real: after five such rounds in a row, the
+  rounds in which it *would* have been in time, but for one in twenty. A board whose time
+  falls on both sides of the patience is the exposed case.
+- *The test.* Both: prediction 1 is nearly by construction; prediction 2 cannot fail on a bank
+  whose late cell changes no answer; with three runs equal task by task the allowance of
+  three lost tasks was too wide (none was lost); the control that is missing is a late cell
+  that is good. Accepted: 23.18 is amended so that the day of the board is that control, with
+  what sends the constant back to two written there.
+- One of them: the rule should be a setting for this cell and not the default. Not done: the
+  tissue has no setting a holder would have to know a cell's speed to choose, and the control
+  above decides it instead.
+
+**What this does not show.** What 23.24 said a pass would not show, unchanged. And the fault
+of 23.17 is not repaired by any of it: this tissue answers with one answer in hand on 114 of
+160 tasks, sooner. A second family that comes in time is still what it lacks.

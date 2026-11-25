@@ -929,6 +929,22 @@ pub static ENGINE_UNANSWERED: std::sync::atomic::AtomicU32 = std::sync::atomic::
 /// Generations in a row without an answer after which the engine is started again.
 pub const ENGINE_UNANSWERED_BEFORE_RESTART: u32 = 2;
 
+/// Whether the engine is being started again: what is asked of it meanwhile fails because it
+/// is not there, and that is not an engine that does not answer.
+///
+/// Seen on 2026-11-24, the first time a real engine was started again for this: the questions
+/// cut by stopping it and the one refused while it loaded counted as two more, and it was
+/// started a second time sixteen seconds after the first.
+pub static ENGINE_STARTING: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// Says the engine is being started again, or that it is no longer; either forgets the count.
+pub fn note_the_engine_starting(starting: bool) {
+    use std::sync::atomic::Ordering;
+    ENGINE_STARTING.store(starting, Ordering::Relaxed);
+    ENGINE_UNANSWERED.store(0, Ordering::Relaxed);
+}
+
 /// Notes how a generation asked of this cell's engine ended: `Some(true)` it answered,
 /// `Some(false)` it did not answer in time, `None` anything else (an error of its own says
 /// the engine is alive).
@@ -936,7 +952,9 @@ pub fn note_the_generation(answered_in_time: Option<bool>) {
     use std::sync::atomic::Ordering;
     match answered_in_time {
         Some(false) => {
-            ENGINE_UNANSWERED.fetch_add(1, Ordering::Relaxed);
+            if !ENGINE_STARTING.load(Ordering::Relaxed) {
+                ENGINE_UNANSWERED.fetch_add(1, Ordering::Relaxed);
+            }
         }
         Some(true) | None => ENGINE_UNANSWERED.store(0, Ordering::Relaxed),
     }
@@ -1103,6 +1121,7 @@ fn watch_the_engine(
                 .lock()
                 .map(|arguments| arguments.clone())
                 .unwrap_or_default();
+            note_the_engine_starting(true);
             let again = engine
                 .lock()
                 .map_err(|_| std::io::Error::other("the engine is held by a thread that failed"))
@@ -1111,7 +1130,6 @@ fn watch_the_engine(
                 warn!(%error, "the engine could not be started again");
             }
             watch = EngineWatch::default();
-            note_the_generation(None);
             // Until it has loaded its model it answers nothing, and that is not a stall.
             let loading = Instant::now();
             while loading.elapsed() < ENGINE_START_TIMEOUT {
@@ -1123,6 +1141,8 @@ fn watch_the_engine(
                     break;
                 }
             }
+            // From here what it leaves unanswered is its own again.
+            note_the_engine_starting(false);
         }
     });
 }
@@ -2305,6 +2325,14 @@ mod tests {
         super::note_the_generation(Some(true));
         super::note_the_generation(Some(false));
         assert!(!super::engine_is_deaf(), "not in a row");
+        // While it is being started again, what fails is not counted against it.
+        super::note_the_engine_starting(true);
+        super::note_the_generation(Some(false));
+        super::note_the_generation(Some(false));
+        assert!(!super::engine_is_deaf(), "it is not there: it is not deaf");
+        super::note_the_engine_starting(false);
+        super::note_the_generation(Some(false));
+        assert!(!super::engine_is_deaf(), "the count starts again");
         super::note_the_generation(None);
     }
 

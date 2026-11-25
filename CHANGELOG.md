@@ -9,6 +9,50 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.12.0] - 2026-11-25
+
+Release decision: [ADR 0287](docs/adr/0287-release-decision-v104-a-minor-for-a-round-not-held-once-the-cells-in-time-have-answered.md).
+
+### A round is not held for a late cell once every cell in time has answered
+
+4.11.0 stopped holding a round for a cell late five waits in a row only once cells of **two
+families** had answered. A tissue whose cells in time are of one family therefore went on
+waiting ten seconds a task for the late one. Now one answer with something from a cell in
+time is enough (`FAMILIES_BEFORE_NOT_HOLDING` is one). The cell is still asked in every
+round, one round in twenty is still held for it, and the first time it is in time it is a
+cell like the others.
+
+Measured through the binary on a bank never asked (160 tasks, the tissue without its first
+general cell; report, sections 23.24 and 23.25), with what would decide written first and
+4.11.0 run twice: **728 s against 1 838 s and 1 798 s** (0,400 of their mean; predicted at
+most 0,60) and **no task answered differently** in any of the three runs.
+
+What it does not show, and what would undo it: the late cell of that bank changed no answer.
+A late cell that is good is the case the rule risks, and the day of the second machine is
+written to be that control (report, 23.18 as amended): if the tissue is below with this rule
+than with 4.11.0's, the constant goes back to two.
+
+### Tried and taken out: a second cell of the same family
+
+When the only other family was a late cell, the tissue asked a second cell in time of the
+same family (report, 23.22). Three runs of 160 tasks: the same 118 right, no task answered
+differently, and on the 125 tasks where the two cells' answers differed the tissue was right
+on 86 with it and 86 without (23.23). A duplicated expert; it is not in the tree.
+
+### An engine that answers its door and returns no generation is started again
+
+An engine written in Python went on accepting connections and listing its model and returned
+no generation for a whole run. The node now counts the generations in a row its own engine
+left unanswered, and at two the watch starts the engine again; nothing is counted while it is
+being started. Seen once on a real engine (23.25): started again, answering six seconds
+later. The count is the process's: overlapping questions are not told apart.
+
+### The scripts for the board
+
+`scripts/board-setup.sh stop` and `forget` say when the board did not answer instead of
+saying it is done, and `scripts/board-day.sh` refuses an arrangement when the board cannot be
+stopped (`HECATE_DAY_NO_BOARD=1` to go on without one). **Neither has been run with a board.**
+
 ## [4.11.0] - 2026-11-24
 
 Release decision: [ADR 0286](docs/adr/0286-release-decision-v104-a-minor-for-a-round-not-held-for-a-late-cell.md).

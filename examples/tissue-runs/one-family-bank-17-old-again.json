@@ -1,0 +1,3556 @@
+{
+ "_generated_by": "python scripts/measure-coverage.py",
+ "bank": "bank-verifiable-test-17.json",
+ "seed": 20261129,
+ "tasks": 160,
+ "taught": {
+  "text": 80,
+  "learnt": 12,
+  "picture": 18
+ },
+ "seconds": 1798.1,
+ "cells_of_the_tissue": [
+  "qwen2.5-3b-instruct",
+  "qwen2.5-coder-1.5b-instruct",
+  "granite-3.0-3b-a800m-instruct",
+  "qwen2-vl-2b-instruct",
+  "qwen2.5-0.5b-instruct",
+  "phi-3.5-mini-instruct-int4-cw-ov",
+  "sam2.1-hiera-tiny",
+  "sonar-200-text-encoder"
+ ],
+ "table": {
+  "hecate": {
+   "reasoning": {
+    "right": 89,
+    "of": 140
+   },
+   "code": {
+    "right": 15,
+    "of": 20
+   }
+  }
+ },
+ "rows": [
+  {
+   "kind": "reasoning",
+   "task": "ari01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 47 * 6 47 * 6 = 282 Step 2: Compute 24 * 3 24 * 3 = 72 Step 3: Add the results from Step 1 and Step 2 282 + 72 = 354 Answer: 354",
+   "seconds": 6.88,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari02",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the expression inside the parentheses first: \\(17 - 42 = -25\\). Step 2: Substitute this result back into the original expression: \\(25 - (-25) * 5\\). Step 3: Perform the multiplication: \\(-25 * 5 = -125\\). Step 4: Finally, perform the subtraction: \\(25 - (-125) = 25 + 125 = 150\\). An",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari03",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 153 / 9 153 / 9 = 17 Step 2: Add 13 to the result from Step 1 17 + 13 = 30 Step 3: Subtract 33 from the result of Step 2 30 - 33 = -3 Answer: -3",
+   "seconds": 10.05,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari04",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute inside the parentheses: (4 + 29) = 33 Step 2: Multiply the result by 6: 33 * 6 = 198 Step 3: Subtract 10 from the result: 198 - 10 = 188 Answer: 188",
+   "seconds": 8.82,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari05",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 42 * 2 42 * 2 = 84 Step 2: Compute 43 * 2 43 * 2 = 86 Step 3: Add the results from Step 1 and Step 2 84 + 86 = 170 Answer: 170",
+   "seconds": 5.53,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the first part of the expression (49 + 17). 49 + 17 = 66 Step 2: Compute the second part of the expression (5 + 6). 5 + 6 = 11 Step 3: Multiply the results from Step 1 and Step 2. 66 * 11 = 726 Answer: 726",
+   "seconds": 7.83,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari07",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 32 * 3 32 * 3 = 96 Step 2: Compute 11 * 8 11 * 8 = 88 Step 3: Add the results from Step 1 and Step 2 96 + 88 = 184 Answer: 184",
+   "seconds": 9.8,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 33 * 4 33 * 4 = 132 Step 2: Compute 38 * 2 38 * 2 = 76 Step 3: Add the results from Step 1 and Step 2 132 + 76 = 208 Answer: 208",
+   "seconds": 7.62,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the first set of parentheses (20 + 42). 20 + 42 = 62 Step 2: Compute the second set of parentheses (4 + 8). 4 + 8 = 12 Step 3: Multiply the results from Step 1 and Step 2. 62 * 12 = 744 Answer: 744",
+   "seconds": 18.11,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari10",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute inside the parentheses: (7 + 14) = 21 Step 2: Multiply the result by 8: 21 * 8 = 168 Step 3: Subtract 28 from the result: 168 - 28 = 140 Answer: 140",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari11",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute inside the parentheses: \\(20 + 21 = 41\\). Step 2: Multiply the result by 9: \\(41 * 9 = 369\\). Step 3: Subtract 7 from the result: \\(369 - 7 = 362\\). Answer: 362",
+   "seconds": 6.74,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari12",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the expression inside the parentheses first: \\(9 - 13 = -4\\). Step 2: Substitute this result back into the original expression: \\(18 - (-4) * 8\\). Step 3: Next, perform the multiplication: \\(-4 * 8 = -32\\). Step 4: Finally, perform the subtraction: \\(18 - (-32) = 18 + 32 = 50\\). Answ",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari13",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 3 * 10 3 * 10 = 30 Step 2: Compute 26 * 5 26 * 5 = 130 Step 3: Add the results from Step 1 and Step 2 30 + 130 = 160 Answer: 160",
+   "seconds": 7.9,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari14",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the first set of parentheses (27 + 8). 27 + 8 = 35 Step 2: Compute the second set of parentheses (8 + 8). 8 + 8 = 16 Step 3: Multiply the results from Step 1 and Step 2. 35 * 16 = 560 Answer: 560",
+   "seconds": 17.84,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari15",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 276 / 6 276 / 6 = 46 Step 2: Add 44 to the result from Step 1 46 + 44 = 90 Step 3: Subtract 11 from the result of Step 2 90 - 11 = 79 Answer: 79",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari16",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 48 / 2 48 / 2 = 24 Step 2: Add 47 to the result from Step 1 24 + 47 = 71 Step 3: Subtract 34 from the result in Step 2 71 - 34 = 37 Answer: 37",
+   "seconds": 10.04,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 280 / 8 280 / 8 = 35 Step 2: Add 12 to the result from Step 1 35 + 12 = 47 Step 3: Subtract 12 from the result of Step 2 47 - 12 = 35 Answer: 35",
+   "seconds": 18.62,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify common factors in the expression 43 * 10 + 43 * 5. Step 2: Notice that 43 is a common factor in both terms. Factor out 43: 43 * (10 + 5). Step 3: Simplify the expression inside the parentheses: 43 * (15). Step 4: Multiply 43 by 15: 43 * 15 = 645. Answer: 645",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the expression inside the parentheses: \\( 43 - 33 = 10 \\). Step 2: Multiply the result by 3: \\( 10 * 3 = 30 \\). Step 3: Subtract the result from 17: \\( 17 - 30 = -13 \\). Answer: -13",
+   "seconds": 9.88,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the expression inside the parentheses first: \\(33 - 39 = -6\\). Step 2: Substitute this result back into the original expression: \\(31 - (-6) * 2\\). Step 3: Next, perform the multiplication: \\(-6 * 2 = -12\\). Step 4: Finally, perform the subtraction: \\(31 - (-12) = 31 + 12 = 43\\). Ans",
+   "seconds": 9.08,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "phi-3.5-mini-instruct-int4-cw-ov",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the number of books lent out. 10% of 400 books = 0.10 * 400 = 40 books lent out. Step 2: Subtract the lent books from the total books. 400 - 40 = 360 books remaining in the class. Step 3: Add the returned books to the remaining books. 360 + 29 = 389 books in the class now. Answer: ",
+   "seconds": 10.18,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     1
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor02",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the number of books lent out. 40% of 200 books = 0.40 * 200 = 80 books Step 2: Subtract the lent books from the total books. 200 - 80 = 120 books remaining in the class Step 3: Add the returned books to the remaining books. 120 + 12 = 132 books Answer: 132",
+   "seconds": 10.33,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor03",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total cost of 6 notebooks. Cost per notebook = 5 euros Number of notebooks = 6 Total cost = 5 euros * 6 = 30 euros Step 2: Calculate the change from 50 euros. Amount paid = 50 euros Total cost = 30 euros Change = 50 euros - 30 euros = 20 euros Answer: 20",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor04",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine the amount of water needed to reach 161 litres from the current 29 litres. 161 - 29 = 132 litres Step 2: Calculate the time required to fill 132 litres at a rate of 6 litres per minute. 132 ÷ 6 = 22 minutes Answer: 22",
+   "seconds": 10.0,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor05",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine the amount of water needed to reach 187 litres from the current 55 litres. 187 - 55 = 132 litres Step 2: Calculate the time required to fill 132 litres at a rate of 11 litres per minute. 132 ÷ 11 = 12 minutes Answer: 12",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the distance traveled at 53 km/h for 3 hours. Distance = Speed * Time Distance = 53 km/h * 3 h = 159 km Step 2: Calculate the distance traveled at 64 km/h for 2 hours. Distance = Speed * Time Distance = 64 km/h * 2 h = 128 km Step 3: Add the distances from both parts of the journey",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor07",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the number of books lent out. 20% of 250 books = 0.20 * 250 = 50 books Step 2: Subtract the lent books from the total books. 250 - 50 = 200 books remaining in the class Step 3: Add the returned books to the remaining books. 200 + 30 = 230 books Answer: 230",
+   "seconds": 10.17,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     1
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the number of books lent out. 30% of 400 books = 0.30 * 400 = 120 books Step 2: Subtract the lent books from the total books to find the number of books remaining in the class. 400 - 120 = 280 books Step 3: Add the returned books to the remaining books. 280 + 21 = 301 books Answer:",
+   "seconds": 10.38,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total cost of 6 notebooks. Cost per notebook = 8 euros Number of notebooks = 6 Total cost = 8 euros * 6 = 48 euros Step 2: Calculate the change from 70 euros. Total amount paid = 70 euros Total cost = 48 euros Change = 70 euros - 48 euros = 22 euros Answer: 22",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor10",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total cost of 3 notebooks. Cost of 1 notebook = 5 euros Cost of 3 notebooks = 5 euros × 3 = 15 euros Step 2: Calculate the change from 20 euros. Change = 20 euros - 15 euros = 5 euros Answer: 5",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor11",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine Eli's mother's current age. Eli's mother is 32 years older than Eli. Eli's current age = 11 years Eli's mother's current age = 11 + 32 = 43 years Step 2: Calculate their ages in 8 years. Eli's age in 8 years = 11 + 8 = 19 years Eli's mother's age in 8 years = 43 + 8 = 51 years Step",
+   "seconds": 10.05,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor12",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine the amount of water needed to reach 130 litres from the current 30 litres. 130 - 30 = 100 litres Step 2: Calculate the time required to fill 100 litres at a rate of 10 litres per minute. 100 ÷ 10 = 10 minutes Answer: 10",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor13",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine Cruz's mother's current age. Cruz's mother is 23 years older than Cruz. Cruz's current age = 15 years Cruz's mother's current age = 15 + 23 = 38 years Step 2: Calculate their ages in 9 years. Cruz's age in 9 years = 15 + 9 = 24 years Cruz's mother's age in 9 years = 38 + 9 = 47 yea",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor14",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine Fay's mother's current age. Fay's mother is 29 years older than Fay. Fay's current age = 14 years Fay's mother's current age = 14 + 29 = 43 years Step 2: Calculate their ages in 8 years. In 8 years, Fay's age will be 14 + 8 = 22 years. In 8 years, Fay's mother's age will be 43 + 8 ",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor15",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the number of books lent out. 15% of 250 books = 0.15 * 250 = 37.5 books. Since we can't have half a book, we'll round this to 38 books lent out. Step 2: Subtract the lent books from the total books. 250 books - 38 books = 212 books remaining in the class. Step 3: Add the returned ",
+   "seconds": 10.38,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor16",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the distance traveled at 66 km/h for 2 hours. Distance = Speed * Time Distance = 66 km/h * 2 h = 132 km Step 2: Calculate the distance traveled at 70 km/h for 2 hours. Distance = Speed * Time Distance = 70 km/h * 2 h = 140 km Step 3: Add the distances from both parts of the journey",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine Fay's mother's current age. Fay's mother is 24 years older than Fay, so: Mother's age = Fay's age + 24 Mother's age = 10 + 24 = 34 years old Step 2: Calculate their ages in 9 years. Fay's age in 9 years = Fay's current age + 9 Fay's age in 9 years = 10 + 9 = 19 years old Mother's a",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the number of books lent out. 30% of 800 books = 0.30 * 800 = 240 books Step 2: Subtract the lent books from the total to find the number of books remaining. 800 - 240 = 560 books Step 3: Add the 5 books that were returned. 560 + 5 = 565 books Answer: 565",
+   "seconds": 10.17,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the distance traveled at 63 km/h for 3 hours. Distance = Speed * Time Distance = 63 km/h * 3 h = 189 km Step 2: Calculate the distance traveled at 49 km/h for 3 hours. Distance = Speed * Time Distance = 49 km/h * 3 h = 147 km Step 3: Add the distances from both parts of the journey",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine Hana's mother's current age. Hana's mother is 22 years older than Hana, so: Hana's mother's age = Hana's age + 22 Hana's mother's age = 15 + 22 = 37 years old Step 2: Calculate their ages in 4 years. Hana's age in 4 years = 15 + 4 = 19 years old Hana's mother's age in 4 years = 37 ",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence 7, 18, 29, 40, 51, let's look at the differences between consecutive terms: 1. Difference between 18 and 7: \\(18 - 7 = 11\\) 2. Difference between 29 and 18: \\(29 - 18 = 11\\) 3. Difference between 40 and 29: \\(40 - 29 = 11\\) 4. Difference between 51 and 40: \\(5",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq02",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 35, 42, 38, 45, 41, 48, let's look at the pattern: 1. The difference between the first and second numbers is 42 - 35 = 7. 2. The difference between the second and third numbers is 38 - 42 = -4. 3. The difference between the third and fourth numbers is 45 - 38 ",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq03",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 34, 44, 41, 51, 48, 58, let's analyze the pattern: 1. The difference between the first and second numbers is 44 - 34 = 10. 2. The difference between the second and third numbers is 41 - 44 = -3. 3. The difference between the third and fourth numbers is 51 - 41",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq04",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 11, 18, 17, 24, 23, 30, let's analyze the pattern: 1. The first number is 11. 2. The second number is 18, which is 11 + 7. 3. The third number is 17, which is 18 - 1. 4. The fourth number is 24, which is 17 + 7. 5. The fifth number is 23, which is 24 - 1. 6. T",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq05",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Observe the sequence: 12, 22, 32, 42, 52. Step 2: Notice that each number in the sequence is 10 more than the previous number. Step 3: The last number given is 52. Step 4: To find the next number, add 10 to 52. Step 5: 52 + 10 = 62. Answer: 62",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq06",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 16, 24, 21, 29, 26, 34, let's identify the pattern: 1. The first number is 16. 2. The second number is 24, which is 16 + 8. 3. The third number is 21, which is 24 - 3. 4. The fourth number is 29, which is 21 + 8. 5. The fifth number is 26, which is 29 - 3. 6. ",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq07",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 11, 19, 18, 26, 25, 33, let's identify the pattern step by step. 1. The first number is 11. 2. The second number is 19, which is 11 + 8. 3. The third number is 18, which is 19 - 1. 4. The fourth number is 26, which is 18 + 8. 5. The fifth number is 25, which i",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq08",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 39, 46, 45, 52, 51, 58, let's analyze the pattern step by step: 1. The difference between 39 and 46 is 7. 2. The difference between 46 and 45 is -1. 3. The difference between 45 and 52 is 7. 4. The difference between 52 and 51 is -1. 5. The difference between ",
+   "seconds": 10.0,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence 26, 39, 52, 65, 78, we need to identify the pattern. 1. First, calculate the difference between consecutive terms: - 39 - 26 = 13 - 52 - 39 = 13 - 65 - 52 = 13 - 78 - 65 = 13 2. We observe that each term increases by 13 from the previous term. 3. To find the n",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq10",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 40, 48, 46, 54, 52, 60, let's analyze the pattern: 1. The difference between the first and second terms is 48 - 40 = 8. 2. The difference between the second and third terms is 46 - 48 = -2. 3. The difference between the third and fourth terms is 54 - 46 = 8. 4",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq11",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 10, 22, 20, 32, 30, 42, let's identify the pattern step by step. 1. The first number is 10. 2. The second number is 22, which is 10 + 12. 3. The third number is 20, which is 22 - 2. 4. The fourth number is 32, which is 20 + 12. 5. The fifth number is 30, which",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq12",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 15, 21, 20, 26, 25, 31, let's analyze the pattern: 1. The first number is 15. 2. The second number is 21, which is 15 + 6. 3. The third number is 20, which is 21 - 1. 4. The fourth number is 26, which is 20 + 6. 5. The fifth number is 25, which is 26 - 1. 6. T",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq13",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 10, 22, 19, 31, 28, 40, let's identify the pattern: 1. The first number is 10. 2. The second number is 22, which is 10 + 12. 3. The third number is 19, which is 22 - 3. 4. The fourth number is 31, which is 19 + 12. 5. The fifth number is 28, which is 31 - 3. 6",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq14",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To determine the next number in the sequence 8, 18, 28, 38, 48, we need to identify the pattern. 1. First, we look at the difference between consecutive terms: - 18 - 8 = 10 - 28 - 18 = 10 - 38 - 28 = 10 - 48 - 38 = 10 2. We observe that each term increases by 10 from the previous term. 3. To find t",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq15",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence: 34, 43, 39, 48, 44, 53, let's analyze the pattern: 1. The difference between the first and second numbers is 43 - 34 = 9. 2. The difference between the second and third numbers is 39 - 43 = -4. 3. The difference between the third and fourth numbers is 48 - 39",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq16",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 18, 30, 28, 40, 38, 50, let's analyze the pattern step by step: 1. The first and third numbers (18 and 28) are decreasing by 6. 2. The second and fourth numbers (30 and 40) are increasing by 10. 3. The third and fifth numbers (28 and 38) are decreasing by 6. 4",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence 26, 30, 34, 38, 42, we need to identify the pattern. 1. First, calculate the difference between consecutive terms: - 30 - 26 = 4 - 34 - 30 = 4 - 38 - 34 = 4 - 42 - 38 = 4 2. We observe that each term increases by 4 from the previous term. 3. To find the next t",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence 9, 23, 37, 51, 65, let's first identify the pattern: 1. The difference between the first and second term: \\(23 - 9 = 14\\) 2. The difference between the second and third term: \\(37 - 23 = 14\\) 3. The difference between the third and fourth term: \\(51 - 37 = 14\\",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq19",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 32, 44, 42, 54, 52, 64, let's analyze the pattern step by step: 1. The first number is 32. 2. The second number is 44, which is 32 + 12. 3. The third number is 42, which is 44 - 2. 4. The fourth number is 54, which is 42 + 12. 5. The fifth number is 52, which ",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq20",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 16, 22, 21, 27, 26, 32, let's analyze the pattern step by step: 1. The first number is 16. 2. The second number is 22, which is 16 + 6. 3. The third number is 21, which is 22 - 1. 4. The fourth number is 27, which is 21 + 6. 5. The fifth number is 26, which is",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the greatest common divisor (GCD) of 108 and 90, we can use the Euclidean algorithm, which involves repeated division and taking remainders. Step 1: Divide 108 by 90 and find the remainder. 108 ÷ 90 = 1 with a remainder of 18. Step 2: Replace 108 with 90 and 90 with the remainder from the pr",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num02",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the remainder when 773 is divided by 13, we can perform the division directly or use a step-by-step approach: 1. First, we divide 773 by 13: \\[ 773 \\div 13 = 59 \\text{ with a remainder} \\] 2. To find the exact remainder, we multiply the quotient by the divisor and subtract from the original ",
+   "seconds": 6.93,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "math",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 6
+  },
+  {
+   "kind": "reasoning",
+   "task": "num03",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "8",
+   "seconds": 2.61,
+   "served_by": "qwen",
+   "composition": "reconciled",
+   "niche": "math",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 6
+  },
+  {
+   "kind": "reasoning",
+   "task": "num04",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "489 divided by 11 gives a quotient of 44 and a remainder of 5. Answer: 5",
+   "seconds": 2.38,
+   "served_by": "granite",
+   "composition": "unanimous",
+   "niche": "math",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 3
+  },
+  {
+   "kind": "reasoning",
+   "task": "num05",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the two numbers, 55 and 143. Step 2: Find the smallest prime factor of 143. 143 is divisible by 11 (11 * 13 = 143). Step 3: Since 11 is a factor of 143, and 55 can be factored as 5 * 11, the greatest common divisor (GCD) is 11. Answer: 11",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the digits in the number 729335. The digits are: 7, 2, 9, 3, 3, 5. Step 2: Add these digits together. 7 + 2 + 9 + 3 + 3 + 5 = 29. Answer: 29",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num07",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the digits of 920167. Digits: 9, 2, 0, 1, 6, 7 Step 2: Sum these digits. 9 + 2 + 0 + 1 + 6 + 7 = 25 Answer: 25",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Find the prime factors of each number. - 12 = 2^2 * 3 - 8 = 2^3 Step 2: Identify the highest power of each prime number that appears in the factorization of either number. - For 2: The highest power is 2^3 (from 8). - For 3: The highest power is 3^1 (from 12). Step 3: Multiply these highest ",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "13",
+   "seconds": 5.17,
+   "served_by": "qwen",
+   "composition": "reconciled",
+   "niche": "math",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 6
+  },
+  {
+   "kind": "reasoning",
+   "task": "num10",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the numbers between 46 and 61. The numbers are: 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61. Step 2: Check each number for primality. - 46: Not prime (divisible by 2). - 47: Prime. - 48: Not prime (divisible by 2). - 49: Not prime (divisible by 7). - 50: Not prime",
+   "seconds": 14.54,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num11",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the remainder when 660 is divided by 11, we can perform the division directly or use a simpler method by checking if 660 is divisible by 11. Step 1: Perform the division 660 ÷ 11. \\[ 660 ÷ 11 = 60 \\] Step 2: Verify the result by multiplying the quotient by the divisor. \\[ 60 × 11 = 660 \\] St",
+   "seconds": 5.57,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "math",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 6
+  },
+  {
+   "kind": "reasoning",
+   "task": "num12",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the greatest common divisor (GCD) of 75 and 40, we can use the Euclidean algorithm, which involves repeated division and taking remainders. 1. Divide 75 by 40 and find the remainder: \\[ 75 \\div 40 = 1 \\quad \\text{remainder} \\quad 35 \\] So, \\(75 = 40 \\times 1 + 35\\). 2. Next, divide 40 by the",
+   "seconds": 12.32,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num13",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the digits in the number 601221. The digits are 6, 0, 1, 2, 2, and 1. Step 2: Add these digits together: 6 + 0 + 1 + 2 + 2 + 1. Step 3: Perform the addition: 6 + 0 = 6, 6 + 1 = 7, 7 + 2 = 9, 9 + 2 = 11, 11 + 1 = 12. Step 4: The sum of the digits is 12. Answer: 12",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num14",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Identify the numbers between 49 and 69. The numbers are: 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69. Step 2: Check each number for primality. - 50: Not prime (divisible by 2, 5, 10). - 51: Not prime (divisible by 3, 17). - 52: Not prime (divisible by 2, 13",
+   "seconds": 20.05,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num15",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the greatest common divisor (GCD) of 84 and 78, we can use the Euclidean algorithm, which involves repeated division and taking remainders. 1. Divide 84 by 78 and find the remainder: \\[ 84 = 78 \\times 1 + 6 \\] The remainder is 6. 2. Now, divide 78 by the remainder from the previous step, whi",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num16",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Identify the number we are dividing, which is 949. Step 2: Identify the divisor, which is 8. Step 3: Perform the division 949 ÷ 8. Step 4: The quotient is 118 with a remainder of 3. Answer: 3",
+   "seconds": 4.12,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "math",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 6
+  },
+  {
+   "kind": "reasoning",
+   "task": "num17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the two numbers, 36 and 30. Step 2: Find the divisors of each number. Divisors of 36: 1, 2, 3, 4, 6, 9, 12, 18, 36 Divisors of 30: 1, 2, 3, 5, 6, 10, 15, 30 Step 3: Identify the common divisors. Common divisors: 1, 2, 3, 6 Step 4: The greatest common divisor is the largest number in",
+   "seconds": 10.0,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the digits of the number 658317. The digits are 6, 5, 8, 3, 1, and 7. Step 2: Add these digits together: 6 + 5 + 8 + 3 + 1 + 7. Step 3: Perform the addition: 6 + 5 = 11 11 + 8 = 19 19 + 3 = 22 22 + 1 = 23 23 + 7 = 30 Step 4: The sum of the digits is 30. Answer: 30",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the greatest common divisor (GCD) of 60 and 78, we can use the Euclidean algorithm, which involves repeated division and taking remainders. 1. Divide 78 by 60 and find the remainder: \\[ 78 = 60 \\times 1 + 18 \\] The remainder is 18. 2. Now, divide 60 by 18: \\[ 60 = 18 \\times 3 + 6 \\] The rema",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "num20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the numbers between 45 and 60. The numbers are: 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60. Step 2: Check each number for primality. - 45: Not prime (divisible by 3, 5, 9). - 46: Not prime (divisible by 2, 23). - 47: Prime (no divisors other than 1 and itself). -",
+   "seconds": 20.92,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str01",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'umbrella'. - 'u', 'm', 'b', 'r', 'e', 'l', 'l', 'a' - Total letters: 7 Step 2: Count the letters in 'triangle'. - 't', 'r', 'i', 'a', 'n', 'g', 'l', 'e' - Total letters: 7 Step 3: Add the total letters of both words. - 7 (from 'umbrella') + 7 (from 'triangle') = 14 Answ",
+   "seconds": 10.0,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str02",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'hospital'. - 'h', 'o', 's', 'p', 'i', 't', 'a', 'l' - Total letters: 8 Step 2: Count the letters in 'rainbow'. - 'r', 'a', 'i', 'n', 'b', 'o', 'w' - Total letters: 7 Step 3: Add the total letters of both words. - 8 (from 'hospital') + 7 (from 'rainbow') = 15 Answer: 15",
+   "seconds": 10.04,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str03",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'notebook'. - 'n' = 1 - 'o' = 1 - 't' = 1 - 'b' = 1 - 'o' = 1 - 'o' = 1 - 'k' = 1 - 'b' = 1 Total for 'notebook': 8 letters Step 2: Count the letters in 'lantern'. - 'l' = 1 - 'a' = 1 - 'n' = 1 - 't' = 1 - 'e' = 1 - 'r' = 1 - 'a' = 1 - 'n' = 1 Total for 'lantern': 8 lett",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str04",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'triangle'. - 't', 'r', 'i', 'a', 'g', 'l', 'e' = 7 letters. Step 2: Count the letters in 'blanket'. - 'b', 'l', 'a', 'n', 'k', 'e', 't' = 7 letters. Step 3: Add the number of letters from both words. - 7 (from 'triangle') + 7 (from 'blanket') = 14 letters. Answer: 14",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str05",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'umbrella'. - 'u', 'm', 'b', 'r', 'e', 'l', 'l', 'a' - Total letters: 7 Step 2: Count the letters in 'sandwich'. - 's', 'a', 'n', 'd', 'w', 'i', 'c', 'h' - Total letters: 8 Step 3: Add the total letters of both words. - 7 + 8 = 15 Answer: 15",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'computer'. - 'c', 'o', 'm', 'p', 'u', 't', 'e', 'r' - Total letters: 8 Step 2: Count the letters in 'monster'. - 'm', 'o', 'n', 's', 't', 'e', 'r' - Total letters: 7 Step 3: Add the total letters of both words. - 8 (from 'computer') + 7 (from 'monster') = 15 Answer: 15",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str07",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'bicycle'. - 'bicycle' has 7 letters. Step 2: Count the letters in 'hospital'. - 'hospital' has 7 letters. Step 3: Add the number of letters from both words. - 7 (from 'bicycle') + 7 (from 'hospital') = 14. Answer: 14",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'painting'. - 'p', 'a', 'i', 'n', 't', 'i', 'n', 'g' - Total letters: 8 Step 2: Count the letters in 'lantern'. - 'l', 'a', 'n', 't', 'e', 'r', 'n' - Total letters: 7 Step 3: Add the total letters of both words. - 8 (from 'painting') + 7 (from 'lantern') = 15 Answer: 15",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str09",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'notebook'. - 'n' (1) - 'o' (1) - 't' (1) - 'e' (1) - 'b' (1) - 'o' (1) - 'k' (1) Total for 'notebook': 7 letters Step 2: Count the letters in 'bicycle'. - 'b' (1) - 'i' (1) - 'c' (1) - 'y' (1) - 'l' (1) - 'e' (1) Total for 'bicycle': 6 letters Step 3: Add the totals fro",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str10",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'penguin'. - 'penguin' has 7 letters. Step 2: Count the letters in 'triangle'. - 'triangle' has 7 letters. Step 3: Add the number of letters from both words. - 7 (from 'penguin') + 7 (from 'triangle') = 14. Answer: 14",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str11",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'terminal'. - 'terminal' has 7 letters. Step 2: Count the letters in 'painting'. - 'painting' has 7 letters. Step 3: Add the number of letters from both words. - 7 (from 'terminal') + 7 (from 'painting') = 14. Answer: 14",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str12",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'planet'. - 'p', 'l', 'a', 'n', 'e', 't' = 6 letters. Step 2: Count the letters in 'banana'. - 'b', 'a', 'n', 'a', 'n', 'a' = 6 letters. Step 3: Add the counts from both words. - 6 (from 'planet') + 6 (from 'banana') = 12 letters. Answer: 12",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str13",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'monster'. - 'm', 'o', 'n', 'e', 's', 't', 'o' = 7 letters. Step 2: Count the letters in 'notebook'. - 'n', 'o', 't', 'b', 'u', 'k' = 6 letters. Step 3: Add the counts from both words. - 7 + 6 = 13 letters. Answer: 13",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str14",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'blanket'. - 'b' (1) - 'l' (1) - 'a' (1) - 'n' (1) - 'k' (1) - 'e' (1) - 't' (1) Total for 'blanket': 7 letters Step 2: Count the letters in 'bicycle'. - 'b' (1) - 'i' (1) - 'c' (1) - 'y' (1) - 'l' (1) - 'e' (1) - 'c' (1) Total for 'bicycle': 7 letters Step 3: Add the to",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str15",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'calendar'. - 'cal' (3 letters) - 'ear' (4 letters) - 'nal' (4 letters) Total for 'calendar': 3 + 4 + 4 = 11 letters Step 2: Count the letters in 'sandwich'. - 'san' (3 letters) - 'dug' (3 letters) - 'sh' (2 letters) - 'ah' (2 letters) - 'wich' (5 letters) Total for 'san",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str16",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'monster'. - 'm', 'o', 'n', 'e', 's', 't', 'o' = 7 letters. Step 2: Count the letters in 'painting'. - 'p', 'a', 'i', 'n', 't', 'i', 'n', 'g' = 8 letters. Step 3: Add the counts from both words. - 7 + 8 = 15 letters. Answer: 15",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'mountain'. - 'm', 'o', 'u', 'n', 't', 'a', 'i', 'n' - Total letters: 8 Step 2: Count the letters in 'penguin'. - 'p', 'e', 'n', 'g', 'u', 'i', 'n' - Total letters: 7 Step 3: Add the total letters of both words. - 8 (mountain) + 7 (penguin) = 15 Answer: 15",
+   "seconds": 10.04,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str18",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'triangle'. - 't', 'r', 'i', 'a', 'l', 'g', 'e' = 7 letters. Step 2: Count the letters in 'factory'. - 'f', 'a', 'c', 't', 'o', 'r', 'y' = 7 letters. Step 3: Add the counts from both words. - 7 (from 'triangle') + 7 (from 'factory') = 14 letters. Answer: 14",
+   "seconds": 10.04,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'banana'. - 'b' (1) - 'a' (3) - 'n' (2) Total for 'banana': 1 + 3 + 2 = 6 Step 2: Count the letters in 'factory'. - 'f' (1) - 'a' (1) - 'c' (1) - 't' (1) - 'i' (1) - 'a' (1) - 'r' (1) Total for 'factory': 1 + 1 + 1 + 1 + 1 + 1 + 1 = 7 Step 3: Add the totals from both wor",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "str20",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Count the letters in 'penguin'. - 'penguin' has 7 letters. Step 2: Count the letters in 'computer'. - 'computer' has 7 letters. Step 3: Add the number of letters from both words. - 7 (from 'penguin') + 7 (from 'computer') = 14. Answer: 14",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord01",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Kai is taller than Jude. Kai > Jude Step 2: Kai is shorter than Cruz. Cruz > Kai Step 3: Dana is taller than Fay. Dana > Fay Step 4: Cruz is shorter than Fay. Fay > Cruz Step 5: Combining all the information: Dana > Fay > Cruz > Kai > Jude Answer: Dana",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord02",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Lena is slower than Ana. Step 2: Ana is slower than Kai. Step 3: Ben is faster than Kai. Step 4: Ben is faster than Cruz. From the above steps, we can infer the following order from fastest to slowest: Cruz > Ben > Kai > Ana > Lena Answer: Lena",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord03",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Dana is faster than Fay. Step 2: Fay is faster than Kai. Step 3: Ana is faster than Dana. Step 4: Combining the information, we have: - Dana > Fay - Fay > Kai - Ana > Dana Step 5: Since Ana is faster than Dana and Dana is faster than Fay, Ana must be faster than Fay. Step 6: Combining this w",
+   "seconds": 10.04,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord04",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Cruz is shorter than Ivo. Step 2: Kai is shorter than Cruz. Step 3: Ana is shorter than Kai. Step 4: Jude is shorter than Ana. Step 5: Kai is taller than Cruz. Step 6: Ana is taller than Jude. Step 7: Ana is taller than Kai. Step 8: Kai is taller than Ana. Step 9: Cruz is taller than Ivo. St",
+   "seconds": 19.36,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord05",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Dana is slower than Kai. Step 2: Ana is slower than Dana. Step 3: Fay is slower than Ana. Step 4: From the above, we can infer the order: Kai > Dana > Ana > Fay. Answer: Fay",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord06",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Ana is slower than Lena. Step 2: Ben is slower than Ivo. Step 3: Ben is faster than Lena. Step 4: Eli is slower than Ana. From Step 1 and Step 4, we can infer: - Ana < Lena - Ana < Eli From Step 2 and Step 3, we can infer: - Ben < Ivo - Lena < Ben Combining these: - Ana < Lena < Ben - Ana < ",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord07",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Ben is taller than Ivo. Step 2: Lena is shorter than Jude. Step 3: Lena is taller than Ben. From Step 3, we know Lena is taller than Ben. From Step 1, we know Ben is taller than Ivo. From Step 2, we know Lena is shorter than Jude. Combining these, we have: - Ben > Ivo - Lena < Ben < Jude The",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Hana is younger than Dana. Step 2: Lena is older than Eli. Step 3: Hana is older than Lena. Step 4: Combining the information, we have: - Hana > Lena - Lena > Eli - Hana < Dana Step 5: From Hana > Lena and Hana < Dana, we can infer: - Lena > Hana > Eli Therefore, the final answer is: Answer:",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord09",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Lena is taller than Hana. Lena > Hana Step 2: Lena is shorter than Dana. Dana > Lena Step 3: Dana is shorter than Ivo. Ivo > Dana Step 4: Combining the information: Hana < Lena < Dana < Ivo Answer: Ivo",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord10",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Kai is faster than Eli. Kai > Eli Step 2: Fay is faster than Hana. Fay > Hana Step 3: Ivo is faster than Kai. Ivo > Kai Step 4: Fay is slower than Eli. Eli > Fay Step 5: Combining the information: From Step 1 and Step 3: Ivo > Kai > Eli From Step 2: Fay > Hana From Step 4: Eli > Fay Step 6: ",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord11",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Dana is slower than Ben. - This means Ben is faster than Dana. Step 2: Ben is slower than Ana. - This means Ana is faster than Ben. Step 3: Ana is slower than Fay. - This means Fay is faster than Ana. Step 4: Comparing the relationships: - Dana < Ben - Ben < Ana - Ana < Fay - Combining these",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord12",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Analyze the information given. - Ben < Hana - Eli < Dana - Hana < Eli - Ben > Jude Step 2: Combine the information to form a coherent order. - From Hana < Eli and Eli < Dana, we can infer Hana < Eli < Dana. - From Ben < Hana and Ben > Jude, we can infer Jude < Ben < Hana < Eli < Dana. Step 3",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord13",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Eli is older than Ana. Step 2: Jude is younger than Ben. Step 3: Cruz is older than Ben. Step 4: Eli is younger than Jude. From these statements, we can deduce the following order: 1. Cruz is older than Ben. 2. Jude is older than Ben. 3. Jude is older than Eli. 4. Eli is older than Ana. Comb",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord14",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Lena is shorter than Jude. Step 2: Jude is shorter than Cruz. Step 3: Kai is taller than Cruz. From these statements, we can deduce the following order from tallest to shortest: 1. Kai 2. Cruz 3. Jude 4. Lena The second shortest is Cruz. Answer: Cruz",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord15",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Jude is faster than Dana. Step 2: Jude is slower than Kai. Step 3: Eli is faster than Ben. Step 4: Dana is faster than Eli. From these statements, we can deduce: - Jude is faster than Dana, but slower than Kai. - Eli is faster than Ben, and Dana is faster than Eli. Combining these, we get: -",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord16",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Ivo is faster than Eli. Step 2: Ben is slower than Fay. Step 3: Ben is faster than Ivo. Combining these: - From Step 1: Ivo > Eli - From Step 3: Ben > Ivo - From Step 2: Fay > Ben Combining these: - Ivo > Ben > Ivo This implies that Ben is the fastest. Answer: Ben",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Kai is slower than Ana. Step 2: Kai is faster than Ivo. Step 3: Ana is slower than Ben. Combining these: - Ana > Kai > Ivo - Ben > Ana From this, we can deduce: - Ben > Ana > Kai > Ivo Therefore, Ben is the fastest. Answer: Ben",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord18",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Jude is faster than Eli. Step 2: Eli is faster than Ivo. Step 3: Jude is faster than Lena. Step 4: Combining these, we get the order: Eli > Ivo > Jude > Lena. Answer: Ivo",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord19",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Ana is younger than Hana. Step 2: Hana is younger than Gus. Step 3: Jude is younger than Ana. Step 4: Arrange the names in order of age: Jude < Ana < Hana < Gus Answer: Gus",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Ana is slower than Eli. Step 2: Kai is faster than Fay. Step 3: Jude is faster than Kai. Step 4: Eli is slower than Fay. From these statements, we can deduce the following order: - Eli is slower than Fay (from Step 4). - Ana is slower than Eli (from Step 1). - Fay is faster than Ana (from St",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "code",
+   "task": "cod01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Initialize total to 0. Step 2: Loop through the range 1 to 6 (inclusive). Step 3: For each i in the range: - If i is even (i % 2 == 0): - Add i * 2 to total. - If i is odd (i % 2 != 0): - Subtract 2 from total. Step 4: After the loop, print the final value of total. Calculations: - i = 1: to",
+   "seconds": 20.04,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     1
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod02",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Let's work through the code step by step: 1. Initialize `total` to 0. 2. Loop through `i` from 1 to 7 (inclusive): - For `i = 1`: `1 % 2 == 1` (odd), so `total -= 9` (total becomes -9). - For `i = 2`: `2 % 2 == 0` (even), so `total += 2 * 4` (total becomes -5). - For `i = 3`: `3 % 2 == 1` (odd), so ",
+   "seconds": 24.27,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod03",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "First, let's evaluate the list comprehension: - We have the list `values = [3, 12, 17, 13, 15, 7]`. - The list comprehension `[v for v in values if v % 2 == 0]` filters out the even numbers from `values`. - The even numbers in `values` are `[12, 12]` (since 12 is repeated in the list). - Thus, `resu",
+   "seconds": 17.24,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod04",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "First, we need to identify which values in the list `values` are divisible by 4. The list `values` is [16, 5, 8, 15, 15, 10]. - 16 % 4 == 0, so 16 is included. - 5 % 4 != 0, so 5 is not included. - 8 % 4 == 0, so 8 is included. - 15 % 4 != 0, so 15 is not included. - 15 % 4 != 0, so 15 is not includ",
+   "seconds": 17.04,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod05",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To solve this, let's work through the code step by step: 1. Initialize `x` to 4. 2. The loop runs 8 times, so we'll go through each iteration: - Iteration 1: `x = x * 2 - 9 = 4 * 2 - 9 = 8 - 9 = -1` - Iteration 2: `x = x * 2 - 9 = -1 * 2 - 9 = -2 - 9 = -11` - Iteration 3: `x = x * 2 - 9 = -11 * 2 - ",
+   "seconds": 23.14,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     1
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To solve this, let's work through the code step by step: 1. Initialize `x` to 4. 2. The loop runs 9 times, so we'll go through each iteration: - Iteration 1: `x = x * 2 - 8 = 4 * 2 - 8 = 8 - 8 = 0` - Iteration 2: `x = x * 2 - 8 = 0 * 2 - 8 = 0 - 8 = -8` - Iteration 3: `x = x * 2 - 8 = -8 * 2 - 8 = -",
+   "seconds": 24.49,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     1
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod07",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Initialize variables a, b = 4, 4 count = 0 Step 2: Loop while a < 80 - First iteration: a = 4 + 4 = 8, b remains 4. count = 1 - Second iteration: a = 8 + 4 = 12, b = 8. count = 2 - Third iteration: a = 12 + 8 = 20, b = 12. count = 3 - Fourth iteration: a = 20 + 12 = 32, b = 20. count = 4 - F",
+   "seconds": 17.38,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Let's work through the code step by step: 1. Initialize `total` to 0. 2. Loop through `i` from 1 to 5 (inclusive): - For `i = 1`: `1 % 2 == 1` (odd), so `total -= 9` (total becomes -9). - For `i = 2`: `2 % 2 == 0` (even), so `total += 2 * 9` (total becomes -9 + 18 = 9). - For `i = 3`: `3 % 2 == 1` (",
+   "seconds": 19.16,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "First, let's process the list `values` to create `result` by filtering out the odd numbers: 1. `values = [7, 6, 6, 3, 9, 7]` 2. `result = [v for v in values if v % 2 == 0]` will filter out the odd numbers, resulting in: - `result = [6, 6]` Next, we calculate the length of `result` and the sum of `re",
+   "seconds": 14.8,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod10",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To solve this step by step, let's evaluate the code: 1. Initialize `x` to 6. 2. The loop runs 9 times, so we'll go through each iteration: - Iteration 1: `x = x * 2 - 9 = 6 * 2 - 9 = 12 - 9 = 3` - Iteration 2: `x = x * 2 - 9 = 3 * 2 - 9 = 6 - 9 = -3` - Iteration 3: `x = x * 2 - 9 = -3 * 2 - 9 = -6 -",
+   "seconds": 26.03,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     1
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod11",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "First, let's evaluate the list comprehension: - We have a list `values` with elements [5, 12, 9, 17, 4, 14]. - We create a new list `result` containing elements from `values` where each element is divisible by 4. - The elements in `values` that are divisible by 4 are 12 and 4. - Thus, `result` becom",
+   "seconds": 15.75,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod12",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "First, we need to identify which values in the list `values` are divisible by 3. The list `values` is [6, 4, 12, 8, 8, 15]. - 6 % 3 == 0, so 6 is included. - 4 % 3 != 0, so 4 is not included. - 12 % 3 == 0, so 12 is included. - 8 % 3 != 0, so 8 is not included. - 8 % 3 != 0, so 8 is not included. - ",
+   "seconds": 16.96,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod13",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "First, let's process the list comprehension and the subsequent operations step by step. 1. **List Comprehension:** - `values = [20, 4, 1, 6, 7, 1]` - `result = [v for v in values if v % 3 == 0]` - We check each value in `values` to see if it is divisible by 3. - The values that satisfy `v % 3 == 0` ",
+   "seconds": 15.47,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod14",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "First, let's evaluate the list comprehension: ```python values = [7, 20, 20, 12, 10, 14] result = [v for v in values if v % 4 == 0] ``` The condition `v % 4 == 0` checks if the value `v` is divisible by 4. - 7 % 4 is not 0, so 7 is not included. - 20 % 4 is 0, so 20 is included. - 20 % 4 is 0, so 20",
+   "seconds": 15.57,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod15",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Let's work through the code step by step: 1. Initialize `total` to 0. 2. Loop through the range 1 to 10 (excluding 10): - For `i = 1`: `1 % 2 == 1` (odd), so `total -= 7` (total becomes -7). - For `i = 2`: `2 % 2 == 0` (even), so `total += 2 * 2` (total becomes -3). - For `i = 3`: `3 % 2 == 1` (odd)",
+   "seconds": 26.86,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     0
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod16",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "First, let's process the code step by step: 1. `values = [3, 2, 9, 20, 6, 16]` - This initializes a list named `values` with the given elements. 2. `result = [v for v in values if v % 2 == 0]` - This creates a new list named `result` by iterating through each element `v` in `values` and only includi",
+   "seconds": 17.25,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     1
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To solve this step by step, let's evaluate the code line by line: 1. `x = 5` - Initial value of `x` is 5. 2. `for _ in range(9):` - This loop will run 9 times. 3. `x = x * 2 - 6` - This line updates the value of `x` in each iteration. Let's go through each iteration: - **Iteration 1:** `x = 5 * 2 - ",
+   "seconds": 18.47,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "First, let's break down the code step by step: 1. `values = [5, 16, 7, 18, 13, 20]` initializes a list with six integers. 2. `result = [v for v in values if v % 2 == 0]` creates a new list `result` containing only the even numbers from `values`. The even numbers in `values` are 16, 18, and 20. So, `",
+   "seconds": 13.75,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     1
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To solve this step by step, let's evaluate the code: 1. Initialize `x` to 6. 2. The loop runs 9 times, so we'll go through each iteration: - Iteration 1: `x = x * 2 - 5 = 6 * 2 - 5 = 12 - 5 = 7` - Iteration 2: `x = x * 2 - 5 = 7 * 2 - 5 = 14 - 5 = 9` - Iteration 3: `x = x * 2 - 5 = 9 * 2 - 5 = 18 - ",
+   "seconds": 20.57,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "code",
+   "task": "cod20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To solve this step by step, let's evaluate the code line by line: 1. `x = 7` - Initializes `x` to 7. 2. `for _ in range(9):` - This loop will run 9 times. 3. `x = x * 2 - 3` - This line updates the value of `x` in each iteration. Let's go through each iteration: - **Iteration 1:** `x = 7 * 2 - 3 = 1",
+   "seconds": 20.42,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "qwen2-vl-2b-instruct",
+     2
+    ]
+   ],
+   "generations": 5
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the initial time, which is 20:40. Step 2: Add 59 minutes to the initial time. Step 3: Adding 59 minutes to 20:40 can be done by adding 40 minutes to 20:40 and then adding the remaining 19 minutes. Step 4: Adding 40 minutes to 20:40: - 20:40 + 40 minutes = 21:20. Step 5: Adding the r",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim02",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To determine the day of the week in 24 days from today (Monday), we can follow these steps: 1. **Identify the number of days in a week**: There are 7 days in a week. 2. **Calculate the remainder when 24 is divided by 7**: \\[ 24 \\div 7 = 3 \\text{ remainder } 3 \\] This means 24 days is equivalent to 3",
+   "seconds": 10.0,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim03",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Convert the track length to meters. - Track length = 5 km + 750 m - 5 km = 5000 m - Track length = 5000 m + 750 m = 5750 m Step 2: Calculate the distance covered in 1 lap. - Distance per lap = 5750 m Step 3: Calculate the distance covered in 7 laps. - Distance in 7 laps = 7 * 5750 m = 39250 ",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim04",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes from 11:20 to 12:00. 12:00 - 11:20 = 40 minutes Step 2: Add the extra minutes to the total. 40 minutes + 123 minutes = 163 minutes Step 3: Convert 163 minutes into hours and minutes. 163 minutes = 2 hours and 43 minutes Step 4: Add the hours and minutes to the ori",
+   "seconds": 10.04,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim05",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 12:40. 311 minutes after 12:40 is 311 minutes - 40 minutes = 271 minutes. Step 2: Convert 271 minutes into hours and minutes. 271 minutes = 4 hours and 31 minutes (since 270 minutes = 4 hours and 31 minutes = 31 minutes). Step 3: Add the hours and minutes to",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Convert the track length to meters. 14 km = 14,000 m 14,000 m + 400 m = 14,400 m Step 2: Calculate the distance for 1 lap. 1 lap = 14,400 m Step 3: Calculate the distance for 4 laps. 4 laps = 4 × 14,400 m = 57,600 m Answer: 57600",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim07",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Convert the track length to meters. 3 km = 3000 m 3 km + 750 m = 3750 m Step 2: Calculate the distance for 3 laps. 3 laps * 3750 m/lap = 11250 m Answer: 11250",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim08",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Start with the initial time, which is 21:05. Step 2: Add 79 minutes to the initial time. Step 3: First, add the minutes: 05 + 79 = 84 minutes. Step 4: Since 84 minutes is more than 60 minutes, we convert this into hours and minutes. 84 minutes is equivalent to 1 hour and 24 minutes. Step 5: ",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim09",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 06:50. 163 minutes after 06:50 is 163 minutes - 50 minutes = 113 minutes. Step 2: Convert 113 minutes into hours and minutes. 113 minutes = 1 hour and 53 minutes. Step 3: Add this to the original time. 06:50 + 1 hour and 53 minutes = 08:43. Answer: 08:43",
+   "seconds": 10.05,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim10",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To determine the day of the week in 60 days from today (Friday), we can break this down into a series of steps: 1. **Identify the number of weeks and extra days in 60 days:** - 60 days divided by 7 days per week gives us 8 weeks and 4 extra days. 2. **Determine the day of the week after 8 weeks:** -",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim11",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total minutes after 15:40. 327 minutes after 15:40. Step 2: Convert 15:40 to minutes past midnight. 15:40 = 15 * 60 + 40 = 940 minutes past midnight. Step 3: Add the minutes to the starting time. 940 + 327 = 1267 minutes past midnight. Step 4: Convert 1267 minutes back to hours",
+   "seconds": 10.66,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim12",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 8:35. 209 minutes after 8:35 is 209 minutes - 180 minutes (35 minutes past 8:00) = 29 minutes. Step 2: Add these 29 minutes to 8:35. 8:35 + 29 minutes = 9:04. Answer: 09:04",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim13",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 07:20. 289 minutes after 07:20 is 289 minutes - 144 minutes (from 07:20 to 08:00) = 145 minutes. Step 2: Convert the remaining minutes into hours and minutes. 145 minutes = 2 hours and 25 minutes. Step 3: Add the hours and minutes to the original time. 07:20",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim14",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine the number of weeks in 52 days. 52 days / 7 days/week = 7 weeks and 3 days Step 2: Add the remaining days to today. Today is Wednesday. Adding 3 days to Wednesday: Wednesday + 1 day = Thursday Thursday + 1 day = Friday Friday + 1 day = Saturday Answer: Saturday",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim15",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 11:50. 274 minutes after 11:50 is 274 minutes - 50 minutes = 224 minutes. Step 2: Convert 224 minutes into hours and minutes. 224 minutes = 3 hours and 44 minutes (since 224 / 60 = 3 remainder 44). Step 3: Add this to the original time. 11:50 + 3 hours 44 mi",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim16",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Convert the track length to meters. 3 km = 3000 m 3 km and 250 m = 3000 m + 250 m = 3250 m Step 2: Calculate the distance for 3 laps. 3 laps * 3250 m/lap = 9750 m Answer: 9750",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To determine the day of the week in 23 days from today (Tuesday), we can break it down as follows: 1. First, note that a week has 7 days. So, every 7 days, the day of the week repeats. 2. Calculate the remainder when 23 is divided by 7: \\[ 23 \\div 7 = 3 \\text{ remainder } 2 \\] This means 23 days is ",
+   "seconds": 10.02,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify today's day of the week, which is Tuesday. Step 2: Determine how many days are in one week, which is 7. Step 3: Calculate the number of weeks in 11 days: 11 days ÷ 7 days/week = 1 week and 4 days. Step 4: Add the 4 extra days to today's day of the week (Tuesday). Step 5: Count forwa",
+   "seconds": 10.01,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim19",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 08:40. 240 minutes after 08:40 is 240 minutes + 40 minutes = 280 minutes. Step 2: Convert 280 minutes into hours and minutes. 280 minutes = 4 hours and 40 minutes. Step 3: Add this to the original time. 08:40 + 4 hours 40 minutes = 13:20. Answer: 13:20",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim20",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Identify the current day. Today is Friday. Step 2: Determine how many weeks and extra days are in 52 days. 52 days = 7 weeks * 8 days + 0 days Step 3: Calculate the day of the week after 52 days. Since 52 days is exactly 8 weeks, it will be the same day of the week as today. Step 4: Write th",
+   "seconds": 10.03,
+   "served_by": "qwen",
+   "composition": "single_survivor",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2
+  }
+ ]
+}
