@@ -3349,3 +3349,90 @@ beyond one machine. Both called 3 and 14 contradicted as results today (the tiss
 with its best cell, not above it), 12 contradicted by the late cell, 10 not established
 (not failing to find a loss is not showing there is none), and 1, 6, 7, 16 not done until a
 second machine runs. This report agrees with all of it.
+
+### 23.28 A voice is what a cell was seen to do: what happened
+
+Run on 2026-11-25 as 23.26 says: the laptop's nine cells, bank 18, 160 tasks, each run
+started from nothing and taught the same development tasks. The third run was stopped at the
+holder's request and run again seven hours later, whole; the first two had been read by then
+and that is said in 23.26. The stored runs are
+`examples/tissue-runs/nine-cells-bank-18-{old,voice,old-again}.json`.
+
+| run | right | seconds | generations a task | one answer in hand |
+| --- | ---: | ---: | ---: | ---: |
+| 4.12.0 | 122 | 1 454 | 4,08 | 7 |
+| **the change** | **130** | 2 215 | **3,56** | 0 |
+| 4.12.0 again | 128 | 1 403 | 3,77 | 64 |
+
+**Against what was written.**
+
+1. *Not below either run of 4.12.0.* Against the first: 12 tasks right only with the change, 4
+   only without (p = 0,077). Against the second: 12 and 10 (p = 0,83). Holds.
+2. *It does not ask more: at most 1,15 times the mean of the two runs.* 3,56 against a mean of
+   3,93 (0,91). Holds.
+3. *Reported.*
+   - **It is not above.** The two runs of 4.12.0 differ from each other by 12 tasks (9 and
+     3); the change differs from each by no more than that. Nothing here says the tissue
+     answers better for it.
+   - **The voices.** After the teaching no pair of models had been seen to make the same
+     mistakes: of 26 pairs, the most any two wrote the same wrong answer was once. Every cell
+     is a voice of its own, the three whose names start alike included.
+   - **Held as adding nothing**: the vision cell (right in none of the 15 tasks one general
+     cell got wrong, and none of the 15 the other did) and the cell on the neural processor
+     (none of 14, and none of 14). The second is the cell 23.25 left as "asked in every round
+     and its answer thrown away": here it was not asked on 105 tasks of 160, by what was
+     seen of it and not by a rule about lateness.
+   - **The seconds, which were not predicted: half as long again** (1,55 of the mean). All of
+     it is on the 55 tasks where the two general cells disagreed and the held cells were
+     called to settle it: those tasks took 1 657 s where they took 765 and 630, and the tissue
+     was right on 32 of them where it was on 25 and 31. On the other 105 the change is the
+     fastest of the three (558 s against 689 and 773) with the same right answers (98, 97,
+     97).
+   - The second run of 4.12.0 answered with one answer in hand on 64 tasks where the first
+     did on 7: seven hours apart, with other work on the machine. The runs of one binary are
+     not as alike here as they were in 23.25, and the noise above is read with that.
+
+**Kept**, as written.
+
+**What it showed that was not asked.** A cell held because it was seen to add nothing was
+then the first called when the better cells disagreed — which is asking, of exactly the
+cells measured as not being right where the others are wrong, to say which of the others is
+wrong. It cost most of the time of the run and nothing shows it bought anything. That is the
+next section.
+
+**What this does not show.** What 23.26 said a pass would not show. And the numbers that
+hold a cell (eight tasks, one in eight) were written before the run and have been tried on
+one teaching.
+
+### 23.29 A cell seen to add nothing is not called to settle a disagreement: written before it is asked
+
+**The change.** One line: when the cells that proposed disagree and the reserve is called,
+the cells held as adding nothing (23.26) are not among those called. They still replace a
+cell that fails and are still called when the only cell that answered doubts. A test drives
+the binary.
+
+**Why, and what it is not.** 23.28: called on 55 tasks they doubled the time of those tasks
+and the tissue was right on 32 where it was on 25 and 31 without. It is not a change in how
+long a round is held — that stays as it is until the board has run 23.18 — but in who is
+asked.
+
+**What is run.** The laptop's nine cells on a bank never asked
+(`examples/bank-verifiable-test-19.json`, seed 20270114, the first 20 of each family, 160
+tasks), three times: the binary of 23.26; the binary of this change; the binary of 23.26
+again.
+
+**What is predicted, and what refutes it.**
+
+1. **Its seconds are at most 0,80 of the mean of the two runs of the binary of 23.26.**
+   Refuted above.
+2. **It is not below either run**: sign test over the tasks answered differently, two-sided,
+   p < 0,05. Refuted if it is below.
+3. **Not predicted, reported**: the generations a task; on how many tasks the cells
+   disagreed and nobody was called; the tasks gained and lost.
+
+**Which is kept.** The change if 1 and 2 hold; otherwise the line is taken out and 23.26 is
+released as it was measured.
+
+**What a pass would not show.** One machine, one bank, two cells held. A held cell that would
+have settled a disagreement rightly is, by what holds it, rare — fewer than one task in eight
+of those a better cell gets wrong — and not never: those tasks are given up.

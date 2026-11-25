@@ -2849,6 +2849,12 @@ impl IngressState {
                 .iter()
                 .copied()
                 .filter(|index| !called_up.contains(index))
+                // A cell seen to add nothing to a better one is not what settles what the
+                // better ones disagree on. Measured (report 23.28): called on 55 tasks of
+                // 160, they took those tasks from some 700 s to 1 657 s and the tissue was
+                // right on 32 of them where it was on 25 and 31 without. They still replace
+                // a cell that fails.
+                .filter(|index| cells.get(*index).is_none_or(|cell| !cell.shadowed))
                 .collect();
             let waiting = if step == 0 {
                 let heard: Vec<usize> = proposals.iter().map(|proposal| proposal.cell).collect();

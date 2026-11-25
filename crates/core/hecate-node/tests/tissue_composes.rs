@@ -1849,6 +1849,68 @@ async fn one_cell_of_each_voice_proposes_and_the_kin_waits_until_they_disagree()
     );
 }
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_seen_to_add_nothing_is_not_asked_to_settle_what_the_others_disagree_on() {
+    let first = servidor_falso_que_contesta("first", false, "12".to_owned()).await;
+    let second = servidor_falso_que_contesta("second", false, "15".to_owned()).await;
+    let weak = servidor_falso_que_contesta("weak", false, "99".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--role",
+            "reserve",
+            "--ingress-seed",
+            &format!("first=http://{},alpha", first.direccion),
+            "--ingress-seed",
+            &format!("second=http://{},beta", second.direccion),
+            "--ingress-seed",
+            &format!("weak=http://{},gamma", weak.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let asked = |fake: &ServidorFalso| fake.cuerpos("/v1/completions").len();
+    // What the caller knows: twelve ten times, fifteen eight times. `weak` is right in none,
+    // and so in none of the eight where `first` is wrong nor of the ten where `second` is.
+    for reference in std::iter::repeat_n("12", 10).chain(std::iter::repeat_n("15", 8)) {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?", "referencia": reference }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    assert_eq!(asked(&weak), 18, "an examination asks every cell");
+    // Asked with nothing to check against: the two that count disagree, and the cell seen to
+    // add nothing is not called to settle it.
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(asked(&first), 19, "{valor}");
+    assert_eq!(asked(&second), 19, "{valor}");
+    assert_eq!(
+        asked(&weak),
+        18,
+        "CALLED FOR NOTHING: a cell seen to add nothing was asked to settle it: {valor}"
+    );
+    assert!(
+        valor["text"]
+            .as_str()
+            .is_some_and(|text| text == "12" || text == "15"),
+        "{valor}"
+    );
+}
+
 /// A fake cell that proposes `first`, and, shown what the others concluded, writes `then`.
 async fn cell_that_reconsiders(first: &'static str, then: &'static str) -> ServidorFalso {
     bis_comun::servidor_falso_programable(
@@ -2766,6 +2828,13 @@ async fn a_round_is_not_held_for_a_cell_that_is_late_again_and_again() {
         "HELD: three rounds still waited for a cell that is never in time: {:?}",
         started.elapsed()
     );
+    // The round no longer waits for it, so its last question may still be on its way.
+    for _ in 0..40 {
+        if slow.cuerpos("/v1/completions").len() >= 8 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
     assert_eq!(
         slow.cuerpos("/v1/completions").len(),
         8,

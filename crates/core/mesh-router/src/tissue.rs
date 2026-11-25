@@ -120,8 +120,9 @@ pub struct Cell {
     /// that serves the same model.
     pub voice: String,
     /// Whether the cell has been seen to add nothing to a cell that is asked anyway
-    /// ([`adds_nothing`]). It is then held, not left out: it is the first called when the cell
-    /// that answered doubts, when the cells cannot settle it, or when one fails.
+    /// ([`SeenTogether::adds_nothing`]). It is then held, not left out: it is called when the
+    /// cell that answered doubts or when one fails. It is not called to settle what better
+    /// cells disagree on: that is what it was seen not to do.
     pub shadowed: bool,
 }
 
