@@ -9,6 +9,65 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.13.0] - 2026-11-25
+
+Release decision: [ADR 0288](docs/adr/0288-release-decision-v104-a-minor-for-a-voice-that-is-what-a-cell-was-seen-to-do.md).
+
+### A voice is what a cell was seen to do, not what its model is called
+
+The holder asked that the tissue be agnostic of what its cells are. It was not: cells whose
+models' names start with the same letters were one voice, one of them was asked and the
+others held, and their agreement counted once. **No name is read any more.** From the tasks a
+caller sends with the right answer, the node keeps what it saw of each pair of models and
+decides three things with it:
+
+- **One voice**: cells that serve the same model, and two models seen to make the same
+  mistakes (of the tasks both got wrong, eight at least, the same wrong answer in half or
+  more). Two cells nothing is known of are two voices and both are asked.
+- **Adds nothing**: a cell is held —not left out— behind a better cell that is asked anyway
+  when, where that cell was wrong on eight tasks at least, it was right in fewer than one of
+  eight. A specialist of the niche asked is never held so.
+- **A specialist found poor** is no longer left alone with its niche: only while no other
+  cell has a record clearly better than its own.
+
+What was seen of each pair is kept beside the records in the same file, published under
+`/health` (`tissue.composition.seen_together`) and taken from the other nodes. The catalogue
+gives each cell's `voice` and `seen_to_add_nothing` where it gave `family`.
+
+Measured through the binary on a bank never asked (nine cells, 160 tasks; report, 23.26 and
+23.28), 4.12.0 run twice: 130 right against 122 and 128 — **not below, and not above** — and
+fewer generations a task (3,56 against 4,08 and 3,77). No pair of models of this machine was
+seen to make the same mistakes; the vision cell and the cell on the neural processor were
+held as adding nothing.
+
+**What it costs.** A tissue that has been taught nothing asks every general cell of a
+different model: there is nothing to tell them apart by.
+
+### A cell seen to add nothing is not called to settle what better cells disagree on
+
+The first measurement took half as long again, all of it on the tasks where the held cells
+were called to settle a disagreement between the cells that proposed. They are not called
+for that now; they still replace a cell that fails and are called when the only cell that
+answered doubts. On another bank never asked (report, 23.29 and 23.30), the binary without
+this line run twice: **1 402 s against 2 742 s and 1 738 s** (0,626 of their mean; predicted
+at most 0,80), 3,06 generations a task against 3,62 and 3,99, and 125 right against 129 and
+121: not below either.
+
+What it does not show: that the calls bought nothing. The two runs of one binary differed
+from each other by 30 tasks, more than the change differs from either.
+
+### Smaller things in the same binary, each with a test
+
+- A round in which a cell wrote that it does not know is not ended early on that agreement.
+- An engine whose slots can be read is started again only for a slot that stops, not for
+  generations left unanswered: a slow board is not taken for a deaf one.
+- What the tissue learnt is written to its file by one writer at a time.
+
+### The scripts for the board
+
+`scripts/board-setup.sh model` compares the model copied to the board by its digest and not
+only by its size. **Not run with a board.**
+
 ## [4.12.0] - 2026-11-25
 
 Release decision: [ADR 0287](docs/adr/0287-release-decision-v104-a-minor-for-a-round-not-held-once-the-cells-in-time-have-answered.md).

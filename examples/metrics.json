@@ -1,16 +1,16 @@
 {
   "_about": "Fuente unica de los numeros del proyecto. Generado por scripts/count-tests.sh; no editar a mano. Lo consume la puerta de metricas, que comprueba que la documentacion del repositorio diga lo mismo.",
   "_generated_by": "scripts/count-tests.sh",
-  "version": "4.12.0",
-  "next_version": "4.13.0",
-  "rust_tests": 1684,
-  "rust_tests_run_default": 1677,
+  "version": "4.13.0",
+  "next_version": "4.14.0",
+  "rust_tests": 1685,
+  "rust_tests_run_default": 1678,
   "rust_tests_ignored": 7,
   "python_tests": 1040,
   "verify_steps": 197,
   "verify_steps_without_rust": 192,
-  "docs_count": 1120,
-  "adr_count": 278,
+  "docs_count": 1121,
+  "adr_count": 279,
   "control_plane_crates": 11,
   "quality_bench_tasks": 140
 }

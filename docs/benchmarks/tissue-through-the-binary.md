@@ -2686,8 +2686,8 @@ that is the one thing the laptop cannot give itself.
   The fifth arrangement of 23.17 — the nine without the first general cell and no board — is
   already known on another bank and is run on this one only if the day is long enough; without
   it, prediction 2 is read against 23.17 and said to be so.
-- **The binary**: 4.12.0 on both machines (it was 4.10.1 when this was written; amended below,
-  twice),
+- **The binary**: 4.13.0 on both machines (it was 4.10.1 when this was written; amended below,
+  three times),
   the laptop's built here and the board's by `scripts/build-aarch64.sh` from the same commit.
 
 **What is predicted, and what refutes it.**
@@ -2748,6 +2748,25 @@ once every cell in time has answered, whatever their families. What that changes
   is under 16 the rule did not act and nothing is said of it. This run is by hand
   (`scripts/board-day.sh` does not know it) and is done only if the day is long enough; if it
   is not done, that is said and the question stays open.
+
+**Amended a third time on 2026-11-25, before the board is there and with its bank still not
+asked.** The binary of the day is 4.13.0 (sections 23.26 to 23.30): no name of a model is
+read any more. What that changes here:
+
+- **Where this section says family, the binary decides by what it saw.** The board's cell is a
+  voice of its own until it is seen to make the mistakes of another cell, and it is held if
+  it is seen to add nothing to a better one. Both are read after each arrangement —`/health`
+  → `tissue.composition.seen_together`, and the catalogue's `voice` and
+  `seen_to_add_nothing`— and reported. A board held as adding nothing is a result of the day
+  and is said as one; it is not a fault of the arrangement. The predictions and their
+  numbers are unchanged.
+- **The control by hand is run with 4.13.0 built with the constant at two**, not with 4.11.0.
+  4.11.0 now differs from the day's binary in more than the rule (the voices, who is called
+  to settle a disagreement), and a difference between them would not say which did it. The
+  control binary is built from the commit of the release with
+  `FAMILIES_BEFORE_NOT_HOLDING` changed from one to two and nothing else, and kept beside
+  the day's. What decides is as written above, read with "4.13.0 with the constant at two"
+  for "4.11.0" and "4.13.0" for "4.12.0".
 
 ### 23.19 A second look that ends in a verdict, tried on answers already seen: not built
 
@@ -3436,3 +3455,52 @@ released as it was measured.
 **What a pass would not show.** One machine, one bank, two cells held. A held cell that would
 have settled a disagreement rightly is, by what holds it, rare — fewer than one task in eight
 of those a better cell gets wrong — and not never: those tasks are given up.
+
+### 23.30 A cell seen to add nothing is not called to settle a disagreement: what happened
+
+Run on 2026-11-25 as 23.29 says: the laptop's nine cells, bank 19, 160 tasks, three runs one
+after another, each started from nothing and taught the same development tasks. All nine
+cells started in the three runs, no engine was started again and none stopped answering. The
+first two runs were read while the third ran; nothing was changed between. The stored runs
+are `examples/tissue-runs/nine-cells-bank-19-{old,calls,old-again}.json`.
+
+| run | right | seconds | generations a task | one answer in hand | tasks on which the reserve was called |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| the binary of 23.26 | 129 | 2 742 | 3,62 | 52 | 62 |
+| **the change** | 125 | **1 402** | **3,06** | 0 | 0 |
+| the binary of 23.26 again | 121 | 1 738 | 3,99 | 0 | 116 |
+
+**Against what was written.**
+
+1. *Seconds at most 0,80 of the mean of the two runs of the binary of 23.26.* 1 402 / 2 240 =
+   **0,626**. Holds.
+2. *Not below either run.* Against the first: 15 tasks right only with the change, 19 only
+   without (p = 0,61). Against the second: 9 and 5 (p = 0,42). Holds.
+3. *Reported.*
+   - **Generations a task**: 3,06 against 3,62 and 3,99 (0,80 of their mean).
+   - **The cells disagreed and nobody was called** on 72 tasks of 160: every task on which
+     the cells that proposed gave answers that differ. The tissue was right on 40 of those
+     72; the two runs of the other binary, which called the held cells, were right on 44 and
+     36 of the same tasks.
+   - **Who proposed**: the two general cells alone on 131 tasks, and with a third cell on
+     26. The two held cells proposed on 3 tasks (the vision cell on 3, the cell on the
+     neural processor on 2 of them).
+   - **Gained and lost**: above.
+   - **It is not above, and it is not shown to be level either.** The two runs of the binary
+     of 23.26 differ from each other by 30 tasks (19 and 11, p = 0,20) and by a thousand
+     seconds; the change is between them on right answers. What is shown is the seconds and
+     the generations. That calling the held cells buys nothing is what 23.28 and this run
+     fail to refute, twice, with runs of one binary this far apart; it is not established.
+   - **The two runs of one binary are not alike, and why is not known.** The first answered
+     with one answer in hand on 52 tasks and called the reserve on 62; the second on none
+     and 116. The same binary, the same teaching, three hours apart on a machine with other
+     work on it. In 23.25 three runs gave the same text on all 160 tasks; with nine cells
+     and the reserve called they do not. Every comparison of right answers in 23.28 and
+     here is read with that, and one run of each is not enough to tell two binaries apart
+     by less than about ten tasks.
+
+**Kept**, as written: the line stays.
+
+**What this does not show.** What 23.29 said a pass would not show. One run of the change. And
+nothing here is the interstice: on the 72 tasks where the cells disagreed the tissue was
+right on 40 — who is asked was changed, not which of two answers that differ is right.
