@@ -689,11 +689,18 @@ pub const MAX_WORDS_AROUND_ONE_WORD: usize = 8;
 
 /// The number an answer concludes with, canonical: `4`, `-2.5`. `None` if it states none.
 ///
-/// A comma between digits is read as a decimal comma. Trailing zeros of the fraction are
-/// dropped, so `4.0` and `4` are the same value.
+/// Commas that part the thousands of a whole number are dropped: `1,000` is a thousand and
+/// `1,234,567.5` a number, as whoever judges the answers reads them. It was read as one and
+/// as no number at all (found by two outside reviewers). Any other comma between digits is a
+/// decimal comma. Trailing zeros of the fraction are dropped, so `4.0` and `4` are the same
+/// value.
 fn final_number(plain: &[String]) -> Option<String> {
     plain.iter().rev().find_map(|word| {
-        let candidate = word.replace(',', ".");
+        let candidate = if parts_its_thousands(word.strip_prefix('-').unwrap_or(word)) {
+            word.replace(',', "")
+        } else {
+            word.replace(',', ".")
+        };
         let digits = candidate.strip_prefix('-').unwrap_or(&candidate);
         let mut parts = digits.splitn(2, '.');
         let whole = parts.next()?;
@@ -717,6 +724,26 @@ fn final_number(plain: &[String]) -> Option<String> {
         }
         Some(canonical)
     })
+}
+
+/// Whether a word is a whole number written with commas between its thousands: one to three
+/// digits, then one group or more of a comma and three digits, then at most a point and
+/// digits.
+fn parts_its_thousands(digits: &str) -> bool {
+    let (whole, fraction) = digits.split_once('.').unwrap_or((digits, "0"));
+    let mut groups = whole.split(',');
+    let all_digits = |part: &str| !part.is_empty() && part.chars().all(|c| c.is_ascii_digit());
+    let Some(first) = groups.next() else {
+        return false;
+    };
+    let rest: Vec<&str> = groups.collect();
+    all_digits(first)
+        && first.len() <= 3
+        && !rest.is_empty()
+        && rest
+            .iter()
+            .all(|group| group.len() == 3 && all_digits(group))
+        && all_digits(fraction)
 }
 
 /// Whether one sequence of words appears, contiguous, inside another.
@@ -3006,6 +3033,19 @@ mod tests {
         cells[1].competence = Some(0.3);
         cells[1].role = CellRole::Specialist("code".to_owned());
         assert_eq!(shadowed(&cells, Some("code"), &seen), [false, false, false]);
+    }
+
+    #[test]
+    fn commas_that_part_the_thousands_are_not_a_decimal_comma() {
+        assert!(same_answer("1,000", "1000"));
+        assert!(same_answer("The total is 1,234,567.", "1234567"));
+        assert!(same_answer("1,234.50", "1234.5"));
+        assert!(!same_answer("1,000", "1"), "a thousand is not one");
+        assert!(!same_answer("12,000", "12"));
+        // Any other comma between digits is still a decimal comma.
+        assert!(same_answer("2,5", "2.5"));
+        assert!(same_answer("3,14", "3.14"));
+        assert!(!same_answer("1,0000", "10000"));
     }
 
     #[test]

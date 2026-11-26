@@ -114,8 +114,41 @@ fn word(plain: u8[:], span: Span) -> u8[:] {
     return plain[span.at..span.at + span.len];
 }
 
+// Whether `text` from `from` is a whole number written with commas between its thousands: one
+// to three digits, then one group or more of a comma and three digits, then at most a point
+// and digits.
+fn parts_its_thousands(text: u8[:], from: i64) -> bool {
+    var i = from;
+    while i < text.len && is_digit(text[i]) { i += 1; }
+    guard i > from && i - from <= 3 else { return false; }
+    var groups = 0;
+    while i < text.len && text[i] == ',' {
+        guard i + 3 < text.len else { return false; }
+        guard is_digit(text[i + 1]) && is_digit(text[i + 2]) && is_digit(text[i + 3]) else { return false; }
+        i += 4;
+        groups += 1;
+    }
+    guard groups > 0 else { return false; }
+    if i == text.len { return true; }
+    guard text[i] == '.' && i + 1 < text.len else { return false; }
+    for k in i + 1..text.len { guard is_digit(text[k]) else { return false; } }
+    return true;
+}
+
 // The number a word states, canonical (`4`, `-2.5`), appended to `out`. false: it states none.
-fn canonical(text: u8[:], out: u8[>..]&) -> bool {
+// Commas that part the thousands are dropped; any other comma is a decimal comma.
+fn canonical(word: u8[:], out: u8[>..]&) -> bool {
+    var from = 0;
+    if word.len > 0 && word[0] == '-' { from = 1; }
+    if parts_its_thousands(word, from) {
+        var without: u8[>..] = [];
+        for c in word { if c != ',' { without.push(c); } }
+        return canonical_of(without[..], out);
+    }
+    return canonical_of(word, out);
+}
+
+fn canonical_of(text: u8[:], out: u8[>..]&) -> bool {
     var negative = false;
     var from = 0;
     if text.len > 0 && text[0] == '-' { negative = true; from = 1; }

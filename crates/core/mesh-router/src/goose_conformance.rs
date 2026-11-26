@@ -38,10 +38,16 @@ impl Seeded {
 }
 
 /// What the answers are made of.
-const PIECES: [&str; 72] = [
+const PIECES: [&str; 78] = [
     "4",
     "4.0",
     "4,0",
+    "1,000",
+    "1000",
+    "It is 1,234,567.50 in all",
+    "1234567.5",
+    "1,0000",
+    "-12,000",
     "04",
     "-4",
     "5",
