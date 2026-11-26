@@ -2686,8 +2686,8 @@ that is the one thing the laptop cannot give itself.
   The fifth arrangement of 23.17 — the nine without the first general cell and no board — is
   already known on another bank and is run on this one only if the day is long enough; without
   it, prediction 2 is read against 23.17 and said to be so.
-- **The binary**: 4.13.0 on both machines (it was 4.10.1 when this was written; amended below,
-  three times),
+- **The binary**: 4.14.0 on both machines (it was 4.10.1 when this was written; amended below,
+  four times),
   the laptop's built here and the board's by `scripts/build-aarch64.sh` from the same commit.
 
 **What is predicted, and what refutes it.**
@@ -2767,6 +2767,22 @@ read any more. What that changes here:
   `FAMILIES_BEFORE_NOT_HOLDING` changed from one to two and nothing else, and kept beside
   the day's. What decides is as written above, read with "4.13.0 with the constant at two"
   for "4.11.0" and "4.13.0" for "4.12.0".
+
+**Amended a fourth time on 2026-11-26, before the board is there and with its bank still not
+asked.** The binary of the day is 4.14.0, and the control by hand is 4.14.0 built with the
+constant at two. Not because of anything the board would answer: 4.13.0 held the best cell
+of the laptop as adding nothing for one answer of the teaching (23.33), and a day run on it
+would have turned on that answer. Nothing that decides how long a round is held was changed
+between the two. What the day is read with, besides what is written above:
+
+- **Who was in time is reported for every arrangement**, and no comparison of right answers
+  between two arrangements is read without it: on the laptop alone two runs of one binary
+  differed by thirty tasks for that and nothing else (23.31, 23.33).
+- **What each cell got right is known for every task** (the node tells how each distinct
+  answer ended): the board's cell alone, the laptop's best cell alone and the tissue are
+  compared on the same tasks of each arrangement, and that comparison is the one the vision
+  asks for.
+- Each arrangement keeps which binary answered, by its version and its digest.
 
 ### 23.19 A second look that ends in a verdict, tried on answers already seen: not built
 
@@ -3779,3 +3795,63 @@ tissue is superior by interstice: being level with the best cell, or a few tasks
 not that. One of the two answers was right on 282 of 320 and the best cell on 259; what is
 tried here can reach a part of that, and the rest — the tasks where neither comes over and
 both have moved from their first answer, 50 of the 64 — it does not touch.
+
+### 23.35 A cell that comes over to another: what happened
+
+Run on 2026-11-26 as 23.34 says: bank 20, 160 tasks never asked, nine cells, each run started
+from nothing and taught the same. Two runs with the clock out — the tree before the change
+and the tree with it — and one with the product's own wait. All nine cells started every
+time and no generation ran past the node's limit. The stored runs are
+`examples/tissue-runs/nine-cells-bank-20-{before,comes-over,comes-over-product-wait}.json`.
+
+| run | the tissue | its best cell alone | the other general cell | one of the two | generations a task |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| before, clock out | 131 | 133 | 113 | 151 | 3,07 |
+| **the change**, clock out | **132** | 133 | 113 | 151 | 3,07 |
+| the change, the product's wait | 135 | 135 | 108 of 155 | 149 | 3,11 |
+
+**Against what was written.**
+
+1. *It does not lose: no fewer than the tree before it less two.* 132 for 131. Holds.
+2. *It gains where it acts, three tasks or more.* The answer differs on seven tasks; on the
+   ones that ended by taking one answer it gained two and lost one. **One task: it is not
+   called a gain.** At the end of the run the first general cell had kept its answer 15
+   times with the second coming over, and the second 5; the evidence passed the threshold
+   late, and a run that starts from nothing is two thirds over by then.
+3. *The tissue is not below its best cell: no fewer than it less two.* 132 for 133 with the
+   clock out, 135 for 135 with the product's wait. Holds, on the margin and not beyond it:
+   **the tissue is level with its best cell. It is not above it.**
+4. *Reported.*
+   - Where the two general cells differed, in the run of the change: looked again and agreed
+     on 20 tasks — the tissue right on 18, its best cell on 16; did not agree on 43 — the
+     tissue right on 20, its best cell on 23, one of the two on 38.
+   - **The tissue was right on 16 tasks its best cell got wrong, and wrong on 17 its best
+     cell got right.** It does draw from the other cells what the best one lacks; it gives
+     back as much where it leaves the best one's answer for a worse.
+   - With the product's wait: 1 433 s, the second general cell was not waited for on 7
+     rounds and no round was cut short for a late cell. The cells' own answers are not the
+     same as with the clock out on a few tasks (the best cell alone 135 for 133): what a
+     cell is asked while another generates on the same machine is not always answered the
+     same.
+   - Six proposals failed in the run of the change with the clock out and none in the run
+     before it. Which cell and why was not looked into.
+
+**Kept**, as written: 1 holds and it does not lose where it acts. Not a gain.
+
+**After the run, in the same tree and not measured:** what was seen of who comes over to
+whom is written to the node's file with what was checked, so that a tissue started again
+does not begin from nothing — which is what kept the change from acting for two thirds of
+the run. A test reads it back. **What is released is therefore not, byte for byte, what was
+measured**: the difference is that, and it acts only on a node that is started again with
+its file.
+
+**What this says of the vision's points 10 and 14, on one machine.** Over three banks never
+asked when they were run (18, 19, 20; 480 tasks) the tissue before this change was right on
+383 and its best cell alone on 392; one of its two general cells was right on 433. The
+tissue is nine tasks under its best cell and fifty under what its cells hold between them.
+It is above its best cell in one place — where two cells that disagree look again and come
+to agree (67 of 80 for 61) — and below it where they do not and one answer is taken (33 of
+106 for 48, with one of the two right on 77). Nothing tried so far tells, in that second place, which of two answers is
+right: not the records, not how sure the engine is, not the length, not a verdict of yes or
+no (23.19), and who comes over to whom only once enough has been seen. That is where the
+interstice is or is not, and it is still open.

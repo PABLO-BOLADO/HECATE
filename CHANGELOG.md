@@ -9,6 +9,59 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.14.0] - 2026-11-26
+
+Release decision: [ADR 0289](docs/adr/0289-release-decision-v104-a-minor-for-a-best-cell-not-held-for-one-answer-and-a-cell-that-comes-over.md).
+
+### Fixed: 4.13.0 could hold its best cell as adding nothing for one answer
+
+A cell was held when, on eight tasks or more that a better cell got wrong, it was right in
+fewer than one of eight. A share of a handful of tasks turns on one answer: on the laptop's
+own cells the best cell got right one of thirteen and not two, was held behind another for a
+whole run, and the tissue answered a family of tasks that cell gets 18 of 20 on with 7
+(report, 23.33). A cell is now held only when it is **shown** to add nothing: so few right
+that, were it right on one in five, so few would be seen less than one time in twenty. None
+of fourteen shows it, or one of twenty-two.
+
+### With the clock out, two runs of one binary are the same run
+
+Two runs of one binary differed by thirty tasks (4.13.0's own report). It was who was in
+time, and the late rule carrying it over tens of tasks: asked with a wait longer than any
+cell takes (`--tissue-patience-ms`), two runs gave the same answer to all 160 tasks, the
+same cells proposing on each. Rules that change what the tissue decides are compared that
+way from now on, with a margin written first, and then put through the product's own wait.
+
+### What every cell got right is known for every task
+
+The reply says how each distinct answer ended, how sure each engine was, how much it wrote,
+and, of the cells that looked again, how each second conclusion ended and whether the cell
+kept its first. Whoever holds the right answers can count what each cell got right, what
+one of them at least got right, and what the tissue did with it, at no generation more.
+Counted on 480 tasks of three banks: the tissue right on 383, its best cell alone on 392,
+one of its two general cells on 433. **The tissue is not above its best cell**; it is above
+it where two cells that disagree look again and agree, and below it where they do not.
+
+### A cell that comes over to another
+
+When two cells that disagree look again and agree, the node keeps which of them had said it
+from the start and which came over (`/health` → `tissue.composition.yields`), and counts it,
+with what was checked head to head, when two cells do not agree and one answer has to be
+taken. On a bank never asked (report, 23.34 and 23.35): 132 right for 131, level with its
+best cell (133; 135 and 135 with the product's wait). **Kept; not a gain** — one task. It is
+written to the node's file, so a tissue started again does not begin from nothing; that part
+was not measured.
+
+### Smaller things
+
+- `1,000` is a thousand and `1,234,567.5` a number, in the rule in Rust and in the kernel in
+  Goose: they were read as one and as no number.
+- What was seen of a pair of models is read from either side.
+- On Unix a cell asked to stop stops the engine it started: the signal a service manager
+  sends is heard as Ctrl-C is, and a child is asked to stop before it is stopped outright.
+  Built for ARM64; **not run on Linux**.
+- `scripts/board-day.sh` keeps which binary answered each arrangement, by version and
+  digest. **Not run with a board.**
+
 ## [4.13.0] - 2026-11-25
 
 Release decision: [ADR 0288](docs/adr/0288-release-decision-v104-a-minor-for-a-voice-that-is-what-a-cell-was-seen-to-do.md).

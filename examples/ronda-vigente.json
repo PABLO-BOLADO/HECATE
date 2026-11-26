@@ -1,7 +1,7 @@
 {
   "_about": "The round the tree is in, derived from Cargo.toml and the release-decision ADR that names that version (R211). Written by scripts/ronda-vigente.py; never edited by hand.",
   "ronda": 104,
-  "version": "4.13.0",
-  "fuente": "docs/adr/0288-release-decision-v104-a-minor-for-a-voice-that-is-what-a-cell-was-seen-to-do.md",
+  "version": "4.14.0",
+  "fuente": "docs/adr/0289-release-decision-v104-a-minor-for-a-best-cell-not-held-for-one-answer-and-a-cell-that-comes-over.md",
   "generado_por": "scripts/ronda-vigente.py --escribe"
 }

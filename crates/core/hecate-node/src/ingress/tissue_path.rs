@@ -351,6 +351,21 @@ struct Memory {
     /// What was seen of pairs of models. A file written before this existed has none.
     #[serde(default)]
     pairs: Vec<RememberedPair>,
+    /// Who came over to whom after a second look. A file written before this existed has none.
+    #[serde(default)]
+    yields: Vec<RememberedYield>,
+}
+
+/// One row of who came over to whom ([`TissueLedger::record_yield`]).
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+struct RememberedYield {
+    asks_for: mesh_router::Dimension,
+    first: String,
+    second: String,
+    /// The first kept its answer and the second came over to it.
+    first_kept: usize,
+    /// The second kept its answer and the first came over to it.
+    second_kept: usize,
 }
 
 /// One row of what was seen of a pair of models ([`tissue::SeenTogether`]).
@@ -403,6 +418,7 @@ impl TissueLedger {
     pub fn remembering(memory: std::path::PathBuf) -> Result<Self, String> {
         let mut table = std::collections::BTreeMap::new();
         let mut seen = tissue::SeenOfPairs::new();
+        let mut yields = std::collections::BTreeMap::new();
         match std::fs::read_to_string(&memory) {
             Ok(text) => {
                 let stored: Memory = serde_json::from_str(&text)
@@ -426,6 +442,16 @@ impl TissueLedger {
                         },
                     );
                 }
+                for row in stored.yields {
+                    yields.insert(
+                        (row.asks_for, row.first, row.second),
+                        mesh_router::Evidencia {
+                            aciertos: row.second_kept,
+                            empates: 0,
+                            fallos: row.first_kept,
+                        },
+                    );
+                }
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
             Err(error) => return Err(format!("--tissue-memory {}: {error}", memory.display())),
@@ -433,6 +459,7 @@ impl TissueLedger {
         Ok(Self {
             checked: std::sync::Mutex::new(table),
             seen: std::sync::Mutex::new(seen),
+            yields: std::sync::Mutex::new(yields),
             memory: Some(memory),
             ..Self::default()
         })
@@ -480,6 +507,19 @@ impl TissueLedger {
                     first_wrong: pair.first_wrong,
                     second_right: pair.second_right,
                     same_mistake: pair.same_mistake,
+                })
+                .collect(),
+            yields: self
+                .yields
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .iter()
+                .map(|((asks_for, first, second), seen)| RememberedYield {
+                    asks_for: *asks_for,
+                    first: first.clone(),
+                    second: second.clone(),
+                    first_kept: seen.fallos,
+                    second_kept: seen.aciertos,
                 })
                 .collect(),
         };
@@ -3140,6 +3180,7 @@ impl IngressState {
                     if self.tissue == TissueMode::Reconcile
                         && let Some(agreed) = answer.1.get("text").and_then(Value::as_str)
                     {
+                        let mut seen_one = false;
                         // Who had said from the start what they came to agree on, and who
                         // came over to it having answered the second time.
                         let came_back = |cell: usize| {
@@ -3162,8 +3203,13 @@ impl IngressState {
                                         &kept.node,
                                         &yielded.node,
                                     );
+                                    seen_one = true;
                                 }
                             }
+                        }
+                        // Kept with what was checked: a node started again knows it still.
+                        if seen_one {
+                            self.tissue_ledger.remember();
                         }
                     }
                     let (counter, path) = if self.tissue == TissueMode::Reconcile {
@@ -3726,6 +3772,11 @@ mod tests {
             first.record_checked("b", "m", Some("math"), true);
         }
         first.record_checked("c", "m", None, false);
+        // Three times `c` came over to `b` after a second look, once the other way.
+        for _ in 0..3 {
+            first.record_yield(mesh_router::Dimension::Razonamiento, "b", "c");
+        }
+        first.record_yield(mesh_router::Dimension::Razonamiento, "c", "b");
         first.remember();
 
         let second = TissueLedger::remembering(file.clone()).expect("the file just written");
@@ -3738,6 +3789,13 @@ mod tests {
             "twelve checked answers were kept"
         );
         assert_eq!(second.checked_to_json(), first.checked_to_json());
+        let to_b = second.yielded_to(mesh_router::Dimension::Razonamiento, "c", "b");
+        assert_eq!(
+            (to_b.aciertos, to_b.fallos),
+            (3, 1),
+            "FORGOTTEN: who came over to whom did not survive in the file"
+        );
+        assert_eq!(second.yields_to_json(), first.yields_to_json());
         assert_eq!(
             second.competence("b", "another-model", Some("math")),
             None,
