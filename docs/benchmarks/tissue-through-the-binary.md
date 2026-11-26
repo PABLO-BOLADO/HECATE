@@ -3910,3 +3910,84 @@ is said in those words.
 one comes over nearly every time. A pair in which the cell that keeps its answer is the one
 that is wrong would be made worse by this, and no such pair has been met to see it. And it
 is still not the interstice: it is knowing which cell is better, learnt without being told.
+
+### 23.37 What two outside auditors said of where the tissue loses; and a cell that looks again at its own answer, written before it is asked
+
+**The audit.** On 2026-11-26, while 23.36 ran, the holder asked again for independent blind
+audits and said again what the tissue has to do. Two outside models, each alone, were given
+the vision, the code that decides, sections 23.33 to 23.36, and the raw counts of three banks
+(480 tasks): what the tissue, each of its two general cells and one of them at least got
+right, by family; and, for the 186 tasks on which the two gave different first answers, what
+each did when it looked again — kept its answer, came over to the other's, or wrote a third
+— with what was right each time. Their text is not in the repository.
+
+**Where both said the same.**
+
+| what | checked | what is done |
+| --- | --- | --- |
+| The whole loss is in the 106 tasks on which the two do not come to agree (33 right for the tissue, 48 for its best cell); where they agree the tissue gains six | true: the counts given them | — |
+| The second look is not a second look. Every cell is given the same text — every answer without a name, "any of them may be wrong", work it out yourself — and is not told which answer is its own. It writes a third answer to the question: on 71 of the 106 tasks one cell at least gave an answer neither had given, and the best cell left a right answer twelve times | true of `synthesis_prompt` and of how `reconcile` used it | **built, below** |
+| When they do not agree the second answers are thrown away and one of the first is taken | true | not changed: what to do with them was replayed, below, and is not built |
+| Where exactly one cell kept its answer and the other wrote a third, take the one that kept (eleven right of twenty, the tissue four) | **replayed with what the node itself says of who kept**, and not with the counts given them, which were made by reading the ends of the answers: six tasks gained and six lost over three banks, three and four and three and three on two more runs | **not built** |
+| `settled` counts voices and `choose` adds their weights: a vote, which the vision says the tissue is not | true of the code. On these runs two cells propose and the vote is between two | not changed here; it is the family of rule the holder asked to stop polishing |
+| What is released was not what was measured (the yields in the file), and 23.35 kept a change worth one task | true, and both are said in 23.35 | 23.36 measures what was released |
+| "The best cell alone" is its proposal inside the tissue's run, and it was named best on the answers of the bank | true | said here: it is what the cell wrote when the tissue asked it, and which cell is best is the same on every bank so far (392, 329) |
+
+**Where one said it, checked.**
+
+- A request that carries its answer counts who beat whom **before** deciding, and the
+  decision reads that count: the reference could choose the answer it came with. True.
+  **Fixed**: it is counted once the answer has been decided.
+- The file of what was learnt was written on a thread that answers requests. True of the
+  line added in 4.14.0. Fixed.
+- The text shown to a cell that composes says "given independently by N assistants" and N
+  counts cells, not voices. True. Not changed: the new text below does not say it, and the
+  old one is used only by the mode that composes with one cell.
+- Two cells that both write they do not know can end the calling of the reserve. True (23.27
+  fixed it for the wait, not there). Not done.
+- `same_answer` takes `Fay` and `not Fay` for the same answer. True of the rule. Not done:
+  with units, it is the block of its own already owed.
+- Who beat whom, who came over to whom, the pace and the sureness of a cell are kept by the
+  name of the node and not by node and model: a node that comes back with another model
+  inherits them. True. Not done.
+- What nodes learn from each other does not include who beat whom or who came over to whom:
+  two doors of one tissue can take different answers. True. Not done.
+
+**The sixteen points.** As in 23.32, and both add: 10 and 14 are contradicted by the count
+itself (383 for 392); and of the last two days, that a cycle went into a change worth one
+task while the place that loses fifteen stood.
+
+**The change.** A cell that looks again is shown **its own answer as its own**, with its
+working, and the answers that differ from it without a name; it is asked to check its own
+working, to keep its answer unless it finds the step that is wrong, to take another's if
+that one is right, and not to write a new one unless it has found a mistake in every answer
+shown (`tissue::reconsider_prompt`). It costs no generation more: it is the same second look
+with another text. The mode that composes with one cell is not touched.
+
+**What cannot be known before it is run.** Stored answers say what the cells did with the
+old text and nothing of what they will do with this one. It may bring fewer cells together:
+where they agreed the tissue was right on 67 of 80, and the old text is what brought them
+there; a cell told the answer is its own may hold on to a wrong one.
+
+**What is run.** Bank 22, never asked (`examples/bank-verifiable-test-22.json`, seed
+20270204, the first 20 of each family, 160 tasks), nine cells, the clock out, each started
+from nothing and taught the same: 4.14.0 as released, and the tree with the new text. Then
+the kept one with the product's own wait, with 4.14.0 beside it under the same wait.
+
+**What is predicted, and what refutes it.**
+
+1. **It does not lose**: right on no fewer than 4.14.0 less two. Refuted by three or more
+   below; it is then taken out.
+2. **It gains on the tasks where the two general cells give different first answers**: three
+   tasks or more there, counted from what each run says each cell answered. Under three it
+   is not called a gain.
+3. **It does not undo what looking again already gave**: on the tasks where they come to
+   agree, the share that is right does not fall by more than one in ten (67 of 80 before).
+4. **The tissue against its best cell on the same tasks**: reported with the count each way.
+   Predicted: not below it less two.
+5. **Not predicted, reported**: on how many tasks a cell wrote an answer neither had given;
+   how often each kept a right first answer and left one; how many came to agree;
+   generations a task; and the paired counts (right only with one, only with the other).
+
+**Which is kept.** The new text if 1 and 3 hold and it does not lose on the tasks of 2. It is
+called a gain only if 2 holds. If 1 or 3 fails it is taken out and that is said.

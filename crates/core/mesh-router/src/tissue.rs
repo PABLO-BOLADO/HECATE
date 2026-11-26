@@ -1473,6 +1473,78 @@ pub fn synthesis_prompt(question: &str, proposals: &[Proposal], groups: &[Vec<us
     prompt
 }
 
+/// What a cell is asked when it looks again: its own answer, said to be its own, and the
+/// answers that differ from it.
+///
+/// # Why a cell is told which answer is its own
+///
+/// It was not: every cell that looked again was given [`synthesis_prompt`] — every answer
+/// without a name, "any of them may be wrong", work it out yourself. That is a third answer to
+/// the question and not a second look at the first. Counted on 480 tasks of three banks
+/// (report, 23.37): of the 106 on which two cells did not come to agree, one of them at least
+/// wrote an answer neither had given on 71, and the cell that is right most often left a right
+/// answer twelve times. Two outside reviewers, each alone, named this as the cause. A cell is
+/// now shown its own answer and working as its own and asked to check them: to keep its answer
+/// unless it finds the step that is wrong, to take another's if that one is right, and not to
+/// write a new one unless it has found a mistake in every answer shown.
+///
+/// The other answers still carry no name of who wrote them, for the reason given in
+/// [`synthesis_prompt`]. Answers that coincide are shown once.
+#[must_use]
+pub fn reconsider_prompt(
+    question: &str,
+    own: usize,
+    proposals: &[Proposal],
+    groups: &[Vec<usize>],
+) -> String {
+    let mut prompt = String::from(
+        "You answered a question. Other assistants, asked the same question independently, \
+         gave a different answer. Any of the answers may be wrong, yours included.\n\nQuestion:\n",
+    );
+    prompt.push_str(question.trim());
+    prompt.push_str("\n\n");
+    let shown = |prompt: &mut String, proposal: &Proposal, how: &str| {
+        prompt.push_str(proposal.text.trim());
+        prompt.push('\n');
+        if let Some(working) = proposal.working.as_deref() {
+            let cut: String = working.trim().chars().take(MAX_WORKING_CHARS).collect();
+            prompt.push_str(how);
+            prompt.push_str(&cut);
+            if working.trim().chars().count() > MAX_WORKING_CHARS {
+                prompt.push_str(" […]");
+            }
+            prompt.push('\n');
+        }
+        prompt.push('\n');
+    };
+    if let Some(mine) = proposals.get(own) {
+        prompt.push_str("Your answer:\n");
+        shown(&mut prompt, mine, "How you got there:\n");
+    }
+    for (letter, members) in ('A'..='Z').zip(groups.iter().filter(|group| !group.contains(&own))) {
+        let Some(first) = members
+            .first()
+            .and_then(|position| proposals.get(*position))
+        else {
+            continue;
+        };
+        prompt.push_str("Candidate ");
+        prompt.push(letter);
+        prompt.push_str(":\n");
+        shown(&mut prompt, first, "How it got there:\n");
+    }
+    prompt.push_str(
+        "Check your own working step by step. Keep your answer unless you find the step that is \
+         wrong in it. If you find one and a candidate is right, give that candidate's answer. Do \
+         not give an answer that is neither yours nor a candidate's unless you have found a \
+         mistake in every one of them. Then write the final answer alone on the last line, in \
+         this form:\n",
+    );
+    prompt.push_str(ANSWER_MARKER);
+    prompt.push_str(" <final answer>");
+    prompt
+}
+
 /// More words than this, without the answer marker, and a reply is read as a working whose
 /// last line concludes it ([`split_conclusion`]).
 pub const WORDS_OF_A_BARE_ANSWER: usize = 40;
@@ -3033,6 +3105,49 @@ mod tests {
         cells[1].competence = Some(0.3);
         cells[1].role = CellRole::Specialist("code".to_owned());
         assert_eq!(shadowed(&cells, Some("code"), &seen), [false, false, false]);
+    }
+
+    #[test]
+    fn a_cell_that_looks_again_is_shown_its_own_answer_as_its_own() {
+        let proposals = [
+            Proposal {
+                cell: 0,
+                text: "12".to_owned(),
+                working: Some("3 * 4 = 12".to_owned()),
+                confidence: None,
+            },
+            Proposal {
+                cell: 1,
+                text: "15".to_owned(),
+                working: Some("3 * 5 = 15".to_owned()),
+                confidence: None,
+            },
+            Proposal {
+                cell: 2,
+                text: "15".to_owned(),
+                working: None,
+                confidence: None,
+            },
+        ];
+        let groups = vec![vec![0], vec![1, 2]];
+        let first = reconsider_prompt("How many?", 0, &proposals, &groups);
+        let own = first
+            .find("Your answer:\n12")
+            .expect("its own answer, as its own");
+        let other = first
+            .find("Candidate A:\n15")
+            .expect("the other answer, without a name");
+        assert!(own < other, "{first}");
+        assert!(first.contains("How you got there:\n3 * 4 = 12"), "{first}");
+        assert!(
+            !first.contains("Candidate B"),
+            "answers that coincide are shown once: {first}"
+        );
+        // The cell that said fifteen sees fifteen as its own and twelve as the candidate.
+        let second = reconsider_prompt("How many?", 1, &proposals, &groups);
+        assert!(second.contains("Your answer:\n15"), "{second}");
+        assert!(second.contains("Candidate A:\n12"), "{second}");
+        assert!(first.ends_with("Answer: <final answer>"), "{first}");
     }
 
     #[test]

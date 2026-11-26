@@ -2504,13 +2504,13 @@ impl IngressState {
     /// is whether they then agree. An answer comes out only if they do; otherwise the caller
     /// chooses among the first proposals.
     async fn reconcile(&self, the: &Disagreement<'_>) -> Composed {
-        let task = tissue::synthesis_prompt(&the.request.prompt, the.proposals, the.groups);
-        let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
         // One cell of each family looks again, the best placed: cells of one family are one
         // voice when the answers are counted, and each of them wrote a second answer of up to
-        // the node's ceiling of tokens for a voice that was already there.
+        // the node's ceiling of tokens for a voice that was already there. Each is shown its
+        // own answer as its own ([`tissue::reconsider_prompt`]).
         let mut families: Vec<String> = Vec::new();
-        for proposal in the.proposals {
+        let mut tasks: Vec<(usize, String)> = Vec::new();
+        for (position, proposal) in the.proposals.iter().enumerate() {
             let kin = the
                 .cells
                 .get(proposal.cell)
@@ -2520,11 +2520,18 @@ impl IngressState {
                 continue;
             }
             families.push(kin);
-            if let Some(selection) = the.selections.get(proposal.cell) {
+            tasks.push((
+                proposal.cell,
+                tissue::reconsider_prompt(&the.request.prompt, position, the.proposals, the.groups),
+            ));
+        }
+        let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
+        for (cell, task) in &tasks {
+            if let Some(selection) = the.selections.get(*cell) {
                 pending.push((
-                    proposal.cell,
+                    *cell,
                     Box::pin(self.ask_to_synthesize(
-                        &task,
+                        task,
                         &the.request.images,
                         selection,
                         self.max_tokens_cap,
@@ -3028,7 +3035,11 @@ impl IngressState {
         }
         // What the caller knows to be right teaches the tissue which of its cells to trust.
         // The reference is compared with what each cell proposed and is used for nothing else:
-        // it never reaches the decision of which answer is returned.
+        // it never reaches the decision of which answer is returned. For that, who beat whom
+        // on this question is counted only once the answer to it has been decided: counted
+        // here, the decision below read it, and the reference chose the answer it came with
+        // (found by an outside reviewer).
+        let mut beaten_here: Vec<(String, String)> = Vec::new();
         if let Some(reference) = request.referencia.as_deref() {
             for proposal in &proposals {
                 if let Some(cell) = cells.get(proposal.cell) {
@@ -3053,8 +3064,7 @@ impl IngressState {
                             if let Some(loser) = cells.get(other.cell)
                                 && !tissue::same_answer(&other.text, reference)
                             {
-                                self.tissue_ledger
-                                    .record_duel(asks_for, &cell.node, &loser.node);
+                                beaten_here.push((cell.node.clone(), loser.node.clone()));
                             }
                         }
                     }
@@ -3208,8 +3218,9 @@ impl IngressState {
                             }
                         }
                         // Kept with what was checked: a node started again knows it still.
-                        if seen_one {
-                            self.tissue_ledger.remember();
+                        if seen_one && self.tissue_ledger.memory.is_some() {
+                            let ledger = std::sync::Arc::clone(&self.tissue_ledger);
+                            let _ = tokio::task::spawn_blocking(move || ledger.remember()).await;
                         }
                     }
                     let (counter, path) = if self.tissue == TissueMode::Reconcile {
@@ -3285,6 +3296,9 @@ impl IngressState {
             }
         };
         TissueLedger::add(&self.tissue_ledger.generations, generations as u64);
+        for (winner, loser) in &beaten_here {
+            self.tissue_ledger.record_duel(asks_for, winner, loser);
+        }
 
         // 6 · the reply says what the tissue did.
         let describe = |index: usize| {
