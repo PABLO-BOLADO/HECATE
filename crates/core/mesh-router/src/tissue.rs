@@ -928,10 +928,15 @@ pub fn voices_by_what_was_seen(models: &[&str], seen: &SeenOfPairs) -> Vec<Strin
     let mut voice_of: Vec<usize> = (0..models.len()).collect();
     for first in 0..models.len() {
         for second in (first + 1)..models.len() {
+            // What was seen of a pair is kept a side at a time, and a row taken from another
+            // node may be there for one side only: either side says it.
+            let seen_alike = |one: &str, other: &str| {
+                seen.get(&(one.to_owned(), other.to_owned()))
+                    .is_some_and(|pair| pair.same_mistakes())
+            };
             let alike = models[first] == models[second]
-                || seen
-                    .get(&(models[first].to_owned(), models[second].to_owned()))
-                    .is_some_and(|pair| pair.same_mistakes());
+                || seen_alike(models[first], models[second])
+                || seen_alike(models[second], models[first]);
             if alike {
                 let (kept, gone) = (voice_of[first], voice_of[second]);
                 for slot in &mut voice_of {

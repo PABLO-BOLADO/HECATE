@@ -105,7 +105,26 @@ def how(reply: dict[str, Any]) -> dict[str, Any]:
             [cell.get("model"), cell.get("group")] for cell in tissue.get("proposers") or []
         ],
         "generations": tissue.get("generations"),
+        # How each distinct answer ended, in the order of the groups: judged below, it says
+        # whether a right answer was in hand when the cells disagreed.
+        "answer_ends": tissue.get("answer_ends"),
+        # How each began, which is the whole of a short one.
+        "answers": tissue.get("answers"),
     }
+
+
+def in_hand(task: dict[str, Any], reply: dict[str, Any]) -> dict[str, Any]:
+    """Whether each distinct answer the cells gave was right, for a task that can judge a text.
+
+    It is what says how often a right answer was in hand when the cells disagreed and the
+    tissue took another: the room there is for choosing better.
+    """
+    judged = task.get("right_text")
+    told = how(reply)
+    ends = told.get("answer_ends") or told.get("answers")
+    if judged is None or not isinstance(ends, list):
+        return {}
+    return {"ends_right": [bool(judged(end)) if isinstance(end, str) else None for end in ends]}
 
 
 def tasks_of(args: argparse.Namespace) -> list[dict[str, Any]]:
@@ -133,6 +152,8 @@ def tasks_of(args: argparse.Namespace) -> list[dict[str, Any]]:
                     "max_tokens": tissue.CEILING,
                 },
                 "right": lambda reply, task=task: judge(task, tissue._conclusion(said(reply))),  # noqa: SLF001
+                # The same judgement on a text that is not the reply: the end of an answer.
+                "right_text": lambda text, task=task: judge(task, tissue._conclusion(text)),  # noqa: SLF001
             }
         )
     for path in args.facts:
@@ -261,7 +282,7 @@ def ask_task(node: str, model: str, task: dict[str, Any]) -> dict[str, Any]:
         "right": bool(right),
         "answer": " ".join(text.split())[:300],
         "seconds": round(time.monotonic() - started, 2),
-    } | (how(reply) if model == TISSUE else {})
+    } | (how(reply) | in_hand(task, reply) if model == TISSUE else {})
 
 
 def teach(args: argparse.Namespace) -> dict[str, int]:

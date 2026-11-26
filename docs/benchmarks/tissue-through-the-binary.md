@@ -3563,3 +3563,58 @@ this way from now on, one run against one run, and its seconds are measured apar
 product's own wait. If it fails, no comparison of right answers closer than the measured
 difference is called decided, and those already taken (23.28, 23.30) stay as they are
 written: not below, not shown level.
+
+### 23.32 What two outside auditors said of 4.13.0 and of how it is measured
+
+On 2026-11-26 the holder asked again for independent blind audits, and said what the tissue
+has to do: be above its best cell, in capacity and in resources, because it can use the best
+of every cell. Two outside models, each alone and not told what the project thinks of
+itself, were given the vision and, one a pass: the code that decides with the raw table of
+the three runs of 23.30 (right answers a family, how each answer was composed, who
+proposed); and the status file, the changelog and sections 23.26 to 23.31 with the same
+table. Four answers, read while the runs of 23.31 were going. Their text is not in the
+repository.
+
+**Where both said the same, and it is true.**
+
+| what | checked | what is done |
+| --- | --- | --- |
+| The tissue loses where its cells disagree. When they agree it is right (85 of 88 in the run of the change); when it takes one of several answers that differ (`chosen`) it was right on 32 of 90 over the three runs, 11 of 42 in the run of the change | true: counted from the stored runs | the next block: 23.34 |
+| Nothing protects the answer of the best cell. Two general cells heard were worse than one on a family (18 of 20 alone; 15 and 13 together); a second look that ends in agreement is taken as right, and small models agree on the same mistake | true of the code: `choose` weighs records over all kinds unless ten answers of the kind were checked; `reconcile` takes the agreement of the second answers | 23.34 |
+| The three runs have no arm of the best cell alone: they cannot say whether the tissue is above it | true | the node tells how each distinct answer ended and the script judges each: what every cell that proposed got right is then known on every task, with what an oracle over them would get, at no generation more |
+| "Not below" was read from a sign test that did not reach significance. That is failing to find a difference, not showing there is none: against one run the change lost 19 tasks and won 15 | true, and 23.30 says "not shown level"; the auditors are right that the word "holds" claims more | from now on what is written before a run is a margin: how many tasks may be lost, and the interval of the difference is reported. 23.28 and 23.30 keep their text and are read as: the seconds and the generations are shown, the answers are not |
+| Two runs of one binary differ by who was in time, and the late rule carries it across tens of tasks | true (23.31) | 23.31; the rule itself is not touched before the board |
+| A wait of ten minutes measures another tissue than the product's, and two runs with a threshold of three tasks estimate no distribution | true; 23.31 says the first, not the second | accepted: 23.31 is read as a look at whether the clock is the whole of the noise. The comparison of rules is done as one of them proposed — the answers the cells gave are stored once and every rule decides on the same answers — to choose what to build, and what is built is then measured through the binary with the product's wait |
+| `same_answer`: `1,000` is read as 1, and two short answers that end in the same number are one answer whatever they count | true (23.27) | its own block, after 23.34, decided on the stored answers: how many groupings change |
+| On Linux `up --cells` leaves its engines behind, and `board-setup.sh stop` stops every node of the board's user | true (23.27) | **not done**: the board carries one cell started with `up`; nothing here can run Linux to test a change |
+| Do not tune the wait, the late rule or anything only the board can answer; freeze the day's binary | — | the day's binary is 4.13.0 and stays; what follows changes which answer is taken, and is carried to the board only if the holder says so |
+
+**Where one said it, checked.**
+
+- What was seen of a pair of models is read from one side only when voices are made. True of
+  the code; a row taken from another node can be there for one side. Fixed: either side says
+  it.
+- A second look that is not waited for leaves its generation running on a remote cell: the
+  cells of the first round are told to stop (`release_the_cells_not_waited_for`), those of
+  the second look are not. True of the code. **Not done yet**: it costs nothing on one
+  machine and it is the board's generations it would waste; it is done with 23.34, which
+  changes when a second look is asked for at all.
+- The tokens of a second look are not counted in what the answer says it cost
+  (`tokens_paid`); its generations are. True. Not done yet, same block.
+- "I do not know why, but the answer is Paris" is taken for not knowing. True of the rule;
+  not met in any stored answer. Not changed.
+
+**Where they were wrong.**
+
+- "23.26 failed its written threshold (p = 0,077)": what was written is refuted by being
+  below with p < 0,05; it was above, not significantly. Their point about what such a test
+  can show stands apart from that.
+- "The record of a pair needs eight tasks and is unreachable for a cell checked four times":
+  such a cell is a voice of its own and is asked; not being able to hold it is the side
+  the rule errs on.
+
+**The sixteen points, as both read them.** Neither calls any point done. Both: 3, 10, 12 and
+14 contradicted as results today; 13 not shown to improve an answer; 1, 6, 7 and 16 not done
+until a second machine runs. And both, of where the work went: into who is asked and how
+long it is waited for, and into scripts for a board that is not there, while which of two
+answers that differ is right — the interstice — was not touched. This report agrees.

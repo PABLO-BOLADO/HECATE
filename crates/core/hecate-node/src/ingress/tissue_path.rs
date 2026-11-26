@@ -1132,6 +1132,12 @@ fn kind_said(said: &str, niches: &[String]) -> Option<Kind> {
 /// How much of each distinct answer the reply shows.
 const ANSWER_SHOWN: usize = 160;
 
+/// The last `shown` characters of a text.
+fn end_of(text: &str, shown: usize) -> String {
+    let skipped = text.chars().count().saturating_sub(shown);
+    text.chars().skip(skipped).collect()
+}
+
 /// Proposals that disagree, and what is needed to ask their cells again.
 struct Disagreement<'a> {
     request: &'a PromptRequest,
@@ -3176,6 +3182,18 @@ impl IngressState {
                         .first()
                         .and_then(|position| proposals.get(*position))
                         .map(|proposal| proposal.text.chars().take(ANSWER_SHOWN).collect::<String>())
+                })
+                .collect::<Vec<_>>(),
+            // How each distinct answer ended, in the same order: an answer that is worked out
+            // says what it concludes at its end, and that is what lets whoever holds the right
+            // answer count how often it was in hand and not taken.
+            "answer_ends": groups
+                .iter()
+                .map(|group| {
+                    group
+                        .first()
+                        .and_then(|position| proposals.get(*position))
+                        .map(|proposal| end_of(&proposal.text, ANSWER_SHOWN))
                 })
                 .collect::<Vec<_>>(),
             // The cell whose voice was taken instead of the best cell's, when the two
