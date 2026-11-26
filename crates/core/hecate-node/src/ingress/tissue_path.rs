@@ -99,6 +99,8 @@ pub struct TissueLedger {
     pub reconciled: AtomicU64,
     /// Answered by choosing one proposal by weight.
     pub chosen: AtomicU64,
+    /// Answered with the proposal a program, written by a cell and run, came to.
+    pub computed: AtomicU64,
     /// Answered by the only cell that produced text.
     pub single_survivor: AtomicU64,
     /// No cell produced text.
@@ -1214,6 +1216,7 @@ impl TissueLedger {
             "synthesized": read(&self.synthesized),
             "reconciled": read(&self.reconciled),
             "chosen": read(&self.chosen),
+            "computed": read(&self.computed),
             "single_survivor": read(&self.single_survivor),
             "unanswered": read(&self.unanswered),
             "generations": read(&self.generations),
@@ -1274,6 +1277,21 @@ struct Disagreement<'a> {
     proposals: &'a [Proposal],
     groups: &'a [Vec<usize>],
     started: Instant,
+}
+
+/// What came of asking a cell for a program and running it ([`crate::compute`]).
+#[derive(Default)]
+struct Computed {
+    /// Whether a cell was asked: a generation was paid.
+    asked: bool,
+    /// The cell that wrote the program.
+    by: Option<usize>,
+    /// What the program printed, when it ran.
+    printed: Option<String>,
+    /// The group of proposals what it printed is, when it is one and only one of them.
+    matched: Option<usize>,
+    /// Why nothing came of it, when nothing did.
+    why: Option<String>,
 }
 
 /// What came of composing a disagreement.
@@ -2497,6 +2515,85 @@ impl IngressState {
         composed
     }
 
+    /// A cell writes a program for the question, the program is run, and what it prints is
+    /// looked for among the answers the cells gave.
+    ///
+    /// The cell asked is the one with the best record among those that proposed. It is shown
+    /// the question alone, not the answers: a program written to reach an answer already on
+    /// the table checks nothing. The answer it points to is taken only when what the program
+    /// printed is one, and only one, of the answers given; a program that prints something
+    /// else, fails or is refused changes nothing, and the tissue goes on as it would have.
+    async fn compute_between(&self, the: &Disagreement<'_>) -> Computed {
+        let Some(python) = self.tissue_compute.clone() else {
+            return Computed::default();
+        };
+        let record = |cell: usize| {
+            the.cells
+                .get(cell)
+                .and_then(|cell| cell.competence)
+                .unwrap_or(0.5)
+        };
+        let Some(writer) = the
+            .proposals
+            .iter()
+            .map(|proposal| proposal.cell)
+            .max_by(|a, b| record(*a).total_cmp(&record(*b)).then_with(|| b.cmp(a)))
+        else {
+            return Computed::default();
+        };
+        let Some(selection) = the.selections.get(writer) else {
+            return Computed::default();
+        };
+        let task = tissue::program_prompt(&the.request.prompt);
+        let (status, value) = self
+            .ask_to_synthesize(
+                &task,
+                &the.request.images,
+                selection,
+                self.max_tokens_cap,
+                the.started,
+            )
+            .await;
+        let mut computed = Computed {
+            asked: true,
+            by: Some(writer),
+            ..Computed::default()
+        };
+        let Some(program) = text_of(status, &value).and_then(crate::compute::program_in) else {
+            computed.why = Some("the cell wrote no program".to_owned());
+            return computed;
+        };
+        let ran = tokio::task::spawn_blocking(move || {
+            crate::compute::run(&python, &program, crate::compute::LIMIT)
+        })
+        .await;
+        match ran {
+            Ok(Ok(printed)) => {
+                let is: Vec<usize> = the
+                    .groups
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, members)| {
+                        members
+                            .first()
+                            .and_then(|position| the.proposals.get(*position))
+                            .is_some_and(|proposal| tissue::same_answer(&printed, &proposal.text))
+                    })
+                    .map(|(group, _)| group)
+                    .collect();
+                match is.as_slice() {
+                    [one] => computed.matched = Some(*one),
+                    [] => computed.why = Some("it is none of the answers given".to_owned()),
+                    _ => computed.why = Some("it is more than one of the answers given".to_owned()),
+                }
+                computed.printed = Some(printed);
+            }
+            Ok(Err(why)) => computed.why = Some(why),
+            Err(error) => computed.why = Some(error.to_string()),
+        }
+        computed
+    }
+
     /// The cells that disagreed are each shown every conclusion and work the question out once
     /// more.
     ///
@@ -3118,6 +3215,7 @@ impl IngressState {
         let mut left_the_best_for: Option<String> = None;
         let mut looked_again: Vec<(usize, Option<usize>)> = Vec::new();
         let mut second_conclusions: Vec<(usize, String)> = Vec::new();
+        let mut computing: Option<Computed> = None;
         let groups: Vec<Vec<usize>>;
         let judged = tissue::judge(&cells, &proposals, 0);
         let (path, answer): (&str, Option<(u16, Value)>) = match judged.agreement {
@@ -3228,6 +3326,29 @@ impl IngressState {
                     };
                     TissueLedger::add(counter, 1);
                     (path, Some(answer))
+                } else if let Some(group) = {
+                    // The cells do not agree, on a first look or a second. Before one answer
+                    // is taken by their records, a cell is asked for a program and the
+                    // program is run, where this node was given a Python to run it with.
+                    let computed = if wanted.is_none() {
+                        self.compute_between(&disagreement).await
+                    } else {
+                        Computed::default()
+                    };
+                    generations += usize::from(computed.asked);
+                    let matched = computed.matched;
+                    if computed.asked {
+                        computing = Some(computed);
+                    }
+                    matched
+                } {
+                    TissueLedger::add(&self.tissue_ledger.computed, 1);
+                    let taken = divided
+                        .get(group)
+                        .and_then(|members| members.first())
+                        .and_then(|position| proposals.get(*position))
+                        .and_then(|proposal| reply_of(proposal.cell));
+                    ("computed", taken)
                 } else {
                     TissueLedger::add(&self.tissue_ledger.chosen, 1);
                     // The voice of the cell with the best record, unless another cell that
@@ -3419,6 +3540,17 @@ impl IngressState {
                     .collect::<Vec<_>>(),
             ),
             "synthesizer": synthesizer.map(describe),
+            // The program a cell wrote and this node ran, when the cells did not agree: who
+            // wrote it, what it printed, which of the answers given that is, or why nothing
+            // came of it.
+            "computed": computing.as_ref().map(|computed| {
+                json!({
+                    "by": computed.by.map(describe),
+                    "printed": computed.printed,
+                    "group": computed.matched,
+                    "why_not": computed.why,
+                })
+            }),
             // The cells that were shown every conclusion and worked the question out once
             // more, each with the group its second conclusion fell in: it is what says whether
             // a disagreement that was not reconciled came close.

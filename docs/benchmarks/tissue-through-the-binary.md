@@ -4097,3 +4097,90 @@ that was measured, it is level with its best cell (122 and 123). **By sum** the 
 more than any cell — 709 against 640. **By interstice** nothing shows: what it takes from
 the other cells it gives back where it leaves the best one, and the only place it is above
 its best cell is where two cells that disagree look again and agree.
+
+### 23.40 A program is run where two cells do not agree: tried outside the node, built, and written before it is asked
+
+**What the holder asked for, and what the outside models were asked.** Besides auditing, to
+look at what is published. Each alone, given the counts of 23.37 and the list of what had
+been tried: both named the same thing first — do not ask a model which answer is right, ask
+for a **program** and run it — and both gave the same published reasons the rest fails: a
+model does not correct its own reasoning without something outside it to check against, and
+debate between models does not beat simpler ways once it is counted fairly. What they cited
+was not verified here beyond that both, apart, cited the same.
+
+**Tried first outside the node, on answers already kept** — a replay to choose what to build,
+not a measurement of the product. The 157 tasks of four banks already asked (18 to 21) on
+which the two general cells had not come to agree. For each, one engine was given the
+question alone — not the answers — and asked for a Python program that prints the answer;
+the program was run where it only computed (a short list of modules, no files, no
+processes, five seconds); what it printed was compared with the two first answers.
+
+| on those 157 tasks | right |
+| --- | ---: |
+| the tissue, as it ran | 45 |
+| its best cell's first answer | 73 |
+| one of the two first answers | 112 |
+| **what the program printed** (written by the first general cell) | **94** |
+| the tissue, taking the answer the program came to when it was one and only one of the two | 86 |
+
+Where what the program printed was one and only one of the two answers on the table — 77
+tasks — that answer was right on **70**. By family: number theory 20 of 20 programs right,
+code 25 of 25, strings 16 of 20, time 22 of 33; ordering 7 of 34 and sequences 1 of 22 — a
+program does not find the rule of a sequence a cell did not find. Written by the specialist
+of code, the smaller model, the programs printed the right answer on 9 of 157: most did not
+run. The cell that writes matters, and it is not the one named for code.
+
+It is the first thing tried that tells which of two answers is right, and it is not a cell
+judging another: it is something outside both.
+
+**The change.** `--tissue-compute <python>`: where two cells give different answers and a
+second look does not bring them together, the cell with the best record among those that
+proposed is asked for a program for the question (it is shown the question, not the
+answers), this node runs it, and if what it prints is one and only one of the answers the
+cells gave, that answer is the tissue's (`composition: computed`; the reply says who wrote
+the program, what it printed and which answer that is, or why nothing came of it). Anything
+else — no program, a program refused or failed, something printed that nobody said, or that
+two said — changes nothing: one answer is taken as before. One generation more, on those
+tasks only (the vision's point 12). Without the option nothing is asked for and nothing is
+run.
+
+**What it is, said plainly.** The node runs code a model wrote. The runner refuses what a
+computation does not need — any import outside a dozen modules that only compute, opening
+files, running code from text, any attribute that starts with an underscore — and runs the
+rest in an empty directory, with no environment, for five seconds. **That is a list of
+refusals written in Python, not a sandbox of the operating system**, and it is off unless
+the operator gives it a Python. Whether it is on by default is the holder's decision and is
+not taken here.
+
+**What it is in the vision's words.** A kind of cell that is not a language model (point 9),
+used only where the question needs it (12), and the first place where what comes out is not
+any cell's first choice put above another's by a count (11): the cell that answered in words
+and got it wrong writes a program that gets it right, and neither alone gave the answer the
+tissue returns. If it holds through the binary, it is the first of the interstice (14).
+
+**What is run.** Bank 23, never asked (`examples/bank-verifiable-test-23.json`, seed
+20270211, the first 20 of each family, 160 tasks), nine cells, the clock out, each started
+from nothing and taught the same, **the same binary both times**: without the option, and
+with it. Then with it and the product's own wait.
+
+**What is predicted, and what refutes it.**
+
+1. **It does not lose**: right on no fewer than without it less two. Refuted by three or
+   more below; it is then not released.
+2. **It gains six tasks or more of 160.** The replay says about ten. Under six it is not
+   called a gain.
+3. **The answers it takes by a program are right four times in five or more** (70 of 77 in
+   the replay). Under that, what it does is luck with few candidates, and it is said.
+4. **The tissue against its best cell on the same tasks**: predicted not below it less two;
+   whether it is **above** is reported with the count each way, and that count is what the
+   holder asked for.
+5. **Not predicted, reported**: on how many tasks a program was asked for, how many ran, how
+   many were refused and why; by family; generations a task; with the product's wait, the
+   seconds.
+
+**Which is kept.** The option if 1 and 3 hold. It is called a gain only if 2 holds.
+
+**What a pass would not show.** One machine, one bank, banks whose answers can be computed —
+a program has nothing to say of a question that is not a computation, and most questions
+people ask are not. That it is safe: nothing here measures that. And it is on by nobody's
+default.

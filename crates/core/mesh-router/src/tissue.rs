@@ -1404,6 +1404,25 @@ pub const MAX_WORKING_CHARS: usize = 1200;
 pub const WORK_IT_OUT: &str = " Work it out step by step, then write the final answer alone on \
                                the last line, in this form:\nAnswer: <final answer>";
 
+/// What a cell is asked when the tissue wants a program and not an answer: the question, and
+/// to print the answer and nothing else.
+///
+/// The question is given without the request to work it out in steps, when it carries it
+/// ([`WORK_IT_OUT`]): that is said to a cell that answers, and a cell that writes a program is
+/// told how to end here.
+#[must_use]
+pub fn program_prompt(question: &str) -> String {
+    let question = question.trim();
+    let asked = question
+        .strip_suffix(WORK_IT_OUT.trim())
+        .unwrap_or(question)
+        .trim();
+    format!(
+        "Write a Python program that computes the answer to this question and prints only the \
+         final answer. Use only the standard library. Do not explain anything.\n\nQuestion: {asked}"
+    )
+}
+
 /// The marker a synthesizer puts in front of its final answer. See [`synthesis_prompt`].
 pub const ANSWER_MARKER: &str = "Answer:";
 

@@ -2032,6 +2032,149 @@ async fn the_cell_the_other_comes_over_to_is_the_one_taken_when_they_do_not_agre
     );
 }
 
+/// A Python to run a program with: the one of the tree's environment, or the one on the path.
+fn a_python() -> String {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    for candidate in [".venv/Scripts/python.exe", ".venv/bin/python"] {
+        let found = root.join(candidate);
+        if found.is_file() {
+            return found.display().to_string();
+        }
+    }
+    if cfg!(windows) { "python" } else { "python3" }.to_owned()
+}
+
+/// A fake cell that always concludes `own`, and, asked for a program, writes `program`.
+async fn cell_that_writes(own: &'static str, program: &'static str) -> ServidorFalso {
+    bis_comun::servidor_falso_programable(
+        false,
+        std::sync::Arc::new(move |_, body| {
+            let text = if body.contains("Write a Python program") {
+                program
+            } else {
+                own
+            };
+            serde_json::json!({
+                "text": text, "backend": "mock", "model_id": "m", "served_by": "peer",
+                "served_by_local": true, "mode": "normal", "expert": "peer",
+                "estimated_latency_ms": 1.0, "latency_ms": 1.0, "tokens": 1,
+                "forwarded": false, "routing_note": "fake",
+            })
+        }),
+    )
+    .await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn where_two_cells_do_not_agree_a_program_is_run_and_picks_between_them() {
+    // `b` says 12 and `c` says 15, the first time and the second. Asked for a program, either
+    // writes one that prints fifteen; a third pair writes one that opens a file.
+    let program = "Here it is:\n```python\nprint(3 * 5)\n```";
+    let start = |program: &'static str, compute: bool| async move {
+        let b = cell_that_writes("12", program).await;
+        let c = cell_that_writes("15", program).await;
+        let python = a_python();
+        let mut arguments = vec![
+            "--tissue-classify".to_owned(),
+            "words".to_owned(),
+            "--tissue".to_owned(),
+            "reconcile".to_owned(),
+            "--role".to_owned(),
+            "specialist:creative".to_owned(),
+            "--ingress-seed".to_owned(),
+            format!("b=http://{},llama-3.2-3b", b.direccion),
+            "--ingress-seed".to_owned(),
+            format!("c=http://{},qwen2.5-3b", c.direccion),
+        ];
+        if compute {
+            arguments.extend(["--tissue-compute".to_owned(), python]);
+        }
+        let borrowed: Vec<&str> = arguments.iter().map(String::as_str).collect();
+        let nodo = arrancar("cell-a", "model-a", &borrowed, &[]).await;
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        (valor, nodo, b, c)
+    };
+
+    // Without a Python nothing is asked for and nothing is run: one answer is taken.
+    let (plain, _nodo, b, _c) = start(program, false).await;
+    assert_eq!(
+        plain["tissue"]["composition"],
+        serde_json::json!("chosen"),
+        "{plain}"
+    );
+    assert_eq!(
+        plain["tissue"]["computed"],
+        serde_json::Value::Null,
+        "{plain}"
+    );
+    assert!(
+        b.cuerpos("/v1/completions")
+            .iter()
+            .all(|body| !body.to_string().contains("Write a Python program")),
+        "ASKED FOR NOTHING: a program was asked for on a node that runs none"
+    );
+
+    // With one: the program prints fifteen, and fifteen is the answer of one cell only.
+    let (computed, nodo, _b, _c) = start(program, true).await;
+    assert_eq!(
+        computed["tissue"]["composition"],
+        serde_json::json!("computed"),
+        "NOT RUN: two cells did not agree, a Python was given, and one answer was taken by record: {computed}"
+    );
+    assert_eq!(computed["text"], serde_json::json!("15"), "{computed}");
+    assert_eq!(
+        computed["tissue"]["computed"]["printed"],
+        serde_json::json!("15"),
+        "{computed}"
+    );
+    assert_eq!(
+        computed["tissue"]["generations"],
+        serde_json::json!(5),
+        "two proposals, two second looks and one program: {computed}"
+    );
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["computed"],
+        serde_json::json!(1),
+        "{informe}"
+    );
+
+    // A program that does more than compute is refused, and the tissue goes on as it would.
+    let (refused, _nodo, _b, _c) =
+        start("```python\nprint(open('secret').read())\n```", true).await;
+    assert_eq!(
+        refused["tissue"]["composition"],
+        serde_json::json!("chosen"),
+        "{refused}"
+    );
+    assert!(
+        refused["tissue"]["computed"]["why_not"]
+            .as_str()
+            .is_some_and(|why| why.contains("refused")),
+        "{refused}"
+    );
+
+    // And one that prints what neither cell said changes nothing.
+    let (neither, _nodo, _b, _c) = start("print(99)", true).await;
+    assert_eq!(
+        neither["tissue"]["composition"],
+        serde_json::json!("chosen"),
+        "{neither}"
+    );
+    assert_eq!(
+        neither["tissue"]["computed"]["printed"],
+        serde_json::json!("99"),
+        "{neither}"
+    );
+}
+
 /// A fake cell that proposes `first`, and, shown what the others concluded, writes `then`.
 async fn cell_that_reconsiders(first: &'static str, then: &'static str) -> ServidorFalso {
     bis_comun::servidor_falso_programable(

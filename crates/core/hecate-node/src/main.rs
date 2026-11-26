@@ -21,6 +21,7 @@ mod ask;
 mod cableado;
 mod chat;
 mod check;
+mod compute;
 mod foresee;
 mod gguf;
 mod ingress;
@@ -401,6 +402,10 @@ OPTIONS OF `serve`:
                           poorer record than one still to answer does not start the wait
   --tissue-doubt <f>      Confidence under which a cell asked alone is not left alone: the
                           others are asked too (0.718; 0 turns it off)
+  --tissue-compute <python>  Where two cells do not come to agree, a cell writes a program
+                          and this Python runs it: what it prints picks between their answers.
+                          Off unless given. The program may only compute (no files, no network,
+                          no processes, five seconds); it is not a sandbox of the system
   --tissue-doubt-share <f>  What share of a cell's answers counts as doubtful: the least sure
                           of its own (0.3). With 0 only the fixed threshold counts
   --tissue-calibration <file>  A curve from a cell's confidence to its probability of being
@@ -3794,6 +3799,9 @@ fn tissue_flags(args: &[String], config: &mut IngressConfig) -> CliResult {
                 .filter(|ms| *ms > 0)
                 .ok_or_else(|| format!("--tissue-patience-ms has to be positive, not {raw:?}"))?,
         );
+    }
+    if let Some(python) = value(args, "--tissue-compute") {
+        config.tissue_compute = Some(PathBuf::from(python));
     }
     if let Some(raw) = value(args, "--tissue-doubt-share") {
         config.tissue_doubt_share = raw

@@ -1331,6 +1331,8 @@ pub struct IngressState {
     tissue_patience: Duration,
     /// See [`IngressConfig::tissue_doubt_share`].
     tissue_doubt_share: f64,
+    /// See [`IngressConfig::tissue_compute`].
+    tissue_compute: Option<std::path::PathBuf>,
     /// The answers this cell generates **for the tissue** at once
     /// ([`IngressConfig::tissue_slots`]). `None`: no fixed limit.
     for_the_tissue: Option<Arc<Semaphore>>,
@@ -1659,6 +1661,10 @@ pub struct IngressConfig {
     /// (`--tissue-doubt-share`, 0,3). See [`TissueLedger::doubts`]. `0`: only the fixed
     /// threshold of [`Self::tissue_doubt`] is used.
     pub tissue_doubt_share: f64,
+    /// The Python that runs the programs a cell writes when two cells do not come to agree
+    /// (`--tissue-compute`). `None`: no program is asked for and none is run. See
+    /// [`crate::compute`].
+    pub tissue_compute: Option<std::path::PathBuf>,
     /// How many answers this cell generates for the tissue at once (`--tissue-slots`), always.
     ///
     /// A node is a local AI with its own output and a server of the tissue (the vision's
@@ -1907,6 +1913,7 @@ impl IngressConfig {
             tissue_doubt: crate::cableado::UMBRAL_REVISION_CONFIANZA,
             tissue_patience: TISSUE_PATIENCE,
             tissue_doubt_share: 0.3,
+            tissue_compute: None,
             tissue_slots: None,
             tissue_classify_by_cell: None,
             niche_covers: None,
@@ -1983,6 +1990,7 @@ impl IngressState {
             tissue_doubt: config.tissue_doubt,
             tissue_patience: config.tissue_patience,
             tissue_doubt_share: config.tissue_doubt_share,
+            tissue_compute: config.tissue_compute,
             for_the_tissue: config
                 .tissue_slots
                 .map(|slots| Arc::new(Semaphore::new(slots.max(1)))),
