@@ -1162,6 +1162,8 @@ struct Composed {
     /// Every cell that was asked to look again, with the group its second conclusion fell in
     /// among the second conclusions, or `None` if it did not answer.
     looked_again: Vec<(usize, Option<usize>)>,
+    /// What each of them concluded the second time, by cell.
+    second_conclusions: Vec<(usize, String)>,
 }
 
 /// Several cells and none reads what the task carries, or none produces what it wants: the
@@ -2458,6 +2460,10 @@ impl IngressState {
                 confidence: None,
             })
             .collect();
+        composed.second_conclusions = revised
+            .iter()
+            .map(|proposal| (proposal.cell, proposal.text.clone()))
+            .collect();
         // One voice that came back is not an agreement.
         let judged = tissue::judge(the.cells, &revised, 0);
         let again = match judged.agreement {
@@ -2973,6 +2979,7 @@ impl IngressState {
         let mut reasoning: Option<String> = None;
         let mut left_the_best_for: Option<String> = None;
         let mut looked_again: Vec<(usize, Option<usize>)> = Vec::new();
+        let mut second_conclusions: Vec<(usize, String)> = Vec::new();
         let groups: Vec<Vec<usize>>;
         let judged = tissue::judge(&cells, &proposals, 0);
         let (path, answer): (&str, Option<(u16, Value)>) = match judged.agreement {
@@ -3038,6 +3045,7 @@ impl IngressState {
                 synthesizer = composed.by;
                 reasoning = composed.working;
                 looked_again = composed.looked_again;
+                second_conclusions = composed.second_conclusions;
                 let outcome = if let Some(answer) = composed.answer {
                     let (counter, path) = if self.tissue == TissueMode::Reconcile {
                         (&self.tissue_ledger.reconciled, "reconciled")
@@ -3128,6 +3136,21 @@ impl IngressState {
                         });
                     map.insert("group".to_owned(), json!(group));
                     map.insert("from_reserve".to_owned(), json!(called_up.contains(index)));
+                    // How sure its engine said it was and how much it wrote: what a reader
+                    // needs to see whether either says anything of which answer is right.
+                    map.insert(
+                        "confidence".to_owned(),
+                        json!(
+                            proposals
+                                .iter()
+                                .find(|proposal| proposal.cell == *index)
+                                .and_then(|proposal| proposal.confidence)
+                        ),
+                    );
+                    map.insert(
+                        "tokens".to_owned(),
+                        value.get("tokens").cloned().unwrap_or(Value::Null),
+                    );
                 }
                 entry
             })
@@ -3218,6 +3241,29 @@ impl IngressState {
                     if let Some(map) = entry.as_object_mut() {
                         map.insert("answered".to_owned(), json!(group.is_some()));
                         map.insert("group".to_owned(), json!(group));
+                        // How its second conclusion ended, and whether it is the one it
+                        // gave the first time: a cell that keeps its answer after reading
+                        // the others' and one that leaves it are not the same thing.
+                        let second = second_conclusions
+                            .iter()
+                            .find(|(cell, _)| cell == index)
+                            .map(|(_, text)| text.as_str());
+                        let first = proposals
+                            .iter()
+                            .find(|proposal| proposal.cell == *index)
+                            .map(|proposal| proposal.text.as_str());
+                        map.insert(
+                            "end".to_owned(),
+                            json!(second.map(|text| end_of(text, ANSWER_SHOWN))),
+                        );
+                        map.insert(
+                            "kept".to_owned(),
+                            json!(
+                                second
+                                    .zip(first)
+                                    .map(|(second, first)| tissue::same_answer(second, first))
+                            ),
+                        );
                     }
                     entry
                 })

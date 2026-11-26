@@ -105,9 +105,24 @@ def how(reply: dict[str, Any]) -> dict[str, Any]:
             [cell.get("model"), cell.get("group")] for cell in tissue.get("proposers") or []
         ],
         "generations": tissue.get("generations"),
+        # What each cell that proposed said of itself: how sure, how long, from the reserve.
+        "proposed_how": [
+            [
+                cell.get("model"),
+                cell.get("confidence"),
+                cell.get("tokens"),
+                cell.get("from_reserve"),
+            ]
+            for cell in tissue.get("proposers") or []
+        ],
         # How each distinct answer ended, in the order of the groups: judged below, it says
         # whether a right answer was in hand when the cells disagreed.
         "answer_ends": tissue.get("answer_ends"),
+        # The cells that looked again: whether each kept its answer, and how the second ended.
+        "looked_again": [
+            [cell.get("model"), cell.get("group"), cell.get("kept"), cell.get("end")]
+            for cell in tissue.get("looked_again") or []
+        ],
         # How each began, which is the whole of a short one.
         "answers": tissue.get("answers"),
     }
@@ -124,7 +139,11 @@ def in_hand(task: dict[str, Any], reply: dict[str, Any]) -> dict[str, Any]:
     ends = told.get("answer_ends") or told.get("answers")
     if judged is None or not isinstance(ends, list):
         return {}
-    return {"ends_right": [bool(judged(end)) if isinstance(end, str) else None for end in ends]}
+    again = [look[3] for look in told.get("looked_again") or []]
+    return {
+        "ends_right": [bool(judged(end)) if isinstance(end, str) else None for end in ends],
+        "second_right": [bool(judged(end)) if isinstance(end, str) else None for end in again],
+    }
 
 
 def tasks_of(args: argparse.Namespace) -> list[dict[str, Any]]:
