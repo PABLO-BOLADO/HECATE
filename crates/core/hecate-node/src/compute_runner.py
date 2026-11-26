@@ -1,16 +1,27 @@
 # Runs a program a cell wrote, if the program only computes. Read from standard input.
 #
-# It is not a sandbox of the operating system and does not claim to be one. It refuses what a
-# computation does not need: any import outside a short list of modules that only compute,
-# names that open files, run code from text or reach the interpreter, and any attribute that
-# starts with an underscore (the way out of every restriction written in Python). What is
-# left runs with a short list of builtins, in an empty directory, with no environment, and
-# is stopped by the node when it takes too long.
+# It is not a sandbox of the operating system and does not claim to be one. It was first a
+# list of what a program may not do, and two outside reviewers each wrote, in a few lines, a
+# program that passed it and read a file (`from functools import __dict__`, `from fractions
+# import sys`, a generator's frame). A list of refusals is not a boundary. This is a list of
+# what a program MAY do, and anything not on it is refused before a line is run:
+#
+# - the statements and expressions of arithmetic and of loops, and nothing that defines a
+#   class, deletes, asserts, raises or handles an exception, or awaits;
+# - imports of whole modules from a short list, each handed over as a plain namespace of what
+#   it holds that is not a module and not private, so that no module leads to another;
+# - attributes by name from a list of methods of numbers, texts, lists and dates: an attribute
+#   that is not on the list is refused, whatever it is;
+# - a short list of builtins, and `print` that stops after a few thousand characters.
+#
+# It runs in an empty directory with no environment, with its memory limited where the
+# system lets a process limit itself, and the node stops it when it takes too long.
 import ast
 import builtins
 import sys
+import types
 
-ALLOWED = {
+MODULES = {
     "math",
     "itertools",
     "datetime",
@@ -21,70 +32,177 @@ ALLOWED = {
     "string",
     "functools",
     "statistics",
-    "operator",
     "calendar",
 }
-FORBIDDEN = {
-    "open",
-    "exec",
-    "eval",
-    "compile",
-    "__import__",
-    "input",
-    "globals",
-    "locals",
-    "vars",
-    "getattr",
-    "setattr",
-    "delattr",
-    "breakpoint",
-    "exit",
-    "quit",
-    "help",
-    "memoryview",
-}
+BUILTINS = {
+    "abs", "all", "any", "bin", "bool", "chr", "dict", "divmod", "enumerate", "filter", "float",
+    "format", "frozenset", "hex", "int", "isinstance", "iter", "len", "list", "map", "max", "min",
+    "next", "oct", "ord", "pow", "range", "repr", "reversed", "round", "set", "slice", "sorted",
+    "str", "sum", "tuple", "zip", "complex", "ValueError", "ZeroDivisionError",
+}  # fmt: skip
+ATTRIBUTES = {
+    # texts
+    "capitalize", "casefold", "center", "count", "endswith", "find", "format", "index", "isalnum",
+    "isalpha", "isdigit", "islower", "isnumeric", "isspace", "isupper", "join", "ljust", "lower",
+    "lstrip", "partition", "replace", "rfind", "rindex", "rjust", "rpartition", "rsplit", "rstrip",
+    "split", "splitlines", "startswith", "strip", "swapcase", "title", "upper", "zfill",
+    # lists, sets, dicts, deques
+    "append", "appendleft", "clear", "copy", "difference", "discard", "extend", "extendleft", "get",
+    "insert", "intersection", "issubset", "issuperset", "items", "keys", "pop", "popitem",
+    "popleft", "remove", "reverse", "rotate", "setdefault", "sort", "symmetric_difference",
+    "union", "update", "values", "add", "most_common", "elements", "total",
+    # numbers
+    "bit_length", "conjugate", "denominator", "imag", "is_integer", "numerator", "real",
+    "as_integer_ratio", "limit_denominator", "quantize", "sqrt",
+    # math
+    "ceil", "comb", "cos", "degrees", "dist", "e", "exp", "fabs", "factorial", "floor", "fmod",
+    "fsum", "gcd", "hypot", "inf", "isclose", "isfinite", "isinf", "isnan", "isqrt", "lcm", "log",
+    "log10", "log2", "modf", "nan", "perm", "pi", "prod", "radians", "sin", "tan", "tau", "trunc",
+    # itertools, functools, collections
+    "accumulate", "batched", "chain", "combinations", "combinations_with_replacement", "compress",
+    "cycle", "dropwhile", "filterfalse", "from_iterable", "groupby", "islice", "pairwise",
+    "permutations", "product", "repeat", "starmap", "takewhile", "zip_longest", "reduce", "partial",
+    "cache", "lru_cache", "Counter", "OrderedDict", "defaultdict", "deque", "namedtuple",
+    # fractions, decimal, statistics, string
+    "Fraction", "Decimal", "mean", "median", "median_high", "median_low", "mode", "multimode",
+    "pstdev", "pvariance", "stdev", "variance", "ascii_letters", "ascii_lowercase",
+    "ascii_uppercase", "digits", "punctuation",
+    # re
+    "compile", "end", "escape", "findall", "finditer", "fullmatch", "group", "groups", "match",
+    "search", "span", "start", "sub", "subn", "I", "IGNORECASE", "M", "MULTILINE",
+    # dates
+    "date", "datetime", "time", "timedelta", "combine", "day", "days", "fromisoformat", "hour",
+    "isoformat", "isoweekday", "microsecond", "minute", "month", "second", "seconds", "strftime",
+    "strptime", "total_seconds", "weekday", "year", "isleap", "monthrange", "leapdays", "day_name",
+    "month_name", "max", "min",
+}  # fmt: skip
+NODES = (
+    ast.Module, ast.Expr, ast.Assign, ast.AugAssign, ast.AnnAssign, ast.For, ast.While, ast.If,
+    ast.Break, ast.Continue, ast.Pass, ast.FunctionDef, ast.Return, ast.Lambda, ast.arguments,
+    ast.arg, ast.keyword, ast.Import, ast.ImportFrom, ast.alias, ast.BoolOp, ast.BinOp, ast.UnaryOp, ast.IfExp,
+    ast.Dict, ast.Set, ast.List, ast.Tuple, ast.ListComp, ast.SetComp, ast.DictComp,
+    ast.GeneratorExp, ast.comprehension, ast.Compare, ast.Call, ast.JoinedStr, ast.FormattedValue,
+    ast.Constant, ast.Attribute, ast.Subscript, ast.Slice, ast.Starred, ast.Name, ast.Load,
+    ast.Store, ast.NamedExpr, ast.operator, ast.unaryop, ast.boolop, ast.cmpop, ast.expr_context,
+)  # fmt: skip
+PRINTED_AT_MOST = 4000
+PROGRAM_AT_MOST = 20000
+MEMORY_AT_MOST = 512 * 1024 * 1024
 
 
-def refused(tree):
+def refused(tree, known):
+    """Why a program is not run, or None. `known`: the names it may read besides its own."""
+    own = set()
     for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.arg)):
+            own.add(node.name if isinstance(node, ast.FunctionDef) else node.arg)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            own.add(node.id)
+        elif isinstance(node, ast.alias):
+            own.add(node.asname or node.name)
+    for node in ast.walk(tree):
+        if not isinstance(node, NODES):
+            return type(node).__name__
         if isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name.split(".")[0] not in ALLOWED:
+                if alias.name not in MODULES:
                     return "import " + alias.name
+                if (alias.asname or alias.name).startswith("_"):
+                    return "import as " + str(alias.asname)
         elif isinstance(node, ast.ImportFrom):
-            if (node.module or "").split(".")[0] not in ALLOWED or node.level:
-                return "import from " + str(node.module)
-        elif isinstance(node, ast.Name) and node.id in FORBIDDEN:
-            return node.id
-        elif isinstance(node, ast.Attribute) and node.attr.startswith("_"):
-            return "." + node.attr
+            if node.level or node.module not in MODULES:
+                return "from " + str(node.module)
+            for alias in node.names:
+                if alias.name not in ATTRIBUTES or (alias.asname or "").startswith("_"):
+                    return "from %s import %s" % (node.module, alias.name)
+        elif isinstance(node, ast.Attribute):
+            if node.attr not in ATTRIBUTES:
+                return "." + node.attr
+        elif isinstance(node, ast.Name):
+            # `if __name__ == "__main__":` is how a program that only computes often ends.
+            if node.id == "__name__" and isinstance(node.ctx, ast.Load):
+                continue
+            if node.id == "_":
+                continue
+            if node.id.startswith("_") or (node.id not in own and node.id not in known):
+                return node.id
+        elif isinstance(node, (ast.FunctionDef, ast.arg)):
+            name = node.name if isinstance(node, ast.FunctionDef) else node.arg
+            if name.startswith("_") or (isinstance(node, ast.FunctionDef) and node.decorator_list):
+                return name
+        elif isinstance(node, ast.keyword):
+            if node.arg is not None and node.arg.startswith("_"):
+                return node.arg
+        elif isinstance(node, ast.Constant):
+            # A text may not spell what the names above may not: a format reads attributes too.
+            if node.value == "__main__":
+                continue
+            if isinstance(node.value, str) and ("__" in node.value or "._" in node.value):
+                return "a text that spells a private name"
+            if isinstance(node.value, bytes):
+                return "bytes"
     return None
 
 
+def a_namespace(module):
+    """What a module holds that is neither a module nor private: no module leads to another."""
+    return types.SimpleNamespace(
+        **{
+            name: value
+            for name, value in vars(module).items()
+            if not name.startswith("_") and not isinstance(value, types.ModuleType)
+        }
+    )
+
+
 def main():
-    source = sys.stdin.read()
+    source = sys.stdin.read(PROGRAM_AT_MOST + 1)
+    if len(source) > PROGRAM_AT_MOST:
+        sys.stderr.write("refused: the program is too long\n")
+        return 4
     try:
         tree = ast.parse(source)
-    except SyntaxError as error:
-        sys.stderr.write("not a program: %s\n" % error)
+    except (SyntaxError, ValueError, RecursionError, MemoryError) as error:
+        sys.stderr.write("not a program: %s\n" % type(error).__name__)
         return 3
-    why = refused(tree)
+    why = refused(tree, BUILTINS | {"print"})
     if why is not None:
         sys.stderr.write("refused: %s\n" % why)
         return 4
+    try:
+        import resource
+
+        resource.setrlimit(resource.RLIMIT_AS, (MEMORY_AT_MOST, MEMORY_AT_MOST))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
+    except Exception:  # noqa: BLE001,S110
+        pass  # A system that does not let a process limit itself: the node's clock is what stops it.
+
+    printed = [0]
+    real_print = print
+
+    def a_print(*values, sep=" ", end="\n"):
+        text = sep.join(str(value) for value in values) + end
+        printed[0] += len(text)
+        if printed[0] > PRINTED_AT_MOST:
+            raise OverflowError("printed too much")
+        real_print(text, end="")
 
     def only_these(name, globals=None, locals=None, fromlist=(), level=0):
-        if level or name.split(".")[0] not in ALLOWED:
-            raise ImportError("refused: import " + name)
+        # What the program itself imports was read before it ran and is on the list. Anything
+        # else arriving here is the interpreter importing for itself (a date being read from a
+        # text imports what reads it), and no name of the program can call this.
+        if name in MODULES and not level:
+            return a_namespace(__import__(name))
         return __import__(name, globals, locals, fromlist, level)
 
-    safe = {name: getattr(builtins, name) for name in dir(builtins) if name not in FORBIDDEN and not name.startswith("_")}
+    safe = {name: getattr(builtins, name) for name in BUILTINS}
+    safe["print"] = a_print
     safe["__import__"] = only_these
     scope = {"__builtins__": safe, "__name__": "__main__"}
     try:
         exec(compile(tree, "<program>", "exec"), scope)  # noqa: S102
-    except Exception as error:  # noqa: BLE001
-        sys.stderr.write("failed: %s: %s\n" % (type(error).__name__, error))
+    except BaseException as error:  # noqa: BLE001
+        sys.stderr.write("failed: %s\n" % type(error).__name__)
         return 5
     return 0
 

@@ -4184,3 +4184,25 @@ with it. Then with it and the product's own wait.
 a program has nothing to say of a question that is not a computation, and most questions
 people ask are not. That it is safe: nothing here measures that. And it is on by nobody's
 default.
+
+**Amended on 2026-11-27, while the two runs were going and before either had been read.**
+The runner was sent to the two outside models as a security review. Each wrote, in a few
+lines, a program that passed it and read a file: `from functools import __dict__`, `from
+fractions import sys`, an allowed module that holds the system's module as a plain
+attribute, a text that spells a private name and is then used as a format, a generator
+reaching the frame that called it. A list of what a program may not do is not a boundary.
+**The runner is now a list of what a program may do** — the statements of arithmetic and of
+loops (no classes, no exceptions handled or raised), eleven modules handed over without the
+modules they import, attributes by name from a list of methods of numbers, texts, lists and
+dates, a short list of builtins, a `print` that stops after four thousand characters, memory
+limited where a process can limit itself — and everything else is refused before a line is
+run. Every program the two reviewers wrote is a test. Of the 149 programs of the replay that
+ran with the first runner and were kept whole, 117 run with this one: those it refuses
+define a class (all in the family of ordering, where the program was right least) or ask
+for today's date. It is still written in Python and still not a sandbox of the operating
+system, and what was said above of that stands.
+
+What that changes here: the run with the option is **run again with this runner**, and that
+run is the one held against what is predicted. The run with the first runner is reported
+beside it and decides nothing. The run without the option is the same binary's with nothing
+run, and is not repeated.

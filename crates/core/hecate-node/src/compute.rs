@@ -14,10 +14,16 @@
 //! # What it is and is not
 //!
 //! It runs a Python the operator names (`--tissue-compute <python>`); without it nothing is
-//! run. The program is given to a small runner that refuses anything a computation does not
-//! need ([`RUNNER`]) and is stopped after [`LIMIT`]. That is a short list of refusals written
-//! in Python, not a sandbox of the operating system: an operator who names a Python here lets
-//! the cells of the tissue run arithmetic on this machine, and it is off unless asked for.
+//! run. The program is given to a small runner ([`RUNNER`]) and is stopped after [`LIMIT`].
+//!
+//! The runner was first a list of what a program may not do. Two outside reviewers, each
+//! alone, wrote in a few lines a program that passed it and read a file. It is now a list of
+//! what a program **may** do — the statements of arithmetic and loops, a dozen modules handed
+//! over without the modules they import, attributes by name from a list — and anything else
+//! is refused before a line is run; the programs those reviewers wrote are in the tests. It
+//! is still written in Python and still not a sandbox of the operating system: an operator
+//! who names a Python here lets the cells of the tissue run arithmetic on this machine, and
+//! it is off unless asked for.
 
 use std::io::Write as _;
 use std::path::Path;
@@ -54,10 +60,15 @@ pub fn program_in(reply: &str) -> Option<String> {
 /// A sentence when the Python cannot be started, the program is refused or fails, prints
 /// nothing, or is still running at `limit`.
 pub fn run(python: &Path, program: &str, limit: Duration) -> Result<String, String> {
+    // A directory of its own for every run: the process, the moment and a count.
+    static RUNS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let moment = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_nanos());
     let nowhere = std::env::temp_dir().join(format!(
-        "hecate-compute-{}-{}",
+        "hecate-compute-{}-{moment}-{}",
         std::process::id(),
-        Instant::now().elapsed().as_nanos()
+        RUNS.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
     std::fs::create_dir_all(&nowhere).map_err(|error| error.to_string())?;
     let mut command = Command::new(python);
@@ -162,7 +173,45 @@ mod tests {
             ),
             Ok("1:35:00".to_owned())
         );
+        assert_eq!(
+            run(
+                &python,
+                "from datetime import datetime, timedelta\nt = datetime.strptime('07:45', \
+                 '%H:%M') + timedelta(minutes=95)\nprint(t.strftime('%H:%M'))",
+                LIMIT
+            ),
+            Ok("09:20".to_owned())
+        );
+        assert_eq!(
+            run(
+                &python,
+                "def main():\n    print('keyboard'[::-1])\nif __name__ == '__main__':\n    main()",
+                LIMIT
+            ),
+            Ok("draobyek".to_owned())
+        );
         for (program, why) in [
+            // What two outside reviewers wrote to get out of the first runner.
+            ("from functools import __dict__ as d\nprint(d)", "refused"),
+            ("from fractions import sys\nprint(sys.modules)", "refused"),
+            ("import calendar\nprint(calendar.sys)", "refused"),
+            ("from re._compiler import sys\nprint(1)", "refused"),
+            (
+                "import operator\nprint(operator.attrgetter('x'))",
+                "refused",
+            ),
+            ("print('{0.__class__}'.format(0))", "refused"),
+            (
+                "import string\nprint(string.Formatter().get_field('0.real', (1,), {}))",
+                "refused",
+            ),
+            (
+                "g = (g.gi_frame.f_back for _ in [1])\nprint(next(g))",
+                "refused",
+            ),
+            ("print(type(1))", "refused"),
+            ("class A:\n    pass\nprint(1)", "refused"),
+            ("print('A' * 1000000)", "failed"),
             ("import os\nprint(os.getcwd())", "refused"),
             ("print(open('x').read())", "refused"),
             ("import subprocess", "refused"),
