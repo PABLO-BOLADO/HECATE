@@ -3991,3 +3991,58 @@ the kept one with the product's own wait, with 4.14.0 beside it under the same w
 
 **Which is kept.** The new text if 1 and 3 hold and it does not lose on the tasks of 2. It is
 called a gain only if 2 holds. If 1 or 3 fails it is taken out and that is said.
+
+### 23.38 A tissue that has been in use against one just started: what happened
+
+Run on 2026-11-26 as 23.36 says: 4.14.0 as released, nine cells, the clock out, bank 21,
+160 tasks never asked. The arrangement in use was cut the first time by the machine's
+session ending and was run again whole; nothing had been read of it. All nine cells started
+every time, the second start of the tissue in use included. The stored runs are
+`examples/tissue-runs/nine-cells-bank-21-{just-started,in-use}.json`.
+
+| arrangement | the tissue | its best cell alone | the other general cell | one of the two | generations a task |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| just started | 110 | 123 | 104 | 137 | 3,14 |
+| **in use** | **122** | 123 | 99 | 140 | 3,25 |
+
+**Against what was written.**
+
+1. *In use it is not worse.* 122 for 110. Holds.
+2. *In use it is better, by three tasks or more.* **Twelve**: right only in use on 24 tasks,
+   only just started on 12 (sign test two-sided p = 0,065, said beside the margin and not in
+   its place). Holds: it is called a gain.
+3. *In use the tissue is not below its best cell less two.* 122 for 123. Holds, by the
+   margin: **level, one task under, not above.**
+4. *Reported.*
+   - The node started again held what it had seen: the first general cell had kept its
+     answer 18 times with the second coming over and the second 3, read from `/health`
+     before a task of bank 21 was asked.
+   - Where the two general cells did not come to agree (54 tasks in use, 51 just started):
+     in use the tissue was right on 26, as its best cell alone; just started on 12, where
+     its best cell was right on 25.
+   - **Just started, on this bank the tissue was thirteen tasks under its best cell** — the
+     widest yet, on a bank whose tasks about a word are made of words the cells had not
+     been asked about.
+   - **In use, the tissue was right on 2 tasks its best cell got wrong and wrong on 3 it got
+     right.** In 23.35 it was 16 and 17. What it gained it gained by taking the best cell's
+     answer where the two did not agree; it is level with that cell because it follows it,
+     and draws next to nothing from the others on this bank. That is nearer to "the best
+     of all" than the vision allows (point 11), and it is said here in those words.
+   - The cells' own answers are not the same in the two arrangements on some tasks (the
+     second general cell alone 104 and 99): a tissue started twice, the second time not
+     taught again, does not ask its cells in the same order of load.
+
+**What it shows.** That the place the tissue loses — taking one answer when two cells do
+not agree — is lost for not knowing which of its cells is better, and that it can learn
+that from questions nobody gave it the answer to: twelve tasks of 160, on the binary as
+released. And what it does not: the tissue above its best cell. Level is what knowing the
+best cell gives; above needs the right answer taken where the best cell is wrong, and on
+those tasks nothing here has changed.
+
+**What follows from it for a tissue that is taught.** The teaching of every run of this
+report (80 tasks of the development bank) leaves the two general cells a tie, 74 and 73,
+and they are 20 to 40 tasks apart on every bank asked afterwards. A tissue taught so starts
+each run not knowing its best cell. Replayed on the stored answers of four banks, the 157
+tasks that ended by taking one answer: the tissue right on 45; taking the cell that was
+better on the other three banks, 73; a rule learnt from what each cell did on looking again
+(kept, came over, wrote a third), 65 — worse than the plain one. Not built.
