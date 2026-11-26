@@ -1543,13 +1543,13 @@ async fn serve(args: &[String]) -> CliResult {
         Some(worker) => {
             worker
                 .serve_with_shutdown(async {
-                    let _ = tokio::signal::ctrl_c().await;
+                    up::asked_to_stop().await;
                 })
                 .await?;
         }
         // A cell: it lives until it is stopped.
         None => {
-            let _ = tokio::signal::ctrl_c().await;
+            up::asked_to_stop().await;
         }
     }
     stop_discovery.store(true, Ordering::Relaxed);
@@ -2925,7 +2925,7 @@ async fn orchestrate(args: &[String]) -> CliResult {
 
     if flag(args, "--serve") {
         let shutdown = async {
-            let _ = tokio::signal::ctrl_c().await;
+            up::asked_to_stop().await;
         };
         if let Err(error) = cluster.monitor_loop(shutdown).await {
             warn!(%error, "monitor terminado con error");

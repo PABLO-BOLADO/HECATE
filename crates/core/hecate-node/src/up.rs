@@ -881,15 +881,7 @@ impl Engine {
     fn restart(&mut self, binary: &Path, arguments: &[String]) -> std::io::Result<()> {
         // The whole tree, as when it is dropped: on Windows the Python of a virtual
         // environment is a launcher and the engine is its child.
-        if cfg!(windows) {
-            let _ = Command::new("taskkill")
-                .args(["/T", "/F", "/PID", &self.child.id().to_string()])
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status();
-        }
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        stop_with_what_it_started(&mut self.child);
         self.child = Command::new(binary)
             .args(arguments)
             .envs(self.environment.iter().map(|(name, value)| (name, value)))
@@ -1178,6 +1170,60 @@ pub fn learner_arguments(
     ]
 }
 
+/// How long a process that was asked to stop is given before it is stopped outright.
+const ASKED_TO_STOP_FOR: Duration = Duration::from_secs(8);
+
+/// Stops a process this one started, and what that process started in turn.
+///
+/// On Windows the whole tree is stopped by the system. Elsewhere there is no tree to name: the
+/// process is asked to stop first (the signal a service manager sends), so that a cell stops
+/// its own engine and a launcher its child, and is stopped outright only if it does not go.
+/// Stopping it outright at once left the engines of `up --cells` running on Linux, each with
+/// its model in memory (found by two outside reviewers; nothing here can run Linux to see it).
+fn stop_with_what_it_started(child: &mut Child) {
+    if cfg!(windows) {
+        let _ = Command::new("taskkill")
+            .args(["/T", "/F", "/PID", &child.id().to_string()])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    } else {
+        let asked = Command::new("kill")
+            .args(["-TERM", &child.id().to_string()])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|status| status.success());
+        let asked_at = Instant::now();
+        while asked && asked_at.elapsed() < ASKED_TO_STOP_FOR {
+            if matches!(child.try_wait(), Ok(Some(_))) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+/// Ends when this process is asked to stop: Ctrl-C on any system, and on Unix also the signal
+/// `kill` and a service manager send. A cell that only heard Ctrl-C was stopped outright by
+/// anything else and left its engine behind.
+pub async fn asked_to_stop() {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{SignalKind, signal};
+        if let Ok(mut asked) = signal(SignalKind::terminate()) {
+            tokio::select! {
+                _ = tokio::signal::ctrl_c() => {}
+                _ = asked.recv() => {}
+            }
+            return;
+        }
+    }
+    let _ = tokio::signal::ctrl_c().await;
+}
+
 /// When a file was last written, if it is there.
 fn written_at(path: &Path) -> Option<std::time::SystemTime> {
     std::fs::metadata(path)
@@ -1191,15 +1237,7 @@ impl Drop for Engine {
         // environment on Windows is a launcher that starts the real interpreter as its child:
         // stopping the launcher alone left the sidecar running with its models in memory, seen
         // the first time a handler cell was stopped. The whole tree is stopped.
-        if cfg!(windows) {
-            let _ = Command::new("taskkill")
-                .args(["/T", "/F", "/PID", &self.child.id().to_string()])
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status();
-        }
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        stop_with_what_it_started(&mut self.child);
         let _ = std::fs::remove_file(&self.record);
     }
 }
@@ -1774,7 +1812,7 @@ async fn up_cells(args: &[String], path: &str) -> crate::CliResult {
         cells = running.len(),
         "the cells of this machine are started: Ctrl-C stops them all"
     );
-    let _ = tokio::signal::ctrl_c().await;
+    asked_to_stop().await;
     drop(running);
     Ok(())
 }
@@ -2299,8 +2337,7 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     // The engine is stopped here and not when its last owner goes: the thread that watches for
     // a new adapter holds it for as long as the process lives.
     if let Ok(mut engine) = engine.lock() {
-        let _ = engine.child.kill();
-        let _ = engine.child.wait();
+        stop_with_what_it_started(&mut engine.child);
         let _ = std::fs::remove_file(&engine.record);
     }
     outcome
