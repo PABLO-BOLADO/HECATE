@@ -152,6 +152,16 @@ pub struct TissueLedger {
             mesh_router::Evidencia,
         >,
     >,
+    /// Two cells that looked again and came to agree: how often the second kept its answer
+    /// and the first came over to it, and the other way round. Nobody checked those answers;
+    /// it is what one cell made of the other's working once it had read it. Kept as the duels
+    /// are, and apart from them ([`Self::record_yield`]).
+    pub yields: std::sync::Mutex<
+        std::collections::BTreeMap<
+            (mesh_router::Dimension, String, String),
+            mesh_router::Evidencia,
+        >,
+    >,
     /// How long each cell usually takes to answer a request it was given alone, in seconds,
     /// smoothed. It is what a cell that has gone silent is compared with when no other cell
     /// was asked the same question.
@@ -825,6 +835,69 @@ impl TissueLedger {
             .registrar(second_won);
     }
 
+    /// Counts one question on which two cells disagreed, looked again, and agreed on what
+    /// `kept` had said from the start: `yielded` read its working and came over.
+    ///
+    /// # Why it is kept
+    ///
+    /// When two cells disagree and a second look does not bring them together, the tissue
+    /// takes the answer of the cell with the better record. On this laptop the records of the
+    /// two general cells are a tie (74 and 73 of 92 checked answers) and the cell they favour
+    /// is the poorer one on what is asked afterwards: the tissue was right on 5 of 31 such
+    /// tasks where the other cell alone was right on 14 (report, 23.34). What tells the two
+    /// apart is in what the tissue already sees and never kept: when they do come to agree,
+    /// it is nearly always the same cell that comes over to the other (27 times against 2),
+    /// and the answer they then share was right in four of five.
+    pub fn record_yield(&self, dimension: mesh_router::Dimension, kept: &str, yielded: &str) {
+        if kept == yielded {
+            return;
+        }
+        let (first, second, second_kept) = if kept < yielded {
+            (kept, yielded, false)
+        } else {
+            (yielded, kept, true)
+        };
+        self.yields
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry((dimension, first.to_owned(), second.to_owned()))
+            .or_insert_with(mesh_router::Evidencia::nueva)
+            .registrar(second_kept);
+    }
+
+    /// How often `other` kept its answer and `default` came over to it, and the other way
+    /// round, on questions that ask for `dimension`.
+    #[must_use]
+    pub fn yielded_to(
+        &self,
+        dimension: mesh_router::Dimension,
+        default: &str,
+        other: &str,
+    ) -> mesh_router::Evidencia {
+        Self::of_the_pair(&self.yields, dimension, default, other)
+    }
+
+    /// The yields, as they are published: one row a pair.
+    #[must_use]
+    pub fn yields_to_json(&self) -> Value {
+        Value::Array(
+            self.yields
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .iter()
+                .map(|((dimension, first, second), seen)| {
+                    json!({
+                        "asks_for": format!("{dimension:?}"),
+                        "first": first,
+                        "second": second,
+                        "second_kept_and_first_came_over": seen.aciertos,
+                        "first_kept_and_second_came_over": seen.fallos,
+                    })
+                })
+                .collect(),
+        )
+    }
+
     /// What is known of `other` against `default` on questions that ask for `dimension`: how
     /// often `other` was right where `default` was wrong, and the other way round.
     #[must_use]
@@ -834,8 +907,23 @@ impl TissueLedger {
         default: &str,
         other: &str,
     ) -> mesh_router::Evidencia {
-        let duels = self
-            .duels
+        Self::of_the_pair(&self.duels, dimension, default, other)
+    }
+
+    /// What a table kept for pairs in the order of their names says of `other` against
+    /// `default`.
+    fn of_the_pair(
+        table: &std::sync::Mutex<
+            std::collections::BTreeMap<
+                (mesh_router::Dimension, String, String),
+                mesh_router::Evidencia,
+            >,
+        >,
+        dimension: mesh_router::Dimension,
+        default: &str,
+        other: &str,
+    ) -> mesh_router::Evidencia {
+        let duels = table
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let (first, second) = if default < other {
@@ -1796,6 +1884,8 @@ impl IngressState {
             // What pairs of models did on the same checked tasks: which are one voice, and
             // which adds nothing to which. No name is read for it.
             "seen_together": self.tissue_ledger.seen_to_json(),
+            // Which cell came over to which when two that disagreed looked again and agreed.
+            "yields": self.tissue_ledger.yields_to_json(),
         })
     }
 
@@ -3047,6 +3137,35 @@ impl IngressState {
                 looked_again = composed.looked_again;
                 second_conclusions = composed.second_conclusions;
                 let outcome = if let Some(answer) = composed.answer {
+                    if self.tissue == TissueMode::Reconcile
+                        && let Some(agreed) = answer.1.get("text").and_then(Value::as_str)
+                    {
+                        // Who had said from the start what they came to agree on, and who
+                        // came over to it having answered the second time.
+                        let came_back = |cell: usize| {
+                            looked_again
+                                .iter()
+                                .any(|(index, group)| *index == cell && group.is_some())
+                        };
+                        for kept in proposals.iter().filter(|proposal| {
+                            came_back(proposal.cell) && tissue::same_answer(&proposal.text, agreed)
+                        }) {
+                            for yielded in proposals.iter().filter(|proposal| {
+                                came_back(proposal.cell)
+                                    && !tissue::same_answer(&proposal.text, agreed)
+                            }) {
+                                if let (Some(kept), Some(yielded)) =
+                                    (cells.get(kept.cell), cells.get(yielded.cell))
+                                {
+                                    self.tissue_ledger.record_yield(
+                                        asks_for,
+                                        &kept.node,
+                                        &yielded.node,
+                                    );
+                                }
+                            }
+                        }
+                    }
                     let (counter, path) = if self.tissue == TissueMode::Reconcile {
                         (&self.tissue_ledger.reconciled, "reconciled")
                     } else {
@@ -3078,11 +3197,22 @@ impl IngressState {
                             }
                             let mut deviation =
                                 mesh_router::DesvioConocido::nueva(asks_for, cell.node.clone());
-                            deviation.evidencia = self.tissue_ledger.evidence_against(
+                            // What was checked of the two, and what each made of the
+                            // other's working when they came to agree: both say which of
+                            // them is right where they differ.
+                            let checked = self.tissue_ledger.evidence_against(
                                 asks_for,
                                 &default_node,
                                 &cell.node,
                             );
+                            let yielded =
+                                self.tissue_ledger
+                                    .yielded_to(asks_for, &default_node, &cell.node);
+                            deviation.evidencia = mesh_router::Evidencia {
+                                aciertos: checked.aciertos + yielded.aciertos,
+                                empates: checked.empates + yielded.empates,
+                                fallos: checked.fallos + yielded.fallos,
+                            };
                             policy = policy.con_desvio(deviation);
                         }
                         let taken =

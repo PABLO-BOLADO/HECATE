@@ -3677,3 +3677,105 @@ proposed got right is known for every task, at no generation more); what was see
 of models is read from either side; `1,000` is a thousand and not one, in the rule in Rust
 and in the kernel in Goose, compared by the test of both; and on Unix a cell that is asked
 to stop stops the engine it started — built for ARM64, **not run on Linux**.
+
+### 23.34 Where the tissue loses to its best cell, counted on the answers each cell gave; and a cell that comes over to another, written before it is asked
+
+**What the holder said.** The tissue has to be above its best cell: it can use the best of
+every one of them. It is not, and the answers each cell gave say where.
+
+**What was kept, and on what.** The tree after 23.33 (the best cell no longer held), the
+clock out, nine cells, taught as always, on banks 18 and 19 — both already asked: they are
+looked at here to choose what to build, and nothing below is a measurement of the product.
+The node told how each distinct answer ended and the script judged each, so what every cell
+that proposed got right is known for every task; and for the cells that looked again,
+whether each kept its first answer. The stored runs are
+`examples/tissue-runs/nine-cells-bank-{18,19}-answers-kept.json`.
+
+| of 320 tasks | right |
+| --- | ---: |
+| the tissue | 252 |
+| its best cell alone (the first general cell) | **259** |
+| the second general cell alone | 216 |
+| one of the two right | 282 |
+
+**The tissue is below its best cell by seven tasks**, level on one bank (129 and 129) and
+seven below on the other (123 and 130). Point 10 of the vision, and 14, on the laptop's own
+cells. Where:
+
+| the two general cells | tasks | the tissue | the best cell | the other | one of them |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| said the same | 197 | — | — | — | — |
+| differed, looked again and agreed | 59 | **48** | 44 | 12 | 53 |
+| differed, looked again and did not agree: one answer is taken | 64 | **15** | 26 | 15 | 40 |
+
+- **Looking again works.** Where the two came to agree the tissue was right on 48 of 59,
+  four above its best cell there. That is the one place where the tissue is above every one
+  of its cells, and it is small.
+- **Taking one answer is where it loses: 15 of 64, eleven below the best cell.** The tissue
+  takes the answer of the cell with the better record, and the records of the two are a tie
+  (74 and 73 of the 92 answers checked in the teaching, which does not look like what is
+  asked afterwards: on the banks the two are 43 tasks apart). The tie falls on the poorer
+  cell, every time.
+- What does **not** say which of the two is right, on these answers: how sure each engine
+  said it was (of the 89 tasks where one of the two was right, the surer one was the right
+  one about half the time); the length of the answer (the shorter was right on 28 of 39
+  where one was taken and on 15 of 50 where they agreed: it follows the cell, not the
+  truth). An answer cut by the limit of tokens was right once in eleven; there are too few
+  to build on.
+- What **does**, and nobody checked an answer for it: **who comes over to whom.** In the 59
+  tasks where the two looked again and agreed, the second general cell came over to the
+  first 45 times and the first to the second 10; the cell that had kept its answer was
+  right on 47 of those 55. The tissue saw this on every such task and kept nothing of it.
+
+**The change.** The node keeps, for each pair of cells and what the question asks for, how
+often each kept its answer and the other came over to it when they looked again and agreed
+(`/health` → `tissue.composition.yields`). Where two cells do not come to agree, the tissue
+already starts from the cell with the better record and leaves it only with evidence, head
+to head, from the tasks that carried their answer; what was seen of who comes over to whom
+is now counted with that evidence, under the same threshold as before (0,90, not chosen
+here). No generation more: it is read from second looks the tissue pays for anyway. No name
+is read and no cell is declared better: it is what each was seen to do. It is kept in the
+memory of the node while it runs and not in its file: a tissue started again learns it
+again. A test drives the binary.
+
+**What it is not.** It is not a judge: nobody is asked which answer is right. And a cell
+that never gives way is not for that a cell that is right — what is counted is the other
+cell reading its working and coming over, which was right in six of seven here; a pair in
+which one gives way to anything would mislead it, and the prediction below is what would
+show it.
+
+**Replayed on the same answers in the order they were asked**, each bank from nothing: 127
+for 123 on bank 18 (eight gained, four lost) and 130 for 129 on bank 19 (nine and eight).
+Five tasks of 320 — less than the eleven it loses, because a run that starts from nothing
+has seen nobody come over until a third of it has gone by.
+
+**What is run.** Bank 20, never asked (`examples/bank-verifiable-test-20.json`, seed
+20270121, the first 20 of each family, 160 tasks), the nine cells, the clock out (23.33: the
+same binary gives the same run), each started from nothing and taught the same: the tree
+before this change, and the tree with it. Then the tree with it once more with the product's
+own wait, for its seconds and to see it stand outside the instrument.
+
+**What is predicted, and what refutes it.** Margins this time, not a test that fails to find
+a difference (23.32).
+
+1. **It does not lose**: the change is right on no fewer than the tree before it less two
+   tasks. Refuted by three or more below.
+2. **It gains where it acts**: on the tasks where it leaves the cell with the better record,
+   it gains more than it loses, and three tasks or more in all. Under three, it is not
+   called a gain.
+3. **The tissue is not below its best cell**: with the change, right on no fewer than the
+   best of its cells alone on the same tasks less two. Refuted by three or more below.
+   Whether it is above is reported with the difference, task by task.
+4. **Not predicted, reported**: the yields at the end; generations a task; the same counts
+   as the tables above; and with the product's wait, the seconds, the right answers and who
+   was in time.
+
+**Which is kept.** The change if 1 holds and it does not lose on the tasks where it acts. It
+is called a gain only if 2 holds. If 3 fails, that is said first and in those words: the
+tissue is below its best cell.
+
+**What a pass would not show.** One machine, one bank, two cells that count. That the
+tissue is superior by interstice: being level with the best cell, or a few tasks above, is
+not that. One of the two answers was right on 282 of 320 and the best cell on 259; what is
+tried here can reach a part of that, and the rest — the tasks where neither comes over and
+both have moved from their first answer, 50 of the 64 — it does not touch.

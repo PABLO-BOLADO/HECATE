@@ -1911,6 +1911,127 @@ async fn a_cell_seen_to_add_nothing_is_not_asked_to_settle_what_the_others_disag
     );
 }
 
+/// A fake cell that proposes `own` and, shown what the others concluded, comes over to
+/// `other` when the question says it is easy for the other cell (`gives_in_on`), and keeps
+/// its own answer otherwise.
+async fn cell_that_gives_in(
+    own: &'static str,
+    other: &'static str,
+    gives_in_on: &'static str,
+) -> ServidorFalso {
+    bis_comun::servidor_falso_programable(
+        false,
+        std::sync::Arc::new(move |_, body| {
+            let text = if body.contains("Candidate") && body.contains(gives_in_on) {
+                other
+            } else {
+                own
+            };
+            serde_json::json!({
+                "text": text, "backend": "mock", "model_id": "m", "served_by": "peer",
+                "served_by_local": true, "mode": "normal", "expert": "peer",
+                "estimated_latency_ms": 1.0, "latency_ms": 1.0, "tokens": 1,
+                "forwarded": false, "routing_note": "fake",
+            })
+        }),
+    )
+    .await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_cell_the_other_comes_over_to_is_the_one_taken_when_they_do_not_agree() {
+    // `b` says 12 and `c` says 15, always. Looking again, `c` comes over to 12 on the
+    // questions marked for `b`, `b` to 15 on those marked for `c`, and on the others neither
+    // moves.
+    let b = cell_that_gives_in("12", "15", "(c knows)").await;
+    let c = cell_that_gives_in("15", "12", "(b knows)").await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "reconcile",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", b.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", c.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let ask = |prompt: &'static str| async move {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": prompt }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        valor
+    };
+    // Nothing is known of either: they do not agree and the tissue takes one.
+    let before = ask("How many?").await;
+    assert_eq!(
+        before["tissue"]["composition"],
+        serde_json::json!("chosen"),
+        "{before}"
+    );
+    let taken = before["text"].as_str().expect("an answer").to_owned();
+    // The cell that was not taken is then seen to be the one the other comes over to.
+    let (other, marked, knows) = if taken == "12" {
+        ("15", "How many? (c knows)", "c")
+    } else {
+        ("12", "How many? (b knows)", "b")
+    };
+    for _ in 0..5 {
+        let agreed = ask(marked).await;
+        assert_eq!(
+            agreed["tissue"]["composition"],
+            serde_json::json!("reconciled"),
+            "{agreed}"
+        );
+        assert_eq!(agreed["text"], serde_json::json!(other), "{agreed}");
+    }
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    let yields = informe["tissue"]["composition"]["yields"]
+        .as_array()
+        .expect("the node says who came over to whom");
+    assert_eq!(yields.len(), 1, "{informe}");
+    assert_eq!(
+        yields[0]["second_kept_and_first_came_over"]
+            .as_u64()
+            .unwrap_or(0)
+            + yields[0]["first_kept_and_second_came_over"]
+                .as_u64()
+                .unwrap_or(0),
+        5,
+        "{informe}"
+    );
+    // Asked again what they do not agree on: the answer of the cell the other came over to.
+    let after = ask("How many?").await;
+    assert_eq!(
+        after["tissue"]["composition"],
+        serde_json::json!("chosen"),
+        "{after}"
+    );
+    assert_eq!(
+        after["text"],
+        serde_json::json!(other),
+        "NOT LEARNT: five times one cell came over to the other, and the tissue still takes the \
+         answer of the one that came over: {after}"
+    );
+    assert_eq!(
+        after["tissue"]["left_the_best_for"],
+        serde_json::json!(knows),
+        "{after}"
+    );
+}
+
 /// A fake cell that proposes `first`, and, shown what the others concluded, writes `then`.
 async fn cell_that_reconsiders(first: &'static str, then: &'static str) -> ServidorFalso {
     bis_comun::servidor_falso_programable(
