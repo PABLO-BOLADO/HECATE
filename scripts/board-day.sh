@@ -91,6 +91,12 @@ arrangement() {
     local out="$OUT/$name.json" work="$OUT/$name"
     if [ -s "$out" ]; then say "$name: already there"; return 0; fi
     mkdir -p "$work"
+    # Which binary answered, by what it says it is and by its digest: a run that cannot say
+    # which binary it measured is not a result (asked for by an outside reviewer).
+    {
+        "$NODE" --version
+        sha256sum "$(command -v "$NODE" 2> /dev/null || echo "$NODE")"
+    } > "$work/binary.txt" 2>&1 || true
     stop_the_laptop
     # A board whose cell could not be stopped may still be in the tissue: the arrangement
     # "without the board" would not be that. HECATE_DAY_NO_BOARD=1 goes on without it, to
