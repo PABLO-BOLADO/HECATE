@@ -1873,9 +1873,9 @@ async fn a_cell_seen_to_add_nothing_is_not_asked_to_settle_what_the_others_disag
     )
     .await;
     let asked = |fake: &ServidorFalso| fake.cuerpos("/v1/completions").len();
-    // What the caller knows: twelve ten times, fifteen eight times. `weak` is right in none,
-    // and so in none of the eight where `first` is wrong nor of the ten where `second` is.
-    for reference in std::iter::repeat_n("12", 10).chain(std::iter::repeat_n("15", 8)) {
+    // What the caller knows: twelve sixteen times, fifteen fourteen times. `weak` is right in
+    // none, and so in none of the fourteen where `first` is wrong: enough to show it.
+    for reference in std::iter::repeat_n("12", 16).chain(std::iter::repeat_n("15", 14)) {
         let (estado, valor) = completar(
             nodo.ingress,
             &serde_json::json!({ "prompt": "How many?", "referencia": reference }),
@@ -1885,7 +1885,7 @@ async fn a_cell_seen_to_add_nothing_is_not_asked_to_settle_what_the_others_disag
         .expect("the tissue answers");
         assert_eq!(estado, 200, "{valor}");
     }
-    assert_eq!(asked(&weak), 18, "an examination asks every cell");
+    assert_eq!(asked(&weak), 30, "an examination asks every cell");
     // Asked with nothing to check against: the two that count disagree, and the cell seen to
     // add nothing is not called to settle it.
     let (estado, valor) = completar(
@@ -1896,11 +1896,11 @@ async fn a_cell_seen_to_add_nothing_is_not_asked_to_settle_what_the_others_disag
     .await
     .expect("the tissue answers");
     assert_eq!(estado, 200, "{valor}");
-    assert_eq!(asked(&first), 19, "{valor}");
-    assert_eq!(asked(&second), 19, "{valor}");
+    assert_eq!(asked(&first), 31, "{valor}");
+    assert_eq!(asked(&second), 31, "{valor}");
     assert_eq!(
         asked(&weak),
-        18,
+        30,
         "CALLED FOR NOTHING: a cell seen to add nothing was asked to settle it: {valor}"
     );
     assert!(

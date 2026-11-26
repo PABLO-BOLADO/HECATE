@@ -885,8 +885,16 @@ pub struct SeenTogether {
 /// What was seen of pairs of models, by the first and the second.
 pub type SeenOfPairs = BTreeMap<(String, String), SeenTogether>;
 
-/// Tasks a pair of cells must have been seen on before anything is said of the pair.
+/// Tasks both cells of a pair must have got wrong before they are said to make the same
+/// mistakes.
 pub const SEEN_TOGETHER_NEEDED: u32 = 8;
+
+/// The share of a better cell's mistakes a cell has to get right to be adding something: one
+/// in five. Below it, and shown to be below it, the cell is held.
+pub const ADDS_SOMETHING_FROM: f64 = 0.2;
+
+/// How often what was seen may be chance for the tissue to act on it: one time in twenty.
+pub const CHANCE_ALLOWED: f64 = 0.05;
 
 impl SeenTogether {
     /// Counts one task both cells answered, on which the first was wrong.
@@ -908,12 +916,36 @@ impl SeenTogether {
         both_wrong >= SEEN_TOGETHER_NEEDED && self.same_mistake.saturating_mul(2) >= both_wrong
     }
 
-    /// Whether the second adds nothing to the first: where the first was wrong, on enough
-    /// tasks, the second was right in fewer than one of eight.
+    /// Whether the second has been **shown** to add nothing to the first: of the tasks the
+    /// first got wrong, the second was right on so few that, were it right on one in five of
+    /// such tasks ([`ADDS_SOMETHING_FROM`]), so few would be seen less than one time in twenty
+    /// ([`CHANCE_ALLOWED`]).
+    ///
+    /// # Why it is a test and not a share
+    ///
+    /// It was a share: right in fewer than one of eight, on eight tasks at least. A share of a
+    /// handful of tasks turns on one answer. Seen on this laptop (report, 23.33): its two
+    /// general cells were taught the same tasks twice; one of them got right two of the
+    /// thirteen the other got wrong the first time and one of thirteen the second, and for
+    /// that one answer the best cell of the machine was held behind the other for a whole
+    /// run, which lost a family of tasks it answers nearly alone. One of thirteen does not
+    /// show that a cell adds nothing; none of fourteen does, and one of twenty-two.
     #[must_use]
     pub fn adds_nothing(self) -> bool {
-        self.first_wrong >= SEEN_TOGETHER_NEEDED
-            && self.second_right.saturating_mul(8) < self.first_wrong
+        let (tasks, right) = (self.first_wrong, self.second_right.min(self.first_wrong));
+        if f64::from(right) >= ADDS_SOMETHING_FROM * f64::from(tasks) {
+            return false;
+        }
+        // The chance of `right` or fewer of `tasks`, each with chance `ADDS_SOMETHING_FROM`:
+        // the terms of the binomial, each from the one before it.
+        let mut term = (1.0 - ADDS_SOMETHING_FROM).powf(f64::from(tasks));
+        let mut chance = term;
+        for k in 0..right {
+            term *= f64::from(tasks - k) / f64::from(k + 1) * ADDS_SOMETHING_FROM
+                / (1.0 - ADDS_SOMETHING_FROM);
+            chance += term;
+        }
+        chance < CHANCE_ALLOWED
     }
 }
 
@@ -963,7 +995,7 @@ pub fn voices_by_what_was_seen(models: &[&str], seen: &SeenOfPairs) -> Vec<Strin
 ///
 /// A cell is shadowed by another when the other has the better record, can take the task, is
 /// asked for it whatever happens —multipotential, or a specialist of the niche— and, where it
-/// was wrong, the cell was right in fewer than one of eight ([`SeenTogether::adds_nothing`]).
+/// was wrong, the cell was right so seldom that it is shown ([`SeenTogether::adds_nothing`]).
 /// A specialist of the niche is never shadowed: its niche is declared. A cell without a
 /// record shadows nobody and is shadowed by nobody: not knowing is a reason to ask.
 #[must_use]
@@ -2916,12 +2948,12 @@ mod tests {
             ..named(model, model)
         };
         let mut cells = vec![with(0.8, "strong"), with(0.3, "weak"), with(0.7, "other")];
-        // Where `strong` was wrong, 16 times, `weak` was right once and `other` six times.
+        // Where `strong` was wrong, 24 times, `weak` was right once and `other` six times.
         let mut seen = SeenOfPairs::new();
         seen.insert(
             ("strong".to_owned(), "weak".to_owned()),
             SeenTogether {
-                first_wrong: 16,
+                first_wrong: 24,
                 second_right: 1,
                 same_mistake: 2,
             },
@@ -2929,7 +2961,7 @@ mod tests {
         seen.insert(
             ("strong".to_owned(), "other".to_owned()),
             SeenTogether {
-                first_wrong: 16,
+                first_wrong: 24,
                 second_right: 6,
                 same_mistake: 1,
             },
@@ -2974,6 +3006,31 @@ mod tests {
         cells[1].competence = Some(0.3);
         cells[1].role = CellRole::Specialist("code".to_owned());
         assert_eq!(shadowed(&cells, Some("code"), &seen), [false, false, false]);
+    }
+
+    #[test]
+    fn a_cell_is_held_only_when_it_is_shown_to_add_nothing_and_not_for_one_answer() {
+        let seen = |first_wrong: u32, second_right: u32| SeenTogether {
+            first_wrong,
+            second_right,
+            same_mistake: 0,
+        };
+        // What this laptop showed: one of thirteen held its best cell, two of thirteen did not.
+        assert!(!seen(13, 1).adds_nothing(), "one answer must not decide it");
+        assert!(!seen(13, 2).adds_nothing());
+        assert!(!seen(13, 0).adds_nothing(), "thirteen tasks do not show it");
+        assert!(seen(14, 0).adds_nothing(), "none of fourteen does");
+        assert!(!seen(21, 1).adds_nothing());
+        assert!(seen(22, 1).adds_nothing(), "and one of twenty-two");
+        assert!(
+            !seen(40, 8).adds_nothing(),
+            "one in five is adding something"
+        );
+        assert!(
+            seen(4000, 100).adds_nothing(),
+            "and it holds with many tasks"
+        );
+        assert!(!seen(0, 0).adds_nothing());
     }
 
     #[test]
