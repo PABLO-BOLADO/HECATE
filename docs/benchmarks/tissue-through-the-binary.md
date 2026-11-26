@@ -3504,3 +3504,62 @@ are `examples/tissue-runs/nine-cells-bank-19-{old,calls,old-again}.json`.
 **What this does not show.** What 23.29 said a pass would not show. One run of the change. And
 nothing here is the interstice: on the 72 tasks where the cells disagreed the tissue was
 right on 40 — who is asked was changed, not which of two answers that differ is right.
+
+### 23.31 Why two runs of one binary differ, and a way of asking that takes the clock out: written before it is asked
+
+**What the holder said.** Two runs of one binary differ by 30 tasks (23.30): an instrument
+like that cannot decide between 121, 125 and 129, and decisions have been taken on it. The
+noise comes before anything else.
+
+**What the stored runs say, looked at and not measured.** The three runs of 23.30 were taught
+the same and learnt the same: the records of every cell and what was seen of every pair are
+equal after the teaching, to the task. The cells generate at temperature zero. What differs is
+**who was in time**:
+
+| tasks of bank 19, twenty a block | first run of 23.26's binary: who proposed | second run |
+| --- | --- | --- |
+| 1 to 40 | the two general cells | the two general cells |
+| 41 to 100 | **one general cell alone on 46 of 60**, the held cells called when it doubted | the two general cells, the held cells called when they disagreed |
+| 101 to 140 | the two general cells and the held cells | the same |
+| 141 to 160 | one general cell alone on 5, with the held cells on 9 | the two general cells |
+
+The second general cell of this laptop runs on the processor (its model does not fit on the
+accelerator beside the first one's) at half the speed of the first. In the first run it fell
+on the late side of the wait five times in a row a quarter of the way in, and the rule of
+4.12.0 stopped holding rounds for it: 72 rounds not held, 104 waits it was not in. That is
+the cell the reviewers of 23.24 described — one whose time falls on both sides of the wait —
+and it was on this machine, not on the board. The rule turns a cell that is sometimes late
+into a cell that is not heard for tens of tasks; which run it happens in depends on what
+else the machine is doing. **Nothing is changed in the rule for it here**: it is frozen until
+the board has run 23.18, and this is one more thing that day is read with.
+
+What the same runs show beside that, and is not explained by the clock: on the twenty tasks
+of one family (`str`) the tissue was right on 18 when it heard one general cell alone and on
+13 and 15 when it heard both and put their answers together. Two cells heard were worse than
+one. That is the question of the interstice turned round, and it is the next block, not this
+one.
+
+**The way of asking that is tried.** The node already has `--tissue-patience-ms`. Asked with
+a wait longer than any cell takes (ten minutes), every cell that is asked is waited for: who
+answers no longer depends on the clock, no cell is ever late, and what is left is what the
+tissue decides with the answers. It measures the decision, not the speed; the seconds of
+such a run mean nothing and are not compared. It is not how the product is asked, and a
+figure got this way says so.
+
+**What is run.** 4.13.0 as released, the laptop's nine cells, each started from nothing and
+taught the same, on bank 19 — a bank already asked, because this is a question about the
+instrument and no rule is chosen by it — twice, with the wait at ten minutes.
+
+**What is predicted, and what refutes it.**
+
+1. **The two runs differ on at most three tasks** of 160 (right in one and not in the
+   other). Refuted by four or more: the noise is then not the clock alone, and the next thing
+   to look at is the engines (several answers at once on one engine, the draft).
+2. **Not predicted, reported**: on how many tasks the text of the answer differs; who
+   proposed; how the right answers compare with the three runs of 23.30.
+
+**What is done with it.** If 1 holds, a rule that changes what the tissue decides is compared
+this way from now on, one run against one run, and its seconds are measured apart with the
+product's own wait. If it fails, no comparison of right answers closer than the measured
+difference is called decided, and those already taken (23.28, 23.30) stay as they are
+written: not below, not shown level.
