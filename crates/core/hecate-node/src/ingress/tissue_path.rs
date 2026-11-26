@@ -2504,13 +2504,18 @@ impl IngressState {
     /// is whether they then agree. An answer comes out only if they do; otherwise the caller
     /// chooses among the first proposals.
     async fn reconcile(&self, the: &Disagreement<'_>) -> Composed {
+        // Every cell that looks again is given the same text: every answer without a name, and
+        // "work it out yourself". Showing a cell its own answer as its own, and asking it to
+        // keep it unless it found the step that was wrong, was built and measured (report,
+        // 23.39): six tasks worse of 160, and fewer right where the cells came to agree. Taken
+        // out.
+        let task = tissue::synthesis_prompt(&the.request.prompt, the.proposals, the.groups);
+        let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
         // One cell of each family looks again, the best placed: cells of one family are one
         // voice when the answers are counted, and each of them wrote a second answer of up to
-        // the node's ceiling of tokens for a voice that was already there. Each is shown its
-        // own answer as its own ([`tissue::reconsider_prompt`]).
+        // the node's ceiling of tokens for a voice that was already there.
         let mut families: Vec<String> = Vec::new();
-        let mut tasks: Vec<(usize, String)> = Vec::new();
-        for (position, proposal) in the.proposals.iter().enumerate() {
+        for proposal in the.proposals {
             let kin = the
                 .cells
                 .get(proposal.cell)
@@ -2520,18 +2525,11 @@ impl IngressState {
                 continue;
             }
             families.push(kin);
-            tasks.push((
-                proposal.cell,
-                tissue::reconsider_prompt(&the.request.prompt, position, the.proposals, the.groups),
-            ));
-        }
-        let mut pending: Vec<(usize, ForwardFuture<'_>)> = Vec::new();
-        for (cell, task) in &tasks {
-            if let Some(selection) = the.selections.get(*cell) {
+            if let Some(selection) = the.selections.get(proposal.cell) {
                 pending.push((
-                    *cell,
+                    proposal.cell,
                     Box::pin(self.ask_to_synthesize(
-                        task,
+                        &task,
                         &the.request.images,
                         selection,
                         self.max_tokens_cap,

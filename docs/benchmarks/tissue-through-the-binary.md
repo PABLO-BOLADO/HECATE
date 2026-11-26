@@ -4046,3 +4046,54 @@ each run not knowing its best cell. Replayed on the stored answers of four banks
 tasks that ended by taking one answer: the tissue right on 45; taking the cell that was
 better on the other three banks, 73; a rule learnt from what each cell did on looking again
 (kept, came over, wrote a third), 65 — worse than the plain one. Not built.
+
+### 23.39 A cell that looks again at its own answer: what happened
+
+Run on 2026-11-26 as 23.37 says: bank 22, 160 tasks never asked, nine cells, the clock out,
+each run started from nothing and taught the same: 4.14.0 as released, and the tree with the
+new text. All nine cells started both times. The stored runs are
+`examples/tissue-runs/nine-cells-bank-22-{released,own-answer-shown}.json`.
+
+| run | the tissue | its best cell alone | the other general cell | one of the two | generations a task |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4.14.0 | 118 | 125 | 104 | 139 | 3,05 |
+| **the new text** | **112** | 125 | 104 | 139 | 3,05 |
+
+**Against what was written.**
+
+1. *It does not lose: no fewer than 4.14.0 less two.* **Six fewer**: right only with 4.14.0
+   on ten tasks, only with the new text on four. **Refuted.**
+2. *It gains where the two general cells differ.* It loses there: 22 right of 63 where
+   4.14.0 was right on 28 of 63.
+3. *It does not undo what looking again gave.* Where the two came to agree the tissue was
+   right on 12 of 22; with 4.14.0 on 19 of 25. **Refuted**: fewer came to agree and fewer of
+   those were right.
+4. *Against its best cell.* Thirteen under (112 for 125); 4.14.0 seven under.
+5. *Reported.* Told the answer was its own and asked to keep it unless it found the step
+   that was wrong, the best cell still left its answer: on the 41 tasks that did not come to
+   agree it kept its first answer on 4 where it had on 7, and on the 16 where neither kept,
+   its first answer had been right on 12 and its second was on 3. What the text asked for
+   did not happen. The cells' first answers are the same in both runs (125 and 104): the
+   whole difference is the second look.
+
+**Taken out**, as written. The second look is again what it was in 4.14.0. Kept from the
+same commit, because they are not the text: who beat whom on a question that carries its
+answer is counted once that answer is decided, and the file is written off the threads that
+answer.
+
+**What it says.** A small model shown its own working does not check it; it works the
+question out again and lands somewhere else, whatever it is told. Two outside reviewers
+proposed this change, each alone, and the papers both then cited say the same of larger
+models (that a model does not correct its own reasoning without something outside it to
+check against). It is the seventh way tried of getting the right answer where two cells do
+not agree, and the seventh that does not: order by diversity, a cell that composes, how sure
+the engine is, a verdict of yes or no, a second cell of the same family, who kept and who
+came over, and this.
+
+**Where that leaves the vision's point 14, on this machine.** Over five banks never asked
+when they were run (18 to 22, 800 tasks), a tissue just started was right on 611 and its
+best cell alone on 640; one of its two general cells on 709. In use, on the one bank where
+that was measured, it is level with its best cell (122 and 123). **By sum** the tissue holds
+more than any cell — 709 against 640. **By interstice** nothing shows: what it takes from
+the other cells it gives back where it leaves the best one, and the only place it is above
+its best cell is where two cells that disagree look again and agree.
