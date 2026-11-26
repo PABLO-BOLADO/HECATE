@@ -3618,3 +3618,62 @@ repository.
 until a second machine runs. And both, of where the work went: into who is asked and how
 long it is waited for, and into scripts for a board that is not there, while which of two
 answers that differ is right — the interstice — was not touched. This report agrees.
+
+### 23.33 With the clock out two runs of one binary are the same run; and what they showed of the rule that holds a cell
+
+Run on 2026-11-26 as 23.31 says: 4.13.0 as released, nine cells, bank 19, twice, the wait at
+ten minutes. All nine cells started both times; no engine was started again and no
+generation ran past the node's limit. A build ran on the machine at low priority during the
+first run, and the script that asks was changed between the two to keep how each distinct
+answer began — it asks and judges as before. The stored runs are
+`examples/tissue-runs/nine-cells-bank-19-clock-out-{1,2}.json`.
+
+| run | right | generations a task | one answer in hand | seconds (not compared) |
+| --- | ---: | ---: | ---: | ---: |
+| first | 113 | 2,86 | 72 | 3 838 |
+| second | 113 | 2,86 | 72 | 2 547 |
+
+**Against what was written.**
+
+1. *The two runs differ on at most three tasks.* **On none.** The same cells proposed on every
+   task, every answer was put together the same way, and the text of the answer differs on
+   one task of 160, right in both. Holds.
+2. *Reported.* The cells of this laptop, asked the same thing at temperature zero, answer the
+   same thing: the thirty tasks two runs differed by in 23.30 were the clock and what the
+   late rule made of it, and nothing else.
+
+**What is done with it**, as written: a rule that changes what the tissue decides is
+compared this way, and its seconds are measured apart with the product's own wait. What the
+auditors said of it (23.32) stands beside that: it is the decision that is measured, not the
+product, and what it chooses is put through the product's wait before it is kept.
+
+**What the two runs showed that was not asked: 113, where the runs of 23.30 gave 121 to
+129.** The tissue answered with one answer in hand on 72 tasks because **its best cell was
+held as adding nothing**. In the teaching of these two runs the first general cell got right
+one of the thirteen tasks the second got wrong; in the three teachings of 23.30 it got right
+two of the same thirteen. Fewer than one of eight held it, for one answer, behind a cell
+whose record is two answers better of 92 — and on the family it answers nearly alone (18 of
+20 heard alone in 23.30) the tissue was right on 7 of 20. Why that one answer of the
+teaching differs between the builds of 23.30 and the release is not known: within a build
+the teaching was the same every time (three times and twice).
+
+That is a fault of 4.13.0 as released, and the day of the board would have run on it: which
+cells its tissue hears turned on one answer. **Fixed** (not released yet): a cell is held
+only when it is *shown* to add nothing — of the tasks the better cell got wrong, it got
+right so few that, were it right on one in five, so few would be seen less than one time in
+twenty. None of fourteen shows it, or one of twenty-two; one of thirteen does not, and
+neither does none of thirteen. The two cells 23.28 found held (none of fourteen and none of
+fifteen, sixteen here) are still held; the best cell is not. A test holds the numbers of
+this laptop.
+
+**What the answers kept in the second run say**, counted and not measured — the tissue here
+is mostly one cell, so it is the oracle that matters: on the 72 tasks where more than one
+answer was on the table the tissue took a right one on 48 and a right one was there on 63.
+Fifteen tasks of 160 lost with the right answer in hand.
+
+**In the same tree since the release, each with a test or said not to have one:** the node
+tells how each distinct answer ended and the script judges each (what every cell that
+proposed got right is known for every task, at no generation more); what was seen of a pair
+of models is read from either side; `1,000` is a thousand and not one, in the rule in Rust
+and in the kernel in Goose, compared by the test of both; and on Unix a cell that is asked
+to stop stops the engine it started — built for ARM64, **not run on Linux**.
