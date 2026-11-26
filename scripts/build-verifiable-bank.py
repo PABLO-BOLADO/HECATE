@@ -100,6 +100,54 @@ WORDS: Final[list[str]] = [
     "penguin",
     "rainbow",
 ]
+# Twenty-four words give 612 tasks about a word, and twenty banks used every one of them: a
+# bank that has to be disjoint from the others could not be built any more (seen on
+# 2026-11-26). These are added only when asked for (`--more-words`), so that the banks
+# already written are still what their seed gives.
+MORE_WORDS: Final[list[str]] = [
+    "airport",
+    "balloon",
+    "cabinet",
+    "dolphin",
+    "engine",
+    "fountain",
+    "garden",
+    "harbour",
+    "island",
+    "journal",
+    "kitchen",
+    "ladder",
+    "magnet",
+    "napkin",
+    "orchard",
+    "pencil",
+    "quarter",
+    "rocket",
+    "saddle",
+    "tunnel",
+    "village",
+    "window",
+    "yoghurt",
+    "zipper",
+    "anchor",
+    "biscuit",
+    "candle",
+    "dragon",
+    "feather",
+    "hammer",
+    "jacket",
+    "kettle",
+    "lemonade",
+    "mirror",
+    "necklace",
+    "octopus",
+    "pillow",
+    "railway",
+    "spoonful",
+    "trumpet",
+]
+# The words the tasks about a word are made of: `WORDS`, or with `MORE_WORDS` behind them.
+_words: list[str] = list(WORDS)
 DAYS: Final[list[str]] = [
     "Monday",
     "Tuesday",
@@ -251,7 +299,7 @@ def number_theory(rng: random.Random) -> Task:
 
 
 def string_ops(rng: random.Random) -> Task:
-    word = rng.choice(WORDS)
+    word = rng.choice(_words)
     kind = rng.randrange(4)
     if kind == 0:
         letter = rng.choice(sorted(set(word)))
@@ -272,7 +320,7 @@ def string_ops(rng: random.Random) -> Task:
             "answer": str(sum(word.count(v) for v in "aeiou")),
             "answer_type": "number",
         }
-    other = rng.choice([w for w in WORDS if w != word])
+    other = rng.choice([w for w in _words if w != word])
     return {
         "prompt": f"How many letters do the words '{word}' and '{other}' have in total?",
         "answer": str(len(word) + len(other)),
@@ -524,15 +572,24 @@ def main() -> int:
         default=[],
         help="a bank none of whose tasks may appear in this one (repeatable)",
     )
+    parser.add_argument(
+        "--more-words",
+        action="store_true",
+        help="make the tasks about a word out of more words: the first twenty-four are used up",
+    )
     args = parser.parse_args()
     if args.self_test:
         return self_test()
+    if args.more_words:
+        _words.extend(MORE_WORDS)
     excluded: set[str] = set()
     for other in args.exclude:
         excluded.update(
             task["prompt"] for task in json.loads(Path(other).read_text(encoding="utf-8"))["tareas"]
         )
     bank = build(args.seed, args.per_family, frozenset(excluded))
+    if args.more_words:
+        bank["_generated_by"] += " --more-words"
     Path(args.out).write_text(
         json.dumps(bank, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )

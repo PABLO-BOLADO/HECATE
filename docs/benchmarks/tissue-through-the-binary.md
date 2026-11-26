@@ -3855,3 +3855,58 @@ to agree (67 of 80 for 61) — and below it where they do not and one answer is 
 right: not the records, not how sure the engine is, not the length, not a verdict of yes or
 no (23.19), and who comes over to whom only once enough has been seen. That is where the
 interstice is or is not, and it is still open.
+
+### 23.36 A tissue that has been in use against one just started: written before it is asked
+
+**Why.** 23.35 kept the change and did not call it a gain: a tissue started from nothing has
+seen nobody come over to anybody until most of the run has gone by. 4.14.0 writes what it
+saw to the node's file, and that part was released without being measured. A tissue is not
+started from nothing for every question; what one that has been in use does is the thing to
+measure, and it is measured on the binary as released.
+
+**One more thing looked at first on answers already kept, and not built.** Where two cells do
+not come to agree, take the first answer that still has somebody behind it after the second
+look (its own cell kept it, or the other came over to it). Replayed on five stored runs: 24
+tasks gained and 17 lost, above on two banks, level and below on the third. Inside what the
+choice of bank moves. Not built.
+
+**What the answers kept say a tissue in use could reach.** On the 106 tasks of three banks
+where the two general cells did not come to agree, the tissue was right on 33; had it taken
+the first general cell's answer on every one of them it would have been right on 48 — 398 of
+480, where that cell alone is right on 392. That is the most this change can give, and only
+if what was seen on one bank says the same on another.
+
+**What is run.** 4.14.0 as released, the nine cells, the clock out, on bank 21 — never asked
+(`examples/bank-verifiable-test-21.json`, seed 20270128, the first 20 of each family, 160
+tasks). Its tasks about a word are made of words the earlier banks did not have: the first
+twenty-four words give 612 such tasks and twenty banks had used every one, so the generator
+was given forty more behind an option (`--more-words`); the banks already written are still
+what their seeds give. Two arrangements:
+
+- **just started**: started from nothing and taught, as every run of this report;
+- **in use**: started from nothing and taught; asked the 160 tasks of bank 18 with nothing
+  to check them against; stopped; started again with its file; then asked bank 21. It is not
+  taught again. What it knows of who comes over to whom it learnt from questions nobody
+  gave it the answer to.
+
+**What is predicted, and what refutes it.**
+
+1. **In use it is not worse**: right on no fewer than just started less two. Refuted by three
+   or more below.
+2. **In use it is better, by three tasks or more.** Under three it is not called a gain, and
+   the writing to the file is then only that a node started again remembers.
+3. **In use the tissue is not below its best cell**: no fewer than its best cell alone on the
+   same tasks less two. Whether it is above is reported with the count each way.
+4. **Not predicted, reported**: that the node started again holds what it saw (read from
+   `/health` before the bank is asked); the counts where the two general cells differ; the
+   generations a task.
+
+**What is done with it.** Nothing is built on it either way: it measures what is released.
+If 2 and 3 hold, a tissue in use is said to be level with or above its best cell on this
+machine, with the count; if 2 fails, that remembering who comes over to whom does not help
+is said in those words.
+
+**What a pass would not show.** One machine, one bank, one pair of cells in which the same
+one comes over nearly every time. A pair in which the cell that keeps its answer is the one
+that is wrong would be made worse by this, and no such pair has been met to see it. And it
+is still not the interstice: it is knowing which cell is better, learnt without being told.
