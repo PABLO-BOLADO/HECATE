@@ -164,6 +164,11 @@ pub struct TissueLedger {
             mesh_router::Evidencia,
         >,
     >,
+    /// The programs each cell wrote when asked for one: how many, and how many of them ran and
+    /// printed one, and only one, of the answers the cells had given. Nobody checked those
+    /// answers; it says which cell writes programs that come to something, which is not the
+    /// cell that answers best ([`Self::record_program`]). Kept while the node runs.
+    pub programs: std::sync::Mutex<std::collections::BTreeMap<String, (u64, u64)>>,
     /// How long each cell usually takes to answer a request it was given alone, in seconds,
     /// smoothed. It is what a cell that has gone silent is compared with when no other cell
     /// was asked the same question.
@@ -919,6 +924,47 @@ impl TissueLedger {
         Self::of_the_pair(&self.yields, dimension, default, other)
     }
 
+    /// A cell was asked for a program: whether what it wrote ran and pointed to one answer.
+    pub fn record_program(&self, node: &str, pointed: bool) {
+        let mut programs = self
+            .programs
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let entry = programs.entry(node.to_owned()).or_insert((0, 0));
+        entry.0 += 1;
+        entry.1 += u64::from(pointed);
+    }
+
+    /// How often the programs of `node` came to one of the answers given, with one for and
+    /// one against before anything is seen: a cell never asked is in the middle.
+    #[must_use]
+    #[allow(clippy::cast_precision_loss)]
+    pub fn programs_pointed(&self, node: &str) -> f32 {
+        let (written, pointed) = self
+            .programs
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(node)
+            .copied()
+            .unwrap_or((0, 0));
+        (pointed as f32 + 1.0) / (written as f32 + 2.0)
+    }
+
+    /// The programs each cell wrote, as they are published.
+    #[must_use]
+    pub fn programs_to_json(&self) -> Value {
+        Value::Array(
+            self.programs
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .iter()
+                .map(|(node, (written, pointed))| {
+                    json!({ "node": node, "written": written, "pointed_to_one_answer": pointed })
+                })
+                .collect(),
+        )
+    }
+
     /// The yields, as they are published: one row a pair.
     #[must_use]
     pub fn yields_to_json(&self) -> Value {
@@ -1282,8 +1328,8 @@ struct Disagreement<'a> {
 /// What came of asking a cell for a program and running it ([`crate::compute`]).
 #[derive(Default)]
 struct Computed {
-    /// Whether a cell was asked: a generation was paid.
-    asked: bool,
+    /// How many cells were asked: a generation was paid for each.
+    asked: usize,
     /// The cell that wrote the program.
     by: Option<usize>,
     /// What the program printed, when it ran.
@@ -1944,6 +1990,9 @@ impl IngressState {
             "seen_together": self.tissue_ledger.seen_to_json(),
             // Which cell came over to which when two that disagreed looked again and agreed.
             "yields": self.tissue_ledger.yields_to_json(),
+            // The programs each cell wrote when two did not agree, and how many came to one
+            // of the answers given: it orders whom a program is asked of.
+            "programs": self.tissue_ledger.programs_to_json(),
         })
     }
 
@@ -2533,14 +2582,49 @@ impl IngressState {
                 .and_then(|cell| cell.competence)
                 .unwrap_or(0.5)
         };
-        let Some(writer) = the
-            .proposals
-            .iter()
-            .map(|proposal| proposal.cell)
-            .max_by(|a, b| record(*a).total_cmp(&record(*b)).then_with(|| b.cmp(a)))
-        else {
-            return Computed::default();
+        // Who writes: the cell whose programs have come to something most often, and between
+        // two that are level there, the one with the best record of answers. The cell that
+        // answers best is not the one that writes best — of two general cells a hundredth
+        // apart in what they got right, one wrote programs that pointed to an answer on 79
+        // tasks of 157 and the other on 57 (report, 23.41) — and no name is read for it.
+        let wrote = |cell: usize| {
+            the.cells
+                .get(cell)
+                .map_or(0.5, |cell| self.tissue_ledger.programs_pointed(&cell.node))
         };
+        let mut writers: Vec<usize> = the.proposals.iter().map(|proposal| proposal.cell).collect();
+        writers.sort_by(|a, b| {
+            wrote(*b)
+                .total_cmp(&wrote(*a))
+                .then_with(|| record(*b).total_cmp(&record(*a)))
+                .then_with(|| a.cmp(b))
+        });
+        writers.dedup();
+        // A second cell is asked only when the first gave nothing that ran, and no third.
+        let mut computed = Computed::default();
+        for writer in writers.into_iter().take(2) {
+            let asked = computed.asked;
+            computed = self.a_program_of(writer, the, &python).await;
+            computed.asked += asked;
+            if let (Some(cell), Some(_)) = (the.cells.get(writer), computed.by) {
+                self.tissue_ledger
+                    .record_program(&cell.node, computed.matched.is_some());
+            }
+            if computed.printed.is_some() {
+                break;
+            }
+        }
+        computed
+    }
+
+    /// One cell is asked for a program for the question and what it wrote is run.
+    async fn a_program_of(
+        &self,
+        writer: usize,
+        the: &Disagreement<'_>,
+        python: &std::path::Path,
+    ) -> Computed {
+        let python = python.to_path_buf();
         let Some(selection) = the.selections.get(writer) else {
             return Computed::default();
         };
@@ -2555,7 +2639,7 @@ impl IngressState {
             )
             .await;
         let mut computed = Computed {
-            asked: true,
+            asked: 1,
             by: Some(writer),
             ..Computed::default()
         };
@@ -3335,9 +3419,9 @@ impl IngressState {
                     } else {
                         Computed::default()
                     };
-                    generations += usize::from(computed.asked);
+                    generations += computed.asked;
                     let matched = computed.matched;
-                    if computed.asked {
+                    if computed.asked > 0 {
                         computing = Some(computed);
                     }
                     matched
@@ -3546,6 +3630,7 @@ impl IngressState {
             "computed": computing.as_ref().map(|computed| {
                 json!({
                     "by": computed.by.map(describe),
+                    "asked": computed.asked,
                     "printed": computed.printed,
                     "group": computed.matched,
                     "why_not": computed.why,

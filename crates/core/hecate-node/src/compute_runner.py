@@ -14,6 +14,10 @@
 #   that is not on the list is refused, whatever it is;
 # - a short list of builtins, and `print` that stops after a few thousand characters.
 #
+# A program that computes nothing is refused too: asked for a program, a cell that already
+# has an answer in mind writes `print(37)`, and what that prints is the cell's answer said
+# twice, not a check of it.
+#
 # It runs in an empty directory with no environment, with its memory limited where the
 # system lets a process limit itself, and the node stops it when it takes too long.
 import ast
@@ -85,9 +89,23 @@ NODES = (
     ast.Constant, ast.Attribute, ast.Subscript, ast.Slice, ast.Starred, ast.Name, ast.Load,
     ast.Store, ast.NamedExpr, ast.operator, ast.unaryop, ast.boolop, ast.cmpop, ast.expr_context,
 )  # fmt: skip
+# What a program that computes has at least one of.
+COMPUTES = (
+    ast.BinOp, ast.Compare, ast.Subscript, ast.For, ast.While, ast.ListComp, ast.SetComp,
+    ast.DictComp, ast.GeneratorExp, ast.AugAssign,
+)  # fmt: skip
 PRINTED_AT_MOST = 4000
 PROGRAM_AT_MOST = 20000
 MEMORY_AT_MOST = 512 * 1024 * 1024
+
+
+def is_the_main_idiom(node):
+    """`__name__ == "__main__"`: a comparison every program may end with, and no computation."""
+    return (
+        isinstance(node, ast.Compare)
+        and isinstance(node.left, ast.Name)
+        and node.left.id == "__name__"
+    )
 
 
 def refused(tree, known):
@@ -141,6 +159,24 @@ def refused(tree, known):
                 return "a text that spells a private name"
             if isinstance(node.value, bytes):
                 return "bytes"
+    defined = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
+    if not any(
+        (isinstance(node, COMPUTES) and not is_the_main_idiom(node))
+        or (
+            # A call of something the program did not define itself, and that is not `print`.
+            isinstance(node, ast.Call)
+            and (
+                isinstance(node.func, ast.Attribute)
+                or (
+                    isinstance(node.func, ast.Name)
+                    and node.func.id not in defined
+                    and node.func.id not in ("print", "str")
+                )
+            )
+        )
+        for node in ast.walk(tree)
+    ):
+        return "it computes nothing: it prints what was written into it"
     return None
 
 

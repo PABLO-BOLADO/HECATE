@@ -4206,3 +4206,111 @@ What that changes here: the run with the option is **run again with this runner*
 run is the one held against what is predicted. The run with the first runner is reported
 beside it and decides nothing. The run without the option is the same binary's with nothing
 run, and is not repeated.
+
+### 23.41 The program through the binary: it decided one task of 160; why, and what is changed and predicted before bank 24 is asked
+
+**The result of 23.40.** Bank 23, nine cells, the clock out, each run started from nothing.
+
+| bank 23, 160 tasks | right | generations a task | answers taken by a program |
+| --- | ---: | ---: | ---: |
+| without the option | 125 | 3.03 | — |
+| with it, the first runner | 123 | 3.35 | 1 (right) |
+| with it, the runner of the amendment (the one judged) | 123 | 3.36 | 1 (right) |
+| the best cell alone, its first answer | 128 | | |
+
+Against what was written: (1) it does not lose more than two — **held**, by nothing (123
+for 125; seven tasks right only without it, five only with it, and those are tasks on which
+no program decided: two runs of cells that do not answer the same twice when a second look
+is asked). (2) A gain of six — **refuted**. (3) Four in five of the answers taken right —
+one of one, which says nothing. (4) The tissue is **below** its best cell, 123 and 125 for
+128. The option paid a generation on 44 tasks and decided one. As it was built it is not a
+gain and is not released as one.
+
+**Why, read from the replies.** The first two runs did not keep what came of each program;
+that was a fault of the measuring script, mended before the third run was started again
+(what a reply says of the program is now kept a task). Of 44 programs asked for in the run
+judged:
+
+| what came of it | tasks |
+| --- | ---: |
+| the program printed nothing | 18 |
+| it was not a program (a syntax error) | 10 |
+| refused: a name the program never defined | 10 |
+| it ran, and what it printed was none of the answers | 5 |
+| it ran and pointed to one answer | 1 |
+
+All 44 were asked of the same cell, and it is not the one that wrote the programs of the
+trial. The node asks the cell with the best record, and after teaching the two general
+cells are a hundredth apart (0.798 and 0.787): the other one was first, every time. Asked
+at its door with the node's words, that cell does not write a program: it writes `28.0`,
+`Ben`, `14:55` — its answer. A number alone is a program that prints nothing, a name alone
+is a name never defined, a time alone is a syntax error: the three rows above. The words
+were "write a Python program that computes the answer to this question and prints only the
+final answer … Question: …", and the question itself ends "give only the final answer".
+The trial of 23.40 had tried one writer of the two general cells and the specialist of
+code, never this one. **The trial was of a cell; the product asked another.**
+
+**Tried again outside the decision, through the cells' own doors**, on the same 157 tasks
+of banks 18 to 21, both general cells, with the instruction put *after* the question ("Do
+not answer the question. Write a Python program that computes the answer and prints it.
+Reply with the program only"), each program run by the node's runner, and a program that
+computes nothing — `print(37)`, the cell's answer said twice — refused:
+
+| on those 157 tasks | programs that ran | pointed to one answer | of those, right | the tissue with it |
+| --- | ---: | ---: | ---: | ---: |
+| the tissue as it ran | | | | 45 |
+| its best cell's first answer | | | | 73 |
+| the first general cell writes | 119 | 79 | 71 | 87 |
+| the second general cell writes | 85 | 57 | 56 | 77 |
+| the second first, the first when its program did not run | | 78 | 70 | 83 |
+| the first first, the second when its program did not run | | 83 | 75 | 87 |
+| both write, taken only when both point to the same answer | | 51 | 51 | 76 |
+
+The second cell, asked the other way round, writes programs; 46 of its 157 computed nothing
+and were refused. Where both programs pointed to the same answer it was right 51 times of
+51. By family the programs decide code, time, number theory and strings, and next to
+nothing of ordering and sequences, as in 23.40.
+
+**The change.**
+
+1. **The words**: the question first, then the instruction (`tissue::program_prompt`).
+2. **A program that computes nothing is refused** (the runner): it has to add, compare,
+   index, loop or call something it did not define itself. What it prints otherwise is what
+   the cell already said.
+3. **Who writes is learnt, not read from the record of answers.** The node counts, a cell,
+   the programs it wrote and how many ran and printed one and only one of the answers given
+   (`/health`, `tissue.composition.programs`). Nobody checks those answers: it is a count of
+   programs that came to something. The cell with the best count is asked first; between
+   cells that are level, the best record of answers, as before. No name is read.
+4. **A second cell is asked when the first gave nothing that ran**, and no third. One
+   generation more on those tasks only.
+
+Taking an answer only when two programs agree (51 of 51) is not built: it would ask two
+cells every time, and it decides fewer tasks. It is written here because it is the surest
+thing seen, and the holder may want it where being wrong costs more than a generation.
+
+**What is run.** Bank 24, never asked (`examples/bank-verifiable-test-24.json`, seed
+20270218, the first 20 of each family, 160 tasks). The wording was chosen looking at eight
+tasks of bank 23, so bank 23 cannot judge it. Nine cells, the clock out, each run started
+from nothing and taught the same, the same binary both times: without the option, and with
+it. Then with it and the product's own wait.
+
+**What is predicted, and what refutes it.** The same four of 23.40, unchanged:
+
+1. **It does not lose**: no fewer right than without it less two.
+2. **It gains six tasks or more of 160.** Under six it is not called a gain.
+3. **The answers it takes by a program are right four times in five or more**, and there
+   are **ten or more** of them: fewer than ten and the option still does next to nothing,
+   whatever the rest says.
+4. **The tissue against its best cell**: not below it less two; whether it is above is
+   reported with the count each way.
+5. **Not predicted, reported**: what came of every program, who wrote it, how often the
+   second cell was asked, generations a task, by family.
+
+**Which is kept.** The option, off unless asked for, if 1 and 3 hold. A gain only if 2
+holds. If 3 fails a second time the option is taken out of the node.
+
+**What a pass would not show.** What 23.40 said: one machine, banks whose answers can be
+computed, nothing about safety. And one thing more, learnt here: a replay with one cell
+says nothing of what the product does with another; the count of who writes programs that
+come to something is kept while the node runs and is not yet written to its memory.

@@ -1,0 +1,4400 @@
+{
+ "rows": [
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "ari13",
+   "family": "ari",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "506",
+     "key": 506.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "# Compute: (28 + 37) * 8 - 14\n\nresult = (28 + 37) * 8 - 14\nprint(result)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "506",
+     "key": 506.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "print((28 + 37) * 8 - 14)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "seq02",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + min(set(differences))\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [39, 47, 46, 54, 53, 61]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 60\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "seq03",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "51",
+     "key": 51.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    for i in range(1, len(differences)):\n        if differences[i] != differences[i-1]:\n            return sequence[i] + differences[i-1]\n    return sequence[-1] + differences[-1]\n\nsequence = [33, 42, 41, 50, 49, 58]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 57\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "seq04",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "58.0",
+     "key": 58.0,
+     "program_right": false,
+     "picked": 0,
+     "picked_right": false,
+     "code": "def find_next_number():\n    sequence = [4, 13, 22, 31, 40]\n    diff = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    avg_diff = sum(diff) / len(diff)\n    next_diff = avg_diff + diff[-1]\n    next_number = sequence[-1] + next_diff\n    return next_number\n\nprint(find_next_number())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 41\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "seq10",
+   "family": "seq",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + sorted(set(differences))[0]\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [14, 19, 16, 21, 18, 23]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 25\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "seq12",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [37, 45, 42, 50, 47, 55]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 48\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "seq16",
+   "family": "seq",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + sorted(set(differences))[1]\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [19, 27, 24, 32, 29, 37]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 39\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "seq17",
+   "family": "seq",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not have a clear pattern\")\n\nsequence = [16, 22, 19, 25, 22, 28]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 31\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "num13",
+   "family": "num",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "7",
+     "key": 7.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\ndef count_primes(start, end):\n    count = 0\n    for i in range(start, end + 1):\n        if is_prime(i):\n            count += 1\n    return count\n\nstart = 57\nend = 87\nprint(count_primes(start, end))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "7",
+     "key": 7.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "prime_count = sum(1 for num in range(57, 88) if all(num % i != 0 for i in range(2, int(num**0.5)+1)))\nprint(prime_count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "num17",
+   "family": "num",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": 1.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "# Compute remainder when 205 is divided by 17\nremainder = 205 % 17\nprint(remainder)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": 1.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "remainder = 205 % 17\nprint(remainder)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "num18",
+   "family": "num",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "5",
+     "key": 5.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\ndef count_primes(start, end):\n    count = 0\n    for i in range(start, end + 1):\n        if is_prime(i):\n            count += 1\n    return count\n\nstart = 32\nend = 58\nprint(count_primes(start, end))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "5",
+     "key": 5.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "prime_count = sum(1 for num in range(32, 59) if all(num % i != 0 for i in range(2, int(num**0.5)+1)))\nprint(prime_count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "str01",
+   "family": "str",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "15",
+     "key": 15.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "def total_letters(word1, word2):\n    return len(word1) + len(word2)\n\nword1 = 'monster'\nword2 = 'calendar'\n\ntotal = total_letters(word1, word2)\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "16",
+     "key": 16.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "monster = 8\ncalendar = 8\ntotal_letters = monster + calendar\nprint(total_letters)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "str08",
+   "family": "str",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "14",
+     "key": 14.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "def total_letters(word1, word2):\n    return len(word1) + len(word2)\n\nword1 = 'rainbow'\nword2 = 'bicycle'\n\ntotal = total_letters(word1, word2)\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "rainbow_length = len(\"rainbow\")\nbicycle_length = len(\"bicycle\")\n\ntotal_letters = rainbow_length + bicycle_length\ntotal_letters"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "str10",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "15",
+     "key": 15.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def total_letters(word1, word2):\n    return len(word1) + len(word2)\n\nword1 = 'library'\nword2 = 'triangle'\n\ntotal = total_letters(word1, word2)\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "12",
+     "key": 12.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "library = 6\ntriangle = 6\ntotal_letters = library + triangle\nprint(total_letters)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "str13",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "15",
+     "key": 15.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "# Calculate the total number of letters in 'monster' and 'elephant'\n\ndef total_letters():\n    monster = 'monster'\n    elephant = 'elephant'\n    total = len(monster) + len(elephant)\n    return total\n\nprint(total_letters())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "14",
+     "key": 14.0,
+     "program_right": false,
+     "picked": 0,
+     "picked_right": false,
+     "code": "monster = 7\nelephant = 7\ntotal_letters = monster + elephant\nprint(total_letters)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "str14",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "14",
+     "key": 14.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def total_letters(word1, word2):\n    return len(word1) + len(word2)\n\nword1 = 'library'\nword2 = 'bicycle'\n\ntotal = total_letters(word1, word2)\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "12",
+     "key": 12.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "library = 6\nbicycle = 6\ntotal_letters = library + bicycle\nprint(total_letters)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "ord06",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "Dana",
+     "key": "dana",
+     "program_right": false,
+     "picked": 1,
+     "picked_right": false,
+     "code": "def find_second_fastest():\n    # Define the relationships between the people\n    faster = {'Cruz': 'Ben', 'Cruz': 'Dana', 'Lena': 'Fay', 'Dana': 'Fay'}\n    slower = {'Ben': 'Cruz', 'Dana': 'Cruz', 'Fay': 'Lena', 'Fay': 'Dana'}\n\n    # Create a dictionary to store the speed of each person\n    speed = {'Ben': 0, 'Cruz': 0, 'Dana': 0, 'Lena': 0, 'Fay': 0}\n\n    # Determine the speed of each person\n    for person in speed:\n        if person in faster:\n            speed[faster[person]] += 1\n        if person in slower:\n            speed[slower[person]] += 1\n\n    # Find the second fastest person\n    s"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as a list of tuples\nrelationships = [\n    (\"Cruz\", \"Ben\", \"<\"),  # Cruz is faster than Ben\n    (\"Cruz\", \"Dana\", \">\"),  # Cruz is slower than Dana\n    (\"Lena\", \"Fay\", \"<\"),  # Lena is faster than Fay\n    (\"Dana\", \"Fay\", \">\")   # Dana is slower than Fay\n]\n\n# Creating a list of speeds based on the relationships\nspeeds = [\"Cruz\", \"Ben\", \"Dana\", \"Fay\", \"Lena\"]\nspeed_dict = {}\n\n# Assigning speeds based on the relationships\nfor i, j, rel in relationships:\n    if rel == \"<\":\n        speed_dict[i] = speeds[speeds.index(j) + 1]\n    else:\n        speed_dict[j] = speeds[speeds"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "ord07",
+   "family": "ord",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Define the relationships between the people\nrelationships = {\n    'Ben': ['Jude', 'Fay'],\n    'Jude': ['Ana', 'Ben'],\n    'Fay': ['Ben', 'Cruz'],\n    'Cruz': ['Fay']\n}\n\n# Initialize a dictionary to store the number of people slower than each person\nslower_than = {person: 0 for person in relationships}\n\n# Iterate over the relationships to count the number of people slower than each person\nfor person in relationships:\n    for slower in relationships[person]:\n        slower_than[slower] += 1\n\n# Find the person with the most people slower than them\nsecond_slowest = max(slower_than, key=slower_th"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the order of speed based on the given information\nspeed_order = [\"Ana\", \"Jude\", \"Ben\", \"Fay\", \"Cruz\"]\n\n# Finding the second slowest\nsecond_slowest = speed_order[1]\n\nsecond_slowest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "ord10",
+   "family": "ord",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_slowest():\n    jude, ivo, lena, ana, dana = ['Jude', 'Ivo', 'Lena', 'Ana', 'Dana']\n    faster = {\n        'Jude': ['Ivo'],\n        'Ivo': [],\n        'Lena': ['Ana', 'Dana'],\n        'Ana': ['Lena'],\n        'Dana': ['Lena']\n    }\n    slowest = None\n    for person in jude:\n        if not faster[person]:\n            slowest = person\n            break\n    return slowest\n\nslowest = find_slowest()\nprint(slowest)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as given in the question\n# Jude is faster than Ivo\n# Lena is faster than Ana\n# Lena is slower than Dana\n# Jude is slower than Ana\n\n# From the above, we can infer:\n# Ana is faster than Jude\n# Ana is faster than Lena\n# Lena is faster than Ana (contradiction, so this relationship is not valid)\n# Ivo is faster than Jude\n# Dana is faster than Lena\n# Ana is faster than Ivo\n\n# The slowest person is Ana, as she is slower than Jude, Ivo, Lena, and Dana.\n\nslowest_person = \"Ana\"\nprint(slowest_person)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "ord11",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "class Person:\n    def __init__(self, name):\n        self.name = name\n\ndef get_oldest(people):\n    return max(people, key=lambda x: x.name)\n\npeople = [\n    Person('Ana'),\n    Person('Lena'),\n    Person('Fay'),\n    Person('Ivo'),\n    Person('Gus')\n]\n\n# Establish the relationships\npeople[0].name = 'Ana'\npeople[1].name = 'Lena'\npeople[2].name = 'Fay'\npeople[3].name = 'Ivo'\npeople[4].name = 'Gus'\npeople[2].name = 'Ivo'\npeople[3].name = 'Gus'\npeople[0].name = 'Ana'\npeople[4].name = 'Gus'\npeople[1].name = 'Lena'\npeople[2].name = 'Fay'\n\n# Get the oldest person\noldest = get_oldest(people)\n\nprint(oldest"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "Fay",
+     "key": "fay",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as a list of tuples\nrelationships = [\n    (\"Ivo\", \"Fay\"),  # Ivo is younger than Fay\n    (\"Ivo\", \"Gus\"),  # Ivo is younger than Gus\n    (\"Fay\", \"Ana\"),  # Fay is younger than Ana\n    (\"Ana\", \"Lena\")   # Ana is younger than Lena\n]\n\n# Function to determine the oldest person\ndef oldest_person(relationships):\n    # Create a list of people based on the relationships\n    people = [person for (a, b) in relationships for person in [a, b]]\n    # Sort the list based on the relationships (reverse order to get oldest first)\n    people.sort(key=lambda x: [b for (a, b) in relati"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "ord12",
+   "family": "ord",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "class Person:\n    def __init__(self, name):\n        self.name = name\n\ndef compare_ages(person1, person2):\n    if person1.age > person2.age:\n        return person1, person2\n    else:\n        return person2, person1\n\ndef find_second_oldest(people):\n    people.sort(key=lambda x: x.age, reverse=True)\n    return people[1]\n\n# Create people\nkai = Person(\"Kai\")\nlena = Person(\"Lena\")\ncruz = Person(\"Cruz\")\neli = Person(\"Eli\")\n\n# Assign ages\nkai.age = 2\nlena.age = 1\ncruz.age = 3\neli.age = 0\n\n# Compare ages\nkai, cruz = compare_ages(kai, cruz)\ncruz, lena = compare_ages(cruz, lena)\nlena, eli = compare_ages("
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships\n# Kai > Lena\n# Cruz > Kai\n# Lena > Eli\n\n# From the above, we can deduce:\n# Cruz > Kai > Lena > Eli\n\n# The second oldest is Cruz\nsecond_oldest = \"Cruz\"\nprint(second_oldest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "ord13",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "Fay",
+     "key": "fay",
+     "program_right": false,
+     "picked": 1,
+     "picked_right": false,
+     "code": "def find_second_oldest(people):\n    people.sort(reverse=True)\n    return people[1]\n\npeople = [\"Ben\", \"Kai\", \"Fay\", \"Ana\"]\nprint(find_second_oldest(people))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships\n# Ben > Kai\n# Fay > Ana\n# Kai > Fay (which is a contradiction, so we ignore this)\n\n# From the given information, we can infer:\n# Ben > Kai\n# Fay > Ana\n# Since Fay is older than Ana and Ben is older than Kai, the order is:\n# Ben > Kai > Fay > Ana\n\n# The second oldest is Ben\nsecond_oldest = \"Ben\"\nprint(second_oldest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "ord15",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_second_fastest():\n    # Define the relationships between the runners\n    faster = {'Dana': 'Gus', 'Kai': 'Ana', 'Kai': 'Gus', 'Dana': 'Cruz'}\n    slower = {'Gus': 'Ana', 'Ana': 'Dana', 'Dana': 'Cruz'}\n\n    # Create a dictionary to store the speed of each runner\n    speed = {'Dana': 0, 'Gus': 0, 'Kai': 0, 'Ana': 0, 'Cruz': 0}\n\n    # Determine the speed of each runner\n    for runner in speed:\n        if runner in faster:\n            speed[runner] = 1\n        elif runner in slower:\n            speed[runner] = -1\n        else:\n            speed[runner] = 0\n\n    # Find the second fastest r"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Define the relationships as a list of tuples\nrelationships = [\n    (Dana, \"faster than\", Gus),\n    (Kai, \"faster than\", Ana),\n    (Kai, \"slower than\", Gus),\n    (Dana, \"slower than\", Cruz)\n]\n\n# Create a list of speeds in descending order\nspeeds = [\"fastest\", \"second fastest\", \"third fastest\", \"slowest\"]\n\n# Determine the speed of each person based on the relationships\nspeeds_dict = {}\nfor person, comparison, other_person in relationships:\n    if person not in speeds_dict:\n        speeds_dict[person] = speeds_dict.get(other_person, \"slowest\")\n    speeds_dict[person] = speeds_dict[person] if sp"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "cod08",
+   "family": "cod",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "17",
+     "key": 17.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "values = [6, 16, 15, 5, 1, 2]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "17",
+     "key": 17.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "values = [6, 16, 15, 5, 1, 2]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "cod16",
+   "family": "cod",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "0",
+     "key": 0.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "total = 0\nfor i in range(1, 10):\n    if i % 2 == 0:\n        total += i * 2\n    else:\n        total -= 8\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "0",
+     "key": 0.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "total = 0\nfor i in range(1, 10):\n    if i % 2 == 0:\n        total += i * 2\n    else:\n        total -= 8\nprint(total)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "tim01",
+   "family": "tim",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "21:11",
+     "key": "21:11",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('16:10', '%H:%M')\n    time_after = timedelta(minutes=301)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "21:11",
+     "key": "21:11",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"16:10\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=301)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "tim03",
+   "family": "tim",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "10:56",
+     "key": "10:56",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('09:55', '%H:%M')\n    time_after_61_minutes = start_time + timedelta(minutes=61)\n    print(time_after_61_minutes.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "print(\"11:00\")"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "tim05",
+   "family": "tim",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "import datetime\n\ndef find_day():\n    today = datetime.date.today()\n    days_from_now = datetime.timedelta(days=13)\n    future_date = today + days_from_now\n    print(future_date.strftime(\"%A\"))\n\nfind_day()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "Sunday",
+     "key": "sunday",
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "day_of_week = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]\nday_index = (day_of_week.index(\"Monday\") + 13) % 7\nprint(day_of_week[day_index])"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "tim13",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "12:23",
+     "key": "12:23",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('11:35', '%H:%M')\n    time_after_48_minutes = start_time + timedelta(minutes=48)\n    print(time_after_48_minutes.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "print(\"12:19\")"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "tim14",
+   "family": "tim",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef find_day():\n    today = datetime.now()\n    if today.weekday() == 4:  # 4 represents Friday in Python's datetime module\n        tomorrow = today + timedelta(days=1)\n        ten_days_later = tomorrow + timedelta(days=9)\n        print(\"In 10 days, it will be\", ten_days_later.strftime(\"%A\"))\n\nfind_day()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "print(\"Sunday\")"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-18.json",
+   "task": "tim18",
+   "family": "tim",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "01:36",
+     "key": "01:36",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('19:10', '%H:%M')\n    time_after = timedelta(minutes=386)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "01:36",
+     "key": "01:36",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"19:10\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=386)\n\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "seq05",
+   "family": "seq",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "48",
+     "key": 48.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    for i in range(len(sequence) - 1):\n        if sequence[i] - sequence[i + 1] > 0:\n            return sequence[i + 1] + (sequence[i + 1] - sequence[i])\n        elif sequence[i] - sequence[i + 1] < 0:\n            return sequence[i + 1] - (sequence[i] - sequence[i + 1])\n    return sequence[-1] + 1\n\nsequence = [32, 40, 39, 47, 46, 54]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 52\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "seq06",
+   "family": "seq",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "28",
+     "key": 28.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    for i in range(len(sequence) - 1):\n        if sequence[i] - sequence[i + 1] > 0:\n            return sequence[i + 1] + 1\n        elif sequence[i] - sequence[i + 1] < 0:\n            return sequence[i + 1] - 1\n    return sequence[-1] + 1\n\nsequence = [21, 29, 28, 36, 35, 43]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 41\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "seq08",
+   "family": "seq",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "57",
+     "key": 57.0,
+     "program_right": false,
+     "picked": 1,
+     "picked_right": false,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    differences.sort()\n    median_difference = differences[len(differences) // 2]\n    next_number = sequence[-1] + median_difference\n    return next_number\n\nsequence = [15, 27, 24, 36, 33, 45]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 48\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "seq11",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "40",
+     "key": 40.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    for i in range(1, len(differences)):\n        if differences[i] != differences[i-1]:\n            break\n    else:\n        i = len(differences) - 1\n    next_difference = differences[i-1] + 1\n    next_number = sequence[i-1] + next_difference\n    return next_number\n\nsequence = [28, 39, 36, 47, 44, 55]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 41\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "seq14",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "75",
+     "key": 75.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def next_number_in_sequence(sequence):\n    difference = sequence[1] - sequence[0]\n    for i in range(2, len(sequence)):\n        if sequence[i] - sequence[i-1] != difference:\n            return sequence[i-1] + difference\n    return sequence[-1] + difference\n\nsequence = [15, 27, 39, 51, 63]\nprint(next_number_in_sequence(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "75",
+     "key": 75.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "next_number = 63 + 12\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "num05",
+   "family": "num",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": 1.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "remainder = 365 % 13\nprint(remainder)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": 1.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "remainder = 365 % 13\nprint(remainder)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "num08",
+   "family": "num",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "153",
+     "key": 153.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "import math\n\ndef lcm(a, b):\n    return abs(a*b) // math.gcd(a, b)\n\nprint(lcm(17, 9))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "153",
+     "key": 153.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "import math\n\nlcm = abs(17*9) // math.gcd(17, 9)\nprint(lcm)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "num09",
+   "family": "num",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "5",
+     "key": 5.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\ndef count_primes(start, end):\n    count = 0\n    for i in range(start, end + 1):\n        if is_prime(i):\n            count += 1\n    return count\n\nstart = 34\nend = 57\nprint(count_primes(start, end))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "5",
+     "key": 5.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "prime_count = sum(1 for i in range(34, 58) if all(i % j != 0 for j in range(2, int(i**0.5)+1)))\nprint(prime_count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "num12",
+   "family": "num",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "5",
+     "key": 5.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\ndef count_primes(start, end):\n    count = 0\n    for i in range(start, end + 1):\n        if is_prime(i):\n            count += 1\n    return count\n\nstart = 42\nend = 63\nprint(count_primes(start, end))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "5",
+     "key": 5.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "prime_count = sum(1 for num in range(42, 64) if all(num % i != 0 for i in range(2, int(num**0.5)+1)))\nprint(prime_count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "num16",
+   "family": "num",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "6",
+     "key": 6.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\ndef count_primes(start, end):\n    count = 0\n    for i in range(start, end + 1):\n        if is_prime(i):\n            count += 1\n    return count\n\nstart = 59\nend = 80\nprint(count_primes(start, end))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "6",
+     "key": 6.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "prime_count = sum(1 for num in range(59, 81) if all(num % d != 0 for d in range(2, int(num**0.5)+1)))\nprint(prime_count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "str03",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "16",
+     "key": 16.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def total_letters(word1, word2):\n    return len(word1) + len(word2)\n\nword1 = 'triangle'\nword2 = 'umbrella'\n\ntotal = total_letters(word1, word2)\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "14",
+     "key": 14.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "triangle = 6\numbrella = 8\ntotal_letters = triangle + umbrella\nprint(total_letters)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "str08",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "16",
+     "key": 16.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def total_letters(word1, word2):\n    return len(word1) + len(word2)\n\nword1 = 'umbrella'\nword2 = 'notebook'\n\ntotal = total_letters(word1, word2)\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "total_letters = len('umbrella') + len('notebook')\ntotal_letters"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "ord01",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "Dana",
+     "key": "dana",
+     "program_right": false,
+     "picked": 0,
+     "picked_right": false,
+     "code": "def find_shortest():\n    # Define the heights in order from shortest to tallest\n    heights = [\"Dana\", \"Lena\", \"Jude\", \"Fay\"]\n    \n    # Find the shortest person\n    shortest = min(heights)\n    \n    return shortest\n\n# Print the shortest person\nprint(find_shortest())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "shortest = \"Dana\"\nif Ana < Lena:\n    shortest = Ana if Ana < shortest else shortest\nif Jude < Fay:\n    shortest = Jude if Jude < shortest else shortest\nif Dana < Jude:\n    shortest = Dana if Dana < shortest else shortest\nif Dana > Lena:\n    shortest = Lena if Lena < shortest else shortest\nprint(shortest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "ord02",
+   "family": "ord",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "Cruz",
+     "key": "cruz",
+     "program_right": false,
+     "picked": 0,
+     "picked_right": false,
+     "code": "def find_second_slowest():\n    # Define the order of speed\n    order = ['Jude', 'Ben', 'Kai', 'Cruz']\n    \n    # Find the second slowest person\n    second_slowest = sorted(order)[1]\n    \n    return second_slowest\n\n# Print the result\nprint(find_second_slowest())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "Kai",
+     "key": "kai",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "# Define the relationships\nrelationships = {\n    \"Ben\": {\"Kai\", \"Jude\"},\n    \"Kai\": {\"Cruz\"},\n    \"Jude\": {\"Ben\"}\n}\n\n# Sort the names based on their relationships\nnames = sorted(relationships.keys(), key=lambda x: sum(x != y for y in relationships[x]), reverse=True)\n\n# The second slowest is the second name in the sorted list\nsecond_slowest = names[1]\nprint(second_slowest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "ord09",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Define the relationships between the individuals\nrelationships = {\n    'Eli': ['Ben', 'Ivo'],\n    'Ben': ['Eli', 'Dana'],\n    'Gus': ['Ivo'],\n    'Ivo': ['Gus'],\n    'Dana': ['Gus']\n}\n\n# Create a dictionary to store the age of each individual\nages = {}\n\n# Function to calculate the age of each individual\ndef calculate_ages(relationships):\n    for person in relationships:\n        if person not in ages:\n            ages[person] = 0\n            for older_person in relationships[person]:\n                ages[person] = max(ages[person], ages[older_person] + 1)\n\n# Calculate the ages\ncalculate_ages("
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as given in the question\n# Eli > Ben\n# Gus > Ivo\n# Dana > Gus\n# Ben > Dana\n\n# From the above, we can deduce:\n# Eli > Ben > Dana > Gus > Ivo\n\n# The second oldest is Ben\nsecond_oldest = \"Ben\"\nsecond_oldest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "ord15",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": "1",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_second_shortest():\n    # Define the heights\n    heights = {\n        'Ana': 0,\n        'Lena': 1,\n        'Eli': 2,\n        'Fay': 3,\n        'Jude': 4\n    }\n\n    # Update the heights based on the given conditions\n    heights['Ana'] = heights['Lena'] + 1\n    heights['Eli'] = heights['Lena'] - 1\n    heights['Fay'] = heights['Ana'] + 1\n\n    # Sort the heights and find the second shortest\n    sorted_heights = sorted(heights.values())\n    second_shortest = sorted_heights[1]\n\n    return second_shortest\n\n# Print the result\nprint(find_second_shortest())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as a list of tuples\nrelationships = [\n    (\"Ana\", \"Lena\", \"taller\"),\n    (\"Lena\", \"Eli\", \"taller\"),\n    (\"Eli\", \"Fay\", \"taller\"),\n    (\"Fay\", \"Jude\", \"taller\"),\n    (\"Lena\", \"Jude\", \"shorter\")\n]\n\n# Creating a list of heights in descending order\nheights = [\"Ana\", \"Lena\", \"Eli\", \"Fay\", \"Jude\"]\n\n# Finding the second shortest\nsecond_shortest = sorted(heights, key=lambda x: relationships.count(x), reverse=True)[1]\n\nsecond_shortest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "ord16",
+   "family": "ord",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": "1",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Define the relationships between the individuals\nrelationships = {\n    'Lena': ['Ivo', 'Gus'],\n    'Ivo': ['Lena'],\n    'Gus': ['Ben'],\n    'Ben': ['Kai']\n}\n\n# Initialize a dictionary to store the age of each individual\nages = {}\n\n# Function to calculate the age of each individual\ndef calculate_ages(relationships):\n    for person in relationships:\n        if person not in ages:\n            ages[person] = 0\n            for child in relationships[person]:\n                ages[child] = ages.get(child, 0) + 1\n\n# Calculate the ages\ncalculate_ages(relationships)\n\n# Find the second oldest person\nse"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as a list of tuples\nrelationships = [\n    (Lena, Gus, '<'),  # Lena is younger than Gus\n    (Lena, Ivo, '<'),  # Lena is younger than Ivo\n    (Gus, Ben, '<'),   # Gus is younger than Ben\n    (Kai, Ben, '>'),    # Kai is older than Ben\n]\n\n# We need to find the second oldest person\n# From the relationships, we know:\n# 1. Ben is younger than Gus, Lena, and Ivo\n# 2. Kai is older than Ben\n# So, the order from oldest to youngest is:\n# Kai, Ben, Gus, Lena, Ivo\n\n# The second oldest is Ben\nsecond_oldest = Ben\nsecond_oldest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "ord18",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Define the relationships between the individuals\nrelationships = {\n    'Cruz': {'Ivo': 1, 'Gus': -1},\n    'Ivo': {'Jude': 1},\n    'Gus': {'Dana': 1},\n    'Dana': {},\n    'Jude': {}\n}\n\n# Initialize the ages\nages = {'Cruz': 0, 'Ivo': 0, 'Gus': 0, 'Dana': 0, 'Jude': 0}\n\n# Calculate the ages based on the relationships\nfor person in relationships:\n    for other_person, relationship in relationships[person].items():\n        ages[person] += relationship * ages[other_person]\n\n# Find the second oldest person\nsecond_oldest = sorted(ages, key=ages.get, reverse=True)[1]\n\n# Print the result\nprint(second_"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as tuples of (person, comparison)\nrelationships = [\n    (\"Cruz\", \" younger than Ivo\"),\n    (\"Gus\", \" older than Dana\"),\n    (\"Ivo\", \" younger than Jude\"),\n    (\"Cruz\", \" older than Gus\")\n]\n\n# Creating a list of people based on the relationships\npeople = set([person for person, _ in relationships])\n\n# Sorting the people based on the relationships\npeople_sorted = sorted(people, key=lambda x: [r for r in relationships if r[0] == x][0][1])\n\n# The second oldest person\nsecond_oldest = people_sorted[1]\n\nsecond_oldest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "ord20",
+   "family": "ord",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "class Person:\n    def __init__(self, name):\n        self.name = name\n\ndef compare(a, b):\n    if a.name < b.name:\n        return -1\n    elif a.name > b.name:\n        return 1\n    else:\n        return 0\n\ndef find_youngest(people):\n    return min(people, key=lambda x: (x.name == 'Ana', x.name == 'Cruz', x.name == 'Gus'))\n\npeople = [\n    Person('Kai'),\n    Person('Cruz'),\n    Person('Ben'),\n    Person('Ana'),\n    Person('Gus')\n]\n\nfor person in people:\n    if person.name == 'Ana':\n        ana = person\n    elif person.name == 'Cruz':\n        cruz = person\n    elif person.name == 'Gus':\n        gus ="
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "youngest = \"Ana\"\nprint(youngest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "cod05",
+   "family": "cod",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "20",
+     "key": 20.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "values = [8, 9, 14, 9, 11, 20]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "20",
+     "key": 20.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "values = [8, 9, 14, 9, 11, 20]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "cod06",
+   "family": "cod",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "34",
+     "key": 34.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "values = [16, 2, 18, 10, 6, 16]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "34",
+     "key": 34.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "values = [16, 2, 18, 10, 6, 16]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "cod07",
+   "family": "cod",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "8",
+     "key": 8.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 5):\n    if i % 2 == 0:\n        total += i * 3\n    else:\n        total -= 5\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "8",
+     "key": 8.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 5):\n    if i % 2 == 0:\n        total += i * 3\n    else:\n        total -= 5\nprint(total)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "cod09",
+   "family": "cod",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "34",
+     "key": 34.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 5):\n    if i % 2 == 0:\n        total += i * 8\n    else:\n        total -= 7\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "34",
+     "key": 34.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 5):\n    if i % 2 == 0:\n        total += i * 8\n    else:\n        total -= 7\nprint(total)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "cod14",
+   "family": "cod",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "63",
+     "key": 63.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 7):\n    if i % 2 == 0:\n        total += i * 7\n    else:\n        total -= 7\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "63",
+     "key": 63.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 7):\n    if i % 2 == 0:\n        total += i * 7\n    else:\n        total -= 7\nprint(total)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "tim02",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "01:16",
+     "key": "01:16",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('21:40', '%H:%M')\n    time_after = timedelta(minutes=216)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "01:16",
+     "key": "01:16",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"21:40\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=216)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "tim03",
+   "family": "tim",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "16:17",
+     "key": "16:17",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('12:55', '%H:%M')\n    time_after = timedelta(minutes=202)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\n# Initial time\ninitial_time = datetime.strptime(\"12:55\", \"%H:%M\")\n\n# Adding 202 minutes\nfinal_time = initial_time + timedelta(minutes=202)\n\n# Format the time to 24-hour format HH:MM\nfinal_time_formatted = final_time.strftime(\"%H:%M\")\n\nfinal_time_formatted"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "tim06",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "02:14",
+     "key": "02:14",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('19:50', '%H:%M')\n    time_after = timedelta(minutes=384)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "02:14",
+     "key": "02:14",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"19:50\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=384)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "tim09",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "10:17",
+     "key": "10:17",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('06:20', '%H:%M')\n    time_after = timedelta(minutes=237)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "10:17",
+     "key": "10:17",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"06:20\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=237)\n\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "tim11",
+   "family": "tim",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "not a program",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "```python\n# Calculate the total distance covered by the runner\ndef calculate_distance(laps, track_length):\n    # Convert track length from km and m to just m\n    track_length_in_m = (track_length // 1000) * 1000 + track_length % 1000\n    # Calculate the total distance\n    total_distance = laps * track_length_in_m\n    return total_distance\n\n# Main program\nlaps = 6\ntrack_length = 13  # in km\ntrack_length_in_m = (track_length // 1000) * 1000 + track_length % 1000\ntotal_distance = calculate_distance(laps, track_length_in_m)\nprint(f\"The runner covers {total_distance} m\")"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Constants\nlap_distance_km = 13\nlap_distance_m = 750\nlaps = 6\n\n# Convert lap distance to meters\nlap_distance_total_m = lap_distance_km * 1000 + lap_distance_m\n\n# Total distance covered\ntotal_distance_m = lap_distance_total_m * laps\n\ntotal_distance_m"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "tim13",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "11:50",
+     "key": "11:50",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('08:55', '%H:%M')\n    time_after = timedelta(minutes=175)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "11:50",
+     "key": "11:50",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"08:55\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=175)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "tim17",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "23:08",
+     "key": "23:08",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    # Initial time\n    initial_time = datetime.strptime('20:55', '%H:%M')\n    \n    # Add 133 minutes\n    time_after_133_minutes = initial_time + timedelta(minutes=133)\n    \n    # Format the result\n    result = time_after_133_minutes.strftime('%H:%M')\n    \n    print(result)\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "23:08",
+     "key": "23:08",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"20:55\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=133)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "tim18",
+   "family": "tim",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "18:23",
+     "key": "18:23",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('14:35', '%H:%M')\n    time_after = timedelta(minutes=228)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "18:23",
+     "key": "18:23",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"14:35\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=228)\n\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-19.json",
+   "task": "tim19",
+   "family": "tim",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef find_day_of_week():\n    today = datetime.now()\n    if today.weekday() == 4:  # 4 represents Friday in Python's datetime module\n        today = today.replace(day=1)  # Move to the next day\n    days_ahead = timedelta(days=41)\n    future_date = today + days_ahead\n    return future_date.strftime(\"%A\")\n\nprint(find_day_of_week())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "Thursday",
+     "key": "thursday",
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "days = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]\ncurrent_day_index = days.index(\"Friday\")\nfuture_day_index = (current_day_index + 41) % 7\nfuture_day = days[future_day_index]\nprint(future_day)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "ari14",
+   "family": "ari",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "602",
+     "key": 602.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "# Compute (31 + 12) * (6 + 8)\nresult = (31 + 12) * (6 + 8)\nprint(result)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "602",
+     "key": 602.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "print((31 + 12) * (6 + 8))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "wor16",
+   "family": "wor",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "238",
+     "key": 238.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "# Calculate the number of books lent out\nlent_books = int(0.15 * 250)\n\n# Calculate the number of books remaining after some are returned\nremaining_books = 250 - lent_books + 25\n\n# Print the result\nprint(remaining_books)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Initial number of books\ninitial_books = 250\n\n# Books lent out (15% of initial_books)\nlent_books = initial_books * 0.15\n\n# Books returned\nbooks_returned = 25\n\n# Calculate the final number of books\nfinal_books = initial_books - lent_books + books_returned\n\nfinal_books"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "seq03",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "36",
+     "key": 36.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    for i in range(len(sequence) - 1):\n        if sequence[i] > sequence[i + 1]:\n            return sequence[i] + 1\n        elif sequence[i] < sequence[i + 1]:\n            return sequence[i + 1] - 1\n    return sequence[-1] + 1\n\nsequence = [28, 37, 34, 43, 40, 49]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 56\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "seq12",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + sorted(set(differences))[1]\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [34, 40, 36, 42, 38, 44]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 46\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "seq13",
+   "family": "seq",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [36, 44, 41, 49, 46, 54]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 50\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "num05",
+   "family": "num",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "16",
+     "key": 16.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "def sum_of_digits(n):\n    return sum(int(digit) for digit in str(n))\n\nn = 423142\nresult = sum_of_digits(n)\nprint(result)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "16",
+     "key": 16.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "sum_of_digits = sum(int(digit) for digit in str(423142))\nprint(sum_of_digits)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "num06",
+   "family": "num",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "20",
+     "key": 20.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "def sum_of_digits(n):\n    return sum(int(digit) for digit in str(n))\n\nn = 411275\nresult = sum_of_digits(n)\nprint(result)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "20",
+     "key": 20.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "sum_of_digits = sum(int(digit) for digit in str(411275))\nprint(sum_of_digits)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "num16",
+   "family": "num",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "99",
+     "key": 99.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "import math\n\ndef lcm(a, b):\n    return abs(a*b) // math.gcd(a, b)\n\nprint(lcm(9, 11))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "import math\n\n# Calculate the least common multiple (LCM) of 9 and 11\nlcm = abs(9*11) // math.gcd(9, 11)\n\nlcm"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "num18",
+   "family": "num",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "32",
+     "key": 32.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "def sum_of_digits(n):\n    return sum(int(digit) for digit in str(n))\n\nn = 590909\nresult = sum_of_digits(n)\nprint(result)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "32",
+     "key": 32.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "sum_of_digits = sum(int(digit) for digit in str(590909))\nprint(sum_of_digits)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "num19",
+   "family": "num",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "27",
+     "key": 27.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def sum_of_digits(n):\n    return sum(int(digit) for digit in str(n))\n\nn = 270972\nresult = sum_of_digits(n)\nprint(result)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "27",
+     "key": 27.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "sum_of_digits = sum(int(digit) for digit in str(270972))\nprint(sum_of_digits)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "str01",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "16",
+     "key": 16.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "# Calculate the total number of letters in 'computer' and 'elephant'\n\ndef total_letters():\n    computer = 'computer'\n    elephant = 'elephant'\n    total = len(computer) + len(elephant)\n    return total\n\nprint(total_letters())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "computer = 8\nelephant = 8\ntotal_letters = computer + elephant\ntotal_letters"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "str07",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": 1.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def count_letter(word, letter):\n    return word.count(letter)\n\nword = 'sandwich'\nletter = 'w'\nprint(count_letter(word, letter))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": 1.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "word = \"sandwich\"\nletter_count = word.count('w')\nprint(letter_count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "str09",
+   "family": "str",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "14",
+     "key": 14.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "# Calculate the total number of letters in 'monster' and 'factory'\n\ndef total_letters():\n    monster = 'monster'\n    factory = 'factory'\n    total = len(monster) + len(factory)\n    return total\n\nprint(total_letters())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "monster = 8\nfactory = 7\ntotal_letters = monster + factory\ntotal_letters"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "str11",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "16",
+     "key": 16.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "# Calculate the total number of letters in 'computer' and 'keyboard'\n\ndef total_letters():\n    computer = 'computer'\n    keyboard = 'keyboard'\n    total = len(computer) + len(keyboard)\n    return total\n\nprint(total_letters())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "16",
+     "key": 16.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "computer = 8\nkeyboard = 8\ntotal_letters = computer + keyboard\nprint(total_letters)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "str16",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "14",
+     "key": 14.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def total_letters(word1, word2):\n    return len(word1) + len(word2)\n\nword1 = 'triangle'\nword2 = 'planet'\n\ntotal = total_letters(word1, word2)\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "triangle = 6\nplanet = 5\ntotal_letters = triangle + planet\ntotal_letters"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "str18",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "15",
+     "key": 15.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def total_letters(word1, word2):\n    return len(word1) + len(word2)\n\nword1 = 'library'\nword2 = 'elephant'\n\ntotal = total_letters(word1, word2)\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "16",
+     "key": 16.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "library = 8\nelephant = 8\ntotal_letters = library + elephant\nprint(total_letters)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "ord02",
+   "family": "ord",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "Kai",
+     "key": "kai",
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "def find_fastest():\n    # Define the relationships between the people\n    faster_than = {\n        'Kai': ['Ben', 'Hana'],\n        'Ben': ['Hana', 'Jude'],\n        'Ana': ['Hana'],\n        'Hana': [],\n        'Jude': []\n    }\n\n    # Create a dictionary to store the speed of each person\n    speed = {\n        'Kai': 1,\n        'Ben': 1,\n        'Ana': 1,\n        'Hana': 1,\n        'Jude': 1\n    }\n\n    # Find the fastest person\n    for person in speed:\n        for other in faster_than[person]:\n            if speed[other] > speed[person]:\n                speed[person] = speed[other]\n\n    # Find the"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as given in the question\nrelationships = {\n    \"Kai\": {\"speed\": \"faster\", \"person\": \"Ben\"},\n    \"Ben\": {\"speed\": \"faster\", \"person\": \"Hana\"},\n    \"Hana\": {\"speed\": \"slower\", \"person\": \"Ana\"},\n    \"Ana\": {\"speed\": \"faster\", \"person\": \"Jude\"}\n}\n\n# Finding the fastest person\nfastest_person = None\nfor person, speed_info in relationships.items():\n    if speed_info[\"speed\"] == \"faster\":\n        if fastest_person is None or speed_info[\"person\"] < fastest_person:\n            fastest_person = person\n\nfastest_person"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "ord05",
+   "family": "ord",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_second_youngest():\n    # Define the relationships between the individuals\n    relationships = {\n        'Jude': {'Hana': 1, 'Cruz': 1, 'Lena': -1},\n        'Hana': {'Jude': -1, 'Cruz': 1, 'Lena': 1},\n        'Cruz': {'Jude': -1, 'Hana': -1, 'Lena': 1},\n        'Lena': {'Jude': -1, 'Hana': -1, 'Cruz': -1}\n    }\n\n    # Initialize the youngest and second youngest individuals\n    youngest = None\n    second_youngest = None\n\n    # Iterate over the relationships to find the youngest and second youngest individuals\n    for person, age in relationships.items():\n        if youngest is None or a"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships\n# Jude < Hana\n# Cruz < Lena\n# Lena < Jude\n\n# From the relationships, we can deduce:\n# Jude < Lena (reverse of Lena < Jude)\n# Cruz < Lena\n# Jude < Hana\n\n# Therefore, the order is: Jude < Lena < Cruz < Hana\n\n# The second youngest is Lena\nsecond_youngest = \"Lena\"\nprint(second_youngest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "ord11",
+   "family": "ord",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "Ben",
+     "key": "ben",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_tallest(names):\n    heights = {'Jude': 0, 'Dana': 0, 'Kai': 0, 'Ben': 0}\n    heights['Jude'] = 1\n    heights['Dana'] = 0\n    heights['Kai'] = 2\n    heights['Ben'] = 0\n\n    for i in range(len(names)):\n        for j in range(i+1, len(names)):\n            if heights[names[i]] > heights[names[j]]:\n                heights[names[i]], heights[names[j]] = heights[names[j]], heights[names[i]]\n\n    return max(heights, key=heights.get)\n\nnames = ['Jude', 'Dana', 'Kai', 'Ben']\nprint(find_tallest(names))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the heights in terms of comparison\n# Jude > Dana\n# Jude > Kai\n# Dana > Ben\n\n# From the comparisons, we can infer:\n# Dana > Jude > Kai\n# Dana > Ben\n\n# Therefore, Dana is the tallest\nprint(\"Dana\")"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "ord12",
+   "family": "ord",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "The second oldest is 22",
+     "key": "22",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_second_oldest(gus, kai, eli, dana):\n    # Create a dictionary to store the age of each person\n    ages = {'Gus': gus, 'Kai': kai, 'Eli': eli, 'Dana': dana}\n\n    # Sort the ages in descending order\n    sorted_ages = sorted(ages.values(), reverse=True)\n\n    # The second oldest is the second element in the sorted list\n    second_oldest = sorted_ages[1]\n\n    return second_oldest\n\n# Test the function\ngus_age = 20\nkai_age = 18\neli_age = 25\ndana_age = 22\n\nsecond_oldest_age = find_second_oldest(gus_age, kai_age, eli_age, dana_age)\nprint(\"The second oldest is\", second_oldest_age)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships\n# Gus < Kai\n# Eli > Dana\n# Dana > Kai\n\n# From the above, we can deduce:\n# Eli is older than Dana, and Dana is older than Kai.\n# Therefore, Eli is the second oldest.\n\nsecond_oldest = \"Eli\"\nprint(second_oldest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "ord15",
+   "family": "ord",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "Fay",
+     "key": "fay",
+     "program_right": false,
+     "picked": 0,
+     "picked_right": false,
+     "code": "def find_second_oldest(people):\n    people.sort(reverse=True)\n    return people[1]\n\npeople = [\"Ana\", \"Kai\", \"Ben\", \"Fay\"]\nprint(find_second_oldest(people))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships\n# Ben is younger than Fay -> Fay > Ben\n# Kai is younger than Ben -> Ben > Kai\n# Ana is younger than Kai -> Kai > Ana\n\n# From the above relationships, we can deduce the order:\n# Fay > Ben > Kai > Ana\n\n# The second oldest is Fay\nsecond_oldest = \"Fay\"\nsecond_oldest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "ord17",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "Fay",
+     "key": "fay",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_second_fastest():\n    # Define the relationships between the individuals\n    faster_than = {\n        'Fay': ['Lena', 'Eli'],\n        'Lena': ['Eli'],\n        'Eli': ['Gus']\n    }\n    \n    # Initialize a dictionary to store the speed of each individual\n    speed = {\n        'Fay': 1,\n        'Lena': 1,\n        'Eli': 1,\n        'Gus': 1\n    }\n    \n    # Update the speed of each individual based on the relationships\n    for person in faster_than:\n        for other in faster_than[person]:\n            speed[other] = max(speed[other], speed[person])\n    \n    # Find the second fastest indiv"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships\n# Fay > Lena\n# Lena > Eli\n# Eli > Gus\n\n# From the above relationships, we can deduce:\n# Fay > Lena > Eli > Gus\n\n# The second fastest is Lena\nsecond_fastest = \"Lena\"\nprint(second_fastest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "ord18",
+   "family": "ord",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "2",
+     "key": "2",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_second_tallest():\n    # Define the heights\n    kai = 0\n    fay = 1\n    dana = 0\n    eli = 2\n\n    # Update heights based on the given conditions\n    if dana > kai:\n        kai = dana\n    if dana > fay:\n        fay = dana\n    if kai > fay:\n        fay = kai\n    if dana > eli:\n        eli = dana\n    if dana > kai:\n        kai = dana\n    if kai > eli:\n        eli = kai\n\n    # Find the second tallest\n    second_tallest = max(fay, eli)\n\n    return second_tallest\n\n# Print the result\nprint(find_second_tallest())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships\n# Kai < Fay\n# Dana < Eli\n# Dana < Kai\n\n# From the above, we can infer:\n# Eli > Dana > Kai (since Dana is shorter than both Kai and Eli)\n# Fay > Kai (since Kai is shorter than Fay)\n\n# The second tallest is Eli\nsecond_tallest = \"Eli\"\nsecond_tallest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "ord20",
+   "family": "ord",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "class Person:\n    def __init__(self, name):\n        self.name = name\n\ndef get_age_order(people):\n    ages = {}\n    for person in people:\n        ages[person.name] = 0\n    for person in people:\n        if person.name == 'Ivo':\n            ages['Ivo'] = 1\n        elif person.name == 'Ben':\n            ages['Ben'] = 1\n        elif person.name == 'Jude':\n            ages['Jude'] = 1\n        elif person.name == 'Dana':\n            ages['Dana'] = 1\n    for person in people:\n        if person.name == 'Ivo':\n            ages['Ivo'] += 1\n        elif person.name == 'Ben':\n            ages['Ben'] += 1\n "
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships\n# Ivo > Ben\n# Ben > Jude\n# Dana > Ivo\n\n# We need to find the second youngest person\n# Since Dana is older than Ivo and Ivo is older than Ben, Dana is the oldest\n# Jude is younger than Ben who is younger than Ivo\n# Therefore, Jude is the second youngest\n\nsecond_youngest = \"Jude\"\nprint(second_youngest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "cod01",
+   "family": "cod",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "100",
+     "key": 100.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 10):\n    if i % 2 == 0:\n        total += i * 7\n    else:\n        total -= 8\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "100",
+     "key": 100.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 10):\n    if i % 2 == 0:\n        total += i * 7\n    else:\n        total -= 8\nprint(total)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "cod02",
+   "family": "cod",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "14",
+     "key": 14.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 5):\n    if i % 2 == 0:\n        total += i * 3\n    else:\n        total -= 2\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "14",
+     "key": 14.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 5):\n    if i % 2 == 0:\n        total += i * 3\n    else:\n        total -= 2\nprint(total)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "cod05",
+   "family": "cod",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "68",
+     "key": 68.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "values = [18, 3, 18, 14, 14, 17]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "68",
+     "key": 68.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "values = [18, 3, 18, 14, 14, 17]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "cod10",
+   "family": "cod",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "22",
+     "key": 22.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "values = [18, 5, 12, 10, 19, 8]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "22",
+     "key": 22.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "values = [18, 5, 12, 10, 19, 8]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "cod12",
+   "family": "cod",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "6",
+     "key": 6.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "a, b = 3, 5\ncount = 0\nwhile a < 60:\n    a, b = a + b, a\n    count += 1\nprint(count)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "6",
+     "key": 6.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "a, b = 3, 5\ncount = 0\nwhile a < 60:\n    a, b = a + b, a\n    count += 1\nprint(count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "cod14",
+   "family": "cod",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "20",
+     "key": 20.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 10):\n    if i % 2 == 0:\n        total += i * 3\n    else:\n        total -= 8\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "20",
+     "key": 20.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 10):\n    if i % 2 == 0:\n        total += i * 3\n    else:\n        total -= 8\nprint(total)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "cod16",
+   "family": "cod",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "21",
+     "key": 21.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "values = [15, 13, 5, 11, 20, 11]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "21",
+     "key": 21.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "values = [15, 13, 5, 11, 20, 11]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "cod17",
+   "family": "cod",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "46",
+     "key": 46.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "values = [3, 12, 8, 12, 15, 16]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "46",
+     "key": 46.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "values = [3, 12, 8, 12, 15, 16]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "cod18",
+   "family": "cod",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "68",
+     "key": 68.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "x = 6\nfor _ in range(5):\n    x = x * 2 - 4\nprint(x)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "68",
+     "key": 68.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "x = 6\nfor _ in range(5):\n    x = x * 2 - 4\nprint(x)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "cod19",
+   "family": "cod",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "6",
+     "key": 6.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        total += i * 4\n    else:\n        total -= 6\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "6",
+     "key": 6.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        total += i * 4\n    else:\n        total -= 6\nprint(total)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "tim01",
+   "family": "tim",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "13:52",
+     "key": "13:52",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('09:35', '%H:%M')\n    time_delta = timedelta(minutes=257)\n    end_time = start_time + time_delta\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "13:52",
+     "key": "13:52",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"09:35\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=257)\n\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "tim05",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "01:10",
+     "key": "01:10",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def calculate_time():\n    initial_time = 19 * 60 + 10\n    total_minutes = 360\n    final_time = (initial_time + total_minutes) % (24 * 60)\n    hours = final_time // 60\n    minutes = final_time % 60\n    print(f\"{hours:02d}:{minutes:02d}\")\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "print(\"23:10\")"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "tim07",
+   "family": "tim",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef find_day():\n    today = datetime.today()\n    days_later = timedelta(days=16)\n    future_date = today + days_later\n    print(future_date.strftime(\"%A\"))\n\nfind_day()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "print(([\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"][([\"Saturday\"]*7).index((\"Saturday\")*(7+16%7))]+16)%7)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "tim08",
+   "family": "tim",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef find_day():\n    today = datetime.today()\n    days_later = timedelta(days=55)\n    future_date = today + days_later\n    print(future_date.strftime(\"%A\"))\n\nfind_day()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "Saturday",
+     "key": "saturday",
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "days_of_week = [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"]\n\n# Calculate the day of the week in 55 days\nday_index = (days_of_week.index(\"Sunday\") + 55) % 7\n\n# Print the result\nprint(days_of_week[day_index])"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "tim10",
+   "family": "tim",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef find_day():\n    today = datetime.today()\n    if today.weekday() == 5:  # 5 represents Saturday in Python's datetime module\n        today += timedelta(days=26)\n    else:\n        today += timedelta(days=27)\n    print(today.strftime(\"%A\"))\n\nfind_day()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "Friday",
+     "key": "friday",
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "days_of_week = [\"Saturday\", \"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\"]\n\n# Calculate the day of the week in 27 days\nday_in_27_days = days_of_week[(days_of_week.index(\"Saturday\") + 27) % 7]\n\nprint(day_in_27_days)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "tim12",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "13:06",
+     "key": "13:06",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('06:55', '%H:%M')\n    time_after = timedelta(minutes=371)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "13:06",
+     "key": "13:06",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"06:55\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=371)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "tim18",
+   "family": "tim",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef find_day():\n    today = datetime.now()\n    if today.weekday() == 2:  # 2 represents Wednesday in Python's datetime module\n        future_date = today + timedelta(days=9)\n        print(future_date.strftime(\"%A\"))\n\nfind_day()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "print(([\"Thursday\", \"Friday\", \"Saturday\", \"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\"][(\"Wednesday\" - 1 + 9) % 7]))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-20.json",
+   "task": "tim19",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "16:08",
+     "key": "16:08",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('09:40', '%H:%M')\n    elapsed_time = timedelta(minutes=388)\n    end_time = start_time + elapsed_time\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\n# Initial time\ninitial_time = datetime.strptime(\"09:40\", \"%H:%M\")\n\n# Time to add\ntime_to_add = timedelta(minutes=388)\n\n# Calculate new time\nnew_time = initial_time + time_to_add\n\n# Format the time in 24-hour format HH:MM\nformatted_time = new_time.strftime(\"%H:%M\")\n\nformatted_time"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "seq01",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [31, 42, 39, 50, 47, 58]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 45\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "seq02",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [40, 51, 47, 58, 54, 65]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 61\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "seq03",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + min(set(differences))\n    else:\n        raise ValueError(\"Sequence does not follow a simple pattern\")\n\nsequence = [38, 46, 45, 53, 52, 60]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 68\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "seq04",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + min(set(differences))\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [10, 16, 12, 18, 14, 20]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 22\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "seq09",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "95",
+     "key": 95.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number():\n    sequence = [37, 49, 47, 59, 57, 69]\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    pattern = differences[0] - differences[1]\n    next_difference = differences[-1] + pattern\n    next_number = sequence[-1] + next_difference\n    return next_number\n\nprint(find_next_number())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 79\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "seq11",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + min(set(differences))\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [26, 37, 34, 45, 42, 53]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 56\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "seq15",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [39, 49, 46, 56, 53, 63]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 69\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "num04",
+   "family": "num",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "6",
+     "key": 6.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\ndef count_primes(start, end):\n    count = 0\n    for i in range(start, end + 1):\n        if is_prime(i):\n            count += 1\n    return count\n\nstart = 16\nend = 40\nprint(count_primes(start, end))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "6",
+     "key": 6.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "prime_count = sum(1 for num in range(16, 41) if all(num % i != 0 for i in range(2, int(num**0.5)+1)))\nprint(prime_count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "num05",
+   "family": "num",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "5",
+     "key": 5.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "def count_primes(start, end):\n    def is_prime(n):\n        if n < 2:\n            return False\n        for i in range(2, int(n**0.5) + 1):\n            if n % i == 0:\n                return False\n        return True\n\n    count = 0\n    for num in range(start, end + 1):\n        if is_prime(num):\n            count += 1\n    return count\n\nstart = 35\nend = 58\nprint(count_primes(start, end))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "5",
+     "key": 5.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "prime_count = sum(1 for num in range(35, 59) if all(num % d != 0 for d in range(2, int(num**0.5)+1)))\nprint(prime_count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "num06",
+   "family": "num",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "31",
+     "key": 31.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def sum_of_digits(n):\n    return sum(int(digit) for digit in str(n))\n\nn = 493627\nprint(sum_of_digits(n))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "31",
+     "key": 31.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "sum_of_digits = sum(int(digit) for digit in str(493627))\nprint(sum_of_digits)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "num09",
+   "family": "num",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "144",
+     "key": 144.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "import math\n\ndef find_lcm(num1, num2):\n    return abs(num1*num2) // math.gcd(num1, num2)\n\nnum1 = 9\nnum2 = 16\n\nlcm = find_lcm(num1, num2)\nprint(lcm)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "import math\n\n# Calculate the least common multiple (LCM) of 9 and 16\nlcm = abs(9*16) // math.gcd(9, 16)\n\nlcm"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "num10",
+   "family": "num",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "4",
+     "key": 4.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\ndef count_primes(start, end):\n    count = 0\n    for i in range(start, end + 1):\n        if is_prime(i):\n            count += 1\n    return count\n\nstart = 22\nend = 39\nprint(count_primes(start, end))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "4",
+     "key": 4.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "prime_count = sum(1 for num in range(22, 40) if all(num % i != 0 for i in range(2, int(num**0.5) + 1)))\nprint(prime_count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "num14",
+   "family": "num",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "30",
+     "key": 30.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "def sum_of_digits(n):\n    return sum(int(digit) for digit in str(n))\n\nn = 730875\nresult = sum_of_digits(n)\nprint(result)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "30",
+     "key": 30.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "sum_of_digits = sum(int(digit) for digit in str(730875))\nprint(sum_of_digits)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "num19",
+   "family": "num",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "8",
+     "key": 8.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\ndef count_primes(start, end):\n    count = 0\n    for i in range(start, end + 1):\n        if is_prime(i):\n            count += 1\n    return count\n\nstart = 15\nend = 43\nprint(count_primes(start, end))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "8",
+     "key": 8.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "prime_count = sum(1 for i in range(15, 44) if all(i % j != 0 for j in range(2, int(i**0.5)+1)))\nprint(prime_count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "str02",
+   "family": "str",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "yawliar",
+     "key": "yawliar",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "word = 'railway'\nreversed_word = word[::-1]\nprint(reversed_word)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "print(\"yrawerail\")"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "str04",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "2",
+     "key": 2.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def count_vowels(word):\n    return sum(1 for char in word.lower() if char in 'aeiou')\n\nword = 'pillow'\nvowels = count_vowels(word)\nprint(vowels)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "2",
+     "key": 2.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "vowels = ['a', 'e', 'i', 'o', 'u']\ncount = sum(1 for letter in 'pillow' if letter in vowels)\nprint(count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "str07",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "12",
+     "key": 12.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "# Calculate the total number of letters in 'anchor' and 'ladder'\n\ndef total_letters():\n    anchor = 'anchor'\n    ladder = 'ladder'\n    total = len(anchor) + len(ladder)\n    return total\n\nprint(total_letters())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "12",
+     "key": 12.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "word1 = \"anchor\"\nword2 = \"ladder\"\ntotal_letters = len(word1) + len(word2)\nprint(total_letters)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "str10",
+   "family": "str",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": 1.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def count_letter(word, letter):\n    return word.count(letter)\n\nword = 'dragon'\nletter = 'n'\nprint(count_letter(word, letter))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": 1.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "word = \"dragon\"\nprint(word.count('n'))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "str14",
+   "family": "str",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "3",
+     "key": 3.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "def count_r_in_mirror():\n    word = 'mirror'\n    count = word.lower().count('r')\n    print(count)\n\ncount_r_in_mirror()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "3",
+     "key": 3.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "letter_count = 'mirror'.count('r')\nprint(letter_count)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "str15",
+   "family": "str",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": 1.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "def count_letter(word, letter):\n    return word.count(letter)\n\nword = 'yoghurt'\nletter = 'o'\nprint(count_letter(word, letter))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "1",
+     "key": 1.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "word = \"yoghurt\"\nprint(word.count('o'))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "str19",
+   "family": "str",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "lennut",
+     "key": "lennut",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": false,
+     "code": "word = 'tunnel'\nreversed_word = word[::-1]\nprint(reversed_word)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "print(\"olnu\")"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord04",
+   "family": "ord",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Define the relationships between the individuals\ngus_younger_than = ['Eli', 'Ana']\neli_younger_than = ['Jude']\nana_older_than = ['Kai']\ngus_older_than = ['Ana']\n\n# Create a dictionary to store the relationships\nrelationships = {\n    'Gus': ['Eli', 'Ana'],\n    'Eli': ['Jude'],\n    'Ana': ['Kai'],\n    'Gus': ['Ana']\n}\n\n# Create a set to store the individuals\nindividuals = set(['Gus', 'Eli', 'Ana', 'Jude', 'Kai'])\n\n# Find the youngest individual\nyoungest = min(individuals, key=lambda x: (x not in relationships['Gus'], x not in relationships['Eli'], x not in relationships['Ana'], x not in relati"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "youngest = \"Kai\"\nprint(youngest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord06",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_second_tallest(heights):\n    heights.sort(reverse=True)\n    return heights[1]\n\nheights = {'Jude': 1, 'Ben': 2, 'Ana': 3, 'Ivo': 4}\ntallest = max(heights, key=heights.get)\nsecond_tallest = find_second_tallest(heights)\nprint(second_tallest)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the heights in terms of comparison\nheights = {\n    \"Jude\": \"taller than Ben\",\n    \"Ben\": \"taller than Ana\",\n    \"Ana\": \"taller than Ivo\"\n}\n\n# Finding the second tallest\nsecond_tallest = sorted(heights.keys(), key=lambda x: heights[x], reverse=True)[1]\n\nsecond_tallest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord07",
+   "family": "ord",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "The tallest is: Eli",
+     "key": "eli",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_tallest(name):\n    if name == 'Ben':\n        return 'Eli'\n    elif name == 'Ana':\n        return 'Fay'\n    elif name == 'Fay':\n        return 'Eli'\n    elif name == 'Ben':\n        return 'Ivo'\n    else:\n        return 'Ivo'\n\nnames = ['Ben', 'Eli', 'Ana', 'Fay', 'Ivo']\ntallest = max(names, key=find_tallest)\nprint(f'The tallest is: {tallest}')"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as given in the question\n# Ben < Eli\n# Ana > Fay\n# Fay > Eli\n# Ben > Ivo\n\n# We need to determine who is the tallest among Ben, Eli, Ana, Fay, and Ivo\n# From the given information, we can infer:\n# Ana > Fay > Eli\n# Ben > Ivo\n# Ben < Eli\n\n# This means Ana is taller than Fay, and Fay is taller than Eli\n# Also, Ben is taller than Ivo, and Ben is shorter than Eli\n# Therefore, Ana is the tallest\n\ntallest = \"Ana\"\nprint(tallest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord08",
+   "family": "ord",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "Ana",
+     "key": "ana",
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "def find_second_tallest():\n    # Define the heights\n    heights = {\n        'Ben': 0,\n        'Ana': 0,\n        'Hana': 0,\n        'Cruz': 0\n    }\n\n    # Assign heights based on the given conditions\n    heights['Ben'] = 1\n    heights['Ana'] = 2\n    heights['Hana'] = 0\n    heights['Cruz'] = 3\n\n    # Sort the heights in descending order\n    sorted_heights = sorted(heights.items(), key=lambda x: x[1], reverse=True)\n\n    # Find the second tallest person\n    second_tallest = sorted_heights[1][0]\n\n    return second_tallest\n\n# Print the result\nprint(find_second_tallest())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the heights in terms of comparison\n# Ben < Ana\n# Ben > Hana\n# Ana < Cruz\n\n# From the comparisons, we can infer:\n# Hana < Ben < Ana < Cruz\n# So Cruz is the tallest, Ana is second tallest, Ben is third tallest and Hana is the shortest.\n\nsecond_tallest = \"Ana\"\nprint(second_tallest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord09",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "C",
+     "key": "c",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_second_fastest():\n    # Define the relationships between the runners\n    faster_than = {\n        'Ivo': ['Ana', 'Cruz'],\n        'Kai': ['Cruz'],\n        'Gus': ['Ana']\n    }\n    slower_than = {\n        'Ivo': ['Ana'],\n        'Kai': ['Gus'],\n        'Gus': ['Ana']\n    }\n\n    # Create a dictionary to store the speed of each runner\n    speed = {\n        'Ana': 0,\n        'Ivo': 1,\n        'Kai': 2,\n        'Cruz': 3,\n        'Gus': 4\n    }\n\n    # Find the fastest runner\n    fastest = min(speed, key=speed.get)\n\n    # Find the second fastest runner\n    second_fastest = sorted([runner for"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Define the relationships as tuples of (person1, person2, relation)\nrelationships = [\n    (\"Ivo\", \"Ana\", \"<\"),  # Ivo is faster than Ana\n    (\"Kai\", \"Cruz\", \">\"),  # Kai is faster than Cruz\n    (\"Gus\", \"Ana\", \"<\"),  # Gus is slower than Ana\n    (\"Kai\", \"Gus\", \"<\")   # Kai is slower than Gus\n]\n\n# Create a list of all people\npeople = [\"Ivo\", \"Ana\", \"Cruz\", \"Gus\"]\n\n# Determine the order of people based on the given relationships\norder = sorted(people, key=lambda x: [r for r in relationships if x in r][1][0], reverse=True)\n\n# The second fastest person\nsecond_fastest = order[1]\nsecond_fastest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord10",
+   "family": "ord",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_tallest(heights):\n    return max(heights)\n\nheights = {'Gus': 0, 'Fay': 0, 'Ben': 0, 'Lena': 0, 'Ana': 0}\nheights['Gus'] = 1\nheights['Fay'] = 1\nheights['Ben'] = 2\nheights['Lena'] = 3\nheights['Ana'] = 0\n\ntallest = find_tallest(heights)\nprint(\"The tallest person is:\", list(heights.keys())[list(heights.values()).index(tallest)])"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the heights in terms of a hypothetical scale\nheights = {\n    \"Gus\": 1,\n    \"Fay\": 2,\n    \"Ben\": 3,\n    \"Lena\": 4,\n    \"Ana\": 2\n}\n\n# Finding the tallest person\ntallest = max(heights, key=heights.get)\n\ntallest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord12",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_fastest():\n    # Define the relationships between the people\n    faster_than = {\n        'Kai': ['Hana', 'Cruz', 'Ben'],\n        'Hana': ['Kai', 'Cruz', 'Ben'],\n        'Cruz': ['Ben'],\n        'Ben': ['Ana'],\n        'Ana': ['Ben']\n    }\n\n    # Find the people who are faster than everyone else\n    fastest = [person for person, relations in faster_than.items() if all(person in relations for person in faster_than)]\n\n    # If there are multiple people who are faster than everyone else, return the one with the most relationships\n    if len(fastest) > 1:\n        fastest = max(fastest, key"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as given in the question\n# Kai > Hana\n# Cruz > Ben\n# Ben > Ana (reverse of Ana > Ben)\n# Hana > Cruz\n\n# We need to determine the order from fastest to slowest\n# From the above, we can infer:\n# Cruz > Ben > Ana\n# Hana > Cruz\n# Therefore, Hana > Cruz > Ben > Ana\n# Kai is not directly compared to Hana, but we know Kai > Hana\n# So the order is: Kai > Hana > Cruz > Ben > Ana\n\n# The fastest is Kai\nprint(\"Kai\")"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord13",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "Lena",
+     "key": "lena",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_second_fastest():\n    # Define the relationships between the runners\n    faster_than = {\n        'Lena': ['Ben', 'Cruz'],\n        'Ben': ['Lena', 'Jude'],\n        'Gus': ['Cruz'],\n        'Cruz': ['Gus'],\n        'Jude': ['Ben']\n    }\n\n    # Create a dictionary to store the speed of each runner\n    speed = {\n        'Lena': 1,\n        'Ben': 1,\n        'Gus': 1,\n        'Cruz': 1,\n        'Jude': 1\n    }\n\n    # Update the speed of each runner based on the relationships\n    for runner in speed:\n        for faster in faster_than[runner]:\n            speed[faster] = max(speed[faster], sp"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "failed",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as tuples of (person, speed)\nrelationships = [\n    (\"Lena\", \"faster than\", \"Ben\"),\n    (\"Gus\", \"faster than\", \"Cruz\"),\n    (\"Jude\", \"slower than\", \"Ben\"),\n    (\"Gus\", \"faster than\", \"Jude\")\n]\n\n# Creating a list of people based on the relationships\npeople = [\"Lena\", \"Ben\", \"Cruz\", \"Gus\", \"Jude\"]\n\n# Sorting the people based on the relationships\nsorted_people = sorted(people, key=lambda x: (x, relationships.count((x, \"faster than\", x+1))))\n\n# The second fastest person\nsecond_fastest = sorted_people[1]\nsecond_fastest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord15",
+   "family": "ord",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "class Person:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\ndef find_second_youngest(people):\n    people.sort(key=lambda x: x.age)\n    second_youngest = people[1]\n    return second_youngest.name\n\n# Create people\ndana = Person(\"Dana\", 20)\nivo = Person(\"Ivo\", 25)\nhana = Person(\"Hana\", 22)\nkai = Person(\"Kai\", 18)\n\n# Create list of people\npeople = [dana, ivo, hana, kai]\n\n# Find and print the second youngest\nsecond_youngest = find_second_youngest(people)\nprint(second_youngest)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships\n# Dana < Ivo\n# Hana > Ivo\n# Dana > Kai\n\n# From the above relationships, we can deduce:\n# Hana is not the youngest (since Ivo is older than Hana)\n# Ivo is not the youngest (since Dana is younger than Ivo)\n# Dana is not the youngest (since Dana is older than Kai)\n# Therefore, Kai must be the second youngest\n\nsecond_youngest = \"Kai\"\nprint(second_youngest)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord16",
+   "family": "ord",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "0",
+     "key": "0",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_second_tallest():\n    # Define the heights\n    ivo, ben, kai, ana = 0, 0, 0, 0\n    \n    # Assign heights based on the given conditions\n    if ivo < ben:\n        ivo, ben = ben, ivo\n    if ben < kai:\n        ben, kai = kai, ben\n    if ana > kai:\n        ana, kai = kai, ana\n    \n    # Find the second tallest\n    second_tallest = sorted([ivo, ben, kai, ana])[1]\n    \n    return second_tallest\n\n# Print the result\nprint(find_second_tallest())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the heights in terms of comparison\n# Ivo < Ben < Kai\n# Ana > Kai\n# Since Ana is taller than Kai, and Ben is shorter than Kai, the order is:\n# Ivo < Ben < Kai < Ana\n\n# The second tallest is Kai\nsecond_tallest = \"Kai\"\nsecond_tallest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord17",
+   "family": "ord",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "class Person:\n    def __init__(self, name):\n        self.name = name\n\ndef compare_ages(person1, person2):\n    if person1.age < person2.age:\n        return person1.name, person2.name\n    else:\n        return person2.name, person1.name\n\ndef find_second_oldest(people):\n    people.sort(key=lambda x: x.age, reverse=True)\n    second_oldest = people[1]\n    return second_oldest.name\n\n# Create people\ndana = Person(\"Dana\")\nfay = Person(\"Fay\")\ncruz = Person(\"Cruz\")\nlena = Person(\"Lena\")\njude = Person(\"Jude\")\n\n# Assign ages\ndana.age = 25\nfay.age = 30\ncruz.age = 20\nlena.age = 25\njude.age = 35\n\n# Compare ag"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as tuples of (person, order)\nrelationships = [\n    (\"Dana\", \"older_than\", \"Fay\"),\n    (\"Cruz\", \"older_than\", \"Lena\"),\n    (\"Fay\", \"older_than\", \"Cruz\"),\n    (\"Dana\", \"older_than\", \"Jude\")\n]\n\n# Sorting based on the order of relationships\n# Dana is older than Fay, Cruz, Jude\n# Fay is older than Cruz\n# Cruz is older than Lena\n# Jude is older than Dana\n# So the order is Dana, Jude, Fay, Cruz, Lena\nsecond_oldest = \"Jude\"\n\nsecond_oldest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "ord20",
+   "family": "ord",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "Hana",
+     "key": "hana",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def find_second_shortest():\n    # Define the relationships between the people's heights\n    relationships = {\n        'Dana': 'taller than Cruz',\n        'Ivo': 'shorter than Hana',\n        'Hana': 'shorter than Cruz'\n    }\n\n    # Create a dictionary to store the heights\n    heights = {\n        'Dana': 0,\n        'Cruz': 0,\n        'Ivo': 0,\n        'Hana': 0\n    }\n\n    # Determine the heights based on the relationships\n    if relationships['Dana'] == 'taller than Cruz':\n        heights['Dana'] = 1\n        heights['Cruz'] = 0\n    elif relationships['Dana'] == 'shorter than Cruz':\n        heigh"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "printed nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "# Defining the relationships as a list of tuples\nrelationships = [\n    (\"Dana\", \"Cruz\"),  # Dana is taller than Cruz\n    (\"Hana\", \"Ivo\"),   # Hana is shorter than Ivo\n    (\"Hana\", \"Cruz\")    # Hana is shorter than Cruz\n]\n\n# Creating a list of heights based on the relationships\nheights = [\"Dana\", \"Cruz\", \"Hana\", \"Ivo\"]\nsorted_heights = sorted(heights, key=lambda x: relationships.count(x), reverse=True)\n\n# The second shortest person\nsecond_shortest = sorted_heights[1]\nsecond_shortest"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "cod03",
+   "family": "cod",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "0",
+     "key": 0.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "values = [4, 16, 4, 2, 17, 4]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "0",
+     "key": 0.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "values = [4, 16, 4, 2, 17, 4]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "cod09",
+   "family": "cod",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "-506",
+     "key": -506.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "x = 2\nfor _ in range(7):\n    x = x * 2 - 6\nprint(x)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "-506",
+     "key": -506.0,
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "x = 2\nfor _ in range(7):\n    x = x * 2 - 6\nprint(x)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "cod11",
+   "family": "cod",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "-12",
+     "key": -12.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        total += i * 2\n    else:\n        total -= 8\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "-12",
+     "key": -12.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        total += i * 2\n    else:\n        total -= 8\nprint(total)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "cod13",
+   "family": "cod",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "32",
+     "key": 32.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "values = [14, 15, 10, 15, 10, 2]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "32",
+     "key": 32.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "values = [14, 15, 10, 15, 10, 2]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "cod14",
+   "family": "cod",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "388",
+     "key": 388.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "x = 7\nfor _ in range(7):\n    x = x * 2 - 4\nprint(x)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "388",
+     "key": 388.0,
+     "program_right": true,
+     "picked": 2,
+     "picked_right": true,
+     "code": "x = 7\nfor _ in range(7):\n    x = x * 2 - 4\nprint(x)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "cod15",
+   "family": "cod",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "9",
+     "key": 9.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "values = [8, 1, 11, 9, 7, 19]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "9",
+     "key": 9.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "values = [8, 1, 11, 9, 7, 19]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "cod18",
+   "family": "cod",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "0",
+     "key": 0.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "values = [13, 9, 18, 2, 13, 6]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "0",
+     "key": 0.0,
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "values = [13, 9, 18, 2, 13, 6]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "cod19",
+   "family": "cod",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "96",
+     "key": 96.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 7):\n    if i % 2 == 0:\n        total += i * 9\n    else:\n        total -= 4\nprint(total)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "96",
+     "key": 96.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "total = 0\nfor i in range(1, 7):\n    if i % 2 == 0:\n        total += i * 9\n    else:\n        total -= 4\nprint(total)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "tim01",
+   "family": "tim",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "19:14",
+     "key": "19:14",
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('15:05', '%H:%M')\n    time_after = timedelta(minutes=249)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "19:14",
+     "key": "19:14",
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"15:05\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=249)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "tim04",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "13:47",
+     "key": "13:47",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('09:40', '%H:%M')\n    time_after = timedelta(minutes=247)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "13:47",
+     "key": "13:47",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"09:40\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=247)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "tim05",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "00:53",
+     "key": "00:53",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    # Initial time\n    initial_time = datetime.strptime('20:55', '%H:%M')\n    \n    # Add 238 minutes\n    time_after_addition = initial_time + timedelta(minutes=238)\n    \n    # Convert to 24-hour format\n    time_after_addition = time_after_addition.strftime('%H:%M')\n    \n    print(time_after_addition)\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "00:53",
+     "key": "00:53",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"20:55\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=238)\n\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "tim06",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "13:39",
+     "key": "13:39",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('10:50', '%H:%M')\n    time_diff = timedelta(minutes=169)\n    end_time = start_time + time_diff\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "13:39",
+     "key": "13:39",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"10:50\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=169)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "tim08",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "15:12",
+     "key": "15:12",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('11:40', '%H:%M')\n    time_after = timedelta(minutes=212)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "15:12",
+     "key": "15:12",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"11:40\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=212)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "tim11",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "10:39",
+     "key": "10:39",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('08:20', '%H:%M')\n    time_after = timedelta(minutes=139)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "10:39",
+     "key": "10:39",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"08:20\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=139)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "tim12",
+   "family": "tim",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "01:08",
+     "key": "01:08",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('18:40', '%H:%M')\n    elapsed_time = timedelta(minutes=388)\n    end_time = start_time + elapsed_time\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "01:08",
+     "key": "01:08",
+     "program_right": true,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"18:40\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=388)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "tim14",
+   "family": "tim",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "10:53",
+     "key": "10:53",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('08:10', '%H:%M')\n    time_after = timedelta(minutes=163)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "10:53",
+     "key": "10:53",
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"08:10\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=163)\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "tim15",
+   "family": "tim",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "refused",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "from datetime import datetime, timedelta\n\ndef find_day():\n    today = datetime.today()\n    if today.weekday() == 6:  # Sunday is 6 in Python's datetime module\n        tomorrow = today + timedelta(days=1)\n    else:\n        tomorrow = today + timedelta(days=1)\n    \n    for _ in range(9):  # 10 days\n        tomorrow += timedelta(days=1)\n    \n    print(tomorrow.strftime(\"%A\"))  # prints the day of the week\n\nfind_day()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "Sunday",
+     "key": "sunday",
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "print(\"Monday\" if 10 % 7 == 1 else \"Sunday\")"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-21.json",
+   "task": "tim16",
+   "family": "tim",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "03:07",
+     "key": "03:07",
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\ndef calculate_time():\n    start_time = datetime.strptime('20:55', '%H:%M')\n    time_after = timedelta(minutes=372)\n    end_time = start_time + time_after\n    print(end_time.strftime('%H:%M'))\n\ncalculate_time()"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "03:07",
+     "key": "03:07",
+     "program_right": true,
+     "picked": 0,
+     "picked_right": true,
+     "code": "from datetime import datetime, timedelta\n\nstart_time = datetime.strptime(\"20:55\", \"%H:%M\")\nend_time = start_time + timedelta(minutes=372)\n\nprint(end_time.strftime(\"%H:%M\"))"
+    }
+   }
+  }
+ ]
+}

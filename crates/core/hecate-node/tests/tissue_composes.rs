@@ -2161,8 +2161,86 @@ async fn where_two_cells_do_not_agree_a_program_is_run_and_picks_between_them() 
         "{refused}"
     );
 
+    // A cell that writes its answer into a program checks nothing: it is refused, and the
+    // other cell is asked. Its program computes fifteen.
+    {
+        let b = cell_that_writes("12", "print(12)").await;
+        let c = cell_that_writes(
+            "15",
+            "```python
+print(3 * 5)
+```",
+        )
+        .await;
+        let python = a_python();
+        let seeds = [
+            format!("b=http://{},llama-3.2-3b", b.direccion),
+            format!("c=http://{},qwen2.5-3b", c.direccion),
+        ];
+        let nodo = arrancar(
+            "cell-a",
+            "model-a",
+            &[
+                "--tissue-classify",
+                "words",
+                "--tissue",
+                "reconcile",
+                "--role",
+                "specialist:creative",
+                "--ingress-seed",
+                &seeds[0],
+                "--ingress-seed",
+                &seeds[1],
+                "--tissue-compute",
+                &python,
+            ],
+            &[],
+        )
+        .await;
+        let (estado, second) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{second}");
+        assert_eq!(
+            second["tissue"]["composition"],
+            serde_json::json!("computed"),
+            "NOT ASKED OF THE OTHER: the first cell wrote no program that ran: {second}"
+        );
+        assert_eq!(second["text"], serde_json::json!("15"), "{second}");
+        assert_eq!(
+            second["tissue"]["computed"]["asked"],
+            serde_json::json!(2),
+            "{second}"
+        );
+        // Asked again, the cell whose program came to something is asked first, and alone.
+        let (_, again) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many, then?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(
+            again["tissue"]["computed"]["asked"],
+            serde_json::json!(1),
+            "NOT LEARNT: the cell whose program was refused was asked first again: {again}"
+        );
+        let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+        assert_eq!(
+            informe["tissue"]["composition"]["programs"]
+                .as_array()
+                .map(Vec::len),
+            Some(2),
+            "{informe}"
+        );
+    }
+
     // And one that prints what neither cell said changes nothing.
-    let (neither, _nodo, _b, _c) = start("print(99)", true).await;
+    let (neither, _nodo, _b, _c) = start("print(9 * 11)", true).await;
     assert_eq!(
         neither["tissue"]["composition"],
         serde_json::json!("chosen"),

@@ -1417,9 +1417,12 @@ pub fn program_prompt(question: &str) -> String {
         .strip_suffix(WORK_IT_OUT.trim())
         .unwrap_or(question)
         .trim();
+    // The instruction comes after the question. Put before it, with "prints only the final
+    // answer", one of the two general cells answered the question and wrote no program on
+    // 43 tasks of 44 (report, 23.41): the last thing a small model reads is what it does.
     format!(
-        "Write a Python program that computes the answer to this question and prints only the \
-         final answer. Use only the standard library. Do not explain anything.\n\nQuestion: {asked}"
+        "Question: {asked}\n\nDo not answer the question. Write a Python program that computes \
+         the answer and prints it. Reply with the program only, in a ```python block."
     )
 }
 

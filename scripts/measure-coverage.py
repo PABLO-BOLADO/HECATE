@@ -125,6 +125,9 @@ def how(reply: dict[str, Any]) -> dict[str, Any]:
         ],
         # How each began, which is the whole of a short one.
         "answers": tissue.get("answers"),
+        # What came of a program, where one was asked for: who wrote it, what it printed,
+        # which answer that is, or why nothing came of it.
+        "computed": tissue.get("computed"),
     }
 
 

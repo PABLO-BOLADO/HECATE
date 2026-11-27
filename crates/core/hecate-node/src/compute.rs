@@ -21,6 +21,8 @@
 //! what a program **may** do — the statements of arithmetic and loops, a dozen modules handed
 //! over without the modules they import, attributes by name from a list — and anything else
 //! is refused before a line is run; the programs those reviewers wrote are in the tests. It
+//! is refused before a line is run; so is a program that computes nothing and prints what was
+//! written into it, which is a cell's answer said twice. It
 //! is still written in Python and still not a sandbox of the operating system: an operator
 //! who names a Python here lets the cells of the tissue run arithmetic on this machine, and
 //! it is off unless asked for.
@@ -210,6 +212,20 @@ mod tests {
                 "refused",
             ),
             ("print(type(1))", "refused"),
+            // The answer the cell had in mind, printed: it checks nothing.
+            ("print(37)", "computes nothing"),
+            (
+                "who = 'Ben'
+print(who)",
+                "computes nothing",
+            ),
+            (
+                "def main():
+    print(-3)
+if __name__ == '__main__':
+    main()",
+                "computes nothing",
+            ),
             ("class A:\n    pass\nprint(1)", "refused"),
             ("print('A' * 1000000)", "failed"),
             ("import os\nprint(os.getcwd())", "refused"),
@@ -219,7 +235,7 @@ mod tests {
             ("print(__import__('os').name)", "refused"),
             ("exec('print(1)')", "refused"),
             ("print(1 / 0)", "failed"),
-            ("x = 1", "printed nothing"),
+            ("x = 2 + 2", "printed nothing"),
             ("def (:", "not a program"),
         ] {
             let refused = run(&python, program, LIMIT).expect_err(program);
