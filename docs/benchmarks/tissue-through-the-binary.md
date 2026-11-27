@@ -4408,3 +4408,29 @@ computed, which most questions people ask are not; on those a program has nothin
 and the tissue is where 23.38 left it, level with its best cell and following it. The count
 of whose programs come to something is not written to the node's file. Asking two cells and
 taking an answer only when both programs agree (51 of 51 in the trial) is not built.
+
+### 23.43 A second bank for the program, with the binary as released: written before it is asked
+
+23.42 says "above its best cell, on one bank", and that a second bank never asked is owed
+before the last three words are dropped. This is that bank, and nothing is changed for it.
+
+**What is run.** Bank 25, never asked (`examples/bank-verifiable-test-25.json`, seed
+20270225, the first 20 of each family, 160 tasks). The binary is **4.15.0 as released**
+(the one that refuses `format`, which 23.42 did not measure). Nine cells, the clock out,
+each run started from nothing and taught the same: without the option, and with
+`--tissue-compute`.
+
+**What is predicted, and what refutes it.**
+
+1. **It does not lose**: no fewer right than without it less two.
+2. **It gains six tasks or more of 160.** Bank 24 gave sixteen; under six here and the
+   sixteen were a bank's.
+3. **Ten answers or more are taken by a program, and four in five of them are right.**
+4. **The tissue with the option is not below its best cell alone**: no fewer than it less
+   two. Whether it is **above** is reported with the count each way. Two banks on the same
+   side are not a proof either, and it will be said as two banks.
+5. **Reported**: what came of every program, by family, generations a task.
+
+**What happens with it.** If 1 to 3 hold a second time, the option is what the report says
+it is and the holder has two banks to decide with. If they do not, 23.42 is amended to say
+so in its first line.
