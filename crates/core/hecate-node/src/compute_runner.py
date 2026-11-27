@@ -45,8 +45,11 @@ BUILTINS = {
     "str", "sum", "tuple", "zip", "complex", "ValueError", "ZeroDivisionError",
 }  # fmt: skip
 ATTRIBUTES = {
-    # texts
-    "capitalize", "casefold", "center", "count", "endswith", "find", "format", "index", "isalnum",
+    # texts. Not `format`: a text put together while the program runs reads attributes of what
+    # it is given, private ones too, and no reading of the program beforehand sees it (an
+    # outside reviewer printed the runner's own `open` that way). An f-string does the same
+    # work and is read with the rest of the program.
+    "capitalize", "casefold", "center", "count", "endswith", "find", "index", "isalnum",
     "isalpha", "isdigit", "islower", "isnumeric", "isspace", "isupper", "join", "ljust", "lower",
     "lstrip", "partition", "replace", "rfind", "rindex", "rjust", "rpartition", "rsplit", "rstrip",
     "split", "splitlines", "startswith", "strip", "swapcase", "title", "upper", "zfill",

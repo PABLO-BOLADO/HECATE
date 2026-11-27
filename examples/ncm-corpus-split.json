@@ -3,14 +3,14 @@
   "test_congelado": true,
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
-    "train": 999,
+    "train": 1000,
     "validacion": 108,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "f3747c30f189dab6fe67dddd1920193013b88a4f4450825b60735eadb76e3a39",
+      "sha256": "23e895f562e3af4b1c2c6ef557d52a8f92738473e7f89ec795a7dbb5a54114cc",
       "cubo": 21
     },
     {
@@ -1269,8 +1269,13 @@
       "cubo": 58
     },
     {
+      "ruta": "docs/adr/0290-release-decision-v104-a-minor-for-a-program-run-where-two-cells-do-not-agree.md",
+      "sha256": "d370b7a0521303b1f3501a5a64088e121620e58819d95b6b63ecf5fb914d8dc0",
+      "cubo": 67
+    },
+    {
       "ruta": "docs/adr/README.md",
-      "sha256": "cebe32c986996a20f32a9bf5f6dbd95ffdfa186a39f43c6ace71fa1efe06e403",
+      "sha256": "a36006dc0f2df05115ed22b796de780ff2bf2129b1e079583b41fe5972a7ab93",
       "cubo": 0
     },
     {
@@ -2485,7 +2490,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "ca08079d9d2bc68d4d814a2f1c6a5af588b1e2cd93dec04ccd42dffd515a35c6",
+      "sha256": "3333e79659b51d84a7a37eaf55adba030c0c123df0a232968f327f34555f5119",
       "cubo": 76
     },
     {
@@ -4995,7 +5000,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "3524b3ff66d3928672bca442f4ca97f96a16308985a9442398b9c9c45b995e54",
+      "sha256": "ae034c1fe124b3df04737612cd79d90df01210683a3e5cf5821978843e3cbbaf",
       "cubo": 28
     },
     {
@@ -5532,7 +5537,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "4feb41b41d6b89ffef9c2091405db97f572be303b4c68908d9173759f5824109",
+      "sha256": "dacae708e13730c9391a300b81316ba368b182b8dd2a13c634a11c7bb70fda1c",
       "cubo": 89
     },
     {

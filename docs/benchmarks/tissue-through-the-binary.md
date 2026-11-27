@@ -2686,8 +2686,8 @@ that is the one thing the laptop cannot give itself.
   The fifth arrangement of 23.17 — the nine without the first general cell and no board — is
   already known on another bank and is run on this one only if the day is long enough; without
   it, prediction 2 is read against 23.17 and said to be so.
-- **The binary**: 4.14.0 on both machines (it was 4.10.1 when this was written; amended below,
-  four times),
+- **The binary**: 4.15.0 on both machines (it was 4.10.1 when this was written; amended below,
+  five times),
   the laptop's built here and the board's by `scripts/build-aarch64.sh` from the same commit.
 
 **What is predicted, and what refutes it.**
@@ -2783,6 +2783,14 @@ between the two. What the day is read with, besides what is written above:
   compared on the same tasks of each arrangement, and that comparison is the one the vision
   asks for.
 - Each arrangement keeps which binary answered, by its version and its digest.
+
+**Amended a fifth time on 2026-11-27, before the board is there and with its bank still not
+asked.** The binary of the day is 4.15.0, and the control by hand is 4.15.0 built with the
+constant at two. Nothing that decides how long a round is held was changed between 4.14.0
+and it. 4.15.0 can run a program where two cells do not agree (`--tissue-compute`, 23.40 to
+23.42); **the day is run without that option**, as every arrangement written above is,
+unless the holder says otherwise before the bank is asked: it is his decision whether a
+node runs what a model wrote, and a day that answers two questions is not given a third.
 
 ### 23.19 A second look that ends in a verdict, tried on answers already seen: not built
 
@@ -4314,3 +4322,89 @@ holds. If 3 fails a second time the option is taken out of the node.
 computed, nothing about safety. And one thing more, learnt here: a replay with one cell
 says nothing of what the product does with another; the count of who writes programs that
 come to something is kept while the node runs and is not yet written to its memory.
+
+### 23.42 The program, mended, through the binary: sixteen tasks of 160, and the tissue above its best cell on one bank
+
+Run on 2026-11-27 as 23.41 says: bank 24, 160 tasks never asked, nine cells, each run
+started from nothing and taught the same, the same binary every time. All nine cells
+started every time. The stored runs are
+`examples/tissue-runs/nine-cells-bank-24-{plain,computes,computes-product-wait}.json`; what
+came of every program is in them, a task.
+
+| bank 24, 160 tasks | the tissue | its best cell alone | one of its cells | generations a task | seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| without the option, clock out | 115 | 127 | 140 | 3.04 | 1 508 |
+| **with it**, clock out | **131** | 127 | 142 | 3.51 | 1 668 |
+| with it, the product's wait | 131 | 128 | 143 | 3.49 | 1 712 |
+
+**Against what was written in 23.41.**
+
+1. *It does not lose.* 131 for 115. No task was right only without it; sixteen were right
+   only with it. **Holds.**
+2. *It gains six tasks or more.* **Sixteen. It is a gain**, the first one of anything built
+   for where two cells do not agree.
+3. *The answers taken by a program are right four times in five, and there are ten or
+   more.* **24 taken, 23 right**, with the clock out and with the product's wait alike.
+   Holds. The one wrong is a task of ordering.
+4. *The tissue against its best cell.* 131 for 127 with the clock out: right on **13** tasks
+   its best cell got wrong, wrong on **9** it got right. Without the option the same counts
+   were 11 and 23. With the product's wait 131 for 128, 12 and 9. **Above, by four and by
+   three tasks of 160, on one bank.** That is not a difference a single bank establishes,
+   and it is not said to be one: it is the first run in which the count is on that side.
+5. *Reported.* With the clock out a program was asked for on 47 tasks:
+
+| what came of it | tasks |
+| --- | ---: |
+| it ran and pointed to one answer, which was taken | 24 |
+| it ran, and what it printed was none of the answers | 16 |
+| refused | 4 |
+| failed | 2 |
+| not a program | 1 |
+
+   A second cell was asked on 25 of the 47 (23 with the product's wait): the cell with the
+   best record of answers goes first while nothing has been seen, and its programs are the
+   ones that more often compute nothing. By family, the answers taken: time 12, strings 5,
+   number theory 3, code 2, ordering 2 (one wrong); sequences none. Time is where the
+   tissue without the option is worst against its own cells — 4 of 20 where its best cell
+   alone has 13 — and where the program does most: 15 of 20. Half a generation more a
+   task; the median task takes 7.9 s for 7.6 s and the slowest tenth 20 s for 17 s.
+
+**Kept**, as written, and it stays **off unless the node is given a Python**.
+
+**What the vision's points say of it.** Where it acts, the answer the tissue gives is not a
+cell's first answer put above another's by a count: one cell answered in words, another
+wrote a program, the node ran it, and what came out picked. Twenty-three right of
+twenty-four against a best cell that had got most of those wrong is something no cell did
+alone (14), with a kind of cell that is not a language model (9), paid for only where the
+cells did not agree (12). It is the first of the interstice seen through the binary, **on
+questions whose answer can be computed**. The 16 tasks where a program ran and printed none
+of the answers, and the families where it decides nothing, are where it ends.
+
+**A second review of the runner, after the run.** Two outside models were each asked again
+to get out of it. One answered: it found no program that read or wrote a file, started a
+process or got hold of something it could call, and it found one that **printed** the
+runner's own `open` — a private name spelt while the program ran and given to
+`str.format`, which reads attributes of what it is handed. `format` is taken off the list
+of attributes (none of the 314 programs of the trial of 23.41 used it; an f-string does
+the same and is read with the rest of the program) and its program is a test. The other
+returned nothing four times. What the review says and is **not** mended:
+
+- On Windows the program's memory is not limited; the node's clock, five seconds, is all.
+- A process started by the program would not be stopped with it. No program that starts
+  one was found.
+- `print(37 + 0)` passes the rule against programs that compute nothing: the rule stops
+  what a cell usually writes when it already has an answer in mind, and proves nothing.
+- Without a sandbox of the operating system it is a filter written in good faith, not a
+  containment. An operator who turns it on lets what a model wrote run with the node's own
+  rights, on questions from anybody who can reach the node.
+
+**What is released is therefore not, byte for byte, what was measured**: the difference is
+`format` refused.
+
+**What this does not show.** One machine. One bank after the wording was changed, and the
+wording was changed because the first try failed (23.41): a second bank never asked is owed
+before "above its best cell" is said without "on one bank". Banks whose answers can be
+computed, which most questions people ask are not; on those a program has nothing to say
+and the tissue is where 23.38 left it, level with its best cell and following it. The count
+of whose programs come to something is not written to the node's file. Asking two cells and
+taking an answer only when both programs agree (51 of 51 in the trial) is not built.

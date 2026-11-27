@@ -212,6 +212,13 @@ mod tests {
                 "refused",
             ),
             ("print(type(1))", "refused"),
+            // What a reviewer wrote to get out of the second: a private name spelt at run time.
+            (
+                "u = '_' * 2
+s = '{0.' + u + 'globals' + u + '[builtins].open}'
+print(s.format(print))",
+                "refused",
+            ),
             // The answer the cell had in mind, printed: it checks nothing.
             ("print(37)", "computes nothing"),
             (

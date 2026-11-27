@@ -9,6 +9,56 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.15.0] - 2026-11-27
+
+Release decision: [ADR 0290](docs/adr/0290-release-decision-v104-a-minor-for-a-program-run-where-two-cells-do-not-agree.md).
+
+### A program is run where two cells do not agree (`--tissue-compute <python>`, off unless given)
+
+Where two cells give different answers and a second look does not bring them together, a
+cell is asked for a Python program for the question — it is shown the question, not the
+answers — this node runs it, and if what it prints is one and only one of the answers the
+cells gave, that answer is the tissue's (`composition: computed`; the reply says who wrote
+it, what it printed and which answer that is, or why nothing came of it). Anything else
+changes nothing. Who is asked is learnt: the node counts, a cell, the programs that ran and
+came to one of the answers (`/health` → `tissue.composition.programs`), and a second cell
+is asked when the first gave nothing that ran.
+
+On a bank never asked, the clock out, the same binary (report, 23.42): **131 right of 160
+for 115 without it**; 24 answers taken by a program, 23 right; the tissue above its best
+cell alone, 131 for 127 (131 for 128 with the product's wait) — **on one bank, of questions
+whose answer can be computed**. Half a generation more a task.
+
+The first try failed and is published (23.40, 23.41): 123 for 125, one task decided of 44,
+because the cell the node asked was not the cell the trial had tried and answered the
+question instead of writing a program.
+
+**It runs code a model wrote.** The runner is a list of what a program may do — arithmetic
+and loops, eleven modules handed over without what they import, attributes by name — after
+two outside reviewers each got out of a list of what it may not; a program that computes
+nothing is refused. It is not a sandbox of the operating system: on Windows memory is not
+limited, and what is left open is written in 23.42. Whether it is on is the operator's
+decision, and nothing turns it on by default.
+
+### A tissue that has been in use against one just started
+
+With what it remembers of who comes over to whom, 4.14.0 was right on 122 tasks of a bank
+never asked for 110 just started — level with its best cell (123), by following it (report,
+23.38).
+
+### Tried and taken out
+
+A second look in which each cell is shown its own answer as its own and asked to keep it
+unless it finds the wrong step: six tasks worse of 160 (23.39). Not in this release.
+
+### Smaller things
+
+- The duels of a request that carries its answer are counted once that answer is decided,
+  not before: the reference could be read by the count that decides.
+- `scripts/build-verifiable-bank.py --more-words`: the tasks about a word had run out after
+  twenty banks. Older banks are built as they were.
+- `scripts/measure-coverage.py` keeps, a task, what came of a program.
+
 ## [4.14.0] - 2026-11-26
 
 Release decision: [ADR 0289](docs/adr/0289-release-decision-v104-a-minor-for-a-best-cell-not-held-for-one-answer-and-a-cell-that-comes-over.md).

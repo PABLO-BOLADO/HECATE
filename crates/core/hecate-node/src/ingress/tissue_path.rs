@@ -3789,7 +3789,8 @@ mod tests {
         assert_eq!(published["synthesized"], json!(0));
         assert_eq!(published["released"], json!(0));
         assert_eq!(published["not_held_for_the_late"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(19));
+        assert_eq!(published["computed"], json!(0));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(20));
     }
 
     #[test]
