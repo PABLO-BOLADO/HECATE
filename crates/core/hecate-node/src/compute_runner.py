@@ -1,4 +1,6 @@
-# Runs a program a cell wrote, if the program only computes. Read from standard input.
+"""Runs a program a cell wrote, if the program only computes. Read from standard input."""
+
+#
 #
 # It is not a sandbox of the operating system and does not claim to be one. It was first a
 # list of what a program may not do, and two outside reviewers each wrote, in a few lines, a
@@ -86,7 +88,8 @@ ATTRIBUTES = {
 NODES = (
     ast.Module, ast.Expr, ast.Assign, ast.AugAssign, ast.AnnAssign, ast.For, ast.While, ast.If,
     ast.Break, ast.Continue, ast.Pass, ast.FunctionDef, ast.Return, ast.Lambda, ast.arguments,
-    ast.arg, ast.keyword, ast.Import, ast.ImportFrom, ast.alias, ast.BoolOp, ast.BinOp, ast.UnaryOp, ast.IfExp,
+    ast.arg, ast.keyword, ast.Import, ast.ImportFrom, ast.alias, ast.BoolOp, ast.BinOp,
+    ast.UnaryOp, ast.IfExp,
     ast.Dict, ast.Set, ast.List, ast.Tuple, ast.ListComp, ast.SetComp, ast.DictComp,
     ast.GeneratorExp, ast.comprehension, ast.Compare, ast.Call, ast.JoinedStr, ast.FormattedValue,
     ast.Constant, ast.Attribute, ast.Subscript, ast.Slice, ast.Starred, ast.Name, ast.Load,
@@ -135,7 +138,7 @@ def refused(tree, known):
                 return "from " + str(node.module)
             for alias in node.names:
                 if alias.name not in ATTRIBUTES or (alias.asname or "").startswith("_"):
-                    return "from %s import %s" % (node.module, alias.name)
+                    return f"from {node.module} import {alias.name}"
         elif isinstance(node, ast.Attribute):
             if node.attr not in ATTRIBUTES:
                 return "." + node.attr
@@ -202,11 +205,11 @@ def main():
     try:
         tree = ast.parse(source)
     except (SyntaxError, ValueError, RecursionError, MemoryError) as error:
-        sys.stderr.write("not a program: %s\n" % type(error).__name__)
+        sys.stderr.write(f"not a program: {type(error).__name__}\n")
         return 3
     why = refused(tree, BUILTINS | {"print"})
     if why is not None:
-        sys.stderr.write("refused: %s\n" % why)
+        sys.stderr.write(f"refused: {why}\n")
         return 4
     try:
         import resource
@@ -214,7 +217,8 @@ def main():
         resource.setrlimit(resource.RLIMIT_AS, (MEMORY_AT_MOST, MEMORY_AT_MOST))
         resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
     except Exception:  # noqa: BLE001,S110
-        pass  # A system that does not let a process limit itself: the node's clock is what stops it.
+        # A system that does not let a process limit itself: the node's clock stops it.
+        pass
 
     printed = [0]
     real_print = print
@@ -241,7 +245,7 @@ def main():
     try:
         exec(compile(tree, "<program>", "exec"), scope)  # noqa: S102
     except BaseException as error:  # noqa: BLE001
-        sys.stderr.write("failed: %s\n" % type(error).__name__)
+        sys.stderr.write(f"failed: {type(error).__name__}\n")
         return 5
     return 0
 

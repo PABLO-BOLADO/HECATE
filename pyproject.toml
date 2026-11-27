@@ -165,6 +165,11 @@ ignore = [
 # (S311): the bank has to come out the same from the same seed.
 "scripts/build-verifiable-bank.py" = ["E501", "S311"]
 "scripts/measure-cells.py" = ["E501"]
+# The runner of programs is handed to a bare interpreter as one text (`python -I -S -c`): it
+# imports nothing it can do without, so no `typing`; the one function that reads a program is
+# one list of refusals read top to bottom; `resource` exists on Unix only and is imported where
+# it is tried; and the hook that stands in for `__import__` has to take its arguments by name.
+"crates/core/hecate-node/src/compute_runner.py" = ["ANN", "PLR0911", "PLR0912", "PLC0415", "A002"]
 # One function starts the engines and the nodes, asks every task and tears everything down: the
 # teardown has to see every process the function started, whatever fails in between.
 "scripts/measure-tissue.py" = ["PLR0912", "PLR0915", "PERF203"]
