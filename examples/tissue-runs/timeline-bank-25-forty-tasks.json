@@ -1,0 +1,5142 @@
+{
+ "_what": "Forty tasks of bank 25 (five a family) through the tissue's door, one at a time, with tissue.timeline_ms: where each request's time went. Asked in the direct form, without a reference; right/wrong here is not comparable with the runs of 160.",
+ "runs": {
+  "untaught, wait floor 10 s": [
+   {
+    "task": "ari01",
+    "right": false,
+    "wall_ms": 13304.9,
+    "latency_ms": 13289.1561,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.08
+     ],
+     [
+      "cells_answered",
+      10005.59
+     ],
+     [
+      "asked_again",
+      10005.62
+     ],
+     [
+      "examined",
+      10005.62
+     ],
+     [
+      "judged",
+      10005.62
+     ],
+     [
+      "settled",
+      13289.12
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "reply_bytes": 2356
+   },
+   {
+    "task": "ari02",
+    "right": false,
+    "wall_ms": 13412.3,
+    "latency_ms": 13388.512999999999,
+    "composition": "reconciled",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      10006.7
+     ],
+     [
+      "asked_again",
+      10006.72
+     ],
+     [
+      "examined",
+      10006.73
+     ],
+     [
+      "judged",
+      10006.73
+     ],
+     [
+      "settled",
+      13388.48
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "reply_bytes": 2371
+   },
+   {
+    "task": "ari03",
+    "right": false,
+    "wall_ms": 11753.0,
+    "latency_ms": 11733.0875,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.25
+     ],
+     [
+      "cells_answered",
+      10016.83
+     ],
+     [
+      "asked_again",
+      10016.86
+     ],
+     [
+      "examined",
+      10016.86
+     ],
+     [
+      "judged",
+      10016.87
+     ],
+     [
+      "settled",
+      11733.06
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 2344
+   },
+   {
+    "task": "ari04",
+    "right": true,
+    "wall_ms": 17914.5,
+    "latency_ms": 17913.323800000002,
+    "composition": "reconciled",
+    "generations": 8,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.15
+     ],
+     [
+      "cells_answered",
+      7904.28
+     ],
+     [
+      "asked_again",
+      7904.34
+     ],
+     [
+      "examined",
+      7904.34
+     ],
+     [
+      "judged",
+      7904.36
+     ],
+     [
+      "settled",
+      17913.29
+     ]
+    ],
+    "tokens_paid": 91.0,
+    "tokens": 45,
+    "reply_bytes": 2952
+   },
+   {
+    "task": "ari05",
+    "right": false,
+    "wall_ms": 17304.6,
+    "latency_ms": 17303.5173,
+    "composition": "reconciled",
+    "generations": 8,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.08
+     ],
+     [
+      "cells_answered",
+      7302.19
+     ],
+     [
+      "asked_again",
+      7302.22
+     ],
+     [
+      "examined",
+      7302.22
+     ],
+     [
+      "judged",
+      7302.22
+     ],
+     [
+      "settled",
+      17303.45
+     ]
+    ],
+    "tokens_paid": 23.0,
+    "tokens": 4,
+    "reply_bytes": 2564
+   },
+   {
+    "task": "wor01",
+    "right": false,
+    "wall_ms": 20022.0,
+    "latency_ms": 20006.7901,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      10003.42
+     ],
+     [
+      "asked_again",
+      10003.47
+     ],
+     [
+      "examined",
+      10003.48
+     ],
+     [
+      "judged",
+      10003.49
+     ],
+     [
+      "settled",
+      20006.75
+     ]
+    ],
+    "tokens_paid": 62.0,
+    "tokens": 56,
+    "reply_bytes": 2595
+   },
+   {
+    "task": "wor02",
+    "right": false,
+    "wall_ms": 20028.7,
+    "latency_ms": 20013.671899999998,
+    "composition": "chosen",
+    "generations": 9,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.14
+     ],
+     [
+      "cells_answered",
+      10002.58
+     ],
+     [
+      "asked_again",
+      10002.6
+     ],
+     [
+      "examined",
+      10002.61
+     ],
+     [
+      "judged",
+      10002.61
+     ],
+     [
+      "settled",
+      20013.62
+     ]
+    ],
+    "tokens_paid": 14.0,
+    "tokens": 2,
+    "reply_bytes": 2474
+   },
+   {
+    "task": "wor03",
+    "right": true,
+    "wall_ms": 20020.5,
+    "latency_ms": 20018.9527,
+    "composition": "reconciled",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.18
+     ],
+     [
+      "cells_answered",
+      10006.63
+     ],
+     [
+      "asked_again",
+      10006.67
+     ],
+     [
+      "examined",
+      10006.68
+     ],
+     [
+      "judged",
+      10006.68
+     ],
+     [
+      "settled",
+      20018.92
+     ]
+    ],
+    "tokens_paid": 62.0,
+    "tokens": 3,
+    "reply_bytes": 2483
+   },
+   {
+    "task": "wor04",
+    "right": false,
+    "wall_ms": 20028.5,
+    "latency_ms": 20026.822500000002,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      10010.61
+     ],
+     [
+      "asked_again",
+      10010.65
+     ],
+     [
+      "examined",
+      10010.65
+     ],
+     [
+      "judged",
+      10010.66
+     ],
+     [
+      "settled",
+      20026.75
+     ]
+    ],
+    "tokens_paid": 16.0,
+    "tokens": 10,
+    "reply_bytes": 2333
+   },
+   {
+    "task": "wor05",
+    "right": true,
+    "wall_ms": 16313.7,
+    "latency_ms": 16312.3746,
+    "composition": "reconciled",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.1
+     ],
+     [
+      "cells_answered",
+      10010.83
+     ],
+     [
+      "asked_again",
+      10010.86
+     ],
+     [
+      "examined",
+      10010.86
+     ],
+     [
+      "judged",
+      10010.86
+     ],
+     [
+      "settled",
+      16312.34
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 2363
+   },
+   {
+    "task": "seq01",
+    "right": true,
+    "wall_ms": 1106.1,
+    "latency_ms": 1089.2989,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      1089.25
+     ],
+     [
+      "asked_again",
+      1089.26
+     ],
+     [
+      "examined",
+      1089.26
+     ],
+     [
+      "judged",
+      1089.27
+     ],
+     [
+      "settled",
+      1089.28
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 2,
+    "reply_bytes": 1985
+   },
+   {
+    "task": "seq02",
+    "right": true,
+    "wall_ms": 815.1,
+    "latency_ms": 813.6356000000001,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.1
+     ],
+     [
+      "cells_answered",
+      813.59
+     ],
+     [
+      "asked_again",
+      813.6
+     ],
+     [
+      "examined",
+      813.6
+     ],
+     [
+      "judged",
+      813.6
+     ],
+     [
+      "settled",
+      813.62
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 2,
+    "reply_bytes": 1984
+   },
+   {
+    "task": "seq03",
+    "right": true,
+    "wall_ms": 1030.7,
+    "latency_ms": 1029.0408,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.08
+     ],
+     [
+      "cells_answered",
+      1028.99
+     ],
+     [
+      "asked_again",
+      1029.01
+     ],
+     [
+      "examined",
+      1029.01
+     ],
+     [
+      "judged",
+      1029.01
+     ],
+     [
+      "settled",
+      1029.02
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 2,
+    "reply_bytes": 1985
+   },
+   {
+    "task": "seq04",
+    "right": true,
+    "wall_ms": 1223.4,
+    "latency_ms": 1221.8924,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      1221.84
+     ],
+     [
+      "asked_again",
+      1221.86
+     ],
+     [
+      "examined",
+      1221.86
+     ],
+     [
+      "judged",
+      1221.86
+     ],
+     [
+      "settled",
+      1221.87
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 2,
+    "reply_bytes": 1985
+   },
+   {
+    "task": "seq05",
+    "right": false,
+    "wall_ms": 11088.1,
+    "latency_ms": 11086.2976,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.08
+     ],
+     [
+      "cells_answered",
+      1081.6
+     ],
+     [
+      "asked_again",
+      1081.62
+     ],
+     [
+      "examined",
+      1081.62
+     ],
+     [
+      "judged",
+      1081.62
+     ],
+     [
+      "settled",
+      11086.25
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 2229
+   },
+   {
+    "task": "num01",
+    "right": false,
+    "wall_ms": 1826.1,
+    "latency_ms": 1823.864,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.26
+     ],
+     [
+      "cells_answered",
+      1823.8
+     ],
+     [
+      "asked_again",
+      1823.82
+     ],
+     [
+      "examined",
+      1823.82
+     ],
+     [
+      "judged",
+      1823.82
+     ],
+     [
+      "settled",
+      1823.84
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 2,
+    "reply_bytes": 1972
+   },
+   {
+    "task": "num02",
+    "right": true,
+    "wall_ms": 1337.5,
+    "latency_ms": 1336.0696,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      1336.01
+     ],
+     [
+      "asked_again",
+      1336.03
+     ],
+     [
+      "examined",
+      1336.03
+     ],
+     [
+      "judged",
+      1336.03
+     ],
+     [
+      "settled",
+      1336.05
+     ]
+    ],
+    "tokens_paid": 7.0,
+    "tokens": 2,
+    "reply_bytes": 1986
+   },
+   {
+    "task": "num03",
+    "right": false,
+    "wall_ms": 1694.4,
+    "latency_ms": 1692.5954000000002,
+    "composition": "majority",
+    "generations": 5,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      1692.54
+     ],
+     [
+      "asked_again",
+      1692.56
+     ],
+     [
+      "examined",
+      1692.56
+     ],
+     [
+      "judged",
+      1692.56
+     ],
+     [
+      "settled",
+      1692.58
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 2,
+    "reply_bytes": 2086
+   },
+   {
+    "task": "num04",
+    "right": false,
+    "wall_ms": 1140.4,
+    "latency_ms": 1138.8471,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.1
+     ],
+     [
+      "cells_answered",
+      1138.8
+     ],
+     [
+      "asked_again",
+      1138.81
+     ],
+     [
+      "examined",
+      1138.81
+     ],
+     [
+      "judged",
+      1138.82
+     ],
+     [
+      "settled",
+      1138.83
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 1964
+   },
+   {
+    "task": "num05",
+    "right": true,
+    "wall_ms": 5432.9,
+    "latency_ms": 5431.4978,
+    "composition": "reconciled",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.1
+     ],
+     [
+      "cells_answered",
+      1349.15
+     ],
+     [
+      "asked_again",
+      1349.17
+     ],
+     [
+      "examined",
+      1349.17
+     ],
+     [
+      "judged",
+      1349.17
+     ],
+     [
+      "settled",
+      5431.46
+     ]
+    ],
+    "tokens_paid": 21.0,
+    "tokens": 3,
+    "reply_bytes": 2377
+   },
+   {
+    "task": "str01",
+    "right": false,
+    "wall_ms": 1268.8,
+    "latency_ms": 1267.1131,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      1267.06
+     ],
+     [
+      "asked_again",
+      1267.08
+     ],
+     [
+      "examined",
+      1267.08
+     ],
+     [
+      "judged",
+      1267.08
+     ],
+     [
+      "settled",
+      1267.1
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "reply_bytes": 1968
+   },
+   {
+    "task": "str02",
+    "right": false,
+    "wall_ms": 5957.9,
+    "latency_ms": 5956.4469,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      1605.88
+     ],
+     [
+      "asked_again",
+      1605.9
+     ],
+     [
+      "examined",
+      1605.9
+     ],
+     [
+      "judged",
+      1605.91
+     ],
+     [
+      "settled",
+      5956.41
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 2335
+   },
+   {
+    "task": "str03",
+    "right": true,
+    "wall_ms": 5348.4,
+    "latency_ms": 5347.1874,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.16
+     ],
+     [
+      "cells_answered",
+      2036.73
+     ],
+     [
+      "asked_again",
+      2036.76
+     ],
+     [
+      "examined",
+      2036.76
+     ],
+     [
+      "judged",
+      2036.76
+     ],
+     [
+      "settled",
+      5347.16
+     ]
+    ],
+    "tokens_paid": 12.0,
+    "tokens": 4,
+    "reply_bytes": 2424
+   },
+   {
+    "task": "str04",
+    "right": false,
+    "wall_ms": 725.2,
+    "latency_ms": 705.1283000000001,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      705.07
+     ],
+     [
+      "asked_again",
+      705.09
+     ],
+     [
+      "examined",
+      705.09
+     ],
+     [
+      "judged",
+      705.1
+     ],
+     [
+      "settled",
+      705.11
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "reply_bytes": 1971
+   },
+   {
+    "task": "str05",
+    "right": false,
+    "wall_ms": 974.3,
+    "latency_ms": 973.1048,
+    "composition": "unanimous",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      973.05
+     ],
+     [
+      "asked_again",
+      973.07
+     ],
+     [
+      "examined",
+      973.07
+     ],
+     [
+      "judged",
+      973.07
+     ],
+     [
+      "settled",
+      973.09
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "reply_bytes": 1955
+   },
+   {
+    "task": "ord01",
+    "right": true,
+    "wall_ms": 1158.5,
+    "latency_ms": 1157.1583,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      1157.11
+     ],
+     [
+      "asked_again",
+      1157.12
+     ],
+     [
+      "examined",
+      1157.12
+     ],
+     [
+      "judged",
+      1157.12
+     ],
+     [
+      "settled",
+      1157.14
+     ]
+    ],
+    "tokens_paid": 9.0,
+    "tokens": 3,
+    "reply_bytes": 1981
+   },
+   {
+    "task": "ord02",
+    "right": false,
+    "wall_ms": 1173.0,
+    "latency_ms": 1171.6998999999998,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      1171.65
+     ],
+     [
+      "asked_again",
+      1171.66
+     ],
+     [
+      "examined",
+      1171.67
+     ],
+     [
+      "judged",
+      1171.67
+     ],
+     [
+      "settled",
+      1171.68
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "reply_bytes": 1984
+   },
+   {
+    "task": "ord03",
+    "right": false,
+    "wall_ms": 1162.0,
+    "latency_ms": 1160.7638,
+    "composition": "unanimous",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      1160.71
+     ],
+     [
+      "asked_again",
+      1160.73
+     ],
+     [
+      "examined",
+      1160.73
+     ],
+     [
+      "judged",
+      1160.73
+     ],
+     [
+      "settled",
+      1160.75
+     ]
+    ],
+    "tokens_paid": 9.0,
+    "tokens": 3,
+    "reply_bytes": 1970
+   },
+   {
+    "task": "ord04",
+    "right": true,
+    "wall_ms": 1309.7,
+    "latency_ms": 1308.3995,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      1308.35
+     ],
+     [
+      "asked_again",
+      1308.36
+     ],
+     [
+      "examined",
+      1308.36
+     ],
+     [
+      "judged",
+      1308.37
+     ],
+     [
+      "settled",
+      1308.38
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 1979
+   },
+   {
+    "task": "ord05",
+    "right": false,
+    "wall_ms": 13629.2,
+    "latency_ms": 13627.8807,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      10008.05
+     ],
+     [
+      "asked_again",
+      10008.1
+     ],
+     [
+      "examined",
+      10008.1
+     ],
+     [
+      "judged",
+      10008.11
+     ],
+     [
+      "settled",
+      13627.84
+     ]
+    ],
+    "tokens_paid": 9.0,
+    "tokens": 3,
+    "reply_bytes": 2352
+   },
+   {
+    "task": "cod01",
+    "right": false,
+    "wall_ms": 11925.0,
+    "latency_ms": 11911.7502,
+    "composition": "chosen",
+    "generations": 9,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.15
+     ],
+     [
+      "cells_answered",
+      1909.66
+     ],
+     [
+      "asked_again",
+      1909.68
+     ],
+     [
+      "examined",
+      1909.68
+     ],
+     [
+      "judged",
+      1909.69
+     ],
+     [
+      "settled",
+      11911.69
+     ]
+    ],
+    "tokens_paid": 14.0,
+    "tokens": 4,
+    "reply_bytes": 2459
+   },
+   {
+    "task": "cod02",
+    "right": false,
+    "wall_ms": 12401.2,
+    "latency_ms": 12399.403100000001,
+    "composition": "reconciled",
+    "generations": 9,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      2391.14
+     ],
+     [
+      "asked_again",
+      2391.17
+     ],
+     [
+      "examined",
+      2391.17
+     ],
+     [
+      "judged",
+      2391.17
+     ],
+     [
+      "settled",
+      12399.35
+     ]
+    ],
+    "tokens_paid": 14.0,
+    "tokens": 7,
+    "reply_bytes": 2568
+   },
+   {
+    "task": "cod03",
+    "right": false,
+    "wall_ms": 13692.2,
+    "latency_ms": 13690.5858,
+    "composition": "chosen",
+    "generations": 8,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.21
+     ],
+     [
+      "cells_answered",
+      10001.22
+     ],
+     [
+      "asked_again",
+      10001.26
+     ],
+     [
+      "examined",
+      10001.26
+     ],
+     [
+      "judged",
+      10001.26
+     ],
+     [
+      "settled",
+      13690.56
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 2287
+   },
+   {
+    "task": "cod04",
+    "right": false,
+    "wall_ms": 11755.3,
+    "latency_ms": 11752.7407,
+    "composition": "chosen",
+    "generations": 9,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      1747.84
+     ],
+     [
+      "asked_again",
+      1747.87
+     ],
+     [
+      "examined",
+      1747.87
+     ],
+     [
+      "judged",
+      1747.87
+     ],
+     [
+      "settled",
+      11752.71
+     ]
+    ],
+    "tokens_paid": 13.0,
+    "tokens": 3,
+    "reply_bytes": 2331
+   },
+   {
+    "task": "cod05",
+    "right": false,
+    "wall_ms": 1429.4,
+    "latency_ms": 1415.609,
+    "composition": "majority",
+    "generations": 5,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      1415.55
+     ],
+     [
+      "asked_again",
+      1415.57
+     ],
+     [
+      "examined",
+      1415.57
+     ],
+     [
+      "judged",
+      1415.57
+     ],
+     [
+      "settled",
+      1415.59
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 2,
+    "reply_bytes": 2068
+   },
+   {
+    "task": "tim01",
+    "right": false,
+    "wall_ms": 12317.6,
+    "latency_ms": 12316.196899999999,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      2312.46
+     ],
+     [
+      "asked_again",
+      2312.48
+     ],
+     [
+      "examined",
+      2312.48
+     ],
+     [
+      "judged",
+      2312.49
+     ],
+     [
+      "settled",
+      12316.17
+     ]
+    ],
+    "tokens_paid": 15.0,
+    "tokens": 6,
+    "reply_bytes": 2255
+   },
+   {
+    "task": "tim02",
+    "right": true,
+    "wall_ms": 6675.0,
+    "latency_ms": 6673.502799999999,
+    "composition": "reconciled",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.1
+     ],
+     [
+      "cells_answered",
+      2666.57
+     ],
+     [
+      "asked_again",
+      2666.59
+     ],
+     [
+      "examined",
+      2666.6
+     ],
+     [
+      "judged",
+      2666.6
+     ],
+     [
+      "settled",
+      6673.45
+     ]
+    ],
+    "tokens_paid": 16.0,
+    "tokens": 6,
+    "reply_bytes": 2384
+   },
+   {
+    "task": "tim03",
+    "right": false,
+    "wall_ms": 12688.1,
+    "latency_ms": 12686.6057,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.14
+     ],
+     [
+      "cells_answered",
+      2680.33
+     ],
+     [
+      "asked_again",
+      2680.37
+     ],
+     [
+      "examined",
+      2680.37
+     ],
+     [
+      "judged",
+      2680.38
+     ],
+     [
+      "settled",
+      12686.56
+     ]
+    ],
+    "tokens_paid": 16.0,
+    "tokens": 6,
+    "reply_bytes": 2276
+   },
+   {
+    "task": "tim04",
+    "right": false,
+    "wall_ms": 5649.7,
+    "latency_ms": 5648.3929,
+    "composition": "reconciled",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.18
+     ],
+     [
+      "cells_answered",
+      2268.59
+     ],
+     [
+      "asked_again",
+      2268.61
+     ],
+     [
+      "examined",
+      2268.61
+     ],
+     [
+      "judged",
+      2268.61
+     ],
+     [
+      "settled",
+      5648.36
+     ]
+    ],
+    "tokens_paid": 16.0,
+    "tokens": 6,
+    "reply_bytes": 2379
+   },
+   {
+    "task": "tim05",
+    "right": false,
+    "wall_ms": 5709.7,
+    "latency_ms": 5708.3866,
+    "composition": "reconciled",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      2167.58
+     ],
+     [
+      "asked_again",
+      2167.61
+     ],
+     [
+      "examined",
+      2167.61
+     ],
+     [
+      "judged",
+      2167.61
+     ],
+     [
+      "settled",
+      5708.35
+     ]
+    ],
+    "tokens_paid": 16.0,
+    "tokens": 6,
+    "reply_bytes": 2406
+   }
+  ],
+  "untaught, wait floor 3 s": [
+   {
+    "task": "ari01",
+    "right": false,
+    "wall_ms": 4830.5,
+    "latency_ms": 4790.1188999999995,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.18
+     ],
+     [
+      "cells_answered",
+      1776.44
+     ],
+     [
+      "asked_again",
+      1776.45
+     ],
+     [
+      "examined",
+      1776.45
+     ],
+     [
+      "judged",
+      1776.46
+     ],
+     [
+      "settled",
+      4790.06
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "reply_bytes": 2114
+   },
+   {
+    "task": "ari02",
+    "right": false,
+    "wall_ms": 4917.4,
+    "latency_ms": 4915.7343,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      1863.26
+     ],
+     [
+      "asked_again",
+      1863.27
+     ],
+     [
+      "examined",
+      1863.27
+     ],
+     [
+      "judged",
+      1863.28
+     ],
+     [
+      "settled",
+      4915.71
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "reply_bytes": 2105
+   },
+   {
+    "task": "ari03",
+    "right": false,
+    "wall_ms": 4429.8,
+    "latency_ms": 4428.2979000000005,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      1503.23
+     ],
+     [
+      "asked_again",
+      1503.25
+     ],
+     [
+      "examined",
+      1503.25
+     ],
+     [
+      "judged",
+      1503.26
+     ],
+     [
+      "settled",
+      4428.26
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 2347
+   },
+   {
+    "task": "ari04",
+    "right": false,
+    "wall_ms": 5953.7,
+    "latency_ms": 5951.9399,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.1
+     ],
+     [
+      "cells_answered",
+      2550.14
+     ],
+     [
+      "asked_again",
+      2550.16
+     ],
+     [
+      "examined",
+      2550.16
+     ],
+     [
+      "judged",
+      2550.16
+     ],
+     [
+      "settled",
+      5951.9
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "reply_bytes": 2345
+   },
+   {
+    "task": "ari05",
+    "right": false,
+    "wall_ms": 5289.4,
+    "latency_ms": 5287.7017000000005,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      2274.7
+     ],
+     [
+      "asked_again",
+      2274.73
+     ],
+     [
+      "examined",
+      2274.73
+     ],
+     [
+      "judged",
+      2274.74
+     ],
+     [
+      "settled",
+      5287.65
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "reply_bytes": 2112
+   },
+   {
+    "task": "wor01",
+    "right": false,
+    "wall_ms": 5326.5,
+    "latency_ms": 5325.0,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.17
+     ],
+     [
+      "cells_answered",
+      1909.97
+     ],
+     [
+      "asked_again",
+      1910.0
+     ],
+     [
+      "examined",
+      1910.0
+     ],
+     [
+      "judged",
+      1910.01
+     ],
+     [
+      "settled",
+      5324.95
+     ]
+    ],
+    "tokens_paid": 62.0,
+    "tokens": 56,
+    "reply_bytes": 2584
+   },
+   {
+    "task": "wor02",
+    "right": false,
+    "wall_ms": 5958.9,
+    "latency_ms": 5957.3992,
+    "composition": "chosen",
+    "generations": 9,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.18
+     ],
+     [
+      "cells_answered",
+      2950.59
+     ],
+     [
+      "asked_again",
+      2950.62
+     ],
+     [
+      "examined",
+      2950.62
+     ],
+     [
+      "judged",
+      2950.63
+     ],
+     [
+      "settled",
+      5957.34
+     ]
+    ],
+    "tokens_paid": 14.0,
+    "tokens": 2,
+    "reply_bytes": 2461
+   },
+   {
+    "task": "wor03",
+    "right": true,
+    "wall_ms": 5947.0,
+    "latency_ms": 5945.4838,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.2
+     ],
+     [
+      "cells_answered",
+      2544.3
+     ],
+     [
+      "asked_again",
+      2544.41
+     ],
+     [
+      "examined",
+      2544.42
+     ],
+     [
+      "judged",
+      2544.45
+     ],
+     [
+      "settled",
+      5945.44
+     ]
+    ],
+    "tokens_paid": 62.0,
+    "tokens": 56,
+    "reply_bytes": 2475
+   },
+   {
+    "task": "wor04",
+    "right": false,
+    "wall_ms": 5704.2,
+    "latency_ms": 5702.9129,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      3011.5
+     ],
+     [
+      "asked_again",
+      3011.54
+     ],
+     [
+      "examined",
+      3011.54
+     ],
+     [
+      "judged",
+      3011.55
+     ],
+     [
+      "settled",
+      5702.86
+     ]
+    ],
+    "tokens_paid": 13.0,
+    "tokens": 10,
+    "reply_bytes": 2123
+   },
+   {
+    "task": "wor05",
+    "right": true,
+    "wall_ms": 5196.6,
+    "latency_ms": 5195.0274,
+    "composition": "reconciled",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.17
+     ],
+     [
+      "cells_answered",
+      2188.48
+     ],
+     [
+      "asked_again",
+      2188.51
+     ],
+     [
+      "examined",
+      2188.52
+     ],
+     [
+      "judged",
+      2188.52
+     ],
+     [
+      "settled",
+      5194.96
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 2239
+   },
+   {
+    "task": "seq01",
+    "right": false,
+    "wall_ms": 6244.1,
+    "latency_ms": 6242.5515000000005,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.19
+     ],
+     [
+      "cells_answered",
+      3015.52
+     ],
+     [
+      "asked_again",
+      3015.55
+     ],
+     [
+      "examined",
+      3015.55
+     ],
+     [
+      "judged",
+      3015.55
+     ],
+     [
+      "settled",
+      6242.46
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 3,
+    "reply_bytes": 1932
+   },
+   {
+    "task": "seq02",
+    "right": true,
+    "wall_ms": 6019.8,
+    "latency_ms": 6018.423000000001,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.15
+     ],
+     [
+      "cells_answered",
+      3007.99
+     ],
+     [
+      "asked_again",
+      3008.02
+     ],
+     [
+      "examined",
+      3008.02
+     ],
+     [
+      "judged",
+      3008.03
+     ],
+     [
+      "settled",
+      6018.38
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 2,
+    "reply_bytes": 1933
+   },
+   {
+    "task": "seq03",
+    "right": true,
+    "wall_ms": 6022.0,
+    "latency_ms": 6020.1101,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.18
+     ],
+     [
+      "cells_answered",
+      3007.05
+     ],
+     [
+      "asked_again",
+      3007.08
+     ],
+     [
+      "examined",
+      3007.08
+     ],
+     [
+      "judged",
+      3007.09
+     ],
+     [
+      "settled",
+      6020.08
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 2,
+    "reply_bytes": 1928
+   },
+   {
+    "task": "seq04",
+    "right": true,
+    "wall_ms": 2166.0,
+    "latency_ms": 2164.281,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.1
+     ],
+     [
+      "cells_answered",
+      2164.22
+     ],
+     [
+      "asked_again",
+      2164.24
+     ],
+     [
+      "examined",
+      2164.24
+     ],
+     [
+      "judged",
+      2164.24
+     ],
+     [
+      "settled",
+      2164.26
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 2,
+    "reply_bytes": 1982
+   },
+   {
+    "task": "seq05",
+    "right": false,
+    "wall_ms": 4904.4,
+    "latency_ms": 4902.4914,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.1
+     ],
+     [
+      "cells_answered",
+      1885.36
+     ],
+     [
+      "asked_again",
+      1885.38
+     ],
+     [
+      "examined",
+      1885.38
+     ],
+     [
+      "judged",
+      1885.38
+     ],
+     [
+      "settled",
+      4902.44
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 2105
+   },
+   {
+    "task": "num01",
+    "right": false,
+    "wall_ms": 1867.6,
+    "latency_ms": 1866.3691,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.18
+     ],
+     [
+      "cells_answered",
+      1866.3
+     ],
+     [
+      "asked_again",
+      1866.32
+     ],
+     [
+      "examined",
+      1866.32
+     ],
+     [
+      "judged",
+      1866.32
+     ],
+     [
+      "settled",
+      1866.34
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 2,
+    "reply_bytes": 1973
+   },
+   {
+    "task": "num02",
+    "right": true,
+    "wall_ms": 1505.7,
+    "latency_ms": 1504.5184,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      1504.47
+     ],
+     [
+      "asked_again",
+      1504.48
+     ],
+     [
+      "examined",
+      1504.48
+     ],
+     [
+      "judged",
+      1504.49
+     ],
+     [
+      "settled",
+      1504.5
+     ]
+    ],
+    "tokens_paid": 7.0,
+    "tokens": 2,
+    "reply_bytes": 1985
+   },
+   {
+    "task": "num03",
+    "right": false,
+    "wall_ms": 3003.3,
+    "latency_ms": 3001.9438,
+    "composition": "majority",
+    "generations": 5,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.09
+     ],
+     [
+      "cells_answered",
+      3001.82
+     ],
+     [
+      "asked_again",
+      3001.87
+     ],
+     [
+      "examined",
+      3001.87
+     ],
+     [
+      "judged",
+      3001.88
+     ],
+     [
+      "settled",
+      3001.91
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 2,
+    "reply_bytes": 2077
+   },
+   {
+    "task": "num04",
+    "right": false,
+    "wall_ms": 1367.0,
+    "latency_ms": 1365.7333,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.1
+     ],
+     [
+      "cells_answered",
+      1365.64
+     ],
+     [
+      "asked_again",
+      1365.67
+     ],
+     [
+      "examined",
+      1365.67
+     ],
+     [
+      "judged",
+      1365.68
+     ],
+     [
+      "settled",
+      1365.7
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 1964
+   },
+   {
+    "task": "num05",
+    "right": true,
+    "wall_ms": 4880.1,
+    "latency_ms": 4878.674,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.16
+     ],
+     [
+      "cells_answered",
+      1861.99
+     ],
+     [
+      "asked_again",
+      1862.04
+     ],
+     [
+      "examined",
+      1862.04
+     ],
+     [
+      "judged",
+      1862.05
+     ],
+     [
+      "settled",
+      4878.63
+     ]
+    ],
+    "tokens_paid": 21.0,
+    "tokens": 15,
+    "reply_bytes": 2146
+   },
+   {
+    "task": "str01",
+    "right": false,
+    "wall_ms": 1741.1,
+    "latency_ms": 1739.8411999999998,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.15
+     ],
+     [
+      "cells_answered",
+      1739.76
+     ],
+     [
+      "asked_again",
+      1739.78
+     ],
+     [
+      "examined",
+      1739.78
+     ],
+     [
+      "judged",
+      1739.78
+     ],
+     [
+      "settled",
+      1739.8
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "reply_bytes": 1977
+   },
+   {
+    "task": "str02",
+    "right": false,
+    "wall_ms": 4671.0,
+    "latency_ms": 4669.5817,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.16
+     ],
+     [
+      "cells_answered",
+      1655.82
+     ],
+     [
+      "asked_again",
+      1655.85
+     ],
+     [
+      "examined",
+      1655.85
+     ],
+     [
+      "judged",
+      1655.86
+     ],
+     [
+      "settled",
+      4669.53
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 2212
+   },
+   {
+    "task": "str03",
+    "right": true,
+    "wall_ms": 5159.0,
+    "latency_ms": 5157.3237,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.15
+     ],
+     [
+      "cells_answered",
+      1787.5
+     ],
+     [
+      "asked_again",
+      1787.54
+     ],
+     [
+      "examined",
+      1787.55
+     ],
+     [
+      "judged",
+      1787.56
+     ],
+     [
+      "settled",
+      5157.27
+     ]
+    ],
+    "tokens_paid": 11.0,
+    "tokens": 4,
+    "reply_bytes": 2418
+   },
+   {
+    "task": "str04",
+    "right": false,
+    "wall_ms": 1228.6,
+    "latency_ms": 1227.0107,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.2
+     ],
+     [
+      "cells_answered",
+      1226.9
+     ],
+     [
+      "asked_again",
+      1226.92
+     ],
+     [
+      "examined",
+      1226.92
+     ],
+     [
+      "judged",
+      1226.93
+     ],
+     [
+      "settled",
+      1226.96
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "reply_bytes": 1967
+   },
+   {
+    "task": "str05",
+    "right": false,
+    "wall_ms": 1447.5,
+    "latency_ms": 1446.0469,
+    "composition": "unanimous",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.15
+     ],
+     [
+      "cells_answered",
+      1445.94
+     ],
+     [
+      "asked_again",
+      1445.97
+     ],
+     [
+      "examined",
+      1445.97
+     ],
+     [
+      "judged",
+      1445.98
+     ],
+     [
+      "settled",
+      1446.01
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "reply_bytes": 1961
+   },
+   {
+    "task": "ord01",
+    "right": true,
+    "wall_ms": 1483.6,
+    "latency_ms": 1482.2207,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.18
+     ],
+     [
+      "cells_answered",
+      1482.12
+     ],
+     [
+      "asked_again",
+      1482.15
+     ],
+     [
+      "examined",
+      1482.15
+     ],
+     [
+      "judged",
+      1482.16
+     ],
+     [
+      "settled",
+      1482.18
+     ]
+    ],
+    "tokens_paid": 9.0,
+    "tokens": 3,
+    "reply_bytes": 1981
+   },
+   {
+    "task": "ord02",
+    "right": false,
+    "wall_ms": 1458.9,
+    "latency_ms": 1457.3588,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.16
+     ],
+     [
+      "cells_answered",
+      1457.24
+     ],
+     [
+      "asked_again",
+      1457.27
+     ],
+     [
+      "examined",
+      1457.27
+     ],
+     [
+      "judged",
+      1457.28
+     ],
+     [
+      "settled",
+      1457.31
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "reply_bytes": 1975
+   },
+   {
+    "task": "ord03",
+    "right": false,
+    "wall_ms": 1333.3,
+    "latency_ms": 1332.0394,
+    "composition": "unanimous",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.26
+     ],
+     [
+      "cells_answered",
+      1331.93
+     ],
+     [
+      "asked_again",
+      1331.96
+     ],
+     [
+      "examined",
+      1331.96
+     ],
+     [
+      "judged",
+      1331.97
+     ],
+     [
+      "settled",
+      1332.0
+     ]
+    ],
+    "tokens_paid": 9.0,
+    "tokens": 3,
+    "reply_bytes": 1969
+   },
+   {
+    "task": "ord04",
+    "right": true,
+    "wall_ms": 1377.3,
+    "latency_ms": 1375.9936,
+    "composition": "majority",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.16
+     ],
+     [
+      "cells_answered",
+      1375.9
+     ],
+     [
+      "asked_again",
+      1375.92
+     ],
+     [
+      "examined",
+      1375.93
+     ],
+     [
+      "judged",
+      1375.93
+     ],
+     [
+      "settled",
+      1375.96
+     ]
+    ],
+    "tokens_paid": 8.0,
+    "tokens": 3,
+    "reply_bytes": 1978
+   },
+   {
+    "task": "ord05",
+    "right": false,
+    "wall_ms": 4430.4,
+    "latency_ms": 4428.7249,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.15
+     ],
+     [
+      "cells_answered",
+      1416.09
+     ],
+     [
+      "asked_again",
+      1416.13
+     ],
+     [
+      "examined",
+      1416.13
+     ],
+     [
+      "judged",
+      1416.14
+     ],
+     [
+      "settled",
+      4428.67
+     ]
+    ],
+    "tokens_paid": 9.0,
+    "tokens": 3,
+    "reply_bytes": 2224
+   },
+   {
+    "task": "cod01",
+    "right": false,
+    "wall_ms": 5731.4,
+    "latency_ms": 5729.6972000000005,
+    "composition": "chosen",
+    "generations": 9,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.24
+     ],
+     [
+      "cells_answered",
+      2716.78
+     ],
+     [
+      "asked_again",
+      2716.82
+     ],
+     [
+      "examined",
+      2716.83
+     ],
+     [
+      "judged",
+      2716.84
+     ],
+     [
+      "settled",
+      5729.65
+     ]
+    ],
+    "tokens_paid": 14.0,
+    "tokens": 4,
+    "reply_bytes": 2343
+   },
+   {
+    "task": "cod02",
+    "right": false,
+    "wall_ms": 5553.1,
+    "latency_ms": 5551.3619,
+    "composition": "reconciled",
+    "generations": 9,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.2
+     ],
+     [
+      "cells_answered",
+      2540.11
+     ],
+     [
+      "asked_again",
+      2540.16
+     ],
+     [
+      "examined",
+      2540.16
+     ],
+     [
+      "judged",
+      2540.18
+     ],
+     [
+      "settled",
+      5551.31
+     ]
+    ],
+    "tokens_paid": 14.0,
+    "tokens": 7,
+    "reply_bytes": 2361
+   },
+   {
+    "task": "cod03",
+    "right": false,
+    "wall_ms": 5163.7,
+    "latency_ms": 5161.9466999999995,
+    "composition": "chosen",
+    "generations": 9,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.2
+     ],
+     [
+      "cells_answered",
+      2151.08
+     ],
+     [
+      "asked_again",
+      2151.12
+     ],
+     [
+      "examined",
+      2151.13
+     ],
+     [
+      "judged",
+      2151.14
+     ],
+     [
+      "settled",
+      5161.86
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 2,
+    "reply_bytes": 2330
+   },
+   {
+    "task": "cod04",
+    "right": false,
+    "wall_ms": 6041.9,
+    "latency_ms": 6027.2369,
+    "composition": "reconciled",
+    "generations": 8,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.25
+     ],
+     [
+      "cells_answered",
+      3010.97
+     ],
+     [
+      "asked_again",
+      3011.02
+     ],
+     [
+      "examined",
+      3011.03
+     ],
+     [
+      "judged",
+      3011.03
+     ],
+     [
+      "settled",
+      6027.18
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 6,
+    "reply_bytes": 2173
+   },
+   {
+    "task": "cod05",
+    "right": false,
+    "wall_ms": 3018.3,
+    "latency_ms": 3016.4634,
+    "composition": "majority",
+    "generations": 5,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.19
+     ],
+     [
+      "cells_answered",
+      3016.28
+     ],
+     [
+      "asked_again",
+      3016.38
+     ],
+     [
+      "examined",
+      3016.38
+     ],
+     [
+      "judged",
+      3016.39
+     ],
+     [
+      "settled",
+      3016.42
+     ]
+    ],
+    "tokens_paid": 7.0,
+    "tokens": 2,
+    "reply_bytes": 1883
+   },
+   {
+    "task": "tim01",
+    "right": false,
+    "wall_ms": 6456.6,
+    "latency_ms": 6455.073600000001,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.23
+     ],
+     [
+      "cells_answered",
+      3003.51
+     ],
+     [
+      "asked_again",
+      3003.55
+     ],
+     [
+      "examined",
+      3003.56
+     ],
+     [
+      "judged",
+      3003.56
+     ],
+     [
+      "settled",
+      6455.04
+     ]
+    ],
+    "tokens_paid": 9.0,
+    "tokens": 4,
+    "reply_bytes": 1942
+   },
+   {
+    "task": "tim02",
+    "right": false,
+    "wall_ms": 6516.6,
+    "latency_ms": 6515.013,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.15
+     ],
+     [
+      "cells_answered",
+      2918.32
+     ],
+     [
+      "asked_again",
+      2918.37
+     ],
+     [
+      "examined",
+      2918.37
+     ],
+     [
+      "judged",
+      2918.37
+     ],
+     [
+      "settled",
+      6514.54
+     ]
+    ],
+    "tokens_paid": 16.0,
+    "tokens": 6,
+    "reply_bytes": 2120
+   },
+   {
+    "task": "tim03",
+    "right": false,
+    "wall_ms": 5563.3,
+    "latency_ms": 5561.8093,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      3011.55
+     ],
+     [
+      "asked_again",
+      3011.6
+     ],
+     [
+      "examined",
+      3011.6
+     ],
+     [
+      "judged",
+      3011.61
+     ],
+     [
+      "settled",
+      5561.76
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "reply_bytes": 2088
+   },
+   {
+    "task": "tim04",
+    "right": false,
+    "wall_ms": 5120.4,
+    "latency_ms": 5118.7379,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.21
+     ],
+     [
+      "cells_answered",
+      3013.7
+     ],
+     [
+      "asked_again",
+      3013.74
+     ],
+     [
+      "examined",
+      3013.74
+     ],
+     [
+      "judged",
+      3013.74
+     ],
+     [
+      "settled",
+      5118.69
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "reply_bytes": 2059
+   },
+   {
+    "task": "tim05",
+    "right": false,
+    "wall_ms": 6489.7,
+    "latency_ms": 6488.0734999999995,
+    "composition": "chosen",
+    "generations": 7,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.24
+     ],
+     [
+      "cells_answered",
+      2916.29
+     ],
+     [
+      "asked_again",
+      2916.31
+     ],
+     [
+      "examined",
+      2916.32
+     ],
+     [
+      "judged",
+      2916.32
+     ],
+     [
+      "settled",
+      6488.04
+     ]
+    ],
+    "tokens_paid": 16.0,
+    "tokens": 6,
+    "reply_bytes": 2283
+   }
+  ],
+  "taught on the teaching bank, wait floor 10 s": [
+   {
+    "task": "ari01",
+    "right": false,
+    "wall_ms": 8247.2,
+    "latency_ms": 8222.273299999999,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.24
+     ],
+     [
+      "cells_answered",
+      1542.76
+     ],
+     [
+      "asked_again",
+      1542.78
+     ],
+     [
+      "examined",
+      1542.79
+     ],
+     [
+      "judged",
+      1542.79
+     ],
+     [
+      "settled",
+      8222.23
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "333",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "687",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2056
+   },
+   {
+    "task": "ari02",
+    "right": false,
+    "wall_ms": 4750.9,
+    "latency_ms": 4749.4575,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.19
+     ],
+     [
+      "cells_answered",
+      1931.11
+     ],
+     [
+      "asked_again",
+      1931.14
+     ],
+     [
+      "examined",
+      1931.14
+     ],
+     [
+      "judged",
+      1931.15
+     ],
+     [
+      "settled",
+      4749.43
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "182",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "172",
+      "group": 1,
+      "kept": true,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2047
+   },
+   {
+    "task": "ari03",
+    "right": false,
+    "wall_ms": 5003.8,
+    "latency_ms": 5002.4945,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      1535.93
+     ],
+     [
+      "asked_again",
+      1535.95
+     ],
+     [
+      "examined",
+      1535.95
+     ],
+     [
+      "judged",
+      1535.95
+     ],
+     [
+      "settled",
+      5002.47
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 3,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "18",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "14",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2041
+   },
+   {
+    "task": "ari04",
+    "right": false,
+    "wall_ms": 3017.0,
+    "latency_ms": 3015.7658,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      1126.16
+     ],
+     [
+      "asked_again",
+      1126.18
+     ],
+     [
+      "examined",
+      1126.18
+     ],
+     [
+      "judged",
+      1126.18
+     ],
+     [
+      "settled",
+      3015.74
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "585",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "605",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2047
+   },
+   {
+    "task": "ari05",
+    "right": false,
+    "wall_ms": 2756.3,
+    "latency_ms": 2755.0322,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.1
+     ],
+     [
+      "cells_answered",
+      921.04
+     ],
+     [
+      "asked_again",
+      921.06
+     ],
+     [
+      "examined",
+      921.07
+     ],
+     [
+      "judged",
+      921.07
+     ],
+     [
+      "settled",
+      2755.01
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "97",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "103",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2038
+   },
+   {
+    "task": "wor01",
+    "right": false,
+    "wall_ms": 3855.9,
+    "latency_ms": 3839.6829000000002,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      1304.92
+     ],
+     [
+      "asked_again",
+      1304.96
+     ],
+     [
+      "examined",
+      1304.96
+     ],
+     [
+      "judged",
+      1304.97
+     ],
+     [
+      "settled",
+      3839.66
+     ]
+    ],
+    "tokens_paid": 59.0,
+    "tokens": 56,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "68",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "76",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2413
+   },
+   {
+    "task": "wor02",
+    "right": true,
+    "wall_ms": 10309.5,
+    "latency_ms": 10308.0751,
+    "composition": "reconciled",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.13
+     ],
+     [
+      "cells_answered",
+      1129.96
+     ],
+     [
+      "asked_again",
+      1129.99
+     ],
+     [
+      "examined",
+      1129.99
+     ],
+     [
+      "judged",
+      1130.0
+     ],
+     [
+      "settled",
+      10308.02
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 83,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "475",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-coder-1.5b-instruct",
+      "node": "coder",
+      "role": "specialist:code"
+     },
+     {
+      "answered": true,
+      "end": "455",
+      "group": 1,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "455",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2545
+   },
+   {
+    "task": "wor03",
+    "right": true,
+    "wall_ms": 4556.7,
+    "latency_ms": 4555.518400000001,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.25
+     ],
+     [
+      "cells_answered",
+      1465.64
+     ],
+     [
+      "asked_again",
+      1465.7
+     ],
+     [
+      "examined",
+      1465.71
+     ],
+     [
+      "judged",
+      1465.72
+     ],
+     [
+      "settled",
+      4555.49
+     ]
+    ],
+    "tokens_paid": 59.0,
+    "tokens": 56,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "57",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "71",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2423
+   },
+   {
+    "task": "wor04",
+    "right": true,
+    "wall_ms": 9917.9,
+    "latency_ms": 9916.5762,
+    "composition": "reconciled",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.24
+     ],
+     [
+      "cells_answered",
+      947.7
+     ],
+     [
+      "asked_again",
+      947.73
+     ],
+     [
+      "examined",
+      947.73
+     ],
+     [
+      "judged",
+      947.73
+     ],
+     [
+      "settled",
+      9916.55
+     ]
+    ],
+    "tokens_paid": 13.0,
+    "tokens": 144,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "6",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "6 euros",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2620
+   },
+   {
+    "task": "wor05",
+    "right": true,
+    "wall_ms": 6211.7,
+    "latency_ms": 6210.5087,
+    "composition": "reconciled",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      808.34
+     ],
+     [
+      "asked_again",
+      808.37
+     ],
+     [
+      "examined",
+      808.37
+     ],
+     [
+      "judged",
+      808.37
+     ],
+     [
+      "settled",
+      6210.49
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 101,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "26",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "26",
+      "group": 0,
+      "kept": true,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2412
+   },
+   {
+    "task": "seq01",
+    "right": true,
+    "wall_ms": 921.4,
+    "latency_ms": 920.1136,
+    "composition": "unanimous",
+    "generations": 2,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.19
+     ],
+     [
+      "cells_answered",
+      920.06
+     ],
+     [
+      "asked_again",
+      920.07
+     ],
+     [
+      "examined",
+      920.08
+     ],
+     [
+      "judged",
+      920.08
+     ],
+     [
+      "settled",
+      920.09
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 3,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [],
+    "reply_bytes": 1789
+   },
+   {
+    "task": "seq02",
+    "right": true,
+    "wall_ms": 753.6,
+    "latency_ms": 752.6293,
+    "composition": "unanimous",
+    "generations": 2,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      752.58
+     ],
+     [
+      "asked_again",
+      752.59
+     ],
+     [
+      "examined",
+      752.6
+     ],
+     [
+      "judged",
+      752.6
+     ],
+     [
+      "settled",
+      752.61
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 3,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [],
+    "reply_bytes": 1787
+   },
+   {
+    "task": "seq03",
+    "right": true,
+    "wall_ms": 1026.0,
+    "latency_ms": 1024.8999000000001,
+    "composition": "unanimous",
+    "generations": 2,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.13
+     ],
+     [
+      "cells_answered",
+      1024.85
+     ],
+     [
+      "asked_again",
+      1024.87
+     ],
+     [
+      "examined",
+      1024.87
+     ],
+     [
+      "judged",
+      1024.87
+     ],
+     [
+      "settled",
+      1024.88
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 3,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [],
+    "reply_bytes": 1804
+   },
+   {
+    "task": "seq04",
+    "right": true,
+    "wall_ms": 734.8,
+    "latency_ms": 733.4768,
+    "composition": "unanimous",
+    "generations": 2,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.27
+     ],
+     [
+      "cells_answered",
+      733.43
+     ],
+     [
+      "asked_again",
+      733.44
+     ],
+     [
+      "examined",
+      733.45
+     ],
+     [
+      "judged",
+      733.45
+     ],
+     [
+      "settled",
+      733.46
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 3,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [],
+    "reply_bytes": 1789
+   },
+   {
+    "task": "seq05",
+    "right": true,
+    "wall_ms": 9779.3,
+    "latency_ms": 9778.2329,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.18
+     ],
+     [
+      "cells_answered",
+      787.79
+     ],
+     [
+      "asked_again",
+      787.82
+     ],
+     [
+      "examined",
+      787.82
+     ],
+     [
+      "judged",
+      787.82
+     ],
+     [
+      "settled",
+      9778.21
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "49",
+      "group": 0,
+      "kept": true,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "60",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2047
+   },
+   {
+    "task": "num01",
+    "right": false,
+    "wall_ms": 28303.1,
+    "latency_ms": 28279.0209,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      681.44
+     ],
+     [
+      "asked_again",
+      681.46
+     ],
+     [
+      "examined",
+      681.47
+     ],
+     [
+      "judged",
+      681.47
+     ],
+     [
+      "settled",
+      28279.0
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "- 60 is divisible by 2, 3, 4, 5, 6, 10",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "21.",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2074
+   },
+   {
+    "task": "num02",
+    "right": true,
+    "wall_ms": 3898.3,
+    "latency_ms": 3897.126,
+    "composition": "reconciled",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.1
+     ],
+     [
+      "cells_answered",
+      615.55
+     ],
+     [
+      "asked_again",
+      615.58
+     ],
+     [
+      "examined",
+      615.58
+     ],
+     [
+      "judged",
+      615.58
+     ],
+     [
+      "settled",
+      3897.09
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 5,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "6",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "6",
+      "group": 0,
+      "kept": true,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2044
+   },
+   {
+    "task": "num03",
+    "right": true,
+    "wall_ms": 10603.1,
+    "latency_ms": 10582.0443,
+    "composition": "reconciled",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.14
+     ],
+     [
+      "cells_answered",
+      568.2
+     ],
+     [
+      "asked_again",
+      568.23
+     ],
+     [
+      "examined",
+      568.24
+     ],
+     [
+      "judged",
+      568.24
+     ],
+     [
+      "settled",
+      10581.93
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 117,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "7",
+      "group": 0,
+      "kept": true,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "7",
+      "group": 0,
+      "kept": false,
+      "model": "granite-3.0-3b-a800m-instruct",
+      "node": "granite",
+      "role": "specialist:math"
+     }
+    ],
+    "reply_bytes": 2489
+   },
+   {
+    "task": "num04",
+    "right": false,
+    "wall_ms": 28657.1,
+    "latency_ms": 28655.7618,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      641.6
+     ],
+     [
+      "asked_again",
+      641.62
+     ],
+     [
+      "examined",
+      641.62
+     ],
+     [
+      "judged",
+      641.63
+     ],
+     [
+      "settled",
+      28655.74
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "- 39 has divisors 1, 3,",
+      "group": 0,
+      "kept": true,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "The prime numbers between 24 and 42 are: 29, 31, 37, 41",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2104
+   },
+   {
+    "task": "num05",
+    "right": true,
+    "wall_ms": 3743.0,
+    "latency_ms": 3741.9254,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      580.11
+     ],
+     [
+      "asked_again",
+      580.14
+     ],
+     [
+      "examined",
+      580.14
+     ],
+     [
+      "judged",
+      580.14
+     ],
+     [
+      "settled",
+      3741.9
+     ]
+    ],
+    "tokens_paid": 18.0,
+    "tokens": 15,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "25",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "31",
+      "group": 1,
+      "kept": true,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2080
+   },
+   {
+    "task": "str01",
+    "right": false,
+    "wall_ms": 482.3,
+    "latency_ms": 463.98260000000005,
+    "composition": "unanimous",
+    "generations": 2,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.23
+     ],
+     [
+      "cells_answered",
+      463.93
+     ],
+     [
+      "asked_again",
+      463.95
+     ],
+     [
+      "examined",
+      463.95
+     ],
+     [
+      "judged",
+      463.95
+     ],
+     [
+      "settled",
+      463.96
+     ]
+    ],
+    "tokens_paid": 4.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [],
+    "reply_bytes": 1785
+   },
+   {
+    "task": "str02",
+    "right": false,
+    "wall_ms": 12260.8,
+    "latency_ms": 12259.616899999999,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.11
+     ],
+     [
+      "cells_answered",
+      604.69
+     ],
+     [
+      "asked_again",
+      604.71
+     ],
+     [
+      "examined",
+      604.72
+     ],
+     [
+      "judged",
+      604.72
+     ],
+     [
+      "settled",
+      12259.58
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "12",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "13",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2045
+   },
+   {
+    "task": "str03",
+    "right": true,
+    "wall_ms": 4014.6,
+    "latency_ms": 4013.6053,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.21
+     ],
+     [
+      "cells_answered",
+      610.68
+     ],
+     [
+      "asked_again",
+      610.72
+     ],
+     [
+      "examined",
+      610.72
+     ],
+     [
+      "judged",
+      610.73
+     ],
+     [
+      "settled",
+      4013.58
+     ]
+    ],
+    "tokens_paid": 7.0,
+    "tokens": 4,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "balloon",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "n-o-o-l-l-a-b",
+      "group": 1,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2074
+   },
+   {
+    "task": "str04",
+    "right": false,
+    "wall_ms": 338.5,
+    "latency_ms": 315.8206,
+    "composition": "unanimous",
+    "generations": 2,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.15
+     ],
+     [
+      "cells_answered",
+      315.76
+     ],
+     [
+      "asked_again",
+      315.78
+     ],
+     [
+      "examined",
+      315.79
+     ],
+     [
+      "judged",
+      315.79
+     ],
+     [
+      "settled",
+      315.8
+     ]
+    ],
+    "tokens_paid": 4.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [],
+    "reply_bytes": 1773
+   },
+   {
+    "task": "str05",
+    "right": false,
+    "wall_ms": 391.5,
+    "latency_ms": 373.4044,
+    "composition": "unanimous",
+    "generations": 2,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.15
+     ],
+     [
+      "cells_answered",
+      373.35
+     ],
+     [
+      "asked_again",
+      373.37
+     ],
+     [
+      "examined",
+      373.37
+     ],
+     [
+      "judged",
+      373.37
+     ],
+     [
+      "settled",
+      373.39
+     ]
+    ],
+    "tokens_paid": 4.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [],
+    "reply_bytes": 1775
+   },
+   {
+    "task": "ord01",
+    "right": true,
+    "wall_ms": 485.0,
+    "latency_ms": 470.6088,
+    "composition": "unanimous",
+    "generations": 2,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.13
+     ],
+     [
+      "cells_answered",
+      470.55
+     ],
+     [
+      "asked_again",
+      470.57
+     ],
+     [
+      "examined",
+      470.57
+     ],
+     [
+      "judged",
+      470.57
+     ],
+     [
+      "settled",
+      470.58
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 3,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [],
+    "reply_bytes": 1781
+   },
+   {
+    "task": "ord02",
+    "right": false,
+    "wall_ms": 14829.8,
+    "latency_ms": 14828.6996,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      521.68
+     ],
+     [
+      "asked_again",
+      521.71
+     ],
+     [
+      "examined",
+      521.71
+     ],
+     [
+      "judged",
+      521.71
+     ],
+     [
+      "settled",
+      14828.66
+     ]
+    ],
+    "tokens_paid": 4.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "Ana",
+      "group": 0,
+      "kept": true,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "Jude",
+      "group": 1,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2047
+   },
+   {
+    "task": "ord03",
+    "right": false,
+    "wall_ms": 646.8,
+    "latency_ms": 645.6318,
+    "composition": "unanimous",
+    "generations": 2,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.17
+     ],
+     [
+      "cells_answered",
+      645.55
+     ],
+     [
+      "asked_again",
+      645.58
+     ],
+     [
+      "examined",
+      645.58
+     ],
+     [
+      "judged",
+      645.58
+     ],
+     [
+      "settled",
+      645.6
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 3,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [],
+    "reply_bytes": 1783
+   },
+   {
+    "task": "ord04",
+    "right": true,
+    "wall_ms": 4491.5,
+    "latency_ms": 4490.3724,
+    "composition": "reconciled",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.22
+     ],
+     [
+      "cells_answered",
+      680.75
+     ],
+     [
+      "asked_again",
+      680.79
+     ],
+     [
+      "examined",
+      680.8
+     ],
+     [
+      "judged",
+      680.8
+     ],
+     [
+      "settled",
+      4490.35
+     ]
+    ],
+    "tokens_paid": 5.0,
+    "tokens": 4,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "Fay",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "Fay",
+      "group": 0,
+      "kept": true,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2040
+   },
+   {
+    "task": "ord05",
+    "right": true,
+    "wall_ms": 3056.3,
+    "latency_ms": 3049.4704,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      540.39
+     ],
+     [
+      "asked_again",
+      540.42
+     ],
+     [
+      "examined",
+      540.43
+     ],
+     [
+      "judged",
+      540.43
+     ],
+     [
+      "settled",
+      3049.42
+     ]
+    ],
+    "tokens_paid": 6.0,
+    "tokens": 3,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "Fay",
+      "group": 0,
+      "kept": true,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "Lena",
+      "group": 1,
+      "kept": true,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2046
+   },
+   {
+    "task": "cod01",
+    "right": false,
+    "wall_ms": 11551.4,
+    "latency_ms": 11536.8715,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      1531.68
+     ],
+     [
+      "asked_again",
+      1531.72
+     ],
+     [
+      "examined",
+      1531.73
+     ],
+     [
+      "judged",
+      1531.73
+     ],
+     [
+      "settled",
+      11536.84
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "100",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-coder-1.5b-instruct",
+      "node": "coder",
+      "role": "specialist:code"
+     },
+     {
+      "answered": true,
+      "end": "-10",
+      "group": 1,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2150
+   },
+   {
+    "task": "cod02",
+    "right": false,
+    "wall_ms": 11334.3,
+    "latency_ms": 11332.6636,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      1329.38
+     ],
+     [
+      "asked_again",
+      1329.41
+     ],
+     [
+      "examined",
+      1329.42
+     ],
+     [
+      "judged",
+      1329.42
+     ],
+     [
+      "settled",
+      11332.46
+     ]
+    ],
+    "tokens_paid": 11.0,
+    "tokens": 4,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "140",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-coder-1.5b-instruct",
+      "node": "coder",
+      "role": "specialist:code"
+     },
+     {
+      "answered": true,
+      "end": "-26",
+      "group": 1,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2153
+   },
+   {
+    "task": "cod03",
+    "right": false,
+    "wall_ms": 11499.0,
+    "latency_ms": 11497.664999999999,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.18
+     ],
+     [
+      "cells_answered",
+      1495.82
+     ],
+     [
+      "asked_again",
+      1495.93
+     ],
+     [
+      "examined",
+      1495.93
+     ],
+     [
+      "judged",
+      1495.94
+     ],
+     [
+      "settled",
+      11497.62
+     ]
+    ],
+    "tokens_paid": 7.0,
+    "tokens": 2,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "15",
+      "group": 0,
+      "kept": true,
+      "model": "qwen2.5-coder-1.5b-instruct",
+      "node": "coder",
+      "role": "specialist:code"
+     },
+     {
+      "answered": true,
+      "end": "30",
+      "group": 1,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2146
+   },
+   {
+    "task": "cod04",
+    "right": false,
+    "wall_ms": 11698.9,
+    "latency_ms": 11697.4426,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.24
+     ],
+     [
+      "cells_answered",
+      1694.21
+     ],
+     [
+      "asked_again",
+      1694.25
+     ],
+     [
+      "examined",
+      1694.25
+     ],
+     [
+      "judged",
+      1694.25
+     ],
+     [
+      "settled",
+      11697.38
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 3,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "31",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-coder-1.5b-instruct",
+      "node": "coder",
+      "role": "specialist:code"
+     },
+     {
+      "answered": true,
+      "end": "-1531",
+      "group": 1,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2150
+   },
+   {
+    "task": "cod05",
+    "right": false,
+    "wall_ms": 12191.6,
+    "latency_ms": 12189.9963,
+    "composition": "chosen",
+    "generations": 6,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.24
+     ],
+     [
+      "cells_answered",
+      2189.14
+     ],
+     [
+      "asked_again",
+      2189.19
+     ],
+     [
+      "examined",
+      2189.2
+     ],
+     [
+      "judged",
+      2189.2
+     ],
+     [
+      "settled",
+      12189.96
+     ]
+    ],
+    "tokens_paid": 9.0,
+    "tokens": 4,
+    "proposed_how": null,
+    "served_by": "qwen",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "342",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-coder-1.5b-instruct",
+      "node": "coder",
+      "role": "specialist:code"
+     },
+     {
+      "answered": true,
+      "end": "774",
+      "group": 1,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2145
+   },
+   {
+    "task": "tim01",
+    "right": false,
+    "wall_ms": 17724.1,
+    "latency_ms": 17722.975000000002,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.16
+     ],
+     [
+      "cells_answered",
+      6553.91
+     ],
+     [
+      "asked_again",
+      6553.94
+     ],
+     [
+      "examined",
+      6553.94
+     ],
+     [
+      "judged",
+      6553.95
+     ],
+     [
+      "settled",
+      17722.95
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "36250",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 1952
+   },
+   {
+    "task": "tim02",
+    "right": true,
+    "wall_ms": 19180.9,
+    "latency_ms": 19179.594399999998,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.14
+     ],
+     [
+      "cells_answered",
+      9460.58
+     ],
+     [
+      "asked_again",
+      9460.6
+     ],
+     [
+      "examined",
+      9460.61
+     ],
+     [
+      "judged",
+      9460.61
+     ],
+     [
+      "settled",
+      19179.56
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "17:50",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "However, we need to add only 55 minutes, not 60 minutes. So, we subtract 5",
+      "group": 1,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2141
+   },
+   {
+    "task": "tim03",
+    "right": true,
+    "wall_ms": 10026.8,
+    "latency_ms": 10011.9175,
+    "composition": "reconciled",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.14
+     ],
+     [
+      "cells_answered",
+      847.68
+     ],
+     [
+      "asked_again",
+      847.7
+     ],
+     [
+      "examined",
+      847.7
+     ],
+     [
+      "judged",
+      847.7
+     ],
+     [
+      "settled",
+      10011.89
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 86,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "17:44",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     },
+     {
+      "answered": true,
+      "end": "17:44",
+      "group": 0,
+      "kept": false,
+      "model": "qwen2.5-3b-instruct",
+      "node": "qwen",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 2272
+   },
+   {
+    "task": "tim04",
+    "right": false,
+    "wall_ms": 11858.8,
+    "latency_ms": 11857.5344,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.12
+     ],
+     [
+      "cells_answered",
+      1456.15
+     ],
+     [
+      "asked_again",
+      1456.18
+     ],
+     [
+      "examined",
+      1456.18
+     ],
+     [
+      "judged",
+      1456.19
+     ],
+     [
+      "settled",
+      11857.49
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "22:26",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 1940
+   },
+   {
+    "task": "tim05",
+    "right": false,
+    "wall_ms": 11648.0,
+    "latency_ms": 11646.5658,
+    "composition": "chosen",
+    "generations": 4,
+    "timeline_ms": [
+     [
+      "recruited",
+      0.23
+     ],
+     [
+      "cells_answered",
+      1645.07
+     ],
+     [
+      "asked_again",
+      1645.1
+     ],
+     [
+      "examined",
+      1645.1
+     ],
+     [
+      "judged",
+      1645.11
+     ],
+     [
+      "settled",
+      11646.53
+     ]
+    ],
+    "tokens_paid": 10.0,
+    "tokens": 4,
+    "proposed_how": null,
+    "served_by": "llama",
+    "looked_again": [
+     {
+      "answered": true,
+      "end": "So, the correct answer is 14:29.",
+      "group": 0,
+      "kept": false,
+      "model": "llama-3.2-3b-instruct",
+      "node": "llama",
+      "role": "multipotential"
+     }
+    ],
+    "reply_bytes": 1967
+   }
+  ]
+ }
+}

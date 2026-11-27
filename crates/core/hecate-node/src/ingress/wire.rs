@@ -172,13 +172,20 @@ where
         )));
     }
 
-    let mut body = buffer[header_end + 4..].to_vec();
-    while body.len() < content_length {
-        let read = stream.read(&mut chunk).await?;
-        if read == 0 {
-            break;
+    // The body is read into room made for it, in pieces the size of what a socket hands
+    // over: a question with a picture is megabytes, and it was read a kilobyte at a time
+    // into a buffer that grew as it went.
+    let mut body = Vec::with_capacity(content_length.max(buffer.len() - (header_end + 4)));
+    body.extend_from_slice(&buffer[header_end + 4..]);
+    if body.len() < content_length {
+        let mut piece = vec![0u8; (content_length - body.len()).min(64 * 1024)];
+        while body.len() < content_length {
+            let read = stream.read(&mut piece).await?;
+            if read == 0 {
+                break;
+            }
+            body.extend_from_slice(&piece[..read]);
         }
-        body.extend_from_slice(&chunk[..read]);
     }
     body.truncate(content_length);
     Ok(HttpRequest {

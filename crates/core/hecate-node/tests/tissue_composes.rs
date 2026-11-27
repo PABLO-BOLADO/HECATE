@@ -836,6 +836,8 @@ async fn a_node_that_restarts_still_knows_which_cell_to_defer_to() {
         .expect("the tissue answers");
         assert_eq!(estado, 200, "{valor}");
     }
+    // What was learnt is written within a quarter of a second, not before the answer.
+    tokio::time::sleep(Duration::from_millis(900)).await;
     drop(nodo);
     let guardado = std::fs::read_to_string(dir.join("competence.json")).expect("the memory file");
     assert!(guardado.contains("\"checked\": 12"), "{guardado}");

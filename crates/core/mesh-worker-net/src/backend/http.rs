@@ -198,14 +198,13 @@ pub async fn post_json_with_headers(
     extra_headers: &[(&str, &str)],
     timeout: Duration,
 ) -> Result<HttpResponse, BackendError> {
-    let request = peticion_post(endpoint, body, extra_headers);
-    if endpoint.tls {
-        // A cell that is a service far away is asked over TLS, and every question paid a
-        // handshake with it. The connection is kept for the next one when the service agrees.
-        let request = request.replacen("Connection: close\r\n", "Connection: keep-alive\r\n", 1);
-        return intercambiar_persistente(endpoint, &request, timeout).await;
-    }
-    intercambiar(endpoint, &request, timeout).await
+    // The connection is kept for the next question when the other end agrees, with TLS and
+    // without it. A cell that is a service far away paid a handshake a question; the engine
+    // of this machine paid a new socket a question, and it is asked by every cell of every
+    // round. A question that is given up on drops its connection, which is how an engine is
+    // told to stop writing, and a dropped connection is never one that is kept.
+    let request = post_request(endpoint, body, extra_headers, "keep-alive");
+    intercambiar_persistente(endpoint, &request, timeout).await
 }
 
 /// The bytes of a `POST` with a JSON body, ready to be written on a stream.
@@ -214,6 +213,26 @@ pub async fn post_json_with_headers(
 /// request this client sends, instead of a second copy of it.
 #[must_use]
 pub fn peticion_post(endpoint: &Endpoint, body: &str, extra_headers: &[(&str, &str)]) -> String {
+    post_request(endpoint, body, extra_headers, "close")
+}
+
+/// As [`peticion_post`], asking the other end to keep the connection: written once, instead
+/// of written to close and then copied whole, body and all, to change one word.
+#[must_use]
+pub fn peticion_post_kept(
+    endpoint: &Endpoint,
+    body: &str,
+    extra_headers: &[(&str, &str)],
+) -> String {
+    post_request(endpoint, body, extra_headers, "keep-alive")
+}
+
+fn post_request(
+    endpoint: &Endpoint,
+    body: &str,
+    extra_headers: &[(&str, &str)],
+    connection: &str,
+) -> String {
     let mut extra = String::new();
     for (name, value) in extra_headers {
         extra.push_str(name);
@@ -223,7 +242,7 @@ pub fn peticion_post(endpoint: &Endpoint, body: &str, extra_headers: &[(&str, &s
     }
     format!(
         "POST {} HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\n\
-         Content-Length: {}\r\nAccept: application/json\r\nConnection: close\r\n{extra}\r\n{}",
+         Content-Length: {}\r\nAccept: application/json\r\nConnection: {connection}\r\n{extra}\r\n{}",
         endpoint.path,
         endpoint.authority(),
         body.len(),

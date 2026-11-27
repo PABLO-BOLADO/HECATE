@@ -197,7 +197,17 @@ pub struct TissueLedger {
     /// Where what was checked is kept between runs (`--tissue-memory`). `None`: it is forgotten
     /// when the node stops.
     pub memory: Option<std::path::PathBuf>,
+    /// A write of the memory file is waiting to be made ([`Self::remember_soon`]).
+    pub to_write: std::sync::atomic::AtomicBool,
 }
+
+/// How long what was learnt may wait before it is written to the memory file.
+///
+/// A request that taught the tissue wrote the whole file before it answered, up to twice,
+/// and a node asked ten questions at once wrote it twenty times. One write now carries
+/// everything learnt in this long. A node killed inside it loses what it learnt in it, and
+/// nothing older: the file is still written beside itself and renamed.
+pub const REMEMBER_WITHIN: std::time::Duration = std::time::Duration::from_millis(250);
 
 /// Waits in a row that have to run out with a cell still silent before a round is no longer
 /// held for it ([`TissueLedger::held_for_the_late`]).
@@ -493,6 +503,23 @@ impl TissueLedger {
             memory: Some(memory),
             ..Self::default()
         })
+    }
+
+    /// Has the memory file written within [`REMEMBER_WITHIN`], without waiting for it.
+    ///
+    /// Any number of requests that teach the tissue in that time are one write: the first
+    /// asks for it, the others find it asked for.
+    pub fn remember_soon(self: &std::sync::Arc<Self>) {
+        if self.memory.is_none() || self.to_write.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        let ledger = std::sync::Arc::clone(self);
+        tokio::spawn(async move {
+            tokio::time::sleep(REMEMBER_WITHIN).await;
+            // Cleared before the write: what is learnt while it is written asks for another.
+            ledger.to_write.store(false, Ordering::Release);
+            let _ = tokio::task::spawn_blocking(move || ledger.remember()).await;
+        });
     }
 
     /// Writes what was checked to the memory file, if there is one.
@@ -1466,8 +1493,21 @@ fn proposals_of(
             .chain(called_up)
             .position(|recruited| recruited == index)
     });
+    proposals_in(replies.iter())
+}
+
+/// [`proposals_of`] for replies that are only looked at: the order is taken on references,
+/// and no reply is copied. While a round waits this is asked at every reply that arrives,
+/// and it used to copy every reply received so far each time to put them in order.
+fn proposals_seen(replies: &[(usize, u16, Value)], proposers: &[usize]) -> Vec<Proposal> {
+    let mut ordered: Vec<&(usize, u16, Value)> = replies.iter().collect();
+    ordered.sort_by_key(|(index, ..)| proposers.iter().position(|recruited| recruited == index));
+    proposals_in(ordered.into_iter())
+}
+
+/// The proposals in replies already in order.
+fn proposals_in<'a>(replies: impl Iterator<Item = &'a (usize, u16, Value)>) -> Vec<Proposal> {
     let answered: Vec<(usize, &str, &Value)> = replies
-        .iter()
         .filter_map(|(index, status, value)| Some((*index, text_of(*status, value)?, value)))
         .collect();
     let texts: Vec<&str> = answered.iter().map(|(_, text, _)| *text).collect();
@@ -2661,9 +2701,8 @@ impl IngressState {
             }
         }
         // Kept with what was checked: a node started again knows who writes.
-        if computed.asked > 0 && self.tissue_ledger.memory.is_some() {
-            let ledger = std::sync::Arc::clone(&self.tissue_ledger);
-            let _ = tokio::task::spawn_blocking(move || ledger.remember()).await;
+        if computed.asked > 0 {
+            self.tissue_ledger.remember_soon();
         }
         computed
     }
@@ -3043,6 +3082,10 @@ impl IngressState {
             .as_deref()
             .map(|node| self.tissue_ledger.wait_alone(node, self.tissue_patience));
         let asked_at = Instant::now();
+        // Where the time of this request goes, in milliseconds since it arrived, a stage: it
+        // is in the reply (`tissue.timeline_ms`), so that what the node spends apart from
+        // waiting for its cells is read from the binary and not supposed.
+        let mut timeline: Vec<(&str, std::time::Duration)> = vec![("recruited", started.elapsed())];
         // The rounds after the first wait as the first does, unless every cell is examined.
         let later_patience = (!examining).then_some(self.tissue_patience);
         let mut replies = self
@@ -3068,8 +3111,7 @@ impl IngressState {
                     {
                         return false;
                     }
-                    let mut so_far = so_far.to_vec();
-                    let proposals = proposals_of(&mut so_far, &recruitment.proposers, &[]);
+                    let proposals = proposals_seen(so_far, &recruitment.proposers);
                     // Not knowing is not a vote: two cells that both wrote "unknown" agreed,
                     // and the wait ended on them with a cell that knew still to answer (found
                     // by an outside reviewer in the code). A round with a shrug waits.
@@ -3144,6 +3186,7 @@ impl IngressState {
             }
         }
 
+        timeline.push(("cells_answered", started.elapsed()));
         // 3 · what was proposed, in the order the cells were recruited.
         let mut proposals = proposals_of(&mut replies, &recruitment.proposers, &called_up);
 
@@ -3269,6 +3312,7 @@ impl IngressState {
         // on this question is counted only once the answer to it has been decided: counted
         // here, the decision below read it, and the reference chose the answer it came with
         // (found by an outside reviewer).
+        timeline.push(("asked_again", started.elapsed()));
         let mut beaten_here: Vec<(String, String)> = Vec::new();
         if let Some(reference) = request.referencia.as_deref() {
             for proposal in &proposals {
@@ -3325,12 +3369,9 @@ impl IngressState {
                     }
                 }
             }
-            // Kept between runs, when the node was given somewhere to keep it. The file is a
-            // few hundred bytes; it is written off the async threads all the same.
-            if self.tissue_ledger.memory.is_some() {
-                let ledger = std::sync::Arc::clone(&self.tissue_ledger);
-                let _ = tokio::task::spawn_blocking(move || ledger.remember()).await;
-            }
+            // Kept between runs, when the node was given somewhere to keep it: soon, and
+            // the answer does not wait for the file.
+            self.tissue_ledger.remember_soon();
         }
 
         // What each cell proposed has been recorded, a shrug as a wrong answer. From here on
@@ -3352,7 +3393,9 @@ impl IngressState {
         let mut second_conclusions: Vec<(usize, String)> = Vec::new();
         let mut computing: Option<Computed> = None;
         let groups: Vec<Vec<usize>>;
+        timeline.push(("examined", started.elapsed()));
         let judged = tissue::judge(&cells, &proposals, 0);
+        timeline.push(("judged", started.elapsed()));
         let (path, answer): (&str, Option<(u16, Value)>) = match judged.agreement {
             Agreement::Empty => {
                 groups = Vec::new();
@@ -3449,9 +3492,8 @@ impl IngressState {
                             }
                         }
                         // Kept with what was checked: a node started again knows it still.
-                        if seen_one && self.tissue_ledger.memory.is_some() {
-                            let ledger = std::sync::Arc::clone(&self.tissue_ledger);
-                            let _ = tokio::task::spawn_blocking(move || ledger.remember()).await;
+                        if seen_one {
+                            self.tissue_ledger.remember_soon();
                         }
                     }
                     let (counter, path) = if self.tissue == TissueMode::Reconcile {
@@ -3610,8 +3652,13 @@ impl IngressState {
                 entry
             })
             .collect();
+        timeline.push(("settled", started.elapsed()));
         let report = json!({
             "composition": path,
+            "timeline_ms": timeline
+                .iter()
+                .map(|(stage, at)| json!([stage, (at.as_secs_f64() * 100_000.0).round() / 100.0]))
+                .collect::<Vec<_>>(),
             // The tissue was busy and put this request to one cell, in turn.
             "spread_under_load": spread,
             // Cells that were asked and not waited for: the answer was decided without them.

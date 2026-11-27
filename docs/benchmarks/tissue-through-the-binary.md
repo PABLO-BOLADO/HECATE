@@ -4642,3 +4642,88 @@ tissue with programs would have 14. What a sequence needs is not a program a sma
 writes freely. Both outside reviewers of 23.44 said the same thing of it, each in its own
 words: a rule taken from a fixed list, kept only if it gives back the terms already given.
 That is a different piece of work and is not started here.
+
+### 23.48 Where a request's time goes, read from the binary: not in the node, not in the wait, in the second look
+
+The holder asked for the data model and the flow of data to be reviewed as a lead data
+engineer would, with the two outside models, and for the tissue to answer at the pace of
+an API. He then added that none of it may depend on an engine or on a machine: whatever
+is done has to hold for any cell on any hardware.
+
+**What was reviewed.** Two outside models (DeepSeek and Kimi), each given the tissue's path
+and the door's path without a word of what to find, and a third reading that followed one
+request from the socket to the reply. They agree on most of it.
+
+**What was changed, for any engine and any machine.**
+
+| what the node did | what it does now |
+| --- | --- |
+| opened a new connection to its own engine for every question to every cell | keeps the connection |
+| copied the whole registry of nodes to find one cell's door, a remote cell a time | reads the one entry |
+| split every answer received again each time one more arrived | reads only the ends it needs, without a copy |
+| read a request's body a kilobyte at a time into a buffer that grew | reserves what the header says and reads 64 KiB at a time |
+| wrote the whole memory file before answering, up to twice a request | has it written once within 250 ms, and the answer does not wait |
+| said nothing of where the time went | says it a stage, in the reply (`tissue.timeline_ms`) |
+
+A node killed inside those 250 ms loses what it learnt in them, and nothing older.
+
+**What the timeline says.** Forty tasks of bank 25 (five a family), one at a time, through
+the door (`examples/tissue-runs/timeline-bank-25-forty-tasks.json`). Milliseconds, median:
+
+| stage | untaught | taught |
+| --- | ---: | ---: |
+| choosing the cells | 0.1 | 0.1 |
+| the first round, until the cells answered | 1 867 | 884 |
+| examining and judging the answers | 0.0 | 0.0 |
+| settling a disagreement (second look, choice) | 3 381 | 4 606 |
+| the door, apart from all of that | 1.5 | 1.3 |
+
+**The node's own work is under two milliseconds a request.** The changes above are right
+and they save milliseconds; none of them is what makes the tissue slow. The outside
+reviewers' other findings on copies and locks (three to five copies of the prompt and its
+images a cell, the body parsed twice at the door, the registry of experts rebuilt a
+request) are true and are in the same class: they matter for a request with large images
+and they are not where a second goes. They are not done here.
+
+**The wait was predicted to be it, and it is not.** Written before asking: with the wait
+for a late cell at 3 s instead of the product's 10 s, the 160 tasks of bank 25 on the
+taught tissue take 30 % less, and no more than two fewer are right.
+
+| bank 25, nine cells, taught, product wait | right of 160 | seconds | median a task | generations |
+| --- | ---: | ---: | ---: | ---: |
+| wait of 10 s (as released) | 127 | 1 681 | 8.2 | 500 |
+| wait of 3 s | 124 | 1 662 | 8.6 | 568 |
+
+**Both predictions failed.** One per cent less time, three fewer right (four gained, seven
+lost: within what two runs of the same thing differ by, see 23.44). A shorter wait does not
+save the time, it moves it: cut off sooner, the cells agree less often in the first round
+(85 unanimous against 45) and the tissue pays for more rounds. On the untaught tissue the
+same change had halved the time (324 s against 172 s on 40 tasks); that was the wait for
+the slowest cell before anything was known of it, and it does not carry over. **The default
+is not changed.**
+
+**Where the time is.** On the 160 tasks as released, 85 were settled by the first round and
+took 530 s; the other 75 took 1 151 s: **47 % of the tasks, 68 % of the time.** On the forty
+with the timeline, taught: the first rounds of all forty took 54 s together, and what came
+after a disagreement took 263 s. A second look takes some ten times what the first round
+took (9.9 s against 1.4 s, median, where it ended in a choice): each family writes a whole
+new worked answer with every first answer in front of it, up to the node's ceiling of
+tokens, and the slower one is waited for.
+
+| on the 160, as released | tasks | right | seconds | median |
+| --- | ---: | ---: | ---: | ---: |
+| agreed in the first round | 85 | 79 | 530 | 5.2 |
+| agreed by majority, after the reserve | 9 | 9 | 180 | 19.2 |
+| agreed at the second look | 29 | 23 | 421 | 13.7 |
+| second look paid for, no agreement, one answer chosen | 32 | 12 | 500 | 12.9 |
+| one cell left | 5 | 4 | 50 | 10.0 |
+
+Thirty-two tasks paid for a second look that settled nothing, 500 s, and were right 12
+times. That row is the one to work on, and it is the same on any engine: whether the second
+look can be known beforehand to be worth asking, and how much it needs to write. Nothing is
+built on it here; it is the next block, with its prediction written first.
+
+**What is not a lever.** Where each model sits on this machine (two cells fit on its
+graphics card, one runs on its neural unit and takes 3 to 18 s) explains the absolute
+numbers above and nothing else. It is not worked on: the product does not know what a cell
+runs on, only how long it takes.

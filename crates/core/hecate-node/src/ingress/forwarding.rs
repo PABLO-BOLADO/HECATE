@@ -898,10 +898,9 @@ impl IngressState {
 
     /// Construye `http://host:puerto` del ingress de un par a partir del registro.
     pub(super) fn peer_ingress_url(&self, node: &NodeId) -> Option<String> {
-        let snapshot = self.registry.snapshot().ok()?;
-        let found = snapshot
-            .iter()
-            .find(|entry| entry.node_id == node.as_str())?;
+        // The one node, not a copy of every node the registry holds to find it in: this is
+        // asked for every cell of another machine, every round, and for every cancel.
+        let found = self.registry.get(node.as_str()).ok()??;
         let port = found.capacities.get(INGRESS_PORT_KEY).copied()?;
         if !(1.0..=f64::from(u16::MAX)).contains(&port) {
             return None;

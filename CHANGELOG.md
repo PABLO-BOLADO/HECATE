@@ -9,6 +9,28 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Added
+
+- The tissue's reply says where the request's time went, a stage (`tissue.timeline_ms`:
+  recruited, cells answered, asked again, examined, judged, settled), in milliseconds since
+  it arrived.
+
+### Changed
+
+- The node keeps its connection to its own engine instead of opening one for every question
+  to every cell.
+- The memory file is written once within 250 ms of something being learnt, and the answer
+  does not wait for it; it was written whole before answering, up to twice a request. A node
+  killed inside that time loses what it learnt in it.
+- A remote cell's door is read from the registry's one entry, not from a copy of the whole
+  registry; the answers already received are not split again each time one more arrives; a
+  request's body is read 64 KiB at a time into a buffer of the size its header says.
+- Measured through the binary (report, 23.48): the node's own work is under two
+  milliseconds a request; a wait of 3 s for a late cell instead of 10 s does not make the
+  taught tissue faster (1 662 s against 1 681 s on 160 tasks, 124 right against 127) and
+  the default is kept; two thirds of the time go to the tasks the first round does not
+  settle.
+
 ## [4.15.1] - 2026-11-27
 
 Release decision: [ADR 0291](docs/adr/0291-release-decision-v104-a-patch-for-the-runner-of-programs-and-who-writes-them.md).
