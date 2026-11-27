@@ -2686,8 +2686,8 @@ that is the one thing the laptop cannot give itself.
   The fifth arrangement of 23.17 — the nine without the first general cell and no board — is
   already known on another bank and is run on this one only if the day is long enough; without
   it, prediction 2 is read against 23.17 and said to be so.
-- **The binary**: 4.15.0 on both machines (it was 4.10.1 when this was written; amended below,
-  five times),
+- **The binary**: 4.15.1 on both machines (it was 4.10.1 when this was written; amended below,
+  six times),
   the laptop's built here and the board's by `scripts/build-aarch64.sh` from the same commit.
 
 **What is predicted, and what refutes it.**
@@ -2791,6 +2791,12 @@ and it. 4.15.0 can run a program where two cells do not agree (`--tissue-compute
 23.42); **the day is run without that option**, as every arrangement written above is,
 unless the holder says otherwise before the bank is asked: it is his decision whether a
 node runs what a model wrote, and a day that answers two questions is not given a third.
+
+**Amended a sixth time on 2026-11-27, before the board is there and with its bank still not
+asked.** The binary of the day is 4.15.1, and the control by hand is 4.15.1 built with the
+constant at two. Between 4.15.0 and it nothing was changed that a node does when it is not
+given `--tissue-compute`, and the day is still written without that option: 4.15.1 mends
+the runner of programs and keeps who writes them in the memory file (23.44 to 23.47).
 
 ### 23.19 A second look that ends in a verdict, tried on answers already seen: not built
 

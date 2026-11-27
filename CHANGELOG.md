@@ -9,6 +9,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.15.1] - 2026-11-27
+
+Release decision: [ADR 0291](docs/adr/0291-release-decision-v104-a-patch-for-the-runner-of-programs-and-who-writes-them.md).
+
+On a second bank never asked, with 4.15.0 as released (report, 23.44): **131 right of 160
+for 120** without `--tissue-compute`; 20 answers taken by a program, 20 right; the tissue
+131 for its best cell's 128. Two banks on that side, 22 tasks to 15 together, which is not
+a difference (p = 0.32); the option against the tissue without it is one (27 tasks to 0).
+
 ### Who writes programs that come to something is kept in the memory file
 
 The count of the programs each cell wrote and how many came to one of the answers given
