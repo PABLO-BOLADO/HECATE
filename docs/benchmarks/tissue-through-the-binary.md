@@ -4504,8 +4504,11 @@ report concludes).
   would be asked first: nobody checks a program's answer. 43 of 44 taken were right; the
   rule has no other guard. **Not mended; said.**
 - **A program that prints something that is none of the answers ends it**: a second cell is
-  asked only when the first printed nothing. That was 16 and 10 tasks. Asking a second
-  cell there is a change of rule and would carry its own prediction; **not built**.
+  asked only when the first printed nothing. That was 16 and 10 tasks. Counted afterwards
+  on the trial of 23.41, where both cells wrote a program for each of 157 tasks: on the 40
+  where the first cell's program printed something that was none of the answers, the
+  second cell's program pointed to an answer **0 times**. Asking it there would have paid
+  a generation and taken nothing; **not built**.
 - **On a second machine** the program a cell of another node writes is run by the node that
   was asked, with its Python and its five seconds, and only if that node was given one: a
   tissue asked through a node without the option does not have it. The count of who writes
