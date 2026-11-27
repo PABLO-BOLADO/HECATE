@@ -17,6 +17,11 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Changed
 
+- After a second look that ends without agreement, the tissue takes the first answer
+  that another cell came to the second time, when there is exactly one, before it takes
+  the answer of the cell with the best record (`composition: reached_twice`; the reply
+  names whose the records would have taken). Counted on stored runs and written before a
+  bank never asked is asked (report, 23.49).
 - The node keeps its connection to its own engine instead of opening one for every question
   to every cell.
 - The memory file is written once within 250 ms of something being learnt, and the answer

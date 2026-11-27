@@ -128,6 +128,9 @@ def how(reply: dict[str, Any]) -> dict[str, Any]:
         # What came of a program, where one was asked for: who wrote it, what it printed,
         # which answer that is, or why nothing came of it.
         "computed": tissue.get("computed"),
+        # The answer was the one another cell came to at the second look: whose it was, and
+        # whose the records would have taken.
+        "reached_twice": tissue.get("reached_twice"),
     }
 
 

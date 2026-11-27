@@ -4727,3 +4727,61 @@ built on it here; it is the next block, with its prediction written first.
 graphics card, one runs on its neural unit and takes 3 to 18 s) explains the absolute
 numbers above and nothing else. It is not worked on: the product does not know what a cell
 runs on, only how long it takes.
+
+### 23.49 After a second look without agreement, the answer another cell came to: counted on what is stored, built, and written before bank 26 is asked
+
+23.48 ends on the tasks that pay for a second look and settle nothing: there the tissue takes
+the answer of the cell with the best record, and it is right two times in five. 23.47 had
+already found that every task the tissue loses to its best cell is one of these.
+
+**What was counted.** Nothing was run. On nine stored runs (banks 20 to 25, the two of 23.48
+and the first arrangement of 23.45) there are 372 tasks answered that way. For each, the first answers and what each cell
+concluded the second time are in the file. Four cases:
+
+| after a second look without agreement | tasks | the answer taken by the records was right | the other rule would be right |
+| --- | ---: | ---: | ---: |
+| one first answer, and only one, is what **another** cell wrote the second time | 121 | 53 | 75 |
+| nobody came to another's answer; one cell kept its own | 88 | 22 | 38 |
+| two cells each took the other's answer | 79 | 41 | — |
+| every second answer is new | 84 | 33 | — |
+
+The first row is the rule: two workings by two cells that end in the same place, one of them
+written with the other's in front of it. On those 121 tasks it would have gained 33 and lost
+11. A run at a time, gained and lost: 2 and 4 (bank 20), 1 and 0, 7 and 0, 6 and 1, 12 and 2,
+2 and 1, 1 and 1, 2 and 2, 0 and 0. It is not the same on every bank, and on one it loses.
+
+The second row (a cell that repeats its own answer) also counts better than the records, 38
+against 22. It is **not** built: 23.47 counted the same thing another way (which of two
+cells was right at first, the one that kept or the one that changed) and found nothing, and
+one working written twice is not two.
+
+**Why this is not yet a result.** The rule was found on these runs. Whatever is looked for
+in 372 tasks, four ways, is found somewhere. It is a result on a bank that was not looked at.
+
+**What is built.** `reached_by_another` in the router, used by the node after a second look
+that did not agree and after a program, where the option is on, pointed to nothing: if
+exactly one first answer is what a cell that had not given it concluded the second time,
+that answer is the tissue's (`composition: reached_twice`). The reply names whose answer it
+was and whose the records would have taken (`tissue.reached_twice`), so that the two rules
+are compared on the same answers, in one run, and not across two runs that differ by more
+than the rule does (23.44). No generation is added and none is saved.
+
+**What is run.** Bank 26 (`examples/bank-verifiable-test-26.json`, seed 20270301, 400 tasks
+none of which is in any earlier bank; the same 160 of it the script takes of every bank),
+never asked of anything. The nine cells, taught as in every run, the product's wait, without
+the option. Once, the tissue only: the machine these runs are made on is failing (its board
+is to be replaced) and runs are kept to one of an hour, so the cells are not asked alone and
+nothing is said of the best cell.
+
+**What is predicted, and what refutes it.**
+
+1. The rule decides **8 tasks or more** of the 160. Fewer, and whatever it does there is not
+   worth a rule.
+2. On the tasks it decides, **its answer is right more often than the one the records would
+   have taken**: more gained than lost. As many lost as gained, or more, refutes it, and the
+   rule is taken out.
+3. Reported, not predicted: the count each way and by family; the tissue's right answers of
+   160; how many tasks were still taken by the records and how many of those right.
+
+**What a pass would not show.** That the tissue is above its best cell on this bank: no cell
+is asked alone. That the rule holds for other cells than these: one tissue, one bank.

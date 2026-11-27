@@ -99,6 +99,8 @@ pub struct TissueLedger {
     pub reconciled: AtomicU64,
     /// Answered by choosing one proposal by weight.
     pub chosen: AtomicU64,
+    /// Answered with the first answer another cell came to at the second look.
+    pub reached_twice: AtomicU64,
     /// Answered with the proposal a program, written by a cell and run, came to.
     pub computed: AtomicU64,
     /// Answered by the only cell that produced text.
@@ -1332,6 +1334,7 @@ impl TissueLedger {
             "synthesized": read(&self.synthesized),
             "reconciled": read(&self.reconciled),
             "chosen": read(&self.chosen),
+            "reached_twice": read(&self.reached_twice),
             "computed": read(&self.computed),
             "single_survivor": read(&self.single_survivor),
             "unanswered": read(&self.unanswered),
@@ -3389,6 +3392,9 @@ impl IngressState {
         let mut synthesizer: Option<usize> = None;
         let mut reasoning: Option<String> = None;
         let mut left_the_best_for: Option<String> = None;
+        // The answer was the one another cell came to at the second look, and whose answer
+        // the records would have taken instead.
+        let mut reached_twice: Option<Value> = None;
         let mut looked_again: Vec<(usize, Option<usize>)> = Vec::new();
         let mut second_conclusions: Vec<(usize, String)> = Vec::new();
         let mut computing: Option<Computed> = None;
@@ -3582,10 +3588,28 @@ impl IngressState {
                     if let Some(proposal) = by_evidence {
                         left_the_best_for = cells.get(proposal.cell).map(|cell| cell.node.clone());
                     }
-                    let chosen = by_evidence
-                        .or(by_record)
-                        .and_then(|proposal| reply_of(proposal.cell));
-                    ("chosen", chosen)
+                    let by_records = by_evidence.or(by_record);
+                    // Before the records: one first answer, and only one, that a cell which
+                    // had not given it wrote when it looked again.
+                    let reached =
+                        tissue::reached_by_another(&proposals, &divided, &second_conclusions)
+                            .and_then(|group| divided.get(group))
+                            .and_then(|members| members.first())
+                            .and_then(|position| proposals.get(*position));
+                    if let Some(proposal) = reached {
+                        TissueLedger::add(&self.tissue_ledger.reached_twice, 1);
+                        let node = |proposal: &Proposal| {
+                            cells.get(proposal.cell).map(|cell| cell.node.clone())
+                        };
+                        reached_twice = Some(json!({
+                            "of": node(proposal),
+                            "by_the_records": by_records.and_then(node),
+                        }));
+                        ("reached_twice", reply_of(proposal.cell))
+                    } else {
+                        let chosen = by_records.and_then(|proposal| reply_of(proposal.cell));
+                        ("chosen", chosen)
+                    }
                 };
                 groups = divided;
                 outcome
@@ -3713,6 +3737,7 @@ impl IngressState {
             // The cell whose voice was taken instead of the best cell's, when the two
             // disagreed and it had been shown to win head to head.
             "left_the_best_for": left_the_best_for,
+            "reached_twice": reached_twice,
             // The tokens of every answer that was asked for, not only of the one returned:
             // what the question cost the tissue.
             "tokens_paid": mesh_router::hybrid_policy::coste_de_la_cascada(
