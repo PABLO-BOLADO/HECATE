@@ -4484,6 +4484,48 @@ of the board is run with it (23.18 has it written without). The node runs code a
 wrote; the runner is a list of what a program may do, reviewed twice from outside, and not
 a wall of the operating system.
 
+**What two outside reviewers said of 23.44, asked blind after it was written** (the code of
+the program's path, the vision and the counts of the two banks; neither was told what the
+report concludes).
+
+- **"Above its best cell" is not established, and both said so.** By the sign test on the
+  tasks where the tissue and its best cell differ: 13 and 9 on bank 24 (p = 0.52), 9 and 6
+  on bank 25 (p = 0.61), 22 and 15 together (p = 0.32). The count is on that side twice;
+  it is not a difference. What is a difference is the option against the tissue without
+  it: 16 and 0 (p < 0.001), 11 and 0 (p = 0.001).
+- **What a program printed was read by its end.** The node kept the last 400 characters of
+  up to 4 000: a program that printed a page ending in one of the answers pointed to it.
+  More than 400 characters is now not an answer. No program of the stored runs printed
+  more than 35. **Mended**, with its test.
+- **The count of who writes is a count of asks, and of pointing, not of being right.** A
+  cell asked that wrote no program, or whose program was refused, is counted as one that
+  came to nothing — which is what orders the cells, and is meant — but the word `written`
+  in `/health` says more than it is. And a cell that points reliably to wrong answers
+  would be asked first: nobody checks a program's answer. 43 of 44 taken were right; the
+  rule has no other guard. **Not mended; said.**
+- **A program that prints something that is none of the answers ends it**: a second cell is
+  asked only when the first printed nothing. That was 16 and 10 tasks. Asking a second
+  cell there is a change of rule and would carry its own prediction; **not built**.
+- **On a second machine** the program a cell of another node writes is run by the node that
+  was asked, with its Python and its five seconds, and only if that node was given one: a
+  tissue asked through a node without the option does not have it. The count of who writes
+  is each node's own. **True, and not mended**: it is what the board will show.
+- **Is it a cell?** Both: no. By the vision's words a cell is hardware with a local AI, a
+  role and an output of its own; the runner is a tool inside the node that was asked. What
+  the vision's point 9 calls an action cell would be a node that declares the role, is
+  found like any other and is asked through the same door. That is a decision about the
+  design and it is the holder's; it is written here so that it is not taken by silence.
+- **No memory limit on Windows, no bound on how many programs run at once**: said in
+  23.42, still so.
+- **What they would try for what is left** (the tasks where a cell had the right answer and
+  the tissue gave another), without a larger judge: a small verifier trained on the cells'
+  own right and wrong answers (V-STaR, Hosseini et al., 2024); the spread of a cell's own
+  answers asked several times as its confidence (semantic entropy, Farquhar et al.,
+  Nature 2024); for ordering, the clues written as constraints by two cells and one fixed
+  solver, taken only when both give the same single order; for sequences, a rule from a
+  fixed grammar that must predict the terms already given. None is built; the references
+  are the reviewers' and were not checked here.
+
 ### 23.45 The vision's point 10 with the clock out, on the questions just asked: written before a cell is taken out
 
 23.17 asked point 10 of an older binary with the product's wait, where a cell that was late
