@@ -44,7 +44,8 @@ BUILTINS = {
     "abs", "all", "any", "bin", "bool", "chr", "dict", "divmod", "enumerate", "filter", "float",
     "format", "frozenset", "hex", "int", "isinstance", "iter", "len", "list", "map", "max", "min",
     "next", "oct", "ord", "pow", "range", "repr", "reversed", "round", "set", "slice", "sorted",
-    "str", "sum", "tuple", "zip", "complex", "ValueError", "ZeroDivisionError",
+    "str", "sum", "tuple", "zip", "complex", "ValueError", "ZeroDivisionError", "Exception",
+    "RuntimeError", "TypeError",
 }  # fmt: skip
 ATTRIBUTES = {
     # texts. Not `format`: a text put together while the program runs reads attributes of what
@@ -94,12 +95,27 @@ NODES = (
     ast.GeneratorExp, ast.comprehension, ast.Compare, ast.Call, ast.JoinedStr, ast.FormattedValue,
     ast.Constant, ast.Attribute, ast.Subscript, ast.Slice, ast.Starred, ast.Name, ast.Load,
     ast.Store, ast.NamedExpr, ast.operator, ast.unaryop, ast.boolop, ast.cmpop, ast.expr_context,
+    # `raise`: a program that finds no rule says so and stops, and it is counted as failed. There
+    # is no `try`: nothing a program raises is ever in its hands. Every program written for a
+    # sequence on banks 24 and 25 was refused for this one word (report, 23.47).
+    ast.Raise,
 )  # fmt: skip
 # What a program that computes has at least one of.
 COMPUTES = (
     ast.BinOp, ast.Compare, ast.Subscript, ast.For, ast.While, ast.ListComp, ast.SetComp,
     ast.DictComp, ast.GeneratorExp, ast.AugAssign,
 )  # fmt: skip
+# Calling these is not computing: `ValueError(0)` on a line of its own before `print(37)`
+# passed as a program that computes (an outside reviewer's).
+NOT_A_COMPUTATION = (
+    "print",
+    "str",
+    "ValueError",
+    "ZeroDivisionError",
+    "Exception",
+    "RuntimeError",
+    "TypeError",
+)
 PRINTED_AT_MOST = 4000
 PROGRAM_AT_MOST = 20000
 MEMORY_AT_MOST = 512 * 1024 * 1024
@@ -176,7 +192,7 @@ def refused(tree, known):
                 or (
                     isinstance(node.func, ast.Name)
                     and node.func.id not in defined
-                    and node.func.id not in ("print", "str")
+                    and node.func.id not in NOT_A_COMPUTATION
                 )
             )
         )
@@ -195,6 +211,55 @@ def a_namespace(module):
             if not name.startswith("_") and not isinstance(value, types.ModuleType)
         }
     )
+
+
+def limit_on_windows():
+    """Put this process in a job of its own: so much memory, and no process started from it."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Basic(ctypes.Structure):
+        _fields_ = (
+            ("PerProcessUserTimeLimit", ctypes.c_int64),
+            ("PerJobUserTimeLimit", ctypes.c_int64),
+            ("LimitFlags", wintypes.DWORD),
+            ("MinimumWorkingSetSize", ctypes.c_size_t),
+            ("MaximumWorkingSetSize", ctypes.c_size_t),
+            ("ActiveProcessLimit", wintypes.DWORD),
+            ("Affinity", ctypes.c_size_t),
+            ("PriorityClass", wintypes.DWORD),
+            ("SchedulingClass", wintypes.DWORD),
+        )
+
+    class Extended(ctypes.Structure):
+        _fields_ = (
+            ("Basic", Basic),
+            ("Io", ctypes.c_uint64 * 6),
+            ("ProcessMemoryLimit", ctypes.c_size_t),
+            ("JobMemoryLimit", ctypes.c_size_t),
+            ("PeakProcessMemoryUsed", ctypes.c_size_t),
+            ("PeakJobMemoryUsed", ctypes.c_size_t),
+        )
+
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.CreateJobObjectW.restype = wintypes.HANDLE
+    kernel.CreateJobObjectW.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.SetInformationJobObject.argtypes = (
+        wintypes.HANDLE,
+        ctypes.c_int,
+        ctypes.c_void_p,
+        wintypes.DWORD,
+    )
+    kernel.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
+    limits = Extended()
+    # Memory a process, one process in the job, and the job dies with its last handle.
+    limits.Basic.LimitFlags = 0x100 | 0x8 | 0x2000
+    limits.Basic.ActiveProcessLimit = 1
+    limits.ProcessMemoryLimit = MEMORY_AT_MOST
+    job = kernel.CreateJobObjectW(None, None)
+    kernel.SetInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits))
+    kernel.AssignProcessToJobObject(job, kernel.GetCurrentProcess())
 
 
 def main():
@@ -216,9 +281,13 @@ def main():
 
         resource.setrlimit(resource.RLIMIT_AS, (MEMORY_AT_MOST, MEMORY_AT_MOST))
         resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
-    except Exception:  # noqa: BLE001,S110
-        # A system that does not let a process limit itself: the node's clock stops it.
-        pass
+    except Exception:  # noqa: BLE001
+        # No `resource`: Windows, where a process is limited by the job it is put in.
+        try:  # noqa: SIM105
+            limit_on_windows()
+        except Exception:  # noqa: BLE001,S110
+            # A system that does not let a process limit itself: the node's clock stops it.
+            pass
 
     printed = [0]
     real_print = print

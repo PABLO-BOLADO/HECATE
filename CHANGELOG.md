@@ -27,6 +27,22 @@ answers given: a program that printed a page ending in one of them pointed to it
 the stored runs printed more than 35. What a program writes is also read while it runs, so
 that a pipe that fills cannot leave it waiting for the limit. Found by an outside reviewer.
 
+### The runner of programs: a memory limit on Windows, two at once, and `raise`
+
+After a third outside review of the runner (it found no way out of it):
+
+- **Windows**: the runner puts itself in a job with 512 MiB of memory and one process, as
+  `RLIMIT_AS` does on Unix. A program that doubled a list until something stopped it took
+  the machine's memory for five seconds; it now fails with `MemoryError`.
+- **Two programs at once** on a node, the others wait their turn; a program longer than
+  20 000 characters is refused before an interpreter is started; the five seconds count
+  from before it is started.
+- **`raise` is allowed** (there is no `try`: nothing raised is ever in a program's hands).
+  Every program written for a sequence on banks 24 and 25 was refused for that word. What
+  those programs do once they run has not been measured yet.
+- An exception made and thrown away (`ValueError(0)` before `print(37)`) no longer counts
+  as a program that computes.
+
 ## [4.15.0] - 2026-11-27
 
 Release decision: [ADR 0290](docs/adr/0290-release-decision-v104-a-minor-for-a-program-run-where-two-cells-do-not-agree.md).

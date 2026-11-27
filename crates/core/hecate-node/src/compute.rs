@@ -43,6 +43,47 @@ pub const LIMIT: Duration = Duration::from_secs(5);
 /// the answers given pointed to it (an outside reviewer's finding).
 pub const PRINTED_READ: usize = 400;
 
+/// The longest program that is handed to the runner. The runner refuses a longer one; this
+/// is so that the node does not write one to it first.
+pub const PROGRAM_AT_MOST: usize = 20_000;
+
+/// How many programs run at once on this node. Each may take its memory limit and a
+/// processor for [`LIMIT`]; a node asked many questions at once would otherwise start as
+/// many interpreters as it has disagreements in hand. The others wait their turn.
+pub const AT_ONCE: usize = 2;
+
+/// A turn among the programs that run at once ([`AT_ONCE`]); given back when dropped.
+struct Turn;
+
+static RUNNING: (std::sync::Mutex<usize>, std::sync::Condvar) =
+    (std::sync::Mutex::new(0), std::sync::Condvar::new());
+
+impl Turn {
+    fn wait() -> Self {
+        let (running, freed) = &RUNNING;
+        let mut running = running
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        while *running >= AT_ONCE {
+            running = freed
+                .wait(running)
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+        }
+        *running += 1;
+        Self
+    }
+}
+
+impl Drop for Turn {
+    fn drop(&mut self) {
+        let (running, freed) = &RUNNING;
+        *running
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) -= 1;
+        freed.notify_one();
+    }
+}
+
 /// How much of what a program wrote is kept in memory; the rest is read and dropped.
 const KEPT: usize = 64 * 1024;
 
@@ -89,6 +130,10 @@ pub fn program_in(reply: &str) -> Option<String> {
 /// A sentence when the Python cannot be started, the program is refused or fails, prints
 /// nothing or more than [`PRINTED_READ`] characters, or is still running at `limit`.
 pub fn run(python: &Path, program: &str, limit: Duration) -> Result<String, String> {
+    if program.len() > PROGRAM_AT_MOST {
+        return Err("refused: the program is too long".to_owned());
+    }
+    let _turn = Turn::wait();
     // A directory of its own for every run: the process, the moment and a count.
     static RUNS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let moment = std::time::SystemTime::now()
@@ -113,6 +158,9 @@ pub fn run(python: &Path, program: &str, limit: Duration) -> Result<String, Stri
         command.env("SYSTEMROOT", root);
     }
     let outcome = (|| {
+        // The limit counts from before the interpreter is started, not from when it has read
+        // the program.
+        let started = Instant::now();
         let mut child = command
             .spawn()
             .map_err(|error| format!("{}: {error}", python.display()))?;
@@ -122,7 +170,6 @@ pub fn run(python: &Path, program: &str, limit: Duration) -> Result<String, Stri
         }
         let printed = drained(child.stdout.take());
         let said = drained(child.stderr.take());
-        let started = Instant::now();
         let status = loop {
             match child.try_wait() {
                 Ok(Some(status)) => break status,
@@ -247,6 +294,18 @@ mod tests {
             ),
             Ok("draobyek".to_owned())
         );
+        assert_eq!(
+            run(
+                &python,
+                "s = [3, 7, 11, 15]
+d = s[1] - s[0]
+if any(b - a != d for a, b in zip(s, s[1:])):
+                     raise ValueError('no rule')
+print(s[-1] + d)",
+                LIMIT
+            ),
+            Ok("19".to_owned())
+        );
         for (program, why) in [
             // What two outside reviewers wrote to get out of the first runner.
             ("from functools import __dict__ as d\nprint(d)", "refused"),
@@ -297,6 +356,35 @@ if __name__ == '__main__':
             ("print(__import__('os').name)", "refused"),
             ("exec('print(1)')", "refused"),
             ("print(1 / 0)", "failed"),
+            // An exception made and thrown away is not a computation (an outside reviewer's).
+            (
+                "ValueError(0)
+print(37)",
+                "computes nothing",
+            ),
+            // Memory: doubled until the system says no, not until the node's clock does.
+            (
+                "x = [0]
+while True:
+    x += x",
+                "failed: MemoryError",
+            ),
+            // A program may say it found no rule and stop: that is a failure, not a refusal.
+            (
+                "d = [7 - 4, 10 - 7]
+if d[0] != d[1] + 1:
+    raise ValueError('no rule')
+print(d[0])",
+                "failed: ValueError",
+            ),
+            // And there is still no way to hold what was raised.
+            (
+                "try:
+    raise ValueError(1)
+except ValueError as e:
+    print(e.args[0] + 1)",
+                "refused",
+            ),
             ("x = 2 + 2", "printed nothing"),
             ("def (:", "not a program"),
         ] {
