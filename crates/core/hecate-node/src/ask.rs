@@ -121,6 +121,13 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
                 want = mesh_router::tissue::parse_wanted(take("--want")?)
                     .map_err(|why| format!("--want: {why}"))?;
             }
+            // A word that looks like an option and is none of them is a slip of the hand,
+            // not part of the question: sent on, it was asked of the tissue as text.
+            word if word.starts_with("--") && !word.contains(char::is_whitespace) => {
+                return Err(format!(
+                    "{word} is not an option of ask (see hecate-node --help); a question that                      starts with it goes in quotes with the rest of its words"
+                ));
+            }
             word => words.push(word),
         }
     }
@@ -362,6 +369,11 @@ pub async fn ask(args: &[String]) -> crate::CliResult {
     // A picture alone is a question; words are read from standard input only when there is
     // neither.
     if prompt.trim().is_empty() && pictures.is_empty() {
+        // Read from a pipe, not from a person: at a terminal with nothing piped in, reading
+        // would wait for ever and say nothing of what it waits for.
+        if std::io::IsTerminal::is_terminal(&std::io::stdin()) {
+            return Err("nothing to ask: write the prompt after the flags, or pipe it in".into());
+        }
         std::io::stdin().read_to_string(&mut prompt)?;
     }
     if prompt.trim().is_empty() && pictures.is_empty() {
@@ -564,6 +576,19 @@ mod tests {
 
     fn words(line: &str) -> Vec<String> {
         line.split_whitespace().map(str::to_owned).collect()
+    }
+
+    #[test]
+    fn a_mistyped_option_is_refused_and_not_asked_as_a_question() {
+        let slip = parse_args(&words("--node http://a:1 --stram hi"), None);
+        assert!(slip.is_err_and(|why| why.contains("--stram")));
+        // A question that happens to start with two dashes is one argument with its words.
+        let question = vec![
+            "--node".to_owned(),
+            "http://a:1".to_owned(),
+            "--force does what in git?".to_owned(),
+        ];
+        assert!(parse_args(&question, None).is_ok());
     }
 
     #[test]

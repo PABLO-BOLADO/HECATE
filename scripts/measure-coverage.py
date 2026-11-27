@@ -105,6 +105,9 @@ def how(reply: dict[str, Any]) -> dict[str, Any]:
             [cell.get("model"), cell.get("group")] for cell in tissue.get("proposers") or []
         ],
         "generations": tissue.get("generations"),
+        # The node of each cell that proposed, in the same order: two machines can serve one
+        # model, and which machine answered is what a run with a second machine is about.
+        "proposed_by": [cell.get("node") for cell in tissue.get("proposers") or []],
         # What each cell that proposed said of itself: how sure, how long, from the reserve.
         "proposed_how": [
             [

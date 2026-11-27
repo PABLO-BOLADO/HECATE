@@ -17,6 +17,20 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Changed
 
+- The node asks the engine which devices it can use (`--list-devices`) instead of asking one
+  maker's tool: a machine whose accelerator is not an NVIDIA card no longer runs every model
+  on the processor, and an engine built for the processor alone is given none whatever card
+  is there. An engine that does not answer leaves the earlier way. Not run on a Mac or on a
+  card of another maker (report, 23.51).
+- `scripts/board-day.sh` keeps an arrangement with the board as a result only if the board's
+  cell proposed in it and is still listed at the end, counts the board by its node and not
+  by the first word of its model's name, and reuses a run only if this binary made it; the
+  rows of a run carry the node of each cell that proposed (`proposed_by`).
+- A model file named by the operator that fits nowhere is served with one answer at a time,
+  not four, and the node says so.
+- `ask` refuses an option it does not know instead of asking it as a word of the question,
+  and says there is nothing to ask at a terminal with no question instead of waiting;
+  `check` reports an engine that starts and ends with an error.
 - The node keeps its connection to its own engine instead of opening one for every question
   to every cell.
 - The memory file is written once within 250 ms of something being learnt, and the answer

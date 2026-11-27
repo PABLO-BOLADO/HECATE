@@ -4828,3 +4828,83 @@ not evidence for the answer: on this bank the second cell was as often led to a 
 as to a right one. The 34 tasks taken by the records were right 17 times, and the room
 there is the same as before. Where a right answer was in hand and not taken is still the
 question; this was not the way to take it.
+
+### 23.51 Three blind reviews from outside before a second machine: another engine, another machine, another client
+
+The holder asked for independent blind reviews by the two outside models, from angles the
+work had not been looked at from, and said that the program has to know no engine and no
+hardware. Each model was given the vision, the code of one part, a reader to be, and nothing
+of what the project thinks of itself. Three parts, two reviews each:
+
+| the reader | what it was given |
+| --- | --- |
+| who has to run it tomorrow on an ARM board, a Mac with Metal, a laptop with Vulkan only, a server with no card | `up`, the wiring, the reader of model files |
+| who reviews it the week before a board on the home network joins a laptop that has only talked to itself | discovery, gossip and its signatures, the link, TLS, the client of peers, the two scripts of the board |
+| who connects editors, agents and the standard SDKs to its door | the chat door, `ask`, `check`, the wire |
+
+Every claim acted on was read in the code first. Two were wrong, and are said below.
+
+**What both found and was true, and is mended.**
+
+- **The node knew one maker's card.** It asked `nvidia-smi`; on a machine with any other
+  accelerator it found none and ran every model on the processor. It now asks **the engine**
+  which devices it can use (`--list-devices`) and knows no maker: what the engine lists, with
+  the memory free on each, is the accelerator; an engine built for the processor alone lists
+  nothing and gets nothing, whatever card is there; a Jetson is still told by its own file;
+  an engine that does not answer leaves what there was. Through the binary, with stand-in
+  engines: one that lists a Vulkan card with 6 144 MiB free, `check` says *its own memory,
+  6.0 GiB free*; one that lists nothing, *none found: the model will run on the processor*
+  on this machine, which has a card; this machine's own engine, the same figure as before.
+  **Not run** on a Mac or on a card of another maker: the list of a Metal engine is read in
+  a test from what such an engine prints, and that is all.
+- **The day with the board could give a file that looks like a result and is the laptop
+  alone.** The script counted "proposals of the board's family" by the first word of the
+  model's name, and the laptop's own cell on the neural unit serves the same model: it would
+  have counted the laptop. And a board listed in the catalogue that never answered, or that
+  fell after the count, left a file like any other. The rows now carry the **node** of each
+  cell that proposed; an arrangement with the board is kept as a result only if the board's
+  cell proposed in it and is still listed at the end, and is otherwise kept apart as not
+  valid. A run already there is reused only if this binary made it.
+- **A file the operator names that fits nowhere** was started with four answers at once on
+  the processor. It is still served, it is his file, with one, and the node says so.
+- **`ask` with an option mistyped** sent it to the tissue as a word of the question; it is
+  refused. **`ask` with no question at a terminal** waited for ever in silence; it says there
+  is nothing to ask. **`check` said `ok` of an engine that started and ended with an error**;
+  it says how it ended.
+
+**What was claimed and is not so.** That seeds are forgotten after sixty seconds: the
+function that forgets exists and the node never calls it (which is its own finding: a peer
+that leaves is never taken out of the registry, only held as failing). That a request is
+read with no time limit: the limit is one call above the function the reviewers were shown.
+
+**What both said of the headroom, and is not changed.** That four gigabytes of memory kept
+free, and one on the card, are numbers of a large machine and leave a small board nothing
+for a model its operator names. It was changed to a quarter of what is free and taken back
+the same hour: a test of this repository says a model that would leave the owner two
+gigabytes is not started, and that was decided on purpose (point 2). A cell started without
+naming a model takes its share of what is free on any machine, and the operator who wants a
+particular file names its path.
+
+**What is true and is the holder's to decide, or is work of its own.** In the order the
+reviewers and the code agree on:
+
+1. **Between machines everything is in the clear unless TLS is asked for**, and the tissue's
+   token is sent to every peer the node calls, a peer announced by mDNS included, which
+   nobody signed. On one machine none of it left the loopback. Whether TLS and signed
+   announcements are on by default before the board is the decision already waiting.
+2. **With `stream: true` and more than one cell, no word of the answer leaves until the
+   tissue has decided**, and no header until the first event: a client with a short timeout
+   gives up. It is how the tissue answers, not a slip; what a client could be sent meanwhile
+   is work of its own.
+3. **The standard door is a part of the standard and does not say which part**: tools, `n`,
+   `logprobs`, `usage`, `finish_reason: length` and the old `/v1/completions` shape are
+   absent or silently ignored, and there is no CORS (which would let any page the owner
+   opens ask his node, so it is not simply turned on).
+4. **Point 4 is measured on one machine (25) and not built as a guarantee**: nothing keeps a
+   slot of the engine for the node's own output while the tissue uses it.
+5. **Point 2 is decided once, at start**: nothing measures the headroom while the cell runs.
+6. `up` stops only the process it started on Linux and macOS, not what that process started;
+   it finds a leftover engine through `/proc`, which a Mac has not; it does not watch its
+   cells after they are up; the door's port is found taken after the model is loaded.
+7. What is learnt of a peer is kept by the node's name alone (23.48 found the same in the
+   ledger): a board that comes back with another model inherits the old one's record.

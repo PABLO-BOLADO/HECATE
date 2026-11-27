@@ -29,7 +29,7 @@
 #   HECATE_DAY_MODELS  the laptop's models folder        HECATE_DAY_ENGINE  its llama-server
 #   HECATE_DAY_PYTHON  the Python that runs the engines written in Python and this measurement
 #   HECATE_DAY_FACTS   files of facts the learning cells were taught (optional, by spaces)
-#   HECATE_DAY_BOARD_MODEL  the name of the board's model as the tissue lists it
+#   HECATE_DAY_BOARD_NODE   the name of the board's cell in the tissue (default: board)
 #                           (default: phi-3.5-mini-instruct)
 #   HECATE_DAY_LESS    the cell left out in `board-less-one` (default: llama)
 #   HECATE_DAY_OUT     where the results go (default: ./board-day)
@@ -47,7 +47,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${HECATE_DAY_OUT:-$PWD/board-day}"
 NODE="${HECATE_DAY_NODE:-hecate-node}"
 PYTHON="${HECATE_DAY_PYTHON:-python}"
-BOARD_MODEL="${HECATE_DAY_BOARD_MODEL:-phi-3.5-mini-instruct}"
+# The name of the board's cell in the tissue: what scripts/board-setup.sh starts it with.
+BOARD_NODE="${HECATE_DAY_BOARD_NODE:-board}"
 LESS="${HECATE_DAY_LESS:-llama}"
 BANK="examples/bank-verifiable-test-14.json"
 PER_FAMILY=20
@@ -89,7 +90,16 @@ except Exception: print(0)" 2> /dev/null
 arrangement() {
     local name="$1" with_board="$2" less="${3:-}"
     local out="$OUT/$name.json" work="$OUT/$name"
-    if [ -s "$out" ]; then say "$name: already there"; return 0; fi
+    if [ -s "$out" ]; then
+        # A run that is there is kept only if this binary made it: one made by another is
+        # another product's answer under this day's name (asked for by two outside reviewers).
+        if [ -s "$work/binary.txt" ] && ! grep -qF "$(sha256sum "$(command -v "$NODE" 2> /dev/null || echo "$NODE")" | cut -d' ' -f1)" "$work/binary.txt"; then
+            say "$name: NOT RUN, there is a run of another binary under this name; move $out away first"
+            return 1
+        fi
+        say "$name: already there"
+        return 0
+    fi
     mkdir -p "$work"
     # Which binary answered, by what it says it is and by its digest: a run that cannot say
     # which binary it measured is not a result (asked for by an outside reviewer).
@@ -160,6 +170,24 @@ print(','.join(dict.fromkeys(c.get('model','') for c in json.load(sys.stdin).get
         --out "$work/partial.json" > "$work/run.log" 2>&1) || code=$?
     curl -s -m 5 -H "Authorization: Bearer $HECATE_TOKEN" http://127.0.0.1:8080/health > "$work/health-laptop.json" 2> /dev/null
     if [ "$with_board" = yes ]; then board status > "$work/board-status.txt" 2>&1 || true; fi
+    # With the board means the board answered: a tissue that lists its cell and is never
+    # answered by it gives a file like any other, and it is the laptop alone. The run is
+    # kept apart, under a name that is not read as a result, unless the board's cell
+    # proposed in it and is still listed at the end.
+    if [ "$with_board" = yes ] && [ "$code" -eq 0 ] && [ -s "$work/partial.json" ]; then
+        local of_the_board still
+        of_the_board="$("$PYTHON" -I -c "
+import json, sys
+rows = json.load(open(sys.argv[1], encoding='utf-8'))['rows']
+print(sum(1 for r in rows if sys.argv[2] in (r.get('proposed_by') or [])))" "$work/partial.json" "$BOARD_NODE" 2> /dev/null)"
+        still="$(listed)"
+        if [ "${of_the_board:-0}" -lt 1 ] || [ "${still:-0}" -lt "$want" ]; then
+            mv "$work/partial.json" "$OUT/$name.not-valid.json"
+            say "$name: NOT VALID, the board's cell proposed on ${of_the_board:-0} tasks and the tissue lists ${still:-0} of $want cells at the end; kept as $name.not-valid.json"
+            return 1
+        fi
+        say "$name: the board's cell proposed on $of_the_board tasks"
+    fi
     if [ "$code" -eq 0 ] && [ -s "$work/partial.json" ]; then mv "$work/partial.json" "$out"; fi
     say "$name: exit $code $(date +%H:%M)"
     return "$code"
@@ -193,9 +221,9 @@ for name in ('laptop', 'board', 'board-less-one', 'laptop-again'):
         continue
     rows = [r for r in json.load(open(path, encoding='utf-8'))['rows'] if r['arm'] == 'hecate']
     one = sum(1 for r in rows if len(r.get('proposed') or []) == 1)
-    board = sum(1 for r in rows for m, _ in (r.get('proposed') or []) if m.startswith(sys.argv[2].split('-')[0]))
-    print(f'{name:15s} right {sum(r[\"right\"] for r in rows):3d} of {len(rows)} · a single answer in hand: {one} · seconds {sum(r[\"seconds\"] for r in rows):.0f} · proposals of the board\'s family: {board}')
-" "$OUT" "$BOARD_MODEL"
+    board = sum(1 for r in rows if sys.argv[2] in (r.get('proposed_by') or []))
+    print(f'{name:15s} right {sum(r[\"right\"] for r in rows):3d} of {len(rows)} · a single answer in hand: {one} · seconds {sum(r[\"seconds\"] for r in rows):.0f} · tasks the board\'s cell proposed on: {board}')
+" "$OUT" "$BOARD_NODE"
 }
 
 if [ $# -lt 2 ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then

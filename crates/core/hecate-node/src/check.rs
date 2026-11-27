@@ -224,7 +224,20 @@ fn engine(binary: &Path) -> Line {
                 .unwrap_or("it ran and said nothing")
                 .trim()
                 .to_owned();
-            Line::pass("engine", format!("{}: {first}", binary.display()))
+            // It started and ended badly: a library it needs is missing, or it is a build
+            // for another machine. That is not an engine that is ready.
+            if output.status.success() {
+                Line::pass("engine", format!("{}: {first}", binary.display()))
+            } else {
+                Line::fail(
+                    "engine",
+                    format!(
+                        "{} ran and ended with {}: {first}",
+                        binary.display(),
+                        output.status
+                    ),
+                )
+            }
         }
         Err(error) => Line::fail(
             "engine",

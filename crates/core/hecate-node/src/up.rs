@@ -727,7 +727,7 @@ pub const ACCELERATOR_FLAG: &str = "--accelerator";
 /// A value of the option that is none of `auto`, `shared`, `none`.
 pub fn accelerator_for(args: &[String]) -> Result<Accelerator, String> {
     match crate::value(args, ACCELERATOR_FLAG) {
-        None | Some("auto") => Ok(accelerator()),
+        None | Some("auto") => Ok(accelerator_with(&engine_binary(args))),
         Some("shared") => Ok(Accelerator::Shared),
         Some("none") => Ok(Accelerator::None),
         Some(other) => Err(format!(
@@ -775,6 +775,91 @@ pub fn accelerator() -> Accelerator {
                 })
         });
     accelerator_from(false, free)
+}
+
+/// How long the engine has to say which devices it can use.
+pub const DEVICES_TIMEOUT: Duration = Duration::from_secs(20);
+
+/// What the engine's own list of devices says the accelerator is.
+///
+/// `listing` is what the engine prints for `--list-devices`: a line `Available devices:` and
+/// one line a device, `  NAME: description (TOTAL MiB, FREE MiB free)`. `None` when it is not
+/// such a list: the engine did not answer, or is too old to know the option.
+///
+/// A list with no device is an engine built for the processor alone: the accelerator is
+/// "none" whatever card the machine has, because this engine cannot use it. A device called
+/// `Metal` or `MTL` shares the system memory. Anything else has memory of its own: the most
+/// that is free on any one device.
+#[must_use]
+pub fn accelerator_said(listing: &str) -> Option<Accelerator> {
+    let (_, devices) = listing.split_once("Available devices:")?;
+    let mut most_free: Option<f64> = None;
+    for line in devices.lines() {
+        let Some((name, rest)) = line.trim().split_once(':') else {
+            continue;
+        };
+        let Some(free) = rest
+            .rsplit_once(',')
+            .and_then(|(_, free)| free.trim().strip_suffix("MiB free)"))
+            .and_then(|mib| mib.trim().parse::<f64>().ok())
+        else {
+            continue;
+        };
+        if name.starts_with("Metal") || name.starts_with("MTL") {
+            return Some(Accelerator::Shared);
+        }
+        most_free = Some(most_free.map_or(free, |best| best.max(free)));
+    }
+    Some(most_free.map_or(Accelerator::None, |mib| {
+        Accelerator::Dedicated(mib / 1024.0)
+    }))
+}
+
+/// What `engine --list-devices` prints, or `None` if it does not end well in
+/// [`DEVICES_TIMEOUT`].
+fn devices_of(engine: &Path) -> Option<String> {
+    let mut child = Command::new(engine)
+        .arg("--list-devices")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let until = Instant::now() + DEVICES_TIMEOUT;
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) if status.success() => break,
+            Ok(None) if Instant::now() < until => std::thread::sleep(Duration::from_millis(50)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return None;
+            }
+        }
+    }
+    let mut said = String::new();
+    std::io::Read::read_to_string(&mut child.stdout.take()?, &mut said).ok()?;
+    Some(said)
+}
+
+/// The accelerator of this machine as the engine that will run on it can use it.
+///
+/// # Why the engine is asked
+///
+/// The node asked `nvidia-smi`, so the only accelerator it knew was one maker's card with one
+/// maker's tool installed: on a machine with any other (Vulkan on an AMD or Intel card, Metal
+/// on a Mac) it found none and ran every model on the processor. The engine knows what it was
+/// built for and what it sees; it is asked, whatever it is, and the node knows no maker.
+/// A Jetson is still told by its own file, because its memory is shared whatever is printed.
+/// An engine that does not answer leaves what there was: `nvidia-smi`, or none.
+pub fn accelerator_with(engine: &Path) -> Accelerator {
+    if Path::new("/etc/nv_tegra_release").exists() {
+        return accelerator_from(true, None);
+    }
+    devices_of(engine)
+        .as_deref()
+        .and_then(accelerator_said)
+        .unwrap_or_else(accelerator)
 }
 
 /// The engine binary: `--engine`, the environment, or `llama-server` on the path.
@@ -1960,10 +2045,20 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             shape: crate::gguf::shape_of(path),
         };
         // Named by the operator: it is served, on the processor if that is where it fits.
-        let (placement, slots) = pick_named(&file)
-            .map_or((Placement::Cpu, wanted_slots), |(_, placement, slots)| {
-                (placement, slots)
-            });
+        // Where it fits nowhere it is still his file and is served, with one answer at a
+        // time and not the usual several: each more is a context this machine has not got.
+        let (placement, slots) = pick_named(&file).map_or_else(
+            || {
+                warn!(
+                    model = %file.name,
+                    needs_gib = format!("{:.1}", required_gib_with(&file, 1)),
+                    ram_free_gib = format!("{:.1}", hardware.ram_available_gb),
+                    "this model does not fit in what is free: served on the processor with one slot"
+                );
+                (Placement::Cpu, asked_slots.unwrap_or(1))
+            },
+            |(_, placement, slots)| (placement, slots),
+        );
         (file, placement, slots)
     } else {
         let directory = crate::value(args, "--models-dir")
@@ -2702,6 +2797,35 @@ mod tests {
             Accelerator::Dedicated(2.0)
         );
         assert_eq!(accelerator_from(false, None), Accelerator::None);
+    }
+
+    #[test]
+    fn the_engine_says_what_the_accelerator_is_whoever_made_it() {
+        let cuda = "Available devices:\n  CUDA0: NVIDIA RTX (6085 MiB, 4233 MiB free)\n";
+        assert_eq!(
+            accelerator_said(cuda),
+            Some(Accelerator::Dedicated(4233.0 / 1024.0))
+        );
+        // Two cards of any maker: the one with the most free.
+        let vulkan = "log line\nAvailable devices:\n  Vulkan0: AMD Radeon (8176 MiB, 2048 MiB free)\n  \
+                      Vulkan1: Intel(R) Arc(TM) (16000 MiB, 8192 MiB free)\n";
+        assert_eq!(accelerator_said(vulkan), Some(Accelerator::Dedicated(8.0)));
+        let metal = "Available devices:\n  Metal: Apple M2 (10922 MiB, 10922 MiB free)\n";
+        assert_eq!(accelerator_said(metal), Some(Accelerator::Shared));
+        // An engine built for the processor alone lists nothing: there is none for it.
+        assert_eq!(
+            accelerator_said("Available devices:\n"),
+            Some(Accelerator::None)
+        );
+        // Not a list: nothing is known from it.
+        assert_eq!(
+            accelerator_said("error: invalid argument: --list-devices"),
+            None
+        );
+        assert_eq!(
+            accelerator_with(Path::new("no-such-engine-anywhere")),
+            accelerator()
+        );
     }
 
     #[test]
