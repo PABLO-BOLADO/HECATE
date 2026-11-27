@@ -362,11 +362,12 @@ if __name__ == '__main__':
 print(37)",
                 "computes nothing",
             ),
-            // Memory: doubled until the system says no, not until the node's clock does.
+            // Memory: more than the runner allows itself, asked for once. Were the limit not
+            // there this takes a gigabyte and a half and gives it back; a test that grows
+            // for ever would take the machine with it the day the limit failed.
             (
-                "x = [0]
-while True:
-    x += x",
+                "x = [0] * 200000000
+print(len(x) + 1)",
                 "failed: MemoryError",
             ),
             // A program may say it found no rule and stop: that is a failure, not a refusal.
