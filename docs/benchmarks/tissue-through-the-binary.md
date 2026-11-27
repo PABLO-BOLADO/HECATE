@@ -4434,3 +4434,82 @@ each run started from nothing and taught the same: without the option, and with
 **What happens with it.** If 1 to 3 hold a second time, the option is what the report says
 it is and the holder has two banks to decide with. If they do not, 23.42 is amended to say
 so in its first line.
+
+### 23.44 The second bank: eleven tasks of 160, twenty answers taken and twenty right, the tissue above its best cell a second time
+
+Run on 2026-11-27 as 23.43 says: bank 25, 160 tasks never asked, the binary 4.15.0 as
+released, nine cells, the clock out, each run started from nothing and taught the same. All
+nine cells started both times. The stored runs are
+`examples/tissue-runs/nine-cells-bank-25-{plain,computes}.json`.
+
+| bank 25, 160 tasks | the tissue | its best cell alone | one of its cells | generations a task | seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| without the option | 120 | 128 | 143 | 3.16 | 1 566 |
+| **with it** | **131** | 128 | 144 | 3.52 | 1 671 |
+
+**Against what was written in 23.43.**
+
+1. *It does not lose.* 131 for 120. No task was right only without it; eleven were right
+   only with it. **Holds.**
+2. *It gains six tasks or more.* **Eleven.** Holds; bank 24 gave sixteen.
+3. *Ten answers or more are taken by a program, and four in five of them are right.*
+   **20 taken, 20 right.** Holds.
+4. *Not below its best cell.* 131 for 128: right on **9** tasks its best cell got wrong,
+   wrong on **6** it got right. Without the option the same counts were 5 and 13. **Above,
+   by three tasks of 160, on a second bank.** Two banks on the same side, by four and by
+   three: it is said as two banks and not as more.
+5. *Reported.* A program was asked for on 37 tasks:
+
+| what came of it | tasks |
+| --- | ---: |
+| it ran and pointed to one answer, which was taken | 20 |
+| it ran, and what it printed was none of the answers | 10 |
+| refused | 7 |
+
+   A second cell was asked on 17 of the 37. By family, the answers taken: time 8, code 7,
+   number theory 2, strings 2, word problems 1; ordering and sequences none. A third of a
+   generation more a task; the median task takes 7.6 s for 7.4 s and the slowest tenth
+   19.1 s for 18.4 s.
+
+**What two banks say and what they do not.** On both, with the option, the tissue is above
+what it is without it (16 and 11 tasks, no task lost either time) and above its best cell
+alone (4 and 3). 44 answers were taken by a program and 43 were right. It is still one
+machine, banks whose answers can be computed, and a best cell that the tissue is wrong
+against on six and nine tasks where that cell alone was right: on those the tissue had the
+right answer in hand and gave another. And one of its cells had the right answer on 144
+tasks: thirteen more than the tissue gave.
+
+**What is the holder's.** Whether `--tissue-compute` is on by default, and whether the day
+of the board is run with it (23.18 has it written without). The node runs code a model
+wrote; the runner is a list of what a program may do, reviewed twice from outside, and not
+a wall of the operating system.
+
+### 23.45 The vision's point 10 with the clock out, on the questions just asked: written before a cell is taken out
+
+23.17 asked point 10 of an older binary with the product's wait, where a cell that was late
+was not heard. The holder's plan asks it again: one cell less, the same questions.
+
+**What is run.** Bank 25, the 160 tasks of 23.44. The binary 4.15.0 as released, without
+the option (what the node is unless told otherwise), the clock out, each tissue started
+from nothing and taught the same. Seven arrangements, each the tissue without one cell:
+the first general cell, the second, the specialist of code, the specialist of arithmetic,
+the vision cell, the small cell with its adapter, the cell on the NPU. Then the whole
+tissue again. The whole tissue's first run is the one of 23.44 without the option (120).
+
+**What is predicted, and what refutes it.**
+
+1. **For none of the seven cells is the whole tissue below the tissue without it**: no
+   arrangement is above the whole tissue's first run at p < 0.05 by the sign test on the
+   tasks where the two differ. One that is refutes point 10 for that cell on this bank.
+2. **Reported, not predicted**: how far two runs of the whole tissue are from each other,
+   which is what any of the seven is read against; for each arrangement the count each
+   way, by family, generations and seconds a task; which cells, taken out, cost the tissue
+   tasks beyond what the two whole runs differ by — those are the cells shown to add.
+
+**What happens with it.** If 1 fails for a cell, the vision says what the work is: to
+gather that cell's strengths until it does not, and it is done before anything else. A
+cell whose absence changes nothing beyond two runs of the same tissue has not been shown to
+add on this bank, and that is said of it by name.
+
+**What a pass would not show.** That adding a cell improves the tissue. Anything about the
+option, which is not on in any of these runs. Anything about a cell on another machine.
