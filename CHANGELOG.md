@@ -17,11 +17,6 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Changed
 
-- After a second look that ends without agreement, the tissue takes the first answer
-  that another cell came to the second time, when there is exactly one, before it takes
-  the answer of the cell with the best record (`composition: reached_twice`; the reply
-  names whose the records would have taken). Counted on stored runs and written before a
-  bank never asked is asked (report, 23.49).
 - The node keeps its connection to its own engine instead of opening one for every question
   to every cell.
 - The memory file is written once within 250 ms of something being learnt, and the answer
@@ -30,6 +25,10 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 - A remote cell's door is read from the registry's one entry, not from a copy of the whole
   registry; the answers already received are not split again each time one more arrives; a
   request's body is read 64 KiB at a time into a buffer of the size its header says.
+- Tried and taken out (report, 23.49 and 23.50): after a second look without agreement,
+  taking the first answer another cell came to instead of the answer of the cell with
+  the best record. On stored runs it counted 33 tasks gained and 11 lost; on a bank never
+  asked it decided 14 tasks, gained 2 and lost 4. The released behaviour is unchanged.
 - Measured through the binary (report, 23.48): the node's own work is under two
   milliseconds a request; a wait of 3 s for a late cell instead of 10 s does not make the
   taught tissue faster (1 662 s against 1 681 s on 160 tasks, 124 right against 127) and

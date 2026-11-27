@@ -1426,47 +1426,6 @@ pub fn program_prompt(question: &str) -> String {
     )
 }
 
-/// The first answer that another cell came to at the second look, when there is exactly one.
-///
-/// `groups` are the first answers that differ (positions in `proposals`), `second` what each
-/// cell concluded when it looked again, by cell. Returns the index of the group.
-///
-/// # Why
-///
-/// After a second look that ends without agreement the tissue took the answer of the cell
-/// with the best record. Counted on nine stored runs (report, 23.49), on the 121 tasks where
-/// one first answer, and only one, was what a cell that had **not** given it wrote the second
-/// time, that answer was right 75 times and the one taken by record 53: two workings by two
-/// cells that end in the same place, one of them written with the other in front of it, say
-/// more of an answer than the record of who gave it. A cell that only repeats its own answer
-/// is not counted: it is one working, twice.
-#[must_use]
-pub fn reached_by_another(
-    proposals: &[Proposal],
-    groups: &[Vec<usize>],
-    second: &[(usize, String)],
-) -> Option<usize> {
-    let mut reached = groups.iter().enumerate().filter(|(_, members)| {
-        let Some(first) = members
-            .first()
-            .and_then(|position| proposals.get(*position))
-        else {
-            return false;
-        };
-        let gave_it = |cell: usize| {
-            members
-                .iter()
-                .filter_map(|position| proposals.get(*position))
-                .any(|proposal| proposal.cell == cell)
-        };
-        second
-            .iter()
-            .any(|(cell, text)| !gave_it(*cell) && same_answer(text, &first.text))
-    });
-    let (group, _) = reached.next()?;
-    reached.next().is_none().then_some(group)
-}
-
 /// The marker a synthesizer puts in front of its final answer. See [`synthesis_prompt`].
 pub const ANSWER_MARKER: &str = "Answer:";
 
@@ -3223,41 +3182,5 @@ mod tests {
         assert_eq!(count["specialist"], 2);
         assert_eq!(count["multipotential"], 1);
         assert_eq!(count["reserve"], 1);
-    }
-
-    #[test]
-    fn a_first_answer_another_cell_came_to_is_the_one_reached() {
-        let first = [proposal(0, "16"), proposal(1, "10")];
-        let groups = vec![vec![0], vec![1]];
-        // The second cell came to the first one's answer; the first went somewhere else.
-        let second = [(1, "16".to_owned()), (0, "14".to_owned())];
-        assert_eq!(reached_by_another(&first, &groups, &second), Some(0));
-    }
-
-    #[test]
-    fn a_cell_that_repeats_itself_has_reached_nothing() {
-        let first = [proposal(0, "16"), proposal(1, "10")];
-        let groups = vec![vec![0], vec![1]];
-        let second = [(0, "16".to_owned()), (1, "12".to_owned())];
-        assert_eq!(reached_by_another(&first, &groups, &second), None);
-        // Nor is anything reached when nobody looked again.
-        assert_eq!(reached_by_another(&first, &groups, &[]), None);
-    }
-
-    #[test]
-    fn two_cells_that_take_each_others_answer_reach_none() {
-        let first = [proposal(0, "16"), proposal(1, "10")];
-        let groups = vec![vec![0], vec![1]];
-        let second = [(0, "10".to_owned()), (1, "16".to_owned())];
-        assert_eq!(reached_by_another(&first, &groups, &second), None);
-    }
-
-    #[test]
-    fn a_cell_of_the_same_answer_does_not_count_for_it() {
-        // Two cells gave 16 at first; one of them writing 16 again is not another cell.
-        let first = [proposal(0, "16"), proposal(1, "16"), proposal(2, "10")];
-        let groups = vec![vec![0, 1], vec![2]];
-        let second = [(1, "16".to_owned()), (2, "10".to_owned())];
-        assert_eq!(reached_by_another(&first, &groups, &second), None);
     }
 }

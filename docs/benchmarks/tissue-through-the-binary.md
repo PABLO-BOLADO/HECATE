@@ -4785,3 +4785,46 @@ nothing is said of the best cell.
 
 **What a pass would not show.** That the tissue is above its best cell on this bank: no cell
 is asked alone. That the rule holds for other cells than these: one tissue, one bank.
+
+### 23.50 The answer another cell came to, on bank 26: refuted, and taken out
+
+Bank 26, never asked, once, as 23.49 says: the nine cells taught, the product's wait, without
+the option, the binary built from the commit that carries the rule
+(`examples/tissue-runs/nine-cells-bank-26-reached-twice.json`). No error of the machine in
+the system's log during the run.
+
+| bank 26, 160 tasks | tasks | right |
+| --- | ---: | ---: |
+| agreed in the first round | 84 | 82 |
+| agreed by majority | 3 | 3 |
+| agreed at the second look | 25 | 16 |
+| the answer another cell came to (the rule) | 14 | 5 |
+| taken by the records | 34 | 17 |
+| **the tissue** | **160** | **123** |
+
+**Prediction 1 holds**: the rule decided 14 tasks, where 8 were asked.
+
+**Prediction 2 is refuted.** On those 14, read against whose answer the records would have
+taken, which the reply names and whose first answer is in the file:
+
+| on the 14 tasks the rule decided | tasks |
+| --- | ---: |
+| the same answer the records would have taken | 4 |
+| the rule right, the records wrong | 2 |
+| the records right, the rule wrong | 4 |
+| both wrong | 4 |
+
+Two gained and four lost: three of the four lost are traces of code, one a sequence. With
+the records alone this run would have had 125. On the stored runs the same count was 33
+gained and 11 lost; on a bank that had not been looked at it is the other way round, and
+that is what 23.49 said could happen to a rule found by looking.
+
+**What is done.** The rule is **taken out** of the router and of the node, as written before
+the run; the released behaviour is the one it was. Nothing is built on the second row of
+23.49 either (a cell that repeats its own answer): it was found the same way.
+
+**What is left of it.** Two cells ending in the same place after one has read the other is
+not evidence for the answer: on this bank the second cell was as often led to a wrong answer
+as to a right one. The 34 tasks taken by the records were right 17 times, and the room
+there is the same as before. Where a right answer was in hand and not taken is still the
+question; this was not the way to take it.
