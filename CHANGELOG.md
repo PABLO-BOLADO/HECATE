@@ -9,6 +9,16 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Who writes programs that come to something is kept in the memory file
+
+The count of the programs each cell wrote and how many came to one of the answers given
+(`--tissue-compute`) lived in the process: a node started again asked first the cell that
+answers best, which is not the one that writes best (report, 23.41). It is now kept with
+what was checked (`--tissue-memory`), by node and by the model it serves — a node that
+comes back with another model has written nothing yet — and `/health` →
+`tissue.composition.programs` says the model of each row. A memory file written before has
+no such rows and is read as it was.
+
 ## [4.15.0] - 2026-11-27
 
 Release decision: [ADR 0290](docs/adr/0290-release-decision-v104-a-minor-for-a-program-run-where-two-cells-do-not-agree.md).

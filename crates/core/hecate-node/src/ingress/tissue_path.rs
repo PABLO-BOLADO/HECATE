@@ -167,8 +167,10 @@ pub struct TissueLedger {
     /// The programs each cell wrote when asked for one: how many, and how many of them ran and
     /// printed one, and only one, of the answers the cells had given. Nobody checked those
     /// answers; it says which cell writes programs that come to something, which is not the
-    /// cell that answers best ([`Self::record_program`]). Kept while the node runs.
-    pub programs: std::sync::Mutex<std::collections::BTreeMap<String, (u64, u64)>>,
+    /// cell that answers best ([`Self::record_program`]). Keyed by the node and the model it
+    /// serves, and kept in the memory file with what was checked: a node started again asked
+    /// the cell that answers best, which on bank 23 wrote no program on 43 tasks of 44.
+    pub programs: std::sync::Mutex<std::collections::BTreeMap<(String, String), (u64, u64)>>,
     /// How long each cell usually takes to answer a request it was given alone, in seconds,
     /// smoothed. It is what a cell that has gone silent is compared with when no other cell
     /// was asked the same question.
@@ -361,6 +363,19 @@ struct Memory {
     /// Who came over to whom after a second look. A file written before this existed has none.
     #[serde(default)]
     yields: Vec<RememberedYield>,
+    /// The programs each cell wrote. A file written before this existed has none.
+    #[serde(default)]
+    programs: Vec<RememberedPrograms>,
+}
+
+/// One row of the programs a cell wrote ([`TissueLedger::record_program`]).
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+struct RememberedPrograms {
+    node: String,
+    model: String,
+    written: u64,
+    /// How many of them ran and printed one, and only one, of the answers given.
+    pointed: u64,
 }
 
 /// One row of who came over to whom ([`TissueLedger::record_yield`]).
@@ -426,6 +441,7 @@ impl TissueLedger {
         let mut table = std::collections::BTreeMap::new();
         let mut seen = tissue::SeenOfPairs::new();
         let mut yields = std::collections::BTreeMap::new();
+        let mut programs = std::collections::BTreeMap::new();
         match std::fs::read_to_string(&memory) {
             Ok(text) => {
                 let stored: Memory = serde_json::from_str(&text)
@@ -459,6 +475,12 @@ impl TissueLedger {
                         },
                     );
                 }
+                for row in stored.programs {
+                    programs.insert(
+                        (row.node, row.model),
+                        (row.written, row.pointed.min(row.written)),
+                    );
+                }
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
             Err(error) => return Err(format!("--tissue-memory {}: {error}", memory.display())),
@@ -467,6 +489,7 @@ impl TissueLedger {
             checked: std::sync::Mutex::new(table),
             seen: std::sync::Mutex::new(seen),
             yields: std::sync::Mutex::new(yields),
+            programs: std::sync::Mutex::new(programs),
             memory: Some(memory),
             ..Self::default()
         })
@@ -527,6 +550,18 @@ impl TissueLedger {
                     second: second.clone(),
                     first_kept: seen.fallos,
                     second_kept: seen.aciertos,
+                })
+                .collect(),
+            programs: self
+                .programs
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .iter()
+                .map(|((node, model), (written, pointed))| RememberedPrograms {
+                    node: node.clone(),
+                    model: model.clone(),
+                    written: *written,
+                    pointed: *pointed,
                 })
                 .collect(),
         };
@@ -925,26 +960,29 @@ impl TissueLedger {
     }
 
     /// A cell was asked for a program: whether what it wrote ran and pointed to one answer.
-    pub fn record_program(&self, node: &str, pointed: bool) {
+    pub fn record_program(&self, node: &str, model: &str, pointed: bool) {
         let mut programs = self
             .programs
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let entry = programs.entry(node.to_owned()).or_insert((0, 0));
+        let entry = programs
+            .entry((node.to_owned(), model.to_owned()))
+            .or_insert((0, 0));
         entry.0 += 1;
         entry.1 += u64::from(pointed);
     }
 
-    /// How often the programs of `node` came to one of the answers given, with one for and
-    /// one against before anything is seen: a cell never asked is in the middle.
+    /// How often the programs of `node`, serving `model`, came to one of the answers given,
+    /// with one for and one against before anything is seen: a cell never asked is in the
+    /// middle, and so is a node that came back with another model.
     #[must_use]
     #[allow(clippy::cast_precision_loss)]
-    pub fn programs_pointed(&self, node: &str) -> f32 {
+    pub fn programs_pointed(&self, node: &str, model: &str) -> f32 {
         let (written, pointed) = self
             .programs
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .get(node)
+            .get(&(node.to_owned(), model.to_owned()))
             .copied()
             .unwrap_or((0, 0));
         (pointed as f32 + 1.0) / (written as f32 + 2.0)
@@ -958,8 +996,13 @@ impl TissueLedger {
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
                 .iter()
-                .map(|(node, (written, pointed))| {
-                    json!({ "node": node, "written": written, "pointed_to_one_answer": pointed })
+                .map(|((node, model), (written, pointed))| {
+                    json!({
+                        "node": node,
+                        "model": model,
+                        "written": written,
+                        "pointed_to_one_answer": pointed,
+                    })
                 })
                 .collect(),
         )
@@ -2588,9 +2631,9 @@ impl IngressState {
         // apart in what they got right, one wrote programs that pointed to an answer on 79
         // tasks of 157 and the other on 57 (report, 23.41) — and no name is read for it.
         let wrote = |cell: usize| {
-            the.cells
-                .get(cell)
-                .map_or(0.5, |cell| self.tissue_ledger.programs_pointed(&cell.node))
+            the.cells.get(cell).map_or(0.5, |cell| {
+                self.tissue_ledger.programs_pointed(&cell.node, &cell.model)
+            })
         };
         let mut writers: Vec<usize> = the.proposals.iter().map(|proposal| proposal.cell).collect();
         writers.sort_by(|a, b| {
@@ -2607,12 +2650,20 @@ impl IngressState {
             computed = self.a_program_of(writer, the, &python).await;
             computed.asked += asked;
             if let (Some(cell), Some(_)) = (the.cells.get(writer), computed.by) {
-                self.tissue_ledger
-                    .record_program(&cell.node, computed.matched.is_some());
+                self.tissue_ledger.record_program(
+                    &cell.node,
+                    &cell.model,
+                    computed.matched.is_some(),
+                );
             }
             if computed.printed.is_some() {
                 break;
             }
+        }
+        // Kept with what was checked: a node started again knows who writes.
+        if computed.asked > 0 && self.tissue_ledger.memory.is_some() {
+            let ledger = std::sync::Arc::clone(&self.tissue_ledger);
+            let _ = tokio::task::spawn_blocking(move || ledger.remember()).await;
         }
         computed
     }
@@ -4007,6 +4058,11 @@ mod tests {
             first.record_yield(mesh_router::Dimension::Razonamiento, "b", "c");
         }
         first.record_yield(mesh_router::Dimension::Razonamiento, "c", "b");
+        // `b` wrote three programs and two came to an answer; `c` wrote one that did not.
+        first.record_program("b", "m", true);
+        first.record_program("b", "m", true);
+        first.record_program("b", "m", false);
+        first.record_program("c", "m", false);
         first.remember();
 
         let second = TissueLedger::remembering(file.clone()).expect("the file just written");
@@ -4026,6 +4082,19 @@ mod tests {
             "FORGOTTEN: who came over to whom did not survive in the file"
         );
         assert_eq!(second.yields_to_json(), first.yields_to_json());
+        assert_eq!(
+            second.programs_to_json(),
+            first.programs_to_json(),
+            "FORGOTTEN: who writes programs that come to something did not survive in the file"
+        );
+        assert!(
+            second.programs_pointed("b", "m") > second.programs_pointed("c", "m"),
+            "the node started again asks first the cell whose programs came to something"
+        );
+        assert!(
+            (second.programs_pointed("b", "another-model") - 0.5).abs() < f32::EPSILON,
+            "INHERITED: a node that comes back with another model has written nothing yet"
+        );
         assert_eq!(
             second.competence("b", "another-model", Some("math")),
             None,
