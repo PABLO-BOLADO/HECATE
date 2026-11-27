@@ -26,6 +26,8 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   cell proposed in it and is still listed at the end, counts the board by its node and not
   by the first word of its model's name, and reuses a run only if this binary made it; the
   rows of a run carry the node of each cell that proposed (`proposed_by`).
+- `up` tries the doors it will open (`--ingress`, `--listen`) before it loads a model: a door
+  that is taken was found out after the engine had read the whole model.
 - A model file named by the operator that fits nowhere is served with one answer at a time,
   not four, and the node says so.
 - `ask` refuses an option it does not know instead of asking it as a word of the question,

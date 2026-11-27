@@ -125,7 +125,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<AskArg
             // not part of the question: sent on, it was asked of the tissue as text.
             word if word.starts_with("--") && !word.contains(char::is_whitespace) => {
                 return Err(format!(
-                    "{word} is not an option of ask (see hecate-node --help); a question that                      starts with it goes in quotes with the rest of its words"
+                    "{word} is not an option of ask (see hecate-node --help); a question that starts with it goes in quotes with the rest of its words"
                 ));
             }
             word => words.push(word),

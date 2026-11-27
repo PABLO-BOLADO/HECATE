@@ -862,6 +862,32 @@ pub fn accelerator_with(engine: &Path) -> Accelerator {
         .unwrap_or_else(accelerator)
 }
 
+/// Whether the doors `serve` will open can be opened now: `--ingress` and `--listen`, or
+/// their defaults.
+///
+/// An address that is not one is left for `serve` to say, in its own words.
+///
+/// # Errors
+///
+/// A sentence for the operator naming the door that is taken and the option that moves it.
+pub fn doors_can_be_opened(args: &[String]) -> Result<(), String> {
+    for (flag, default) in [
+        ("--ingress", "0.0.0.0:8080"),
+        ("--listen", "127.0.0.1:17010"),
+    ] {
+        let raw = crate::value(args, flag).unwrap_or(default);
+        let Ok(address) = raw.parse::<std::net::SocketAddr>() else {
+            continue;
+        };
+        if let Err(error) = std::net::TcpListener::bind(address) {
+            return Err(format!(
+                "the door {address} cannot be opened ({error}): another cell or another program has it; pass {flag} <host:port> with a port that is free"
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// The engine binary: `--engine`, the environment, or `llama-server` on the path.
 pub fn engine_binary(args: &[String]) -> PathBuf {
     crate::value(args, "--engine")
@@ -1987,6 +2013,9 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             .ok_or_else(|| format!("--memory-share has to be in (0, 1], not {raw:?}"))?,
         None => DEFAULT_MEMORY_SHARE,
     };
+    // Before a model is loaded: a door that is taken was found out after the engine had
+    // read the whole model, minutes later on a small machine.
+    doors_can_be_opened(args)?;
     let hardware = mesh_profiler::detect();
     let accelerator = accelerator_for(args)?;
     info!(
@@ -2826,6 +2855,27 @@ mod tests {
             accelerator_with(Path::new("no-such-engine-anywhere")),
             accelerator()
         );
+    }
+
+    #[test]
+    fn a_door_that_is_taken_is_said_before_anything_is_loaded() {
+        let taken = std::net::TcpListener::bind("127.0.0.1:0").expect("a port");
+        let address = taken.local_addr().expect("its address").to_string();
+        let free = {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("a port");
+            listener.local_addr().expect("its address").to_string()
+        };
+        let with = |ingress: &str| {
+            let args: Vec<String> = ["--ingress", ingress, "--listen", &free]
+                .iter()
+                .map(|word| (*word).to_owned())
+                .collect();
+            doors_can_be_opened(&args)
+        };
+        assert!(with(&address).is_err_and(|why| why.contains("--ingress")));
+        assert_eq!(with(&free), Ok(()));
+        // Not an address: `serve` says so, this does not guess.
+        assert_eq!(with("somewhere"), Ok(()));
     }
 
     #[test]
