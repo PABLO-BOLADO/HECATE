@@ -4555,3 +4555,30 @@ add on this bank, and that is said of it by name.
 
 **What a pass would not show.** That adding a cell improves the tissue. Anything about the
 option, which is not on in any of these runs. Anything about a cell on another machine.
+
+### 23.46 Whether two answers are the same, counted on what is stored: nothing merged that should not be, and the rule is not changed
+
+The plan has had "the same answer with units and formats" on it since the audits: `4 cats`
+and `4 dogs` conclude with the same number and are read as one answer. Before changing a
+rule that every decision of the tissue goes through, it was counted on the runs kept in
+`examples/tissue-runs/nine-cells-bank-2*.json`: every task with two proposals or more where
+the run kept what each cell concluded and whether it was right — 951 tasks of banks 20 to
+25.
+
+| of every pair of proposals on those 951 tasks | pairs |
+| --- | ---: |
+| put together as the same answer, one right and one wrong | **0** |
+| kept apart as different answers, both right | 14 |
+
+The fourteen are eleven of ordering and three of time, and they are one shape: a cell
+answers `Kai` and another a paragraph that ends "we can conclude that Kai is the fastest".
+A one-word answer is looked for only inside a short sentence, by design; the cost was a
+second look on 14 tasks of 951.
+
+**What is decided.** The rule is left as it is. It merged nothing wrongly on any stored
+task, and the same rule is written a second time in the kernel compiled from Goose and
+held equal to it by a test: a change is two changes. **What that does not say**: these
+banks ask for a number, a name, a time or a word, never for a number of something among
+numbers of something else. `4 cats` against `4 dogs` is still read as one answer, no bank
+here would see it, and a bank that asks such questions is what would have to come before
+the rule is touched.
