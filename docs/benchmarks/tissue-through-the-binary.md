@@ -4585,3 +4585,54 @@ banks ask for a number, a name, a time or a word, never for a number of somethin
 numbers of something else. `4 cats` against `4 dogs` is still read as one answer, no bank
 here would see it, and a bank that asks such questions is what would have to come before
 the rule is touched.
+
+### 23.47 Programs for sequences, once `raise` is allowed: a trial outside the node, and it is little
+
+**Where the tissue with the option still loses to its best cell.** Read from the stored
+runs of 23.42 and 23.44: on every one of the 9 and 6 tasks where the best cell alone was
+right and the tissue was not, the tissue had two different answers, no program decided,
+and it **chose** the other cell's. All fifteen are sequences and ordering. Two things were
+looked at.
+
+*Does the cell that keeps its answer at the second look deserve it more than the one that
+changes?* Counted on the 128 stored tasks of banks 20 to 25 where one of two cells kept and
+the other changed: the first answer of the one that kept was right 40 times, of the one
+that changed 50. **No**; nothing is built on it.
+
+*Why no program decides a sequence.* Every program written for one on banks 24 and 25 was
+refused for the word `raise` ("if no rule is found, raise"). The runner now allows it: there
+is no `try`, so nothing raised is ever in a program's hands. A third outside review of the
+runner with that change was asked of two models; one answered and found no way out, the
+other gave no answer. What that review did find is mended in the same change: no memory
+limit on Windows (the runner now puts itself in a job of 512 MiB and one process, and a
+program that doubles a list fails with `MemoryError` instead of taking the machine's
+memory for five seconds), any number of programs at once (two, the others wait), the five
+seconds counted from after the program was read (from before the interpreter starts), and
+an exception made and thrown away passing as a computation.
+
+**The trial.** Not through the node's decision: through the cells' doors, with the node's
+words and the node's runner, on the 29 tasks of sequences of banks 23, 24 and 25 where the
+two general cells had disagreed (`examples/tissue-runs/program-trial-sequences-banks-23-25.json`).
+Those banks have been asked, so this judges nothing; it says whether a bank is worth
+spending.
+
+| on those 29 tasks | programs that ran | pointed to one answer | of those, right | the tissue |
+| --- | ---: | ---: | ---: | ---: |
+| as it ran, without a program | | | | 10 |
+| its best cell's first answer | | | | 22 |
+| the first general cell writes | 29 | 8 | 6 | 14 |
+| the second general cell writes | 1 | 0 | 0 | 10 |
+
+The programs now run, all of them, and 21 of 29 print a number that is neither cell's
+answer: a program that takes the difference of the last two terms does not find a rule a
+cell did not find. Eight point to an answer, six right; one task the tissue had right
+would be lost. Four tasks of 29 over three banks, and six of eight is under the four in
+five asked of every answer taken.
+
+**What is decided.** `raise` stays allowed: it is what a program that finds no rule should
+do, and a refusal for a word was not a judgement of the program. **No bank is spent on
+it** and nothing is claimed for sequences: the best cell alone has 22 of those 29 and the
+tissue with programs would have 14. What a sequence needs is not a program a small cell
+writes freely. Both outside reviewers of 23.44 said the same thing of it, each in its own
+words: a rule taken from a fixed list, kept only if it gives back the terms already given.
+That is a different piece of work and is not started here.

@@ -1,0 +1,816 @@
+{
+ "rows": [
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq01",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "31",
+     "key": 31.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + sorted(set(differences))[0]\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [25, 31, 27, 33, 29, 35]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "ok",
+     "printed": "35",
+     "key": 35.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 31 + 4  # The pattern seems to alternate between subtracting 4 and adding 4\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq03",
+   "family": "seq",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "61",
+     "key": 61.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [40, 49, 45, 54, 50, 59]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 55\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq04",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "40",
+     "key": 40.0,
+     "program_right": false,
+     "picked": 0,
+     "picked_right": false,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + sorted(set(differences))[1]\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [24, 30, 26, 32, 28, 34]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 36\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq05",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "54",
+     "key": 54.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [34, 42, 39, 47, 44, 52]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 49\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq09",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "86",
+     "key": 86.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number():\n    sequence = [38, 48, 46, 56, 54, 64]\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    pattern = differences[0] - differences[1]\n    next_difference = differences[-1] + pattern\n    next_number = sequence[-1] + next_difference\n    return next_number\n\nprint(find_next_number())"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 66\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq10",
+   "family": "seq",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "66",
+     "key": 66.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [35, 46, 43, 54, 51, 62]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 58\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq11",
+   "family": "seq",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "54",
+     "key": 54.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + min(set(differences))\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [36, 44, 42, 50, 48, 56]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 58\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq13",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "36",
+     "key": 36.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + min(set(differences))\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [21, 29, 26, 34, 31, 39]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 44\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq14",
+   "family": "seq",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "29",
+     "key": 29.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    for i in range(len(sequence) - 1):\n        if sequence[i] + 1 == sequence[i + 1]:\n            return sequence[i + 1] + 1\n    return sequence[-1] + 2\n\nsequence = [14, 19, 18, 23, 22, 27]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 26\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq17",
+   "family": "seq",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "77",
+     "key": 77.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not follow a simple arithmetic progression\")\n\nsequence = [38, 50, 49, 61, 60, 72]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 73\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq18",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "57",
+     "key": 57.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + min(set(differences))\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [39, 48, 45, 54, 51, 60]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 57\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-25.json",
+   "task": "seq19",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "67",
+     "key": 67.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    for i in range(len(sequence) - 1):\n        if sequence[i] + sequence[i + 1] % 2 == 0:\n            return sequence[i] + sequence[i + 1]\n    return sequence[-1] + sequence[-2]\n\nsequence = [15, 24, 22, 31, 29, 38]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 45\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-24.json",
+   "task": "seq01",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "25",
+     "key": 25.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [14, 20, 16, 22, 18, 24]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 26\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-24.json",
+   "task": "seq04",
+   "family": "seq",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "45",
+     "key": 45.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    for i in range(len(sequence) - 1):\n        if sequence[i] + 1 == sequence[i + 1]:\n            return sequence[i] + 1\n        elif sequence[i] - 1 == sequence[i + 1]:\n            return sequence[i] - 1\n    return sequence[-1] + 1\n\nsequence = [17, 28, 25, 36, 33, 44]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 42\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-24.json",
+   "task": "seq11",
+   "family": "seq",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "51",
+     "key": 51.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [37, 44, 40, 47, 43, 50]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 46\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-24.json",
+   "task": "seq12",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "64",
+     "key": 64.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [39, 49, 45, 55, 51, 61]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 57\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-24.json",
+   "task": "seq13",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "19",
+     "key": 19.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    for i in range(len(sequence) - 1):\n        if sequence[i] - sequence[i + 1] > 0:\n            return sequence[i + 1] + (sequence[i + 1] - sequence[i + 2])\n    return sequence[-1] + 1\n\nsequence = [23, 35, 31, 43, 39, 51]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 59\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-24.json",
+   "task": "seq14",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "43",
+     "key": 43.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    for i in range(1, len(differences)):\n        if differences[i] != differences[i-1]:\n            return sequence[i] + differences[i-1]\n    return sequence[-1] + differences[-1]\n\nsequence = [25, 34, 30, 39, 35, 44]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 40\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-24.json",
+   "task": "seq16",
+   "family": "seq",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "33",
+     "key": 33.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    for i in range(len(sequence) - 1):\n        if sequence[i] + 1 == sequence[i + 1]:\n            return sequence[i + 1] + 1\n        elif sequence[i] - 1 == sequence[i + 1]:\n            return sequence[i + 1] + 2\n    return sequence[-1] + 2\n\nsequence = [14, 21, 19, 26, 24, 31]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 36\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-24.json",
+   "task": "seq17",
+   "family": "seq",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "31",
+     "key": 31.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [17, 24, 20, 27, 23, 30]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 26\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-24.json",
+   "task": "seq19",
+   "family": "seq",
+   "tissue": false,
+   "best": false,
+   "either": false,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "50",
+     "key": 50.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [32, 40, 36, 44, 40, 48]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 52\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-23.json",
+   "task": "seq02",
+   "family": "seq",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "54",
+     "key": 54.0,
+     "program_right": false,
+     "picked": 1,
+     "picked_right": false,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    return sequence[-1] + max(set(differences), key=differences.count)\n\nsequence = [26, 34, 32, 40, 38, 46]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 52\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-23.json",
+   "task": "seq04",
+   "family": "seq",
+   "tissue": true,
+   "best": false,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "35",
+     "key": 35.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    for i in range(len(sequence) - 1):\n        if sequence[i] + sequence[i + 1] % 2 == 0:\n            return sequence[i] + sequence[i + 1] // 2 + 1\n    return sequence[-1] + 1\n\nsequence = [15, 24, 20, 29, 25, 34]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 30\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-23.json",
+   "task": "seq08",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "27",
+     "key": 27.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    for i in range(len(sequence) - 1):\n        if sequence[i] - sequence[i + 1] > 0:\n            return sequence[i + 1] + 1\n        elif sequence[i] - sequence[i + 1] < 0:\n            return sequence[i + 1] - 1\n    return sequence[-1] + 1\n\nsequence = [21, 28, 27, 34, 33, 40]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 37\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-23.json",
+   "task": "seq13",
+   "family": "seq",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "45",
+     "key": 45.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [33, 38, 36, 41, 39, 44]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 47\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-23.json",
+   "task": "seq14",
+   "family": "seq",
+   "tissue": true,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "32",
+     "key": 32.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + (differences[0] + differences[1]) // 2\n    else:\n        raise ValueError(\"Sequence does not form an arithmetic progression\")\n\nsequence = [18, 25, 21, 28, 24, 31]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 27\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-23.json",
+   "task": "seq16",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "37",
+     "key": 37.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + min(set(differences))\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [22, 29, 27, 34, 32, 39]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 37\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-23.json",
+   "task": "seq17",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "42",
+     "key": 42.0,
+     "program_right": true,
+     "picked": 1,
+     "picked_right": true,
+     "code": "def find_next_number(sequence):\n    differences = [sequence[i] - sequence[i-1] for i in range(1, len(sequence))]\n    if len(set(differences)) == 1:\n        return sequence[-1] + differences[0]\n    elif len(set(differences)) == 2:\n        return sequence[-1] + min(set(differences))\n    else:\n        raise ValueError(\"Sequence does not have a simple pattern\")\n\nsequence = [27, 33, 32, 38, 37, 43]\nnext_number = find_next_number(sequence)\nprint(next_number)"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 40\nprint(next_number)"
+    }
+   }
+  },
+  {
+   "bank": "bank-verifiable-test-23.json",
+   "task": "seq19",
+   "family": "seq",
+   "tissue": false,
+   "best": true,
+   "either": true,
+   "by": {
+    "llama-3.2-3b-instruct": {
+     "state": "ok",
+     "printed": "56",
+     "key": 56.0,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "def find_next_number(sequence):\n    for i in range(len(sequence) - 1):\n        if sequence[i] + 1 == sequence[i + 1]:\n            return sequence[i + 1] + 1\n        elif sequence[i] - 1 == sequence[i + 1]:\n            return sequence[i + 1] + 2\n    return sequence[-1] + 1\n\nsequence = [26, 37, 35, 46, 44, 55]\nprint(find_next_number(sequence))"
+    },
+    "qwen2.5-3b-instruct": {
+     "state": "refused: computes nothing",
+     "printed": null,
+     "key": null,
+     "program_right": false,
+     "picked": null,
+     "picked_right": null,
+     "code": "next_number = 53\nprint(next_number)"
+    }
+   }
+  }
+ ]
+}
