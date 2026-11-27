@@ -38,8 +38,35 @@ pub const RUNNER: &str = include_str!("compute_runner.py");
 /// How long a program may run.
 pub const LIMIT: Duration = Duration::from_secs(5);
 
-/// How much of what a program printed is read.
+/// How much a program may print and still be read as an answer. More than this is not an
+/// answer: it used to be cut to its end, and a program that printed a page ending in one of
+/// the answers given pointed to it (an outside reviewer's finding).
 pub const PRINTED_READ: usize = 400;
+
+/// How much of what a program wrote is kept in memory; the rest is read and dropped.
+const KEPT: usize = 64 * 1024;
+
+/// Reads everything `pipe` gives, on a thread of its own, and keeps the first [`KEPT`] bytes.
+///
+/// A pipe nobody reads fills, and the program that writes to it waits for ever: a program
+/// that printed more than the pipe holds was killed at the limit as "still running".
+fn drained(pipe: Option<impl std::io::Read + Send + 'static>) -> std::thread::JoinHandle<Vec<u8>> {
+    std::thread::spawn(move || {
+        let mut kept = Vec::new();
+        let Some(mut pipe) = pipe else {
+            return kept;
+        };
+        let mut piece = [0_u8; 4096];
+        while let Ok(read) = std::io::Read::read(&mut pipe, &mut piece) {
+            if read == 0 {
+                break;
+            }
+            let room = KEPT.saturating_sub(kept.len()).min(read);
+            kept.extend_from_slice(&piece[..room]);
+        }
+        kept
+    })
+}
 
 /// The program in a cell's reply: what is inside its first fenced block, or the whole reply
 /// when it wrote no fence. `None` when there is nothing.
@@ -56,11 +83,11 @@ pub fn program_in(reply: &str) -> Option<String> {
     (!program.is_empty()).then(|| program.to_owned())
 }
 
-/// Runs `program` with `python` and returns what it printed, cut at [`PRINTED_READ`].
+/// Runs `program` with `python` and returns what it printed.
 ///
 /// # Errors
 /// A sentence when the Python cannot be started, the program is refused or fails, prints
-/// nothing, or is still running at `limit`.
+/// nothing or more than [`PRINTED_READ`] characters, or is still running at `limit`.
 pub fn run(python: &Path, program: &str, limit: Duration) -> Result<String, String> {
     // A directory of its own for every run: the process, the moment and a count.
     static RUNS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -93,10 +120,12 @@ pub fn run(python: &Path, program: &str, limit: Duration) -> Result<String, Stri
             // A program that does not read its input closes it: that is not a failure here.
             let _ = input.write_all(program.as_bytes());
         }
+        let printed = drained(child.stdout.take());
+        let said = drained(child.stderr.take());
         let started = Instant::now();
-        loop {
+        let status = loop {
             match child.try_wait() {
-                Ok(Some(_)) => break,
+                Ok(Some(status)) => break status,
                 Ok(None) if started.elapsed() >= limit => {
                     let _ = child.kill();
                     let _ = child.wait();
@@ -105,12 +134,11 @@ pub fn run(python: &Path, program: &str, limit: Duration) -> Result<String, Stri
                 Ok(None) => std::thread::sleep(Duration::from_millis(20)),
                 Err(error) => return Err(error.to_string()),
             }
-        }
-        let output = child
-            .wait_with_output()
-            .map_err(|error| error.to_string())?;
-        if !output.status.success() {
-            let said = String::from_utf8_lossy(&output.stderr);
+        };
+        let printed = printed.join().unwrap_or_default();
+        let said = said.join().unwrap_or_default();
+        if !status.success() {
+            let said = String::from_utf8_lossy(&said);
             return Err(said
                 .lines()
                 .last()
@@ -118,12 +146,16 @@ pub fn run(python: &Path, program: &str, limit: Duration) -> Result<String, Stri
                 .trim()
                 .to_owned());
         }
-        let printed = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+        let printed = String::from_utf8_lossy(&printed).trim().to_owned();
         if printed.is_empty() {
             return Err("the program printed nothing".to_owned());
         }
-        let skipped = printed.chars().count().saturating_sub(PRINTED_READ);
-        Ok(printed.chars().skip(skipped).collect())
+        if printed.chars().count() > PRINTED_READ {
+            return Err(format!(
+                "it printed more than {PRINTED_READ} characters: that is not an answer"
+            ));
+        }
+        Ok(printed)
     })();
     let _ = std::fs::remove_dir_all(&nowhere);
     outcome
@@ -158,6 +190,29 @@ mod tests {
         );
         assert_eq!(program_in("print(2)\n").as_deref(), Some("print(2)"));
         assert_eq!(program_in("  \n"), None);
+    }
+
+    #[test]
+    fn a_program_that_prints_a_page_is_not_left_waiting_and_is_not_an_answer() {
+        let python = a_python();
+        // What it printed used to be cut to its end, and the end is one of the answers given.
+        // The runner stops a program at 4 000 characters; this one stays under that.
+        let started = Instant::now();
+        let page = run(
+            &python,
+            "for i in range(300):\n    print(i * 7)\nprint(6 * 7)",
+            LIMIT,
+        )
+        .expect_err("a page is not an answer");
+        assert!(
+            page.contains("more than"),
+            "LEFT WAITING or READ BY ITS END: {page}"
+        );
+        assert!(started.elapsed() < LIMIT, "it waited for the limit: {page}");
+        assert_eq!(
+            run(&python, "print('x' * 3 + 'y' * (400 - 3))", LIMIT).map(|text| text.len()),
+            Ok(PRINTED_READ)
+        );
     }
 
     #[test]

@@ -19,6 +19,14 @@ comes back with another model has written nothing yet — and `/health` →
 `tissue.composition.programs` says the model of each row. A memory file written before has
 no such rows and is read as it was.
 
+### A program that prints a page is not read by its end
+
+What a program printed was cut to its last 400 characters before it was compared with the
+answers given: a program that printed a page ending in one of them pointed to it. More than
+400 characters is now not an answer (`it printed more than 400 characters`). No program of
+the stored runs printed more than 35. What a program writes is also read while it runs, so
+that a pipe that fills cannot leave it waiting for the limit. Found by an outside reviewer.
+
 ## [4.15.0] - 2026-11-27
 
 Release decision: [ADR 0290](docs/adr/0290-release-decision-v104-a-minor-for-a-program-run-where-two-cells-do-not-agree.md).
