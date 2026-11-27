@@ -4908,3 +4908,24 @@ reviewers and the code agree on:
    cells after they are up; the door's port is found taken after the model is loaded.
 7. What is learnt of a peer is kept by the node's name alone (23.48 found the same in the
    ledger): a board that comes back with another model inherits the old one's record.
+
+### 23.52 A short streamed answer that arrived with no head and no words: found from outside, reproduced, mended
+
+One of the reviews of 23.51 read in the chat door that an answer short enough to be whole
+before any piece of it had been read would leave its pieces counted as sent and never
+written. It was a claim about a race, so it was asked of the binary before it was believed:
+one cell, `POST /v1/chat/completions` with `stream: true` and one to three tokens, the bytes
+read from the socket as they came.
+
+| one cell, short streamed answers | asked | well formed | no HTTP head and no words |
+| --- | ---: | ---: | ---: |
+| 4.15.1 as released | 60 | 51 | 9 |
+| with the change | 120 | 120 | 0 |
+
+In the nine the caller received only the closing event (`finish_reason: stop`, and
+`incremental: true`): no status line, no header, no answer. Any client of the standard API
+reads that as a broken connection. It has been there since tokens were streamed; no run of
+the report asks with `stream`, which is why none saw it. Now only what was written counts
+as sent, and an answer of which nothing was written goes whole, with its head. One cell,
+one model, this machine; not asked through several cells, where the answer always went
+whole.

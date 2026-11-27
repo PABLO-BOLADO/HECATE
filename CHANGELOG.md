@@ -15,6 +15,12 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   recruited, cells answered, asked again, examined, judged, settled), in milliseconds since
   it arrived.
 
+### Fixed
+
+- A streamed answer short enough to be whole before any piece of it was read reached the
+  caller with no HTTP head and no words, only the closing event: 9 of 60 on 4.15.1 with one
+  cell and one to three tokens, 0 of 120 with the change (report, 23.52).
+
 ### Changed
 
 - The node asks the engine which devices it can use (`--list-devices`) instead of asking one

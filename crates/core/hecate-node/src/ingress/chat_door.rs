@@ -254,13 +254,18 @@ where
         }
         stream.write_all(step(what).as_bytes()).await?;
     }
-    // What was written while the result was being put together.
+    // What was written while the result was being put together. Only what was sent counts
+    // as sent: an answer short enough to be whole before any piece of it was read left its
+    // pieces here, they were counted and never written, and the caller got a stream with no
+    // head and no words (found by an outside reviewer, report 23.51). With nothing sent the
+    // answer goes whole, below.
     while let Ok(piece) = arriving.try_recv() {
-        if !sent.is_empty() {
-            stream
-                .write_all(chunk(serde_json::json!({ "content": piece })).as_bytes())
-                .await?;
+        if sent.is_empty() {
+            continue;
         }
+        stream
+            .write_all(chunk(serde_json::json!({ "content": piece })).as_bytes())
+            .await?;
         sent.push_str(&piece);
     }
 
