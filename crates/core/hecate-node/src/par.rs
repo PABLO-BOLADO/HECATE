@@ -285,8 +285,10 @@ impl ClienteDePares {
             self.recordar_que_habla_tls(destino);
             return self.enviar_por_tls(destino, peticion, plazo).await;
         }
-        // A peer that still holds only the token the tissue is leaving.
+        // A peer on this machine that still holds only the token the tissue is leaving. Never
+        // to another machine: there the old token would follow the new one in the clear.
         if respuesta.status == 401
+            && crate::tissue_tls::is_this_machine(destino.host())
             && let Some(again) = self.with_the_old_token(peticion)
         {
             return http::intercambiar_persistente(&destino.destino, &again, plazo).await;
@@ -441,17 +443,22 @@ pub fn published() -> serde_json::Value {
 
 /// The client of a command (`ask`, `tissue`, `check`) that holds `token`: it presents the
 /// token on this machine and speaks the tissue's TLS to another, as a node does.
-#[must_use]
-pub fn of_a_command(token: Option<String>) -> ClienteDePares {
-    let tissue = token
+///
+/// # Errors
+/// When the tissue's TLS cannot be made from the token: the command then says so and asks
+/// nobody, since without it the token would go to another machine in the clear.
+pub fn of_a_command(token: Option<String>) -> Result<ClienteDePares, String> {
+    let tissue = match token
         .as_deref()
         .filter(|token| !token.trim().is_empty())
         .filter(|_| std::env::var_os("HECATE_PLAIN_LAN").is_none())
-        .and_then(|token| crate::tissue_tls::of(token).ok())
-        .map(|identity| identity.client);
-    ClienteDePares::default()
+    {
+        Some(token) => Some(crate::tissue_tls::of(token)?.client),
+        None => None,
+    };
+    Ok(ClienteDePares::default()
         .con_token(token)
-        .con_tissue(tissue)
+        .con_tissue(tissue))
 }
 
 /// The client of this process. Set once by `serve`; plain HTTP only until then.

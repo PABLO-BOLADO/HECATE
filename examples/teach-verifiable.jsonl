@@ -1,0 +1,400 @@
+{"question": "Compute: (5 + 41) * 2 - 38.", "answer": "54", "kind": "arithmetic"}
+{"question": "Compute: 16 / 4 + 4 - 20.", "answer": "-12", "kind": "arithmetic"}
+{"question": "Compute: 189 / 9 + 15 - 25.", "answer": "11", "kind": "arithmetic"}
+{"question": "Compute: (23 + 23) * 5 - 16.", "answer": "214", "kind": "arithmetic"}
+{"question": "Compute: (39 + 39) * 3 - 12.", "answer": "222", "kind": "arithmetic"}
+{"question": "Compute: 44 - (8 - 45) * 3.", "answer": "155", "kind": "arithmetic"}
+{"question": "Compute: 48 * 6 + 16 * 9.", "answer": "432", "kind": "arithmetic"}
+{"question": "Compute: (24 + 22) * 4 - 35.", "answer": "149", "kind": "arithmetic"}
+{"question": "Compute: (33 + 23) * 8 - 32.", "answer": "416", "kind": "arithmetic"}
+{"question": "Compute: (23 + 41) * (4 + 7).", "answer": "704", "kind": "arithmetic"}
+{"question": "Compute: (15 + 5) * (7 + 4).", "answer": "220", "kind": "arithmetic"}
+{"question": "Compute: 50 / 2 + 34 - 22.", "answer": "37", "kind": "arithmetic"}
+{"question": "Compute: (8 + 45) * (2 + 5).", "answer": "371", "kind": "arithmetic"}
+{"question": "Compute: 100 / 10 + 42 - 11.", "answer": "41", "kind": "arithmetic"}
+{"question": "Compute: 38 * 6 + 11 * 3.", "answer": "261", "kind": "arithmetic"}
+{"question": "Compute: 40 * 9 + 39 * 6.", "answer": "594", "kind": "arithmetic"}
+{"question": "Compute: 22 - (15 - 26) * 2.", "answer": "44", "kind": "arithmetic"}
+{"question": "Compute: (33 + 45) * (2 + 2).", "answer": "312", "kind": "arithmetic"}
+{"question": "Compute: 3 * 2 + 4 * 7.", "answer": "34", "kind": "arithmetic"}
+{"question": "Compute: (30 + 48) * (2 + 5).", "answer": "546", "kind": "arithmetic"}
+{"question": "Compute: (4 + 12) * 9 - 5.", "answer": "139", "kind": "arithmetic"}
+{"question": "Compute: 28 * 5 + 49 * 2.", "answer": "238", "kind": "arithmetic"}
+{"question": "Compute: (49 + 10) * (2 + 6).", "answer": "472", "kind": "arithmetic"}
+{"question": "Compute: 45 * 2 + 39 * 2.", "answer": "168", "kind": "arithmetic"}
+{"question": "Compute: (3 + 44) * (6 + 8).", "answer": "658", "kind": "arithmetic"}
+{"question": "Compute: (19 + 27) * (5 + 8).", "answer": "598", "kind": "arithmetic"}
+{"question": "Compute: (29 + 6) * 6 - 13.", "answer": "197", "kind": "arithmetic"}
+{"question": "Compute: 34 * 10 + 13 * 5.", "answer": "405", "kind": "arithmetic"}
+{"question": "Compute: (41 + 5) * (4 + 6).", "answer": "460", "kind": "arithmetic"}
+{"question": "Compute: 4 * 5 + 32 * 7.", "answer": "244", "kind": "arithmetic"}
+{"question": "Compute: (30 + 19) * 6 - 38.", "answer": "256", "kind": "arithmetic"}
+{"question": "Compute: (29 + 20) * 4 - 7.", "answer": "189", "kind": "arithmetic"}
+{"question": "Compute: 24 - (23 - 10) * 2.", "answer": "-2", "kind": "arithmetic"}
+{"question": "Compute: (19 + 42) * (8 + 7).", "answer": "915", "kind": "arithmetic"}
+{"question": "Compute: 37 * 9 + 4 * 6.", "answer": "357", "kind": "arithmetic"}
+{"question": "Compute: (36 + 40) * 7 - 17.", "answer": "515", "kind": "arithmetic"}
+{"question": "Compute: (27 + 46) * (5 + 8).", "answer": "949", "kind": "arithmetic"}
+{"question": "Compute: 19 * 8 + 22 * 6.", "answer": "284", "kind": "arithmetic"}
+{"question": "Compute: 105 / 3 + 42 - 21.", "answer": "56", "kind": "arithmetic"}
+{"question": "Compute: (37 + 20) * 10 - 49.", "answer": "521", "kind": "arithmetic"}
+{"question": "Compute: 42 / 7 + 21 - 5.", "answer": "22", "kind": "arithmetic"}
+{"question": "Compute: 11 * 2 + 12 * 3.", "answer": "58", "kind": "arithmetic"}
+{"question": "Compute: 12 - (4 - 36) * 7.", "answer": "236", "kind": "arithmetic"}
+{"question": "Compute: (31 + 8) * (3 + 3).", "answer": "234", "kind": "arithmetic"}
+{"question": "Compute: 11 - (12 - 13) * 7.", "answer": "18", "kind": "arithmetic"}
+{"question": "Compute: (19 + 43) * 10 - 44.", "answer": "576", "kind": "arithmetic"}
+{"question": "Compute: 6 - (25 - 13) * 2.", "answer": "-18", "kind": "arithmetic"}
+{"question": "Compute: 22 - (17 - 48) * 2.", "answer": "84", "kind": "arithmetic"}
+{"question": "Compute: (36 + 19) * (2 + 4).", "answer": "330", "kind": "arithmetic"}
+{"question": "Compute: (14 + 23) * (7 + 7).", "answer": "518", "kind": "arithmetic"}
+{"question": "Eli is 11 years old and Eli's mother is 24 years older. What will the sum of their ages be in 7 years?", "answer": "60", "kind": "word_problem"}
+{"question": "A class has 200 books. 25 percent of them are lent out, and then 30 of the lent books are returned. How many books are in the class now?", "answer": "180", "kind": "word_problem"}
+{"question": "A tank already holds 47 litres and is filled at 15 litres per minute. How many minutes does it take to reach 182 litres?", "answer": "9", "kind": "word_problem"}
+{"question": "Hana is 15 years old and Hana's mother is 25 years older. What will the sum of their ages be in 5 years?", "answer": "65", "kind": "word_problem"}
+{"question": "A train travels at 72 km/h for 3 hours and then at 44 km/h for 2 hours. How many kilometres does it travel in total?", "answer": "304", "kind": "word_problem"}
+{"question": "Ben is 14 years old and Ben's mother is 22 years older. What will the sum of their ages be in 10 years?", "answer": "70", "kind": "word_problem"}
+{"question": "A train travels at 86 km/h for 2 hours and then at 57 km/h for 4 hours. How many kilometres does it travel in total?", "answer": "400", "kind": "word_problem"}
+{"question": "A shop sells notebooks at 12 euros each. Ben buys 4 notebooks and pays with 50 euros. How many euros of change does Ben get?", "answer": "2", "kind": "word_problem"}
+{"question": "A train travels at 69 km/h for 5 hours and then at 52 km/h for 1 hours. How many kilometres does it travel in total?", "answer": "397", "kind": "word_problem"}
+{"question": "Hana is 8 years old and Hana's mother is 24 years older. What will the sum of their ages be in 9 years?", "answer": "58", "kind": "word_problem"}
+{"question": "Kai is 6 years old and Kai's mother is 21 years older. What will the sum of their ages be in 6 years?", "answer": "45", "kind": "word_problem"}
+{"question": "A train travels at 74 km/h for 2 hours and then at 54 km/h for 1 hours. How many kilometres does it travel in total?", "answer": "202", "kind": "word_problem"}
+{"question": "A tank already holds 14 litres and is filled at 14 litres per minute. How many minutes does it take to reach 196 litres?", "answer": "13", "kind": "word_problem"}
+{"question": "A shop sells notebooks at 8 euros each. Eli buys 9 notebooks and pays with 100 euros. How many euros of change does Eli get?", "answer": "28", "kind": "word_problem"}
+{"question": "A class has 400 books. 15 percent of them are lent out, and then 17 of the lent books are returned. How many books are in the class now?", "answer": "357", "kind": "word_problem"}
+{"question": "A train travels at 69 km/h for 4 hours and then at 32 km/h for 1 hours. How many kilometres does it travel in total?", "answer": "308", "kind": "word_problem"}
+{"question": "A tank already holds 36 litres and is filled at 4 litres per minute. How many minutes does it take to reach 124 litres?", "answer": "22", "kind": "word_problem"}
+{"question": "Jude is 7 years old and Jude's mother is 29 years older. What will the sum of their ages be in 12 years?", "answer": "67", "kind": "word_problem"}
+{"question": "A train travels at 88 km/h for 4 hours and then at 69 km/h for 4 hours. How many kilometres does it travel in total?", "answer": "628", "kind": "word_problem"}
+{"question": "A tank already holds 18 litres and is filled at 15 litres per minute. How many minutes does it take to reach 258 litres?", "answer": "16", "kind": "word_problem"}
+{"question": "A shop sells notebooks at 6 euros each. Ana buys 5 notebooks and pays with 60 euros. How many euros of change does Ana get?", "answer": "30", "kind": "word_problem"}
+{"question": "A class has 800 books. 20 percent of them are lent out, and then 7 of the lent books are returned. How many books are in the class now?", "answer": "647", "kind": "word_problem"}
+{"question": "A train travels at 88 km/h for 3 hours and then at 59 km/h for 3 hours. How many kilometres does it travel in total?", "answer": "441", "kind": "word_problem"}
+{"question": "A train travels at 77 km/h for 5 hours and then at 42 km/h for 1 hours. How many kilometres does it travel in total?", "answer": "427", "kind": "word_problem"}
+{"question": "A tank already holds 58 litres and is filled at 10 litres per minute. How many minutes does it take to reach 218 litres?", "answer": "16", "kind": "word_problem"}
+{"question": "A class has 400 books. 20 percent of them are lent out, and then 20 of the lent books are returned. How many books are in the class now?", "answer": "340", "kind": "word_problem"}
+{"question": "A train travels at 55 km/h for 5 hours and then at 31 km/h for 4 hours. How many kilometres does it travel in total?", "answer": "399", "kind": "word_problem"}
+{"question": "Kai is 12 years old and Kai's mother is 29 years older. What will the sum of their ages be in 10 years?", "answer": "73", "kind": "word_problem"}
+{"question": "A shop sells notebooks at 11 euros each. Ana buys 6 notebooks and pays with 70 euros. How many euros of change does Ana get?", "answer": "4", "kind": "word_problem"}
+{"question": "A train travels at 41 km/h for 4 hours and then at 46 km/h for 4 hours. How many kilometres does it travel in total?", "answer": "348", "kind": "word_problem"}
+{"question": "Hana is 7 years old and Hana's mother is 30 years older. What will the sum of their ages be in 11 years?", "answer": "66", "kind": "word_problem"}
+{"question": "A shop sells notebooks at 7 euros each. Dana buys 3 notebooks and pays with 30 euros. How many euros of change does Dana get?", "answer": "9", "kind": "word_problem"}
+{"question": "A class has 500 books. 10 percent of them are lent out, and then 22 of the lent books are returned. How many books are in the class now?", "answer": "472", "kind": "word_problem"}
+{"question": "Kai is 11 years old and Kai's mother is 24 years older. What will the sum of their ages be in 3 years?", "answer": "52", "kind": "word_problem"}
+{"question": "A train travels at 49 km/h for 2 hours and then at 59 km/h for 4 hours. How many kilometres does it travel in total?", "answer": "334", "kind": "word_problem"}
+{"question": "A train travels at 55 km/h for 2 hours and then at 74 km/h for 1 hours. How many kilometres does it travel in total?", "answer": "184", "kind": "word_problem"}
+{"question": "A tank already holds 11 litres and is filled at 7 litres per minute. How many minutes does it take to reach 179 litres?", "answer": "24", "kind": "word_problem"}
+{"question": "A train travels at 51 km/h for 2 hours and then at 54 km/h for 4 hours. How many kilometres does it travel in total?", "answer": "318", "kind": "word_problem"}
+{"question": "A tank already holds 27 litres and is filled at 12 litres per minute. How many minutes does it take to reach 183 litres?", "answer": "13", "kind": "word_problem"}
+{"question": "A class has 200 books. 20 percent of them are lent out, and then 24 of the lent books are returned. How many books are in the class now?", "answer": "184", "kind": "word_problem"}
+{"question": "A tank already holds 30 litres and is filled at 12 litres per minute. How many minutes does it take to reach 330 litres?", "answer": "25", "kind": "word_problem"}
+{"question": "A class has 500 books. 20 percent of them are lent out, and then 16 of the lent books are returned. How many books are in the class now?", "answer": "416", "kind": "word_problem"}
+{"question": "A tank already holds 43 litres and is filled at 4 litres per minute. How many minutes does it take to reach 123 litres?", "answer": "20", "kind": "word_problem"}
+{"question": "A shop sells notebooks at 8 euros each. Jude buys 4 notebooks and pays with 50 euros. How many euros of change does Jude get?", "answer": "18", "kind": "word_problem"}
+{"question": "A train travels at 60 km/h for 3 hours and then at 44 km/h for 3 hours. How many kilometres does it travel in total?", "answer": "312", "kind": "word_problem"}
+{"question": "Lena is 6 years old and Lena's mother is 21 years older. What will the sum of their ages be in 5 years?", "answer": "43", "kind": "word_problem"}
+{"question": "Kai is 15 years old and Kai's mother is 25 years older. What will the sum of their ages be in 5 years?", "answer": "65", "kind": "word_problem"}
+{"question": "A shop sells notebooks at 4 euros each. Lena buys 7 notebooks and pays with 30 euros. How many euros of change does Lena get?", "answer": "2", "kind": "word_problem"}
+{"question": "Fay is 15 years old and Fay's mother is 22 years older. What will the sum of their ages be in 8 years?", "answer": "68", "kind": "word_problem"}
+{"question": "A shop sells notebooks at 11 euros each. Lena buys 5 notebooks and pays with 80 euros. How many euros of change does Lena get?", "answer": "25", "kind": "word_problem"}
+{"question": "What number comes next in the sequence: 38, 43, 40, 45, 42, 47?", "answer": "44", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 31, 41, 37, 47, 43, 53?", "answer": "49", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 14, 22, 21, 29, 28, 36?", "answer": "35", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 26, 34, 31, 39, 36, 44?", "answer": "41", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 27, 38, 37, 48, 47, 58?", "answer": "57", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 38, 44, 43, 49, 48, 54?", "answer": "53", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 15, 26, 23, 34, 31, 42?", "answer": "39", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 26, 31, 28, 33, 30, 35?", "answer": "32", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 38, 45, 43, 50, 48, 55?", "answer": "53", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 14, 20, 17, 23, 20, 26?", "answer": "23", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 16, 22, 20, 26, 24, 30?", "answer": "28", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 29, 36, 34, 41, 39, 46?", "answer": "44", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 28, 39, 38, 49, 48, 59?", "answer": "58", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 14, 23, 19, 28, 24, 33?", "answer": "29", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 11, 17, 15, 21, 19, 25?", "answer": "23", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 7, 11, 15, 19, 23?", "answer": "27", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 26, 35, 34, 43, 42, 51?", "answer": "50", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 14, 26, 22, 34, 30, 42?", "answer": "38", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 12, 20, 17, 25, 22, 30?", "answer": "27", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 12, 24, 21, 33, 30, 42?", "answer": "39", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 31, 43, 41, 53, 51, 63?", "answer": "61", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 39, 47, 44, 52, 49, 57?", "answer": "54", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 35, 45, 41, 51, 47, 57?", "answer": "53", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 13, 20, 18, 25, 23, 30?", "answer": "28", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 33, 40, 38, 45, 43, 50?", "answer": "48", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 31, 43, 39, 51, 47, 59?", "answer": "55", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 23, 30, 28, 35, 33, 40?", "answer": "38", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 23, 30, 27, 34, 31, 38?", "answer": "35", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 24, 36, 32, 44, 40, 52?", "answer": "48", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 27, 39, 35, 47, 43, 55?", "answer": "51", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 26, 36, 34, 44, 42, 52?", "answer": "50", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 24, 29, 26, 31, 28, 33?", "answer": "30", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 25, 34, 31, 40, 37, 46?", "answer": "43", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 14, 31, 48, 65, 82?", "answer": "99", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 10, 23, 36, 49, 62?", "answer": "75", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 23, 31, 28, 36, 33, 41?", "answer": "38", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 30, 42, 38, 50, 46, 58?", "answer": "54", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 35, 43, 40, 48, 45, 53?", "answer": "50", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 17, 24, 21, 28, 25, 32?", "answer": "29", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 21, 26, 25, 30, 29, 34?", "answer": "33", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 33, 44, 40, 51, 47, 58?", "answer": "54", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 16, 25, 24, 33, 32, 41?", "answer": "40", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 18, 24, 23, 29, 28, 34?", "answer": "33", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 24, 32, 28, 36, 32, 40?", "answer": "36", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 25, 38, 51, 64, 77?", "answer": "90", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 18, 25, 23, 30, 28, 35?", "answer": "33", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 31, 37, 34, 40, 37, 43?", "answer": "40", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 35, 45, 42, 52, 49, 59?", "answer": "56", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 18, 23, 22, 27, 26, 31?", "answer": "30", "kind": "sequence"}
+{"question": "What number comes next in the sequence: 21, 30, 27, 36, 33, 42?", "answer": "39", "kind": "sequence"}
+{"question": "What is the greatest common divisor of 63 and 98?", "answer": "7", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 764327?", "answer": "29", "kind": "number_theory"}
+{"question": "What is the least common multiple of 11 and 11?", "answer": "11", "kind": "number_theory"}
+{"question": "What is the greatest common divisor of 6 and 6?", "answer": "6", "kind": "number_theory"}
+{"question": "What is the least common multiple of 14 and 14?", "answer": "14", "kind": "number_theory"}
+{"question": "How many prime numbers are there between 15 and 36, inclusive?", "answer": "5", "kind": "number_theory"}
+{"question": "How many prime numbers are there between 60 and 85, inclusive?", "answer": "6", "kind": "number_theory"}
+{"question": "What is the least common multiple of 5 and 6?", "answer": "30", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 850041?", "answer": "18", "kind": "number_theory"}
+{"question": "What is the remainder when 298 is divided by 9?", "answer": "1", "kind": "number_theory"}
+{"question": "What is the greatest common divisor of 60 and 44?", "answer": "4", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 177195?", "answer": "30", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 584818?", "answer": "34", "kind": "number_theory"}
+{"question": "How many prime numbers are there between 40 and 57, inclusive?", "answer": "4", "kind": "number_theory"}
+{"question": "What is the remainder when 530 is divided by 9?", "answer": "8", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 663010?", "answer": "16", "kind": "number_theory"}
+{"question": "What is the remainder when 777 is divided by 19?", "answer": "17", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 287136?", "answer": "27", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 937716?", "answer": "33", "kind": "number_theory"}
+{"question": "What is the remainder when 323 is divided by 9?", "answer": "8", "kind": "number_theory"}
+{"question": "What is the greatest common divisor of 52 and 40?", "answer": "4", "kind": "number_theory"}
+{"question": "How many prime numbers are there between 31 and 49, inclusive?", "answer": "5", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 629764?", "answer": "34", "kind": "number_theory"}
+{"question": "How many prime numbers are there between 37 and 60, inclusive?", "answer": "6", "kind": "number_theory"}
+{"question": "How many prime numbers are there between 26 and 52, inclusive?", "answer": "6", "kind": "number_theory"}
+{"question": "What is the greatest common divisor of 9 and 45?", "answer": "9", "kind": "number_theory"}
+{"question": "What is the remainder when 723 is divided by 17?", "answer": "9", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 654371?", "answer": "26", "kind": "number_theory"}
+{"question": "What is the greatest common divisor of 4 and 12?", "answer": "4", "kind": "number_theory"}
+{"question": "How many prime numbers are there between 44 and 73, inclusive?", "answer": "7", "kind": "number_theory"}
+{"question": "What is the remainder when 940 is divided by 7?", "answer": "2", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 622106?", "answer": "17", "kind": "number_theory"}
+{"question": "How many prime numbers are there between 40 and 56, inclusive?", "answer": "4", "kind": "number_theory"}
+{"question": "What is the greatest common divisor of 30 and 48?", "answer": "6", "kind": "number_theory"}
+{"question": "What is the least common multiple of 14 and 16?", "answer": "112", "kind": "number_theory"}
+{"question": "What is the remainder when 307 is divided by 18?", "answer": "1", "kind": "number_theory"}
+{"question": "What is the remainder when 821 is divided by 16?", "answer": "5", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 261756?", "answer": "27", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 494419?", "answer": "31", "kind": "number_theory"}
+{"question": "How many prime numbers are there between 24 and 43, inclusive?", "answer": "5", "kind": "number_theory"}
+{"question": "What is the remainder when 987 is divided by 12?", "answer": "3", "kind": "number_theory"}
+{"question": "What is the greatest common divisor of 66 and 36?", "answer": "6", "kind": "number_theory"}
+{"question": "What is the greatest common divisor of 135 and 36?", "answer": "9", "kind": "number_theory"}
+{"question": "What is the remainder when 910 is divided by 6?", "answer": "4", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 320972?", "answer": "23", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 453027?", "answer": "21", "kind": "number_theory"}
+{"question": "What is the remainder when 380 is divided by 8?", "answer": "4", "kind": "number_theory"}
+{"question": "What is the sum of the digits of 604247?", "answer": "23", "kind": "number_theory"}
+{"question": "What is the greatest common divisor of 50 and 75?", "answer": "25", "kind": "number_theory"}
+{"question": "How many prime numbers are there between 11 and 36, inclusive?", "answer": "7", "kind": "number_theory"}
+{"question": "How many letters do the words 'island' and 'terminal' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'yoghurt' and 'keyboard' have in total?", "answer": "15", "kind": "string_ops"}
+{"question": "How many letters do the words 'feather' and 'penguin' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'planet' and 'candle' have in total?", "answer": "12", "kind": "string_ops"}
+{"question": "How many letters do the words 'painting' and 'harbour' have in total?", "answer": "15", "kind": "string_ops"}
+{"question": "How many letters do the words 'pillow' and 'rainbow' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many letters do the words 'garden' and 'cabinet' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many letters do the words 'planet' and 'island' have in total?", "answer": "12", "kind": "string_ops"}
+{"question": "How many letters do the words 'kitchen' and 'computer' have in total?", "answer": "15", "kind": "string_ops"}
+{"question": "How many letters do the words 'mirror' and 'computer' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'mountain' and 'pencil' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'painting' and 'saddle' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'village' and 'biscuit' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'computer' and 'zipper' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'journal' and 'kitchen' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'jacket' and 'penguin' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many letters do the words 'yoghurt' and 'triangle' have in total?", "answer": "15", "kind": "string_ops"}
+{"question": "How many letters do the words 'hammer' and 'kitchen' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many letters do the words 'spoonful' and 'calendar' have in total?", "answer": "16", "kind": "string_ops"}
+{"question": "How many letters do the words 'zipper' and 'journal' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many letters do the words 'pencil' and 'jacket' have in total?", "answer": "12", "kind": "string_ops"}
+{"question": "How many letters do the words 'anchor' and 'penguin' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many letters do the words 'trumpet' and 'cabinet' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'airport' and 'yoghurt' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'mountain' and 'kettle' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many times does the letter 't' appear in the word 'rocket'?", "answer": "1", "kind": "string_ops"}
+{"question": "Write the word 'dolphin' backwards.", "answer": "nihplod", "kind": "string_ops"}
+{"question": "How many letters do the words 'dragon' and 'magnet' have in total?", "answer": "12", "kind": "string_ops"}
+{"question": "How many letters do the words 'dragon' and 'calendar' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'saddle' and 'anchor' have in total?", "answer": "12", "kind": "string_ops"}
+{"question": "How many letters do the words 'pencil' and 'lemonade' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many times does the letter 'o' appear in the word 'airport'?", "answer": "1", "kind": "string_ops"}
+{"question": "How many letters do the words 'blanket' and 'magnet' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many times does the letter 'n' appear in the word 'island'?", "answer": "1", "kind": "string_ops"}
+{"question": "How many letters do the words 'jacket' and 'balloon' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many times does the letter 'g' appear in the word 'village'?", "answer": "1", "kind": "string_ops"}
+{"question": "How many times does the letter 'l' appear in the word 'journal'?", "answer": "1", "kind": "string_ops"}
+{"question": "How many letters do the words 'biscuit' and 'jacket' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many letters do the words 'necklace' and 'hospital' have in total?", "answer": "16", "kind": "string_ops"}
+{"question": "How many letters do the words 'ladder' and 'mountain' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'cabinet' and 'orchard' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many times does the letter 'r' appear in the word 'orchard'?", "answer": "2", "kind": "string_ops"}
+{"question": "How many letters do the words 'cabinet' and 'kitchen' have in total?", "answer": "14", "kind": "string_ops"}
+{"question": "How many letters do the words 'railway' and 'window' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many times does the letter 'a' appear in the word 'balloon'?", "answer": "1", "kind": "string_ops"}
+{"question": "How many letters do the words 'rainbow' and 'island' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many letters do the words 'hammer' and 'village' have in total?", "answer": "13", "kind": "string_ops"}
+{"question": "How many times does the letter 's' appear in the word 'biscuit'?", "answer": "1", "kind": "string_ops"}
+{"question": "How many times does the letter 'k' appear in the word 'jacket'?", "answer": "1", "kind": "string_ops"}
+{"question": "How many letters do the words 'computer' and 'village' have in total?", "answer": "15", "kind": "string_ops"}
+{"question": "Lena is shorter than Jude. Eli is shorter than Ana. Eli is taller than Dana. Jude is shorter than Dana. Who is the second tallest?", "answer": "Eli", "kind": "ordering"}
+{"question": "Ana is shorter than Eli. Fay is taller than Ivo. Dana is shorter than Ana. Ivo is taller than Eli. Who is the second shortest?", "answer": "Ana", "kind": "ordering"}
+{"question": "Eli is faster than Ivo. Ivo is faster than Gus. Ana is faster than Hana. Gus is faster than Ana. Who is the fastest?", "answer": "Eli", "kind": "ordering"}
+{"question": "Ben is older than Ana. Kai is younger than Dana. Ben is younger than Kai. Who is the oldest?", "answer": "Dana", "kind": "ordering"}
+{"question": "Ivo is slower than Hana. Eli is slower than Gus. Lena is faster than Hana. Lena is slower than Eli. Who is the second slowest?", "answer": "Hana", "kind": "ordering"}
+{"question": "Jude is slower than Eli. Hana is faster than Lena. Lena is faster than Ana. Ana is faster than Eli. Who is the second slowest?", "answer": "Eli", "kind": "ordering"}
+{"question": "Kai is older than Lena. Ben is younger than Lena. Gus is younger than Dana. Gus is older than Kai. Who is the oldest?", "answer": "Dana", "kind": "ordering"}
+{"question": "Gus is faster than Ivo. Dana is slower than Eli. Hana is faster than Gus. Hana is slower than Dana. Who is the fastest?", "answer": "Eli", "kind": "ordering"}
+{"question": "Jude is slower than Lena. Hana is faster than Kai. Kai is faster than Lena. Who is the second slowest?", "answer": "Lena", "kind": "ordering"}
+{"question": "Dana is slower than Kai. Ivo is faster than Kai. Lena is faster than Gus. Gus is faster than Ivo. Who is the slowest?", "answer": "Dana", "kind": "ordering"}
+{"question": "Ben is younger than Jude. Gus is younger than Ben. Kai is younger than Ana. Kai is older than Jude. Who is the oldest?", "answer": "Ana", "kind": "ordering"}
+{"question": "Jude is taller than Hana. Ivo is shorter than Cruz. Ivo is taller than Jude. Who is the tallest?", "answer": "Cruz", "kind": "ordering"}
+{"question": "Gus is shorter than Jude. Cruz is taller than Jude. Gus is taller than Dana. Cruz is shorter than Ben. Who is the tallest?", "answer": "Ben", "kind": "ordering"}
+{"question": "Cruz is shorter than Ivo. Fay is shorter than Lena. Cruz is taller than Hana. Lena is shorter than Hana. Who is the second tallest?", "answer": "Cruz", "kind": "ordering"}
+{"question": "Lena is older than Ivo. Jude is older than Hana. Hana is older than Lena. Who is the oldest?", "answer": "Jude", "kind": "ordering"}
+{"question": "Dana is taller than Ben. Kai is shorter than Ben. Jude is shorter than Fay. Dana is shorter than Jude. Who is the second shortest?", "answer": "Ben", "kind": "ordering"}
+{"question": "Gus is slower than Ivo. Eli is slower than Gus. Ivo is slower than Lena. Who is the second slowest?", "answer": "Gus", "kind": "ordering"}
+{"question": "Ben is shorter than Jude. Jude is shorter than Gus. Ben is taller than Kai. Lena is taller than Gus. Who is the tallest?", "answer": "Lena", "kind": "ordering"}
+{"question": "Dana is slower than Lena. Ana is slower than Eli. Ana is faster than Lena. Who is the second fastest?", "answer": "Ana", "kind": "ordering"}
+{"question": "Ben is slower than Ana. Ivo is faster than Cruz. Cruz is faster than Ana. Ivo is slower than Lena. Who is the second fastest?", "answer": "Ivo", "kind": "ordering"}
+{"question": "Ana is older than Kai. Ivo is older than Ana. Eli is younger than Jude. Jude is younger than Kai. Who is the second youngest?", "answer": "Jude", "kind": "ordering"}
+{"question": "Ivo is slower than Eli. Ivo is faster than Ana. Cruz is slower than Dana. Cruz is faster than Eli. Who is the second slowest?", "answer": "Ivo", "kind": "ordering"}
+{"question": "Ana is slower than Hana. Cruz is slower than Ana. Jude is slower than Cruz. Who is the second slowest?", "answer": "Cruz", "kind": "ordering"}
+{"question": "Ivo is faster than Kai. Kai is faster than Gus. Cruz is slower than Gus. Who is the slowest?", "answer": "Cruz", "kind": "ordering"}
+{"question": "Jude is taller than Lena. Ivo is shorter than Eli. Eli is shorter than Gus. Jude is shorter than Ivo. Who is the tallest?", "answer": "Gus", "kind": "ordering"}
+{"question": "Cruz is taller than Jude. Jude is taller than Lena. Lena is taller than Ivo. Fay is shorter than Ivo. Who is the second shortest?", "answer": "Ivo", "kind": "ordering"}
+{"question": "Gus is shorter than Lena. Eli is taller than Fay. Fay is taller than Lena. Who is the second shortest?", "answer": "Lena", "kind": "ordering"}
+{"question": "Ivo is taller than Kai. Ben is taller than Eli. Kai is taller than Ben. Who is the tallest?", "answer": "Ivo", "kind": "ordering"}
+{"question": "Ivo is faster than Ana. Eli is faster than Ivo. Fay is slower than Ana. Who is the second slowest?", "answer": "Ana", "kind": "ordering"}
+{"question": "Dana is older than Eli. Ivo is younger than Ben. Kai is older than Dana. Eli is older than Ben. Who is the youngest?", "answer": "Ivo", "kind": "ordering"}
+{"question": "Dana is shorter than Fay. Ivo is shorter than Jude. Lena is taller than Fay. Lena is shorter than Ivo. Who is the second shortest?", "answer": "Fay", "kind": "ordering"}
+{"question": "Kai is shorter than Cruz. Hana is taller than Gus. Cruz is shorter than Gus. Eli is taller than Hana. Who is the tallest?", "answer": "Eli", "kind": "ordering"}
+{"question": "Fay is older than Lena. Kai is younger than Ivo. Lena is older than Ivo. Who is the youngest?", "answer": "Kai", "kind": "ordering"}
+{"question": "Cruz is taller than Gus. Gus is taller than Eli. Hana is shorter than Eli. Who is the shortest?", "answer": "Hana", "kind": "ordering"}
+{"question": "Dana is shorter than Jude. Ben is taller than Kai. Ben is shorter than Cruz. Cruz is shorter than Dana. Who is the second shortest?", "answer": "Ben", "kind": "ordering"}
+{"question": "Hana is faster than Ana. Kai is slower than Dana. Kai is faster than Hana. Who is the second slowest?", "answer": "Hana", "kind": "ordering"}
+{"question": "Lena is shorter than Fay. Jude is shorter than Hana. Ivo is shorter than Lena. Hana is shorter than Ivo. Who is the second tallest?", "answer": "Lena", "kind": "ordering"}
+{"question": "Ana is older than Cruz. Eli is younger than Hana. Jude is older than Hana. Jude is younger than Cruz. Who is the youngest?", "answer": "Eli", "kind": "ordering"}
+{"question": "Lena is slower than Kai. Ivo is slower than Fay. Kai is slower than Ivo. Who is the fastest?", "answer": "Fay", "kind": "ordering"}
+{"question": "Lena is taller than Fay. Fay is taller than Ana. Hana is shorter than Ana. Who is the tallest?", "answer": "Lena", "kind": "ordering"}
+{"question": "Gus is taller than Cruz. Jude is taller than Ana. Cruz is taller than Jude. Ana is taller than Fay. Who is the second shortest?", "answer": "Ana", "kind": "ordering"}
+{"question": "Lena is taller than Kai. Ben is taller than Hana. Ben is shorter than Kai. Who is the shortest?", "answer": "Hana", "kind": "ordering"}
+{"question": "Gus is slower than Dana. Gus is faster than Ana. Ana is faster than Ben. Dana is slower than Eli. Who is the fastest?", "answer": "Eli", "kind": "ordering"}
+{"question": "Ben is younger than Ivo. Fay is older than Dana. Ivo is younger than Gus. Gus is younger than Dana. Who is the second youngest?", "answer": "Ivo", "kind": "ordering"}
+{"question": "Ivo is younger than Cruz. Fay is younger than Hana. Ivo is older than Hana. Who is the oldest?", "answer": "Cruz", "kind": "ordering"}
+{"question": "Jude is younger than Lena. Lena is younger than Kai. Jude is older than Ivo. Who is the youngest?", "answer": "Ivo", "kind": "ordering"}
+{"question": "Ben is faster than Jude. Lena is slower than Jude. Ben is slower than Ana. Who is the fastest?", "answer": "Ana", "kind": "ordering"}
+{"question": "Gus is slower than Eli. Gus is faster than Dana. Ivo is slower than Dana. Who is the fastest?", "answer": "Eli", "kind": "ordering"}
+{"question": "Lena is faster than Fay. Dana is slower than Gus. Fay is faster than Gus. Lena is slower than Ana. Who is the second fastest?", "answer": "Lena", "kind": "ordering"}
+{"question": "Ana is shorter than Lena. Lena is shorter than Jude. Jude is shorter than Ben. Who is the tallest?", "answer": "Ben", "kind": "ordering"}
+{"question": "What does this Python code print?\n\nx = 3\nfor _ in range(7):\n    x = x * 2 - 9\nprint(x)\n", "answer": "-759", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [18, 9, 5, 2, 12, 10]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))\n", "answer": "13", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [5, 20, 6, 5, 2, 14]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "7", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [2, 15, 18, 8, 19, 12]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))\n", "answer": "22", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [17, 15, 12, 4, 2, 19]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "29", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        total += i * 8\n    else:\n        total -= 7\nprint(total)\n", "answer": "27", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [13, 4, 1, 1, 18, 5]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "24", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [5, 4, 16, 9, 18, 3]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "41", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [10, 12, 17, 5, 14, 18]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "58", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [3, 11, 16, 1, 11, 3]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "17", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [15, 13, 17, 8, 13, 2]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))\n", "answer": "9", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [15, 17, 15, 1, 17, 1]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "0", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [10, 15, 4, 2, 19, 15]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "32", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [12, 14, 13, 15, 18, 16]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "48", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 9):\n    if i % 2 == 0:\n        total += i * 7\n    else:\n        total -= 3\nprint(total)\n", "answer": "128", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [16, 9, 10, 11, 4, 6]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "40", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [7, 5, 3, 1, 3, 1]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))\n", "answer": "0", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [19, 13, 20, 14, 1, 20]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "0", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [12, 3, 3, 8, 10, 4]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "21", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [3, 4, 15, 3, 16, 15]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "22", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [16, 18, 10, 13, 9, 5]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "29", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [8, 5, 16, 4, 11, 5]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))\n", "answer": "31", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [19, 12, 1, 19, 3, 9]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "27", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [10, 12, 6, 1, 11, 8]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "20", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [8, 4, 3, 15, 10, 11]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "20", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [16, 8, 3, 4, 9, 17]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))\n", "answer": "31", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nx = 8\nfor _ in range(8):\n    x = x * 2 - 9\nprint(x)\n", "answer": "-247", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [20, 8, 3, 12, 20, 7]\nresult = [v for v in values if v % 4 == 0]\nprint(len(result) + sum(result))\n", "answer": "64", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [5, 4, 15, 17, 1, 12]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "29", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 10):\n    if i % 2 == 0:\n        total += i * 8\n    else:\n        total -= 8\nprint(total)\n", "answer": "120", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nx = 8\nfor _ in range(9):\n    x = x * 2 - 2\nprint(x)\n", "answer": "3074", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [1, 5, 19, 5, 4, 9]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "5", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [14, 18, 5, 7, 6, 18]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "60", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [6, 20, 2, 5, 5, 5]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "31", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nx = 8\nfor _ in range(6):\n    x = x * 2 - 5\nprint(x)\n", "answer": "197", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [17, 12, 11, 4, 15, 19]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "29", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nx = 2\nfor _ in range(4):\n    x = x * 2 - 9\nprint(x)\n", "answer": "-103", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [1, 3, 19, 7, 17, 8]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "9", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 5):\n    if i % 2 == 0:\n        total += i * 9\n    else:\n        total -= 6\nprint(total)\n", "answer": "42", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 5):\n    if i % 2 == 0:\n        total += i * 2\n    else:\n        total -= 4\nprint(total)\n", "answer": "4", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 9):\n    if i % 2 == 0:\n        total += i * 2\n    else:\n        total -= 4\nprint(total)\n", "answer": "24", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\ntotal = 0\nfor i in range(1, 5):\n    if i % 2 == 0:\n        total += i * 3\n    else:\n        total -= 7\nprint(total)\n", "answer": "4", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [12, 17, 8, 6, 2, 4]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "37", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [10, 2, 16, 11, 14, 15]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "46", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [5, 12, 19, 14, 1, 6]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "35", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [19, 6, 10, 5, 19, 11]\nresult = [v for v in values if v % 3 == 0]\nprint(len(result) + sum(result))\n", "answer": "7", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nx = 7\nfor _ in range(4):\n    x = x * 2 - 8\nprint(x)\n", "answer": "-8", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [3, 14, 11, 6, 11, 9]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "22", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [18, 15, 20, 9, 12, 5]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "53", "kind": "code_trace"}
+{"question": "What does this Python code print?\n\nvalues = [16, 15, 7, 18, 2, 19]\nresult = [v for v in values if v % 2 == 0]\nprint(len(result) + sum(result))\n", "answer": "39", "kind": "code_trace"}
+{"question": "What time is it 59 minutes after 14:05? Use the 24-hour format HH:MM.", "answer": "15:04", "kind": "time_units"}
+{"question": "What time is it 268 minutes after 20:40? Use the 24-hour format HH:MM.", "answer": "01:08", "kind": "time_units"}
+{"question": "What time is it 91 minutes after 08:40? Use the 24-hour format HH:MM.", "answer": "10:11", "kind": "time_units"}
+{"question": "If today is Saturday, what day of the week will it be in 57 days?", "answer": "Sunday", "kind": "time_units"}
+{"question": "What time is it 270 minutes after 20:55? Use the 24-hour format HH:MM.", "answer": "01:25", "kind": "time_units"}
+{"question": "What time is it 210 minutes after 14:20? Use the 24-hour format HH:MM.", "answer": "17:50", "kind": "time_units"}
+{"question": "What time is it 71 minutes after 14:50? Use the 24-hour format HH:MM.", "answer": "16:01", "kind": "time_units"}
+{"question": "What time is it 239 minutes after 13:50? Use the 24-hour format HH:MM.", "answer": "17:49", "kind": "time_units"}
+{"question": "If today is Sunday, what day of the week will it be in 44 days?", "answer": "Tuesday", "kind": "time_units"}
+{"question": "What time is it 379 minutes after 17:20? Use the 24-hour format HH:MM.", "answer": "23:39", "kind": "time_units"}
+{"question": "What time is it 156 minutes after 10:40? Use the 24-hour format HH:MM.", "answer": "13:16", "kind": "time_units"}
+{"question": "If today is Sunday, what day of the week will it be in 24 days?", "answer": "Wednesday", "kind": "time_units"}
+{"question": "What time is it 211 minutes after 17:20? Use the 24-hour format HH:MM.", "answer": "20:51", "kind": "time_units"}
+{"question": "A runner does 6 laps of a track of 6 km and 250 m. How many metres does the runner cover?", "answer": "37500", "kind": "time_units"}
+{"question": "What time is it 188 minutes after 06:35? Use the 24-hour format HH:MM.", "answer": "09:43", "kind": "time_units"}
+{"question": "What time is it 214 minutes after 10:50? Use the 24-hour format HH:MM.", "answer": "14:24", "kind": "time_units"}
+{"question": "What time is it 120 minutes after 06:35? Use the 24-hour format HH:MM.", "answer": "08:35", "kind": "time_units"}
+{"question": "What time is it 256 minutes after 11:55? Use the 24-hour format HH:MM.", "answer": "16:11", "kind": "time_units"}
+{"question": "What time is it 107 minutes after 15:10? Use the 24-hour format HH:MM.", "answer": "16:57", "kind": "time_units"}
+{"question": "If today is Sunday, what day of the week will it be in 39 days?", "answer": "Thursday", "kind": "time_units"}
+{"question": "What time is it 70 minutes after 17:40? Use the 24-hour format HH:MM.", "answer": "18:50", "kind": "time_units"}
+{"question": "If today is Monday, what day of the week will it be in 58 days?", "answer": "Wednesday", "kind": "time_units"}
+{"question": "What time is it 104 minutes after 10:35? Use the 24-hour format HH:MM.", "answer": "12:19", "kind": "time_units"}
+{"question": "What time is it 336 minutes after 21:55? Use the 24-hour format HH:MM.", "answer": "03:31", "kind": "time_units"}
+{"question": "If today is Sunday, what day of the week will it be in 15 days?", "answer": "Monday", "kind": "time_units"}
+{"question": "What time is it 207 minutes after 17:35? Use the 24-hour format HH:MM.", "answer": "21:02", "kind": "time_units"}
+{"question": "If today is Tuesday, what day of the week will it be in 28 days?", "answer": "Tuesday", "kind": "time_units"}
+{"question": "If today is Thursday, what day of the week will it be in 53 days?", "answer": "Monday", "kind": "time_units"}
+{"question": "What time is it 291 minutes after 15:40? Use the 24-hour format HH:MM.", "answer": "20:31", "kind": "time_units"}
+{"question": "What time is it 54 minutes after 19:20? Use the 24-hour format HH:MM.", "answer": "20:14", "kind": "time_units"}
+{"question": "What time is it 199 minutes after 07:05? Use the 24-hour format HH:MM.", "answer": "10:24", "kind": "time_units"}
+{"question": "What time is it 311 minutes after 11:40? Use the 24-hour format HH:MM.", "answer": "16:51", "kind": "time_units"}
+{"question": "What time is it 269 minutes after 17:50? Use the 24-hour format HH:MM.", "answer": "22:19", "kind": "time_units"}
+{"question": "What time is it 280 minutes after 21:05? Use the 24-hour format HH:MM.", "answer": "01:45", "kind": "time_units"}
+{"question": "What time is it 81 minutes after 10:40? Use the 24-hour format HH:MM.", "answer": "12:01", "kind": "time_units"}
+{"question": "If today is Saturday, what day of the week will it be in 51 days?", "answer": "Monday", "kind": "time_units"}
+{"question": "What time is it 326 minutes after 16:05? Use the 24-hour format HH:MM.", "answer": "21:31", "kind": "time_units"}
+{"question": "What time is it 271 minutes after 20:20? Use the 24-hour format HH:MM.", "answer": "00:51", "kind": "time_units"}
+{"question": "What time is it 196 minutes after 19:50? Use the 24-hour format HH:MM.", "answer": "23:06", "kind": "time_units"}
+{"question": "If today is Tuesday, what day of the week will it be in 21 days?", "answer": "Tuesday", "kind": "time_units"}
+{"question": "What time is it 48 minutes after 07:55? Use the 24-hour format HH:MM.", "answer": "08:43", "kind": "time_units"}
+{"question": "What time is it 296 minutes after 08:55? Use the 24-hour format HH:MM.", "answer": "13:51", "kind": "time_units"}
+{"question": "What time is it 46 minutes after 13:05? Use the 24-hour format HH:MM.", "answer": "13:51", "kind": "time_units"}
+{"question": "What time is it 300 minutes after 17:55? Use the 24-hour format HH:MM.", "answer": "22:55", "kind": "time_units"}
+{"question": "What time is it 303 minutes after 06:20? Use the 24-hour format HH:MM.", "answer": "11:23", "kind": "time_units"}
+{"question": "What time is it 382 minutes after 17:55? Use the 24-hour format HH:MM.", "answer": "00:17", "kind": "time_units"}
+{"question": "If today is Wednesday, what day of the week will it be in 34 days?", "answer": "Tuesday", "kind": "time_units"}
+{"question": "If today is Sunday, what day of the week will it be in 25 days?", "answer": "Thursday", "kind": "time_units"}
+{"question": "What time is it 372 minutes after 15:50? Use the 24-hour format HH:MM.", "answer": "22:02", "kind": "time_units"}
+{"question": "A runner does 4 laps of a track of 10 km and 750 m. How many metres does the runner cover?", "answer": "43000", "kind": "time_units"}

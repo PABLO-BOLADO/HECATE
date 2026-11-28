@@ -146,6 +146,83 @@ MORE_WORDS: Final[list[str]] = [
     "spoonful",
     "trumpet",
 ]
+# Sixty-four words were used up in their turn, and so were the sequences: thirty-three banks
+# left twenty of them unused and none of the tasks about a word (seen on 2026-11-28). With
+# `--wider` there are these words behind the others and the sequences start, step and grow
+# over wider ranges. A wider bank is another kind of bank, with larger numbers in its
+# sequences, and is said to be so where it is used.
+WIDER_WORDS: Final[list[str]] = [
+    "basket",
+    "blanket",
+    "bottle",
+    "bridge",
+    "butter",
+    "button",
+    "camera",
+    "carpet",
+    "castle",
+    "cherry",
+    "chimney",
+    "circle",
+    "compass",
+    "cottage",
+    "curtain",
+    "dentist",
+    "diamond",
+    "drawer",
+    "elephant",
+    "envelope",
+    "factory",
+    "farmer",
+    "finger",
+    "forest",
+    "gallery",
+    "ginger",
+    "glacier",
+    "grocery",
+    "hamster",
+    "helmet",
+    "hunter",
+    "insect",
+    "jungle",
+    "kingdom",
+    "leather",
+    "lobster",
+    "marble",
+    "meadow",
+    "monkey",
+    "mustard",
+    "needle",
+    "nephew",
+    "ocean",
+    "orange",
+    "painter",
+    "parrot",
+    "pepper",
+    "picnic",
+    "planet",
+    "pocket",
+    "pumpkin",
+    "rabbit",
+    "ribbon",
+    "sailor",
+    "sandal",
+    "shelter",
+    "silver",
+    "spider",
+    "station",
+    "thunder",
+    "ticket",
+    "tractor",
+    "turtle",
+    "umbrella",
+    "valley",
+    "violin",
+    "walnut",
+    "whistle",
+    "wizard",
+]
+_wider: list[bool] = [False]
 # The words the tasks about a word are made of: `WORDS`, or with `MORE_WORDS` behind them.
 _words: list[str] = list(WORDS)
 DAYS: Final[list[str]] = [
@@ -237,23 +314,28 @@ def word_problem(rng: random.Random) -> Task:
 
 def sequence(rng: random.Random) -> Task:
     kind = rng.randrange(5)
+    wide = _wider[0]
     if kind == 0:
-        start, step = rng.randint(2, 30), rng.randint(3, 17)
+        start, step = rng.randint(2, 95 if wide else 30), rng.randint(3, 29 if wide else 17)
         terms = [start + step * i for i in range(6)]
     elif kind == 1:
-        start, ratio = rng.randint(1, 5), rng.choice([2, 3])
+        start, ratio = rng.randint(1, 12 if wide else 5), rng.choice([2, 3])
         terms = [start * ratio**i for i in range(6)]
     elif kind == 2:
-        offset = rng.randint(1, 9)
+        offset = rng.randint(1, 60 if wide else 9)
         terms = [i * i + offset for i in range(2, 8)]
     elif kind == 3:
-        a, b = rng.randint(1, 6), rng.randint(2, 8)
+        a, b = rng.randint(1, 14 if wide else 6), rng.randint(2, 18 if wide else 8)
         terms = [a, b]
         while len(terms) < 7:
             terms.append(terms[-1] + terms[-2])
         terms = [*terms[:6], terms[6]]
     else:
-        start, up, down = rng.randint(10, 40), rng.randint(5, 12), rng.randint(1, 4)
+        start, up, down = (
+            rng.randint(10, 90 if wide else 40),
+            rng.randint(5, 21 if wide else 12),
+            rng.randint(1, 9 if wide else 4),
+        )
         terms = [start]
         for i in range(6):
             terms.append(terms[-1] + (up if i % 2 == 0 else -down))
@@ -577,11 +659,19 @@ def main() -> int:
         action="store_true",
         help="make the tasks about a word out of more words: the first twenty-four are used up",
     )
+    parser.add_argument(
+        "--wider",
+        action="store_true",
+        help="still more words and sequences over wider ranges: both were used up",
+    )
     args = parser.parse_args()
     if args.self_test:
         return self_test()
     if args.more_words:
         _words.extend(MORE_WORDS)
+    if args.wider:
+        _words.extend(word for word in WIDER_WORDS if word not in _words)
+        _wider[0] = True
     excluded: set[str] = set()
     for other in args.exclude:
         excluded.update(
@@ -590,6 +680,8 @@ def main() -> int:
     bank = build(args.seed, args.per_family, frozenset(excluded))
     if args.more_words:
         bank["_generated_by"] += " --more-words"
+    if args.wider:
+        bank["_generated_by"] += " --wider"
     Path(args.out).write_text(
         json.dumps(bank, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )

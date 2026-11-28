@@ -5717,3 +5717,101 @@ words, no pictures, no facts, nothing from the script, which then only asks.
 **What a pass would not show.** That the tissue without the option is above its best cell:
 that stays "not shown" (17 : 9 over two banks) whatever this bank gives, and this run is
 added to that count only as a third bank taught another way, said apart.
+
+### 23.69 Bank 33: taught from the binary with the questions as written, the tissue asks one cell; and what two auditors said of 23.66 and of the change of token
+
+**The run of 23.68** (`examples/tissue-runs/nine-cells-bank-33-taught-from-the-binary.json`,
+the binary 4.18.0 as released, no hardware event).
+
+| bank 33, 160 tasks | the tissue | its best cell alone | right where it is wrong : wrong where it is right | seconds | generations a task |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| taught by `hecate-node teach --per-kind 10`, the bank's own words | 118 | 116 | 6 : 4 (p = 0.75) | 424 | 1.16 |
+
+1. **Holds, and says nothing.** The tissue is not under its best cell, 118 for 116: on 153
+   of the 160 tasks it asked one cell and gave its answer.
+2. **Fails.** The slowest cell was asked on 2 tasks, not fifty or more; so was the second
+   general cell.
+3. After `teach` the node held of its four general cells right 19, 13, 12 and 8 of 80.
+   Taught by the script the same two best cells were right on 59 and 45 of 92.
+
+**Why.** The bank's questions end "Give only the final answer", and the script that
+measures takes those words off and puts others on that let a cell work the answer out and
+end on it; `teach` asked the file as written, with the node's small room for an answer. A
+cell checked that way is right one time in four, the node holds that it does not
+contribute, and a tissue that knows nothing good of its cells asks the first one. **So a
+person with the binary and a file could not do what the script did, and a tissue taught
+badly becomes one cell**, not worse than that cell and nothing more. `teach` now asks each
+question with those words after it and with room to work (512 tokens) unless told
+`--as-written`, and `examples/teach-verifiable.jsonl` is the teaching bank as a person
+would write it: the question, its answer, its kind. Whether that is enough is 23.70,
+written before it is asked.
+
+**What two outside models said of 23.66**, each given the counts and the criteria without
+what was concluded. (They were first told, wrongly and against the project, that the
+teaching on every family was chosen on bank 31; told that it and its prediction were
+written before bank 31 was asked, both kept what follows.)
+
+- **The criterion of 23.65 is not a clean confirmation.** It was written after bank 31 had
+  been seen and counts bank 31 with bank 32. On bank 32 alone the tissue with the option
+  is 11 : 5, p = 0.21. The sentence of 23.66 stands as what the criterion written gave; it
+  is **not** "confirmed on a bank never seen", and 23.70 writes the test that would be.
+- **It is the tissue with a program it can run against a cell that has none.** What is
+  shown is not that coordinating cells does it. The report says which answers came from a
+  program (twelve on bank 32, all right).
+- **The best cell alone moves by two tasks between runs of the same bank**, so no count
+  here stands on one run of it; and three and six tasks say nothing of the slowest cell.
+  Both give the size a test of that cell would need at what was seen: between seven and
+  thirteen banks. It is not run; no rule is built on that cell.
+
+**What the same two said of the change of token as built (23.67), and what was done.**
+
+| what both found | done |
+| --- | --- |
+| Refused with the new token, a node presented the old one to **any** peer in the clear, not only on its own machine | only to a peer on this machine |
+| Nothing tells a person which nodes still take the old token, so nobody knows when the second round can start or that it is over | `/health` of a node, to who holds its token, gives the mark of its token, the mark of the one it is leaving and `takes_the_old_token`; a mark is sixteen hex digits of the public key every peer sees, and shows neither token. The node prints the same at start |
+| A command (`ask`, `teach`, `check`) that could not make the tissue's TLS went on without it, the token in the clear | it says so and asks nobody |
+| The same token given as both was taken as two if one had a space | compared without it |
+
+Not done, and said: a command that reads the marks of every node of a list and says "the
+old token is shut out everywhere"; `teach` behind an option of the node, since whoever
+holds the token could already send a question with its answer, and whether the token is
+everybody's or the owner's is the holder's to say. `tests/tissue_tls.rs` reads the marks
+at each step of the change.
+
+**The bank builder ran out.** Thirty-three banks used every task about a word and all but
+twenty sequences; a bank disjoint from them could not be built. `--wider` puts more words
+behind the others and widens the ranges of the sequences. Banks 34 to 37 are wider banks:
+another kind of bank, with larger numbers in its sequences, and no count on them is put
+beside one of banks 1 to 33 as if it were the same.
+
+### 23.70 The option on banks never seen, and a tissue taught from the binary: written before banks 34 to 37 are asked
+
+**A. The tissue with the option, confirmed or not.** Banks 34, 35 and 36
+(`examples/bank-verifiable-test-34.json` to `-36.json`, seeds 20270309 to 20270311, wider,
+none of their tasks in any other bank). The binary 4.18.0 as released, nine cells, the
+clock out, taught by the script on every family as in 23.62, with `--tissue-compute`,
+one run each, each from nothing. Nothing is chosen after seeing them: the best cell of a
+run is the cell alone with most tasks right in that run.
+
+1. **Over the three banks together and no other, counting the tasks where the tissue and
+   its best cell differ, the tissue is above at p < 0.05** (sign test, two sides), **and
+   above by count on two of the three or more.** Then the report says the tissue with a
+   program it can run, taught on every family, is above its best cell alone on banks of
+   this kind, on banks never seen. If not, the sentence of 23.66 is taken back to what it
+   was: 22 : 8 on two banks, one of them seen before the criterion was written.
+2. Reported: the answers taken from a program and how many were right; the tasks one cell
+   had right and the tissue gave another; seconds.
+
+**B. Taught from the binary.** Bank 37 (`-37.json`, seed 20270312, wider). The binary of
+the commit that carries this section, nine cells, the clock out, without the option,
+taught only by `hecate-node teach --per-kind 10 examples/teach-verifiable.jsonl`.
+
+1. **After `teach` the node holds of its best general cell right on forty or more of the
+   eighty.** Fewer, and the words `teach` now adds are not what the script's teaching was.
+2. **The tissue asks two cells or more on 140 of the 160 tasks or more.** Fewer, and a
+   tissue taught from the binary is still one cell.
+3. **The tissue is not under its best cell alone by more than two tasks.**
+
+**What a pass would not show.** A: that coordinating cells, and not the program, does it;
+that it holds on other kinds of task or on another machine. B: that the tissue taught
+from the binary is above its best cell; one bank, without the option.

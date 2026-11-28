@@ -327,14 +327,15 @@ pub fn provenance(reply: &Value) -> String {
 }
 
 /// Makes this process present the token of the tissue: `--token`, or `HECATE_TOKEN`.
-fn present_token(args: &AskArgs) {
+fn present_token(args: &AskArgs) -> Result<(), String> {
     let token = args
         .token
         .clone()
         .or_else(|| std::env::var("HECATE_TOKEN").ok());
     // The client of the process is set once; a second call in the same process is a no-op,
     // and a subcommand runs once.
-    let _ = par::configurar(par::of_a_command(token));
+    let _ = par::configurar(par::of_a_command(token)?);
+    Ok(())
 }
 
 /// Reads the reply of a node: its status and its JSON, or the reason it is neither.
@@ -359,7 +360,7 @@ fn read_reply(node: &str, outcome: Result<(u16, String), String>) -> Result<Valu
 pub async fn ask(args: &[String]) -> crate::CliResult {
     let fallback = std::env::var(NODE_VARIABLE).ok();
     let parsed = parse_args(args, fallback.as_deref())?;
-    present_token(&parsed);
+    present_token(&parsed)?;
     let mut pictures = Vec::with_capacity(parsed.images.len());
     for path in &parsed.images {
         let bytes = std::fs::read(path).map_err(|error| format!("--image {path}: {error}"))?;
@@ -515,7 +516,7 @@ async fn ask_streaming(args: &AskArgs, endpoint: &Endpoint, mut body: Value) -> 
 pub async fn tissue(args: &[String]) -> crate::CliResult {
     let fallback = std::env::var(NODE_VARIABLE).ok();
     let parsed = parse_args(args, fallback.as_deref())?;
-    present_token(&parsed);
+    present_token(&parsed)?;
     if args.iter().any(|arg| arg == "--catalogue") {
         let endpoint = Endpoint::parse(&format!(
             "{}{}",

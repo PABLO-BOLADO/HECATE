@@ -9,6 +9,25 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Changed
+
+- **`hecate-node teach` asks each question with words after it that let a cell work the
+  answer out, and with room to do so**, unless told `--as-written`. Asked as written, nine
+  real cells were right on 19 of 80 at best and the tissue then asked one cell alone
+  (report, 23.69). `examples/teach-verifiable.jsonl` is a file to teach with.
+- `/health` of a node, to who holds its token, says which token it holds and whether it
+  still takes the one being left, by marks that show neither (`tissue.token`).
+- `scripts/build-verifiable-bank.py --wider`: thirty-three banks had used every task about
+  a word and nearly every sequence.
+
+### Fixed
+
+- **While the token is being changed, a node refused with the new token presented the old
+  one to a peer on another machine in the clear** (with `--plain-lan`); now only to a peer
+  on its own machine. Found by two outside reviews of 4.18.0 (report, 23.69).
+- A command that could not make the tissue's TLS from its token went on without it; it
+  now says so and asks nobody.
+
 ## [4.18.0] - 2026-11-28
 
 Release decision: [ADR 0294](docs/adr/0294-release-decision-v104-a-minor-for-teaching-from-the-binary-and-a-token-changed-without-stopping.md).

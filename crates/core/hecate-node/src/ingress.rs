@@ -1382,6 +1382,8 @@ pub struct IngressState {
     /// The token the tissue is leaving, while it is being changed (`--token-old`): a caller
     /// that presents it is served as one that presents the token.
     token_old: Option<String>,
+    /// The marks of the token and of the one being left, for `/health`.
+    token_marks: Option<(String, Option<String>)>,
     /// Si se acepta `POST /v1/gossip`.
     gossip_ingest: bool,
     /// Token exigido en `POST /v1/gossip`. `None` = ruta abierta (se avisa al arrancar).
@@ -1746,6 +1748,9 @@ pub struct IngressConfig {
     pub api_token: Option<String>,
     /// The token the tissue is leaving, while it is being changed (`--token-old`).
     pub token_old: Option<String>,
+    /// The marks of the token and of the one being left ([`crate::tissue_tls::mark_of`]), for
+    /// `/health`: how a person sees which nodes still take the old token.
+    pub token_marks: Option<(String, Option<String>)>,
     /// Si se acepta `POST /v1/gossip`.
     ///
     /// Desactivado por defecto: el endpoint muta el enrutado sin autenticación, así que se
@@ -1943,6 +1948,7 @@ impl IngressConfig {
             read_timeout: REQUEST_READ_TIMEOUT,
             api_token: None,
             token_old: None,
+            token_marks: None,
             gossip_ingest: false,
             gossip_token: None,
             require_signed_gossip: false,
@@ -2034,6 +2040,7 @@ impl IngressState {
             read_timeout: config.read_timeout,
             api_token: config.api_token.filter(|token| !token.trim().is_empty()),
             token_old: config.token_old.filter(|token| !token.trim().is_empty()),
+            token_marks: config.token_marks,
             gossip_ingest: config.gossip_ingest,
             gossip_token: config.gossip_token,
             require_signed_gossip: config.require_signed_gossip,
@@ -4244,7 +4251,17 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
                 serde_json::json!(state.revision.por_celula()),
             );
         }
+        // Which token this node holds, by its mark, and whether it still takes the one being
+        // left: read on every node, it says when a change of token is finished.
+        let token = state.token_marks.as_ref().map(|(token, leaving)| {
+            serde_json::json!({
+                "mark": token,
+                "leaving": leaving,
+                "takes_the_old_token": leaving.is_some(),
+            })
+        });
         let bus_y_tejido = serde_json::json!({
+            "token": token,
             "cells": tejido.celulas,
             "reachable": tejido.alcanzables,
             "skills_covered": tejido.skills_cubiertas,

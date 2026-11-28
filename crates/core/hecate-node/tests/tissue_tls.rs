@@ -266,6 +266,26 @@ fn asked_with(door: SocketAddr, token: &str, model: &str) -> (bool, String) {
     )
 }
 
+/// What `/health` of the node at `door`, on this machine, says of its token.
+fn token_in_health(door: SocketAddr, token: &str) -> serde_json::Value {
+    use std::io::{Read as _, Write as _};
+    let mut stream = std::net::TcpStream::connect(door).expect("the door is there");
+    write!(
+        stream,
+        "GET /health HTTP/1.1\r\nHost: {door}\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"
+    )
+    .expect("asked");
+    let mut reply = String::new();
+    stream.read_to_string(&mut reply).expect("answered");
+    let body = reply
+        .find('{')
+        .zip(reply.rfind('}'))
+        .map_or("", |(from, to)| &reply[from..=to]);
+    let health: serde_json::Value =
+        serde_json::from_str(body).unwrap_or_else(|_| panic!("health is not JSON: {reply}"));
+    health["tissue"]["token"].clone()
+}
+
 const OLD: &str = "the-token-the-tissue-is-leaving-long-enough";
 const NEW: &str = "the-token-the-tissue-is-moving-to-as-long..";
 
@@ -351,6 +371,30 @@ async fn the_token_is_changed_one_node_at_a_time_and_the_tissue_is_never_stopped
         .await
         .expect("the node answers");
     assert_eq!(status, 401, "a third token is nobody's");
+
+    // How a person sees where the change is: the node that is moving says it still takes
+    // the old token, the one beside it that has not moved holds the token the other is
+    // leaving, and neither token is shown.
+    let (of_moving, of_beside) = (
+        token_in_health(node.ingress, NEW),
+        token_in_health(beside.ingress, OLD),
+    );
+    assert_eq!(
+        of_moving["takes_the_old_token"],
+        serde_json::json!(true),
+        "{of_moving}"
+    );
+    assert_eq!(
+        of_beside["takes_the_old_token"],
+        serde_json::json!(false),
+        "{of_beside}"
+    );
+    assert_eq!(
+        of_moving["leaving"], of_beside["mark"],
+        "{of_moving} {of_beside}"
+    );
+    assert_ne!(of_moving["mark"], of_beside["mark"]);
+    assert!(!of_moving.to_string().contains(NEW) && !of_moving.to_string().contains(OLD));
 
     // From another machine: the node that is moving is reached with either token.
     assert!(

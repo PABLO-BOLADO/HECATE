@@ -134,6 +134,23 @@ fn authority_key_of(token: &str) -> Result<rcgen::KeyPair, String> {
     .map_err(|error| said("the authority's key", &error))
 }
 
+/// A mark of the tissue whose token is `token`, to tell one token from another without
+/// showing either: sixteen hex digits of the authority's public key, which every peer of the
+/// tissue sees anyway. Two nodes with the same mark hold the same token.
+///
+/// # Errors
+/// As [`of`]; it does not happen for any token.
+pub fn mark_of(token: &str) -> Result<String, String> {
+    use std::fmt::Write as _;
+    let key = authority_key_of(token)?;
+    let digest = ring::digest::digest(&ring::digest::SHA256, key.public_key_raw());
+    let mut mark = String::with_capacity(16);
+    for byte in &digest.as_ref()[..8] {
+        let _ = write!(mark, "{byte:02x}");
+    }
+    Ok(mark)
+}
+
 /// What the certificate of an authority says, whoever signs it.
 fn authority_says() -> Result<rcgen::CertificateParams, String> {
     let mut authority = rcgen::CertificateParams::new(Vec::<String>::new())

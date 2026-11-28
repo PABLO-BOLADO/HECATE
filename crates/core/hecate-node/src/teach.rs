@@ -28,6 +28,12 @@
 //! `--per-kind N` asks at most `N` of every kind, in the order of the file: a tissue checked
 //! on one kind of question and asked another has been checked on nothing that matters.
 //!
+//! Each question is asked with words after it that let a cell work the answer out and end on
+//! it ([`WORKING`]), and with room to do so ([`ROOM`]): a cell checked on a bare final answer
+//! is checked on less than it can do. Asked as the file wrote them, nine real cells were
+//! right on 19 of 80 at best and the tissue then asked one cell alone (report, 23.69).
+//! `--as-written` asks the questions exactly as the file has them.
+//!
 //! The answers stay in the node that was asked and in what it keeps of its cells; nothing of
 //! the file is sent anywhere else (the vision's point 13).
 
@@ -37,6 +43,15 @@ use std::time::Duration;
 use serde_json::{Value, json};
 
 use crate::par::{self, Endpoint};
+
+/// What follows every question unless `--as-written`: room to work, and the answer alone at
+/// the end, where the node looks for it.
+pub const WORKING: &str =
+    " Work it out step by step, then write the final answer alone on the last line, in this form:
+Answer: <final answer>";
+
+/// New tokens of every answer unless `--max-tokens` says otherwise or `--as-written`.
+pub const ROOM: u32 = 512;
 
 /// One question with its answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -60,6 +75,8 @@ pub struct TeachArgs {
     pub per_kind: Option<usize>,
     /// Upper bound of new tokens of every answer.
     pub max_tokens: Option<u32>,
+    /// Ask every question exactly as the file has it.
+    pub as_written: bool,
     /// How long to wait for each answer.
     pub timeout: Duration,
     /// The file of examples.
@@ -76,6 +93,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<TeachA
     let mut token = None;
     let mut per_kind = None;
     let mut max_tokens = None;
+    let mut as_written = false;
     let mut timeout = crate::ask::DEFAULT_TIMEOUT;
     let mut file = None;
     let mut rest = args.iter();
@@ -102,6 +120,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<TeachA
                 let value = number("--max-tokens", take("--max-tokens")?)?;
                 max_tokens = Some(u32::try_from(value).unwrap_or(u32::MAX));
             }
+            "--as-written" => as_written = true,
             "--timeout-s" => {
                 timeout = Duration::from_secs(number("--timeout-s", take("--timeout-s")?)?);
             }
@@ -136,6 +155,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<TeachA
         token,
         per_kind,
         max_tokens,
+        as_written,
         timeout,
         file,
     })
@@ -224,9 +244,17 @@ pub fn spread(examples: Vec<Example>, per_kind: Option<usize>) -> Vec<Example> {
 
 /// The request one example is asked with: the question, and its answer beside it.
 #[must_use]
-pub fn request_body(example: &Example, max_tokens: Option<u32>) -> Value {
-    let mut body = json!({ "prompt": example.question, "referencia": example.answer });
-    if let (Some(tokens), Some(map)) = (max_tokens, body.as_object_mut()) {
+pub fn request_body(example: &Example, max_tokens: Option<u32>, as_written: bool) -> Value {
+    let (question, room) = if as_written {
+        (example.question.clone(), max_tokens)
+    } else {
+        (
+            format!("{}{WORKING}", example.question.trim_end()),
+            max_tokens.or(Some(ROOM)),
+        )
+    };
+    let mut body = json!({ "prompt": question, "referencia": example.answer });
+    if let (Some(tokens), Some(map)) = (room, body.as_object_mut()) {
         map.insert("max_tokens".to_owned(), json!(tokens));
     }
     body
@@ -244,7 +272,7 @@ pub async fn teach(args: &[String]) -> crate::CliResult {
         .token
         .clone()
         .or_else(|| std::env::var("HECATE_TOKEN").ok());
-    let _ = par::configurar(par::of_a_command(token));
+    let _ = par::configurar(par::of_a_command(token)?);
     let text = std::fs::read_to_string(&parsed.file)
         .map_err(|error| format!("{}: {error}", parsed.file))?;
     let all = examples(&text).map_err(|why| format!("{}: {why}", parsed.file))?;
@@ -271,7 +299,7 @@ pub async fn teach(args: &[String]) -> crate::CliResult {
     let mut asked = 0usize;
     let mut last_failure: Option<String> = None;
     for (index, example) in chosen.iter().enumerate() {
-        let body = request_body(example, parsed.max_tokens).to_string();
+        let body = request_body(example, parsed.max_tokens, parsed.as_written).to_string();
         match par::post_json(&endpoint, &body, parsed.timeout).await {
             Ok(response) if response.status == 200 => asked += 1,
             Ok(response) => {
@@ -383,11 +411,25 @@ mod tests {
             answer: "4".to_owned(),
             kind: None,
         };
-        let body = request_body(&example, Some(64));
+        let body = request_body(&example, Some(64), true);
         assert_eq!(body["prompt"], json!("2+2?"));
         assert_eq!(body["referencia"], json!("4"));
         assert_eq!(body["max_tokens"], json!(64));
-        assert!(request_body(&example, None).get("max_tokens").is_none());
+        assert!(
+            request_body(&example, None, true)
+                .get("max_tokens")
+                .is_none()
+        );
+        // Unless told to ask as written: room to work, and where the answer goes.
+        let working = request_body(&example, None, false);
+        assert_eq!(working["max_tokens"], json!(ROOM));
+        assert!(
+            working["prompt"]
+                .as_str()
+                .is_some_and(|prompt| prompt.starts_with(&example.question)
+                    && prompt.ends_with("Answer: <final answer>"))
+        );
+        assert_eq!(working["referencia"], body["referencia"]);
     }
 
     #[test]

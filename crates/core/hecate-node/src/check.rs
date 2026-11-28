@@ -616,7 +616,7 @@ pub async fn check(args: &[String]) -> crate::CliResult {
     let token = crate::value(args, "--token")
         .map(str::to_owned)
         .or_else(|| std::env::var("HECATE_TOKEN").ok());
-    let _ = par::configurar(par::of_a_command(token));
+    let _ = par::configurar(par::of_a_command(token)?);
     if let Some(path) = crate::value(args, "--cells") {
         let lines = cells_report(args, path);
         for line in &lines {

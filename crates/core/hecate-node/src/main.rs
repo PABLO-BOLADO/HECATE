@@ -277,7 +277,8 @@ COMMANDS:
                and what was measured of it)
   teach        Check the tissue on questions whose answers are known: a file of them, a
                JSON list or one object a line with `question`, `answer` and optionally
-               `kind` (--per-kind N: at most N of every kind). What the node then holds
+               `kind` (--per-kind N: at most N of every kind; --as-written: without the
+               words that let a cell work the answer out). What the node then holds
                of each cell is printed; the answers stay in the node that was asked
   profile      Measure this machine and say what each model would do on it
                (--models-dir) before any is loaded
@@ -1435,7 +1436,9 @@ async fn serve(args: &[String]) -> CliResult {
             let token_old = value(args, TOKEN_OLD_FLAG)
                 .map(str::to_owned)
                 .or_else(|| std::env::var("HECATE_TOKEN_OLD").ok())
-                .filter(|old| !old.trim().is_empty() && Some(old) != token.as_ref());
+                .filter(|old| {
+                    !old.trim().is_empty() && Some(old.trim()) != token.as_deref().map(str::trim)
+                });
             if token_old.is_some() {
                 if token.is_none() {
                     return Err(
@@ -1452,6 +1455,19 @@ async fn serve(args: &[String]) -> CliResult {
                 );
             }
             ingress_config.token_old.clone_from(&token_old);
+            if let Some(token) = token.as_deref().filter(|token| !token.trim().is_empty()) {
+                let mark = tissue_tls::mark_of(token)?;
+                let leaving = token_old.as_deref().map(tissue_tls::mark_of).transpose()?;
+                if let Some(leaving) = leaving.as_deref() {
+                    info!(
+                        node = %node_id,
+                        "token {mark}, and still taking the token being left, {leaving} (both marks are in /health)"
+                    );
+                } else {
+                    info!(node = %node_id, "token {mark} (the same mark is in /health)");
+                }
+                ingress_config.token_marks = Some((mark, leaving));
+            }
             if ingress_config.gossip_token.is_none() {
                 ingress_config.gossip_token.clone_from(&token);
             }
