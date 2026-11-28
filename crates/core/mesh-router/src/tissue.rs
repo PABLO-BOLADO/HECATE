@@ -1082,6 +1082,28 @@ pub fn still_proven(cells: &[Cell]) -> Vec<bool> {
 /// How many cells of a tissue must have a record before a cell without one is on probation.
 pub const PROBATION_NEEDS_MEASURED: usize = 2;
 
+/// How many of the cells **that proposed** have a record.
+///
+/// It was counted over every cell of the tissue, so a cell with a record that said nothing
+/// on a request still put the cells without one on probation there: added to a tissue of
+/// two cells without a record agreeing against one with, it turned their majority into no
+/// agreement without having answered (an outside reviewer found it; the vision's point 10).
+/// Who is on probation is decided among those whose answers are being weighed.
+fn measured_among(cells: &[Cell], proposals: &[Proposal]) -> usize {
+    let mut seen: Vec<usize> = proposals
+        .iter()
+        .map(|proposal| proposal.cell)
+        .filter(|index| {
+            cells
+                .get(*index)
+                .is_some_and(|cell| cell.competence.is_some())
+        })
+        .collect();
+    seen.sort_unstable();
+    seen.dedup();
+    seen.len()
+}
+
 /// How many **independent** voices stand behind a group of coinciding proposals.
 ///
 /// Cells of one family count once. Measured on 200 tasks with computed answers, with three cells
@@ -1097,10 +1119,7 @@ pub fn independent_support(cells: &[Cell], proposals: &[Proposal], group: &[usiz
     // proposes, its answer can still be the one taken, and it earns its record on every
     // request that carries the right answer, for which every cell is asked. In a tissue
     // where nobody has a record yet every cell counts, as before.
-    let measured = cells
-        .iter()
-        .filter(|cell| cell.competence.is_some())
-        .count();
+    let measured = measured_among(cells, proposals);
     let mut families: Vec<String> = group
         .iter()
         .filter_map(|position| proposals.get(*position))
@@ -1328,10 +1347,7 @@ pub(crate) fn judge_by_the_kernel(
     proposals: &[Proposal],
     waiting: usize,
 ) -> Option<Judgement> {
-    let measured = cells
-        .iter()
-        .filter(|cell| cell.competence.is_some())
-        .count();
+    let measured = measured_among(cells, proposals);
     let mut families: Vec<String> = Vec::new();
     let voices: Vec<hecate_goose::Voice<'_>> = proposals
         .iter()
@@ -3093,6 +3109,54 @@ mod tests {
             "and it holds with many tasks"
         );
         assert!(!seen(0, 0).adds_nothing());
+    }
+
+    /// The vision's point 10: a cell that says nothing on a request cannot change what the
+    /// cells that answered come to.
+    #[test]
+    fn a_cell_with_a_record_that_did_not_answer_puts_nobody_on_probation() {
+        let checked = |node: &str, model: &str| Cell {
+            competence: Some(0.8),
+            ..named(node, model)
+        };
+        // Two cells nobody has checked agree against the one that has a record.
+        let before = [
+            named("a", "llama-3.2-3b"),
+            named("b", "qwen2.5-3b"),
+            checked("c", "phi-3.5-mini"),
+        ];
+        let proposals = [proposal(0, "12"), proposal(1, "12"), proposal(2, "15")];
+        let Agreement::Divided(groups) = agreement(&proposals) else {
+            panic!("two different answers");
+        };
+        assert_eq!(settled(&before, &proposals, &groups), Some(0));
+
+        // A fourth cell is added, with a record, and it does not answer this request.
+        let after = [
+            named("a", "llama-3.2-3b"),
+            named("b", "qwen2.5-3b"),
+            checked("c", "phi-3.5-mini"),
+            checked("d", "granite-3.0-3b"),
+        ];
+        assert_eq!(independent_support(&after, &proposals, &groups[0]), 2);
+        assert_eq!(
+            settled(&after, &proposals, &groups),
+            Some(0),
+            "CHANGED BY A CELL THAT SAID NOTHING"
+        );
+
+        // When it does answer, the two without a record are on probation, as before.
+        let with_it = [
+            proposal(0, "12"),
+            proposal(1, "12"),
+            proposal(2, "15"),
+            proposal(3, "15"),
+        ];
+        let Agreement::Divided(groups) = agreement(&with_it) else {
+            panic!("two different answers");
+        };
+        assert_eq!(independent_support(&after, &with_it, &groups[0]), 0);
+        assert_eq!(settled(&after, &with_it, &groups), Some(1));
     }
 
     #[test]

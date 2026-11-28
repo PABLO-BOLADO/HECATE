@@ -3477,11 +3477,15 @@ impl IngressState {
                             .as_deref()
                             .is_some_and(|reference| !tissue::same_answer(agreed, reference));
                         // Who had said from the start what they came to agree on, and who
-                        // came over to it having answered the second time.
+                        // came over to it: both **concluded it** the second time. A cell
+                        // that answered the second time and still said something else did
+                        // not come over to anybody, and was counted as if it had: with three
+                        // cells, the one that kept apart was written down as led by the one
+                        // the tissue took (an outside reviewer found it in the code).
                         let came_back = |cell: usize| {
-                            looked_again
-                                .iter()
-                                .any(|(index, group)| *index == cell && group.is_some())
+                            second_conclusions.iter().any(|(index, concluded)| {
+                                *index == cell && tissue::same_answer(concluded, agreed)
+                            })
                         };
                         for kept in proposals.iter().filter(|proposal| {
                             !agreed_on_a_wrong_answer

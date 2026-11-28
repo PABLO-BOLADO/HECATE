@@ -5127,3 +5127,49 @@ the tissue. On bank 25 two runs of one tissue differed on 13 tasks and here thre
 arrangements differ on two; whether that is the change, the bank or chance was not
 measured, and one run an arrangement cannot say. Nothing here is about a tissue asked
 without a reference: there the count is as it was.
+
+### 23.57 A fourth blind review from outside: the counts the tissue learns from, read as a statistician would
+
+23.53 found a count that meant something other than what the node took it to mean. The two
+outside models were each asked, blind, to read every count the tissue keeps of its cells
+the same way: what adds to it, what decision reads it, and when the event happens for
+another reason; and every path by which a cell that answers nothing can still change the
+answer (point 10). Given: the vision, the tissue's rules and the path of a request, nothing
+of what the project thinks of itself.
+
+**Found by one of them, read in the code, true, and mended with a test that failed
+before.**
+
+- **A cell that looked again and kept apart was counted as having come over.** With three
+  cells that say three things, when one comes over to another and the third still says its
+  own, the node wrote the third down as led by the cell the tissue took: "came over" was
+  "answered the second time", not "concluded the second time what was agreed". Both the
+  cell that kept and the cell that came over now have to conclude it. With two cells, which
+  is what every run of this report has had at the second look, nothing changes.
+- **A cell with a record that said nothing put the others on probation** (point 10). A cell
+  nobody has checked does not count as a voice in a tissue where two cells have a record;
+  "two cells have a record" was counted over the whole tissue and not over the cells that
+  answered. Two unchecked cells agreeing against one checked settled it; add a checked cell
+  that does not answer and they no longer did. It is counted among the cells that proposed.
+
+**Said by both, true, known, and not mended here.** What is learnt of a cell by the name
+of its node alone (how sure it is, how fast, who it came over to) is inherited by another
+model started under that name (23.48, 23.51). Without a reference a coming-over to a wrong
+answer is counted (23.53 says so). A program that prints its own author's wrong answer
+counts for its author as a program that came to something. What is checked is "the same
+answer as the reference" by the rule that tells two answers alike, which takes an answer
+that contains the reference for it.
+
+**Said, read, and left because it is not a fault as the code stands.** That one question
+gives two duels when two cells are right against one: they are two pairs, each counted
+once.
+
+**Said and not yet read in the code**, in the order the two agree on: a specialist with
+ten checked answers, all wrong, and no measured rival still holds the generalists behind
+it; a cell with no record is weighed as one half when answers are chosen between, beside
+cells that have one; a cell judged to add nothing is not asked again where nobody gives a
+reference and so cannot be seen to add; two nodes serving one model count one wrong answer
+twice in what is seen of a pair; a cell that does not answer in time is not counted as
+having failed; records taken from a peer replace the node's own when the peer has asked
+more, whatever was right. None is acted on before it is read, and what is read and true
+is mended with a test or written here as not so.

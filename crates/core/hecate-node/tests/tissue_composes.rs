@@ -2094,6 +2094,72 @@ async fn a_coming_over_to_an_answer_known_to_be_wrong_is_not_evidence_for_who_ke
     drop((b, c));
 }
 
+/// With three cells, the one that answered the second time and kept apart did not come over
+/// to anybody.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_that_looked_again_and_kept_apart_is_not_counted_as_having_come_over() {
+    // `b` says 12, `c` says 15 and `d` says 20; looking again, `c` comes over to 12 and `d`
+    // still says 20.
+    let b = cell_that_gives_in("12", "15", "(nobody knows)").await;
+    let c = cell_that_gives_in("15", "12", "(b knows)").await;
+    let d = cell_that_gives_in("20", "12", "(nobody knows)").await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "reconcile",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", b.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", c.direccion),
+            "--ingress-seed",
+            &format!("d=http://{},phi-3.5-mini", d.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many? (b knows)" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(valor["text"], serde_json::json!("12"), "{valor}");
+    assert_eq!(
+        valor["tissue"]["composition"],
+        serde_json::json!("reconciled"),
+        "{valor}"
+    );
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    let rows = informe["tissue"]["composition"]["yields"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    let with = |node: &str| {
+        rows.iter()
+            .filter(|row| row["first"] == node || row["second"] == node)
+            .map(|row| {
+                row["second_kept_and_first_came_over"].as_u64().unwrap_or(0)
+                    + row["first_kept_and_second_came_over"].as_u64().unwrap_or(0)
+            })
+            .sum::<u64>()
+    };
+    assert_eq!(with("c"), 1, "c came over to b: {rows:?}");
+    assert_eq!(
+        with("d"),
+        0,
+        "d kept apart and came over to nobody: {rows:?}"
+    );
+    drop((b, c, d));
+}
+
 fn a_python() -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     for candidate in [".venv/Scripts/python.exe", ".venv/bin/python"] {

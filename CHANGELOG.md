@@ -9,6 +9,14 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Fixed
+
+- With three cells at a second look, the one that answered again and still said something
+  else is no longer counted as having come over to the cell the tissue took.
+- A cell with a record that does not answer a request no longer puts the cells without one
+  on probation there: who is on probation is decided among the cells that proposed (the
+  vision's point 10; both found by a blind review from outside, report 23.57).
+
 ## [4.16.0] - 2026-11-28
 
 Release decision: [ADR 0292](docs/adr/0292-release-decision-v104-a-minor-for-a-count-that-misled-and-an-accelerator-of-any-maker.md).
