@@ -9,12 +9,21 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.17.0] - 2026-11-28
+
+Release decision: [ADR 0293](docs/adr/0293-release-decision-v104-a-minor-for-a-tls-made-from-the-token-between-machines.md).
+
+Between machines a tissue with a token now speaks a TLS made from the token and no longer
+sends the token to a peer there (report, 23.63). Measured with this tree: the option that
+runs a program gains on a third bank and loses for the first time (23.61); and taught on
+every family it is then asked, the tissue is above its best cell alone on a bank never
+asked, 134 right of 160 for 130 without `--tissue-compute` and 138 for 130 with it
+(p = 0.06), where taught as every run before it was 128 for 130. One bank, not yet a
+difference, at twice the time a task, and the gain is where its slowest cell is asked
+(23.64).
+
 ### Added
 
-- **Taught on every family it is then asked, the tissue is above its best cell alone on a
-  bank never asked**: 134 right of 160 for 130 without `--tissue-compute`, 138 for 130 with
-  it (p = 0.06), where taught as every run before it was 128 for 130. One bank, not yet a
-  difference; and twice the time a task (report, 23.64).
 - **Between machines a tissue with a token speaks a TLS made from the token**, with nothing
   else to set up: a caller from another machine is served only over it, a peer on another
   machine is called only over it and is no longer sent the token, and the door on the

@@ -17,9 +17,9 @@
 
 | Field | Value |
 | --- | --- |
-| Versión actual | **`4.16.0`** (tag `v4.16.0`) |
+| Versión actual | **`4.17.0`** (tag `v4.17.0`) |
 | Phases delivered | **7 of 8** (the 6th partial) |
-| Siguiente versión | **`4.17.0`** (the minor requires the three conditions of [ADR 0069](adr/0069-release-policy.md): system capacity ≥ 70 %, `E1` closed and `ttft` < 150 ms with the cascade ≤ 25 tok) |
+| Siguiente versión | **`4.18.0`** (the minor requires the three conditions of [ADR 0069](adr/0069-release-policy.md): system capacity ≥ 70 %, `E1` closed and `ttft` < 150 ms with the cascade ≤ 25 tok) |
 | Source of the version | `[workspace.package] version` in `Cargo.toml` |
 
 The status is checked, not remembered: `just versions` says whether the eight places that show

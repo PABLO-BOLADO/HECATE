@@ -2686,8 +2686,8 @@ that is the one thing the laptop cannot give itself.
   The fifth arrangement of 23.17 — the nine without the first general cell and no board — is
   already known on another bank and is run on this one only if the day is long enough; without
   it, prediction 2 is read against 23.17 and said to be so.
-- **The binary**: 4.16.0 on both machines (it was 4.10.1 when this was written; amended below,
-  seven times),
+- **The binary**: 4.17.0 on both machines (it was 4.10.1 when this was written; amended below,
+  eight times),
   the laptop's built here and the board's by `scripts/build-aarch64.sh` from the same commit.
 
 **What is predicted, and what refutes it.**
@@ -2808,6 +2808,21 @@ cells (23.51, 23.55), which on the board is not asked, a Jetson being told by it
 a streamed answer that was whole before it was read keeps its head and its words (23.52).
 The day's script keeps an arrangement with the board only if the board's cell proposed in
 it (23.51). What the day asks and what refutes it are as written.
+
+**Amended an eighth time on 2026-11-28, before the board is there and with its bank still
+not asked.** The binary of the day is 4.17.0, and the control by hand is 4.17.0 built with
+the constant at two. 4.17.0 changes what a node does without `--tissue-compute` in two
+places, each in the report: where the tissue chooses between answers a cell nobody has
+checked weighs nothing (23.58, kept on bank 29 in 23.59), and a cell that looked again and
+kept apart is not counted as having come over (23.57). **And it changes how the two
+machines speak**: the day gives both nodes one token, and with a token what crosses
+between the laptop and the board goes over a TLS made from it, or does not cross (23.63).
+That has been run on one machine with two addresses and never between two; if the two
+nodes do not see each other on the day, `--plain-lan` on both is the way it was, and the
+report of the day says which was used. The day's script was not changed for this beyond
+its probe taking a `400` for a door that is there. The teaching the day gives the tissue
+is the day's own and is not the one of 23.64. What the day asks and what refutes it are
+as written.
 
 ### 23.19 A second look that ends in a verdict, tried on answers already seen: not built
 
