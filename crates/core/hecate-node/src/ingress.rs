@@ -1379,6 +1379,9 @@ pub struct IngressState {
     read_timeout: Duration,
     /// The token every route asks for. See [`IngressConfig::api_token`].
     api_token: Option<String>,
+    /// The token the tissue is leaving, while it is being changed (`--token-old`): a caller
+    /// that presents it is served as one that presents the token.
+    token_old: Option<String>,
     /// Si se acepta `POST /v1/gossip`.
     gossip_ingest: bool,
     /// Token exigido en `POST /v1/gossip`. `None` = ruta abierta (se avisa al arrancar).
@@ -1741,6 +1744,8 @@ pub struct IngressConfig {
     /// answers an unauthenticated caller, with `{"alive": true}` and nothing else: being alive
     /// is not a secret, the topology is.
     pub api_token: Option<String>,
+    /// The token the tissue is leaving, while it is being changed (`--token-old`).
+    pub token_old: Option<String>,
     /// Si se acepta `POST /v1/gossip`.
     ///
     /// Desactivado por defecto: el endpoint muta el enrutado sin autenticación, así que se
@@ -1937,6 +1942,7 @@ impl IngressConfig {
             review: false,
             read_timeout: REQUEST_READ_TIMEOUT,
             api_token: None,
+            token_old: None,
             gossip_ingest: false,
             gossip_token: None,
             require_signed_gossip: false,
@@ -2027,6 +2033,7 @@ impl IngressState {
             review: config.review,
             read_timeout: config.read_timeout,
             api_token: config.api_token.filter(|token| !token.trim().is_empty()),
+            token_old: config.token_old.filter(|token| !token.trim().is_empty()),
             gossip_ingest: config.gossip_ingest,
             gossip_token: config.gossip_token,
             require_signed_gossip: config.require_signed_gossip,
@@ -3521,6 +3528,18 @@ fn error_body(status: u16, message: &str) -> (u16, serde_json::Value) {
 ///
 /// Se acepta el esquema en cualquier capitalización porque RFC 7235 lo declara insensible a
 /// mayúsculas; el token en sí se compara byte a byte, que sí distingue.
+impl IngressState {
+    /// Whether the caller presented `expected`, or the token the tissue is leaving while it
+    /// is being changed.
+    fn holds(&self, header: Option<&str>, expected: &str) -> bool {
+        bearer_matches(header, expected)
+            || self
+                .token_old
+                .as_deref()
+                .is_some_and(|old| bearer_matches(header, old))
+    }
+}
+
 fn bearer_matches(header: Option<&str>, expected: &str) -> bool {
     // Un token esperado vacío no autentica nada: si la configuración quedó en blanco, la ruta se
     // cierra en vez de abrirse a cualquiera que mande `Authorization: Bearer `. Fallar cerrado es
@@ -3961,7 +3980,7 @@ where
     // so that a route added later is closed by default instead of open by oversight.
     if let Some(expected) = state.api_token.as_deref()
         && !over_the_tissue()
-        && !bearer_matches(request.header("authorization"), expected)
+        && !state.holds(request.header("authorization"), expected)
     {
         let (ruta, _) = ruta_y_query(&request.path);
         let (status, body) = if request.method == "GET" && ruta == HEALTH_PATH {
@@ -4415,7 +4434,8 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
         // token que al gossip cuando está configurado. Sin token, la ruta queda abierta y así se
         // declara en la documentación del módulo.
         if let Some(expected) = state.gossip_token.as_deref()
-            && !bearer_matches(request.header("authorization"), expected)
+            && !over_the_tissue()
+            && !state.holds(request.header("authorization"), expected)
         {
             return (
                 401,
@@ -4435,7 +4455,8 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
             return (404, error_body(404, "ruta desconocida").1);
         }
         if let Some(expected) = state.gossip_token.as_deref()
-            && !bearer_matches(request.header("authorization"), expected)
+            && !over_the_tissue()
+            && !state.holds(request.header("authorization"), expected)
         {
             debug!("anuncio de gossip rechazado: token ausente o incorrecto");
             return (

@@ -29,6 +29,7 @@ mod link;
 mod packed;
 mod par;
 mod tap;
+mod teach;
 mod tissue_tls;
 mod tls;
 mod up;
@@ -217,6 +218,7 @@ async fn run(args: &[String]) -> CliResult {
         Some("goose") => goose(&args[1..]),
         Some("ask") => ask::ask(&args[1..]).await,
         Some("tissue") => ask::tissue(&args[1..]).await,
+        Some("teach") => teach::teach(&args[1..]).await,
         Some("orchestrate") => orchestrate(&args[1..]).await,
         Some("plan") => plan(&args[1..]),
         Some("swarm") => swarm(&args[1..]),
@@ -273,6 +275,10 @@ COMMANDS:
   ask          Ask the tissue through any of its nodes (--node URL or HECATE_NODE)
   tissue       List what the tissue serves, seen from a node (--catalogue: each cell
                and what was measured of it)
+  teach        Check the tissue on questions whose answers are known: a file of them, a
+               JSON list or one object a line with `question`, `answer` and optionally
+               `kind` (--per-kind N: at most N of every kind). What the node then holds
+               of each cell is printed; the answers stay in the node that was asked
   profile      Measure this machine and say what each model would do on it
                (--models-dir) before any is loaded
   --version    The version of this binary and what it was built for
@@ -375,6 +381,12 @@ OPTIONS OF `serve`:
                           token the node answers anyone who reaches its port. With one, what
                           crosses to another machine goes over a TLS made from the token, and
                           a caller from another machine is served only over it
+  --token-old <secret>    The token the tissue is leaving (or HECATE_TOKEN_OLD), beside
+                          --token, the one it is moving to: this node is then known to the
+                          nodes that hold either and takes both for the tissue. To change
+                          the token without stopping the tissue, start each node again with
+                          both, one at a time; when all have been, start each again with
+                          --token alone. The old token is shut out when the last one has
   --plain-lan             Keep what crosses between machines in the clear, the token with
                           it, as before 4.17: for a node of an older version in the tissue,
                           or a client on another machine that cannot be given the token
@@ -1419,17 +1431,45 @@ async fn serve(args: &[String]) -> CliResult {
                 );
             }
             ingress_config.api_token.clone_from(&token);
+            // While the token is being changed: the one being left, beside the new one.
+            let token_old = value(args, TOKEN_OLD_FLAG)
+                .map(str::to_owned)
+                .or_else(|| std::env::var("HECATE_TOKEN_OLD").ok())
+                .filter(|old| !old.trim().is_empty() && Some(old) != token.as_ref());
+            if token_old.is_some() {
+                if token.is_none() {
+                    return Err(
+                        "--token-old is the token a tissue is leaving: it goes beside --token, \
+                         the one it is moving to"
+                            .into(),
+                    );
+                }
+                warn!(
+                    node = %node_id,
+                    "--token-old: this node takes for the tissue whoever holds the token being \
+                     left as well. When every node has been started with both, start each \
+                     again with --token alone: the old token is shut out when the last one has"
+                );
+            }
+            ingress_config.token_old.clone_from(&token_old);
             if ingress_config.gossip_token.is_none() {
                 ingress_config.gossip_token.clone_from(&token);
             }
             // Between machines the tissue speaks its own TLS, from the token alone, unless
             // the operator brought certificates of his own or asked for the old way.
-            let of_the_tissue = tissue_identity(args, token.as_deref(), tls_enabled, &node_id)?;
+            let of_the_tissue = tissue_identity(
+                args,
+                token.as_deref(),
+                token_old.as_deref(),
+                tls_enabled,
+                &node_id,
+            )?;
             if let Some(identity) = of_the_tissue.as_ref() {
                 tissue_tls::open_the_door_with(identity.acceptor.clone());
             }
             let cliente = cliente
                 .con_token(token)
+                .con_token_old(token_old)
                 .con_tissue(of_the_tissue.map(|identity| identity.client));
             if !par::configurar(cliente) {
                 return Err("el cliente de pares ya estaba configurado en este proceso".into());
@@ -4021,11 +4061,15 @@ fn door_tls(
 /// TLS of its own: in the clear, the token in every request.
 pub const PLAIN_LAN_FLAG: &str = "--plain-lan";
 
+/// The token a tissue is leaving, beside `--token`, while it is changed one node at a time.
+pub const TOKEN_OLD_FLAG: &str = "--token-old";
+
 /// What this node speaks to the other machines of its tissue with, when it has a token, the
 /// operator named no certificate of his own for the door, and did not ask for the old way.
 fn tissue_identity(
     args: &[String],
     token: Option<&str>,
+    old: Option<&str>,
     own_certificates: bool,
     node_id: &str,
 ) -> Result<Option<tissue_tls::Identity>, Box<dyn std::error::Error>> {
@@ -4042,7 +4086,7 @@ fn tissue_identity(
         );
         return Ok(None);
     }
-    let identity = tissue_tls::of(token)?;
+    let identity = tissue_tls::while_it_changes(token, old)?;
     info!(
         node = %node_id,
         "between machines this node speaks the tissue's TLS, made from the token: a caller \

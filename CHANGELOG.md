@@ -9,6 +9,34 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.18.0] - 2026-11-28
+
+Release decision: [ADR 0294](docs/adr/0294-release-decision-v104-a-minor-for-teaching-from-the-binary-and-a-token-changed-without-stopping.md).
+
+Measured with 4.17.0 as released, on a second bank never asked: with `--tissue-compute`
+the tissue is above its best cell alone on both banks (22 tasks for 8, p = 0.016), which
+was the criterion written first; without the option it is above by count on both and not
+shown (17 for 9, p = 0.17); and its slowest cell asked as a third voice is three tasks for
+a fifth more time (report, 23.66).
+
+### Added
+
+- **`hecate-node teach`**: a file of questions with their answers is asked of the tissue
+  with each answer beside its question, every cell that proposes is checked against it, and
+  what the node then holds of each cell is printed. `--per-kind N` asks so many of every
+  kind. Until now only the script that measures could teach a tissue (report, 23.67).
+- **`--token-old`** (or `HECATE_TOKEN_OLD`), beside `--token`: the token of a tissue is
+  changed without stopping it, one node at a time, in two rounds. A node with both is known
+  to nodes that hold either, 4.17.0 included (report, 23.67).
+
+### Fixed
+
+- **Between machines, what a node announces and a cancelled request were answered `401`**
+  by a node with a token: over the tissue's TLS the token is not sent, and those two doors
+  still asked for it. A tissue of 4.17.0 on two machines learnt of the other's cells only
+  by seed. Never seen, since nothing has run between two machines; found by reading, shown
+  by a test through the binary (report, 23.66 and 23.67).
+
 ## [4.17.0] - 2026-11-28
 
 Release decision: [ADR 0293](docs/adr/0293-release-decision-v104-a-minor-for-a-tls-made-from-the-token-between-machines.md).

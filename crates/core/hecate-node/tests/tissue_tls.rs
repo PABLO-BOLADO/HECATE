@@ -249,3 +249,183 @@ fn a_token_made_by_the_machine_is_long_and_never_the_same() {
     assert!(one.len() >= 43, "{one}");
     assert_ne!(one, other);
 }
+
+/// Runs `hecate-node ask` against `door` with `token`: whether it was answered, and by whom.
+fn asked_with(door: SocketAddr, token: &str, model: &str) -> (bool, String) {
+    let ran = Command::new(env!("CARGO_BIN_EXE_hecate-node"))
+        .args(["ask", "--node", &format!("http://{door}"), "--token", token])
+        .args(["--model", model, "--json", "Hello."])
+        .env_remove("HECATE_TOKEN")
+        .env_remove("HECATE_TOKEN_OLD")
+        .env_remove("HECATE_PLAIN_LAN")
+        .output()
+        .expect("run ask");
+    (
+        ran.status.success(),
+        String::from_utf8_lossy(&ran.stdout).into_owned(),
+    )
+}
+
+const OLD: &str = "the-token-the-tissue-is-leaving-long-enough";
+const NEW: &str = "the-token-the-tissue-is-moving-to-as-long..";
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_token_is_changed_one_node_at_a_time_and_the_tissue_is_never_stopped() {
+    let Some(address) = on_the_network() else {
+        eprintln!("NOT RUN: this machine has no address on a network");
+        return;
+    };
+    // Three nodes "on other machines", at three steps of the change: one not yet moved, one
+    // moving, one that has finished. And one on this machine that has not been moved either.
+    let before = a_door_on_the_network(address);
+    let between = a_door_on_the_network(address);
+    let after = a_door_on_the_network(address);
+    let not_yet = intentar_arrancar_en(
+        "cell-old",
+        "model-old",
+        before,
+        &["--mock-backend", "--token", OLD],
+        &[],
+    )
+    .await
+    .expect("the node not yet moved starts");
+    let moving = intentar_arrancar_en(
+        "cell-both",
+        "model-both",
+        between,
+        &["--mock-backend", "--token", NEW, "--token-old", OLD],
+        &[],
+    )
+    .await
+    .expect("the node that is moving starts");
+    let finished = intentar_arrancar_en(
+        "cell-new",
+        "model-new",
+        after,
+        &["--mock-backend", "--token", NEW],
+        &[],
+    )
+    .await
+    .expect("the node that has finished starts");
+    let beside = arrancar("cell-beside", "model-beside", &["--token", OLD], &[]).await;
+    // A node that is moving, asked on this machine, with every other as its peer.
+    let node = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--token",
+            NEW,
+            "--token-old",
+            OLD,
+            "--ingress-seed",
+            &format!("cell-old=http://{before},model-old"),
+            "--ingress-seed",
+            &format!("cell-both=http://{between},model-both"),
+            "--ingress-seed",
+            &format!("cell-new=http://{after},model-new"),
+            "--ingress-seed",
+            &format!("cell-beside=http://{},model-beside", beside.ingress),
+        ],
+        &[],
+    )
+    .await;
+
+    // It reaches all of them: the one that holds only the old token, the one that holds
+    // both, the one that holds only the new, and the one beside it on this machine that
+    // answers `401` to the new token. Its own callers may hold either.
+    for (model, cell, token) in [
+        ("model-old", "cell-old", NEW),
+        ("model-both", "cell-both", OLD),
+        ("model-new", "cell-new", NEW),
+        ("model-beside", "cell-beside", OLD),
+    ] {
+        let ask = serde_json::json!({ "prompt": "Hello.", "model_id": model });
+        let (status, reply) = in_the_clear(node.ingress, &ask, token)
+            .await
+            .expect("the node answers");
+        assert_eq!(status, 200, "{model}: {reply}");
+        assert_eq!(reply["served_by"], serde_json::json!(cell), "{reply}");
+    }
+    let ask = serde_json::json!({ "prompt": "Hello." });
+    let (status, _) = in_the_clear(node.ingress, &ask, "a guess")
+        .await
+        .expect("the node answers");
+    assert_eq!(status, 401, "a third token is nobody's");
+
+    // From another machine: the node that is moving is reached with either token.
+    assert!(
+        asked_with(between, OLD, "model-both").0,
+        "the old token, while it changes"
+    );
+    assert!(
+        asked_with(between, NEW, "model-both").0,
+        "the new token, while it changes"
+    );
+    // The one not yet moved knows only the old; the one that has finished only the new: when
+    // the last node has finished, whoever holds the old token is outside.
+    assert!(asked_with(before, OLD, "model-old").0);
+    assert!(!asked_with(before, NEW, "model-old").0);
+    assert!(asked_with(after, NEW, "model-new").0);
+    assert!(
+        !asked_with(after, OLD, "model-new").0,
+        "THE OLD TOKEN STILL OPENS A NODE THAT HAS LEFT IT"
+    );
+    drop((node, beside, finished, moving, not_yet));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn what_a_node_announces_reaches_a_node_on_another_machine() {
+    let Some(address) = on_the_network() else {
+        eprintln!("NOT RUN: this machine has no address on a network");
+        return;
+    };
+    // The listener is told of nobody. The announcer is told of the listener and announces
+    // itself: over the tissue's TLS the token is not sent, and the door of announcements
+    // asked for it (4.17.0 turned every announcement between machines away).
+    let listener_door = a_door_on_the_network(address);
+    let announcer_door = a_door_on_the_network(address);
+    let listener = intentar_arrancar_en(
+        "cell-b",
+        "model-b",
+        listener_door,
+        &["--mock-backend", "--token", SECRET, "--gossip-ingest"],
+        &[],
+    )
+    .await
+    .expect("the listener starts");
+    let announcer = intentar_arrancar_en(
+        "cell-a",
+        "model-a",
+        announcer_door,
+        &[
+            "--mock-backend",
+            "--token",
+            SECRET,
+            "--gossip-emit",
+            "--gossip-interval-ms",
+            "200",
+            "--gossip-host",
+            &address.to_string(),
+            "--ingress-seed",
+            &format!("cell-b=http://{listener_door},model-b"),
+        ],
+        &[],
+    )
+    .await
+    .expect("the announcer starts");
+    let started = std::time::Instant::now();
+    let mut served = String::new();
+    while started.elapsed() < Duration::from_secs(30) {
+        let (answered, reply) = asked_with(listener_door, SECRET, "model-a");
+        if answered && reply.contains("cell-a") {
+            served = reply;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    assert!(
+        served.contains("cell-a"),
+        "NOT HEARD: the listener never learnt of the node that announced itself to it"
+    );
+    drop((announcer, listener));
+}

@@ -115,16 +115,27 @@ fn seed_of(token: &str) -> [u8; 32] {
 /// A sentence for the operator when a certificate cannot be made or loaded; it does not happen
 /// for any token.
 pub fn of(token: &str) -> Result<Identity, String> {
-    let said =
-        |what: &str, error: &dyn std::fmt::Display| format!("the tissue's TLS: {what}: {error}");
+    while_it_changes(token, None)
+}
+
+fn said(what: &str, error: &dyn std::fmt::Display) -> String {
+    format!("the tissue's TLS: {what}: {error}")
+}
+
+/// The key of the authority of the tissue whose token is `token`.
+fn authority_key_of(token: &str) -> Result<rcgen::KeyPair, String> {
     let seed = seed_of(token);
     let mut pkcs8 = ED25519_PKCS8_HEAD.to_vec();
     pkcs8.extend_from_slice(&seed);
-    let authority_key = rcgen::KeyPair::from_pkcs8_der_and_sign_algo(
+    rcgen::KeyPair::from_pkcs8_der_and_sign_algo(
         &PrivatePkcs8KeyDer::from(pkcs8),
         &rcgen::PKCS_ED25519,
     )
-    .map_err(|error| said("the authority's key", &error))?;
+    .map_err(|error| said("the authority's key", &error))
+}
+
+/// What the certificate of an authority says, whoever signs it.
+fn authority_says() -> Result<rcgen::CertificateParams, String> {
     let mut authority = rcgen::CertificateParams::new(Vec::<String>::new())
         .map_err(|error| said("the authority", &error))?;
     authority.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Constrained(0));
@@ -136,9 +147,64 @@ pub fn of(token: &str) -> Result<Identity, String> {
     authority
         .distinguished_name
         .push(rcgen::DnType::CommonName, "hecate tissue");
-    let authority = authority
+    Ok(authority)
+}
+
+/// The identity of a node while the token of its tissue is being changed from `old` to
+/// `token`, or of a node whose token is `token` when `old` is `None`.
+///
+/// # Why a node holds two tokens for a while
+///
+/// The only remedy for a machine that is lost, or for a guest who was given the token, was to
+/// stop every node and start each with another token: a tissue made not to depend on any one
+/// node had to be taken down whole to shut one out (report, 23.63). With this a tissue is
+/// moved to another token one node at a time, each restarted twice and the tissue never
+/// stopped:
+///
+/// 1. each node is started again with the new token and the old one beside it
+///    (`--token <new> --token-old <old>`);
+/// 2. when every node has been, each is started again with the new one alone.
+///
+/// # How a node with both is known to every other
+///
+/// It holds one certificate, signed by the authority of the new token, and sends with it the
+/// new authority's own certificate **signed by the old one**. A node that holds only the new
+/// token verifies the first against its authority and ignores the second. A node that holds
+/// only the old one, of this version or of 4.17, follows the second to the authority it
+/// knows. And the node with both accepts a certificate of either authority. So at no step
+/// are there two nodes of the tissue that cannot speak to each other, whatever the order
+/// they are restarted in.
+///
+/// # What it does not do
+///
+/// While one node still holds the old token beside the new one, whoever holds the old token
+/// is a member of the tissue as before: the old token is shut out when the **last** node has
+/// been started without it, and not a moment sooner. Nothing here tells a node that the
+/// others have finished; the operator is who knows.
+///
+/// # Errors
+///
+/// A sentence for the operator when a certificate cannot be made or loaded; it does not happen
+/// for any token.
+pub fn while_it_changes(token: &str, old: Option<&str>) -> Result<Identity, String> {
+    let authority_key = authority_key_of(token)?;
+    let authority = authority_says()?
         .self_signed(&authority_key)
         .map_err(|error| said("the authority's certificate", &error))?;
+    // The authority being left, and this one's certificate as that one signs it.
+    let leaving = match old.filter(|old| old.trim() != token.trim()) {
+        Some(old) => {
+            let old_key = authority_key_of(old)?;
+            let old_authority = authority_says()?
+                .self_signed(&old_key)
+                .map_err(|error| said("the certificate of the authority being left", &error))?;
+            let crossed = authority_says()?
+                .signed_by(&authority_key, &old_authority, &old_key)
+                .map_err(|error| said("signing the new authority with the old", &error))?;
+            Some((old_authority, crossed))
+        }
+        None => None,
+    };
 
     // This node's own key, new at every start and never written down.
     let own_key = rcgen::KeyPair::generate().map_err(|error| said("this node's key", &error))?;
@@ -155,12 +221,20 @@ pub fn of(token: &str) -> Result<Identity, String> {
         .signed_by(&own_key, &authority, &authority_key)
         .map_err(|error| said("signing this node's certificate", &error))?;
 
-    let chain: Vec<CertificateDer<'static>> = vec![own.der().clone()];
+    let mut chain: Vec<CertificateDer<'static>> = vec![own.der().clone()];
+    if let Some((_, crossed)) = leaving.as_ref() {
+        chain.push(crossed.der().clone());
+    }
     let key = || PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(own_key.serialize_der()));
     let mut roots = RootCertStore::empty();
     roots
         .add(authority.der().clone())
         .map_err(|error| said("trusting the authority", &error))?;
+    if let Some((old_authority, _)) = leaving.as_ref() {
+        roots
+            .add(old_authority.der().clone())
+            .map_err(|error| said("trusting the authority being left", &error))?;
+    }
     let roots = Arc::new(roots);
     let provider = || Arc::new(tokio_rustls::rustls::crypto::ring::default_provider());
 
@@ -284,6 +358,63 @@ mod tests {
         let stranger = of("another token, of another tissue....").unwrap();
         assert!(exchange(&one, Arc::clone(&stranger.client)).await.is_err());
         assert!(exchange(&stranger, Arc::clone(&one.client)).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn a_node_with_both_tokens_speaks_to_the_old_and_to_the_new_and_they_not_to_each_other() {
+        let (old, new) = (
+            "the token the tissue is leaving, long enough",
+            "the token the tissue is moving to, as long..",
+        );
+        let before = of(old).unwrap();
+        let after = of(new).unwrap();
+        let between = while_it_changes(new, Some(old)).unwrap();
+        let again = while_it_changes(new, Some(old)).unwrap();
+        for (door, caller, what) in [
+            (
+                &between,
+                &before,
+                "a node not yet moved calls one that is moving",
+            ),
+            (
+                &before,
+                &between,
+                "a node that is moving calls one not yet moved",
+            ),
+            (
+                &between,
+                &after,
+                "a node that has finished calls one that is moving",
+            ),
+            (
+                &after,
+                &between,
+                "a node that is moving calls one that has finished",
+            ),
+            (&between, &again, "two nodes that are moving"),
+        ] {
+            assert_eq!(
+                exchange(door, Arc::clone(&caller.client)).await.as_deref(),
+                Ok("heard"),
+                "{what}"
+            );
+        }
+        // The old token alone and the new one alone are two tissues: when the last node has
+        // left the old one, whoever holds it is outside.
+        assert!(exchange(&after, Arc::clone(&before.client)).await.is_err());
+        assert!(exchange(&before, Arc::clone(&after.client)).await.is_err());
+        // And a third token is nobody to a node that holds two.
+        let stranger = of("another token, of another tissue....").unwrap();
+        assert!(
+            exchange(&between, Arc::clone(&stranger.client))
+                .await
+                .is_err()
+        );
+        assert!(
+            exchange(&stranger, Arc::clone(&between.client))
+                .await
+                .is_err()
+        );
     }
 
     #[tokio::test]

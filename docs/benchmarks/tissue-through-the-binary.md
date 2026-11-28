@@ -2686,8 +2686,8 @@ that is the one thing the laptop cannot give itself.
   The fifth arrangement of 23.17 — the nine without the first general cell and no board — is
   already known on another bank and is run on this one only if the day is long enough; without
   it, prediction 2 is read against 23.17 and said to be so.
-- **The binary**: 4.17.0 on both machines (it was 4.10.1 when this was written; amended below,
-  eight times),
+- **The binary**: 4.18.0 on both machines (it was 4.10.1 when this was written; amended below,
+  nine times),
   the laptop's built here and the board's by `scripts/build-aarch64.sh` from the same commit.
 
 **What is predicted, and what refutes it.**
@@ -2823,6 +2823,15 @@ report of the day says which was used. The day's script was not changed for this
 its probe taking a `400` for a door that is there. The teaching the day gives the tissue
 is the day's own and is not the one of 23.64. What the day asks and what refutes it are
 as written.
+
+**Amended a ninth time on 2026-11-28, before the board is there and with its bank still
+not asked.** The binary of the day is 4.18.0, and the control by hand is 4.18.0 built with
+the constant at two. 4.17.0 would have failed the day for a reason that is not the board:
+over the TLS made from the token, what one node announces to another was answered `401`
+(23.66, mended in 23.67), so the laptop and the board would not have learnt of each
+other's cells except by seed. 4.18.0 changes nothing in what the tissue answers; it adds
+`teach` and `--token-old`, and the day uses neither. What the day asks and what refutes it
+are as written.
 
 ### 23.19 A second look that ends in a verdict, tried on answers already seen: not built
 
@@ -5636,3 +5645,75 @@ a node announces and for cancelling a request still asked for the token there, s
 tissue's TLS they answered `401`. On one machine nothing shows it, and nothing has run
 between two. The fix and the test that shows it through the binary are in the next
 section.
+
+### 23.67 Taught from the binary, the token changed without stopping the tissue, and what a node announces reaching another machine
+
+Three things the binary did not do, each with the test that shows it through the binary.
+None changes what a tissue answers.
+
+**`hecate-node teach`.** What a tissue knows of its cells it learns from questions that come
+with their answer, and nothing in the product sent such questions: the script that measures
+did, and 23.64 and 23.66 are of a tissue taught by that script. Now:
+
+```text
+hecate-node teach --node http://127.0.0.1:8080 --per-kind 10 examples.json
+```
+
+The file is a list of questions with their answers (a JSON list, one JSON object a line, or
+a bank as this repository's own); each is asked of the tissue with its answer beside it,
+every cell that proposes is checked against it, and what the node then holds of each cell
+is printed. `--per-kind` asks so many of every kind and no more, which is the teaching of
+23.62. The answers stay in the node that was asked. `tests/teach_from_the_binary.rs`: a
+real node with two cells that disagree takes the answer of one; taught from the binary with
+sixteen examples it holds `right 10 of 16` and `right 6 of 16` of them and then takes the
+other's; a file with an example without its answer asks nothing and says which. **Not
+shown here: that a tissue of the real cells taught this way does what the tissue of 23.66
+did.** The script asks its teaching questions with other closing words than the bank's own
+and also teaches pictures and facts; 23.68 writes that run before it is asked.
+
+**`--token-old`.** With 4.17.0 the only remedy for a lost node, a new token, meant stopping
+every node, since a node with the new token and a node with the old do not know each
+other. A node started with `--token NEW --token-old OLD` presents between machines a
+certificate under the authority of the new token and, beside it, that authority signed by
+the old one, and trusts both; on the machine itself it takes either token and, refused
+with the new one, presents the old. So the token is changed in two rounds, one node at a
+time: each started again with both, then each started again with the new one alone; the
+old token is shut out when the last one has. A node of 4.17.0, which knows nothing of
+this, is known to a node with both as an old one. Two outside models were given the
+problem blind before anything was written: both said no reload while running, a restart
+node by node holding two tokens, the new token never sent over the old channel, and no
+door on the network that sets a token; this is that. `tests/tissue_tls.rs`,
+`the_token_is_changed_one_node_at_a_time_and_the_tissue_is_never_stopped`: real nodes at
+the machine's address on its network, asked across after every step, and at the end the
+old token does not get in. **What it is not:** it is as slow as the slowest restart; while
+any node still holds both, whoever has the old token is in; and it has not run between two
+machines.
+
+**What a node announces, between machines.** The defect of 23.66: over the tissue's TLS the
+token is not sent, and the doors for what a node announces and for cancelling a request
+asked for it. They now take a caller the TLS has verified as they take one with the token.
+`what_a_node_announces_reaches_a_node_on_another_machine` fails on 4.17.0 ("the listener
+never learnt of the node that announced itself to it") and passes now.
+
+### 23.68 A tissue taught from the binary alone: written before bank 33 is asked
+
+**What is run.** Bank 33 (`examples/bank-verifiable-test-33.json`, seed 20270308, none of
+its tasks in any earlier bank; its first 160 by family as always). The nine cells, the
+clock out, the binary 4.18.0 as released, without the option, started from nothing. The
+tissue is taught **only** by
+`hecate-node teach --per-kind 10 examples/bank-verifiable-teach-2.json`: the bank's own
+words, no pictures, no facts, nothing from the script, which then only asks.
+
+**What is predicted, and what refutes it.**
+
+1. **The tissue is not under its best cell alone.** Under by one task or more, and a person
+   with the binary and a file cannot yet do what the script did; the difference between the
+   two teachings (the closing words, the pictures, the facts) is then the next thing read.
+2. **The slowest cell is asked on fifty tasks or more** (it was on 69, 70 and 71). Fewer,
+   and the binary's teaching leaves the two best cells otherwise than the script's does.
+3. Reported: what the node holds of each cell after `teach`; right where the best cell is
+   wrong and wrong where it is right; seconds.
+
+**What a pass would not show.** That the tissue without the option is above its best cell:
+that stays "not shown" (17 : 9 over two banks) whatever this bank gives, and this run is
+added to that count only as a third bank taught another way, said apart.

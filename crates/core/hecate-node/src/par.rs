@@ -110,6 +110,9 @@ pub struct ClienteDePares {
     aprendidos: Mutex<BTreeSet<(String, u16)>>,
     /// The token of the tissue (`--token`). Sent to every peer as `Authorization: Bearer`.
     token: Option<String>,
+    /// The token the tissue is leaving, while it is being changed: presented to a peer on
+    /// this machine that refused the token.
+    token_old: Option<String>,
     /// What a peer on another machine is called with when the tissue has its own TLS
     /// (`tissue_tls`): there the token is not sent, the channel has proved it.
     tissue: Option<Arc<ClientConfig>>,
@@ -152,6 +155,7 @@ impl ClienteDePares {
             tls: Some(Arc::new(config)),
             aprendidos: Mutex::default(),
             token: None,
+            token_old: None,
             tissue: None,
         })
     }
@@ -165,6 +169,25 @@ impl ClienteDePares {
     pub fn con_token(mut self, token: Option<String>) -> Self {
         self.token = token.filter(|token| !token.trim().is_empty());
         self
+    }
+
+    /// The same client, while the token of the tissue is being changed: a peer on this
+    /// machine that still holds only the token being left, and answers `401` to the new one,
+    /// is asked again with the old one.
+    #[must_use]
+    pub fn con_token_old(mut self, old: Option<String>) -> Self {
+        self.token_old = old.filter(|token| !token.trim().is_empty());
+        self
+    }
+
+    /// `peticion` presenting the token being left where it presented the token, when this
+    /// client holds both and the request carried the token.
+    fn with_the_old_token(&self, peticion: &str) -> Option<String> {
+        let (token, old) = (self.token.as_ref()?, self.token_old.as_ref()?);
+        let presented = format!("Authorization: Bearer {token}\r\n");
+        peticion
+            .contains(&presented)
+            .then(|| peticion.replacen(&presented, &format!("Authorization: Bearer {old}\r\n"), 1))
     }
 
     /// The same client, calling the peers on other machines over the tissue's own TLS.
@@ -261,6 +284,12 @@ impl ClienteDePares {
             // The peer is healthy and speaks TLS; this node was told `http://`, or nothing.
             self.recordar_que_habla_tls(destino);
             return self.enviar_por_tls(destino, peticion, plazo).await;
+        }
+        // A peer that still holds only the token the tissue is leaving.
+        if respuesta.status == 401
+            && let Some(again) = self.with_the_old_token(peticion)
+        {
+            return http::intercambiar_persistente(&destino.destino, &again, plazo).await;
         }
         Ok(respuesta)
     }
