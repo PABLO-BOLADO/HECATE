@@ -3465,6 +3465,16 @@ impl IngressState {
                         && let Some(agreed) = answer.1.get("text").and_then(Value::as_str)
                     {
                         let mut seen_one = false;
+                        // Where the caller said what is right and the cells came to agree on
+                        // something else, who came over to whom says nothing of whom to trust:
+                        // counted, it was evidence for the cell that led the other to a wrong
+                        // answer. Seen in the point-10 test (report, 23.53): two general cells
+                        // asked twelve facts neither knew left eight such comings-over, and
+                        // those undid what twenty-four right ones said of the same two cells.
+                        let agreed_on_a_wrong_answer = request
+                            .referencia
+                            .as_deref()
+                            .is_some_and(|reference| !tissue::same_answer(agreed, reference));
                         // Who had said from the start what they came to agree on, and who
                         // came over to it having answered the second time.
                         let came_back = |cell: usize| {
@@ -3473,7 +3483,9 @@ impl IngressState {
                                 .any(|(index, group)| *index == cell && group.is_some())
                         };
                         for kept in proposals.iter().filter(|proposal| {
-                            came_back(proposal.cell) && tissue::same_answer(&proposal.text, agreed)
+                            !agreed_on_a_wrong_answer
+                                && came_back(proposal.cell)
+                                && tissue::same_answer(&proposal.text, agreed)
                         }) {
                             for yielded in proposals.iter().filter(|proposal| {
                                 came_back(proposal.cell)

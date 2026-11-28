@@ -2035,6 +2035,65 @@ async fn the_cell_the_other_comes_over_to_is_the_one_taken_when_they_do_not_agre
 }
 
 /// A Python to run a program with: the one of the tree's environment, or the one on the path.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_coming_over_to_an_answer_known_to_be_wrong_is_not_evidence_for_who_kept_it() {
+    // `b` says 12 and `c` says 15; looking again, `c` comes over to 12.
+    let b = cell_that_gives_in("12", "15", "(c knows)").await;
+    let c = cell_that_gives_in("15", "12", "(b knows)").await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "reconcile",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", b.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", c.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let ask = |reference: &'static str| async move {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many? (b knows)", "referencia": reference }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(valor["text"], serde_json::json!("12"), "{valor}");
+    };
+    let came_over = || async {
+        let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+        informe["tissue"]["composition"]["yields"]
+            .as_array()
+            .map_or(0, |rows| {
+                rows.iter()
+                    .map(|row| {
+                        row["second_kept_and_first_came_over"].as_u64().unwrap_or(0)
+                            + row["first_kept_and_second_came_over"].as_u64().unwrap_or(0)
+                    })
+                    .sum::<u64>()
+            })
+    };
+    // The caller knows the answer is 99: they agree on 12, and nothing is learnt of who to
+    // trust from one of them having led the other there.
+    for _ in 0..3 {
+        ask("99").await;
+    }
+    assert_eq!(came_over().await, 0);
+    // Where what they agree on is right, it counts as it did.
+    ask("12").await;
+    assert_eq!(came_over().await, 1);
+    drop((b, c));
+}
+
 fn a_python() -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     for candidate in [".venv/Scripts/python.exe", ".venv/bin/python"] {
