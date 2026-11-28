@@ -5025,3 +5025,58 @@ without the cell on the NPU.
 **What a pass would not show.** That adding either cell improves the tissue. Anything of a
 tissue asked without a reference. One run an arrangement: two whole runs of one bank
 differed on 13 tasks in 23.53, and nothing smaller than that is read here.
+
+### 23.55 The first run on bank 27 is not the test of 23.54: the node had put every model on the card, a fault of 23.51's change, found by that run and mended
+
+**What happened.** The whole tissue was asked bank 27 with the binary of `27a6ad1`
+(`examples/tissue-runs/nine-cells-bank-27-all-on-the-card.json`): 121 right of 160, in
+4 161 s where the same nine cells took 1 517 s on bank 25 for as many generations (537 and
+516). The second general cell proposed on **no** task; the cell on the NPU did on all 160 in
+its place. Prediction 2 of 23.54 is about the two general cells and could not be read, and
+the run is not a run of the tissue 23.53 measured. The second arrangement was stopped a
+few minutes in and nothing of it is kept.
+
+**Why.** Since 23.51 the node asks the engine which devices it can use and how much is free
+on each, and no longer one maker's tool. The engine's figure of what is free is its view
+from a process that has just started and does not hold what other processes took: on this
+machine it said 4.9 GiB free before the first cell loaded 2.7 GiB on the card and 4.9 GiB
+after, where the maker's tool said 5.7 and 3.3 (the start of 23.50's run, kept). So six
+cells started one after another were each told the card was nearly empty and all six were
+put on a card that holds two. The change was checked in 23.51 with one cell at a time and
+never with several: that is the fault in how it was checked. Nothing released carries it;
+4.15.1 is from before.
+
+**What it did to the tissue**, read from what the node kept. Everything ran 2.7 times
+slower. And taught as it was, the second general cell was right on exactly the tasks the
+first was (70 of 92 each, the same count in every kind) and on none of the first one's 17
+mistakes it was seen beside, so the node judged that it adds nothing to the first and
+called the cell on the NPU instead. On 4.15.0 the same two cells, taught the same, were
+right on 72 and 74. Why a model answers otherwise when it shares a crowded card was not
+looked into. The cell on the NPU lost its device while the tissue was taught
+(`ZE_RESULT_ERROR_DEVICE_LOST`, three requests failed); the node started its engine again
+and the cell went on, with 88 of its 92 checks. Nothing of the kinds that came before a crash is in the
+system's log.
+
+**What is done.** The node keeps its own count: a cell that is put on an accelerator with
+memory of its own writes what it was given, and a cell started after it takes the card to
+have free no more than the engine says **and** no more than the card's whole memory less
+what this machine's running cells were given. It knows no maker and no engine: it is
+arithmetic on what the engine listed and what the node itself gave. A record whose cell is
+gone is not counted. Through the binary, the nine cells started again: the first general
+cell and the specialist of code on the card, the other four on the processor, as 4.15.0
+placed them; the card's free memory read by the six in turn 4.9, 3.3, 3.3, 1.2, 1.2, 1.2
+GiB. **Not covered:** a machine with several cards (the count does not say which one a
+cell went to, and the engine's figures are left as they are); memory other programs take
+on the card and the engine does not see.
+
+**The test of 23.54, written again before it is asked.** Bank 27 has been asked once and
+its answers read; it is left. Bank 28 (`examples/bank-verifiable-test-28.json`, seed
+20270303, none of its tasks in any earlier bank; the same 160). The binary built from the
+commit that carries this section, without the option, the clock out, each tissue started
+from nothing and taught the same. Three arrangements, one at a time: the whole tissue, the
+tissue without the small cell with its adapter, the tissue without the cell on the NPU.
+Before each is read, its own start is read: the first general cell and the specialist of
+code on the card and the rest on the processor, and both general cells proposing; an
+arrangement that did not start so is not read as a result. The two predictions of 23.54
+and what refutes each stand word for word, and so does what a pass would not show. The
+rule of 23.53 has not been touched since it was written.

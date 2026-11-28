@@ -790,17 +790,40 @@ pub const DEVICES_TIMEOUT: Duration = Duration::from_secs(20);
 /// "none" whatever card the machine has, because this engine cannot use it. A device called
 /// `Metal` or `MTL` shares the system memory. Anything else has memory of its own: the most
 /// that is free on any one device.
+#[cfg(test)]
 #[must_use]
 pub fn accelerator_said(listing: &str) -> Option<Accelerator> {
+    accelerator_left(listing, 0.0)
+}
+
+/// [`accelerator_said`], less what the cells of this machine were already given there.
+///
+/// # Why the node keeps its own count
+///
+/// The engine's figure of what is free is the engine's view from a process that has just
+/// started, and it does not have to hold what other processes took: measured on a Windows
+/// machine with one card, it said 4.9 GiB free before a first cell loaded 2.7 GiB there and
+/// 4.9 GiB after, where the maker's own tool said 5.7 and 3.3. Six cells started one after
+/// another were all put on a card that holds two of them. So a device is taken to have free
+/// no more than what the engine says **and** no more than its whole memory less `given_gib`,
+/// what this machine's running cells were given on it.
+///
+/// With several devices the count does not say which one a cell went to, and the engine's
+/// figures are left as they are.
+#[must_use]
+pub fn accelerator_left(listing: &str, given_gib: f64) -> Option<Accelerator> {
     let (_, devices) = listing.split_once("Available devices:")?;
-    let mut most_free: Option<f64> = None;
+    let mut found: Vec<(f64, f64)> = Vec::new();
     for line in devices.lines() {
         let Some((name, rest)) = line.trim().split_once(':') else {
             continue;
         };
-        let Some(free) = rest
-            .rsplit_once(',')
-            .and_then(|(_, free)| free.trim().strip_suffix("MiB free)"))
+        let Some((before, free)) = rest.rsplit_once(',') else {
+            continue;
+        };
+        let Some(free) = free
+            .trim()
+            .strip_suffix("MiB free)")
             .and_then(|mib| mib.trim().parse::<f64>().ok())
         else {
             continue;
@@ -808,11 +831,108 @@ pub fn accelerator_said(listing: &str) -> Option<Accelerator> {
         if name.starts_with("Metal") || name.starts_with("MTL") {
             return Some(Accelerator::Shared);
         }
-        most_free = Some(most_free.map_or(free, |best| best.max(free)));
+        let total = before
+            .rsplit_once('(')
+            .and_then(|(_, total)| total.trim().strip_suffix("MiB"))
+            .and_then(|mib| mib.trim().parse::<f64>().ok())
+            .unwrap_or(free);
+        found.push((total / 1024.0, free / 1024.0));
     }
-    Some(most_free.map_or(Accelerator::None, |mib| {
-        Accelerator::Dedicated(mib / 1024.0)
-    }))
+    Some(match found.as_slice() {
+        [] => Accelerator::None,
+        [(total, free)] => Accelerator::Dedicated(free.min(total - given_gib).max(0.0)),
+        several => {
+            Accelerator::Dedicated(several.iter().map(|(_, free)| *free).fold(0.0, f64::max))
+        }
+    })
+}
+
+/// Where a cell writes what it was given on the accelerator, by the process that serves it.
+fn given_record(pid: u32) -> PathBuf {
+    std::env::temp_dir().join(format!("hecate-accelerator-{pid}.gib"))
+}
+
+/// Whether a process with this id is running and is this program.
+///
+/// A process id is reused by the system: a record left by a cell that was killed must not be
+/// counted because something else now has its number.
+fn is_a_running_cell(pid: u32) -> bool {
+    let Some(image) = std::env::current_exe().ok().and_then(|path| {
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .map(str::to_owned)
+    }) else {
+        return false;
+    };
+    if cfg!(windows) {
+        Command::new("tasklist")
+            .args(["/FI", &format!("PID eq {pid}"), "/FO", "CSV", "/NH"])
+            .stdin(Stdio::null())
+            .output()
+            .is_ok_and(|output| {
+                String::from_utf8_lossy(&output.stdout)
+                    .to_ascii_lowercase()
+                    .contains(&image.to_ascii_lowercase())
+            })
+    } else {
+        Command::new("kill")
+            .args(["-0", &pid.to_string()])
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|status| status.success())
+    }
+}
+
+/// What the other running cells of this machine were given on the accelerator, in GiB. A
+/// record whose cell is gone is taken away.
+fn given_to_the_other_cells() -> f64 {
+    let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else {
+        return 0.0;
+    };
+    let mut given = 0.0;
+    for entry in entries.filter_map(Result::ok) {
+        let name = entry.file_name();
+        let Some(pid) = name
+            .to_str()
+            .and_then(|name| name.strip_prefix("hecate-accelerator-"))
+            .and_then(|rest| rest.strip_suffix(".gib"))
+            .and_then(|pid| pid.parse::<u32>().ok())
+        else {
+            continue;
+        };
+        if pid == std::process::id() {
+            continue;
+        }
+        if !is_a_running_cell(pid) {
+            let _ = std::fs::remove_file(entry.path());
+            continue;
+        }
+        given += std::fs::read_to_string(entry.path())
+            .ok()
+            .and_then(|text| text.trim().parse::<f64>().ok())
+            .filter(|gib| gib.is_finite() && *gib > 0.0)
+            .unwrap_or(0.0);
+    }
+    given
+}
+
+/// What this cell was given on the accelerator, written for the cells started after it and
+/// taken away when the cell ends in order.
+struct Given(PathBuf);
+
+impl Given {
+    fn write(gib: f64) -> Self {
+        let record = given_record(std::process::id());
+        let _ = std::fs::write(&record, format!("{gib:.3}"));
+        Self(record)
+    }
+}
+
+impl Drop for Given {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
 }
 
 /// What `engine --list-devices` prints, or `None` if it does not end well in
@@ -858,7 +978,7 @@ pub fn accelerator_with(engine: &Path) -> Accelerator {
     }
     devices_of(engine)
         .as_deref()
-        .and_then(accelerator_said)
+        .and_then(|listing| accelerator_left(listing, given_to_the_other_cells()))
         .unwrap_or_else(accelerator)
 }
 
@@ -2200,6 +2320,16 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     if let Some(draft) = draft.as_deref() {
         info!(draft = %draft.display(), "this cell decodes speculatively");
     }
+    // Said to the cells started after this one: the engine they ask does not have to see it.
+    #[allow(clippy::cast_precision_loss)]
+    let draft_gib = draft
+        .as_deref()
+        .and_then(|path| std::fs::metadata(path).ok())
+        .map_or(0.0, |file| {
+            file.len() as f64 / mesh_profiler::detect::BYTES_PER_GIB
+        });
+    let _given = (placement == Placement::Gpu && matches!(accelerator, Accelerator::Dedicated(_)))
+        .then(|| Given::write(required_gib_with(&model, slots) + draft_gib));
 
     // What the cell learnt, or the tissue did: an adapter the engine applies over the model.
     let adapter: Option<PathBuf> = match crate::value(args, "--adapter") {
@@ -2851,6 +2981,27 @@ mod tests {
             accelerator_said("error: invalid argument: --list-devices"),
             None
         );
+        // One card, and cells of this machine already on it that the engine does not see:
+        // no more is free than the card holds less what they were given.
+        assert_eq!(
+            accelerator_left(cuda, 2.7),
+            Some(Accelerator::Dedicated(6085.0 / 1024.0 - 2.7))
+        );
+        // What the engine does see is not taken away twice.
+        assert_eq!(
+            accelerator_left(cuda, 1.0),
+            Some(Accelerator::Dedicated(4233.0 / 1024.0))
+        );
+        assert_eq!(
+            accelerator_left(cuda, 9.0),
+            Some(Accelerator::Dedicated(0.0))
+        );
+        // Several cards: the count does not say which, and the engine's figures stand.
+        assert_eq!(
+            accelerator_left(vulkan, 4.0),
+            Some(Accelerator::Dedicated(8.0))
+        );
+        assert_eq!(accelerator_left(metal, 4.0), Some(Accelerator::Shared));
         assert_eq!(
             accelerator_with(Path::new("no-such-engine-anywhere")),
             accelerator()

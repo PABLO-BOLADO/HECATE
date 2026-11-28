@@ -17,6 +17,12 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- A machine with one card and several cells: every model was put on the card, because the
+  engine's figure of what is free there does not hold what the cells before took. The node
+  counts what it gave to its own running cells and takes the card to have no more free than
+  its whole memory less that. Not in any release: it came with the change that asks the
+  engine for its devices, and was found by a run that took 2.7 times as long (report,
+  23.55).
 - Where the caller says what is right and two cells come to agree on something else, the
   coming-over of one to the other is no longer counted as evidence for the cell that kept
   its answer. Found by the point-10 test: the tissue without its small cell with an adapter
