@@ -5080,3 +5080,39 @@ code on the card and the rest on the processor, and both general cells proposing
 arrangement that did not start so is not read as a result. The two predictions of 23.54
 and what refutes each stand word for word, and so does what a pass would not show. The
 rule of 23.53 has not been touched since it was written.
+
+### 23.56 The count mended, on bank 28: both predictions hold, and the tissue with or without the small cell gives the same answers
+
+The test of 23.54 as written again in 23.55: bank 28, the binary of `9fb6d9f`, without the
+option, the clock out, each tissue started from nothing and taught the same, one
+arrangement at a time. Each start was read first, as written: the first general cell and
+the specialist of code on the card and the rest on the processor in all three, and both
+general cells proposing on all 160 tasks. No error of the machine in the system's log, and
+the NPU's device was not lost (`examples/tissue-runs/nine-cells-bank-28-whole.json`,
+`eight-cells-bank-28-without-{learnt,npu}.json`).
+
+| arrangement | right of 160 | better without it | worse without it | sign test | the same answer as the whole tissue | the second general cell kept and the first came over | seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| the whole tissue | 128 | | | | | 2 | 1 381 |
+| without the small cell with its adapter | 128 | 0 | 0 | 1.00 | 159 of 160 | 2 | 1 376 |
+| without the cell on the NPU | 127 | 0 | 1 | 1.00 | 158 of 160 | 3 | 1 367 |
+
+**Prediction 1 holds.** The tissue without the small cell is not above the whole tissue: it
+is right on the same 128 tasks. **Prediction 2 holds.** In the whole tissue the second
+general cell is counted as having kept its answer while the first came over twice (8 and 4
+on bank 25 before the change); the first kept and the second came over 21 times.
+
+**Reported, not predicted.** Without the cell on the NPU the tissue has one task less (an
+ordering) and none more. By family the three are alike but for that task: arithmetic 20 of
+20, words 20, numbers 19, strings 17, code 15, time 14, ordering 12, sequences 11. The
+three runs made the same 476 generations.
+
+**What it shows and what it does not.** On bank 25 the small cell, which proposes on no
+task of text, moved the tissue by ten right answers through a count; on a bank never seen
+it now moves it by none, and the count that misled is at 2. That is point 10 no longer
+refuted for that cell. It is **not** point 10 shown: neither cell taken out here was seen
+to add, but for one task of the NPU's, and a cell that changes nothing has not improved
+the tissue. On bank 25 two runs of one tissue differed on 13 tasks and here three
+arrangements differ on two; whether that is the change, the bank or chance was not
+measured, and one run an arrangement cannot say. Nothing here is about a tissue asked
+without a reference: there the count is as it was.
