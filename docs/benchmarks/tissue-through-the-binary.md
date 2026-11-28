@@ -5280,3 +5280,163 @@ from nothing and taught the same, one run at a time: without the option, and wit
 over itself measured on three banks, and whether it is on by default is still the holder's
 decision: the node runs code a model wrote. If 2 fails, it is said in the first line of
 23.42 and 23.44 that the gain did not repeat.
+
+### 23.61 The third bank for the program: the gain repeats, two of the predictions do not hold, and the tissue is one task under its best cell
+
+Run on 2026-11-28 as 23.60 says: bank 30, 160 tasks never asked, the binary of `3717bdb`,
+nine cells, the clock out, each run started from nothing and taught the same, one at a
+time. Both starts were read first (the first general cell and the specialist of code on the
+card, the rest on the processor); no error of the machine in the system's log
+(`examples/tissue-runs/nine-cells-bank-30-{plain,computes}.json`).
+
+| bank 30, 160 tasks | the tissue | its best cell alone | one of its cells | generations a task | seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| without the option | 121 | 133 | 146 | 3.01 | 2 659 |
+| **with it** | **131** | 132 | 142 | 3.27 | 1 501 |
+
+**Against what was written in 23.60.**
+
+1. *It does not lose: no more than two tasks right only without it.* **Five. It does not
+   hold.** One of the five is the program's doing (an ordering task where the program
+   printed the wrong name and it was taken); on the other four no program was taken and the
+   two runs ended otherwise, as two runs of one tissue do. The prediction did not leave
+   room for that and is refuted as written.
+2. *It gains six tasks or more, at p < 0.05.* **Fifteen** right only with it, five only
+   without: p = 0.041. **Holds.**
+3. *Ten answers or more taken from a program, nine in ten right.* **20 taken, 18 right.**
+   Holds, at the edge. Both wrong ones are tasks of ordering, the first two answers of
+   ordering a program has ever been taken for: 2 taken, 0 right. Time 8 of 8, strings 5 of
+   5, code 4 of 4, number theory 1 of 1.
+4. *Not below its best cell alone.* 131 for 132: **one task under. It does not hold.**
+   Right on 8 tasks its best cell had wrong, wrong on 9 it had right (p = 1.00). On the
+   three banks together 30 to 24 (p = 0.50): **not established**, as written.
+5. *Reported.* A program was asked for on 38 tasks: taken 20; ran and printed none of the
+   answers 15; printed nothing 2; failed 1. With the option one of the cells had the right
+   answer on 142 tasks, and on 11 of them the tissue gave another (ordering 6, sequences
+   3, time 1, strings 1); without it, on 25. The run with the option took 1 501 s and the
+   one without 2 659 s: the same tissue, an hour apart, and the difference is not the
+   option's; it was not looked into.
+
+**What three banks say.** With the option the tissue is right on 42 tasks it has wrong
+without it and wrong on 5 it has right (16 and 0, 11 and 0, 15 and 5): that it adds to the
+tissue is not in doubt. 64 answers were taken from a program and 61 were right; "it loses
+nothing" is no longer true, and where 23.42 and 23.44 say so they are read with this
+section. Against its
+best cell the tissue with the option is above on two banks and under on the third, by
+four, three and one task: **level**, and the report says level.
+
+**Where the tissue without the option falls under its best cell, read from this run.**
+Twelve tasks under on this bank (22 wrong where that cell was right, 10 the other way,
+p = 0.05). On 21 of the 22 the two general cells did not agree, the tissue chose between
+them, and it took the poorer one's answer. It took it because of what it was taught: 23.38
+says the teaching leaves the two a tie, and here it left the poorer one ahead, 74 right of
+92 for 70, while on the bank asked afterwards they are 102 and 133. And the teaching has a
+fault of its own, found now in the script that measures: the tissue is taught the first 80
+tasks of the development bank, which are arithmetic, word problems, sequences and five of
+number theory. **It has never been checked on strings, ordering, code or time**, four of
+the eight families it is then asked, and those are 19 of the 25 tasks where one cell was
+right and the tissue gave another. That is a fault of how every run of this report was
+taught, not of the node, and it is what the next section asks about.
+
+**What is the holder's**, as before: whether the option is on by default, and on the day
+of the board. The node runs code a model wrote.
+
+### 23.62 A tissue taught on every family it is asked: written before bank 31 is asked
+
+**What changes, and it is the measurement that changes.** `scripts/measure-coverage.py`
+takes `--teach-per-family`: that many tasks of **every** family of the development bank,
+not its first eighty. And the development bank is one made as the banks asked are
+(`examples/bank-verifiable-teach-2.json`, seed 20270401, tasks about words made of more
+words, none of its tasks in any bank asked or to be asked). Ten of each family: the same
+80 tasks' worth of teaching, the facts of the two small cells and the pictures as before.
+Nothing in the node is changed for this.
+
+**What is run.** Bank 31 (`examples/bank-verifiable-test-31.json`, seed 20270306, none of
+its tasks in any earlier bank nor in the teaching bank; the same 160). The binary of the
+commit that carries this section, nine cells, the clock out, one run at a time, each
+started from nothing: (a) taught as every run before, without the option; (b) taught on
+every family, without the option; (c) taught on every family, with `--tissue-compute`.
+
+**What is predicted, and what refutes it.**
+
+1. **Taught on every family, the tissue without the option is not under its best cell
+   alone by more than two tasks.** It was 12 under on bank 30, 13 on bank 21 just started,
+   3 on bank 28. More than two under, and what the tissue is taught is not why it falls
+   under its best cell.
+2. **Taught on every family it is right on more tasks than taught as before**, (b) against
+   (a), by three or more. Fewer, and the fault of the teaching is real and does not matter.
+3. **With the option and taught on every family, the tissue is above its best cell
+   alone**, by any count; reported with the sign test and not called a difference unless
+   p < 0.05.
+4. Reported: after each teaching, what the node holds of each general cell overall and by
+   kind; where the two did not agree, whose answer was taken and who was right; the tasks
+   one cell had right and the tissue gave another, by family.
+
+**What a pass would not show.** That the tissue draws from every cell (point 11): level
+with its best cell by following it is what 23.38 already called nearer to "the best of
+all" than the vision allows. A tissue above its best cell has to be right where that cell
+is wrong, and only 3 says anything of that.
+
+### 23.63 Between machines a tissue with a token speaks a TLS made from the token: built, and what it is not
+
+23.51 left first in its list that between machines everything crossed in the clear, the
+tissue's token with it, unless the operator made certificates and named them at every
+node. The holder's plan of 2026-11-28 puts it in the short term. Nothing of it showed on
+one machine, where no request leaves the loopback.
+
+**How it was decided.** Three designs were put to the two outside models, blind and with
+none preferred: an authority for certificates derived from the token; keys pinned the
+first time a node is met; a handshake keyed from the token with no certificates. Both said
+to build the first one first, for the same reason (the node already speaks TLS with
+`rustls`; the other two need a store of pins or another transport), and both said in the
+same words what it does not do. Both named the same lines of the node that would have
+undone any of the three: the token sent in the clear before a peer is found to speak TLS,
+the other links (WiFi, Bluetooth, LoRa frames) that carry the whole request as it is, a
+stream between nodes that is plain HTTP only.
+
+**What the binary does now.** A node started with `--token` and no certificates of its
+own derives the tissue's authority from the token (PBKDF2, 600 000 rounds, an Ed25519
+key), makes itself a certificate signed by it at every start, and:
+
+- **a caller from another machine is served only over that TLS, verified both ways**; a
+  request in the clear from another machine is answered `400` with the reason and is not
+  read as a question, whatever token it carries;
+- **a caller on the machine itself is served as before**, in the clear: an editor, `curl`,
+  the standard SDKs and the cells of one machine need nothing new (point 4);
+- **a peer on another machine is called over that TLS or not at all**: no request in the
+  clear first, no other link, and **the token is no longer sent to it**, the channel having
+  proved it; a stream between nodes on two machines is not read, and the node asks without
+  one, as it did of any TLS peer;
+- `ask`, `tissue` and `check` do the same with `--token`;
+- `hecate-node token` prints one made by the machine (256 bits); a short token is said to
+  be weak when the node starts;
+- `--plain-lan` keeps everything as it was, for a node of an older version or a client on
+  another machine that cannot be given the token.
+
+Certificates are valid from 1975 to 4096 and carry one fixed name: a board with no clock,
+and a machine whose address changes, are verified like any other.
+
+**Through the binary**, on this machine, with one node's door at the machine's address on
+its network and not at the loopback, so that what reaches it comes from "another machine"
+as far as the door can tell (`tests/tissue_tls.rs`, real nodes): a node reaches that peer
+with the token alone and is answered by it; the same question put to that door in the
+clear with the right token in it gets `400` and no text; a node holding another token does
+not reach it; `ask` reaches it with the token and not without; with `--plain-lan` it is as
+before. The tests of the token on one machine and of the operator's own certificates pass
+unchanged.
+
+**What it is not**, in the reviewers' words and the code's:
+
+- **It tells the tissue from the rest, not one node from another.** Whoever holds the
+  token can make a certificate for any node. A machine that is lost, or a guest who had
+  the token, is shut out by changing the token on every node and by nothing else; there is
+  no way yet to change it without stopping the tissue.
+- **It is as strong as the token.** Whoever can connect sees a certificate and can try
+  tokens against it at his own pace. The slow derivation raises the cost of a try and does
+  not save a short token.
+- **What a member announces is as it was**: gossip is not signed by default, and a member
+  of the tissue can still announce what it likes.
+- **A client on another machine that is not a node** has to run a node of its own there or
+  be let in with `--plain-lan`: the standard SDKs do not present a certificate.
+- **Not run between two machines.** One machine, two addresses. And a tissue with nodes
+  of 4.16 and of this version does not form unless the new ones are told `--plain-lan`.

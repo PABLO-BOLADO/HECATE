@@ -209,7 +209,9 @@ step_look() {
         reached="$(on_board "command -v curl >/dev/null || { echo nocurl; exit 0; }; curl -s -m 5 -o /dev/null -w '%{http_code}' $HECATE_LAPTOP/health" 2>/dev/null || true)"
         case "$reached" in
             nocurl) note "no curl on the board: whether it reaches the laptop was not looked at (sudo apt-get install -y curl)" ;;
-            200 | 401) good "the board reaches the laptop's door ($HECATE_LAPTOP answered $reached)" ;;
+            # 400 is the door of a tissue with a token saying it speaks its TLS to other
+            # machines: curl was heard, which is what is asked here.
+            200 | 400 | 401) good "the board reaches the laptop's door ($HECATE_LAPTOP answered $reached)" ;;
             *) bad "the board does not reach $HECATE_LAPTOP (it answered \`${reached:-nothing}\`): the laptop's cell is not up, or its firewall closes port 8080"; failed=1 ;;
         esac
     else

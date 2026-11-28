@@ -310,12 +310,31 @@ def ask_task(node: str, model: str, task: dict[str, Any]) -> dict[str, Any]:
     } | (how(reply) | in_hand(task, reply) if model == TISSUE else {})
 
 
+def taught_tasks(bank: list[dict[str, Any]], args: argparse.Namespace) -> list[dict[str, Any]]:
+    """The development tasks a tissue is taught with.
+
+    The first `--teach-tasks` of the bank, as it always was, is the first three families and
+    a little of the fourth: a tissue taught so has never been checked on the other four and
+    is then asked all eight. With `--teach-per-family` it is that many of every family.
+    """
+    if not args.teach_per_family:
+        return bank[: args.teach_tasks]
+    taken: dict[str, int] = {}
+    tasks = []
+    for task in bank:
+        family = task["categoria"]
+        if taken.get(family, 0) < args.teach_per_family:
+            taken[family] = taken.get(family, 0) + 1
+            tasks.append(task)
+    return tasks
+
+
 def teach(args: argparse.Namespace) -> dict[str, int]:
     """What a tissue that has been running would know: development tasks, with their answers."""
     cells = _load("measure-cells.py")
     tissue = _load("measure-tissue.py")
     taught = {"text": 0, "learnt": 0, "picture": 0}
-    for task in json.loads(Path(args.teach).read_text("utf-8"))["tareas"][: args.teach_tasks]:
+    for task in taught_tasks(json.loads(Path(args.teach).read_text("utf-8"))["tareas"], args):
         prompt = task["prompt"].removesuffix(tissue.DIRECT_SUFFIX) + tissue.STEPS_SUFFIX
         body = {
             "prompt": prompt,
@@ -490,6 +509,12 @@ def main() -> int:
     parser.add_argument("--masks", type=int, default=12)
     parser.add_argument("--teach", help="a development bank the tissue is taught with first")
     parser.add_argument("--teach-tasks", type=int, default=80)
+    parser.add_argument(
+        "--teach-per-family",
+        type=int,
+        default=0,
+        help="teach this many tasks of every family of the bank, not its first --teach-tasks",
+    )
     parser.add_argument("--teach-seed", type=int, default=20261119)
     parser.add_argument("--teach-pictures", type=int, default=6)
     parser.add_argument("--only", default="", help="kinds of work to ask, by commas (all if empty)")

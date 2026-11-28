@@ -334,7 +334,7 @@ fn present_token(args: &AskArgs) {
         .or_else(|| std::env::var("HECATE_TOKEN").ok());
     // The client of the process is set once; a second call in the same process is a no-op,
     // and a subcommand runs once.
-    let _ = par::configurar(par::ClienteDePares::default().con_token(token));
+    let _ = par::configurar(par::of_a_command(token));
 }
 
 /// Reads the reply of a node: its status and its JSON, or the reason it is neither.

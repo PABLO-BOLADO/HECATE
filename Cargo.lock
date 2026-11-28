@@ -530,6 +530,7 @@ dependencies = [
  "mesh_scheduler",
  "miniz_oxide",
  "rcgen",
+ "ring",
  "rustls",
  "rustls-pemfile",
  "serde",

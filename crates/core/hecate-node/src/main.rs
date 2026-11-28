@@ -29,6 +29,7 @@ mod link;
 mod packed;
 mod par;
 mod tap;
+mod tissue_tls;
 mod tls;
 mod up;
 
@@ -209,6 +210,10 @@ async fn run(args: &[String]) -> CliResult {
         Some("serve") => serve(&args[1..]).await,
         Some("up") => up::up(&args[1..]).await,
         Some("check") => check::check(&args[1..]).await,
+        Some("token") => {
+            println!("{}", tissue_tls::a_new_token()?);
+            Ok(())
+        }
         Some("goose") => goose(&args[1..]),
         Some("ask") => ask::ask(&args[1..]).await,
         Some("tissue") => ask::tissue(&args[1..]).await,
@@ -260,6 +265,9 @@ COMMANDS:
   check        Says, without starting anything, what would stop `up` on this machine: the
                engine, the models, the memory, the doors, and whether the cells it is told
                about answer and say who they are (it takes the options of `up`)
+  token        Print a new token for a tissue, made by the machine: give the same one to
+               every node (--token or HECATE_TOKEN). Between machines the nodes that
+               hold it speak a TLS made from it, with nothing else to set up
   serve        Start a node in front of an engine that is already running (what `up` does
                after it has started the engine)
   ask          Ask the tissue through any of its nodes (--node URL or HECATE_NODE)
@@ -364,7 +372,12 @@ OPTIONS OF `serve`:
   --token <secret>        The token of the tissue (or HECATE_TOKEN). With it every route asks
                           for `Authorization: Bearer <secret>` and the node presents it to its
                           peers; `/health` without it only says the node is alive. Without a
-                          token the node answers anyone who reaches its port
+                          token the node answers anyone who reaches its port. With one, what
+                          crosses to another machine goes over a TLS made from the token, and
+                          a caller from another machine is served only over it
+  --plain-lan             Keep what crosses between machines in the clear, the token with
+                          it, as before 4.17: for a node of an older version in the tissue,
+                          or a client on another machine that cannot be given the token
   --read-timeout-ms <ms>  How long a caller has to finish sending its request (15000). A
                           connection that sends nothing stops taking a place when it expires
   --role <r>              The role of this cell in the tissue: `specialist:<niche>` (it only
@@ -1409,7 +1422,16 @@ async fn serve(args: &[String]) -> CliResult {
             if ingress_config.gossip_token.is_none() {
                 ingress_config.gossip_token.clone_from(&token);
             }
-            if !par::configurar(cliente.con_token(token)) {
+            // Between machines the tissue speaks its own TLS, from the token alone, unless
+            // the operator brought certificates of his own or asked for the old way.
+            let of_the_tissue = tissue_identity(args, token.as_deref(), tls_enabled, &node_id)?;
+            if let Some(identity) = of_the_tissue.as_ref() {
+                tissue_tls::open_the_door_with(identity.acceptor.clone());
+            }
+            let cliente = cliente
+                .con_token(token)
+                .con_tissue(of_the_tissue.map(|identity| identity.client));
+            if !par::configurar(cliente) {
                 return Err("el cliente de pares ya estaba configurado en este proceso".into());
             }
             ingress_config.telomerase_counters = Some(telomerase_counters.clone());
@@ -3993,6 +4015,48 @@ fn door_tls(
         }
     };
     Ok(tls_acceptor)
+}
+
+/// The option that keeps what crosses between machines as it was before the tissue had a
+/// TLS of its own: in the clear, the token in every request.
+pub const PLAIN_LAN_FLAG: &str = "--plain-lan";
+
+/// What this node speaks to the other machines of its tissue with, when it has a token, the
+/// operator named no certificate of his own for the door, and did not ask for the old way.
+fn tissue_identity(
+    args: &[String],
+    token: Option<&str>,
+    own_certificates: bool,
+    node_id: &str,
+) -> Result<Option<tissue_tls::Identity>, Box<dyn std::error::Error>> {
+    let Some(token) = token.filter(|token| !token.trim().is_empty()) else {
+        return Ok(None);
+    };
+    if own_certificates || value(args, "--peer-ca").is_some() {
+        return Ok(None);
+    }
+    if flag(args, PLAIN_LAN_FLAG) {
+        warn!(
+            node = %node_id,
+            "--plain-lan: what crosses to other machines goes in the clear, the token with it"
+        );
+        return Ok(None);
+    }
+    let identity = tissue_tls::of(token)?;
+    info!(
+        node = %node_id,
+        "between machines this node speaks the tissue's TLS, made from the token: a caller \
+         from another machine is served only with a certificate of the tissue; on this \
+         machine the door is as it was"
+    );
+    if tissue_tls::looks_weak(token) {
+        warn!(
+            node = %node_id,
+            "the token is short: whoever reaches this node can try tokens against its \
+             certificate at his own pace. `hecate-node token` prints one made to be used"
+        );
+    }
+    Ok(Some(identity))
 }
 
 /// The client this node asks its peers with: with `--peer-ca`, one that verifies the peers

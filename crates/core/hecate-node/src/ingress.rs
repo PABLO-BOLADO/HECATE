@@ -569,6 +569,18 @@ pub const TISSUE_PATIENCE: Duration = Duration::from_secs(10);
 pub const KEEP_ALIVE_IDLE: Duration = Duration::from_secs(20);
 
 tokio::task_local! {
+    /// Whether the connection this task serves came over the tissue's own TLS: its caller
+    /// showed a certificate only a holder of the token can make, and is not asked for the
+    /// token again.
+    static OVER_THE_TISSUE: bool;
+}
+
+/// Whether the request being served came over the tissue's own TLS.
+fn over_the_tissue() -> bool {
+    OVER_THE_TISSUE.try_with(|over| *over).unwrap_or(false)
+}
+
+tokio::task_local! {
     /// What the connection this task serves may do when its request is answered:
     /// `0` it closes, whatever was asked; `1` it may be kept and was not asked to; `2` it is
     /// kept. Set by [`atender`] from the request, read by [`write_body`] and by the loop that
@@ -3646,7 +3658,7 @@ where
                     .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 tokio::spawn(async move {
                     if let Err(error) =
-                        handle_connection(stream, state, acceptor, (permit, turns)).await
+                        Box::pin(handle_connection(stream, state, acceptor, (permit, turns))).await
                     {
                         debug!(%peer, %error, "a connection at the door ended with an error");
                     }
@@ -3747,6 +3759,63 @@ async fn handle_connection(
     // to be released, which is what runs a machine out of ports; and over TLS every one of them
     // would pay a handshake.
     let Some(acceptor) = acceptor else {
+        // A tissue with its own TLS: a caller that begins a handshake is served over it, and
+        // one that does not is served in the clear only from this machine itself.
+        if let Some(tissue) = crate::tissue_tls::door() {
+            let mut first = [0u8; 1];
+            match stream.peek(&mut first).await {
+                Ok(0) => return Ok(()),
+                Ok(_) if first[0] == TLS_HANDSHAKE_BYTE => {
+                    let tls = match tissue.accept(stream).await {
+                        Ok(tls) => tls,
+                        Err(error) => {
+                            debug!(%error, "a caller without the tissue's certificate: closed");
+                            return Ok(());
+                        }
+                    };
+                    let mut tls = tokio::io::BufReader::new(tls);
+                    let served = OVER_THE_TISSUE
+                        .scope(true, serve_kept(&mut tls, &state, &mut permit, &turns))
+                        .await;
+                    if let Err(error) = tls.shutdown().await {
+                        debug!(%error, "the TLS could not be closed with close_notify");
+                    }
+                    return served;
+                }
+                Ok(_) => {
+                    let from_this_machine = stream
+                        .peer_addr()
+                        .is_ok_and(|peer| peer.ip().to_canonical().is_loopback());
+                    if !from_this_machine {
+                        // Drained first: see below why an unread request loses the reply.
+                        let mut rest = [0u8; 1024];
+                        for _ in 0..8 {
+                            match tokio::time::timeout(
+                                Duration::from_millis(20),
+                                stream.read(&mut rest),
+                            )
+                            .await
+                            {
+                                Ok(Ok(0) | Err(_)) | Err(_) => break,
+                                Ok(Ok(_)) => {}
+                            }
+                        }
+                        let (_, body) = error_body(400, crate::tissue_tls::NOTICE);
+                        write_body(
+                            &mut stream,
+                            400,
+                            reason_phrase(400),
+                            "application/json; charset=utf-8",
+                            &body.to_string(),
+                        )
+                        .await?;
+                        let _ = stream.shutdown().await;
+                        return Ok(());
+                    }
+                }
+                Err(error) => return Err(IngressError::Io(error)),
+            }
+        }
         let mut stream = tokio::io::BufReader::new(stream);
         return serve_kept(&mut stream, &state, &mut permit, &turns).await;
     };
@@ -3891,6 +3960,7 @@ where
     // The token of the tissue is asked for here, before any route: one check for every door,
     // so that a route added later is closed by default instead of open by oversight.
     if let Some(expected) = state.api_token.as_deref()
+        && !over_the_tissue()
         && !bearer_matches(request.header("authorization"), expected)
     {
         let (ruta, _) = ruta_y_query(&request.path);

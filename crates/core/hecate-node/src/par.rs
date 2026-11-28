@@ -110,6 +110,9 @@ pub struct ClienteDePares {
     aprendidos: Mutex<BTreeSet<(String, u16)>>,
     /// The token of the tissue (`--token`). Sent to every peer as `Authorization: Bearer`.
     token: Option<String>,
+    /// What a peer on another machine is called with when the tissue has its own TLS
+    /// (`tissue_tls`): there the token is not sent, the channel has proved it.
+    tissue: Option<Arc<ClientConfig>>,
 }
 
 impl ClienteDePares {
@@ -149,6 +152,7 @@ impl ClienteDePares {
             tls: Some(Arc::new(config)),
             aprendidos: Mutex::default(),
             token: None,
+            tissue: None,
         })
     }
 
@@ -161,6 +165,30 @@ impl ClienteDePares {
     pub fn con_token(mut self, token: Option<String>) -> Self {
         self.token = token.filter(|token| !token.trim().is_empty());
         self
+    }
+
+    /// The same client, calling the peers on other machines over the tissue's own TLS.
+    #[must_use]
+    pub fn con_tissue(mut self, tissue: Option<Arc<ClientConfig>>) -> Self {
+        self.tissue = tissue;
+        self
+    }
+
+    /// What `destino` is called with when it is a peer on another machine and the tissue has
+    /// its own TLS. A destination the operator wrote as `https://` is his own TLS.
+    fn tissue_towards(&self, destino: &Endpoint) -> Option<&Arc<ClientConfig>> {
+        self.tissue
+            .as_ref()
+            .filter(|_| !destino.tls && !crate::tissue_tls::is_this_machine(destino.host()))
+    }
+
+    /// `peticion` without the token of the tissue in it: over the tissue's TLS the channel
+    /// has proved the token, and a secret that is not sent cannot be read on the way.
+    fn without_the_token(&self, peticion: &str) -> String {
+        let Some(token) = self.token.as_ref() else {
+            return peticion.to_owned();
+        };
+        peticion.replacen(&format!("Authorization: Bearer {token}\r\n"), "", 1)
     }
 
     /// The `Authorization` value to add, unless the caller already brought one.
@@ -199,6 +227,22 @@ impl ClienteDePares {
         peticion: &str,
         plazo: Duration,
     ) -> Result<HttpResponse, BackendError> {
+        // A peer on another machine, in a tissue that has its own TLS: over it or not at all.
+        // No link of another kind and no request in the clear first: either would carry the
+        // question, and the token, where anybody on the network reads them.
+        if let Some(config) = self.tissue_towards(destino) {
+            let nombre = ServerName::try_from(crate::tissue_tls::NAME)
+                .map_err(|error| BackendError::Config(error.to_string()))?;
+            return self
+                .enviar_por_tls_con(
+                    destino,
+                    config,
+                    nombre,
+                    &self.without_the_token(peticion),
+                    plazo,
+                )
+                .await;
+        }
         // A peer that listens on the link this node prefers is asked through it; if the link
         // fails, through its ordinary door, as if nothing had been tried.
         if let Some((link, address)) = crate::link::towards(destino.host(), destino.port())
@@ -243,6 +287,19 @@ impl ClienteDePares {
                 destino.host()
             ))
         })?;
+        self.enviar_por_tls_con(destino, config, nombre, peticion, plazo)
+            .await
+    }
+
+    /// One exchange over TLS with `config`, the peer verified under `nombre`.
+    async fn enviar_por_tls_con(
+        &self,
+        destino: &Endpoint,
+        config: &Arc<ClientConfig>,
+        nombre: ServerName<'static>,
+        peticion: &str,
+        plazo: Duration,
+    ) -> Result<HttpResponse, BackendError> {
         let conector = TlsConnector::from(Arc::clone(config));
         // The connection is kept for the next request, as the plain one is: the request says
         // so, and a peer that does not keep connections answers `close` and is asked as before.
@@ -353,6 +410,21 @@ pub fn published() -> serde_json::Value {
     })
 }
 
+/// The client of a command (`ask`, `tissue`, `check`) that holds `token`: it presents the
+/// token on this machine and speaks the tissue's TLS to another, as a node does.
+#[must_use]
+pub fn of_a_command(token: Option<String>) -> ClienteDePares {
+    let tissue = token
+        .as_deref()
+        .filter(|token| !token.trim().is_empty())
+        .filter(|_| std::env::var_os("HECATE_PLAIN_LAN").is_none())
+        .and_then(|token| crate::tissue_tls::of(token).ok())
+        .map(|identity| identity.client);
+    ClienteDePares::default()
+        .con_token(token)
+        .con_tissue(tissue)
+}
+
 /// The client of this process. Set once by `serve`; plain HTTP only until then.
 static CLIENTE: OnceLock<ClienteDePares> = OnceLock::new();
 
@@ -450,7 +522,7 @@ pub async fn post_json_events(
     plazo: Duration,
     on_event: &mut (dyn FnMut(&str) + Send),
 ) -> Result<HttpResponse, BackendError> {
-    if destino.tls {
+    if destino.tls || cliente().tissue_towards(destino).is_some() {
         return Err(BackendError::Config(
             "a stream is read over plain HTTP only".to_owned(),
         ));

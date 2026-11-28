@@ -11,6 +11,16 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Added
 
+- **Between machines a tissue with a token speaks a TLS made from the token**, with nothing
+  else to set up: a caller from another machine is served only over it, a peer on another
+  machine is called only over it and is no longer sent the token, and the door on the
+  machine itself is as it was. `hecate-node token` prints a token made to be used;
+  `--plain-lan` keeps the old way. It tells the tissue from the rest and not one node from
+  another, and is as strong as the token (report, 23.63). **A tissue of nodes of 4.16 and
+  of this version does not form across machines without `--plain-lan`.**
+- `scripts/measure-coverage.py --teach-per-family` teaches a tissue that many tasks of every
+  family of the development bank, not its first eighty, which were three families and a
+  little of a fourth (report, 23.61, 23.62).
 - `hecate-node check --cells <file>` says where each cell of a file of cells would be put
   before any is started: on the accelerator or the processor, with how many answers at
   once, each placed on what the cells before it are given, and what is left (report,

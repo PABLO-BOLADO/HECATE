@@ -38,6 +38,9 @@ sha2.workspace = true
 rustls.workspace = true
 rustls-pemfile.workspace = true
 tokio-rustls.workspace = true
+# The tissue's own TLS derives its authority from the token (`tissue_tls.rs`). `ring` is
+# already what `rustls` and `rcgen` compute with here; it is named for its PBKDF2.
+ring = "0.17"
 serde_json.workspace = true
 # What two nodes say to each other is deflated before it crosses the network (`packed.rs`, the
 # vision's point 15). `miniz_oxide` is deflate in Rust alone, with no C to cross-compile for a
