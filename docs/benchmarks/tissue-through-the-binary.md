@@ -5537,3 +5537,39 @@ costs and what it adds have to be weighed on the task, and nothing does that yet
 
 **What is the holder's**, as before: whether the option is on by default, and on the day
 of the board.
+
+### 23.65 Whether it repeats, and what the slowest cell is worth: written before bank 32 is asked
+
+23.64 is one bank, and it left two things unseparated: that the tissue above its best cell
+repeats, and how much of it is the cell on the neural processor asked as a third voice.
+Nothing in the node is changed for this; the binary is 4.17.0 as released.
+
+**What is run.** Bank 32 (`examples/bank-verifiable-test-32.json`, seed 20270307, none of
+its tasks in any earlier bank nor in the teaching banks; the same 160). Nine cells, the
+clock out, taught on every family as in 23.62, one run at a time, each started from
+nothing: (a) the whole tissue, without the option; (b) the tissue **with the cell on the
+neural processor not started**, without the option; (c) the whole tissue with
+`--tissue-compute`.
+
+**What is predicted, and what refutes it.**
+
+1. **The whole tissue without the option is not under its best cell alone.** Under by one
+   task or more, and 23.64 did not repeat for the tissue without the option.
+2. **With the option it is above its best cell alone**, and over banks 31 and 32 together,
+   counting the tasks where one is right and the other wrong, **at p < 0.05**. Then, and
+   only then, the report says the tissue with the option is above its best cell on banks
+   of this kind taught this way. Otherwise it stays "not shown".
+3. **The whole tissue is right on three tasks or more than the tissue without the slowest
+   cell**, (a) against (b). Fewer, and what 23.64 read from the rows, that the third voice
+   is what put the tissue above, is not so: the teaching did it.
+4. **The tissue without the slowest cell takes less than two thirds of the whole tissue's
+   time.** This is what the third voice costs; no more, and the time of 23.64 has another
+   cause.
+5. Reported: on the tasks where the slowest cell is asked, what it said and what was
+   taken; seconds a task with it asked and without; the tasks one cell had right and the
+   tissue gave another, by family; what came of each program.
+
+**What a pass would not show.** That asking the slowest cell is worth its time: 3 and 4
+may both hold, and then the tissue buys a few tasks in a hundred and sixty with twice the
+time, and whether that is "more capacity for the same resources" is a count the vision's
+point 2 asks for and this section only supplies the two numbers of.
