@@ -5173,3 +5173,40 @@ twice in what is seen of a pair; a cell that does not answer in time is not coun
 having failed; records taken from a peer replace the node's own when the peer has asked
 more, whatever was right. None is acted on before it is read, and what is read and true
 is mended with a test or written here as not so.
+
+### 23.58 A cell nobody has checked weighed a half where the tissue chooses: mended, and what is asked of it, written before bank 29 is asked
+
+**Read of the list of 23.57, and true.** Where the cells do not agree and nothing settles
+it, the tissue takes the answer whose cells weigh most, a family by its record. A cell with
+no record weighed one half. So with two checked cells that do not agree, 0.60 and 0.55, a
+third cell nobody has checked that sides with the poorer gave that side 1.05 against 0.60
+and the tissue took it: the same thing probation was written to stop where a disagreement
+is settled (point 10), left open where an answer is chosen. A cell on probation now weighs
+nothing there, as it counts for nothing in settling; where fewer than two of the cells that
+proposed have a record, every cell weighs as before. A unit test holds it.
+
+**Why it is asked through the binary.** It is not only a case in a test. On this machine
+the specialist of code ends the teaching with four checked answers, under the ten a record
+needs, and proposes on the tasks of code beside the two general cells, which have one: it
+is on probation, and until now it weighed a half on every task of code the tissue chose
+between. The rule follows from what a record is and was not fitted to any answer; whether
+the tissue is worse for it on this machine is a question of fact.
+
+**What is run.** Bank 29 (`examples/bank-verifiable-test-29.json`, seed 20270304, none of
+its tasks in any earlier bank; the same 160). The whole tissue twice, one run at a time,
+without the option, the clock out, started from nothing and taught the same: the binary of
+`c485167` (before), and the binary of the commit that carries this section (after). Each
+start is read first as in 23.55.
+
+**What is predicted, and what refutes it.**
+
+1. **The tissue after is not below the tissue before**: before is not above after at
+   p < 0.05 by the sign test on the tasks where they differ. If it is, the change is taken
+   out and that is published.
+2. Reported, not predicted: right answers of each, the tasks of code of each, on how many
+   tasks the specialist of code proposed and the tissue chose, and on how many of those the
+   two runs differ.
+
+**What a pass would not show.** That the change improves the tissue: it is predicted not to
+harm, and two runs of one tissue have differed on up to 13 tasks (23.53) and on as few as
+one (23.56). That the specialist of code adds or does not.

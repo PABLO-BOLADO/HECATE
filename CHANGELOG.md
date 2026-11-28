@@ -11,6 +11,10 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- Where the tissue chooses between answers, a cell nobody has checked no longer weighs a
+  half beside cells that have a record: on probation it weighs nothing, as it already
+  counted for nothing where a disagreement is settled (the vision's point 10; report,
+  23.58).
 - With three cells at a second look, the one that answered again and still said something
   else is no longer counted as having come over to the cell the tissue took.
 - A cell with a record that does not answer a request no longer puts the cells without one

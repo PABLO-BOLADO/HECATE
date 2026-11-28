@@ -1860,7 +1860,13 @@ pub fn choose(cells: &[Cell], proposals: &[Proposal], groups: &[Vec<usize>]) -> 
             .unwrap_or(0.5)
             .clamp(0.0, 1.0)
     };
-    // One voice per family: the best competence the family shows in this group.
+    // One voice per family: the best competence the family shows in this group. A cell on
+    // probation ([`independent_support`]) weighs nothing here either: counted as a half,
+    // a cell nobody had checked, added beside the poorer of two checked cells that did not
+    // agree, gave its side more weight than the better cell had alone, and the tissue took
+    // the other answer for a cell it knew nothing of (the vision's point 10). Its answer
+    // can still be the one taken, when it is the answer of a cell that has a record.
+    let measured = measured_among(cells, proposals);
     let weight = |group: &Vec<usize>| -> f32 {
         let mut by_family: BTreeMap<String, f32> = BTreeMap::new();
         for position in group {
@@ -1870,6 +1876,9 @@ pub fn choose(cells: &[Cell], proposals: &[Proposal], groups: &[Vec<usize>]) -> 
             else {
                 continue;
             };
+            if cell.competence.is_none() && measured >= PROBATION_NEEDS_MEASURED {
+                continue;
+            }
             let heard = by_family.entry(voice(cell).to_owned()).or_insert(0.0);
             *heard = heard.max(competence(*position));
         }
@@ -3157,6 +3166,48 @@ mod tests {
         };
         assert_eq!(independent_support(&after, &with_it, &groups[0]), 0);
         assert_eq!(settled(&after, &with_it, &groups), Some(1));
+    }
+
+    /// The vision's point 10: a cell nobody has checked, added beside the poorer of two
+    /// checked cells that do not agree, does not turn the choice to its side.
+    #[test]
+    fn a_cell_nobody_has_checked_adds_no_weight_where_the_tissue_chooses() {
+        let checked = |node: &str, model: &str, record: f32| Cell {
+            competence: Some(record),
+            ..named(node, model)
+        };
+        let before = [
+            checked("a", "llama-3.2-3b", 0.6),
+            checked("b", "qwen2.5-3b", 0.55),
+        ];
+        let two = [proposal(0, "12"), proposal(1, "15")];
+        let Agreement::Divided(groups) = agreement(&two) else {
+            panic!("two different answers");
+        };
+        assert_eq!(choose(&before, &two, &groups), Some(0));
+
+        let after = [
+            checked("a", "llama-3.2-3b", 0.6),
+            checked("b", "qwen2.5-3b", 0.55),
+            named("c", "granite-3.0-3b"),
+        ];
+        let three = [proposal(0, "12"), proposal(1, "15"), proposal(2, "15")];
+        let Agreement::Divided(groups) = agreement(&three) else {
+            panic!("two different answers");
+        };
+        assert_eq!(
+            choose(&after, &three, &groups),
+            Some(0),
+            "MADE WORSE: a cell nobody has checked turned the choice"
+        );
+
+        // Where nobody has a record, every cell weighs as before.
+        let nobody = [
+            named("a", "llama-3.2-3b"),
+            named("b", "qwen2.5-3b"),
+            named("c", "granite-3.0-3b"),
+        ];
+        assert_eq!(choose(&nobody, &three, &groups), Some(1));
     }
 
     #[test]
