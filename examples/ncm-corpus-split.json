@@ -1279,13 +1279,13 @@
       "cubo": 47
     },
     {
-      "ruta": "docs/adr/0292-release-decision-v105-a-minor-for-a-count-that-misled-and-an-accelerator-of-any-maker.md",
-      "sha256": "2dbe8923be7c1f308e4343b84dd818a7d29ef99e8bdfa05c9f18fe4013579b17",
-      "cubo": 19
+      "ruta": "docs/adr/0292-release-decision-v104-a-minor-for-a-count-that-misled-and-an-accelerator-of-any-maker.md",
+      "sha256": "d043e71bc1b13984996f61375f633b4419021b4aaf5ab7cc1f43d31822549643",
+      "cubo": 30
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "8bfdd91cfb242ed193970584679259496e42519cbe250fe6a1780cff1f592cd4",
+      "sha256": "0d33ac782d76e74bab1e77e74ec37f5a8f5cacf66a78980791a394215cd5033e",
       "cubo": 0
     },
     {
