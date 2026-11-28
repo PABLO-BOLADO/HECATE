@@ -5440,3 +5440,85 @@ unchanged.
   be let in with `--plain-lan`: the standard SDKs do not present a certificate.
 - **Not run between two machines.** One machine, two addresses. And a tissue with nodes
   of 4.16 and of this version does not form unless the new ones are told `--plain-lan`.
+
+### 23.64 Bank 31: taught on every family it is asked, the tissue is above its best cell alone, without the option and with it
+
+Run on 2026-11-28 as 23.62 says: bank 31, 160 tasks never asked, the binary of `247caaa`,
+nine cells, the clock out, three runs one at a time, each started from nothing. The three
+starts were read first (the first general cell and the specialist of code on the card, the
+rest on the processor); no error of the machine in the system's log
+(`examples/tissue-runs/nine-cells-bank-31-{before,family,family-computes}.json`).
+
+| bank 31, 160 tasks | the tissue | its best cell alone | one of its cells | right where that cell is wrong : wrong where it is right | generations a task | seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| (a) taught as before, without the option | 128 | 130 | 140 | 5 : 7 | 3.04 | 1 535 |
+| (b) taught on every family, without it | **134** | 130 | 143 | 9 : 5 (p = 0.42) | 3.98 | 3 354 |
+| (c) taught on every family, with it | **138** | 130 | 143 | 11 : 3 (p = 0.06) | 4.13 | 3 561 |
+
+**Against what was written in 23.62.**
+
+1. *Taught on every family, the tissue without the option is not under its best cell by
+   more than two tasks.* **Four above. Holds.**
+2. *Right on three tasks or more than taught as before.* **Six more** (134 for 128): right
+   on 12 tasks (a) had wrong, wrong on 6 it had right (p = 0.24). **Holds as written**, and
+   the two runs are not shown to differ: one bank, one run of each.
+3. *With the option and taught on every family, above its best cell, by any count.*
+   **Eight above**, right on 11 tasks that cell had wrong and wrong on 3 it had right:
+   p = 0.057. **Holds as written, and is not called a difference.** It is the widest the
+   tissue has been above its best cell in this report, and it is one bank.
+4. *Reported.*
+   - **What the node holds of the two general cells after each teaching.** Taught as
+     before: the poorer one ahead, 74 right of 92 for 70, as on bank 30. Taught on every
+     family: the better one ahead, 59 of 92 for 45, which is the order the bank then finds
+     them in (130 and 104 of 160). The teaching bank made as the banks asked are is harder
+     than the old one, and it tells the two apart the right way round.
+   - **Where the two did not agree and one of them was right**: taught as before the
+     tissue gave the wrong one's answer on 13 of 47 tasks; taught on every family on 7 of
+     46; with the option on 4 of 46.
+   - **One of the cells right and the tissue gave another**: 13 tasks (sequences 6), then
+     9, then 5 (code 2, ordering 1, sequences 1, strings 1).
+   - **The option**: 10 answers taken from a program, 10 right (time 7, strings 2, number
+     theory 1); a program ran and printed none of the answers given on 10 more. Right on 4
+     tasks (b) had wrong, wrong on none.
+
+**What was not asked and showed.** The two runs taught on every family took twice as long
+as the one taught as before, and made one generation more a task. In (a) the cell on the
+neural processor proposed on no task of the 160, as on the five banks before; in (b) and
+(c) it proposed on 69, was heard on 57 and 55 of them, and was right on 17. The teaching
+is the only thing that differs between (a) and (b): the harder teaching leaves the second
+general cell at 45 right of 92 and that cell at 38 of 87, near each other, where the old
+one left them at 74 and 60, and the tissue then asks it where the two general cells part.
+
+**And the gain is on those tasks, all of it.** On the 91 tasks where that cell was not
+asked, (a) and (b) are right on the same number, 86. On the 69 where it was, (b) is right
+on 48 and (a) on 42. What it did there, read from the rows: it was right on 17, and on 14
+of those its answer was the same as one general cell's and made a majority the tissue
+took; on 5 it stood with a wrong answer that was taken; on 12 it said nothing in time; on
+the rest it stood alone and was wrong, and the tissue was right on 24 of those 33 anyway.
+Those tasks took 40 seconds each for 6.5 on the others. **So the slowest cell of the
+tissue, right one time in four, is what put the tissue above its best cell here**: a third
+voice where the two good ones part. That is the vision's point 11 seen in a run, and it
+is against what was being prepared after this section, a change that would have stopped
+asking a cell that is late again and again: that change is not made. What a slow cell
+costs and what it adds have to be weighed on the task, and nothing does that yet.
+
+**What it says, and what it does not.**
+
+- The fall of the tissue under its best cell on banks 21, 28 and 30 **came with the
+  teaching of the script that measures**: it had checked the cells on three families and a
+  little of a fourth and was then asked eight. Every run of this report before this
+  section was taught that way, and where an earlier section reads a tissue under its best
+  cell it is read with this one. **Which of the two things the new teaching changed did
+  it is not separated**: that the better general cell is now known to be the better, or
+  that a third cell is asked where the two part. The rows say the second at least; a run
+  taught on every family with that cell not started would say how much.
+- **It is one bank.** Neither 134 for 130 nor 138 for 130 is a difference at p < 0.05.
+  The holder's condition, the tissue above its best cell, is met by count on this bank
+  and has to repeat on another before the report says it is so.
+- **It costs time**: 21 and 22 seconds a task for 10. Capacity for the same resources is
+  the condition, and (b) and (c) spend more of them than (a).
+- That the tissue draws from every cell (point 11) is said by the 9 and the 11 tasks
+  where it is right and its best cell is wrong, and no more than that.
+
+**What is the holder's**, as before: whether the option is on by default, and on the day
+of the board.

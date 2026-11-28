@@ -11,6 +11,10 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Added
 
+- **Taught on every family it is then asked, the tissue is above its best cell alone on a
+  bank never asked**: 134 right of 160 for 130 without `--tissue-compute`, 138 for 130 with
+  it (p = 0.06), where taught as every run before it was 128 for 130. One bank, not yet a
+  difference; and twice the time a task (report, 23.64).
 - **Between machines a tissue with a token speaks a TLS made from the token**, with nothing
   else to set up: a caller from another machine is served only over it, a peer on another
   machine is called only over it and is no longer sent the token, and the door on the
