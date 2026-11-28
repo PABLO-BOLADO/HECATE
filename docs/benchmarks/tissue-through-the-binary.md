@@ -5573,3 +5573,66 @@ neural processor not started**, without the option; (c) the whole tissue with
 may both hold, and then the tissue buys a few tasks in a hundred and sixty with twice the
 time, and whether that is "more capacity for the same resources" is a count the vision's
 point 2 asks for and this section only supplies the two numbers of.
+
+### 23.66 Bank 32: with the option the tissue is above its best cell on two banks; without it, not shown; and the third voice is three tasks for a fifth more time
+
+The three runs of 23.65, on the binary 4.17.0 as released, one at a time, each from nothing
+(`examples/tissue-runs/nine-cells-bank-32-whole.json`, `-without-npu.json`,
+`-whole-computes.json`). No hardware event in the system log during any of them.
+
+| bank 32, 160 tasks | the tissue | its best cell alone | right where it is wrong : wrong where it is right | seconds | generations a task |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| (a) whole, without the option | 130 | 126 | 8 : 4 (p = 0.39) | 3459 | 4.10 |
+| (b) the cell on the neural processor not started | 127 | 128 | 4 : 5 (p = 1.00) | 2830 | 3.01 |
+| (c) whole, with `--tissue-compute` | 133 | 127 | 11 : 5 (p = 0.21) | 3615 | 4.22 |
+
+The best cell alone is the same cell in the three runs and is right on 126, 127 and 128 of
+the same 160: that is the noise of one cell asked three times, and no difference of two
+tasks in this table is more than that.
+
+**What was predicted.**
+
+1. **Holds.** The whole tissue without the option is not under its best cell: 130 for 126.
+2. **Holds.** With the option it is above its best cell, 133 for 127, and over banks 31 and
+   32 together the tasks where one is right and the other wrong are 11 : 3 and 11 : 5,
+   **22 : 8, p = 0.016** (sign test, two sides). By the criterion written before the bank
+   was asked, the report now says it: **taught on every family it is asked, with
+   `--tissue-compute`, the tissue is above its best cell alone on banks of this kind.**
+   Two banks, one machine, one set of cells, eight families of computed answers; nothing
+   wider is said.
+3. **Holds, at its edge.** Whole 130, without the slowest cell 127: three tasks, the least
+   that was written as holding. On the 70 tasks where the slowest cell was asked the whole
+   tissue is right on 45 and the tissue without it on 42; on the other 90 both are right on
+   85. The same shape as bank 31, where it was six.
+4. **Fails.** Without the slowest cell the tissue takes 2830 s, 0.82 of the whole tissue's
+   3459 s, not under two thirds. The third voice costs a fifth of the time, not half: the
+   time of 23.64 against the earlier banks has another cause as well, and it is not found
+   here (the tasks every cell agreed on took 10.6 s in (b) and 6.4 s in (a)).
+5. Reported. The slowest cell was asked on 70 tasks in (a): right with another cell 15
+   (the tissue right on all 15), wrong with another cell 8 (the tissue wrong on 6), alone
+   and wrong 38, alone and right 3 (the tissue right on 1), not heard in time 6. One cell had the answer and the tissue gave
+   another on 12 tasks in (a) (time 5, code 4, ordering 2, sequence 1), 14 in (b), 10 in
+   (c). In (c) seventeen programs were written: twelve were taken and all twelve were
+   right; five gave none of the answers given and were not taken. Against (a) the option
+   is right on four tasks more and one less (p = 0.38).
+
+**What is not shown.** The tissue **without** the option above its best cell: 9 : 5 and
+8 : 4 over the two banks, 17 : 9, p = 0.17. Above by count on both, not shown by the test.
+And the third voice as such: three tasks and six tasks on two banks is within what the
+same cell asked twice differs by.
+
+**What the two auditors read, blind, of the slowest cell** (the rows of 23.64, without what
+was concluded from them). Both: the third voice is not established on one bank; before any
+rule that asks it less or more, the node should keep, of each cell, how often its answer
+changed what was taken and whether that was right, against the time it took, and decide
+nothing from it until it has been kept over more than one bank; and what a task is worth
+in seconds is the holder's to say, not a threshold to be tuned. Bank 32 agrees with them:
+the gain is there twice and small twice. The count per cell is the next thing built
+(the vision's points 2 and 12); no rule is built on it yet.
+
+**A defect of 4.17.0, found by reading while these ran.** Between machines, a node with a
+token speaks the tissue's own TLS and no longer sends the token (23.61); the doors for what
+a node announces and for cancelling a request still asked for the token there, so over the
+tissue's TLS they answered `401`. On one machine nothing shows it, and nothing has run
+between two. The fix and the test that shows it through the binary are in the next
+section.
