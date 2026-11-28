@@ -17,6 +17,12 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- Where the caller says what is right and two cells come to agree on something else, the
+  coming-over of one to the other is no longer counted as evidence for the cell that kept
+  its answer. Found by the point-10 test: the tissue without its small cell with an adapter
+  was right on 130 tasks of 160 where the whole tissue was on 120 (p = 0.03), though that
+  cell proposed on none, and the fewer such counts between the two general cells, the more
+  the tissue had right (report, 23.53; what is asked next, 23.54).
 - A streamed answer short enough to be whole before any piece of it was read reached the
   caller with no HTTP head and no words, only the closing event: 9 of 60 on 4.15.1 with one
   cell and one to three tokens, 0 of 120 with the change (report, 23.52).

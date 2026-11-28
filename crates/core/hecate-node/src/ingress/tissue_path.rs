@@ -3468,9 +3468,10 @@ impl IngressState {
                         // Where the caller said what is right and the cells came to agree on
                         // something else, who came over to whom says nothing of whom to trust:
                         // counted, it was evidence for the cell that led the other to a wrong
-                        // answer. Seen in the point-10 test (report, 23.53): two general cells
-                        // asked twelve facts neither knew left eight such comings-over, and
-                        // those undid what twenty-four right ones said of the same two cells.
+                        // answer. Seen in the point-10 test (report, 23.53): the fewer times
+                        // the poorer of two general cells was counted as leading the better,
+                        // the more the tissue had right, from 120 of 160 with eight such
+                        // counts to 130 with none.
                         let agreed_on_a_wrong_answer = request
                             .referencia
                             .as_deref()

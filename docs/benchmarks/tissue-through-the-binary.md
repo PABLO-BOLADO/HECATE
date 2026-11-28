@@ -4929,3 +4929,99 @@ the report asks with `stream`, which is why none saw it. Now only what was writt
 as sent, and an answer of which nothing was written goes whole, with its head. One cell,
 one model, this machine; not asked through several cells, where the answer always went
 whole.
+
+### 23.53 The vision's point 10 with the clock out: refuted for the small cell with its adapter, and why a cell that never proposed made the tissue worse
+
+The test of 23.45, as written there: bank 25, the binary 4.15.0 as released, without the
+option, the clock out, each tissue started from nothing and taught the same; the tissue
+without one cell, seven times, then whole again. One arrangement at a time over two days,
+on a machine whose board is failing; no error of the machine in the system's log during any
+of the eight that are kept (`examples/tissue-runs/eight-cells-bank-25-without-*.json`,
+`nine-cells-bank-25-whole-again.json`).
+
+| the tissue without… | right of 160 | better without it | worse without it | sign test against the whole tissue's first run |
+| --- | ---: | ---: | ---: | ---: |
+| *nothing: the whole tissue, first run (23.44)* | *120* | | | |
+| the first general cell | 112 | 13 | 21 | 0.23 |
+| the second general cell | 127 | 15 | 8 | 0.21 |
+| the specialist of code | 121 | 6 | 5 | 1.00 |
+| the specialist of arithmetic | 119 | 0 | 1 | 1.00 |
+| the vision cell | 120 | 0 | 0 | 1.00 |
+| **the small cell with its adapter** | **130** | **14** | **4** | **0.03** |
+| the cell on the NPU | 127 | 11 | 4 | 0.12 |
+| *nothing: the whole tissue again* | *123* | *8* | *5* | *0.58* |
+
+**Prediction 1 is refuted for one cell.** The tissue without the small cell with its adapter
+is above the whole tissue at p < 0.05: on this bank that cell makes the tissue worse, which
+is what point 10 says cannot be. Against the second whole run the same arrangement is 9
+better and 2 worse (p = 0.07), and on 7 tasks it is right where neither whole run was.
+
+**What is reported, as written.** Two runs of the whole tissue differ on 13 tasks, 8 one way
+and 5 the other: that is what the other rows are read against. Taken out, the first general
+cell costs the tissue most (wrong on 19 tasks both whole runs had right): it is the one cell
+shown to add on this bank. The specialist of arithmetic and the vision cell change one answer
+and none: on a bank of text they have not been shown to add or to take away. The second
+general cell and the cell on the NPU are, like the small one, cells the tissue did better
+without, short of the threshold.
+
+**Why, read from what the node keeps.** The small cell proposed on **none** of the 160
+tasks. It did not answer badly; it was never asked. What it changed is what the tissue had
+learnt before the first task. While the tissue is taught, the twelve facts of that cell's
+niche are asked of the two general cells too, and neither knows one (0 of 12 each, in the
+node's own record). When two cells that disagree look again and one comes over to the
+other's answer, the node counts it (23.34) as evidence that the cell which kept its answer
+is the one to trust when the two disagree, **whether or not the answer they then share is
+right**. That those twelve facts are where the misleading counts come from is inferred, not
+seen: the node keeps the count and not the question. What is seen is the count after each
+run, between the two general cells:
+
+| arrangement | the first kept and the second came over | the second kept and the first came over | the tissue, right of 160 |
+| --- | ---: | ---: | ---: |
+| whole, as the vision cell's absence leaves it | 24 | 8 | 120 |
+| without the specialist of arithmetic | 22 | 6 | 119 |
+| without the specialist of code | 20 | 5 | 121 |
+| whole again | 22 | 4 | 123 |
+| without the cell on the NPU | 23 | 4 | 127 |
+| without the small cell | 22 | 0 | 130 |
+
+The fewer times the second general cell is seen to "lead" the first, the more often the
+tissue takes the first one's answer where they do not agree, and the first is the better of
+the two on this bank. Six runs in the order of that count are in the order of their right
+answers but for one step. So the cell that was added did harm through a count of the
+tissue's own, and the count is wrong in what it counts: two cells agreeing on an answer
+**the caller had just said was wrong** is no evidence for either.
+
+**What is done, before anything else, as 23.45 says.** Where the caller says what is right
+and the cells come to agree on something else, the coming-over is not counted. It is a rule
+about what the count means and was not fitted to the answers of a bank; whether it mends
+what was measured is asked on a bank never looked at, written next.
+
+**What this does not show.** That the small cell adds: it has not been shown to on text
+(its niche is not in the bank). That the rule is enough where nobody says what is right:
+there a coming-over to a wrong answer cannot be told from one to a right answer, and is
+counted as before.
+
+### 23.54 The count mended, on a bank never asked: written before bank 27 is asked
+
+**What is run.** Bank 27 (`examples/bank-verifiable-test-27.json`, seed 20270302, none of its
+tasks in any earlier bank; the same 160 the script takes of every bank). The binary built
+from the commit that carries the change (`27a6ad1`), without the option, the clock out, each
+tissue started from nothing and taught the same, as in 23.45. Three arrangements, one at a
+time: the whole tissue, the tissue without the small cell with its adapter, the tissue
+without the cell on the NPU.
+
+**What is predicted, and what refutes it.**
+
+1. **The whole tissue is not below the tissue without the small cell**: the arrangement
+   without it is not above the whole tissue at p < 0.05 by the sign test on the tasks where
+   they differ. If it is, the change did not mend point 10 for that cell and the work goes
+   on there.
+2. **In the whole tissue, after the run, the second general cell is counted as having kept
+   its answer while the first came over 3 times or fewer** (8 and 4 in the two whole runs of
+   23.53). More, and the comings-over that mislead do not come from where 23.53 says.
+3. Reported, not predicted: the same two things for the cell on the NPU; right answers of
+   each arrangement; how the three differ by family.
+
+**What a pass would not show.** That adding either cell improves the tissue. Anything of a
+tissue asked without a reference. One run an arrangement: two whole runs of one bank
+differed on 13 tasks in 23.53, and nothing smaller than that is read here.
