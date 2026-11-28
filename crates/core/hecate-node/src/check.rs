@@ -300,6 +300,26 @@ async fn seed(base: &str) -> Line {
 
 /// The model `up` would serve with these options, and how.
 fn model(args: &[String], accelerator: up::Accelerator, free_ram_gib: f64) -> Vec<Line> {
+    placed(args, accelerator, free_ram_gib).0
+}
+
+/// [`model`], and where the model would be put and what it would be given there, in GiB.
+fn placed(
+    args: &[String],
+    accelerator: up::Accelerator,
+    free_ram_gib: f64,
+) -> (Vec<Line>, Option<(up::Placement, f64)>) {
+    let mut given = None;
+    let lines = placed_into(args, accelerator, free_ram_gib, &mut given);
+    (lines, given)
+}
+
+fn placed_into(
+    args: &[String],
+    accelerator: up::Accelerator,
+    free_ram_gib: f64,
+    given: &mut Option<(up::Placement, f64)>,
+) -> Vec<Line> {
     let share = crate::value(args, "--memory-share")
         .and_then(|raw| raw.parse::<f64>().ok())
         .filter(|share| *share > 0.0 && *share <= 1.0)
@@ -399,6 +419,18 @@ fn model(args: &[String], accelerator: up::Accelerator, free_ram_gib: f64) -> Ve
                     up::required_gib_with(model, with)
                 ),
             ));
+            let draft = up::draft_of(
+                args,
+                model,
+                with,
+                placement,
+                accelerator,
+                free_ram_gib,
+                share,
+            )
+            .ok()
+            .flatten();
+            *given = Some((placement, up::given_gib(model, with, draft.as_deref())));
             if placement == up::Placement::Cpu && accelerator != up::Accelerator::None {
                 lines.push(Line::note(
                     "model",
@@ -407,6 +439,102 @@ fn model(args: &[String], accelerator: up::Accelerator, free_ram_gib: f64) -> Ve
             }
         }
     }
+    lines
+}
+
+/// Where each cell of a file of cells would be put, one after another, before any is started.
+///
+/// # Why it exists
+///
+/// `up --cells` starts the cells in turn, and each asks what is free when its turn comes. A
+/// fault in that count put six models on a card that holds two, and it was found by a run
+/// that took 2.7 times as long, not by anything that looked at the start (report, 23.55).
+/// This says the whole placement without loading a model: each cell is placed by the rules
+/// of `up` on what the cells before it leave, on the accelerator and in the system memory.
+#[must_use]
+pub fn cells_report(args: &[String], path: &str) -> Vec<Line> {
+    let file = match std::fs::read_to_string(path)
+        .map_err(|error| error.to_string())
+        .and_then(|text| {
+            serde_json::from_str::<up::CellsFile>(&text).map_err(|error| error.to_string())
+        }) {
+        Ok(file) => file,
+        Err(reason) => return vec![Line::fail("cells", format!("{path}: {reason}"))],
+    };
+    let mut common: Vec<String> = Vec::new();
+    let mut rest = args.iter();
+    while let Some(arg) = rest.next() {
+        if arg == "--cells" {
+            rest.next();
+            continue;
+        }
+        common.push(arg.clone());
+    }
+    let hardware = mesh_profiler::detect();
+    let left_there = |given: f64| {
+        up::accelerator_once_given(&common, given).unwrap_or_else(|_| up::accelerator())
+    };
+    let mut given_there = 0.0;
+    let mut accelerator = left_there(given_there);
+    let mut free_ram_gib = hardware.ram_available_gb;
+    let mut lines = vec![Line::note(
+        "machine",
+        format!(
+            "{:.1} GiB of memory free, accelerator: {}",
+            free_ram_gib,
+            match accelerator {
+                up::Accelerator::Dedicated(free) => format!("its own memory, {free:.1} GiB free"),
+                up::Accelerator::Shared => "shares the system memory".to_owned(),
+                up::Accelerator::None => "none found".to_owned(),
+            }
+        ),
+    )];
+    let mut on_the_accelerator = 0_usize;
+    for (index, cell) in file.cells.iter().enumerate() {
+        let arguments = up::cell_arguments(index, cell, &common);
+        if let Some(kind) = crate::value(&arguments, "--cell") {
+            lines.push(Line::note(
+                &cell.name,
+                format!("a cell of kind {kind}: its engine places it, not this check"),
+            ));
+            continue;
+        }
+        let (found, given) = placed(&arguments, accelerator, free_ram_gib);
+        for line in found
+            .into_iter()
+            .filter(|line| line.what == "model" || line.ok == Some(false))
+        {
+            lines.push(Line {
+                what: cell.name.clone(),
+                ..line
+            });
+        }
+        match (given, accelerator) {
+            (Some((up::Placement::Gpu, gib)), up::Accelerator::Dedicated(_)) => {
+                given_there += gib;
+                accelerator = left_there(given_there);
+                on_the_accelerator += 1;
+            }
+            (Some((up::Placement::Gpu, gib)), _) => {
+                free_ram_gib = (free_ram_gib - gib).max(0.0);
+                on_the_accelerator += 1;
+            }
+            (Some((up::Placement::Cpu, gib)), _) => {
+                free_ram_gib = (free_ram_gib - gib).max(0.0);
+            }
+            (None, _) => {}
+        }
+    }
+    lines.push(Line::note(
+        "left",
+        format!(
+            "{on_the_accelerator} cell(s) on the accelerator{}; {free_ram_gib:.1} GiB of memory left",
+            match accelerator {
+                up::Accelerator::Dedicated(free) => format!(", {free:.1} GiB left there"),
+                _ => String::new(),
+            }
+        ),
+    ));
     lines
 }
 
@@ -489,6 +617,17 @@ pub async fn check(args: &[String]) -> crate::CliResult {
         .map(str::to_owned)
         .or_else(|| std::env::var("HECATE_TOKEN").ok());
     let _ = par::configurar(par::ClienteDePares::default().con_token(token));
+    if let Some(path) = crate::value(args, "--cells") {
+        let lines = cells_report(args, path);
+        for line in &lines {
+            println!("{}", line.render());
+        }
+        if failed(&lines) {
+            return Err("a cell of this file would not start: see the lines marked FAIL".into());
+        }
+        println!("\n`hecate-node up` with the same options starts these cells");
+        return Ok(());
+    }
     let lines = report(args).await;
     for line in &lines {
         println!("{}", line.render());

@@ -9,6 +9,13 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Added
+
+- `hecate-node check --cells <file>` says where each cell of a file of cells would be put
+  before any is started: on the accelerator or the processor, with how many answers at
+  once, each placed on what the cells before it are given, and what is left (report,
+  23.59).
+
 ### Fixed
 
 - Where the tissue chooses between answers, a cell nobody has checked no longer weighs a

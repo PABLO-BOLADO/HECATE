@@ -1,0 +1,10089 @@
+{
+ "_generated_by": "python scripts/measure-coverage.py",
+ "bank": "bank-verifiable-test-29.json",
+ "seed": 20261129,
+ "tasks": 160,
+ "taught": {
+  "text": 80,
+  "learnt": 12,
+  "picture": 18
+ },
+ "seconds": 1578.2,
+ "cells_of_the_tissue": [
+  "llama-3.2-3b-instruct",
+  "qwen2.5-3b-instruct",
+  "qwen2.5-coder-1.5b-instruct",
+  "granite-3.0-3b-a800m-instruct",
+  "qwen2-vl-2b-instruct",
+  "qwen2.5-0.5b-instruct",
+  "phi-3.5-mini-instruct-int4-cw-ov",
+  "sam2.1-hiera-tiny",
+  "sonar-200-text-encoder"
+ ],
+ "table": {
+  "hecate": {
+   "reasoning": {
+    "right": 109,
+    "of": 140
+   },
+   "code": {
+    "right": 12,
+    "of": 20
+   }
+  }
+ },
+ "rows": [
+  {
+   "kind": "reasoning",
+   "task": "ari01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute inside the parentheses: (20 + 6) = 26 Step 2: Multiply the result by 8: 26 * 8 = 208 Step 3: Subtract 19 from the result: 208 - 19 = 189 Answer: 189",
+   "seconds": 3.94,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9530461430549622,
+     77,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9414459466934204,
+     64,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "189"
+   ],
+   "looked_again": [],
+   "answers": [
+    "189"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari02",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the sum inside the parentheses: 43 + 25 = 68 Step 2: Multiply the result by 5: 68 * 5 = 340 Step 3: Subtract 3 from the result: 340 - 3 = 337 Answer: 337",
+   "seconds": 4.05,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9483085870742798,
+     77,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9352790713310242,
+     64,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "337"
+   ],
+   "looked_again": [],
+   "answers": [
+    "337"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari03",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the expression inside the parentheses first: (6 - 21) = -15. Step 2: Multiply the result by 8: -15 * 8 = -120. Step 3: Subtract this result from 22: 22 - (-120) = 22 + 120 = 142. Answer: 142",
+   "seconds": 4.6,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9221104979515076,
+     90,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9128262996673584,
+     109,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "142"
+   ],
+   "looked_again": [],
+   "answers": [
+    "142"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari04",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 21 * 10 21 * 10 = 210 Step 2: Compute 32 * 4 32 * 4 = 128 Step 3: Add the results from Step 1 and Step 2 210 + 128 = 338 Answer: 338",
+   "seconds": 4.24,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9811548590660095,
+     85,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.925406813621521,
+     72,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "338"
+   ],
+   "looked_again": [],
+   "answers": [
+    "338"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari05",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the sum inside the parentheses: 9 + 17 = 26 Step 2: Multiply the result by 9: 26 * 9 = 234 Step 3: Subtract 25 from the product: 234 - 25 = 209 Answer: 209",
+   "seconds": 4.28,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9428334832191467,
+     78,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9221339225769043,
+     69,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "209"
+   ],
+   "looked_again": [],
+   "answers": [
+    "209"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute inside the parentheses: (36 + 39) = 75 Step 2: Multiply the result by 4: 75 * 4 = 300 Step 3: Subtract 40 from the result: 300 - 40 = 260 Answer: 260",
+   "seconds": 3.85,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9436242580413818,
+     78,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9481667876243591,
+     62,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "260"
+   ],
+   "looked_again": [],
+   "answers": [
+    "260"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari07",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 110 / 5 110 / 5 = 22 Step 2: Add 17 to the result from Step 1 22 + 17 = 39 Step 3: Subtract 7 from the result from Step 2 39 - 7 = 32 Answer: 32",
+   "seconds": 4.21,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9624716639518738,
+     82,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9501889944076538,
+     68,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "32"
+   ],
+   "looked_again": [],
+   "answers": [
+    "32"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the numbers inside the first set of parentheses: (33 + 11) = 44 Step 2: Compute the numbers inside the second set of parentheses: (2 + 2) = 4 Step 3: Multiply the results from Step 1 and Step 2: 44 * 4 = 176 Answer: 176",
+   "seconds": 4.54,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9247763156890869,
+     86,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9334349036216736,
+     61,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "176"
+   ],
+   "looked_again": [],
+   "answers": [
+    "176"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 4 * 10 4 * 10 = 40 Step 2: Compute 41 * 7 41 * 7 = 287 Step 3: Add the results from Step 1 and Step 2 40 + 287 = 327 Answer: 327",
+   "seconds": 4.13,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9823293685913086,
+     81,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9259085655212402,
+     72,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "327"
+   ],
+   "looked_again": [],
+   "answers": [
+    "327"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari10",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the sum inside the parentheses: 31 + 25 = 56 Step 2: Multiply the result by 5: 56 * 5 = 280 Step 3: Subtract 13 from the product: 280 - 13 = 267 Answer: 267",
+   "seconds": 4.2,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9401713609695435,
+     79,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9267553687095642,
+     68,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "267"
+   ],
+   "looked_again": [],
+   "answers": [
+    "267"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari11",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 37 * 8 37 * 8 = 296 Step 2: Compute 16 * 6 16 * 6 = 96 Step 3: Add the results from Step 1 and Step 2 296 + 96 = 392 Answer: 392",
+   "seconds": 4.25,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9778077602386475,
+     81,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9221927523612976,
+     72,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "392"
+   ],
+   "looked_again": [],
+   "answers": [
+    "392"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari12",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the sum inside the parentheses: 14 + 20 = 34 Step 2: Multiply the result by 8: 34 * 8 = 272 Step 3: Subtract 21 from the product: 272 - 21 = 251 Answer: 251",
+   "seconds": 4.18,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9439442753791809,
+     79,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9424046874046326,
+     64,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "251"
+   ],
+   "looked_again": [],
+   "answers": [
+    "251"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari13",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the first part of the expression (43 + 25). 43 + 25 = 68 Step 2: Compute the second part of the expression (4 + 2). 4 + 2 = 6 Step 3: Multiply the results from Step 1 and Step 2. 68 * 6 = 408 Answer: 408",
+   "seconds": 4.56,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9273277521133423,
+     89,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9296814203262329,
+     61,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "408"
+   ],
+   "looked_again": [],
+   "answers": [
+    "408"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari14",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the sum inside the parentheses: 9 + 34 = 43 Step 2: Multiply the result by 6: 43 * 6 = 258 Step 3: Subtract 4 from the product: 258 - 4 = 254 Answer: 254",
+   "seconds": 4.18,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9468229413032532,
+     76,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9314956665039062,
+     68,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "254"
+   ],
+   "looked_again": [],
+   "answers": [
+    "254"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari15",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute inside the parentheses: (33 + 19) = 52 Step 2: Multiply the result by 5: 52 * 5 = 260 Step 3: Subtract 26: 260 - 26 = 234 Answer: 234",
+   "seconds": 3.78,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.941673994064331,
+     75,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.928931713104248,
+     68,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "234"
+   ],
+   "looked_again": [],
+   "answers": [
+    "234"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari16",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 45 * 6 45 * 6 = 270 Step 2: Compute 32 * 7 32 * 7 = 224 Step 3: Add the results from Step 1 and Step 2 270 + 224 = 494 Answer: 494",
+   "seconds": 4.18,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9783056378364563,
+     83,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.910699188709259,
+     70,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "494"
+   ],
+   "looked_again": [],
+   "answers": [
+    "494"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute the numbers inside the first set of parentheses: 15 + 46 = 61 Step 2: Compute the numbers inside the second set of parentheses: 4 + 7 = 11 Step 3: Multiply the results from Step 1 and Step 2: 61 * 11 = 671 Answer: 671",
+   "seconds": 4.33,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9230496883392334,
+     86,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9279575347900391,
+     61,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "671"
+   ],
+   "looked_again": [],
+   "answers": [
+    "671"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 64 / 8 64 / 8 = 8 Step 2: Add the result to 30 8 + 30 = 38 Step 3: Subtract 33 from the result 38 - 33 = 5 Answer: 5",
+   "seconds": 3.45,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9647164940834045,
+     70,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9504855275154114,
+     68,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "5"
+   ],
+   "looked_again": [],
+   "answers": [
+    "5"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute inside the parentheses: 15 + 42 = 57 Step 2: Multiply the result by 5: 57 * 5 = 285 Step 3: Subtract 8: 285 - 8 = 277 Answer: 277",
+   "seconds": 3.47,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9436622262001038,
+     72,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9341726303100586,
+     68,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "277"
+   ],
+   "looked_again": [],
+   "answers": [
+    "277"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ari20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Compute 44 / 4 44 / 4 = 11 Step 2: Add the result to 26 11 + 26 = 37 Step 3: Subtract 8 from the result 37 - 8 = 29 Answer: 29",
+   "seconds": 3.73,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9629207253456116,
+     72,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9515213370323181,
+     62,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "29"
+   ],
+   "looked_again": [],
+   "answers": [
+    "29"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total cost of 5 notebooks. 5 notebooks * 5 euros each = 25 euros Step 2: Subtract the total cost from the amount Kai paid. 50 euros - 25 euros = 25 euros Answer: 25",
+   "seconds": 3.53,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9173291921615601,
+     60,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8260892629623413,
+     75,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "25"
+   ],
+   "looked_again": [],
+   "answers": [
+    "25"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor02",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "209",
+   "seconds": 10.22,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8842465877532959,
+     109,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8910987377166748,
+     109,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8629117012023926,
+     85,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "241",
+    "209"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     true,
+     "241"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     true,
+     "209"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "209"
+    ]
+   ],
+   "answers": [
+    "241",
+    "209"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor03",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine the amount of water needed to reach 217 litres from the current 52 litres. 217 - 52 = 165 litres Step 2: Calculate the time required to fill 165 litres at a rate of 15 litres per minute. 165 / 15 = 11 minutes Answer: 11",
+   "seconds": 4.78,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.892322301864624,
+     84,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8919289708137512,
+     89,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "11"
+   ],
+   "looked_again": [],
+   "answers": [
+    "11"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor04",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total cost of 5 notebooks. 9 euros per notebook * 5 notebooks = 45 euros Step 2: Subtract the total cost from the amount Ivo paid. 60 euros - 45 euros = 15 euros Answer: 15",
+   "seconds": 3.38,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9053597450256348,
+     62,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8332436680793762,
+     77,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "15"
+   ],
+   "looked_again": [],
+   "answers": [
+    "15"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor05",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine Fay's mother's current age. Fay's mother is 22 years older than Fay, so: Mother's age = Fay's age + 22 Mother's age = 9 + 22 = 31 years old Step 2: Calculate their ages in 9 years. Fay's age in 9 years = Fay's current age + 9 Fay's age in 9 years = 9 + 9 = 18 years old Mother's age",
+   "seconds": 10.0,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9361414909362793,
+     210,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9400079846382141,
+     181,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "58"
+   ],
+   "looked_again": [],
+   "answers": [
+    "58"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Ana's current age is 6 years. Step 2: Ana's mother is 25 years older than Ana, so her current age is 6 + 25 = 31 years. Step 3: In 12 years, Ana will be 6 + 12 = 18 years old. Step 4: In 12 years, Ana's mother will be 31 + 12 = 43 years old. Step 5: The sum of their ages in 12 years will be ",
+   "seconds": 6.19,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9520329833030701,
+     136,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9410327672958374,
+     176,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "61"
+   ],
+   "looked_again": [],
+   "answers": [
+    "61"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor07",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the number of books lent out. 40% of 800 books = 0.40 * 800 = 320 books Step 2: Subtract the lent books from the total to find the number of books remaining. 800 - 320 = 480 books Step 3: Add the 8 books that were returned. 480 + 8 = 488 books Answer: 488",
+   "seconds": 6.17,
+   "served_by": "qwen",
+   "composition": "majority",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8969722986221313,
+     109,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8847094178199768,
+     106,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8840762376785278,
+     87,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "320",
+    "488"
+   ],
+   "looked_again": [],
+   "answers": [
+    "320",
+    "488"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the number of books lent out. 40% of 200 books = 0.40 * 200 = 80 books Step 2: Subtract the returned books from the lent books. 80 books - 5 books = 75 books Step 3: Calculate the number of books remaining in the class. 200 books - 75 books = 125 books Answer: 125",
+   "seconds": 5.44,
+   "served_by": "qwen",
+   "composition": "majority",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8963767886161804,
+     103,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.9180549383163452,
+     101,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8779655694961548,
+     88,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "80",
+    "125"
+   ],
+   "looked_again": [],
+   "answers": [
+    "80",
+    "125"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the number of books lent out. 20% of 400 books = 0.20 * 400 = 80 books lent out. Step 2: Subtract the lent books from the total books. 400 - 80 = 320 books remain in the class. Step 3: Add the returned books to the remaining books. 320 + 8 = 328 books are now in the class. Answer: ",
+   "seconds": 6.03,
+   "served_by": "qwen",
+   "composition": "majority",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8843005299568176,
+     106,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8944454789161682,
+     109,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8691073656082153,
+     88,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "80",
+    "328"
+   ],
+   "looked_again": [],
+   "answers": [
+    "80",
+    "328"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor10",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the distance traveled at 71 km/h for 2 hours. Distance = Speed * Time Distance = 71 km/h * 2 h = 142 km Step 2: Calculate the distance traveled at 43 km/h for 1 hour. Distance = Speed * Time Distance = 43 km/h * 1 h = 43 km Step 3: Add the distances from both parts of the journey. ",
+   "seconds": 6.23,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9310408234596252,
+     126,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9335500597953796,
+     115,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "185"
+   ],
+   "looked_again": [],
+   "answers": [
+    "185"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor11",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine Cruz's mother's current age. Cruz's mother is 21 years older than Cruz, so Cruz's mother is 7 + 21 = 28 years old. Step 2: Calculate Cruz's age in 3 years. Cruz will be 7 + 3 = 10 years old in 3 years. Step 3: Calculate Cruz's mother's age in 3 years. Cruz's mother will be 28 + 3 =",
+   "seconds": 7.13,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9378979802131653,
+     158,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9366746544837952,
+     181,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "41"
+   ],
+   "looked_again": [],
+   "answers": [
+    "41"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor12",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total cost of 4 notebooks. 4 notebooks * 4 euros each = 16 euros Step 2: Subtract the total cost from the amount Eli paid. 30 euros - 16 euros = 14 euros Answer: 14",
+   "seconds": 3.64,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9247010350227356,
+     60,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8251098990440369,
+     72,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "14"
+   ],
+   "looked_again": [],
+   "answers": [
+    "14"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor13",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine the amount of water needed to reach 253 litres from the initial 11 litres. \\[ 253 - 11 = 242 \\text{ litres} \\] Step 2: Calculate the time required to fill 242 litres at a rate of 11 litres per minute. \\[ \\frac{242}{11} = 22 \\text{ minutes} \\] Answer: 22",
+   "seconds": 5.21,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8967180252075195,
+     100,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8847137689590454,
+     89,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "22"
+   ],
+   "looked_again": [],
+   "answers": [
+    "22"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor14",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "284",
+   "seconds": 5.89,
+   "served_by": "qwen",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.7797232866287231,
+     7,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9164572954177856,
+     102,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "295",
+    "284"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "284"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "284"
+    ]
+   ],
+   "answers": [
+    "295",
+    "284"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor15",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the number of books lent out. 20% of 200 books = 0.20 * 200 = 40 books Step 2: Subtract the number of returned books from the number of lent out books. 40 books - 10 books = 30 books Step 3: Subtract the number of returned books from the original number of books. 200 books - 30 boo",
+   "seconds": 3.52,
+   "served_by": "coder",
+   "composition": "unanimous",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.9092491269111633,
+     110,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8716229200363159,
+     84,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "170"
+   ],
+   "looked_again": [],
+   "answers": [
+    "170"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor16",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "414",
+   "seconds": 5.82,
+   "served_by": "qwen",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.6791665554046631,
+     7,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9190458655357361,
+     95,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "465",
+    "414"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "414"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "414"
+    ]
+   ],
+   "answers": [
+    "465",
+    "414"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine the amount of water needed to reach 144 litres from the current 23 litres. 144 - 23 = 121 litres Step 2: Calculate how many minutes it takes to fill 121 litres at a rate of 11 litres per minute. 121 / 11 = 11 minutes Answer: 11",
+   "seconds": 4.36,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8960671424865723,
+     86,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.885077178478241,
+     89,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "11"
+   ],
+   "looked_again": [],
+   "answers": [
+    "11"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total cost of 8 notebooks. 4 euros per notebook * 8 notebooks = 32 euros Step 2: Subtract the total cost from the amount Ben paid. 40 euros - 32 euros = 8 euros Answer: 8",
+   "seconds": 3.25,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9060473442077637,
+     59,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8062553405761719,
+     61,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "8"
+   ],
+   "looked_again": [],
+   "answers": [
+    "8"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the distance traveled at 44 km/h for 5 hours. Distance = Speed * Time Distance = 44 km/h * 5 h = 220 km Step 2: Calculate the distance traveled at 67 km/h for 3 hours. Distance = Speed * Time Distance = 67 km/h * 3 h = 201 km Step 3: Add the distances from both parts of the journey",
+   "seconds": 5.75,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9340207576751709,
+     128,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9151075482368469,
+     95,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "421"
+   ],
+   "looked_again": [],
+   "answers": [
+    "421"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "wor20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine the amount of water needed to reach 123 litres from the current 27 litres. 123 - 27 = 96 litres Step 2: Calculate the time required to fill 96 litres at a rate of 6 litres per minute. 96 ÷ 6 = 16 minutes Answer: 16",
+   "seconds": 4.34,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8965849876403809,
+     80,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8868663311004639,
+     89,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "16"
+   ],
+   "looked_again": [],
+   "answers": [
+    "16"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence: 37, 42, 38, 43, 39, 44, let's observe the pattern: 1. The first number is 37. 2. The second number is 42, which is 37 + 5. 3. The third number is 38, which is 42 - 4. 4. The fourth number is 43, which is 38 + 5. 5. The fifth number is 39, which is 43 - 4. 6. ",
+   "seconds": 9.17,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9005106687545776,
+     176,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8164617419242859,
+     236,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "40"
+   ],
+   "looked_again": [],
+   "answers": [
+    "40"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq02",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 23, 35, 33, 45, 43, 55, let's analyze the pattern: 1. The first number is 23. 2. The second number is 35, which is 23 + 12. 3. The third number is 33, which is 35 - 2. 4. The fourth number is 45, which is 33 + 12. 5. The fifth number is 43, which is 45 - 2. 6.",
+   "seconds": 13.83,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8916143774986267,
+     179,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8585368394851685,
+     100,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "67",
+    "53"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "67"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "63"
+    ]
+   ],
+   "answers": [
+    "67",
+    "53"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq03",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence 10, 24, 38, 52, 66, let's look at the differences between consecutive terms: - 24 - 10 = 14 - 38 - 24 = 14 - 52 - 38 = 14 - 66 - 52 = 14 The difference between each consecutive term is consistently 14. To find the next term, add 14 to the last term in the sequ",
+   "seconds": 7.2,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8916699886322021,
+     140,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8547053337097168,
+     100,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "80"
+   ],
+   "looked_again": [],
+   "answers": [
+    "80"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq04",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence 6, 21, 36, 51, 66, let's identify the pattern: 1. The difference between the first and second number is 21 - 6 = 15. 2. The difference between the second and third number is 36 - 21 = 15. 3. The difference between the third and fourth number is 51 - 36 = 15. 4",
+   "seconds": 9.05,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8838592767715454,
+     173,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.881904125213623,
+     94,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "81"
+   ],
+   "looked_again": [],
+   "answers": [
+    "81"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq05",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence, let's examine the differences between consecutive numbers: - 45 - 37 = 8 - 44 - 45 = -1 - 52 - 44 = 8 - 51 - 52 = -1 - 59 - 51 = 8 The pattern alternates between adding 8 and subtracting 1. Following this pattern, after subtracting 1 from 59, we should add 8 ",
+   "seconds": 6.83,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8734341263771057,
+     122,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8514112234115601,
+     105,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "67"
+   ],
+   "looked_again": [],
+   "answers": [
+    "67"
+   ],
+   "computed": null,
+   "ends_right": [
+    false
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence, let's look at the differences between consecutive numbers: - 33 - 21 = 12 - 30 - 33 = -3 - 42 - 30 = 12 - 39 - 42 = -3 - 51 - 39 = 12 The pattern of differences is alternating between +12 and -3. Following this pattern, the next difference should be -3. Addin",
+   "seconds": 7.25,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8706101775169373,
+     137,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.89481520652771,
+     126,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "48"
+   ],
+   "looked_again": [],
+   "answers": [
+    "48"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq07",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence, let's look at the differences between consecutive numbers: - 46 - 35 = 11 - 42 - 46 = -4 - 53 - 42 = 11 - 49 - 53 = -4 - 60 - 49 = 11 The pattern alternates between adding 11 and subtracting 4. Following this pattern, after subtracting 4, the next step should",
+   "seconds": 17.06,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8824097514152527,
+     123,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8985453844070435,
+     124,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "61",
+    "56"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "66"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "2 to 53: +11\n- 53 to 49: -4\n- 49 to 60: +11\n\nFollowing the alternating pattern of +11 and -4, after the last -4, the next operation should be +11.\n\n60 + 11 = 57"
+    ]
+   ],
+   "answers": [
+    "61",
+    "56"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence, let's look at the differences between consecutive numbers: - 41 - 31 = 10 - 38 - 41 = -3 - 48 - 38 = 10 - 45 - 48 = -3 - 55 - 45 = 10 The differences alternate between +10 and -3. Following this pattern, the next difference should be -3. Adding -3 to the last",
+   "seconds": 6.77,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8923248648643494,
+     135,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8804155588150024,
+     95,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "52"
+   ],
+   "looked_again": [],
+   "answers": [
+    "52"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "49",
+   "seconds": 15.82,
+   "served_by": "qwen",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9018887281417847,
+     142,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8940581679344177,
+     144,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "54",
+    "49"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "49"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "49"
+    ]
+   ],
+   "answers": [
+    "54",
+    "49"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq10",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the pattern in the sequence. The sequence is: 5, 16, 27, 38, 49. Step 2: Calculate the difference between consecutive numbers: - 16 - 5 = 11 - 27 - 16 = 11 - 38 - 27 = 11 - 49 - 38 = 11 Step 3: Notice that each number increases by 11 from the previous number. Step 4: Add 11 to the l",
+   "seconds": 9.26,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9151161909103394,
+     154,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8429697155952454,
+     93,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "60"
+   ],
+   "looked_again": [],
+   "answers": [
+    "60"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq11",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 12, 24, 20, 32, 28, 40, let's analyze the pattern: 1. The first number is 12. 2. The second number is 24, which is 12 + 12. 3. The third number is 20, which is 24 - 4. 4. The fourth number is 32, which is 20 + 12. 5. The fifth number is 28, which is 32 - 4. 6.",
+   "seconds": 14.61,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8921529054641724,
+     175,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8318448066711426,
+     113,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "52",
+    "80"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "36"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "56"
+    ]
+   ],
+   "answers": [
+    "52",
+    "80"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    true,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq12",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence 12, 20, 16, 24, 20, 28, let's analyze the pattern: 1. The difference between the first and second terms is 20 - 12 = 8. 2. The difference between the second and third terms is 16 - 20 = -4. 3. The difference between the third and fourth terms is 24 - 16 = 8. 4",
+   "seconds": 16.35,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8866012096405029,
+     208,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8855955600738525,
+     144,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "36",
+    "16"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "24"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "32"
+    ]
+   ],
+   "answers": [
+    "36",
+    "16"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    true,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq13",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence 22, 27, 32, 37, 42, let's observe the pattern: 1. The difference between the first and second number is 27 - 22 = 5. 2. The difference between the second and third number is 32 - 27 = 5. 3. The difference between the third and fourth number is 37 - 32 = 5. 4. ",
+   "seconds": 8.65,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8956316709518433,
+     164,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8799845576286316,
+     91,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "47"
+   ],
+   "looked_again": [],
+   "answers": [
+    "47"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq14",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To find the next number in the sequence, let's look at the differences between consecutive numbers: - 46 - 36 = 10 - 43 - 46 = -3 - 53 - 43 = 10 - 50 - 53 = -3 - 60 - 50 = 10 The pattern alternates between adding 10 and subtracting 3. Following this pattern, after subtracting 3 from 60, we should ad",
+   "seconds": 16.75,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8956468105316162,
+     149,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.87912517786026,
+     118,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "67",
+    "57"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "57"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "70"
+    ]
+   ],
+   "answers": [
+    "67",
+    "57"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    true,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq15",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To solve this sequence, let's look at the pattern: 1. The sequence alternates between increasing and decreasing: - 35 to 46 (increase by 11) - 46 to 45 (decrease by 1) - 45 to 56 (increase by 11) - 56 to 55 (decrease by 1) - 55 to 66 (increase by 11) 2. Following this pattern, the next step should b",
+   "seconds": 8.87,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8383567929267883,
+     164,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8789122104644775,
+     126,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "65"
+   ],
+   "looked_again": [],
+   "answers": [
+    "65"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq16",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Analyze the sequence: 12, 24, 36, 48, 60. Step 2: Identify the pattern: Each number is 12 more than the previous number. Step 3: Apply the pattern to find the next number: 60 + 12 = 72. Answer: 72",
+   "seconds": 4.47,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9063664078712463,
+     80,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8878493309020996,
+     91,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "72"
+   ],
+   "looked_again": [],
+   "answers": [
+    "72"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence 18, 26, 22, 30, 26, 34, let's analyze the pattern: 1. The first number is 18. 2. The second number is 26, which is 8 more than 18. 3. The third number is 22, which is 4 less than 26. 4. The fourth number is 30, which is 8 more than 22. 5. The fifth number is 2",
+   "seconds": 10.26,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8966569900512695,
+     197,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8910008072853088,
+     144,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "30"
+   ],
+   "looked_again": [],
+   "answers": [
+    "30"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence, let's look at the pattern: 1. The sequence starts with 21, 33, 29, 41, 37, 49. 2. Observing the differences between consecutive numbers: - 33 - 21 = 12 - 29 - 33 = -4 - 41 - 29 = 12 - 37 - 41 = -4 - 49 - 37 = 12 3. The pattern of differences is alternating be",
+   "seconds": 18.06,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8563463687896729,
+     187,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8607932329177856,
+     100,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "45",
+    "61"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "57"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "45"
+    ]
+   ],
+   "answers": [
+    "45",
+    "61"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the next number in the sequence 10, 27, 44, 61, 78, let's look at the differences between consecutive terms: - 27 - 10 = 17 - 44 - 27 = 17 - 61 - 44 = 17 - 78 - 61 = 17 The differences between consecutive terms are all 17. Following this pattern, the next difference should also be 17. So, to",
+   "seconds": 6.28,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8770382404327393,
+     146,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8821449875831604,
+     94,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "95"
+   ],
+   "looked_again": [],
+   "answers": [
+    "95"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "seq20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Analyze the sequence: 15, 26, 25, 36, 35, 46. Step 2: Identify the pattern: The sequence alternates between subtracting 1 and adding 11. Step 3: Apply the pattern: - From 15 to 26: +11 - From 26 to 25: -1 - From 25 to 36: +11 - From 36 to 35: -1 - From 35 to 46: +11 Step 4: Apply the next st",
+   "seconds": 15.21,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9005083441734314,
+     173,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8700302839279175,
+     99,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "45",
+    "57"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "57"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "45"
+    ]
+   ],
+   "answers": [
+    "45",
+    "57"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "num01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the numbers we're working with, which are 6 and 11. Step 2: Determine if these numbers are co-prime (i.e., if they have no common factors other than 1). Since 6 and 11 have no common factors other than 1, they are co-prime. Step 3: For co-prime numbers, the least common multiple (LC",
+   "seconds": 28.78,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8378586769104004,
+     122,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9885462522506714,
+     512,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "66",
+    ", 774, 780, 786, 792, 798, 804, 810, 816, 822, 828, 834, 840, 846, 852, 858, 864, 870, 876, 882, 888, 894, 900, 906, 912, 918, 924, 930, 936, 942, 948, 954, 960"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "2. List the"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     true,
+     "66"
+    ]
+   ],
+   "answers": [
+    "66",
+    "1. List the multiples of 6: 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96, 102, 108, 114, 120, 126, 132, 138, 144, 150, 156, 162, 168, 174, 180,"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "num02",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Identify the numbers between 23 and 49. The numbers are: 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49. Step 2: Check each number for primality. - 23: Prime (only divisible by 1 and 23) - 24: Not prime (divisible by 1, 2, 3, 4, 6, ",
+   "seconds": 36.02,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9748055934906006,
+     512,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9515846967697144,
+     512,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "- 36: Not prime (divisible by 1, 2, 3, 4, 6, 9, 12, 18, 36)",
+    "48 is not a prime number (it's divisible by"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "6"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "42 is not a prime number (it's divisible by 1, 2, 3, 6, 7, 14, 21, 42"
+    ]
+   ],
+   "answers": [
+    "- 36: Not prime (divisible by 1, 2, 3, 4, 6, 9, 12, 18, 36)",
+    "48 is not a prime number (it's divisible by"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "num03",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the two numbers, 35 and 20. Step 2: Find the divisors of each number. - Divisors of 35: 1, 5, 7, 35 - Divisors of 20: 1, 2, 4, 5, 10, 20 Step 3: Identify the common divisors. - Common divisors: 1, 5 Step 4: The greatest common divisor is the largest number in the list of common divi",
+   "seconds": 6.2,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9037104249000549,
+     132,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9525160789489746,
+     100,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "5"
+   ],
+   "looked_again": [],
+   "answers": [
+    "5"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num04",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the greatest common divisor (GCD) of 78 and 90, we can use the Euclidean algorithm, which involves repeated division and taking remainders. 1. Divide 90 by 78 and find the remainder: \\[ 90 = 78 \\times 1 + 12 \\] The remainder is 12. 2. Next, divide 78 by the remainder from the previous step, ",
+   "seconds": 10.46,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8991826772689819,
+     205,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.922584056854248,
+     153,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "6"
+   ],
+   "looked_again": [],
+   "answers": [
+    "6"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num05",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "198",
+   "seconds": 36.14,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8270326256752014,
+     157,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9840648770332336,
+     512,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "198",
+    "266, 1277, 1288, 1299, 1310, 1321, 1332, 1343, 1354, 1365, 1376, 1387, 1398, 1409, 1410, 1421, 1432, 1443, 1454, 1465, 1476, 1487, 1498, 1509, 1510, 1521, 1532,"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "198"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     true,
+     "198"
+    ]
+   ],
+   "answers": [
+    "198",
+    "1. List the multiples of 11: 11, 22, 33, 44, 55, 66, 77, 88, 99, 110, 121, 132, 143, 154, 165, 176, 187, 198, 209, 220, 231, 242, 253, 264, 275, 286, 297, 308, "
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "num06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the numbers between 59 and 86. The numbers are: 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86. Step 2: Check each number for primality. - 59: Prime (divisible only by 1 and 59) - 60: Not prime (divisible by 2, 3, 4, 5,",
+   "seconds": 41.43,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9710413813591003,
+     512,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9447937607765198,
+     512,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "- 7",
+    "- 78 is not a prime number (divisible by"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     true,
+     "7"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "- 78: Not prime (divisible by 2,"
+    ]
+   ],
+   "answers": [
+    "- 7",
+    "- 78 is not a prime number (divisible by"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    true,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "num07",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "364 divided by 16 gives a quotient of 23 and a remainder of 12. Answer: 12",
+   "seconds": 3.34,
+   "served_by": "granite",
+   "composition": "unanimous",
+   "niche": "math",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "granite",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0.9070759415626526,
+     32,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8545218110084534,
+     44,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "12"
+   ],
+   "looked_again": [],
+   "answers": [
+    "12"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the numbers we're working with, which are 10 and 7. Step 2: Determine if these numbers are co-prime (they have no common factors other than 1). Since 10 and 7 are not co-prime (they both have 1 as a common factor), we can proceed. Step 3: Calculate the least common multiple (LCM) us",
+   "seconds": 11.6,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8446448445320129,
+     200,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9370658993721008,
+     124,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "70"
+   ],
+   "looked_again": [],
+   "answers": [
+    "70"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the two numbers, 96 and 156. Step 2: Find the prime factors of each number. - Prime factors of 96: 2 x 2 x 2 x 2 x 2 x 3 - Prime factors of 156: 2 x 2 x 3 x 13 Step 3: Identify the common factors. - Common factors: 2 x 2 x 3 Step 4: Multiply these common factors together to find the",
+   "seconds": 7.83,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8934289216995239,
+     138,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9082943797111511,
+     123,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "12"
+   ],
+   "looked_again": [],
+   "answers": [
+    "12"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num10",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Break down 341 into its digits: 3, 4, 1. Step 2: Calculate the alternating sum of these digits: (3 - 4 + 1). Step 3: Perform the calculation: (3 - 4 + 1) = 0. Step 4: The remainder when 341 is divided by 11 is the same as the remainder when 0 is divided by 11, which is 0. Answer: 0",
+   "seconds": 7.36,
+   "served_by": "qwen",
+   "composition": "majority",
+   "niche": "math",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "granite",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0.8790955543518066,
+     30,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8792946338653564,
+     108,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8235240578651428,
+     42,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "1",
+    "0"
+   ],
+   "looked_again": [],
+   "answers": [
+    "1",
+    "0"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num11",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Add the digits of 432. 4 + 3 + 2 = 9 Step 2: Since the sum of the digits (9) is divisible by 9, the number 432 is also divisible by 9. Answer: 0",
+   "seconds": 6.22,
+   "served_by": "qwen",
+   "composition": "majority",
+   "niche": "math",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "granite",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0.9171087741851807,
+     29,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8801729083061218,
+     61,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8289640545845032,
+     122,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "4",
+    "0"
+   ],
+   "looked_again": [],
+   "answers": [
+    "4",
+    "0"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num12",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the digits in the number 590924. The digits are 5, 9, 0, 9, 2, and 4. Step 2: Add these digits together: 5 + 9 + 0 + 9 + 2 + 4. Step 3: Perform the addition: 5 + 9 = 14, 14 + 0 = 14, 14 + 9 = 23, 23 + 2 = 25, 25 + 4 = 29. Step 4: The sum of the digits is 29. Answer: 29",
+   "seconds": 8.07,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9416049718856812,
+     149,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.913561224937439,
+     125,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "29"
+   ],
+   "looked_again": [],
+   "answers": [
+    "29"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num13",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the numbers, which are 36 and 84. Step 2: Find the divisors of each number. - Divisors of 36: 1, 2, 3, 4, 6, 9, 12, 18, 36 - Divisors of 84: 1, 2, 3, 4, 6, 7, 12, 14, 21, 28, 42, 84 Step 3: Identify the common divisors. - Common divisors: 1, 2, 3, 4, 6, 12 Step 4: The greatest commo",
+   "seconds": 9.0,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9272049069404602,
+     187,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9544634222984314,
+     171,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "12"
+   ],
+   "looked_again": [],
+   "answers": [
+    "12"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num14",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "358 divided by 8 gives a quotient of 44 and a remainder of 6. Answer: 6",
+   "seconds": 3.01,
+   "served_by": "granite",
+   "composition": "unanimous",
+   "niche": "math",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "granite",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0.9386177062988281,
+     29,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8092640042304993,
+     65,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "6"
+   ],
+   "looked_again": [],
+   "answers": [
+    "6"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num15",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "15",
+   "seconds": 20.31,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.905249297618866,
+     72,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9485415816307068,
+     512,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "15",
+    "270, 285, 300, ... 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, ... 15, 30, 45, 60, 75, 90, 105, 120, 135, 150,"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "15"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     true,
+     "15"
+    ]
+   ],
+   "answers": [
+    "15",
+    "3. Identify the smallest number that appears in both lists: 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, ... 15"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "num16",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the digits in the number 628636. The digits are 6, 2, 8, 6, 3, and 6. Step 2: Add these digits together: 6 + 2 + 8 + 6 + 3 + 6. Step 3: Perform the addition: 6 + 2 = 8, 8 + 8 = 16, 16 + 6 = 22, 22 + 3 = 25, 25 + 6 = 31. Step 4: The sum of the digits is 31. Answer: 31",
+   "seconds": 8.24,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9451249241828918,
+     147,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9123029708862305,
+     101,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "31"
+   ],
+   "looked_again": [],
+   "answers": [
+    "31"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the two numbers, 30 and 26. Step 2: Find the divisors of each number. - Divisors of 30: 1, 2, 3, 5, 6, 10, 15, 30 - Divisors of 26: 1, 2, 13, 26 Step 3: Identify the common divisors. - Common divisors: 1, 2 Step 4: The greatest common divisor is the largest number in the list of com",
+   "seconds": 6.73,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9081951379776001,
+     132,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9531232118606567,
+     106,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "2"
+   ],
+   "looked_again": [],
+   "answers": [
+    "2"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "744 divided by 7 gives a quotient of 106 and a remainder of 2. Answer: 2",
+   "seconds": 2.6,
+   "served_by": "granite",
+   "composition": "unanimous",
+   "niche": "math",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "granite",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "granite-3.0-3b-a800m-instruct",
+     0.9206065535545349,
+     30,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8407129645347595,
+     62,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "2"
+   ],
+   "looked_again": [],
+   "answers": [
+    "2"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the digits in the number 880246. The digits are 8, 8, 0, 2, 4, and 6. Step 2: Add these digits together: 8 + 8 + 0 + 2 + 4 + 6. Step 3: Perform the addition: 8 + 8 = 16, 16 + 0 = 16, 16 + 2 = 18, 18 + 4 = 22, 22 + 6 = 28. Step 4: The sum of the digits is 28. Answer: 28",
+   "seconds": 8.03,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9439483284950256,
+     149,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9145638942718506,
+     114,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "28"
+   ],
+   "looked_again": [],
+   "answers": [
+    "28"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "num20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the digits in the number 887304. The digits are 8, 8, 7, 3, 0, and 4. Step 2: Add these digits together: 8 + 8 + 7 + 3 + 0 + 4. Step 3: Perform the addition: 8 + 8 = 16, 16 + 7 = 23, 23 + 3 = 26, 26 + 0 = 26, 26 + 4 = 30. Step 4: The sum of the digits is 30. Answer: 30",
+   "seconds": 7.53,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9413206577301025,
+     149,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8936982154846191,
+     126,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "30"
+   ],
+   "looked_again": [],
+   "answers": [
+    "30"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the word to be analyzed. Word: feather Step 2: Count the occurrences of the letter 'f'. - The first letter is 'f'. - The second letter is 'e'. - The third letter is 'a'. - The fourth letter is 'r'. - The fifth letter is 'e'. - The sixth letter is 'a'. - The seventh letter is 'h'. St",
+   "seconds": 6.55,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.851844310760498,
+     113,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8525199294090271,
+     75,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "1"
+   ],
+   "looked_again": [],
+   "answers": [
+    "1"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str02",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "15",
+   "seconds": 7.97,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9494959115982056,
+     86,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9092792868614197,
+     105,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "14",
+    "15"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "15"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "15"
+    ]
+   ],
+   "answers": [
+    "14",
+    "15"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "str03",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'library'. - 'l' = 1 - 'i' = 1 - 'b' = 1 - 'u' = 1 - 'r' = 1 - 'i' = 1 - 'a' = 1 Total for 'library' = 7 letters Step 2: Count the letters in 'trumpet'. - 't' = 1 - 'r' = 1 - 'u' = 1 - 'm' = 1 - 'p' = 1 - 'e' = 1 - 't' = 1 Total for 'trumpet' = 7 letters Step 3: Add the ",
+   "seconds": 9.56,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9425868391990662,
+     208,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9318916201591492,
+     184,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "14"
+   ],
+   "looked_again": [],
+   "answers": [
+    "14"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str04",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the word in question, which is \"pencil\". Step 2: Count the number of times the letter 'e' appears in the word. - In \"pencil\", the letter 'e' appears once. Answer: 1",
+   "seconds": 3.54,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8311870098114014,
+     54,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8584896922111511,
+     83,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "1"
+   ],
+   "looked_again": [],
+   "answers": [
+    "1"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str05",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "2",
+   "seconds": 6.61,
+   "served_by": "qwen",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.7774709463119507,
+     51,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9111990332603455,
+     59,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "3",
+    "2"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "2"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "2"
+    ]
+   ],
+   "answers": [
+    "3",
+    "2"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "str06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'penguin'. - 'penguin' has 7 letters. Step 2: Count the letters in 'saddle'. - 'saddle' has 6 letters. Step 3: Add the number of letters from both words. - 7 (from 'penguin') + 6 (from 'saddle') = 13. Answer: 13",
+   "seconds": 4.56,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9440953135490417,
+     86,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9143022894859314,
+     171,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "13"
+   ],
+   "looked_again": [],
+   "answers": [
+    "13"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str07",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the word to be analyzed - 'dolphin'. Step 2: Count the occurrences of the letter 'i' in the word. Step 3: The letter 'i' appears once in the word 'dolphin'. Answer: 1",
+   "seconds": 3.31,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8201810717582703,
+     57,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8606767654418945,
+     85,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "1"
+   ],
+   "looked_again": [],
+   "answers": [
+    "1"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'window'. - 'w', 'i', 'n', 'd', 'o', 'w' = 6 letters. Step 2: Count the letters in 'candle'. - 'c', 'a', 'n', 'd', 'l', 'e' = 6 letters. Step 3: Add the letters from both words. - 6 (from 'window') + 6 (from 'candle') = 12 letters. Answer: 12",
+   "seconds": 5.13,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.933396577835083,
+     111,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9098616242408752,
+     104,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "12"
+   ],
+   "looked_again": [],
+   "answers": [
+    "12"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the word to be analyzed. Word: octopus Step 2: Count the occurrences of the letter 'o'. - The first letter is 'o'. - The fourth letter is 'o'. Step 3: Sum up the occurrences. - There are 2 occurrences of the letter 'o'. Answer: 2",
+   "seconds": 8.51,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8023653626441956,
+     71,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8227106928825378,
+     100,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "2",
+    "3"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "3"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     true,
+     "2"
+    ]
+   ],
+   "answers": [
+    "2",
+    "3"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "str10",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'railway'. - 'railway' has 7 letters. Step 2: Count the letters in 'cabinet'. - 'cabinet' has 7 letters. Step 3: Add the number of letters from both words. - 7 (from 'railway') + 7 (from 'cabinet') = 14. Answer: 14",
+   "seconds": 10.88,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.952699601650238,
+     86,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9054195284843445,
+     109,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "14",
+    "13"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "14"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "13"
+    ]
+   ],
+   "answers": [
+    "14",
+    "13"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    true,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "str11",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'monster'. - 'm', 'o', 'n', 'e', 's', 't', 'o' - Total letters: 7 Step 2: Count the letters in 'dolphin'. - 'd', 'o', 'l', 'p', 'h', 'i', 'n' - Total letters: 7 Step 3: Add the total letters of both words. - 7 (from 'monster') + 7 (from 'dolphin') = 14 Answer: 14",
+   "seconds": 6.26,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9479748606681824,
+     123,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8959720730781555,
+     119,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "14"
+   ],
+   "looked_again": [],
+   "answers": [
+    "14"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str12",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the word in question - \"pencil\". Step 2: Count the occurrences of the letter 'i' in the word. Step 3: In \"pencil\", the letter 'i' appears once. Answer: 1",
+   "seconds": 3.06,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8172116279602051,
+     53,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8605800271034241,
+     83,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "1"
+   ],
+   "looked_again": [],
+   "answers": [
+    "1"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str13",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'yoghurt'. - 'yoghurt' has 7 letters. Step 2: Count the letters in 'saddle'. - 'saddle' has 6 letters. Step 3: Add the number of letters from both words. - 7 (from 'yoghurt') + 6 (from 'saddle') = 13. Answer: 13",
+   "seconds": 7.05,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9463173151016235,
+     89,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9162285327911377,
+     198,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "13"
+   ],
+   "looked_again": [],
+   "answers": [
+    "13"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str14",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'zipper'. - 'z' (1 letter) - 'i' (1 letter) - 'p' (1 letter) - 'p' (1 letter) - 'e' (1 letter) - 'r' (1 letter) Total for 'zipper': 6 letters Step 2: Count the letters in 'dragon'. - 'd' (1 letter) - 'r' (1 letter) - 'a' (1 letter) - 'g' (1 letter) - 'o' (1 letter) - 'n'",
+   "seconds": 12.86,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9413115978240967,
+     189,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9060969352722168,
+     103,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "12"
+   ],
+   "looked_again": [],
+   "answers": [
+    "12"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str15",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the word in question - 'jacket'. Step 2: Count the occurrences of the letter 'e' in the word. Step 3: In 'jacket', the letter 'e' appears once. Answer: 1",
+   "seconds": 6.35,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8406757712364197,
+     53,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8602348566055298,
+     83,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "1"
+   ],
+   "looked_again": [],
+   "answers": [
+    "1"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str16",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Identify the word to be analyzed - 'feather'. Step 2: Count the occurrences of the letter 'e' in the word. - The word 'feather' contains one 'e'. Step 3: Write the final answer. Answer: 1",
+   "seconds": 6.83,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.816651463508606,
+     58,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8595757484436035,
+     81,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "1",
+    "2"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "1"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "2"
+    ]
+   ],
+   "answers": [
+    "1",
+    "2"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "str17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Count the letters in 'pillow'. - 'pillow' has 6 letters. Step 2: Count the letters in 'planet'. - 'planet' has 6 letters. Step 3: Add the number of letters from both words. - 6 (from 'pillow') + 6 (from 'planet') = 12. Answer: 12",
+   "seconds": 4.54,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9546128511428833,
+     83,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9101031422615051,
+     99,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "12"
+   ],
+   "looked_again": [],
+   "answers": [
+    "12"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the word to be analyzed. Word: saddle Step 2: Count the occurrences of the letter 's'. - The first letter is 's'. - The second letter is 'a'. - The third letter is 'd'. - The fourth letter is 'd'. - The fifth letter is 'a'. - The sixth letter is 'l'. - The seventh letter is 'e'. Ste",
+   "seconds": 6.87,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8648967742919922,
+     117,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8374172449111938,
+     75,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "1"
+   ],
+   "looked_again": [],
+   "answers": [
+    "1"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "str19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "3",
+   "seconds": 6.56,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8012595176696777,
+     53,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8786640167236328,
+     66,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "3",
+    "5"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "3"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     true,
+     "3"
+    ]
+   ],
+   "answers": [
+    "3",
+    "5"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "str20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the word to be analyzed - \"airport\". Step 2: Identify the letter to be counted - 'a'. Step 3: Count the occurrences of 'a' in \"airport\". - 'a' appears once in \"airport\". Answer: 1",
+   "seconds": 3.49,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8349072933197021,
+     58,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.878530740737915,
+     81,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "1"
+   ],
+   "looked_again": [],
+   "answers": [
+    "1"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord01",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Arrange the information given in a logical order. - Ben is younger than Jude. - Ben is older than Lena. - Kai is younger than Fay. - Fay is younger than Lena. Step 2: Combine the information to form a sequence. - From \"Ben is younger than Jude\" and \"Ben is older than Lena,\" we get: Jude > Be",
+   "seconds": 7.96,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.7905542850494385,
+     151,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8236343264579773,
+     71,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Jude"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Jude"
+   ],
+   "computed": null,
+   "ends_right": [
+    false
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord02",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Kai",
+   "seconds": 15.99,
+   "served_by": "qwen",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8341429829597473,
+     99,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.7944233417510986,
+     111,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Hana",
+    "Kai"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "Kai"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "Step 33: Jude is shorter than Kai."
+    ]
+   ],
+   "answers": [
+    "Hana",
+    "Kai"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord03",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Ben is slower than Kai. Step 2: Lena is faster than Kai. Step 3: Cruz is faster than Lena. Combining these: - Ben < Kai - Kai > Lena - Lena < Cruz From this, we can deduce: - Ben < Kai < Cruz < Lena Therefore, the second fastest is Cruz. Answer: Cruz",
+   "seconds": 6.46,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.833406388759613,
+     78,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8227089643478394,
+     116,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Cruz",
+    "Kai"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "Kai"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "Lena"
+    ]
+   ],
+   "answers": [
+    "Cruz",
+    "Kai"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord04",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Fay",
+   "seconds": 9.07,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8091340065002441,
+     109,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8179352879524231,
+     90,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Fay",
+    "The second youngest is Kai."
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "Fay"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     true,
+     "Fay"
+    ]
+   ],
+   "answers": [
+    "Fay",
+    "The second youngest is Kai."
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord05",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Lena",
+   "seconds": 13.67,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.791264533996582,
+     145,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.7941378951072693,
+     110,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Jude",
+    "Lena"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "Lena"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "Lena"
+    ]
+   ],
+   "answers": [
+    "Jude",
+    "Lena"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Kai is taller than Ben. Kai > Ben Step 2: Kai is shorter than Cruz. Cruz > Kai Step 3: Hana is shorter than Ben. Ben > Hana Step 4: Hana is taller than Fay. Fay < Hana Combining the information: Cruz > Kai > Ben > Hana > Fay Answer: Cruz",
+   "seconds": 5.39,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.9204695820808411,
+     84,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8276893496513367,
+     139,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Cruz"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Cruz"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord07",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Hana is taller than Ana. Step 2: Gus is shorter than Jude. Step 3: Hana is shorter than Gus. From these statements, we can infer: - Ana is taller than Hana. - Jude is taller than Gus. Combining these: - Jude > Gus > Hana > Ana Answer: Ana",
+   "seconds": 5.75,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8106715679168701,
+     73,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8668615221977234,
+     237,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Ana"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Ana"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord08",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Fay",
+   "seconds": 9.65,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8426645994186401,
+     74,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.7921358346939087,
+     184,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Ben",
+    "The second youngest is Fay."
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "Fay"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "Fay"
+    ]
+   ],
+   "answers": [
+    "Ben",
+    "The second youngest is Fay."
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord09",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Ivo is taller than Cruz. Step 2: Eli is taller than Ivo. Step 3: Lena is shorter than Gus. Step 4: Gus is shorter than Cruz. From these steps, we can deduce: - Cruz is taller than Ivo. - Ivo is taller than Eli. - Cruz is taller than Gus. - Gus is taller than Lena. Combining these, we get: - ",
+   "seconds": 6.59,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8368014693260193,
+     114,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8476091027259827,
+     163,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Cruz"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Cruz"
+   ],
+   "computed": null,
+   "ends_right": [
+    false
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord10",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Eli is taller than Ana. Step 2: Ben is shorter than Jude. Step 3: Ben is taller than Eli. Combining these: - Eli is taller than Ana. - Ben is shorter than Jude. - Ben is taller than Eli. From these, we can infer: - Jude is taller than Ben. - Ben is taller than Eli. - Ana is taller than Eli. ",
+   "seconds": 13.82,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.7968550324440002,
+     110,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8106013536453247,
+     149,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Jude",
+    "Ben"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "Ben"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "Ana"
+    ]
+   ],
+   "answers": [
+    "Jude",
+    "Ben"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord11",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Cruz is faster than Hana. Step 2: Kai is faster than Cruz. Step 3: Jude is slower than Hana. From these statements, we can deduce: - Cruz is faster than Hana. - Cruz is faster than Kai. - Hana is faster than Jude. Combining these, we get: - Cruz > Hana > Jude Therefore, Jude is the slowest. ",
+   "seconds": 4.29,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8415616154670715,
+     91,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8740957379341125,
+     118,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Jude"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Jude"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord12",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Cruz is shorter than Kai. Step 2: Gus is shorter than Cruz. Step 3: Hana is shorter than Gus. Step 4: Eli is shorter than Hana. Step 5: Hana is shorter than Gus. Combining the information: - Kai > Cruz - Cruz > Gus - Gus > Hana - Hana > Eli Answer: Eli",
+   "seconds": 3.62,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8517040014266968,
+     84,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8176309466362,
+     113,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Eli"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Eli"
+   ],
+   "computed": null,
+   "ends_right": [
+    false
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord13",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Cruz is faster than Eli. Step 2: Jude is faster than Cruz. Step 3: Ben is slower than Eli. Step 4: Fay is slower than Ben. From these statements, we can deduce the following order of speed: - Eli is faster than Cruz (from Step 1 and Step 2). - Cruz is faster than Jude (from Step 2). - Ben is",
+   "seconds": 6.64,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8331493735313416,
+     129,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8554242849349976,
+     134,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Fay"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Fay"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord14",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Gus",
+   "seconds": 12.1,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8154318928718567,
+     83,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8441269397735596,
+     134,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Gus",
+    "Since Gus is faster than both Kai and Cruz, Gus is the fastest."
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "Gus"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     true,
+     "Gus"
+    ]
+   ],
+   "answers": [
+    "Gus",
+    "Since Gus is faster than both Kai and Cruz, Gus is the fastest."
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    true
+   ],
+   "second_right": [
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord15",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Lena is older than Eli. Step 2: Jude is younger than Kai. Step 3: Jude is older than Lena. Combining these: - Jude is older than Lena. - Lena is older than Eli. - Jude is younger than Kai. From this, we can deduce: - Jude is older than Lena and Eli. - Eli is older than Lena. - Kai is older t",
+   "seconds": 7.34,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8247284293174744,
+     114,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8279340267181396,
+     122,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Eli"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Eli"
+   ],
+   "computed": null,
+   "ends_right": [
+    false
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord16",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Eli is shorter than Ana. Step 2: Lena is shorter than Eli. Step 3: Kai is taller than Ana. From these statements, we can deduce the following order of heights: - Ana is taller than Eli (from Step 1). - Eli is taller than Lena (from Step 2). - Ana is taller than Kai (from Step 3). Combining t",
+   "seconds": 6.65,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.7944178581237793,
+     111,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.7585914134979248,
+     202,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Lena"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Lena"
+   ],
+   "computed": null,
+   "ends_right": [
+    false
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Fay is taller than Hana. Step 2: Fay is shorter than Jude. Step 3: Jude is shorter than Ana. Combining these: - Ana > Jude - Jude > Fay - Fay > Hana Therefore, Ana is the tallest. Answer: Ana",
+   "seconds": 4.3,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8939122557640076,
+     62,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.7999047636985779,
+     137,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Ana"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Ana"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Cruz is taller than Dana. Cruz > Dana Step 2: Ana is taller than Cruz. Ana > Cruz Step 3: Dana is taller than Gus. Dana > Gus Step 4: Comparing Cruz and Ana: From Step 2, Ana > Cruz From Step 1, Cruz > Dana Combining these, we get Ana > Cruz > Dana Step 5: Comparing Ana and Dana: From Step 4",
+   "seconds": 15.88,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8400910496711731,
+     143,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.7672273516654968,
+     89,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Ana"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Ana"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Cruz is slower than Ben. Step 2: Ivo is slower than Cruz. Step 3: Ivo is faster than Ana. From these steps, we can infer: - Ben is faster than Cruz. - Cruz is faster than Ivo. - Ivo is faster than Ana. Combining these, the order from fastest to slowest is: Ben > Cruz > Ivo > Ana Answer: Ben",
+   "seconds": 6.63,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8550220131874084,
+     89,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8414909839630127,
+     120,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Ben"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Ben"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "ord20",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Dana",
+   "seconds": 25.41,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.7514961957931519,
+     135,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8026230335235596,
+     148,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Eli",
+    "Dana"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "Dana"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "Dana"
+    ]
+   ],
+   "answers": [
+    "Eli",
+    "Dana"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod01",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Let's walk through the execution of the code step-by-step: 1. Initialize `total` to 0. 2. Iterate over the range from 1 to 7 (inclusive). 3. For each number `i` in the range: - If `i` is even (i.e., `i % 2 == 0`), add `i * 6` to `total`. - If `i` is odd (i.e., `i % 2 != 0`), subtract 2 from `total`.",
+   "seconds": 16.23,
+   "served_by": "coder",
+   "composition": "unanimous",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.9368376135826111,
+     445,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9313579797744751,
+     281,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "64"
+   ],
+   "looked_again": [],
+   "answers": [
+    "64"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "code",
+   "task": "cod02",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Let's walk through the execution of the code step-by-step: 1. Initialize `x` to 8. 2. Start a loop that runs 8 times. 3. In each iteration, multiply `x` by 2 and subtract 7. 4. After the loop completes, print the final value of `x`. Let's perform the calculations: - After the first iteration: `x = 8",
+   "seconds": 15.81,
+   "served_by": "coder",
+   "composition": "unanimous",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.9353278279304504,
+     339,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9479551315307617,
+     253,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "263"
+   ],
+   "looked_again": [],
+   "answers": [
+    "263"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "code",
+   "task": "cod03",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Identify the values in the list that are divisible by 3. Step 2: The values in the list that are divisible by 3 are 12 and 20. Step 3: The resulting list is [12, 20]. Step 4: Calculate the length of the resulting list. - len(result) = 2 Step 5: Calculate the sum of the resulting list. - sum(",
+   "seconds": 45.92,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     2
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8772267699241638,
+     229,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8722363114356995,
+     146,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8940382599830627,
+     265,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "61",
+    "34",
+    "0"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     true,
+     "61"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "51"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     2,
+     false,
+     "0"
+    ]
+   ],
+   "answers": [
+    "61",
+    "34",
+    "0"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod04",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Identify the values in the list that are divisible by 4. Step 2: The values in the list that are divisible by 4 are 14 and 18. Step 3: The resulting list is [14, 18]. Step 4: Calculate the length of the resulting list. - len(result) = 2 Step 5: Calculate the sum of the resulting list. - sum(",
+   "seconds": 34.92,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     2
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8739748001098633,
+     231,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8666740655899048,
+     146,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8992902040481567,
+     280,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "55",
+    "34",
+    "37"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     true,
+     "55"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "55"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "37"
+    ]
+   ],
+   "answers": [
+    "55",
+    "34",
+    "37"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod05",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Initialize x to 3. Step 2: First iteration of the loop: x = 3 * 2 - 6 = 0. Step 3: Second iteration of the loop: x = 0 * 2 - 6 = -6. Step 4: Third iteration of the loop: x = -6 * 2 - 6 = -18. Step 5: Fourth iteration of the loop: x = -18 * 2 - 6 = -42. Final answer: -42",
+   "seconds": 9.4,
+   "served_by": "qwen",
+   "composition": "majority",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.9206938147544861,
+     235,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.9398505687713623,
+     116,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9190768599510193,
+     171,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "42",
+    "-42"
+   ],
+   "looked_again": [],
+   "answers": [
+    "42",
+    "-42"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "code",
+   "task": "cod06",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "60",
+   "seconds": 23.51,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     2
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8777665495872498,
+     228,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8705360293388367,
+     146,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9213063716888428,
+     322,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "55",
+    "38",
+    "60"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     true,
+     "55"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     true,
+     "60"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "60"
+    ]
+   ],
+   "answers": [
+    "55",
+    "38",
+    "60"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false,
+    true
+   ],
+   "second_right": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod07",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To solve this, let's break it down step by step: 1. The list `values` is defined as `[6, 14, 17, 10, 8, 17]`. 2. The list comprehension `[v for v in values if v % 3 == 0]` filters out the numbers that are not divisible by 3. - `6 % 3 == 0` is `True`, so `6` is included in the result. - `14 % 3 == 0`",
+   "seconds": 22.15,
+   "served_by": "llama",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     2
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8746471405029297,
+     227,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8387896418571472,
+     152,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9184539914131165,
+     320,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "45",
+    "36",
+    "18"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     true,
+     "45"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "36"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     2,
+     false,
+     "18"
+    ]
+   ],
+   "answers": [
+    "45",
+    "36",
+    "18"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "20",
+   "seconds": 19.71,
+   "served_by": "coder",
+   "composition": "reconciled",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     2
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8728613257408142,
+     216,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.9134537577629089,
+     173,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8745480179786682,
+     160,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "46",
+    "22",
+    "20"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     false,
+     "20"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "20"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "20"
+    ]
+   ],
+   "answers": [
+    "46",
+    "22",
+    "20"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false,
+    true
+   ],
+   "second_right": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Filter the list 'values' to include only even numbers. values = [8, 1, 9, 2, 18, 13] result = [v for v in values if v % 2 == 0] result = [8, 2, 18] Step 2: Calculate the sum of the numbers in 'result'. sum(result) = 8 + 2 + 18 = 28 Step 3: Calculate the length of 'result'. len(result) = 3 St",
+   "seconds": 17.58,
+   "served_by": "llama",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8825206756591797,
+     216,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.7335657477378845,
+     79,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9156572818756104,
+     149,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "31",
+    "12"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     true,
+     "31"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "31"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "ctually 3 + 28 = 31, but the correct answer is actually 3 + 28 = 31, but the correct answer is actually 3 + 28 = 31, but the correct answer is actually 3 + 28 ="
+    ]
+   ],
+   "answers": [
+    "31",
+    "12"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod10",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "To solve this, let's break it down step by step: 1. The list `values` is defined as `[13, 17, 12, 14, 18, 12]`. 2. The list comprehension `[v for v in values if v % 4 == 0]` filters out the numbers that are not divisible by 4. - `13 % 4 != 0`, so 13 is excluded. - `17 % 4 != 0`, so 17 is excluded. -",
+   "seconds": 20.29,
+   "served_by": "llama",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     2
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8795044422149658,
+     230,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.849170446395874,
+     132,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9074908494949341,
+     277,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "39",
+    "26",
+    "41"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     true,
+     "39"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "54"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     2,
+     false,
+     "41"
+    ]
+   ],
+   "answers": [
+    "39",
+    "26",
+    "41"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true,
+    false
+   ],
+   "second_right": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod11",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "First, we create the list `values` with the elements [14, 4, 3, 7, 10, 1]. Next, we create the list `result` by filtering `values` for elements that are divisible by 4. The elements 4 and 14 are divisible by 4, so `result` becomes [4, 14]. Then, we calculate the length of `result` which is 2, and th",
+   "seconds": 10.14,
+   "served_by": "qwen",
+   "composition": "majority",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8840283155441284,
+     214,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8121383786201477,
+     143,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9064199328422546,
+     304,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "16",
+    "20"
+   ],
+   "looked_again": [],
+   "answers": [
+    "16",
+    "20"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "code",
+   "task": "cod12",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Identify the values in the list that are divisible by 4. Step 2: The values in the list that are divisible by 4 are 16 (which is not in the list) and 4. Step 3: The resulting list is [4]. Step 4: Calculate the length of the resulting list: len(result) = 1. Step 5: Calculate the sum of the re",
+   "seconds": 9.61,
+   "served_by": "qwen",
+   "composition": "majority",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8774624466896057,
+     220,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8222737312316895,
+     122,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9130791425704956,
+     284,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "20",
+    "5"
+   ],
+   "looked_again": [],
+   "answers": [
+    "20",
+    "5"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "code",
+   "task": "cod13",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: The list `values` is defined with the numbers 17, 20, 4, 14, 13, and 11. Step 2: The list comprehension `[v for v in values if v % 3 == 0]` is applied to `values`. This means it will create a new list that includes only the numbers from `values` that are divisible by 3. Step 3: The numbers i",
+   "seconds": 20.15,
+   "served_by": "llama",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     2
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8697716593742371,
+     238,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8323444128036499,
+     152,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8075588345527649,
+     181,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "46",
+    "39",
+    "26"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     true,
+     "46"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "41"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     2,
+     false,
+     "26"
+    ]
+   ],
+   "answers": [
+    "46",
+    "39",
+    "26"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod14",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Identify values in the list that are divisible by 4. Step 2: The values in the list that are divisible by 4 are 18 and 18. Step 3: The resulting list is [18, 18]. Step 4: Calculate the length of the resulting list. - len(result) = 2 Step 5: Calculate the sum of the resulting list. - sum(resu",
+   "seconds": 10.94,
+   "served_by": "qwen",
+   "composition": "majority",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8721047043800354,
+     224,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8651871085166931,
+     145,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8666281700134277,
+     236,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "52",
+    "38"
+   ],
+   "looked_again": [],
+   "answers": [
+    "52",
+    "38"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "code",
+   "task": "cod15",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "22",
+   "seconds": 19.48,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     2
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8687883019447327,
+     248,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.8578014969825745,
+     140,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8447292447090149,
+     204,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "55",
+    "14",
+    "22"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     true,
+     "55"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     true,
+     "22"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "22"
+    ]
+   ],
+   "answers": [
+    "55",
+    "14",
+    "22"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false,
+    true
+   ],
+   "second_right": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod16",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: The loop starts with i = 1. Since 1 is odd, total -= 8, so total becomes -7. Step 2: The loop continues with i = 2. Since 2 is even, total += 2 * 4 = 8, so total becomes -7 + 8 = 1. Step 3: The loop continues with i = 3. Since 3 is odd, total -= 8, so total becomes 1 - 8 = -7. Step 4: The lo",
+   "seconds": 15.55,
+   "served_by": "llama",
+   "composition": "chosen",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     2
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8918439745903015,
+     221,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.9112621545791626,
+     184,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9280306100845337,
+     155,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "16",
+    "8",
+    "9"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     true,
+     "16"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "8"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     2,
+     false,
+     "9"
+    ]
+   ],
+   "answers": [
+    "16",
+    "8",
+    "9"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true,
+    false
+   ],
+   "second_right": [
+    false,
+    true,
+    false
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Initialize total to 0. Step 2: Loop through i from 1 to 8 (inclusive). Step 3: For each i, check if i is even or odd. Step 4: If i is even (i.e., i % 2 == 0): - Multiply i by 8 and add to total. Step 5: If i is odd (i % 2 != 0): - Subtract 2 from total. Step 6: After the loop, print the tota",
+   "seconds": 19.2,
+   "served_by": "qwen",
+   "composition": "majority",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.9429224729537964,
+     412,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.9450666308403015,
+     318,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.9584681987762451,
+     349,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "162",
+    "152"
+   ],
+   "looked_again": [],
+   "answers": [
+    "162",
+    "152"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "code",
+   "task": "cod18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Let's walk through the execution of the code step-by-step: 1. The list `values` is defined with the elements `[13, 20, 7, 17, 12, 16]`. 2. A list comprehension is used to create a new list `result` that contains only the elements from `values` that are divisible by 4. This is done using the conditio",
+   "seconds": 9.75,
+   "served_by": "coder",
+   "composition": "unanimous",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8793583512306213,
+     227,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8978267908096313,
+     280,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "51"
+   ],
+   "looked_again": [],
+   "answers": [
+    "51"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "code",
+   "task": "cod19",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "30",
+   "seconds": 15.76,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     2
+    ]
+   ],
+   "generations": 6,
+   "proposed_by": [
+    "coder",
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.8874216675758362,
+     220,
+     false
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0.7479865550994873,
+     79,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8603796362876892,
+     197,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "46",
+    "22",
+    "30"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0,
+     true,
+     "46"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     true,
+     "30"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "30"
+    ]
+   ],
+   "answers": [
+    "46",
+    "22",
+    "30"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false,
+    true
+   ],
+   "second_right": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "code",
+   "task": "cod20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Let's walk through the execution of the code step-by-step: 1. Initialize `x` to 2. 2. Start a loop that runs 9 times. 3. Inside the loop, update `x` by multiplying it by 2 and then subtracting 2. This can be written as `x = x * 2 - 2`. 4. After the loop finishes, print the value of `x`. Let's perfor",
+   "seconds": 7.18,
+   "served_by": "coder",
+   "composition": "unanimous",
+   "niche": "code",
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 3,
+   "proposed_by": [
+    "coder",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-coder-1.5b-instruct",
+     0.9096183180809021,
+     307,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8464313745498657,
+     133,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "2"
+   ],
+   "looked_again": [],
+   "answers": [
+    "2"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim01",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Determine the number of weeks in 55 days. 55 days / 7 days/week = 7 weeks and 6 days. Step 2: Add the remaining 6 days to today's Wednesday. 6 days after Wednesday is Monday. Answer: Monday",
+   "seconds": 3.46,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.7800890207290649,
+     59,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8126368522644043,
+     105,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Monday"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Monday"
+   ],
+   "computed": null,
+   "ends_right": [
+    false
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim02",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total minutes after 13:10. 210 minutes after 13:10. Step 2: Add the minutes to the current time. 13:10 + 210 minutes = 13:10 + 3 hours and 30 minutes. Step 3: Convert 3 hours and 30 minutes to the current time. 13:10 + 3 hours and 30 minutes = 16:40. Answer: 16:40",
+   "seconds": 6.03,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8354461789131165,
+     117,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8753951787948608,
+     98,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "16:40"
+   ],
+   "looked_again": [],
+   "answers": [
+    "16:40"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim03",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes to add to 16:35. 245 minutes - 35 minutes = 210 minutes Step 2: Convert 210 minutes into hours and minutes. 210 minutes = 3 hours and 30 minutes Step 3: Add the hours and minutes to 16:35. 16:35 + 3 hours = 19:35 19:35 + 30 minutes = 19:65 Step 4: Adjust the time ",
+   "seconds": 19.97,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8304656147956848,
+     270,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8660588264465332,
+     98,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "00:41",
+    "20:43"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "20:43"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1,
+     false,
+     "00:41"
+    ]
+   ],
+   "answers": [
+    "00:41",
+    "20:43"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim04",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Determine how many weeks and extra days are in 41 days. - 41 days / 7 days/week = 5 weeks and 6 days. Step 2: Starting from Thursday, count 6 days forward. - Thursday + 1 day = Friday - Friday + 1 day = Saturday - Saturday + 1 day = Sunday - Sunday + 1 day = Monday - Monday + 1 day = Tuesday",
+   "seconds": 8.98,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8873621821403503,
+     110,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8222255706787109,
+     108,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Wednesday",
+    "Tuesday"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "Wednesday"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "Tuesday"
+    ]
+   ],
+   "answers": [
+    "Wednesday",
+    "Tuesday"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    true,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim05",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 16:50. 341 minutes after 16:50. Step 2: Convert 16:50 to minutes past midnight. 16:50 = 16 * 60 + 50 = 100 + 50 = 150 minutes. Step 3: Add the minutes to the initial time. 150 minutes + 341 minutes = 491 minutes. Step 4: Convert 491 minutes back to hours and",
+   "seconds": 16.45,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8449932932853699,
+     185,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8789575099945068,
+     105,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "08:11",
+    "22:31"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "22:21"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "22:31"
+    ]
+   ],
+   "answers": [
+    "08:11",
+    "22:31"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim06",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 10:55. 375 minutes after 10:55 is 375 minutes - 55 minutes = 320 minutes. Step 2: Convert 320 minutes into hours and minutes. 320 minutes = 5 hours and 20 minutes. Step 3: Add this to the original time. 10:55 + 5 hours and 20 minutes = 16:15. Answer: 16:15",
+   "seconds": 9.11,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8561384081840515,
+     116,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8760256171226501,
+     116,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "16:15",
+    "17:10"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "16:15"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "17:10"
+    ]
+   ],
+   "answers": [
+    "16:15",
+    "17:10"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim07",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 19:10. 303 minutes after 19:10 is 303 minutes - 19 minutes = 284 minutes. Step 2: Convert 284 minutes into hours and minutes. 284 minutes = 4 hours and 44 minutes (since 284 / 60 = 4 remainder 44). Step 3: Add the hours and minutes to the original time. 19:1",
+   "seconds": 11.53,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8433877229690552,
+     135,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8014101982116699,
+     121,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "23:54",
+    "00:10"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "00:10"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "01:10"
+    ]
+   ],
+   "answers": [
+    "23:54",
+    "00:10"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim08",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "21:58",
+   "seconds": 15.49,
+   "served_by": "llama",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8551799058914185,
+     212,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8507777452468872,
+     120,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "21:00",
+    "21:58"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "21:58"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "21:58"
+    ]
+   ],
+   "answers": [
+    "21:00",
+    "21:58"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim09",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "To find the day of the week in 60 days from today (Monday), we can break this down by recognizing that the days of the week repeat every 7 days. 1. First, we determine how many complete weeks are in 60 days: \\[ 60 \\div 7 = 8 \\text{ weeks and } 4 \\text{ days remainder} \\] This means 60 days is equiva",
+   "seconds": 10.38,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8209481835365295,
+     203,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8061087131500244,
+     101,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "Friday"
+   ],
+   "looked_again": [],
+   "answers": [
+    "Friday"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim10",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes from 21:20 to 127 minutes after 21:20. 21:20 to 21:20 = 0 minutes 127 minutes - 0 minutes = 127 minutes Step 2: Add the 127 minutes to 21:20. 21:20 + 127 minutes = 21:20 + 1 hour and 7 minutes = 22:27 Answer: 22:27",
+   "seconds": 11.31,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8486080765724182,
+     123,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8636062145233154,
+     118,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "22:27",
+    "23:27"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "23:21"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "23:27"
+    ]
+   ],
+   "answers": [
+    "22:27",
+    "23:27"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim11",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 07:50. 330 minutes after 07:50 is 330 minutes - 50 minutes = 280 minutes. Step 2: Convert 280 minutes into hours and minutes. 280 minutes = 4 hours and 40 minutes. Step 3: Add this to the original time. 07:50 + 4 hours 40 minutes = 12:30. Answer: 12:30",
+   "seconds": 10.3,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.844454288482666,
+     115,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8687255382537842,
+     98,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "12:30",
+    "13:20"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "12:30"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "13:20"
+    ]
+   ],
+   "answers": [
+    "12:30",
+    "13:20"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim12",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes to add to 15:55. 275 minutes - 155 minutes = 120 minutes Step 2: Convert 120 minutes into hours and minutes. 120 minutes = 2 hours Step 3: Add 2 hours to 15:55. 15:55 + 2:00 = 17:55 Answer: 17:55",
+   "seconds": 9.73,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.879025399684906,
+     103,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8234780430793762,
+     111,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "17:55",
+    "20:17"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "17:55"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "20:17"
+    ]
+   ],
+   "answers": [
+    "17:55",
+    "20:17"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim13",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Convert the track length to meters. 9 km = 9 * 1000 = 9000 meters 800 m = 800 meters Total track length = 9000 + 800 = 9800 meters Step 2: Calculate the total distance covered in 6 laps. Total distance = 6 * 9800 = 58800 meters Answer: 58800",
+   "seconds": 5.85,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.905974805355072,
+     106,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8517223596572876,
+     106,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "58800"
+   ],
+   "looked_again": [],
+   "answers": [
+    "58800"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim14",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "23:01",
+   "seconds": 12.22,
+   "served_by": "qwen",
+   "composition": "reconciled",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.7937812209129333,
+     134,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8565919995307922,
+     102,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "22:55",
+    "23:01"
+   ],
+   "looked_again": [
+    [
+     "qwen2.5-3b-instruct",
+     0,
+     false,
+     "23:01"
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     true,
+     "23:01"
+    ]
+   ],
+   "answers": [
+    "22:55",
+    "23:01"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    true,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim15",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 10:05. 229 minutes after 10:05 is 229 minutes - 10 minutes = 219 minutes after 10:05. Step 2: Convert 219 minutes into hours and minutes. 219 minutes = 3 hours and 39 minutes. Step 3: Add the hours and minutes to the original time. 10:05 + 3 hours 39 minutes",
+   "seconds": 11.0,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8456876873970032,
+     125,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.835780918598175,
+     112,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "13:44",
+    "14:54"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "13:44"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "14:54"
+    ]
+   ],
+   "answers": [
+    "13:44",
+    "14:54"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    false
+   ],
+   "second_right": [
+    false,
+    false
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim16",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Convert the track length to meters. - Track length = 2 km + 400 m - 1 km = 1000 m - 2 km = 2000 m - Track length = 2000 m + 400 m = 2400 m Step 2: Calculate the total distance for 5 laps. - Total distance = 5 laps * 2400 m/lap - Total distance = 12000 m Answer: 12000",
+   "seconds": 6.26,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8934199213981628,
+     124,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.834406852722168,
+     97,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "12000"
+   ],
+   "looked_again": [],
+   "answers": [
+    "12000"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim17",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total minutes after 8:35. 351 minutes after 08:35. Step 2: Convert 351 minutes into hours and minutes. 351 minutes = 5 hours and 51 minutes. Step 3: Add the hours and minutes to the original time. 8:35 + 5 hours = 13:35. 13:35 + 51 minutes = 14:26. Answer: 14:26",
+   "seconds": 6.26,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8307966589927673,
+     113,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8667073249816895,
+     97,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "14:26"
+   ],
+   "looked_again": [],
+   "answers": [
+    "14:26"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim18",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total minutes to add to 14:50. 287 minutes is more than 1 hour (60 minutes), so we need to add 1 hour first. 14:50 + 1 hour = 15:50 Step 2: Calculate the remaining minutes to add. 287 - 60 = 227 minutes Step 3: Add the remaining minutes to 15:50. 15:50 + 227 minutes Step 4: Con",
+   "seconds": 11.67,
+   "served_by": "qwen",
+   "composition": "unanimous",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0
+    ]
+   ],
+   "generations": 2,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8605832457542419,
+     224,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8595622181892395,
+     100,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "19:37"
+   ],
+   "looked_again": [],
+   "answers": [
+    "19:37"
+   ],
+   "computed": null,
+   "ends_right": [
+    true
+   ],
+   "second_right": []
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim19",
+   "arm": "hecate",
+   "status": 200,
+   "right": false,
+   "answer": "Step 1: Calculate the total minutes after 8:35. 263 minutes after 08:35 is 263 minutes - 185 minutes (35 minutes past 8:00) = 78 minutes. Step 2: Convert 78 minutes into hours and minutes. 78 minutes is 1 hour and 18 minutes. Step 3: Add this to the original time. 08:35 + 1 hour and 18 minutes = 09:",
+   "seconds": 11.32,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8185766935348511,
+     124,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8649672269821167,
+     98,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "09:53",
+    "12:58"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "12:50"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "12:58"
+    ]
+   ],
+   "answers": [
+    "09:53",
+    "12:58"
+   ],
+   "computed": null,
+   "ends_right": [
+    false,
+    true
+   ],
+   "second_right": [
+    false,
+    true
+   ]
+  },
+  {
+   "kind": "reasoning",
+   "task": "tim20",
+   "arm": "hecate",
+   "status": 200,
+   "right": true,
+   "answer": "Step 1: Calculate the total minutes after 17:40. 321 minutes after 17:40. Step 2: Convert 17:40 to minutes past midnight. 17:40 = 17 * 60 + 40 = 1020 + 40 = 1060 minutes past midnight. Step 3: Add 321 minutes to 1060 minutes. 1060 + 321 = 1381 minutes past midnight. Step 4: Convert 1381 minutes back",
+   "seconds": 16.1,
+   "served_by": "qwen",
+   "composition": "chosen",
+   "niche": null,
+   "niche_by": "words",
+   "proposed": [
+    [
+     "qwen2.5-3b-instruct",
+     0
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     1
+    ]
+   ],
+   "generations": 4,
+   "proposed_by": [
+    "qwen",
+    "llama"
+   ],
+   "proposed_how": [
+    [
+     "qwen2.5-3b-instruct",
+     0.8688304424285889,
+     208,
+     false
+    ],
+    [
+     "llama-3.2-3b-instruct",
+     0.8737742304801941,
+     108,
+     false
+    ]
+   ],
+   "answer_ends": [
+    "23:01",
+    "22:01"
+   ],
+   "looked_again": [
+    [
+     "llama-3.2-3b-instruct",
+     0,
+     false,
+     "23:01"
+    ],
+    [
+     "qwen2.5-3b-instruct",
+     1,
+     false,
+     "22:01"
+    ]
+   ],
+   "answers": [
+    "23:01",
+    "22:01"
+   ],
+   "computed": null,
+   "ends_right": [
+    true,
+    false
+   ],
+   "second_right": [
+    true,
+    false
+   ]
+  }
+ ]
+}

@@ -982,6 +982,94 @@ pub fn accelerator_with(engine: &Path) -> Accelerator {
         .unwrap_or_else(accelerator)
 }
 
+/// The draft model a cell would decode speculatively with: one the operator names, none, or
+/// the smallest model of the same series beside the cell's own, when it fits in what is left.
+///
+/// # Errors
+///
+/// A sentence for the operator when the file `--draft` names is not there.
+pub fn draft_of(
+    args: &[String],
+    model: &ModelFile,
+    slots: u32,
+    placement: Placement,
+    accelerator: Accelerator,
+    free_ram_gib: f64,
+    share: f64,
+) -> Result<Option<PathBuf>, String> {
+    match crate::value(args, "--draft") {
+        Some("none") => Ok(None),
+        Some(path) if path != "auto" => {
+            if !Path::new(path).is_file() {
+                return Err(format!("--draft {path}: no such file"));
+            }
+            Ok(Some(PathBuf::from(path)))
+        }
+        _ => {
+            let siblings = model.path.parent().map(models_in).unwrap_or_default();
+            Ok(draft_for(model, &siblings)
+                .filter(|candidate| {
+                    let needed = required_gib_with(model, slots) + required_gib(candidate);
+                    let room = match (placement, accelerator) {
+                        (Placement::Gpu, Accelerator::Dedicated(free)) => free,
+                        _ => free_ram_gib * share,
+                    };
+                    let fits = needed <= room;
+                    if !fits {
+                        info!(
+                            draft = %candidate.name,
+                            needs_gib = format!("{needed:.1}"),
+                            room_gib = format!("{room:.1}"),
+                            "a draft model exists and does not fit beside the cell's: no speculation"
+                        );
+                    }
+                    fits
+                })
+                .map(|candidate| candidate.path))
+        }
+    }
+}
+
+/// What a cell is given on the accelerator or in memory: its model with its slots, and the
+/// file of its draft when it has one.
+#[must_use]
+pub fn given_gib(model: &ModelFile, slots: u32, draft: Option<&Path>) -> f64 {
+    #[allow(clippy::cast_precision_loss)]
+    let draft_gib = draft
+        .and_then(|path| std::fs::metadata(path).ok())
+        .map_or(0.0, |file| {
+            file.len() as f64 / mesh_profiler::detect::BYTES_PER_GIB
+        });
+    required_gib_with(model, slots) + draft_gib
+}
+
+/// [`accelerator_for`], as a cell would find it once the cells before it in a file of cells
+/// had been given `given_gib` on the accelerator: the same count `up` keeps, made beforehand.
+///
+/// # Errors
+///
+/// As [`accelerator_for`].
+pub fn accelerator_once_given(args: &[String], given_gib: f64) -> Result<Accelerator, String> {
+    let less = |accelerator: Accelerator| match accelerator {
+        Accelerator::Dedicated(free) => Accelerator::Dedicated((free - given_gib).max(0.0)),
+        other => other,
+    };
+    match crate::value(args, ACCELERATOR_FLAG) {
+        None | Some("auto") => {
+            if Path::new("/etc/nv_tegra_release").exists() {
+                return Ok(Accelerator::Shared);
+            }
+            Ok(devices_of(&engine_binary(args))
+                .as_deref()
+                .and_then(|listing| {
+                    accelerator_left(listing, given_to_the_other_cells() + given_gib)
+                })
+                .unwrap_or_else(|| less(accelerator())))
+        }
+        _ => accelerator_for(args).map(less),
+    }
+}
+
 /// Whether the doors `serve` will open can be opened now: `--ingress` and `--listen`, or
 /// their defaults.
 ///
@@ -2287,49 +2375,21 @@ pub async fn up(args: &[String]) -> crate::CliResult {
 
     // The draft for speculative decoding: one the operator names, none, or the smallest model
     // of the same series beside the cell's model, when it fits in what is left.
-    let draft: Option<PathBuf> = match crate::value(args, "--draft") {
-        Some("none") => None,
-        Some(path) if path != "auto" => {
-            if !Path::new(path).is_file() {
-                return Err(format!("--draft {path}: no such file").into());
-            }
-            Some(PathBuf::from(path))
-        }
-        _ => {
-            let siblings = model.path.parent().map(models_in).unwrap_or_default();
-            draft_for(&model, &siblings).filter(|candidate| {
-                let needed = required_gib_with(&model, slots) + required_gib(candidate);
-                let room = match (placement, accelerator) {
-                    (Placement::Gpu, Accelerator::Dedicated(free)) => free,
-                    _ => hardware.ram_available_gb * share,
-                };
-                let fits = needed <= room;
-                if !fits {
-                    info!(
-                        draft = %candidate.name,
-                        needs_gib = format!("{needed:.1}"),
-                        room_gib = format!("{room:.1}"),
-                        "a draft model exists and does not fit beside the cell's: no speculation"
-                    );
-                }
-                fits
-            })
-            .map(|candidate| candidate.path)
-        }
-    };
+    let draft = draft_of(
+        args,
+        &model,
+        slots,
+        placement,
+        accelerator,
+        hardware.ram_available_gb,
+        share,
+    )?;
     if let Some(draft) = draft.as_deref() {
         info!(draft = %draft.display(), "this cell decodes speculatively");
     }
     // Said to the cells started after this one: the engine they ask does not have to see it.
-    #[allow(clippy::cast_precision_loss)]
-    let draft_gib = draft
-        .as_deref()
-        .and_then(|path| std::fs::metadata(path).ok())
-        .map_or(0.0, |file| {
-            file.len() as f64 / mesh_profiler::detect::BYTES_PER_GIB
-        });
     let _given = (placement == Placement::Gpu && matches!(accelerator, Accelerator::Dedicated(_)))
-        .then(|| Given::write(required_gib_with(&model, slots) + draft_gib));
+        .then(|| Given::write(given_gib(&model, slots, draft.as_deref())));
 
     // What the cell learnt, or the tissue did: an adapter the engine applies over the model.
     let adapter: Option<PathBuf> = match crate::value(args, "--adapter") {

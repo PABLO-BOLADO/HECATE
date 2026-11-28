@@ -5210,3 +5210,73 @@ start is read first as in 23.55.
 **What a pass would not show.** That the change improves the tissue: it is predicted not to
 harm, and two runs of one tissue have differed on up to 13 tasks (23.53) and on as few as
 one (23.56). That the specialist of code adds or does not.
+
+### 23.59 A cell on probation weighs nothing where the tissue chooses: on bank 29 the tissue is not below what it was, and the change stays
+
+As 23.58 says: bank 29, the whole tissue twice, one run at a time, the binary of `c485167`
+and the binary of `363df3f`. Both started as 23.55 asks (the first general cell and the
+specialist of code on the card, the rest on the processor); no error of the machine in the
+system's log (`examples/tissue-runs/nine-cells-bank-29-{before,after}.json`).
+
+| | right of 160 | code, of 20 | the specialist of code proposed | of those, chosen between | seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| before | 120 | 10 | 24 | 7 | 1 380 |
+| after | 121 | 12 | 25 | 7 | 1 578 |
+
+**Prediction 1 holds.** After is right on two tasks before was not (both of code) and
+wrong on one it had (of time): the sign test says nothing (p = 1.00) and the change is not
+taken out. **Reported:** the two runs give the same answer on 149 tasks of 160; on the 7
+where the specialist of code proposed and the tissue chose between answers, the answer is
+another on 4. The specialist ends the teaching with 1 right of its 4 checked answers and no
+record, as written. The second general cell did not propose on 8 tasks in either run: all
+8 were read as of a niche (code or arithmetic), its specialist and the first general cell
+proposed and said the same, and the second was not asked (point 12, as built).
+
+**What it does not show.** That the tissue is better for the change: three tasks differ.
+
+**The start of several cells can be read before any is started** (the holder's plan of
+2026-11-28, short term, its fourth line). `hecate-node check --cells <file>` says, a line a
+cell, where each model would be put and with how many answers at once, each placed by the
+rules of `up` on what the cells before it are given, the draft model of each counted, and
+what is left on the accelerator and in memory. On this machine, for the nine cells of
+these runs, it says what `up` then does: the first general cell on the accelerator with one
+answer at a time, the specialist of code there with two, the other four on the processor,
+1.2 GiB left on the card. It is the check that would have shown the fault of 23.55 in
+seconds; that fault took a run of 4 161 s to show. It loads no model, so it does not see
+what an engine does once it has: it says what the node would decide, and no more.
+
+### 23.60 A third bank for the program that is run where two cells do not agree: written before bank 30 is asked
+
+Two banks gave the same direction (23.42, 23.44): with `--tissue-compute` the tissue was
+right on 16 and 11 tasks more than without it and lost none, and stood above its best cell
+alone by 4 and 3 tasks, which no test calls a difference (22 tasks to 15 together,
+p = 0.32). The holder's plan asks for a third bank that could bring it down, with a margin,
+and against the best cell apart.
+
+**What is run.** Bank 30 (`examples/bank-verifiable-test-30.json`, seed 20270305, none of
+its tasks in any earlier bank; the same 160). The binary built from the commit that carries
+this section: it is not the binary of the two banks before, it has every change of 23.48
+to 23.59, and that is said with the result. Nine cells, the clock out, each run started
+from nothing and taught the same, one run at a time: without the option, and with
+`--tissue-compute`. Each start is read first as in 23.55.
+
+**What is predicted, and what refutes it.**
+
+1. **It does not lose**: with the option, no more than two tasks are right only without it.
+2. **It gains**: right on **six tasks or more** that the tissue without it has wrong, and
+   the difference between the two holds the sign test at p < 0.05.
+3. **Ten answers or more are taken from a program, and nine in ten of them are right**
+   (43 of 44 on the two banks; four in five was asked before).
+4. **Against its best cell alone, apart.** The best cell is the cell with the most right
+   answers of its own on this bank, counted from what each proposed in the run with the
+   option. Predicted: the tissue with the option is **not below it**. Whether it is above
+   is reported with the count each way, on this bank and on the three together, with the
+   sign test; **it is not predicted to be a difference**, and if the three banks together
+   do not reach p < 0.05 the report keeps saying "not established".
+5. Reported: what came of every program, by family; generations a task; how many tasks
+   one of the cells had right and the tissue gave another answer.
+
+**What happens with it.** If 1 to 3 hold a third time, the option is a gain of the tissue
+over itself measured on three banks, and whether it is on by default is still the holder's
+decision: the node runs code a model wrote. If 2 fails, it is said in the first line of
+23.42 and 23.44 that the gain did not repeat.
