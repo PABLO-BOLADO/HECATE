@@ -2686,8 +2686,8 @@ that is the one thing the laptop cannot give itself.
   The fifth arrangement of 23.17 — the nine without the first general cell and no board — is
   already known on another bank and is run on this one only if the day is long enough; without
   it, prediction 2 is read against 23.17 and said to be so.
-- **The binary**: 4.15.1 on both machines (it was 4.10.1 when this was written; amended below,
-  six times),
+- **The binary**: 4.16.0 on both machines (it was 4.10.1 when this was written; amended below,
+  seven times),
   the laptop's built here and the board's by `scripts/build-aarch64.sh` from the same commit.
 
 **What is predicted, and what refutes it.**
@@ -2797,6 +2797,17 @@ asked.** The binary of the day is 4.15.1, and the control by hand is 4.15.1 buil
 constant at two. Between 4.15.0 and it nothing was changed that a node does when it is not
 given `--tissue-compute`, and the day is still written without that option: 4.15.1 mends
 the runner of programs and keeps who writes them in the memory file (23.44 to 23.47).
+
+**Amended a seventh time on 2026-11-28, before the board is there and with its bank still
+not asked.** The binary of the day is 4.16.0, and the control by hand is 4.16.0 built with
+the constant at two. Unlike the amendments before it, 4.16.0 **does change** what a node
+does without `--tissue-compute`, and each change is in the report with what it was measured
+by: a coming-over to an answer the caller's reference says is wrong is not counted (23.53
+to 23.56); the accelerator is what the engine lists, less what the node gave to its own
+cells (23.51, 23.55), which on the board is not asked, a Jetson being told by its own file;
+a streamed answer that was whole before it was read keeps its head and its words (23.52).
+The day's script keeps an arrangement with the board only if the board's cell proposed in
+it (23.51). What the day asks and what refutes it are as written.
 
 ### 23.19 A second look that ends in a verdict, tried on answers already seen: not built
 

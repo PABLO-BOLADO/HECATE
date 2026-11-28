@@ -9,6 +9,16 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.16.0] - 2026-11-28
+
+Release decision: [ADR 0292](docs/adr/0292-release-decision-v104-a-minor-for-a-count-that-misled-and-an-accelerator-of-any-maker.md).
+
+The vision's point 10 was asked with the clock out and **refuted for one cell** on 4.15.0:
+the tissue without its small cell with an adapter was right on 130 tasks of 160 for the
+whole tissue's 120 (p = 0.03), through a count of the node's own (report, 23.53). With the
+count mended, on a bank never asked, the tissue with and without that cell is right on the
+same 128 of 160 (23.56). The node no longer knows one maker's card (23.51, 23.55).
+
 ### Added
 
 - The tissue's reply says where the request's time went, a stage (`tissue.timeline_ms`:
