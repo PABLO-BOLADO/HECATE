@@ -278,7 +278,8 @@ COMMANDS:
   teach        Check the tissue on questions whose answers are known: a file of them, a
                JSON list or one object a line with `question`, `answer` and optionally
                `kind` (--per-kind N: at most N of every kind; --as-written: without the
-               words that let a cell work the answer out). What the node then holds
+               words that let a cell work the answer out; --at-once N: N questions
+               with the node at a time). What the node then holds
                of each cell is printed; the answers stay in the node that was asked
   profile      Measure this machine and say what each model would do on it
                (--models-dir) before any is loaded

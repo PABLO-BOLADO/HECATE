@@ -77,6 +77,8 @@ pub struct TeachArgs {
     pub max_tokens: Option<u32>,
     /// Ask every question exactly as the file has it.
     pub as_written: bool,
+    /// How many questions are being asked at a time.
+    pub at_once: usize,
     /// How long to wait for each answer.
     pub timeout: Duration,
     /// The file of examples.
@@ -94,6 +96,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<TeachA
     let mut per_kind = None;
     let mut max_tokens = None;
     let mut as_written = false;
+    let mut at_once = 1usize;
     let mut timeout = crate::ask::DEFAULT_TIMEOUT;
     let mut file = None;
     let mut rest = args.iter();
@@ -121,6 +124,10 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<TeachA
                 max_tokens = Some(u32::try_from(value).unwrap_or(u32::MAX));
             }
             "--as-written" => as_written = true,
+            "--at-once" => {
+                let value = number("--at-once", take("--at-once")?)?;
+                at_once = usize::try_from(value).unwrap_or(usize::MAX);
+            }
             "--timeout-s" => {
                 timeout = Duration::from_secs(number("--timeout-s", take("--timeout-s")?)?);
             }
@@ -156,6 +163,7 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<TeachA
         per_kind,
         max_tokens,
         as_written,
+        at_once,
         timeout,
         file,
     })
@@ -298,19 +306,38 @@ pub async fn teach(args: &[String]) -> crate::CliResult {
     ))?;
     let mut asked = 0usize;
     let mut last_failure: Option<String> = None;
-    for (index, example) in chosen.iter().enumerate() {
-        let body = request_body(example, parsed.max_tokens, parsed.as_written).to_string();
-        match par::post_json(&endpoint, &body, parsed.timeout).await {
-            Ok(response) if response.status == 200 => asked += 1,
-            Ok(response) => {
-                last_failure = Some(format!("{} answered {}", parsed.node, response.status));
+    // `--at-once` questions are with the node at a time: a node whose cells have free slots
+    // is taught in a fraction of the time, and what it learns is the same.
+    let mut done = 0usize;
+    for together in chosen.chunks(parsed.at_once.max(1)) {
+        let asking: Vec<_> = together
+            .iter()
+            .map(|example| {
+                let body =
+                    request_body(example, parsed.max_tokens, parsed.as_written).to_string();
+                let endpoint = endpoint.clone();
+                let timeout = parsed.timeout;
+                tokio::spawn(async move { par::post_json(&endpoint, &body, timeout).await })
+            })
+            .collect();
+        for one in asking {
+            match one.await {
+                Ok(Ok(response)) if response.status == 200 => asked += 1,
+                Ok(Ok(response)) => {
+                    last_failure =
+                        Some(format!("{} answered {}", parsed.node, response.status));
+                }
+                Ok(Err(error)) => {
+                    last_failure = Some(format!("{} did not answer: {error}", parsed.node));
+                }
+                Err(error) => {
+                    last_failure = Some(format!("a question was not asked: {error}"));
+                }
             }
-            Err(error) => {
-                last_failure = Some(format!("{} did not answer: {error}", parsed.node));
+            done += 1;
+            if done % 10 == 0 || done == chosen.len() {
+                eprintln!("asked {done} of {}", chosen.len());
             }
-        }
-        if (index + 1) % 10 == 0 || index + 1 == chosen.len() {
-            eprintln!("asked {} of {}", index + 1, chosen.len());
         }
     }
     if asked == 0 {

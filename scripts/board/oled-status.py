@@ -17,6 +17,7 @@ file of the system does not say is left out of the page.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import shutil
@@ -27,8 +28,11 @@ import time
 import urllib.request
 from pathlib import Path
 
-WIDTH, HEIGHT, LINE = 128, 64, 11
-ROWS = HEIGHT // LINE
+WIDTH, HEIGHT, LINE = 128, 64, 12
+# Many of these displays are of two colours: the sixteen rows at the top are one, the rest
+# another. The first line of a page is its head and is kept inside those sixteen rows.
+HEAD = 16
+ROWS = 1 + (HEIGHT - HEAD) // LINE
 COLUMNS = 21
 
 
@@ -76,7 +80,10 @@ def memory() -> tuple[float, float]:
 
 def processor(last: list[int]) -> int:
     """Share of the processor in use since the last call, in hundredths."""
-    numbers = [int(n) for n in read("/proc/stat").splitlines()[0].split()[1:8]]
+    stat = read("/proc/stat").splitlines()
+    numbers = [int(n) for n in stat[0].split()[1:8] if n.isdigit()] if stat else []
+    if len(numbers) < 5:
+        return 0
     idle, total = numbers[3] + numbers[4], sum(numbers)
     was_idle, was_total = [*last, 0, 0][:2]
     last[:] = [idle, total]
@@ -85,18 +92,23 @@ def processor(last: list[int]) -> int:
 
 
 def hottest() -> float | None:
-    """The hottest of the thermal zones, in degrees."""
+    """The hottest of the thermal zones, in degrees.
+
+    A zone that is an estimate made for the fan, and not a place that is measured, is left out.
+    """
     found = []
     for zone in Path("/sys/class/thermal").glob("thermal_zone*/temp"):
         raw = read(str(zone))
-        if raw.lstrip("-").isdigit() and int(raw) > 0:
+        if "est" in read(str(zone.parent / "type")).lower():
+            continue
+        if raw.lstrip("-").isdigit() and 0 < int(raw) < 150_000:
             found.append(int(raw) / 1000)
     return max(found) if found else None
 
 
 def accelerator() -> int | None:
     """Load of the accelerator in hundredths, where the system publishes it."""
-    for pattern in ("platform/bus@0/*.gpu/load", "gpu.0/load"):
+    for pattern in ("platform/bus@0/*.gpu/load", "platform/*.gpu/load", "gpu.0/load"):
         for path in Path("/sys/devices").glob(pattern):
             raw = read(str(path))
             if raw.isdigit():
@@ -111,7 +123,10 @@ def cell(door: str) -> tuple[bool, str]:
             health = json.loads(reply.read().decode("utf-8", "replace"))
     except (OSError, ValueError):
         return False, "cell: not running"
-    cells = (health.get("tissue") or {}).get("cells")
+    if not isinstance(health, dict):
+        return False, "cell: no health"
+    tissue = health.get("tissue")
+    cells = tissue.get("cells") if isinstance(tissue, dict) else None
     count = len(cells) if isinstance(cells, list) else cells
     version = health.get("version") or ""
     return True, f"cell: up {version} n={count}" if count is not None else f"cell: up {version}"
@@ -122,11 +137,10 @@ def check(door: str) -> list[tuple[str, bool, str]]:
     lines: list[tuple[str, bool, str]] = []
     here = address()
     lines.append(("network", here != "no network", here))
-    try:
-        socket.getaddrinfo("ports.ubuntu.com", 80)
-        lines.append(("names", True, "resolve"))
-    except OSError:
-        lines.append(("names", False, "no DNS"))
+    # Asked through a command that is given five seconds: a resolver that does not answer
+    # must not hold the display.
+    resolves = bool(run("getent", "hosts", "ports.ubuntu.com"))
+    lines.append(("names", resolves, "resolve" if resolves else "no DNS"))
     disk = shutil.disk_usage("/")
     lines.append(("disk", disk.free > 5 * 2**30, f"{disk.free / 2**30:.0f}G free"))
     used, total = memory()
@@ -180,7 +194,8 @@ class Display:
         image = self._image.new("1", (WIDTH, HEIGHT), 0)
         draw = self._draw_of(image)
         for row, line in enumerate(lines[:ROWS]):
-            draw.text((shift % 3, row * LINE + shift % 2), line[:COLUMNS], font=self._font, fill=1)
+            down = 2 if row == 0 else HEAD + 1 + (row - 1) * LINE
+            draw.text((shift % 3, down), line[:COLUMNS], font=self._font, fill=1)
         pixels = image.load()
         frame = bytearray()
         for page in range(HEIGHT // 8):
@@ -189,10 +204,10 @@ class Display:
                 for bit in range(8):
                     byte |= (1 if pixels[x, page * 8 + bit] else 0) << bit
                 frame.append(byte)
-        for command in (0x21, 0, WIDTH - 1, 0x22, 0, HEIGHT // 8 - 1):
-            self._bus.write_byte_data(self._at, 0x00, command)
-        for start in range(0, len(frame), 16):
-            self._bus.write_i2c_block_data(self._at, 0x40, list(frame[start : start + 16]))
+        window = [0x21, 0, WIDTH - 1, 0x22, 0, HEIGHT // 8 - 1]
+        self._bus.write_i2c_block_data(self._at, 0x00, window)
+        for start in range(0, len(frame), 32):
+            self._bus.write_i2c_block_data(self._at, 0x40, list(frame[start : start + 32]))
 
     def off(self) -> None:
         self._bus.write_byte_data(self._at, 0x00, 0xAE)
@@ -229,15 +244,26 @@ def main() -> int:
     time.sleep(max(args.every, 8.0))
     last: list[int] = []
     turn = 0
+    checked = time.monotonic()
     try:
         while True:
-            # The check comes round again among the pages, so a fault shows without a restart.
-            shown = [*pages(args.door, last), check_lines(check(args.door))]
-            display.show([line for line in shown[turn % len(shown)] if line], shift=turn)
+            # The check comes round again among the pages, so a fault shows without a restart;
+            # it is made again once a minute, not at every page.
+            if time.monotonic() - checked > 60:
+                found, checked = check_lines(check(args.door)), time.monotonic()
+            shown = [*pages(args.door, last), found]
+            try:
+                display.show([line for line in shown[turn % len(shown)] if line], shift=turn)
+            except OSError:
+                # A fault on the bus is not the end of the display: it is opened again.
+                time.sleep(2)
+                with contextlib.suppress(OSError):
+                    display = Display(args.bus, args.address)
             turn += 1
             time.sleep(args.every)
     except KeyboardInterrupt:
-        display.off()
+        with contextlib.suppress(OSError):
+            display.off()
     return 0
 
 
