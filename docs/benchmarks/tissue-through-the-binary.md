@@ -6185,10 +6185,13 @@ The binary of the commit that carries this section. Asked beforehand (`check --c
 the six largest go on the cards with one slot each and 1.3 GiB of what is free is left;
 the three smallest are served by the processor, and that is said and not hidden: the
 cards of this machine do not hold the pool. The bank: the 160 tasks of text of bank 41
-(never asked) and pictures, shapes, sentences and facts made from a seed never used
-(20270316), 250 tasks of six kinds. Every cell is asked every task alone, and the tissue
-is asked every task with no model named, one task at a time, the node taught first as in
-23.74. No option that keeps kinds out.
+(never asked), and from a seed never used (20270316) 102 pictures, 100 shapes to cut and
+100 triples of sentences, where the heterogeneous test of before had 36, 12 and 6, which
+is a run and not a sample (the holder's plan of that evening; the triples are now made
+from the seed, `--vectors`); and the 36 facts learnt, which cannot be more without a new
+round of learning. 498 tasks of six kinds. Every cell is asked every task alone, and the
+tissue is asked every task with no model named, one task at a time, the node taught first
+by the script on text, pictures and facts as in 23.62. No option that keeps kinds out.
 
 1. **By sum (points 3, 9, 14).** No cell alone does more than two of the six kinds. The
    tissue does the six, each at eight tenths or more of the best cell of that kind, and
@@ -6209,7 +6212,10 @@ is asked every task with no model named, one task at a time, the node taught fir
 
 **What this exam still does not have, and is owed before it is the vision's:** tasks that
 need two cells' abilities at once, which is the only place the interstice can show; a cell
-that acts and tasks of acting; a second cell that cuts shapes and a second of concepts;
+that acts and tasks of acting, where no answer has ever been checked as right; a second
+cell that cuts shapes and a second of concepts, without which the tissue in those kinds
+can only be the one cell it has, and nothing born of coordinating can show there (both
+wait for the holder's word to be fetched);
 a cell taken away and put back while the tissue runs; experts of two mixtures chosen and
 exchanged by the tissue, which the binary does not do (`hecate-node moe` plans a division
 and nothing serves it); and everything of the list above that was never exercised.

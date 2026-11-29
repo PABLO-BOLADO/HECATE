@@ -84,6 +84,88 @@ TRIPLES: tuple[tuple[str, str, str], ...] = (
     ),
 )
 
+#: What the made triples are put together from: for each subject of talk, things said of it
+#: in two wordings that mean the same. A triple takes one thing in its two wordings and a
+#: thing of another subject: the two that mean the same have to end nearer each other than
+#: the first is to the third, whatever the words they share.
+SAYINGS: dict[str, tuple[tuple[str, str], ...]] = {
+    "weather": (
+        ("It rained heavily all night.", "There was a strong downpour through the night."),
+        ("The fog lifted before noon.", "By midday the mist had cleared."),
+        ("A cold wind blew from the north.", "Chilly air came down from the north."),
+        ("The storm knocked down several trees.", "A number of trees fell in the gale."),
+        ("Snow covered the roads by morning.", "The streets were white with snow at dawn."),
+    ),
+    "cooking": (
+        ("She chopped the onions finely.", "The onions were cut into small pieces by her."),
+        ("The soup needs more salt.", "This broth is not salty enough."),
+        ("He burned the toast again.", "Once more the bread came out charred."),
+        ("They baked bread every Sunday.", "Each Sunday they made loaves in the oven."),
+        ("The sauce simmered for an hour.", "For sixty minutes the sauce cooked gently."),
+    ),
+    "travel": (
+        ("The train left the station late.", "Departure of the train was delayed."),
+        ("We missed our connecting flight.", "Our second plane took off without us."),
+        ("The bridge was closed to traffic.", "No vehicles were allowed over the bridge."),
+        ("He drove across the border at dawn.", "At sunrise he crossed the frontier by car."),
+        ("The ferry crosses the bay twice a day.", "Two times daily the boat goes over the bay."),
+    ),
+    "money": (
+        ("Prices rose faster than wages.", "Salaries did not keep up with the cost of goods."),
+        ("The bank refused the loan.", "Her request for credit was turned down."),
+        ("He paid the bill in cash.", "The invoice was settled with banknotes."),
+        ("The company cut two hundred jobs.", "Two hundred workers were laid off by the firm."),
+        ("Rent takes half of her income.", "She spends fifty percent of her pay on housing."),
+    ),
+    "health": (
+        ("The doctor prescribed antibiotics.", "He was given a course of antibiotics."),
+        ("She broke her arm while skiing.", "A fall on the slopes fractured her arm."),
+        ("He has had a cough for a week.", "For seven days he has been coughing."),
+        ("The nurse checked his blood pressure.", "His blood pressure was measured by a nurse."),
+        ("Regular sleep improves memory.", "People remember better when they sleep well."),
+    ),
+    "computing": (
+        ("The server crashed during the night.", "Overnight the machine went down."),
+        ("She fixed the bug before lunch.", "The defect was repaired by her in the morning."),
+        ("The file was deleted by mistake.", "Someone removed the document accidentally."),
+        ("The update made the phone slower.", "After the new version the handset lagged."),
+        ("He forgot his password again.", "Once more he could not recall his login secret."),
+    ),
+    "animals": (
+        ("The cat is sleeping on the sofa.", "A cat naps on the couch."),
+        ("The dog barked at the postman.", "A mail carrier was barked at by the dog."),
+        ("Bees gather nectar from flowers.", "Nectar is collected from blossoms by bees."),
+        ("The horse jumped over the fence.", "Over the barrier leapt the horse."),
+        ("Owls hunt mostly at night.", "After dark is when owls catch their prey."),
+    ),
+    "school": (
+        ("The exam was moved to Friday.", "They rescheduled the test for Friday."),
+        ("He studied chemistry for three years.", "For three years his subject was chemistry."),
+        ("The teacher praised her essay.", "Her composition was commended by the teacher."),
+        ("The library closes at nine.", "Books cannot be borrowed after nine o'clock."),
+        ("She learned Italian in six months.", "Half a year was enough for her to learn Italian."),
+    ),
+}
+
+
+def triples(seed: int, count: int) -> list[tuple[str, str, str]]:
+    """`count` triples made from [`SAYINGS`] by `seed`.
+
+    Each is a saying, the same in other words, and a saying of another subject. None is
+    repeated; there are 2 800 to draw from.
+    """
+    every: list[tuple[str, str, str]] = []
+    for subject, sayings in sorted(SAYINGS.items()):
+        for first, second in sayings:
+            for other, theirs in sorted(SAYINGS.items()):
+                if other == subject:
+                    continue
+                for pair in theirs:
+                    every.append((first, second, pair[0]))
+                    every.append((second, first, pair[1]))
+    random.Random(seed).shuffle(every)  # noqa: S311 - a bank made from a seed, not a secret
+    return every[:count]
+
 
 COLOURS: dict[str, tuple[int, int, int]] = {
     "red": (220, 30, 30),

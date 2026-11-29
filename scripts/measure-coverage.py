@@ -254,7 +254,8 @@ def tasks_of(args: argparse.Namespace) -> list[dict[str, Any]]:
                 "right": mask_is_right,
             }
         )
-    for index, triple in enumerate(cells.TRIPLES):
+    made = cells.triples(args.seed, args.vectors) if args.vectors else list(cells.TRIPLES)
+    for index, triple in enumerate(made):
         tasks.append(
             {
                 "kind": "vector",
@@ -585,6 +586,12 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=20261129)
     parser.add_argument("--pictures-per-family", type=int, default=12)
     parser.add_argument("--masks", type=int, default=12)
+    parser.add_argument(
+        "--vectors",
+        type=int,
+        default=0,
+        help="triples of sentences made from the seed (0: the six written by hand)",
+    )
     parser.add_argument("--teach", help="a development bank the tissue is taught with first")
     parser.add_argument("--teach-tasks", type=int, default=80)
     parser.add_argument(
