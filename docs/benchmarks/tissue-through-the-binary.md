@@ -5903,3 +5903,67 @@ the binary: two cells that never agree, sixteen checked questions, every answer 
 tissue gave was one cell's and did not stand without it.
 
 **Not measured.** No bank has been asked with it; the first is the next one asked.
+
+### 23.73 What two outside models said of banks 34 to 37, and whether asking the cells again earns its generations: written before banks 38 to 40 are asked
+
+**What both said**, each given the counts of 23.71 and no conclusion.
+
+- **The sentence is withdrawn, and 51 : 29 is not a result.** It pools the banks that gave
+  the criterion with the clean banks that failed it. It may be printed as a count and as
+  nothing else. Done in 23.71.
+- **What the runs show is that some cell had the answer, not that the tissue finds it.**
+  A cell was right on 413 of the 480 tasks and the tissue on 374; on 40 it gave another
+  answer than a cell that was right. Both call that a failure of the coordination, not a
+  superiority.
+- **Asking the cells again loses more than it wins.** By how the tissue decided, against
+  its best cell over banks 34 to 36:
+
+  | how the tissue decided | tasks | won : lost |
+  | --- | ---: | ---: |
+  | all said the same | 258 | 1 : 0 |
+  | a majority | 95 | 11 : 5 |
+  | the cells, shown what the others said, were asked again | 67 | 11 : 16 |
+  | the record of the cells | 38 | 0 : 0 |
+  | a program | 22 | 6 : 0 |
+
+  Both add that this is not a cause: the cells are asked again on the hard tasks. Both
+  ask for the same thing before it is kept: the same tasks with and without it.
+- **Without the six tasks a program won the count is 23 : 21**, and no cell alone was
+  given the program. What the program is worth to one cell has not been measured.
+- **The comparison in resources has never been made.** The tissue spent 2 037
+  generations for 374 right answers and its best cell 480 for 366. Neither count says
+  whether the best cell asked four times, the most frequent answer taken, would do the
+  same; both ask for that control before anything is said of the tissue's cells being
+  different. One of them gives the arithmetic: at these rates a tissue that asked 1.1
+  generations a task would need 37 tasks more than its best cell in 480 to be above it
+  for the work, not 8.
+- **Two of the tissue's own words are what the vision forbids**: "a majority" is a vote
+  and "the record of the cells" is the best cell of that family. Said here as they said
+  it. What both propose in its place is the same and is not built: keep the first answer
+  unless a check that can be run says it is wrong, and ask a second time only then, with
+  what the check found and not with what the other cells said.
+
+**What is asked next, written before.** Banks 38, 39 and 40
+(`examples/bank-verifiable-test-38.json` to `-40.json`, seeds 20270313 to 20270315,
+wider, none of their tasks in any other bank). The binary of the commit that carries
+23.72, nine cells, the clock out, without the option, taught only by `hecate-node teach
+--per-kind 10 examples/teach-verifiable.jsonl`. Each bank is asked twice from nothing:
+once as the node starts (`--tissue reconcile`), once with `--tissue choose`, where the
+cells are not asked again.
+
+1. **Counting the tasks where the two runs differ, over the three banks together, the
+   tissue that asks again is right on more of them than the one that does not.** If it is
+   not, asking again does not earn its generations on banks of this kind, and that is
+   said. No default is changed on it by this report: what is left without it is the
+   record of the cells, which the vision does not allow as the tissue, and what replaces
+   both is the holder's to choose.
+2. Reported for each run: the tissue against its best cell, generations a task, and for
+   each cell what `/health` counts of its answers (23.72): how often the answer was its,
+   how often the others did not settle on it without the cell, right and wrong, and how
+   often it was right and not taken. It is the first bank asked with that count.
+3. **Owed and not in this test:** the best cell asked as many times as the tissue spends
+   generations. The script that measures has no such arm; until it is run nothing is said
+   of what cells of different families give that one cell asked again does not.
+
+Six runs of about an hour. They are not started by this report: the machine stopped by
+itself on 2026-11-28 and the holder's word to run was for banks 34 to 37.
