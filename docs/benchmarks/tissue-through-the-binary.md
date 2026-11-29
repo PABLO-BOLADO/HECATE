@@ -5873,3 +5873,33 @@ one; the size of what is seen, about three tasks in 160, is what the best cell
 alone moves between two runs of the same bank (23.69). What is shown: a program the
 tissue runs, when it takes its answer, is right (22 of 22 on these banks); and the
 tissue's answer costs four generations where the cell's costs one.
+
+### 23.72 What the answers of each cell are worth, counted by the node and read by no rule
+
+Two outside models asked for it (23.69) and the holder's plan puts it before any rule that
+weighs what a cell costs: three and six tasks said nothing of the slowest cell because
+nothing counted what its answers did. The node now counts it, on every question somebody
+checked, and publishes it under `/health` as `tissue.composition.worth`, by node and model:
+
+| field | what it counts |
+| --- | --- |
+| `proposed` | answers of the cell compared with a reference |
+| `with_the_answer` | of those, the ones that said what the tissue answered |
+| `tipped_right` | of those, the ones without which the other answers did not settle on it by themselves, where the tissue was right |
+| `tipped_wrong` | the same, where the tissue was wrong |
+| `right_and_not_taken` | answers of the cell that were right where the tissue answered something else |
+| `usual_seconds` | how long the cell usually takes, where the node knows it |
+
+"Settle by themselves" is the tissue's own judgement of the other answers with this one
+taken away: all of them, two or more, saying it, or the group the tissue takes without
+asking again saying it. One answer alone settles nothing. It does not replay what the
+cells would have said if asked again without that cell, so `tipped_right` is an upper
+count of what a cell gave.
+
+**Nothing reads it to decide.** No cell is asked more or less for it. It is what a rule on
+cost would stand on, and that rule waits for two things: this count over banks, and the
+holder saying what a second is worth. `tests/tissue_composes.rs` reads the count through
+the binary: two cells that never agree, sixteen checked questions, every answer the
+tissue gave was one cell's and did not stand without it.
+
+**Not measured.** No bank has been asked with it; the first is the next one asked.

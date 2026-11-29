@@ -84,9 +84,40 @@ impl TissueMode {
     }
 }
 
+/// What the answers of one cell have been worth to the tissue, on the questions somebody
+/// checked ([`TissueLedger::record_worth`]).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct Worth {
+    /// Answers of the cell that were compared with a reference.
+    pub proposed: u64,
+    /// Of those, the ones that said what the tissue then answered.
+    pub with_the_answer: u64,
+    /// Of those, the ones without which the other answers did not settle on it by themselves,
+    /// where the tissue was right.
+    pub tipped_right: u64,
+    /// The same, where the tissue was wrong.
+    pub tipped_wrong: u64,
+    /// Answers of the cell that were right where the tissue answered something else.
+    pub right_and_not_taken: u64,
+}
+
+/// What one checked answer of a cell said, beside what the tissue answered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Said {
+    /// What the tissue answered; `stood_without` when the other answers settled on it
+    /// without this one.
+    TheAnswer { stood_without: bool },
+    /// Something else; `right` when it was the reference.
+    Another { right: bool },
+}
+
 /// What the tissue path has done since the node started. Published under `/health`.
 #[derive(Debug, Default)]
 pub struct TissueLedger {
+    /// What the answers of each cell have been worth ([`Worth`]), by node and model. Nothing
+    /// reads it to decide whom to ask: it is kept so that a rule that weighs what a cell
+    /// costs against what it gives has something measured to stand on (report, 23.72).
+    pub worth: std::sync::Mutex<std::collections::BTreeMap<(String, String), Worth>>,
     /// Requests that took the tissue path.
     pub requests: AtomicU64,
     /// Answered because every proposal coincided.
@@ -708,6 +739,67 @@ impl TissueLedger {
                 .or_default()
                 .record(was_right);
         }
+    }
+
+    /// Counts what one checked answer of the cell `node` serving `model` was worth: what it
+    /// said beside the tissue's answer ([`Said`]) and whether the tissue was right.
+    pub fn record_worth(&self, (node, model): (&str, &str), said: Said, tissue_right: bool) {
+        let mut worth = self
+            .worth
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let of = worth
+            .entry((node.to_owned(), model.to_owned()))
+            .or_default();
+        of.proposed += 1;
+        match said {
+            Said::TheAnswer { stood_without } => {
+                of.with_the_answer += 1;
+                if !stood_without {
+                    if tissue_right {
+                        of.tipped_right += 1;
+                    } else {
+                        of.tipped_wrong += 1;
+                    }
+                }
+            }
+            Said::Another { right } => {
+                if right {
+                    of.right_and_not_taken += 1;
+                }
+            }
+        }
+    }
+
+    /// What the answers of each cell have been worth, with how long the cell usually takes
+    /// when that is known.
+    #[must_use]
+    pub fn worth_to_json(&self) -> Value {
+        let worth = self
+            .worth
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let pace = self
+            .pace
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        Value::Array(
+            worth
+                .iter()
+                .map(|((node, model), of)| {
+                    json!({
+                        "node": node,
+                        "model": model,
+                        "proposed": of.proposed,
+                        "with_the_answer": of.with_the_answer,
+                        "tipped_right": of.tipped_right,
+                        "tipped_wrong": of.tipped_wrong,
+                        "right_and_not_taken": of.right_and_not_taken,
+                        "usual_seconds": pace.get(node),
+                    })
+                })
+                .collect(),
+        )
     }
 
     /// Counts one task two models both answered and somebody checked, on which `first` was
@@ -1347,6 +1439,28 @@ impl TissueLedger {
             "silent": read(&self.silent),
             "classified_by_cell": read(&self.classified_by_cell),
         })
+    }
+}
+
+/// Whether these proposals settle on `answer` by themselves: all of them say it and they are
+/// two or more, or they are divided and the group the tissue can take without composing
+/// says it. One proposal alone settles nothing, and neither do proposals the tissue would
+/// have to choose between or put to the cells again.
+fn stands(cells: &[Cell], proposals: &[Proposal], answer: &str) -> bool {
+    let says = |position: usize| {
+        proposals
+            .get(position)
+            .is_some_and(|proposal| tissue::same_answer(&proposal.text, answer))
+    };
+    let judged = tissue::judge(cells, proposals, 0);
+    match &judged.agreement {
+        Agreement::Empty => false,
+        Agreement::Unanimous(position) => proposals.len() >= 2 && says(*position),
+        Agreement::Divided(groups) => judged
+            .settled
+            .and_then(|group| groups.get(group))
+            .and_then(|members| members.first())
+            .is_some_and(|position| says(*position)),
     }
 }
 
@@ -2068,6 +2182,10 @@ impl IngressState {
             // What each cell is known to get right, from answers that were checked. It is what
             // orders the cells and decides whom the tissue defers to when they disagree.
             "competence": self.tissue_ledger.checked_to_json(),
+            // What the answers of each cell were worth on the questions somebody checked: how
+            // often the tissue's answer was the cell's, and how often the others did not
+            // settle on it without the cell, right and wrong. Read by nothing that decides.
+            "worth": self.tissue_ledger.worth_to_json(),
             // What pairs of models did on the same checked tasks: which are one voice, and
             // which adds nothing to which. No name is read for it.
             "seen_together": self.tissue_ledger.seen_to_json(),
@@ -3612,6 +3730,38 @@ impl IngressState {
         for (winner, loser) in &beaten_here {
             self.tissue_ledger.record_duel(asks_for, winner, loser);
         }
+        // What each answer was worth, now that the answer is decided: counted and read by
+        // nothing that decides.
+        if let (Some(reference), Some(given)) = (
+            request.referencia.as_deref(),
+            answer
+                .as_ref()
+                .and_then(|(status, value)| text_of(*status, value)),
+        ) {
+            let tissue_right = tissue::same_answer(given, reference);
+            for (position, proposal) in proposals.iter().enumerate() {
+                let Some(cell) = cells.get(proposal.cell) else {
+                    continue;
+                };
+                let said = if tissue::same_answer(&proposal.text, given) {
+                    let others: Vec<Proposal> = proposals
+                        .iter()
+                        .enumerate()
+                        .filter(|(other, _)| *other != position)
+                        .map(|(_, other)| other.clone())
+                        .collect();
+                    Said::TheAnswer {
+                        stood_without: stands(&cells, &others, given),
+                    }
+                } else {
+                    Said::Another {
+                        right: tissue::same_answer(&proposal.text, reference),
+                    }
+                };
+                self.tissue_ledger
+                    .record_worth((&cell.node, &cell.model), said, tissue_right);
+            }
+        }
 
         // 6 · the reply says what the tissue did.
         let describe = |index: usize| {
@@ -4000,6 +4150,27 @@ mod tests {
             "nothing known of its pace: a slow first answer is not a silence"
         );
         ledger.record_pace("b", Duration::from_secs(2));
+        // What an answer was worth is counted beside it and changes nothing of the pace.
+        let tipped = Said::TheAnswer {
+            stood_without: false,
+        };
+        ledger.record_worth(("b", "m"), tipped, true);
+        ledger.record_worth(
+            ("b", "m"),
+            Said::TheAnswer {
+                stood_without: true,
+            },
+            true,
+        );
+        ledger.record_worth(("b", "m"), tipped, false);
+        ledger.record_worth(("b", "m"), Said::Another { right: true }, false);
+        let worth = ledger.worth_to_json();
+        assert_eq!(worth[0]["proposed"], json!(4), "{worth}");
+        assert_eq!(worth[0]["with_the_answer"], json!(3), "{worth}");
+        assert_eq!(worth[0]["tipped_right"], json!(1), "{worth}");
+        assert_eq!(worth[0]["tipped_wrong"], json!(1), "{worth}");
+        assert_eq!(worth[0]["right_and_not_taken"], json!(1), "{worth}");
+        assert!(worth[0]["usual_seconds"].as_f64().is_some(), "{worth}");
         assert_eq!(
             ledger.wait_alone("b", least),
             least,

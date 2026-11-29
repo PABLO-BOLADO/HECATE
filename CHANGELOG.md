@@ -16,6 +16,13 @@ above on two banks, under on the third), and what 4.18.0 said of it below is tak
 `hecate-node teach`, the tissue asks several cells on every task and is not under its
 best cell (report, 23.71).
 
+### Added
+
+- **`/health` says what the answers of each cell were worth** on the questions somebody
+  checked (`tissue.composition.worth`): how often the tissue's answer was the cell's, how
+  often the other answers did not settle on it without the cell, right and wrong, and how
+  often the cell was right and not taken. No rule reads it (report, 23.72).
+
 ### Changed
 
 - **`hecate-node teach` asks each question with words after it that let a cell work the

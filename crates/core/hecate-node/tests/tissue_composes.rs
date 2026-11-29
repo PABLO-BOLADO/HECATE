@@ -651,6 +651,35 @@ async fn checked_answers_teach_the_tissue_which_cell_to_defer_to() {
         "{aprendido:?}"
     );
 
+    // What each answer was worth, counted beside it. The two cells never agree, so the answer
+    // the tissue gave was one cell's each time and did not stand without that cell; and one
+    // of the two was right each time, taken or not.
+    let worth = &informe["tissue"]["composition"]["worth"];
+    let of = |nodo: &str, what: &str| {
+        worth
+            .as_array()
+            .and_then(|rows| {
+                rows.iter()
+                    .find(|row| row["node"] == serde_json::json!(nodo))
+            })
+            .and_then(|row| row[what].as_u64())
+            .unwrap_or_else(|| panic!("{what} of {nodo}: {worth}"))
+    };
+    let both = |what: &str| of("b", what) + of("c", what);
+    assert_eq!(of("b", "proposed"), 16, "{worth}");
+    assert_eq!(of("c", "proposed"), 16, "{worth}");
+    assert_eq!(both("with_the_answer"), 16, "{worth}");
+    assert_eq!(
+        both("tipped_right") + both("tipped_wrong"),
+        16,
+        "no answer stood without its cell: {worth}"
+    );
+    assert_eq!(
+        both("tipped_right") + both("right_and_not_taken"),
+        16,
+        "one of the two was right each time: {worth}"
+    );
+
     // Asked again with no reference: the cells still disagree, and the tissue now defers to the
     // one that was right more often.
     let despues = preguntar(None).await;
