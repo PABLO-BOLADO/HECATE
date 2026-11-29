@@ -146,7 +146,10 @@ def check(door: str) -> list[tuple[str, bool, str]]:
     used, total = memory()
     lines.append(("memory", total - used > 0.5, f"{total - used:.1f}G free"))
     hot = hottest()
-    lines.append(("heat", hot is None or hot < 85, f"{hot:.0f}C" if hot is not None else "?"))
+    # A board that says nothing of its heat is not a board that is well.
+    lines.append(
+        ("heat", hot is not None and hot < 85, f"{hot:.0f}C" if hot is not None else "unread")
+    )
     synced = "yes" in run("timedatectl", "show", "-p", "NTPSynchronized", "--value")
     lines.append(("clock", synced, "synced" if synced else "not synced"))
     up, said = cell(door)
@@ -213,12 +216,14 @@ class Display:
         self._bus.write_byte_data(self._at, 0x00, 0xAE)
 
 
-def check_lines(found: list[tuple[str, bool, str]]) -> list[str]:
+def check_pages(found: list[tuple[str, bool, str]]) -> list[list[str]]:
+    """The check as pages of the display: what is wrong first, four lines under each head."""
     worst = [line for line in found if not line[1]]
     head = "SYSTEM CHECK " + ("OK" if not worst else f"{len(worst)} BAD")
-    # What is wrong goes first: the display has room for four lines under the head.
     ordered = worst + [line for line in found if line[1]]
-    return [head] + [f"{'ok ' if well else 'BAD'} {name} {word}" for name, well, word in ordered]
+    said = [f"{'ok ' if well else 'BAD'} {name} {word}" for name, well, word in ordered]
+    under = ROWS - 1
+    return [[head, *said[start : start + under]] for start in range(0, len(said), under)]
 
 
 def main() -> int:
@@ -230,18 +235,19 @@ def main() -> int:
     parser.add_argument("--once", action="store_true", help="the check, once, and leave it shown")
     parser.add_argument("--print", action="store_true", dest="say", help="no display: print")
     args = parser.parse_args()
-    found = check_lines(check(args.door))
+    found = check_pages(check(args.door))
     if args.say:
-        print("\n".join(found))
+        print("\n--\n".join("\n".join(page) for page in found))
         for page in pages(args.door, []):
             print("--\n" + "\n".join(line for line in page if line))
         return 0
     display = Display(args.bus, args.address)
-    display.show(found)
+    for page in found:
+        display.show(page)
+        time.sleep(args.every)
     if args.once:
-        print("\n".join(found))
+        print("\n--\n".join("\n".join(page) for page in found))
         return 0
-    time.sleep(max(args.every, 8.0))
     last: list[int] = []
     turn = 0
     checked = time.monotonic()
@@ -250,8 +256,8 @@ def main() -> int:
             # The check comes round again among the pages, so a fault shows without a restart;
             # it is made again once a minute, not at every page.
             if time.monotonic() - checked > 60:
-                found, checked = check_lines(check(args.door)), time.monotonic()
-            shown = [*pages(args.door, last), found]
+                found, checked = check_pages(check(args.door)), time.monotonic()
+            shown = [*pages(args.door, last), *found]
             try:
                 display.show([line for line in shown[turn % len(shown)] if line], shift=turn)
             except OSError:
