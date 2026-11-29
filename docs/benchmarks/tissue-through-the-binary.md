@@ -5967,3 +5967,14 @@ cells are not asked again.
 
 Six runs of about an hour. They are not started by this report: the machine stopped by
 itself on 2026-11-28 and the holder's word to run was for banks 34 to 37.
+
+**Changed before any of these runs was read (2026-11-29).** A second card was attached to
+the machine that day and the six cells of text now all fit on the cards. The first run,
+bank 38 with the nine cells, went no faster than bank 37 had: the cell on the neural
+processor takes its forty seconds whatever card is beside it, and it shares the
+processor and its memory with everything else on the machine. The holder's word: the
+tasks do not go through it. So the six runs of this section are asked of **eight cells,
+the nine less the cell on the neural processor**, and the run of bank 38 that had begun
+with nine is kept apart as what it is, one run with that cell, compared with nothing in
+the criterion above. Nothing else of what is written above changes. Seconds here are not
+put beside seconds of banks 1 to 37: the machine is another.
