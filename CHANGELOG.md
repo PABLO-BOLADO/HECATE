@@ -36,6 +36,11 @@ best cell (report, 23.71).
 
 ### Fixed
 
+- **On a machine with two accelerators or more, `up --cells` and `check --cells` took every
+  cell to fit**: what the engine says is free does not go down as cells are loaded, and
+  the node's own count was kept for one device only. A cell now has no more than the most
+  that is free on one device and no more than what all hold together less what the cells
+  before it were given. Seen the day a second card was attached to the machine.
 - **While the token is being changed, a node refused with the new token presented the old
   one to a peer on another machine in the clear** (with `--plain-lan`); now only to a peer
   on its own machine. Found by two outside reviews of 4.18.0 (report, 23.69).

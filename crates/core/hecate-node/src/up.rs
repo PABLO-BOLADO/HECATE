@@ -808,8 +808,10 @@ pub fn accelerator_said(listing: &str) -> Option<Accelerator> {
 /// no more than what the engine says **and** no more than its whole memory less `given_gib`,
 /// what this machine's running cells were given on it.
 ///
-/// With several devices the count does not say which one a cell went to, and the engine's
-/// figures are left as they are.
+/// With several devices the count does not say which one a cell went to, and an engine may
+/// spread a model over them: a cell is taken to have no more than the most that is free on
+/// one device **and** no more than what all of them hold together less `given_gib`. Left as
+/// the engine said it, six cells were foreseen on two cards whatever the cards held.
 #[must_use]
 pub fn accelerator_left(listing: &str, given_gib: f64) -> Option<Accelerator> {
     let (_, devices) = listing.split_once("Available devices:")?;
@@ -842,7 +844,9 @@ pub fn accelerator_left(listing: &str, given_gib: f64) -> Option<Accelerator> {
         [] => Accelerator::None,
         [(total, free)] => Accelerator::Dedicated(free.min(total - given_gib).max(0.0)),
         several => {
-            Accelerator::Dedicated(several.iter().map(|(_, free)| *free).fold(0.0, f64::max))
+            let most_free = several.iter().map(|(_, free)| *free).fold(0.0, f64::max);
+            let held: f64 = several.iter().map(|(total, _)| *total).sum();
+            Accelerator::Dedicated(most_free.min(held - given_gib).max(0.0))
         }
     })
 }
@@ -3056,10 +3060,19 @@ mod tests {
             accelerator_left(cuda, 9.0),
             Some(Accelerator::Dedicated(0.0))
         );
-        // Several cards: the count does not say which, and the engine's figures stand.
+        // Several cards: the count does not say which. The most free on one of them, and no
+        // more than all of them hold less what the cells of this machine were given.
         assert_eq!(
             accelerator_left(vulkan, 4.0),
             Some(Accelerator::Dedicated(8.0))
+        );
+        assert_eq!(
+            accelerator_left(vulkan, 20.0),
+            Some(Accelerator::Dedicated((8176.0 + 16000.0) / 1024.0 - 20.0))
+        );
+        assert_eq!(
+            accelerator_left(vulkan, 30.0),
+            Some(Accelerator::Dedicated(0.0))
         );
         assert_eq!(accelerator_left(metal, 4.0), Some(Accelerator::Shared));
         assert_eq!(
