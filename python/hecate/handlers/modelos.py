@@ -72,6 +72,31 @@ def _carga(clase: Any, identificador: str, **opciones: object) -> Any:
         ) from None
 
 
+#: Where the models of this process are put, when the operator says it: a name `torch` takes
+#: (`cpu`, `cuda`, `cuda:1`, `mps`). Unset, the machine is asked.
+DISPOSITIVO: Final = "HECATE_HANDLER_DEVICE"
+
+
+def dispositivo(torch: Any) -> str:
+    """Where a model is put on this machine: its accelerator if `torch` can use one.
+
+    No maker and no card is named. Of several accelerators the one with the most memory free
+    is taken; a machine with none, or a `torch` built without any, leaves the processor.
+    """
+    dicho = os.environ.get(DISPOSITIVO, "").strip()
+    if dicho:
+        return dicho
+    try:
+        if torch.cuda.is_available():
+            libres = [torch.cuda.mem_get_info(i)[0] for i in range(torch.cuda.device_count())]
+            return f"cuda:{max(range(len(libres)), key=libres.__getitem__)}"
+        if torch.backends.mps.is_available():
+            return "mps"
+    except Exception:  # noqa: BLE001 - a `torch` that cannot say is a `torch` on the processor
+        return "cpu"
+    return "cpu"
+
+
 def _imagen(datos: object, para: str) -> Any:
     pil = _modulo("PIL.Image", para)
     if not isinstance(datos, bytes):
@@ -90,7 +115,8 @@ def _runner_sam() -> Runner:
     identificador = modelo_de("SAM")
     procesador = _carga(_atributo(transformers, "Sam2Processor", para), identificador)
     modelo = _carga(_atributo(transformers, "Sam2Model", para), identificador)
-    modelo.eval()
+    donde = dispositivo(torch)
+    modelo.to(donde).eval()
 
     def runner(preparado: dict[str, object]) -> dict[str, object]:
         imagen = _imagen(preparado.get("imagen"), para)
@@ -103,13 +129,13 @@ def _runner_sam() -> Runner:
             images=imagen, input_points=[[[[x, y]]]], input_labels=[[[1]]], return_tensors="pt"
         )
         with torch.no_grad():
-            salidas = modelo(**entradas, multimask_output=False)
+            salidas = modelo(**entradas.to(donde), multimask_output=False)
         mascaras = procesador.post_process_masks(
-            salidas.pred_masks.cpu(), entradas["original_sizes"]
+            salidas.pred_masks.cpu(), entradas["original_sizes"].cpu()
         )[0]
         # One object, one mask: `[objects, masks, height, width]` -> the first of each.
         mascara = mascaras[0][0]
-        return {"mascara": (mascara > 0).to(torch.int32).tolist()}
+        return {"mascara": (mascara > 0).to(torch.int32).cpu().tolist()}
 
     return runner
 
@@ -134,12 +160,13 @@ def _runner_lam() -> Runner:
         trust_remote_code=True,
         low_cpu_mem_usage=True,
     )
-    modelo.eval()
+    donde = dispositivo(torch)
+    modelo.to(donde).eval()
     clave = os.environ.get("HECATE_HANDLER_LAM_UNNORM_KEY", "bridge_orig")
 
     def runner(preparado: dict[str, object]) -> dict[str, object]:
         imagen = _imagen(preparado.get("imagen"), para)
-        entradas = procesador(str(preparado.get("pregunta", "")), imagen)
+        entradas = procesador(str(preparado.get("pregunta", "")), imagen).to(donde)
         with torch.no_grad():
             accion = modelo.predict_action(**entradas, unnorm_key=clave, do_sample=False)
         return {"accion": [float(valor) for valor in accion]}
@@ -159,7 +186,8 @@ def _runner_lcm() -> Runner:
         ),
         identificador,
     )
-    encoder.eval()
+    donde = dispositivo(torch)
+    encoder.to(donde).eval()
     idioma = os.environ.get("HECATE_HANDLER_LCM_LANG", "eng_Latn")
 
     def runner(preparado: dict[str, object]) -> dict[str, object]:
@@ -171,13 +199,15 @@ def _runner_lcm() -> Runner:
         if not isinstance(frases, list) or not frases:
             raise ModeloNoDisponibleError("the prepared input carries no sentences")
         tokenizador.src_lang = idioma
-        lote = tokenizador([str(frase) for frase in frases], return_tensors="pt", padding=True)
+        lote = tokenizador([str(frase) for frase in frases], return_tensors="pt", padding=True).to(
+            donde
+        )
         with torch.no_grad():
             ocultos = encoder(**lote).last_hidden_state
         # SONAR pools by the mean over the tokens that are not padding.
         mascara = lote.attention_mask.unsqueeze(-1).to(ocultos.dtype)
         medias = (ocultos * mascara).sum(dim=1) / mascara.sum(dim=1)
-        return {"vectores": medias.tolist()}
+        return {"vectores": medias.cpu().tolist()}
 
     return runner
 

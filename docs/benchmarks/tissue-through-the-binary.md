@@ -5980,7 +5980,13 @@ the nine less the cell on the neural processor, and the same model it served
 engine on the cards as a general cell**; and the script asks **four tasks at a time**
 (`--tasks-at-once 4`), where every run before asked one after another. The run of bank 38
 that had begun with the old nine was stopped before its end and nothing of it is kept or
-was read. Nothing else of what is written above changes. Two things follow and are said:
+was read. The binary is the one of commit `a422801`, which differs from the one named
+above only in how cells are counted onto two cards. So that every cell is on the cards,
+the holder's word again, the file of cells gives two slots to the third voice and to the
+four specialists and leaves four to the two general cells; asked beforehand
+(`check --cells`) the binary puts the seven models of text on the cards with 1.8 GiB
+left. The cells that segment and that hold concepts load through a `torch` built for the
+cards and no longer on the processor. Nothing else of what is written above changes. Two things follow and are said:
 seconds here are not put beside seconds of banks 1 to 37, the machine and the way of
 asking are others; and a tissue asked four tasks at a time may not decide as one asked
 one at a time, which these runs do not separate, since both runs of each bank are asked

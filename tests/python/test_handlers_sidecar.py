@@ -289,3 +289,50 @@ def test_started_as_its_command_a_model_that_cannot_load_is_a_503_and_not_a_clos
     finally:
         process.kill()
         process.wait(timeout=10)
+
+
+class _Cuda:
+    def __init__(self, libres: list[int]) -> None:
+        self._libres = libres
+
+    def is_available(self) -> bool:
+        return bool(self._libres)
+
+    def device_count(self) -> int:
+        return len(self._libres)
+
+    def mem_get_info(self, indice: int) -> tuple[int, int]:
+        return self._libres[indice], 2 * self._libres[indice]
+
+
+class _Mps:
+    def __init__(self, *, hay: bool) -> None:
+        self._hay = hay
+
+    def is_available(self) -> bool:
+        return self._hay
+
+
+class _Torch:
+    def __init__(self, libres: list[int], *, mps: bool = False) -> None:
+        self.cuda = _Cuda(libres)
+        self.backends = type("B", (), {"mps": _Mps(hay=mps)})()
+
+
+def test_a_model_goes_to_the_accelerator_the_machine_has_and_no_card_is_named(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dispositivo = modelos.dispositivo
+
+    monkeypatch.delenv(modelos.DISPOSITIVO, raising=False)
+    # No accelerator this `torch` can use: the processor.
+    assert dispositivo(_Torch([])) == "cpu"
+    # One accelerator, and of several the one with the most memory free.
+    assert dispositivo(_Torch([4_000])) == "cuda:0"
+    assert dispositivo(_Torch([1_000, 9_000, 3_000])) == "cuda:1"
+    assert dispositivo(_Torch([], mps=True)) == "mps"
+    # A `torch` that cannot say is one on the processor.
+    assert dispositivo(object()) == "cpu"
+    # The operator's word comes first.
+    monkeypatch.setenv(modelos.DISPOSITIVO, "cuda:1")
+    assert dispositivo(_Torch([])) == "cuda:1"
