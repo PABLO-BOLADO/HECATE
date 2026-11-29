@@ -336,3 +336,28 @@ def test_a_model_goes_to_the_accelerator_the_machine_has_and_no_card_is_named(
     # The operator's word comes first.
     monkeypatch.setenv(modelos.DISPOSITIVO, "cuda:1")
     assert dispositivo(_Torch([])) == "cuda:1"
+
+
+class _Model:
+    def __init__(self, *, fits: bool) -> None:
+        self.fits, self.where = fits, "cpu"
+
+    def to(self, where: str) -> _Model:
+        if where != "cpu" and not self.fits:
+            raise RuntimeError("CUDA out of memory")
+        self.where = where
+        return self
+
+
+def test_a_model_the_accelerator_has_no_room_for_stays_on_the_processor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv(modelos.DISPOSITIVO, raising=False)
+    torch = _Torch([4_000])
+    torch.cuda.empty_cache = lambda: None
+    fits, does_not = _Model(fits=True), _Model(fits=False)
+    assert modelos.coloca(fits, torch) == "cuda:0"
+    assert fits.where == "cuda:0"
+    assert modelos.coloca(does_not, torch) == "cpu"
+    assert does_not.where == "cpu"
+    assert modelos.coloca(_Model(fits=True), _Torch([])) == "cpu"

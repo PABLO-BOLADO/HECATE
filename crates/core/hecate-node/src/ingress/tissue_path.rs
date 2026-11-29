@@ -102,6 +102,32 @@ pub struct Worth {
     pub tipped_wrong: u64,
     /// Answers of the cell that were right where the tissue answered something else.
     pub right_and_not_taken: u64,
+    /// Questions on which the other answers, with this one taken away and no cell asked
+    /// again, settled on the right answer.
+    pub without_right: u64,
+    /// The same, where they settled on a wrong one.
+    pub without_wrong: u64,
+    /// The same, where they settled on nothing: the tissue would have had to choose between
+    /// them or ask again, and what it would then have answered is not known here.
+    pub without_unsettled: u64,
+    /// Questions the tissue had right where the others alone did not settle on the right
+    /// answer: what asking this cell may have gained.
+    pub changed_to_right: u64,
+    /// Questions the tissue had wrong where the others alone settled on the right answer:
+    /// what asking this cell lost.
+    pub changed_to_wrong: u64,
+}
+
+/// One checked answer of a cell, as [`TissueLedger::record_worth`] counts it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Checked {
+    /// What the answer said beside the tissue's.
+    pub said: Said,
+    /// Whether the tissue was right.
+    pub tissue_right: bool,
+    /// What the other answers settled on without this one and with no cell asked again:
+    /// the right answer, a wrong one, or nothing.
+    pub without: Option<bool>,
 }
 
 /// What one checked answer of a cell said, beside what the tissue answered.
@@ -117,10 +143,12 @@ pub enum Said {
 /// What the tissue path has done since the node started. Published under `/health`.
 #[derive(Debug, Default)]
 pub struct TissueLedger {
-    /// What the answers of each cell have been worth ([`Worth`]), by node and model. Nothing
+    /// What the answers of each cell have been worth ([`Worth`]), by node, model and kind of
+    /// question: a cell that is worth asking about one kind of thing is not for that worth
+    /// asking about another. Nothing
     /// reads it to decide whom to ask: it is kept so that a rule that weighs what a cell
     /// costs against what it gives has something measured to stand on (report, 23.72).
-    pub worth: std::sync::Mutex<std::collections::BTreeMap<(String, String), Worth>>,
+    pub worth: std::sync::Mutex<std::collections::BTreeMap<(String, String, String), Worth>>,
     /// Requests that took the tissue path.
     pub requests: AtomicU64,
     /// Answered because every proposal coincided.
@@ -744,17 +772,32 @@ impl TissueLedger {
         }
     }
 
-    /// Counts what one checked answer of the cell `node` serving `model` was worth: what it
-    /// said beside the tissue's answer ([`Said`]) and whether the tissue was right.
-    pub fn record_worth(&self, (node, model): (&str, &str), said: Said, tissue_right: bool) {
+    /// Counts what one checked answer of the cell `node` serving `model` was worth on a
+    /// question of `kind`: what it said beside the tissue's answer, whether the tissue was
+    /// right, and what the other answers settled on without it ([`Checked`]).
+    pub fn record_worth(&self, (node, model): (&str, &str), kind: &str, checked: Checked) {
+        let Checked {
+            said,
+            tissue_right,
+            without,
+        } = checked;
         let mut worth = self
             .worth
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let of = worth
-            .entry((node.to_owned(), model.to_owned()))
+            .entry((node.to_owned(), model.to_owned(), kind.to_owned()))
             .or_default();
         of.proposed += 1;
+        match without {
+            Some(true) => of.without_right += 1,
+            Some(false) => of.without_wrong += 1,
+            None => of.without_unsettled += 1,
+        }
+        // The two that a rule on cost would read: counted together with what the tissue did,
+        // since the sums above cannot be taken apart afterwards (two outside reviews).
+        of.changed_to_right += u64::from(tissue_right && without != Some(true));
+        of.changed_to_wrong += u64::from(!tissue_right && without == Some(true));
         match said {
             Said::TheAnswer { pivotal } => {
                 of.with_the_answer += 1;
@@ -792,15 +835,21 @@ impl TissueLedger {
         Value::Array(
             worth
                 .iter()
-                .map(|((node, model), of)| {
+                .map(|((node, model, kind), of)| {
                     json!({
                         "node": node,
                         "model": model,
+                        "kind": kind,
                         "proposed": of.proposed,
                         "with_the_answer": of.with_the_answer,
                         "tipped_right": of.tipped_right,
                         "tipped_wrong": of.tipped_wrong,
                         "right_and_not_taken": of.right_and_not_taken,
+                        "without_right": of.without_right,
+                        "without_wrong": of.without_wrong,
+                        "without_unsettled": of.without_unsettled,
+                        "changed_to_right": of.changed_to_right,
+                        "changed_to_wrong": of.changed_to_wrong,
                         "usual_seconds": pace.get(node),
                     })
                 })
@@ -1448,26 +1497,23 @@ impl TissueLedger {
     }
 }
 
-/// Whether these proposals settle on `answer` by themselves: all of them say it and they are
-/// two or more, or they are divided and the group the tissue can take without composing
-/// says it. One proposal alone settles nothing, and neither do proposals the tissue would
-/// have to choose between or put to the cells again.
-fn stands(cells: &[Cell], proposals: &[Proposal], answer: &str) -> bool {
-    let says = |position: usize| {
-        proposals
-            .get(position)
-            .is_some_and(|proposal| tissue::same_answer(&proposal.text, answer))
-    };
+/// What the tissue is left with from these proposals, with no cell asked again and nothing
+/// chosen by a record: what all of them say (one alone is what the tissue then answers), or
+/// what the group it can take without composing says. `None` when they settle on nothing.
+fn settles<'a>(cells: &[Cell], proposals: &'a [Proposal]) -> Option<&'a str> {
     let judged = tissue::judge(cells, proposals, 0);
-    match &judged.agreement {
-        Agreement::Empty => false,
-        Agreement::Unanimous(position) => proposals.len() >= 2 && says(*position),
+    let position = match &judged.agreement {
+        Agreement::Empty => None,
+        Agreement::Unanimous(position) => Some(*position),
         Agreement::Divided(groups) => judged
             .settled
             .and_then(|group| groups.get(group))
             .and_then(|members| members.first())
-            .is_some_and(|position| says(*position)),
-    }
+            .copied(),
+    }?;
+    proposals
+        .get(position)
+        .map(|proposal| proposal.text.as_str())
 }
 
 /// The kind of question a cell said it is.
@@ -3748,28 +3794,41 @@ impl IngressState {
             // Whether one answer was needed is asked only where the answer came from the
             // agreement of three or more.
             let by_agreement = matches!(path, "unanimous" | "majority") && proposals.len() >= 3;
+            let kind = format!("{asks_for:?}");
             for (position, proposal) in proposals.iter().enumerate() {
                 let Some(cell) = cells.get(proposal.cell) else {
                     continue;
                 };
+                // A proposal of a cell that is not in the list is no part of what the others say.
+                let others: Vec<Proposal> = proposals
+                    .iter()
+                    .enumerate()
+                    .filter(|(other, said)| *other != position && cells.get(said.cell).is_some())
+                    .map(|(_, other)| other.clone())
+                    .collect();
+                // What the tissue would have had from the others alone. Where they settle on
+                // nothing it is left unsaid: it would have chosen or asked again, and that is
+                // not replayed here.
+                let settled = settles(&cells, &others);
                 let said = if tissue::same_answer(&proposal.text, given) {
-                    let pivotal = by_agreement.then(|| {
-                        let others: Vec<Proposal> = proposals
-                            .iter()
-                            .enumerate()
-                            .filter(|(other, _)| *other != position)
-                            .map(|(_, other)| other.clone())
-                            .collect();
-                        !stands(&cells, &others, given)
-                    });
-                    Said::TheAnswer { pivotal }
+                    Said::TheAnswer {
+                        pivotal: by_agreement
+                            .then(|| !settled.is_some_and(|text| tissue::same_answer(text, given))),
+                    }
                 } else {
                     Said::Another {
                         right: tissue::same_answer(&proposal.text, reference),
                     }
                 };
-                self.tissue_ledger
-                    .record_worth((&cell.node, &cell.model), said, tissue_right);
+                self.tissue_ledger.record_worth(
+                    (&cell.node, &cell.model),
+                    &kind,
+                    Checked {
+                        said,
+                        tissue_right,
+                        without: settled.map(|text| tissue::same_answer(text, reference)),
+                    },
+                );
             }
         }
 
@@ -4164,22 +4223,56 @@ mod tests {
         let tipped = Said::TheAnswer {
             pivotal: Some(true),
         };
-        ledger.record_worth(("b", "m"), tipped, true);
+        let checked = |said, tissue_right, without| Checked {
+            said,
+            tissue_right,
+            without,
+        };
+        ledger.record_worth(("b", "m"), "k", checked(tipped, true, None));
         ledger.record_worth(
             ("b", "m"),
-            Said::TheAnswer {
-                pivotal: Some(false),
-            },
-            true,
+            "k",
+            checked(
+                Said::TheAnswer {
+                    pivotal: Some(false),
+                },
+                true,
+                Some(true),
+            ),
         );
-        ledger.record_worth(("b", "m"), tipped, false);
+        ledger.record_worth(("b", "m"), "k", checked(tipped, false, Some(false)));
         // Where it cannot be said whether the answer was needed, nothing is counted as tipped.
-        ledger.record_worth(("c", "m"), Said::TheAnswer { pivotal: None }, true);
+        ledger.record_worth(
+            ("c", "m"),
+            "k",
+            checked(Said::TheAnswer { pivotal: None }, true, None),
+        );
         let unsaid = ledger.worth_to_json();
         assert_eq!(unsaid[1]["with_the_answer"], json!(1), "{unsaid}");
         assert_eq!(unsaid[1]["tipped_right"], json!(0), "{unsaid}");
-        ledger.record_worth(("b", "m"), Said::Another { right: true }, false);
+        ledger.record_worth(
+            ("b", "m"),
+            "k",
+            checked(Said::Another { right: true }, false, None),
+        );
+        // The same cell on another kind of question is counted apart.
+        ledger.record_worth(
+            ("b", "m"),
+            "other",
+            checked(Said::Another { right: false }, true, Some(true)),
+        );
         let worth = ledger.worth_to_json();
+        assert_eq!(worth[0]["kind"], json!("k"), "{worth}");
+        assert_eq!(worth[1]["kind"], json!("other"), "{worth}");
+        assert_eq!(worth[1]["proposed"], json!(1), "{worth}");
+        assert_eq!(worth[0]["without_right"], json!(1), "{worth}");
+        assert_eq!(worth[0]["without_wrong"], json!(1), "{worth}");
+        assert_eq!(worth[0]["without_unsettled"], json!(2), "{worth}");
+        // Right with the cell where the others did not settle on the right answer, once; wrong
+        // with it where they did, never.
+        assert_eq!(worth[0]["changed_to_right"], json!(1), "{worth}");
+        assert_eq!(worth[0]["changed_to_wrong"], json!(0), "{worth}");
+        assert_eq!(worth[1]["changed_to_right"], json!(0), "{worth}");
         assert_eq!(worth[0]["proposed"], json!(4), "{worth}");
         assert_eq!(worth[0]["with_the_answer"], json!(3), "{worth}");
         assert_eq!(worth[0]["tipped_right"], json!(1), "{worth}");

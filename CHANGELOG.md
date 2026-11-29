@@ -22,6 +22,13 @@ time again). The tissue is far above the cell it asks on every task (39 for 8 an
 15), which is not yet said of its best cell: the cell that may be its best was not asked
 alone, and that control is written before it is run (report, 23.74, 23.75).
 
+**The holder stopped the work that evening: every bank since the heterogeneous test had been
+asked of text alone**, by an option of the script, and the exam had become a race against
+the best cell of text, which the vision does not ask for. Those banks are kept as what they
+are; the control of 23.75 is not finished; the exam is written again as the vision has it,
+with a pool of two mixtures of experts, three dense models, two cells that read pictures
+and a remote one, and a gate on what a question of text may spend (report, 23.76).
+
 ### Added
 
 - **`/health` says what the answers of each cell were worth** on the questions somebody
@@ -31,6 +38,12 @@ alone, and that control is written before it is run (report, 23.74, 23.75).
 
 ### Changed
 
+- `/health` counts what each cell's answers were worth **by kind of question**, and what the
+  other answers settled on without it (`tissue.composition.worth`): right, wrong or
+  nothing, and how often the tissue was right where they were not and wrong where they
+  were. Asked for by two outside reviews; no rule reads it.
+- A cell served through `torch` whose model does not fit on the accelerator stays on the
+  processor and is a cell, where it failed to load.
 - `hecate-node teach --at-once N` has N questions with the node at a time: taught one after
   another, eighty examples took a quarter of an hour of a run of half an hour.
 - A cell served through `torch` (segmentation, concept, action) puts its model on the

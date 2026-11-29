@@ -97,6 +97,26 @@ def dispositivo(torch: Any) -> str:
     return "cpu"
 
 
+def coloca(modelo: Any, torch: Any) -> str:
+    """Puts a model where [`dispositivo`] says and returns where it ended up.
+
+    An accelerator that has no room left for it is not a reason to have no cell: the model
+    stays on the processor, slower, and the cell says where it is.
+    """
+    donde = dispositivo(torch)
+    if donde == "cpu":
+        return donde
+    try:
+        modelo.to(donde)
+    except RuntimeError:
+        # Out of memory there (or the device refused): what was half moved is let go.
+        modelo.to("cpu")
+        if hasattr(torch, "cuda"):
+            torch.cuda.empty_cache()
+        return "cpu"
+    return donde
+
+
 def _imagen(datos: object, para: str) -> Any:
     pil = _modulo("PIL.Image", para)
     if not isinstance(datos, bytes):
@@ -115,8 +135,8 @@ def _runner_sam() -> Runner:
     identificador = modelo_de("SAM")
     procesador = _carga(_atributo(transformers, "Sam2Processor", para), identificador)
     modelo = _carga(_atributo(transformers, "Sam2Model", para), identificador)
-    donde = dispositivo(torch)
-    modelo.to(donde).eval()
+    donde = coloca(modelo, torch)
+    modelo.eval()
 
     def runner(preparado: dict[str, object]) -> dict[str, object]:
         imagen = _imagen(preparado.get("imagen"), para)
@@ -160,8 +180,8 @@ def _runner_lam() -> Runner:
         trust_remote_code=True,
         low_cpu_mem_usage=True,
     )
-    donde = dispositivo(torch)
-    modelo.to(donde).eval()
+    donde = coloca(modelo, torch)
+    modelo.eval()
     clave = os.environ.get("HECATE_HANDLER_LAM_UNNORM_KEY", "bridge_orig")
 
     def runner(preparado: dict[str, object]) -> dict[str, object]:
@@ -186,8 +206,8 @@ def _runner_lcm() -> Runner:
         ),
         identificador,
     )
-    donde = dispositivo(torch)
-    encoder.to(donde).eval()
+    donde = coloca(encoder, torch)
+    encoder.eval()
     idioma = os.environ.get("HECATE_HANDLER_LCM_LANG", "eng_Latn")
 
     def runner(preparado: dict[str, object]) -> dict[str, object]:
