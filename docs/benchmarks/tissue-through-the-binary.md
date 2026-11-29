@@ -5815,3 +5815,61 @@ taught only by `hecate-node teach --per-kind 10 examples/teach-verifiable.jsonl`
 **What a pass would not show.** A: that coordinating cells, and not the program, does it;
 that it holds on other kinds of task or on another machine. B: that the tissue taught
 from the binary is above its best cell; one bank, without the option.
+
+### 23.71 Banks 34 to 37: on three banks never seen the tissue with the option is not shown above its best cell, and the sentence of 23.66 is taken back; taught from the binary alone it is a tissue of several cells
+
+**The runs of 23.70** (`examples/tissue-runs/nine-cells-bank-34-with-the-option.json`,
+`-35-`, `-36-`, and `nine-cells-bank-37-taught-from-the-binary.json`; one run each, each
+from nothing, one after another, no hardware event in any).
+
+**A. The option, on banks never seen.** The binary 4.18.0 as released, taught by the
+script on every family, `--tissue-compute`.
+
+| bank, 160 tasks | the tissue | its best cell alone | right where it is wrong : wrong where it is right | answers from a program (right) | seconds | generations a task |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 34 | 127 | 121 | 14 : 8 (p = 0.29) | 8 (8) | 3416 | 4.28 |
+| 35 | 126 | 119 | 11 : 4 (p = 0.12) | 7 (7) | 3429 | 4.14 |
+| 36 | 121 | 126 | 4 : 9 (p = 0.27) | 7 (7) | 3521 | 4.31 |
+| the three | 374 | 366 | **29 : 21 (p = 0.32)** | 22 (22) | 10366 | 4.24 |
+
+1. **Fails.** Over the three banks the tissue is above by count on two of the three, which
+   was half of what was written, and the difference is not shown: 29 tasks for 21,
+   p = 0.32, where p < 0.05 was asked. **The sentence of 23.66 is taken back to what it
+   was: 22 : 8 on two banks, one of them seen before the criterion was written. The tissue
+   with a program it can run is not shown above its best cell alone on banks never seen.**
+   Counting every bank asked with the option and this teaching, 31, 32 and 34 to 36, it is
+   51 : 29;
+   that count was not written before and pools a bank seen, and is given as a count.
+2. Reported. Every answer taken from a program was right, 22 of 22, and six of the 29
+   tasks the tissue won were those. A cell had the task right and the tissue gave another
+   answer on 13, 11 and 16 tasks. Of the 21 tasks the tissue lost to its best cell, 16
+   were answered after the cells were asked again (`reconciled`) and 5 by a majority;
+   of the 29 it won, 11 and 11. No rule is changed on this: it is three banks, and a rule
+   chosen on them would be chosen on banks seen.
+3. **What it costs.** The tissue gave its answer after 4.24 generations a task; its best
+   cell alone gives one. Eight tasks more in 480 for four times the work is not a tissue
+   above its best cell in resources, which is the other half of what the holder asks.
+
+**B. Taught from the binary.** Bank 37, the binary of commit `6ec3db0`, without the option,
+taught only by `hecate-node teach --per-kind 10 examples/teach-verifiable.jsonl`.
+
+| bank 37, 160 tasks | the tissue | its best cell alone | right where it is wrong : wrong where it is right | seconds | generations a task |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| taught by `teach` with the working words | 124 | 120 | 10 : 6 (p = 0.45) | 3734 | 4.29 |
+
+1. **Holds.** After `teach` the node held of its best general cell right on 58 of 80
+   (the others 47, 42 and 9); asked as written it had been 19 (23.69).
+2. **Holds.** The tissue asked two cells or more on 160 of the 160 tasks; on bank 33 it
+   had asked one cell on 153.
+3. **Holds.** The tissue is not under its best cell: 124 for 120, which says nothing of
+   above.
+
+**So a person with the binary and a file of questions with their answers gets the tissue
+the script got**: `teach` is enough, and the script is no longer needed to teach.
+
+**What stands after these four banks.** The tissue has not been shown above its best cell
+alone. It was above by count on six of the seven banks asked since bank 31 and under on
+one; the size of what is seen, about three tasks in 160, is what the best cell
+alone moves between two runs of the same bank (23.69). What is shown: a program the
+tissue runs, when it takes its answer, is right (22 of 22 on these banks); and the
+tissue's answer costs four generations where the cell's costs one.

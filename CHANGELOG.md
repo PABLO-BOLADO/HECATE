@@ -9,6 +9,13 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+Measured on three banks never seen, with a criterion written first: **the tissue with
+`--tissue-compute` is not shown above its best cell alone** (29 tasks for 21, p = 0.32;
+above on two banks, under on the third), and what 4.18.0 said of it below is taken back to
+22 for 8 on two banks, one of them seen before the criterion was written. Taught only by
+`hecate-node teach`, the tissue asks several cells on every task and is not under its
+best cell (report, 23.71).
+
 ### Changed
 
 - **`hecate-node teach` asks each question with words after it that let a cell work the
