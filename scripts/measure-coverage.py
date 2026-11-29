@@ -495,6 +495,53 @@ def self_test() -> int:
     return 0
 
 
+def again(args: argparse.Namespace, tasks: list[dict[str, Any]]) -> int:
+    """One cell alone asked each task several times, one after another.
+
+    How its answers would be put together is not decided here: each draw is kept, and the
+    counts that bound any way of doing it are given (right on the first, on more than half,
+    on any).
+    """
+    model, _, times = args.again.rpartition(":")
+    draws = int(times)
+    rows: list[dict[str, Any]] = []
+    started = time.monotonic()
+    for position, task in enumerate(tasks, 1):
+        asked = [ask_task(args.node, model, task) for _ in range(draws)]
+        right = [row["right"] for row in asked]
+        rows.append(
+            {
+                "kind": task["kind"],
+                "task": task["id"],
+                "arm": model,
+                "draws_right": right,
+                "answers": [row["answer"] for row in asked],
+                "seconds": round(sum(row["seconds"] for row in asked), 2),
+            }
+        )
+        if position % 20 == 0 or position == len(tasks):
+            print(f"{position}/{len(tasks)} tasks, {time.monotonic() - started:.0f} s", flush=True)
+    counts = {
+        "tasks": len(rows),
+        "draws_a_task": draws,
+        "right_on_the_first": sum(row["draws_right"][0] for row in rows),
+        "right_on_more_than_half": sum(2 * sum(row["draws_right"]) > draws for row in rows),
+        "right_on_any": sum(any(row["draws_right"]) for row in rows),
+        "right_by_draw": [sum(row["draws_right"][i] for row in rows) for i in range(draws)],
+    }
+    result = {
+        "_generated_by": "python scripts/measure-coverage.py --again",
+        "bank": Path(args.bank).name,
+        "model": model,
+        "seconds": round(time.monotonic() - started, 1),
+        "counts": counts,
+        "rows": rows,
+    }
+    Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=1), "utf-8")
+    print(json.dumps(counts, indent=1))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--node", help="the door: any node of the tissue")
@@ -526,6 +573,12 @@ def main() -> int:
     parser.add_argument(
         "--token", default="", help="the token of the tissue, if its nodes ask for one"
     )
+    parser.add_argument(
+        "--again",
+        default="",
+        help="MODEL:TIMES, the control of one cell asked as many times as the tissue spends "
+        "generations: that model alone is asked each task TIMES times and nothing else is",
+    )
     parser.add_argument("--out", default="coverage.json")
     parser.add_argument("--cases")
     parser.add_argument("--self-test", action="store_true")
@@ -542,6 +595,8 @@ def main() -> int:
     print("taught", taught, flush=True)
     rows: list[dict[str, Any]] = []
     started = time.monotonic()
+    if args.again:
+        return again(args, tasks)
     arms = [TISSUE] if args.tissue_only else [*cells, TISSUE]
     for position, task in enumerate(tasks, 1):
         with ThreadPoolExecutor(AT_ONCE) as pool:
