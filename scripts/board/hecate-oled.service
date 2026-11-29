@@ -1,0 +1,17 @@
+# The board's small display: a check of the system at start, then its state page after page.
+# Installed by hand on a board that has one:
+#   sudo install -m 755 oled-status.py /opt/hecate/oled-status.py
+#   sudo install -m 644 hecate-oled.service /etc/systemd/system/ && sudo systemctl enable --now hecate-oled
+[Unit]
+Description=HECATE board status on the I2C display
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/hecate/oled-status.py --bus 7
+Restart=on-failure
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
