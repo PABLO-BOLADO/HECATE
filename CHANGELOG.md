@@ -16,6 +16,12 @@ above on two banks, under on the third), and what 4.18.0 said of it below is tak
 `hecate-node teach`, the tissue asks several cells on every task and is not under its
 best cell (report, 23.71).
 
+On three more banks, with every cell on the cards: **asking the cells again when they do not
+agree is not shown to earn its generations** (15 tasks for 10, p = 0.42, for half as much
+time again). The tissue is far above the cell it asks on every task (39 for 8 and 46 for
+15), which is not yet said of its best cell: the cell that may be its best was not asked
+alone, and that control is written before it is run (report, 23.74, 23.75).
+
 ### Added
 
 - **`/health` says what the answers of each cell were worth** on the questions somebody
@@ -42,6 +48,11 @@ best cell (report, 23.71).
 
 ### Fixed
 
+- **What `/health` called a tip of a cell (`tissue.composition.worth`) was counted where
+  nothing was tipped**: an only answer, two answers that agreed, an answer taken by the
+  record of the cells, by asking again or from a program. It is counted only where the
+  tissue answered by the agreement of three answers or more. Found by two outside reviews
+  of the code (report, 23.74).
 - **On a machine with two accelerators or more, `up --cells` and `check --cells` took every
   cell to fit**: what the engine says is free does not go down as cells are loaded, and
   the node's own count was kept for one device only. A cell now has no more than the most

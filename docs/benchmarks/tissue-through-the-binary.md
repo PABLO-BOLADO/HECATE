@@ -6017,3 +6017,101 @@ models on the cards and 1.3 GiB of what is free is left. That run is not counted
 and was not read. The six runs are asked again with the binary of the commit that
 carries this paragraph, taught with `--at-once 2`, two tasks at a time. Whether the
 faults were the full cards is not known until a run ends without one.
+
+### 23.74 Banks 38 to 40: asking the cells again is not shown to earn its generations; and the tissue is far above the cell it asks on every task, which is not yet its best cell
+
+**The runs of 23.73** (`examples/tissue-runs/nine-cells-bank-38-asking-again.json`,
+`-not-asking-again.json`, and the same of banks 39 and 40; the binary of commit `b09f61a`,
+nine cells all on the cards, taught by `hecate-node teach --at-once 2`, two tasks at a
+time, without the option; no hardware event; no run had a cell unanswered in time more
+than twice; the first run of bank 40 was stopped and asked again because a cell on a
+second machine had found the tissue by itself and joined it for two minutes).
+
+| bank, 160 tasks | asking again: the tissue | the cell asked on every task | won : lost | generations | seconds | not asking again: the tissue | that cell | won : lost | generations | seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 38 | 140 | 134 | 12 : 6 | 3.49 | 1041 | 139 | 131 | 16 : 8 | 3.18 | 744 |
+| 39 | 130 | 123 | 9 : 2 | 3.67 | 1114 | 128 | 120 | 10 : 2 | 3.17 | 733 |
+| 40 | 143 | 125 | 18 : 0 | 3.70 | 1088 | 141 | 126 | 20 : 5 | 3.17 | 723 |
+| the three | 413 | 382 | **39 : 8** | 3.62 | 3243 | 408 | 377 | **46 : 15** | 3.17 | 2200 |
+
+1. **What was written: holds by count and is not a difference.** On the tasks where the two
+   runs of a bank differ, the tissue that asks again is right on 15 and the one that does
+   not on 10 (4 : 3, 4 : 2, 7 : 5; p = 0.42). **Asking the cells again is not shown to earn
+   its generations**: five tasks in 480 for 0.45 generations a task more and for half as
+   much time again (3243 s for 2200), since the cells are asked again one after another.
+   The cells were asked again on 33 of the 480 tasks. As written, no default is changed
+   here: what is left without it is the record of the cells, and what replaces both is the
+   holder's to choose.
+2. **Reported, and the largest count of this report.** Against the cell it asks on every
+   task and that is right most often of those (`llama-3.2-3b`), the tissue is above on all
+   six runs: 39 : 8 asking again (p = 0.000006) and 46 : 15 not asking again
+   (p = 0.00009). **This is not yet "the tissue above its best cell", and it is not said
+   so**, for three reasons that are all of this report's own making:
+   - **The cell that may be its best was not asked alone.** The third voice
+     (`phi-3.5-mini`, served from the cards since that morning) was right on 56 to 60 of
+     the 80 questions the node was taught with, level with `llama-3.2-3b` on 59 or 60. In
+     a run of the tissue alone it is asked only when the first two do not agree, on 62 to
+     75 of the 160 tasks, and was right there on 36 to 53. What it does alone on these
+     banks is not known. A tissue eighteen tasks above one cell may be fewer above
+     another.
+   - **It was not what was written before.** The criterion of 23.73 is the first point.
+     This comparison was "reported", and a count read after the fact, however large, is
+     where 22 : 8 stood before banks 34 to 36.
+   - **The machine and the cells are others** than on banks 31 to 37: every cell on the
+     cards, the third voice a full model and no longer a four-bit one on the neural
+     processor, two tasks at a time. Nothing here is put beside those banks.
+3. **What it cost.** 3.2 to 3.6 generations a task where a cell alone spends one. A cell
+   had the task right and the tissue gave another answer on 9 to 14 tasks of a run.
+4. **What `/health` counted of each cell** (23.72) is of the eighty questions the node was
+   taught with, not of the bank, whose answers the node is not given. Two outside reviews
+   of the code found that count wrong in what it called a tip (below), so only what stands
+   is given: of 80 answers checked, the tissue's answer was the cell's on 14 to 18 for
+   `llama-3.2-3b`, 16 to 24 for `phi-3.5-mini`, 10 to 15 for `qwen2.5-3b`; and each of the
+   three was right and not taken on 38 to 46. That last number is large because the
+   questions are asked with their answer and the tissue's reply to a taught question is
+   not what is being measured; it says the count has to be read on a bank, with a
+   reference, before it says anything of worth.
+
+**What two outside models found in the code of that day**, each given the diff and no
+conclusion, and what was done.
+
+| what both found | done |
+| --- | --- |
+| The count of 23.72 called a cell's answer a tip when it was the only answer, when two answers agreed (take either away and one is left, which settles nothing), and when the answer came by the record of the cells, by asking again or from a program | a tip is counted only where the tissue answered by the agreement of three answers or more; elsewhere nothing is counted |
+| `teach --at-once` took any number and left its questions running behind a command that had ended | one to sixty-four, and the questions end with the command |
+| The count was read holding one lock while taking another | each is copied and let go |
+| Several accelerators: taking what is free less what was given takes it away twice where the engine does see the other cells, and a scalar cannot say which card a model went to. Both ask for a reservation by card, a model whole on one card with room left, and no trust in the engine's own split | **not done**: said here as owed. The count of that morning is the side to be wrong on, not a design |
+| The count cannot hold a rule on cost: it is not by kind of question, it has no time of each ask, and it does not say what the tissue would have answered without the cell | **not done**: owed before any rule reads it |
+
+Both name the same three places where generations are likely spent for nothing, each to be
+proved on banks before anything is taken away: cells that nearly always answer as another
+does (the node records it and no rule reads it), the rounds of asking again (point 1
+above), and cells at the tail of the first asking that never give the answer taken.
+
+**What the day's new card showed of speed.** With every cell on the cards a bank takes 12
+to 18 minutes where banks 34 to 37 took an hour; the questions the node is taught with take
+a quarter of an hour whether asked one or two at a time, because the cards are what is
+full. The node asks its cells with no sampling, so the two tasks a cell moves by between
+two runs of the same bank are not sampling and do not go away with a seed: the noise comes
+down with more banks, and a bank is now cheap.
+
+### 23.75 Whether the tissue is above its best cell on banks 38 to 40: written before the cells are asked alone
+
+The same binary and cells as 23.74, the node taught the same way. On each of banks 38, 39
+and 40 each of the three general cells (`llama-3.2-3b`, `qwen2.5-3b`, `phi-3.5-mini`) is
+asked alone every task once, by its name through the node, two tasks at a time
+(`scripts/measure-coverage.py --again MODEL:1`). The tissue's answers are those of 23.74
+and are not asked again.
+
+1. **The best cell of a bank is the cell right on most of its tasks when asked alone.**
+   Counting the tasks where the tissue and that cell differ, over the three banks
+   together: **if the tissue is above at p < 0.05 in both of its arms (asking again and
+   not), the tissue is above its best cell alone on banks of this kind, taught on every
+   family, without the option, on this machine.** In one arm only, it is said of that arm.
+   In neither, 23.74 showed a tissue above the cell it happens to ask first and nothing
+   more, and that is said.
+2. **What it does not settle whatever it gives:** the banks were asked of the tissue
+   before this was written, so this is the control 23.74 lacked and not a new bank; a
+   cell asked alone moves by two or three tasks between runs, and one run of each is
+   asked; and the tissue still spends three generations for the cell's one, which is the
+   other half of what the holder asks.

@@ -64,6 +64,10 @@ pub struct Example {
     pub kind: Option<String>,
 }
 
+/// The most questions `teach` has with a node at a time: more than the slots of any tissue
+/// a file of examples is meant for, and few enough that a slip of the hand floods nothing.
+pub const AT_ONCE_MOST: usize = 64;
+
 /// What the command line of `teach` asked for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TeachArgs {
@@ -126,7 +130,10 @@ pub fn parse_args(args: &[String], fallback_node: Option<&str>) -> Result<TeachA
             "--as-written" => as_written = true,
             "--at-once" => {
                 let value = number("--at-once", take("--at-once")?)?;
-                at_once = usize::try_from(value).unwrap_or(usize::MAX);
+                at_once = usize::try_from(value)
+                    .ok()
+                    .filter(|many| *many <= AT_ONCE_MOST)
+                    .ok_or_else(|| format!("--at-once takes 1 to {AT_ONCE_MOST}, not {value}"))?;
             }
             "--timeout-s" => {
                 timeout = Duration::from_secs(number("--timeout-s", take("--timeout-s")?)?);
@@ -309,18 +316,18 @@ pub async fn teach(args: &[String]) -> crate::CliResult {
     // `--at-once` questions are with the node at a time: a node whose cells have free slots
     // is taught in a fraction of the time, and what it learns is the same.
     let mut done = 0usize;
-    for together in chosen.chunks(parsed.at_once.max(1)) {
-        let asking: Vec<_> = together
-            .iter()
-            .map(|example| {
-                let body = request_body(example, parsed.max_tokens, parsed.as_written).to_string();
-                let endpoint = endpoint.clone();
-                let timeout = parsed.timeout;
-                tokio::spawn(async move { par::post_json(&endpoint, &body, timeout).await })
-            })
-            .collect();
-        for one in asking {
-            match one.await {
+    // The questions being asked are in a set that ends them when `teach` is ended: none goes
+    // on asking behind a command that has returned.
+    for together in chosen.chunks(parsed.at_once.clamp(1, AT_ONCE_MOST)) {
+        let mut asking = tokio::task::JoinSet::new();
+        for example in together {
+            let body = request_body(example, parsed.max_tokens, parsed.as_written).to_string();
+            let endpoint = endpoint.clone();
+            let timeout = parsed.timeout;
+            asking.spawn(async move { par::post_json(&endpoint, &body, timeout).await });
+        }
+        while let Some(one) = asking.join_next().await {
+            match one {
                 Ok(Ok(response)) if response.status == 200 => asked += 1,
                 Ok(Ok(response)) => {
                     last_failure = Some(format!("{} answered {}", parsed.node, response.status));

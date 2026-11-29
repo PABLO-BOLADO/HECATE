@@ -93,7 +93,10 @@ pub struct Worth {
     /// Of those, the ones that said what the tissue then answered.
     pub with_the_answer: u64,
     /// Of those, the ones without which the other answers did not settle on it by themselves,
-    /// where the tissue was right.
+    /// where the tissue was right. Counted only where the tissue answered by the agreement of
+    /// three answers or more: with fewer, or when the answer came another way (the record of
+    /// the cells, the cells asked again, a program), taking one answer away says nothing of
+    /// what it was worth, and nothing is counted (two outside reviews, report 23.74).
     pub tipped_right: u64,
     /// The same, where the tissue was wrong.
     pub tipped_wrong: u64,
@@ -104,9 +107,9 @@ pub struct Worth {
 /// What one checked answer of a cell said, beside what the tissue answered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Said {
-    /// What the tissue answered; `stood_without` when the other answers settled on it
-    /// without this one.
-    TheAnswer { stood_without: bool },
+    /// What the tissue answered. `pivotal` says whether the other answers did not settle on
+    /// it without this one; `None` where that cannot be said (see [`Worth::tipped_right`]).
+    TheAnswer { pivotal: Option<bool> },
     /// Something else; `right` when it was the reference.
     Another { right: bool },
 }
@@ -753,9 +756,9 @@ impl TissueLedger {
             .or_default();
         of.proposed += 1;
         match said {
-            Said::TheAnswer { stood_without } => {
+            Said::TheAnswer { pivotal } => {
                 of.with_the_answer += 1;
-                if !stood_without {
+                if pivotal == Some(true) {
                     if tissue_right {
                         of.tipped_right += 1;
                     } else {
@@ -775,14 +778,17 @@ impl TissueLedger {
     /// when that is known.
     #[must_use]
     pub fn worth_to_json(&self) -> Value {
+        // Each is copied and let go: nothing here holds one lock while it takes the other.
         let worth = self
             .worth
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
         let pace = self
             .pace
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
         Value::Array(
             worth
                 .iter()
@@ -3739,20 +3745,24 @@ impl IngressState {
                 .and_then(|(status, value)| text_of(*status, value)),
         ) {
             let tissue_right = tissue::same_answer(given, reference);
+            // Whether one answer was needed is asked only where the answer came from the
+            // agreement of three or more.
+            let by_agreement = matches!(path, "unanimous" | "majority") && proposals.len() >= 3;
             for (position, proposal) in proposals.iter().enumerate() {
                 let Some(cell) = cells.get(proposal.cell) else {
                     continue;
                 };
                 let said = if tissue::same_answer(&proposal.text, given) {
-                    let others: Vec<Proposal> = proposals
-                        .iter()
-                        .enumerate()
-                        .filter(|(other, _)| *other != position)
-                        .map(|(_, other)| other.clone())
-                        .collect();
-                    Said::TheAnswer {
-                        stood_without: stands(&cells, &others, given),
-                    }
+                    let pivotal = by_agreement.then(|| {
+                        let others: Vec<Proposal> = proposals
+                            .iter()
+                            .enumerate()
+                            .filter(|(other, _)| *other != position)
+                            .map(|(_, other)| other.clone())
+                            .collect();
+                        !stands(&cells, &others, given)
+                    });
+                    Said::TheAnswer { pivotal }
                 } else {
                     Said::Another {
                         right: tissue::same_answer(&proposal.text, reference),
@@ -4152,17 +4162,22 @@ mod tests {
         ledger.record_pace("b", Duration::from_secs(2));
         // What an answer was worth is counted beside it and changes nothing of the pace.
         let tipped = Said::TheAnswer {
-            stood_without: false,
+            pivotal: Some(true),
         };
         ledger.record_worth(("b", "m"), tipped, true);
         ledger.record_worth(
             ("b", "m"),
             Said::TheAnswer {
-                stood_without: true,
+                pivotal: Some(false),
             },
             true,
         );
         ledger.record_worth(("b", "m"), tipped, false);
+        // Where it cannot be said whether the answer was needed, nothing is counted as tipped.
+        ledger.record_worth(("c", "m"), Said::TheAnswer { pivotal: None }, true);
+        let unsaid = ledger.worth_to_json();
+        assert_eq!(unsaid[1]["with_the_answer"], json!(1), "{unsaid}");
+        assert_eq!(unsaid[1]["tipped_right"], json!(0), "{unsaid}");
         ledger.record_worth(("b", "m"), Said::Another { right: true }, false);
         let worth = ledger.worth_to_json();
         assert_eq!(worth[0]["proposed"], json!(4), "{worth}");

@@ -652,8 +652,8 @@ async fn checked_answers_teach_the_tissue_which_cell_to_defer_to() {
     );
 
     // What each answer was worth, counted beside it. The two cells never agree, so the answer
-    // the tissue gave was one cell's each time and did not stand without that cell; and one
-    // of the two was right each time, taken or not.
+    // the tissue gave was one cell's each time, chosen by its record. Two answers that do not
+    // agree say nothing of which one was needed: no answer is counted as having tipped it.
     let worth = &informe["tissue"]["composition"]["worth"];
     let of = |nodo: &str, what: &str| {
         worth
@@ -671,13 +671,12 @@ async fn checked_answers_teach_the_tissue_which_cell_to_defer_to() {
     assert_eq!(both("with_the_answer"), 16, "{worth}");
     assert_eq!(
         both("tipped_right") + both("tipped_wrong"),
-        16,
-        "no answer stood without its cell: {worth}"
+        0,
+        "an answer chosen by the record of its cell tipped no agreement: {worth}"
     );
-    assert_eq!(
-        both("tipped_right") + both("right_and_not_taken"),
-        16,
-        "one of the two was right each time: {worth}"
+    assert!(
+        both("right_and_not_taken") <= 16,
+        "at most one answer a question was right and not taken: {worth}"
     );
 
     // Asked again with no reference: the cells still disagree, and the tissue now defers to the

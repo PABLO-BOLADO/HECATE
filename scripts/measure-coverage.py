@@ -503,11 +503,20 @@ def again(args: argparse.Namespace, tasks: list[dict[str, Any]]) -> int:
     on any).
     """
     model, _, times = args.again.rpartition(":")
+    if not model or not times.isdigit() or int(times) < 1:
+        raise SystemExit("--again takes MODEL:TIMES with TIMES one or more")
     draws = int(times)
     rows: list[dict[str, Any]] = []
     started = time.monotonic()
-    for position, task in enumerate(tasks, 1):
-        asked = [ask_task(args.node, model, task) for _ in range(draws)]
+
+    def one(task: dict[str, Any]) -> list[dict[str, Any]]:
+        return [ask_task(args.node, model, task) for _ in range(draws)]
+
+    # `--tasks-at-once` tasks at a time, as the tissue was asked; the draws of one task one
+    # after another.
+    with ThreadPoolExecutor(max(1, args.tasks_at_once)) as several:
+        every = list(several.map(one, tasks))
+    for position, (task, asked) in enumerate(zip(tasks, every, strict=True), 1):
         right = [row["right"] for row in asked]
         rows.append(
             {

@@ -13,7 +13,10 @@ Wants=network-online.target
 User=hecate
 WorkingDirectory=/opt/hecate
 Environment=LD_LIBRARY_PATH=/usr/local/cuda/lib64
-ExecStart=/opt/hecate/hecate-node up --models-dir /opt/hecate/models --engine /opt/hecate/llama.cpp/build/bin/llama-server
+# What this board adds to `up`: for one, `--no-discovery` keeps the cell to itself until it is
+# meant to form a tissue with the machines around it (it found one by itself the first day).
+EnvironmentFile=-/opt/hecate/cell.env
+ExecStart=/opt/hecate/hecate-node up --models-dir /opt/hecate/models --engine /opt/hecate/llama.cpp/build/bin/llama-server $HECATE_CELL_OPTIONS
 Restart=always
 RestartSec=15
 # The engine is a child of the node: both end together.
