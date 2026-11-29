@@ -157,7 +157,7 @@ async fn so_many_of_every_kind_are_asked_and_a_file_with_a_hole_teaches_nothing(
         serde_json::json!({ "seed": 1, "tareas": tasks }).to_string(),
     )
     .unwrap();
-    let ran = teach(node.ingress, &["--per-kind", "2"], &bank);
+    let ran = teach(node.ingress, &["--per-kind", "2", "--at-once", "3"], &bank);
     let (out, err) = (
         String::from_utf8_lossy(&ran.stdout).into_owned(),
         String::from_utf8_lossy(&ran.stderr).into_owned(),

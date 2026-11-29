@@ -810,8 +810,13 @@ pub fn accelerator_said(listing: &str) -> Option<Accelerator> {
 ///
 /// With several devices the count does not say which one a cell went to, and an engine may
 /// spread a model over them: a cell is taken to have no more than the most that is free on
-/// one device **and** no more than what all of them hold together less `given_gib`. Left as
-/// the engine said it, six cells were foreseen on two cards whatever the cards held.
+/// one device **and** no more than what is free on all of them together less `given_gib`.
+/// Left as the engine said it, six cells were foreseen on two cards whatever the cards held;
+/// counted against what the cards hold and not against what was free on them, seven models
+/// filled two cards to the last 0.4 GiB of 21.8, engines stopped answering for two minutes
+/// at a time and the driver of one card logged a fault twice (report, 23.74). Where an
+/// engine does see what the other cells took, this takes it away twice and a cell goes to
+/// the processor sooner than it had to: that is the side to be wrong on.
 #[must_use]
 pub fn accelerator_left(listing: &str, given_gib: f64) -> Option<Accelerator> {
     let (_, devices) = listing.split_once("Available devices:")?;
@@ -845,8 +850,8 @@ pub fn accelerator_left(listing: &str, given_gib: f64) -> Option<Accelerator> {
         [(total, free)] => Accelerator::Dedicated(free.min(total - given_gib).max(0.0)),
         several => {
             let most_free = several.iter().map(|(_, free)| *free).fold(0.0, f64::max);
-            let held: f64 = several.iter().map(|(total, _)| *total).sum();
-            Accelerator::Dedicated(most_free.min(held - given_gib).max(0.0))
+            let free: f64 = several.iter().map(|(_, free)| *free).sum();
+            Accelerator::Dedicated(most_free.min(free - given_gib).max(0.0))
         }
     })
 }
@@ -3061,14 +3066,14 @@ mod tests {
             Some(Accelerator::Dedicated(0.0))
         );
         // Several cards: the count does not say which. The most free on one of them, and no
-        // more than all of them hold less what the cells of this machine were given.
+        // more than is free on all of them less what the cells of this machine were given.
         assert_eq!(
-            accelerator_left(vulkan, 4.0),
+            accelerator_left(vulkan, 1.0),
             Some(Accelerator::Dedicated(8.0))
         );
         assert_eq!(
-            accelerator_left(vulkan, 20.0),
-            Some(Accelerator::Dedicated((8176.0 + 16000.0) / 1024.0 - 20.0))
+            accelerator_left(vulkan, 4.0),
+            Some(Accelerator::Dedicated((2048.0 + 8192.0) / 1024.0 - 4.0))
         );
         assert_eq!(
             accelerator_left(vulkan, 30.0),

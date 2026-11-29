@@ -6003,3 +6003,17 @@ asked again from nothing, **two tasks at a time**, and a run in which a cell is 
 answered in time more than twice is said and not counted. During the second of those runs
 the driver of the new card logged one fault (13:54) without stopping anything; the chain
 stopped by itself after it, as it is written to.
+
+**And a third time, before any run that counts was read (2026-11-29, 15:00).** The first
+run asked two tasks at a time ended whole, and the chain stopped itself after it: the
+driver of the new card had logged a second fault. Both faults came a minute after an
+engine stopped answering for two minutes. The cause looked for and found: the count that
+puts cells on two cards, written that morning, counted against what the cards hold and
+not against what was free on them, and the seven models filled the cards to 0.4 GiB of
+21.8. The count now takes what is free. With it the file of cells of that morning no
+longer fits, and the cells are given the slots two tasks at a time need: two for the
+three general cells, one for each specialist; asked beforehand the binary puts the seven
+models on the cards and 1.3 GiB of what is free is left. That run is not counted either
+and was not read. The six runs are asked again with the binary of the commit that
+carries this paragraph, taught with `--at-once 2`, two tasks at a time. Whether the
+faults were the full cards is not known until a run ends without one.

@@ -25,6 +25,12 @@ best cell (report, 23.71).
 
 ### Changed
 
+- `hecate-node teach --at-once N` has N questions with the node at a time: taught one after
+  another, eighty examples took a quarter of an hour of a run of half an hour.
+- A cell served through `torch` (segmentation, concept, action) puts its model on the
+  accelerator the machine has, the one with most memory free, and no longer on the
+  processor (`HECATE_HANDLER_DEVICE` says otherwise).
+- `scripts/board/`: what a board is doing on the small display wired to its I2C pins.
 - **`hecate-node teach` asks each question with words after it that let a cell work the
   answer out, and with room to do so**, unless told `--as-written`. Asked as written, nine
   real cells were right on 19 of 80 at best and the tissue then asked one cell alone
@@ -40,7 +46,10 @@ best cell (report, 23.71).
   cell to fit**: what the engine says is free does not go down as cells are loaded, and
   the node's own count was kept for one device only. A cell now has no more than the most
   that is free on one device and no more than what all hold together less what the cells
-  before it were given. Seen the day a second card was attached to the machine.
+  before it were given. Seen the day a second card was attached to the machine. The first
+  count took what the cards hold and not what was free on them: seven models filled two
+  cards to the last 0.4 GiB, engines stopped answering for minutes and a driver logged
+  faults; it now takes what is free (report, 23.73).
 - **While the token is being changed, a node refused with the new token presented the old
   one to a peer on another machine in the clear** (with `--plain-lan`); now only to a peer
   on its own machine. Found by two outside reviews of 4.18.0 (report, 23.69).

@@ -313,8 +313,7 @@ pub async fn teach(args: &[String]) -> crate::CliResult {
         let asking: Vec<_> = together
             .iter()
             .map(|example| {
-                let body =
-                    request_body(example, parsed.max_tokens, parsed.as_written).to_string();
+                let body = request_body(example, parsed.max_tokens, parsed.as_written).to_string();
                 let endpoint = endpoint.clone();
                 let timeout = parsed.timeout;
                 tokio::spawn(async move { par::post_json(&endpoint, &body, timeout).await })
@@ -324,8 +323,7 @@ pub async fn teach(args: &[String]) -> crate::CliResult {
             match one.await {
                 Ok(Ok(response)) if response.status == 200 => asked += 1,
                 Ok(Ok(response)) => {
-                    last_failure =
-                        Some(format!("{} answered {}", parsed.node, response.status));
+                    last_failure = Some(format!("{} answered {}", parsed.node, response.status));
                 }
                 Ok(Err(error)) => {
                     last_failure = Some(format!("{} did not answer: {error}", parsed.node));
@@ -335,7 +333,7 @@ pub async fn teach(args: &[String]) -> crate::CliResult {
                 }
             }
             done += 1;
-            if done % 10 == 0 || done == chosen.len() {
+            if done.is_multiple_of(10) || done == chosen.len() {
                 eprintln!("asked {done} of {}", chosen.len());
             }
         }
