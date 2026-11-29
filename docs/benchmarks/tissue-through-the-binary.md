@@ -5991,3 +5991,15 @@ seconds here are not put beside seconds of banks 1 to 37, the machine and the wa
 asking are others; and a tissue asked four tasks at a time may not decide as one asked
 one at a time, which these runs do not separate, since both runs of each bank are asked
 the same way.
+
+**Changed again before any run that counts was read (2026-11-29, afternoon).** Asked four
+tasks at a time, the first two runs of bank 38 are not runs of the tissue: the node waits
+sixty seconds for a cell, and the third voice and the second general cell did not answer
+in time twenty times in one run and seven in the other, so the third voice proposed on 69
+and 91 of the 160 tasks. A cell that drops out for standing in a queue is not the tissue
+deciding. Those two runs are not counted and their answers were not read; what is kept of
+them is the time, 35 and 26 minutes a run where banks 34 to 37 took 98. The six runs are
+asked again from nothing, **two tasks at a time**, and a run in which a cell is not
+answered in time more than twice is said and not counted. During the second of those runs
+the driver of the new card logged one fault (13:54) without stopping anything; the chain
+stopped by itself after it, as it is written to.
