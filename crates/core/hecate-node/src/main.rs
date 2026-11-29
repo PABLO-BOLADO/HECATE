@@ -442,6 +442,13 @@ OPTIONS OF `serve`:
                           it: one at a time while its own model is being asked at its own
                           door or somebody is using the machine, and no limit the rest of
                           the time
+  --tissue-first <one|needed>  To whom a question is put first. `needed` (the default): to
+                          every cell it needs, one of each family of models. `one`: to the one
+                          cell best placed for it, by its role and by what was checked of it on
+                          that kind of question; the others are held and asked only if that
+                          cell doubts its own answer or says nothing. One generation where
+                          there were several. With --tissue-spread-after, a busy tissue still
+                          puts a request to the least busy cell and not to the best placed
   --tissue-spread-after <n>  With more than n requests in hand, each new request goes to ONE
                           cell, by turn: the tissue serves what its cells serve together.
                           Without it every request is put to the cells it needs
@@ -3865,6 +3872,15 @@ fn tissue_flags(args: &[String], config: &mut IngressConfig) -> CliResult {
             .ok()
             .filter(|floor| (0.0..=1.0).contains(floor))
             .ok_or_else(|| format!("--tissue-floor has to be in [0, 1], not {raw:?}"))?;
+    }
+    if let Some(raw) = value(args, "--tissue-first") {
+        config.tissue_first_one = match raw {
+            "one" => true,
+            "needed" => false,
+            other => {
+                return Err(format!("--tissue-first is one or needed, not {other:?}").into());
+            }
+        };
     }
     if let Some(raw) = value(args, "--tissue-spread-after") {
         config.tissue_spread_after = Some(raw.parse::<u64>().map_err(|_| {

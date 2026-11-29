@@ -1749,8 +1749,12 @@ fn python_for(args: &[String], root: &Path) -> PathBuf {
 /// "any kind of cell joins the tissue the same way" was true of two kinds out of five.
 async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
     let (tipo, variable, default_model) = handler_cell(kind)?;
-    let identifier = std::env::var(variable)
-        .ok()
+    // `--model` names another model of the kind for this cell alone: with it a machine serves
+    // two cells of a kind, each its own model, where the variable of the environment gave
+    // every cell of the kind the same one.
+    let identifier = crate::value(args, "--model")
+        .map(str::to_owned)
+        .or_else(|| std::env::var(variable).ok())
         .filter(|named| !named.trim().is_empty())
         .unwrap_or_else(|| default_model.to_owned());
     let root = data_plane_root().ok_or(
@@ -1785,6 +1789,8 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
             root.join("python").into_os_string(),
         ),
         ("PYTHONDONTWRITEBYTECODE".to_owned(), "1".into()),
+        // The sidecar of this cell serves the model this cell was told.
+        (variable.to_owned(), identifier.clone().into()),
     ];
     let _ = std::fs::remove_file(record.with_extension("log"));
     let child = Command::new(&python)

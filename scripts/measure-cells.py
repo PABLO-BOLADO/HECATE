@@ -38,6 +38,7 @@ import base64
 import json
 import math
 import random
+import re
 import struct
 import sys
 import time
@@ -151,20 +152,125 @@ SAYINGS: dict[str, tuple[tuple[str, str], ...]] = {
 def triples(seed: int, count: int) -> list[tuple[str, str, str]]:
     """`count` triples made from [`SAYINGS`] by `seed`.
 
-    Each is a saying, the same in other words, and a saying of another subject. None is
-    repeated; there are 2 800 to draw from.
+    Each is a saying, the same in other words, and a third sentence that says something
+    else. In half of them the third is of another subject of talk; in the other half it is
+    of the same subject, which is the harder half: the two that mean the same have to end
+    nearer than two sentences about the same thing. None is repeated; there are 2 800 of
+    the first kind and 320 of the second to draw from.
     """
-    every: list[tuple[str, str, str]] = []
+    far: list[tuple[str, str, str]] = []
+    near: list[tuple[str, str, str]] = []
     for subject, sayings in sorted(SAYINGS.items()):
-        for first, second in sayings:
+        for position, (first, second) in enumerate(sayings):
             for other, theirs in sorted(SAYINGS.items()):
-                if other == subject:
-                    continue
-                for pair in theirs:
-                    every.append((first, second, pair[0]))
-                    every.append((second, first, pair[1]))
-    random.Random(seed).shuffle(every)  # noqa: S311 - a bank made from a seed, not a secret
-    return every[:count]
+                for index, pair in enumerate(theirs):
+                    if other == subject and index == position:
+                        continue
+                    into = near if other == subject else far
+                    into.append((first, second, pair[0]))
+                    into.append((second, first, pair[1]))
+    rng = random.Random(seed)  # noqa: S311 - a bank made from a seed, not a secret
+    rng.shuffle(far)
+    rng.shuffle(near)
+    made: list[tuple[str, str, str]] = []
+    while len(made) < count and (far or near):
+        source = near if len(made) % 2 and near else (far or near)
+        made.append(source.pop())
+    return made
+
+
+#: Squares on a side of the board the made actions happen on.
+BOARD = 8
+
+
+def board(block: tuple[int, int], target: tuple[int, int], held: str, goal: str) -> bytes:
+    """A picture of the board: a filled square where the block is, a hollow one at its target."""
+    cell = SIDE // BOARD
+    rows = [[GROUND for _ in range(SIDE)] for _ in range(SIDE)]
+    for line in range(0, SIDE, cell):
+        for other in range(SIDE):
+            rows[line][other] = rows[other][line] = (60, 66, 76)
+    for (column, row), colour, hollow in (
+        (block, COLOURS[held], False),
+        (target, COLOURS[goal], True),
+    ):
+        for y in range(row * cell + 3, (row + 1) * cell - 2):
+            for x in range(column * cell + 3, (column + 1) * cell - 2):
+                edge = min(
+                    x - column * cell, (column + 1) * cell - x, y - row * cell, (row + 1) * cell - y
+                )
+                if not hollow or edge <= 8:
+                    rows[y][x] = colour
+    return png(rows)
+
+
+def action_tasks(seed: int, count: int) -> list[dict[str, Any]]:
+    """`count` actions with their answer computed: the move that puts a block on its target.
+
+    Half are told in words (the squares are named) and half only shown (a picture of the
+    board). The answer is two whole numbers: squares to the right, squares down. A cell that
+    acts returns them as an action; a cell that writes ends its answer with them.
+    """
+    rng = random.Random(seed)  # noqa: S311 - a reproducible bank, not a secret
+    tasks: list[dict[str, Any]] = []
+    seen: set[tuple[int, int, int, int, str]] = set()
+    asks = (
+        "Answer with the move as two whole numbers, squares to the right (negative for left) "
+        "and squares down (negative for up), like this: Answer: 3, -2"
+    )
+    # Two ways of asking, a block and a target that are not the same square.
+    if count > 2 * BOARD**2 * (BOARD**2 - 1):
+        raise ValueError(f"no more than {2 * BOARD**2 * (BOARD**2 - 1)} actions can be made")
+    while len(tasks) < count:
+        told = len(tasks) % 2 == 0
+        block = (rng.randrange(BOARD), rng.randrange(BOARD))
+        target = (rng.randrange(BOARD), rng.randrange(BOARD))
+        held, goal = rng.sample(sorted(COLOURS), 2)
+        key = (*block, *target, "told" if told else "shown")
+        if block == target or key in seen:
+            continue
+        seen.add(key)
+        move = (target[0] - block[0], target[1] - block[1])
+        if told:
+            question = (
+                f"On a board of {BOARD} by {BOARD} squares, columns are counted from 0 at the left "
+                f"and rows from 0 at the top. A {held} block is at column {block[0]}, row {block[1]}. "
+                f"Its target is at column {target[0]}, row {target[1]}. What move puts the block on "
+                f"its target? {asks}"
+            )
+        else:
+            question = (
+                f"The picture is a board of {BOARD} by {BOARD} squares. The filled {held} square is a "
+                f"block and the hollow {goal} square is its target. What move puts the block on its "
+                f"target? {asks}"
+            )
+        tasks.append(
+            {
+                "family": "told" if told else "shown",
+                "question": question,
+                "picture": None if told else board(block, target, held, goal),
+                "answer": move,
+            }
+        )
+    return tasks
+
+
+def moves(text: str) -> tuple[int, int] | None:
+    """The move an answer ends on: the two whole numbers after its last "Answer:".
+
+    Two whole numbers and nothing else are a move. A number with a fraction is not rounded
+    into one, and numbers that are only somewhere in the working are not taken for it.
+    """
+    tail = text.replace("\u2212", "-").rsplit("Answer:", 1)
+    if len(tail) < 2:
+        return None
+    found = re.fullmatch(
+        r"\s*([-+]?\d+)\s*,\s*([-+]?\d+)\s*[.!]?\s*",
+        tail[1].splitlines()[0] if tail[1].strip() else "",
+    )
+    if found is None:
+        return None
+    return int(found[1]), int(found[2])
 
 
 COLOURS: dict[str, tuple[int, int, int]] = {

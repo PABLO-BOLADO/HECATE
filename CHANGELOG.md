@@ -29,12 +29,29 @@ are; the control of 23.75 is not finished; the exam is written again as the visi
 with a pool of two mixtures of experts, three dense models, two cells that read pictures
 and a remote one, and a gate on what a question of text may spend (report, 23.76).
 
+That exam, twelve cells and 498 tasks of six kinds: **the tissue does 0.796 of the work
+counted by kinds where its best cell does 0.306, at the height of the best cell in five
+kinds, and fails in the sixth**: on what one cell had learnt it is right on 8 of 36 where
+that cell alone is right on 34, outvoted by seven cells added beside it. Adding cells made
+the tissue worse in a kind. A question of text costs it 4.4 generations (report, 23.77).
+
 ### Added
 
 - **`/health` says what the answers of each cell were worth** on the questions somebody
   checked (`tissue.composition.worth`): how often the tissue's answer was the cell's, how
   often the other answers did not settle on it without the cell, right and wrong, and how
   often the cell was right and not taken. No rule reads it (report, 23.72).
+
+- **`--tissue-first one`: a question is put first to the one cell best placed for it** (the
+  specialist of its niche, then by what was checked of the cell on that kind of question)
+  and the others are asked only if that cell doubts its own answer. A question of text
+  cost four generations, and seven cells beside a specialist outvoted it (report, 23.77,
+  23.78).
+- `hecate-node up --cell segmentation|concept --model <id>`: a second cell of a kind that
+  is not text on one machine, each its own model; the handlers serve the first SAM beside
+  SAM 2 and any sentence encoder beside SONAR.
+- A made bank of actions for the script that measures (`--actions`): a block and its
+  target on a board, the move computed, told in words or shown in a picture.
 
 ### Changed
 

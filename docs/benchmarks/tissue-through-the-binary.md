@@ -6219,3 +6219,149 @@ wait for the holder's word to be fetched);
 a cell taken away and put back while the tissue runs; experts of two mixtures chosen and
 exchanged by the tissue, which the binary does not do (`hecate-node moe` plans a division
 and nothing serves it); and everything of the list above that was never exercised.
+
+### 23.77 The exam of 23.76: the sum holds in five kinds and fails in the sixth, where adding cells made the tissue worse; and a question of text costs four generations
+
+**The run** (`examples/tissue-runs/exam-23-76-twelve-cells-six-kinds.json`; the binary of
+commit `a4a1132`, twelve cells, 498 tasks, 48 minutes, no hardware event).
+
+| cell | reasoning (140) | code (20) | picture (102) | mask (100) | vector (100) | learnt (36) | share, kinds counted alike |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `llama-3.2-3b` | 113 | 5 | | | | | 0.176 |
+| `qwen2.5-3b` | 95 | 10 | | | | | 0.196 |
+| `phi-3.5-mini` | 116 | 6 | | | | | 0.188 |
+| `granite-3.0-3b-a800m` (mixture of experts) | 64 | 0 | | | | | 0.076 |
+| `olmoe-1b-7b` (mixture of experts) | 30 | 0 | | | | | 0.036 |
+| `qwen2.5-coder-1.5b` | 57 | 1 | | | | | 0.076 |
+| `qwen2-vl-2b` (pictures) | 13 | 0 | **84** | | | | 0.153 |
+| `SmolVLM-500M` (pictures) | 16 | 0 | 57 | | | | 0.112 |
+| `qwen2.5-0.5b` + adapter | 35 | 0 | | | | **34** | 0.199 |
+| `sam2.1-hiera-tiny` | | | 6 | **100** | | | 0.177 |
+| `sonar-200` | | | | | **100** | | 0.167 |
+| MiniMax (remote) | **138** | **17** | | | | | 0.306 |
+| **the tissue** | 137 | 15 | 84 | 100 | 100 | **8** | **0.796** |
+
+1. **By sum: holds in five kinds and fails in one.** No cell alone does more than two
+   kinds; the best does 0.306 of the work counted by kinds and the tissue 0.796. In
+   reasoning, code, pictures, shapes and vectors the tissue is at the height of the best
+   cell of the kind (137 for 138, 15 for 17, 84 for 84, 100, 100). **In what was learnt it
+   is right on 8 of 36 where the one cell that learnt it is right on 34.** The tissue has a
+   hole a cell fills, and as written the sum fails with this pool.
+2. **Why, and it is point 10.** The question was known to be of that cell's niche. The
+   cell had not been checked enough to be held proven in it, so the rule put the question
+   to it **and to one cell of every family of models**: seven beside it, where the pool
+   of 23.5 had fewer families and the same test gave 32 of 33. Seven cells that do not
+   know the plant made up an answer, enough of them the same one, and they outvoted the
+   cell that knew (a majority on 20 tasks, the record on 9, asking again on 7), at 10.3
+   generations a task. **Adding cells made the tissue worse in a kind.** The vision says
+   what the work is then: to gather that cell's strengths until it does not.
+3. **Two cells of a kind: holds, and shows nothing born of the two.** In pictures the
+   tissue has the better cell's 84 and the second cell 57; on every picture it asked one
+   cell, the better by record, and the second was never asked. Two pictures only the
+   second had right. With two mixtures of experts (64 and 30 of 140 alone) the tissue is
+   not under either.
+4. **In resources: fails, as written.** 4.44 generations a task of reasoning, 6.15 of
+   code, 10.31 of what was learnt, against a gate of 1.2. One generation a task in the
+   three kinds with one cell that can answer.
+5. **Text, reported.** The best cell of text is the remote one (155 of 160). The tissue,
+   which has that cell in it, is right on 152 (reasoning 2 : 3, code 2 : 4): not told
+   apart, and not above it. The best cell of this machine is right on 122 and some cell
+   of this machine on 146.
+
+**Said of the run itself.** The hundred triples of sentences were all right for the one
+cell of concepts and, tried apart, for a second small one: that bank measures nothing
+and half of its triples now take the third sentence from the same subject. The larger
+card ended full again (16.0 of 16.3 GiB): the two cells served through `torch` now go on
+the cards and the node does not count them, which is the reservation by card owed since
+23.74. Asked beforehand the binary put the larger cell of pictures on the cards; started,
+it went to the processor. The remote cell failed 35 of the tasks it was asked alone.
+
+### 23.78 Decisions taken by four, and what follows from them and from the exam, written before it is asked
+
+**How they are taken.** The holder's word of 2026-11-29: decisions are taken by the one
+who does the work and outside models together, each apart, none led by how it is asked,
+with `docs/vision.md` as the only law; that evening a third outside model was added. Each
+was given the vision word for word, the facts with no conclusion and the choices in no
+order; the first position was written to a file before the others were read. What most
+chose is the decision; where it cannot be undone it goes to the holder as a
+recommendation.
+
+| | the question | decided | how the four chose |
+| --- | --- | --- | --- |
+| 1 | `--tissue-compute` by default | **off, an option**, until the program runs in a real isolation and a paired run on banks never seen shows it earns its place | four of four |
+| 2 | what a second or a generation is worth | **a budget and not a price**: by default no generation beyond what the question needs; a caller may allow more | four of four in substance |
+| 3 | the sentence of the front page | the sum shown in the kinds where it is; above its best cell not shown; what it costs | four alike in what it must say |
+| 4 | the token | **teaching needs a right of its own** | four of four |
+| 5 | asking the cells again by default | **not the default**: it has not earned its generations (15 : 10, p = 0.42, half as much time again); it stays as an option | three of four. The first voice held that what is left, choosing by record, is the router the vision forbids, and is outvoted |
+| 6 | the nine commands of the older design | kept and marked in the help as not the product; **their removal is put to the holder** and nothing is deleted without his word | two for marking, two for proposing removal |
+| 7 | the board's model when it joins | **a small model of a maker the laptop's pool does not have**, after it is shown to fit with room left and adding it is measured | four of four |
+| 8 | action | the made bank, answered by the cells that write and that read pictures, **called what it is**: whether an answer that is a move is right. No cell that acts has been measured | two; one for calling action unmeasured, which the wording keeps; one for running the large action model alone on the bank first, which is kept as owed |
+| 9 | what is built first | **the budget and each cell taken away and added, together**; then tasks that need two abilities at once; experts exchanged between two mixtures last | two for the budget first, two for the cells first. One voice named this the decision most likely to be wrong: a cheaper tissue that is still a router |
+
+**What was built for decisions 2, 5 and 9, and for the hole of 23.77.** The binary could
+put a question to one cell only when it was busy, and then to the least busy and not the
+best placed. `--tissue-first one` puts every question first to the one cell best placed
+for it: the specialist of its niche before any other, then by what was checked of the cell
+on that kind of question. The others are held and asked only if that cell doubts its own
+answer. A question that carries its right answer is still put to all.
+
+**The arm, written before it is asked.** The pool, bank and teaching of 23.76, the binary
+of the commit that carries this section, with `--tissue choose --tissue-first one`; the
+triples of sentences are the harder ones, so vectors are not compared with 23.77.
+
+1. **What was learnt: 29 of 36 or more** (eight tenths of the 34 of the cell that learnt
+   it). Fewer, and putting the specialist first does not gather its strength, and the
+   hole of point 10 is still open.
+2. **On the 160 tasks of text, 1.2 generations a task or fewer.** More, and the doubt of
+   a cell brings the others in too often for a budget.
+3. **The sum is kept:** reasoning, code, pictures and shapes each at eight tenths or more
+   of the best cell of the kind, and none more than two tasks under 23.77 on the same
+   tasks. Under by more, the budget costs the tissue that kind and that is said.
+4. **Reported, and it is the question of the ninth decision:** on text, how often the one
+   cell asked is the cell with the best record and how often another; the tissue against
+   that cell alone, paired. If the tissue is the cell it asks on nearly every task, the
+   arm is cheap and is a router, and that is said with the count.
+
+### 23.79 Two machines: what is asked the first day, written before the two are joined
+
+**The two.** The laptop with the pool of 23.76, and a board (Jetson Orin Nano, 8 GiB shared
+between processor and accelerator, ARM64, Linux) that was installed on 2026-11-29 and runs
+the binary as one cell with one model: `gemma-3-4b-it`, of a maker the laptop's pool does
+not have (decision 7 of 23.78), at 12.4 tokens a second, taking six tenths of the board's
+memory where the binary by itself leaves half. Until this is asked the board's cell runs
+with `--no-discovery`: the first evening it found the laptop's tissue by itself over the
+WiFi and joined it in the middle of a run, which showed that two machines find each other
+and was not a measurement.
+
+**Both machines run the binary of the same commit**, started with the same token and no
+seed, the board joined by WiFi. Each line is a prediction; what refutes it is in it.
+
+1. **They find each other (point 7).** Within sixty seconds of the second being started,
+   `tissue --catalogue` asked at each machine lists the other's cell. If a seed has to be
+   given, they do not find each other on this network and that is said.
+2. **What crosses between them is TLS made from the token**, and a node started with
+   another token is not let in: asked of the tissue it is refused and it is not in the
+   catalogue of either.
+3. **Asked from either (point 5).** The same twenty questions of text, pictures and shapes
+   put at the laptop's door and at the board's door are each answered by the tissue at
+   both. A kind the board's cell cannot do is answered through the board by a cell of the
+   laptop. A question refused at one door and answered at the other fails it.
+4. **The board's own output is not interrupted (point 4).** While the tissue is asking the
+   board's cell, the board's model asked by its own name at its own door answers every
+   time, and takes no more than three times what it takes with the tissue idle.
+5. **A machine is lost and comes back (point 6).** A hundred questions are asked at the
+   laptop's door; at the fortieth the board's cell is stopped and at the seventieth
+   started. No question comes back as an error; after the seventieth the board is in the
+   catalogue again without anybody doing anything.
+6. **Adding the board does not make the tissue worse (point 10).** The bank of 23.76 with
+   the board and without it, the tissue started from nothing each time: with the board no
+   kind is more than two tasks under without it. Under by more in a kind, the work is the
+   vision's: to gather that cell's strengths until it does not.
+7. **Reported, with no prediction:** what crosses the network for a question and whether
+   it is compressed; what the network adds to an answer; what the board has free of its
+   memory and how hot it runs while it serves; what its small display shows.
+
+**What the first day does not ask.** More hardware giving more intelligence (point 6 in
+its first half): one board with one model of four billion parameters beside twelve cells
+is not the test of that. A network that is not this WiFi. And nothing of speculative
+decoding or compression between the two beyond what is reported in 7.

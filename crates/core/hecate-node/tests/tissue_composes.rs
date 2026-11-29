@@ -3399,3 +3399,64 @@ async fn a_round_is_not_held_for_a_late_cell_even_when_it_is_the_only_other_fami
         "{health}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_question_is_put_first_to_one_cell_and_a_checked_one_to_all() {
+    // Two cells that could both answer, and are both sure. `--tissue-first one`: the question
+    // needs one answer, and it is asked of one cell (the vision's point 12).
+    let b = cell_that_is_sure("42", 0.95).await;
+    let c = cell_that_is_sure("42", 0.95).await;
+    let semilla_b = format!("b=http://{},llama-3.2-3b", b.direccion);
+    let semilla_c = format!("c=http://{},qwen2.5-3b", c.direccion);
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--tissue-first",
+            "one",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &semilla_b,
+            "--ingress-seed",
+            &semilla_c,
+        ],
+        &[],
+    )
+    .await;
+    let asked = |fake: &ServidorFalso| fake.cuerpos("/v1/completions").len();
+
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(valor["text"], serde_json::json!("42"), "{valor}");
+    assert_eq!(
+        asked(&b) + asked(&c),
+        1,
+        "one cell was asked, and being sure it was left alone: {valor}"
+    );
+
+    // A question that carries its right answer examines every cell: both are asked.
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?", "referencia": "42" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        asked(&b) + asked(&c),
+        3,
+        "an examination is put to all: {valor}"
+    );
+}

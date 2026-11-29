@@ -133,8 +133,19 @@ def _runner_sam() -> Runner:
     transformers = _modulo("transformers", para)
     _modulo("PIL.Image", para)
     identificador = modelo_de("SAM")
-    procesador = _carga(_atributo(transformers, "Sam2Processor", para), identificador)
-    modelo = _carga(_atributo(transformers, "Sam2Model", para), identificador)
+    # Two families answer the same question, a point and the shape under it: SAM 2 and the
+    # first SAM. They differ in how the point is written and in how a mask is brought back
+    # to the size of the picture.
+    # Told by what the model says it is, not by its name: a copy kept under another name is
+    # still what it is.
+    primero = _familia(transformers, identificador, para) == "sam"
+    procesador = _carga(
+        _atributo(transformers, "SamProcessor" if primero else "Sam2Processor", para),
+        identificador,
+    )
+    modelo = _carga(
+        _atributo(transformers, "SamModel" if primero else "Sam2Model", para), identificador
+    )
     donde = coloca(modelo, torch)
     modelo.eval()
 
@@ -145,14 +156,29 @@ def _runner_sam() -> Runner:
             raise ModeloNoDisponibleError("the prepared input carries no point")
         ancho, alto = imagen.size
         x, y = float(punto[0]) * ancho, float(punto[1]) * alto
-        entradas = procesador(
-            images=imagen, input_points=[[[[x, y]]]], input_labels=[[[1]]], return_tensors="pt"
-        )
+        if primero:
+            entradas = procesador(
+                images=imagen, input_points=[[[x, y]]], input_labels=[[1]], return_tensors="pt"
+            )
+        else:
+            entradas = procesador(
+                images=imagen,
+                input_points=[[[[x, y]]]],
+                input_labels=[[[1]]],
+                return_tensors="pt",
+            )
         with torch.no_grad():
             salidas = modelo(**entradas.to(donde), multimask_output=False)
-        mascaras = procesador.post_process_masks(
-            salidas.pred_masks.cpu(), entradas["original_sizes"].cpu()
-        )[0]
+        if primero:
+            mascaras = procesador.image_processor.post_process_masks(
+                salidas.pred_masks.cpu(),
+                entradas["original_sizes"].cpu(),
+                entradas["reshaped_input_sizes"].cpu(),
+            )[0]
+        else:
+            mascaras = procesador.post_process_masks(
+                salidas.pred_masks.cpu(), entradas["original_sizes"].cpu()
+            )[0]
         # One object, one mask: `[objects, masks, height, width]` -> the first of each.
         mascara = mascaras[0][0]
         return {"mascara": (mascara > 0).to(torch.int32).cpu().tolist()}
@@ -194,15 +220,53 @@ def _runner_lam() -> Runner:
     return runner
 
 
+def _familia(transformers: Any, identificador: str, para: str) -> str:
+    """What kind of model an identifier names, as its own configuration says."""
+    config = _carga(_atributo(transformers, "AutoConfig", para), identificador)
+    return str(getattr(config, "model_type", "")).lower()
+
+
+def _runner_frases(identificador: str, torch: Any, para: str) -> Runner:
+    """A sentence encoder that is not SONAR, with the pooling it declares."""
+    biblioteca = _modulo("sentence_transformers", para)
+    try:
+        modelo = _atributo(biblioteca, "SentenceTransformer", para)(
+            identificador, device=dispositivo(torch)
+        )
+    except Exception as error:  # noqa: BLE001 - any load failure is the reason that is published
+        raise ModeloNoDisponibleError(
+            f"`{identificador}` could not be loaded: {type(error).__name__}: {error}"
+        ) from None
+
+    def runner(preparado: dict[str, object]) -> dict[str, object]:
+        vectores = preparado.get("vectores")
+        if isinstance(vectores, list):
+            return {"vectores": vectores}
+        frases = preparado.get("frases")
+        if not isinstance(frases, list) or not frases:
+            raise ModeloNoDisponibleError("the prepared input carries no sentences")
+        hechos = modelo.encode([str(frase) for frase in frases], convert_to_numpy=True)
+        return {"vectores": hechos.tolist()}
+
+    return runner
+
+
 def _runner_lcm() -> Runner:
     para = "the concept model"
     torch = _modulo("torch", para)
     transformers = _modulo("transformers", para)
     identificador = modelo_de("LCM")
+    # SONAR is the encoder half of a translation model and is loaded and pooled as that.
+    # Any other sentence encoder is served by the library that knows how each one pools and
+    # whether it normalises: a mean over every model would give some of them wrong vectors.
+    if _familia(transformers, identificador, para) != "m2m_100":
+        return _runner_frases(identificador, torch, para)
     tokenizador = _carga(_atributo(transformers, "AutoTokenizer", para), identificador)
     encoder = _carga(
         _atributo(
-            _modulo("transformers.models.m2m_100.modeling_m2m_100", para), "M2M100Encoder", para
+            _modulo("transformers.models.m2m_100.modeling_m2m_100", para),
+            "M2M100Encoder",
+            para,
         ),
         identificador,
     )
@@ -219,9 +283,9 @@ def _runner_lcm() -> Runner:
         if not isinstance(frases, list) or not frases:
             raise ModeloNoDisponibleError("the prepared input carries no sentences")
         tokenizador.src_lang = idioma
-        lote = tokenizador([str(frase) for frase in frases], return_tensors="pt", padding=True).to(
-            donde
-        )
+        lote = tokenizador(
+            [str(frase) for frase in frases], return_tensors="pt", padding=True, truncation=True
+        ).to(donde)
         with torch.no_grad():
             ocultos = encoder(**lote).last_hidden_state
         # SONAR pools by the mean over the tokens that are not padding.

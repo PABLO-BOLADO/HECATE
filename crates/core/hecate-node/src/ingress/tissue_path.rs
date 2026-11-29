@@ -2217,6 +2217,7 @@ impl IngressState {
             "min_cells": self.tissue_policy.min_cells,
             "relative_floor": self.tissue_policy.relative_floor,
             "spread_after": self.tissue_spread_after,
+            "first_one": self.tissue_first_one,
             "in_hand_by_cell": *self
                 .tissue_ledger
                 .busy
@@ -3201,26 +3202,39 @@ impl IngressState {
         // it ends. A request that carries the right answer is an examination of every cell and
         // is never spread.
         let in_hand = InHand::enter(&self.tissue_ledger.in_hand);
-        let spread = request.referencia.is_none()
+        let under_load = request.referencia.is_none()
             && recruitment.proposers.len() > 1
             && self
                 .tissue_spread_after
                 .is_some_and(|limit| in_hand.count > limit);
+        // One cell first (`--tissue-first one`): the question needs one answer, and the cells
+        // that could also give it are asked only if the one that was asked doubts. The
+        // proposers stand in order, the best placed first.
+        let one_first = !under_load
+            && self.tissue_first_one
+            && request.referencia.is_none()
+            && recruitment.proposers.len() > 1;
+        let spread = under_load || one_first;
         // The cells that are held: the ones the task did not need, and, when the request is put
         // to one, the other proposers. Asked after all if the cell that answered doubts.
         let mut held: Vec<usize> = recruitment.held.clone();
         let recruitment = if spread {
             held.extend(recruitment.proposers.iter().copied());
-            TissueLedger::add(&self.tissue_ledger.spread_under_load, 1);
+            if under_load {
+                TissueLedger::add(&self.tissue_ledger.spread_under_load, 1);
+            }
             // To the cell with the fewest requests in hand, and by turn among those that tie.
             //
             // By turn alone, a cell three times slower than the other was given half of the
             // work: measured on two real engines sharing one accelerator, the slow one held
             // every second request and set the pace of the tissue. A cell that is slow keeps
             // its requests longer, has more in hand, and is given fewer.
-            let position = self
-                .tissue_ledger
-                .least_busy(&cells, &recruitment.proposers);
+            let position = if under_load {
+                self.tissue_ledger
+                    .least_busy(&cells, &recruitment.proposers)
+            } else {
+                0
+            };
             let one = tissue::spread(recruitment, position);
             held.retain(|index| !one.proposers.contains(index));
             one

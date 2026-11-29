@@ -36,7 +36,7 @@ TISSUE = "hecate"
 OK = 200
 TIMEOUT_S = 900
 AT_ONCE = 6
-KINDS = ("reasoning", "code", "picture", "mask", "vector", "learnt")
+KINDS = ("reasoning", "code", "picture", "mask", "vector", "learnt", "action")
 
 
 def _load(name: str) -> Any:
@@ -252,6 +252,40 @@ def tasks_of(args: argparse.Namespace) -> list[dict[str, Any]]:
                     "messages": [{"role": "user", "content": content}],
                 },
                 "right": mask_is_right,
+            }
+        )
+    for index, task in enumerate(cells.action_tasks(args.seed, args.actions)):
+        content: Any = task["question"]
+        if task["picture"] is not None:
+            url = "data:image/png;base64," + base64.b64encode(task["picture"]).decode()
+            content = [
+                {"type": "text", "text": task["question"]},
+                {"type": "image_url", "image_url": {"url": url}},
+            ]
+
+        def move_is_right(reply: dict[str, Any], answer: tuple[int, int] = task["answer"]) -> bool:
+            # A cell that acts says the move as an action; one that writes ends on it.
+            output = detail(reply).get("output")
+            action = output.get("action") if isinstance(output, dict) else None
+            if isinstance(action, list) and len(action) >= 2:
+                # Whole numbers only: a move of 2.4 squares is not the move of 2.
+                try:
+                    moved = [float(part) for part in action[:2]]
+                except (TypeError, ValueError):
+                    return False
+                if not all(part.is_integer() for part in moved):
+                    return False
+                return (int(moved[0]), int(moved[1])) == answer
+            return cells.moves(said(reply)) == answer
+
+        tasks.append(
+            {
+                "kind": "action",
+                "id": f"action-{task['family']}-{index:03d}",
+                "question": task["question"],
+                "expected": f"{task['answer'][0]}, {task['answer'][1]}",
+                "body": {"messages": [{"role": "user", "content": content}], "max_tokens": 160},
+                "right": move_is_right,
             }
         )
     made = cells.triples(args.seed, args.vectors) if args.vectors else list(cells.TRIPLES)
@@ -586,6 +620,12 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=20261129)
     parser.add_argument("--pictures-per-family", type=int, default=12)
     parser.add_argument("--masks", type=int, default=12)
+    parser.add_argument(
+        "--actions",
+        type=int,
+        default=0,
+        help="made actions with their answer computed: half told in words, half shown (0: none)",
+    )
     parser.add_argument(
         "--vectors",
         type=int,

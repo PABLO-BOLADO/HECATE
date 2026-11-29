@@ -1337,6 +1337,8 @@ pub struct IngressState {
     tissue_policy: mesh_router::tissue::RecruitPolicy,
     /// See [`IngressConfig::tissue_spread_after`].
     tissue_spread_after: Option<u64>,
+    /// See [`IngressConfig::tissue_first_one`].
+    tissue_first_one: bool,
     /// See [`IngressConfig::tissue_doubt`].
     tissue_doubt: f64,
     /// See [`IngressConfig::tissue_patience`].
@@ -1666,6 +1668,13 @@ pub struct IngressConfig {
     /// Beyond that many in hand, each new request is put to one cell, in turn, so that the
     /// tissue serves what its cells can serve together. `None`: always at full width.
     pub tissue_spread_after: Option<u64>,
+    /// Whether a question is put first to one cell (`--tissue-first one`): the cell best
+    /// placed for it, by its role and by what was checked of it on that kind of question.
+    /// The other cells the question could go to are held, and are asked only if that cell
+    /// doubts its own answer. `false`: the question goes to every cell it needs, one of each
+    /// family of models, as before. A request that carries its right answer is an examination
+    /// of every cell and is always put to all of them.
+    pub tissue_first_one: bool,
     /// The confidence below which a cell that was asked alone is not left alone
     /// (`--tissue-doubt`): the cells that were held are asked too and the tissue settles it as
     /// it does any other request. `0` never doubts. It is the engine's own confidence in what
@@ -1932,6 +1941,7 @@ impl IngressConfig {
             tissue: TissueMode::Off,
             tissue_policy: mesh_router::tissue::RecruitPolicy::default(),
             tissue_spread_after: None,
+            tissue_first_one: false,
             tissue_doubt: crate::cableado::UMBRAL_REVISION_CONFIANZA,
             tissue_patience: TISSUE_PATIENCE,
             tissue_doubt_share: 0.3,
@@ -2011,6 +2021,7 @@ impl IngressState {
             tissue: config.tissue,
             tissue_policy: config.tissue_policy,
             tissue_spread_after: config.tissue_spread_after,
+            tissue_first_one: config.tissue_first_one,
             tissue_doubt: config.tissue_doubt,
             tissue_patience: config.tissue_patience,
             tissue_doubt_share: config.tissue_doubt_share,
