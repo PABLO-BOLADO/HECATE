@@ -1,0 +1,24 @@
+# The cell of a board, started with the board: it serves the model that fits the machine and
+# is a node of the tissue whether or not another machine is there to form one with.
+# Installed by hand, once the engine is built and at least one model is in the folder:
+#   sudo install -m 755 hecate-node /opt/hecate/hecate-node
+#   sudo install -m 644 hecate-cell.service /etc/systemd/system/ && sudo systemctl enable --now hecate-cell
+# `hecate-node check --models-dir … --engine …` says beforehand whether the machine is ready.
+[Unit]
+Description=HECATE cell of this board
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=hecate
+WorkingDirectory=/opt/hecate
+Environment=LD_LIBRARY_PATH=/usr/local/cuda/lib64
+ExecStart=/opt/hecate/hecate-node up --models-dir /opt/hecate/models --engine /opt/hecate/llama.cpp/build/bin/llama-server
+Restart=always
+RestartSec=15
+# The engine is a child of the node: both end together.
+KillMode=control-group
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
