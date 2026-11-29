@@ -542,6 +542,28 @@ def again(args: argparse.Namespace, tasks: list[dict[str, Any]]) -> int:
     return 0
 
 
+def ask_all(
+    args: argparse.Namespace, tasks: list[dict[str, Any]], arms: list[str]
+) -> list[dict[str, Any]]:
+    """Every task asked of every arm, `--tasks-at-once` tasks at a time, in the bank's order."""
+    rows: list[dict[str, Any]] = []
+    started = time.monotonic()
+
+    def one(task: dict[str, Any]) -> list[dict[str, Any]]:
+        with ThreadPoolExecutor(AT_ONCE) as pool:
+            return list(pool.map(lambda arm: ask_task(args.node, arm, task), arms))
+
+    with ThreadPoolExecutor(max(1, args.tasks_at_once)) as several:
+        for position, got in enumerate(several.map(one, tasks), 1):
+            rows.extend(got)
+            if position % 20 == 0 or position == len(tasks):
+                print(
+                    f"{position}/{len(tasks)} tasks, {time.monotonic() - started:.0f} s",
+                    flush=True,
+                )
+    return rows
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--node", help="the door: any node of the tissue")
@@ -579,6 +601,13 @@ def main() -> int:
         help="MODEL:TIMES, the control of one cell asked as many times as the tissue spends "
         "generations: that model alone is asked each task TIMES times and nothing else is",
     )
+    parser.add_argument(
+        "--tasks-at-once",
+        type=int,
+        default=1,
+        help="how many tasks are being asked at a time (1: one after another, as every run "
+        "before 2026-11-29 was)",
+    )
     parser.add_argument("--out", default="coverage.json")
     parser.add_argument("--cases")
     parser.add_argument("--self-test", action="store_true")
@@ -593,16 +622,11 @@ def main() -> int:
     tasks = [task for task in tasks_of(args) if not only or task["kind"] in only]
     taught = teach(args) if args.teach else {}
     print("taught", taught, flush=True)
-    rows: list[dict[str, Any]] = []
     started = time.monotonic()
     if args.again:
         return again(args, tasks)
     arms = [TISSUE] if args.tissue_only else [*cells, TISSUE]
-    for position, task in enumerate(tasks, 1):
-        with ThreadPoolExecutor(AT_ONCE) as pool:
-            rows.extend(pool.map(lambda arm, task=task: ask_task(args.node, arm, task), arms))
-        if position % 20 == 0 or position == len(tasks):
-            print(f"{position}/{len(tasks)} tasks, {time.monotonic() - started:.0f} s", flush=True)
+    rows = ask_all(args, tasks, arms)
     result = {
         "_generated_by": "python scripts/measure-coverage.py",
         "bank": Path(args.bank).name,
@@ -610,6 +634,7 @@ def main() -> int:
         "tasks": len(tasks),
         "taught": taught,
         "seconds": round(time.monotonic() - started, 1),
+        "tasks_at_once": max(1, args.tasks_at_once),
         **(
             {"cells_of_the_tissue": cells, "table": table(rows, [TISSUE])}
             if args.tissue_only

@@ -5973,8 +5973,15 @@ the machine that day and the six cells of text now all fit on the cards. The fir
 bank 38 with the nine cells, went no faster than bank 37 had: the cell on the neural
 processor takes its forty seconds whatever card is beside it, and it shares the
 processor and its memory with everything else on the machine. The holder's word: the
-tasks do not go through it. So the six runs of this section are asked of **eight cells,
-the nine less the cell on the neural processor**, and the run of bank 38 that had begun
-with nine is kept apart as what it is, one run with that cell, compared with nothing in
-the criterion above. Nothing else of what is written above changes. Seconds here are not
-put beside seconds of banks 1 to 37: the machine is another.
+tasks do not go through it, a third voice goes on the cards in its place, and the tasks
+are asked several at a time. So the six runs of this section are asked of **nine cells:
+the nine less the cell on the neural processor, and the same model it served
+(`phi-3.5-mini-instruct`, a third family beside the two general cells) served by the
+engine on the cards as a general cell**; and the script asks **four tasks at a time**
+(`--tasks-at-once 4`), where every run before asked one after another. The run of bank 38
+that had begun with the old nine was stopped before its end and nothing of it is kept or
+was read. Nothing else of what is written above changes. Two things follow and are said:
+seconds here are not put beside seconds of banks 1 to 37, the machine and the way of
+asking are others; and a tissue asked four tasks at a time may not decide as one asked
+one at a time, which these runs do not separate, since both runs of each bank are asked
+the same way.
