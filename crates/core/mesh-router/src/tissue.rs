@@ -104,6 +104,9 @@ pub struct Cell {
     pub is_local: bool,
     /// Measured quality of its answers, in `[0, 1]`. `None` is "never measured", not zero.
     pub competence: Option<f32>,
+    /// How many checked answers stand behind [`Self::competence`]. `0` with a competence is
+    /// "not said", and is read as the fewest answers that make one ([`MIN_CHECKED_ANSWERS`]).
+    pub checked_answers: u32,
     /// Why the cell cannot take this task at all, if it cannot ([`serves`]): it does not read a
     /// kind of input the task carries, or it does not produce the kind of answer that is wanted.
     /// A text model cannot answer a question about an image, nor return a mask, whatever its
@@ -389,61 +392,115 @@ pub fn spread(mut recruitment: Recruitment, turn: usize) -> Recruitment {
     recruitment
 }
 
+/// What a record shows of a cell and what it may still be: one deviation under and over the
+/// share of right answers, with one right and one wrong answer added before counting.
+///
+/// A cell nobody checked is a record of no answers: it may be anything, and what it is
+/// **shown** to be is little (0.21). Ten answers out of eleven right show less (0.75) than
+/// seventy-nine out of eighty (0.96): the same share of right answers is worth more the more
+/// answers it rests on.
+#[must_use]
+pub fn bounds(competence: Option<f32>, checked_answers: u32) -> (f32, f32) {
+    let (mean, answers) = match competence {
+        // A share that is no number says nothing of the cell: it is a cell nobody checked.
+        Some(mean) if mean.is_finite() => (
+            mean.clamp(0.0, 1.0),
+            checked_answers.max(MIN_CHECKED_ANSWERS),
+        ),
+        _ => (0.5, 0),
+    };
+    #[allow(clippy::cast_precision_loss)]
+    let counted = answers as f32 + 2.0;
+    let deviation = (mean * (1.0 - mean) / (counted + 1.0)).sqrt();
+    ((mean - deviation).max(0.0), (mean + deviation).min(1.0))
+}
+
+/// From this much shown, a cell is held able: more often right than wrong, by what was
+/// checked and not by its mean alone.
+pub const SHOWN_ABLE: f32 = 0.5;
+
+impl Cell {
+    /// What was checked of the cell shows it to be at least this good ([`bounds`]).
+    #[must_use]
+    pub fn shown(&self) -> f32 {
+        bounds(self.competence, self.checked_answers).0
+    }
+
+    /// The cell may be as good as this, by what was checked of it ([`bounds`]).
+    #[must_use]
+    pub fn may_be(&self) -> f32 {
+        bounds(self.competence, self.checked_answers).1
+    }
+
+    /// Whether what was checked of the cell says it is more often wrong than right: it was
+    /// checked, and is not shown able. A cell nobody checked is not shown weak.
+    #[must_use]
+    pub fn shown_weak(&self) -> bool {
+        self.competence.is_some() && self.shown() < SHOWN_ABLE
+    }
+}
+
 /// Where a cell stands for a task: lower sorts first.
 ///
-/// A specialist inside its niche goes before a generalist: it is what the role means. Among
-/// equals, measured competence decides; an unmeasured cell is placed at the middle of the scale
-/// —neither trusted nor distrusted—; and the local cell breaks the last tie because asking it
-/// costs no network.
-fn standing(cell: &Cell, niche: Option<&str>) -> (u8, i32, u8, String) {
+/// # The rule
+///
+/// **Cells stand by what was checked of them, and by nothing else first.** What a record
+/// shows ([`Cell::shown`]) orders every cell, whatever its role; a cell nobody checked stands
+/// where a record of no answers puts it, behind every cell checked and not found bad. A
+/// role decides which tasks a cell takes —a specialist those of its niche, a reserve when it
+/// is called— and breaks a tie between cells shown equal: there the specialist of the niche
+/// goes first. The local cell breaks the last tie, because asking it costs no network.
+///
+/// # Why it is one rule
+///
+/// Three runs through the running cells broke the same way, a declared role put before a
+/// checked record, and each was mended where it showed: a specialist checked 3 of 11 before
+/// a cell checked 11 of 11 (report 23.81); a specialist checked once given 110 of 150
+/// questions (23.82); a specialist with ten answers checked, all wrong, left alone with its
+/// niche. Each mend compared a cell with its rivals by a margin of a tenth, so a cell's place
+/// depended on which other cells were there, and a role still won inside the margin and
+/// against any cell checked up to 0.60. Asked apart, three outside models and the first
+/// voice chose between a margin and none: the record decides, and how many answers it rests
+/// on is in what it shows (report 23.83). The key reads the cell and nothing else.
+fn standing(cell: &Cell, niche: Option<&str>) -> (ByRecord, u8, u8, String) {
     let in_niche = match (&cell.role, niche) {
         (CellRole::Specialist(own), Some(wanted)) if own == wanted => 0,
         _ => 1,
     };
-    let competence = cell.competence.unwrap_or(0.5).clamp(0.0, 1.0);
-    // Sorted descending by competence: negate, in thousandths, so the key stays `Ord`.
-    #[allow(clippy::cast_possible_truncation)]
-    let by_competence = -((competence * 1000.0).round() as i32);
     (
+        ByRecord(cell.shown()),
         in_niche,
-        by_competence,
         u8::from(!cell.is_local),
         cell.node.clone(),
     )
 }
 
-/// Where a cell stands among the others: [`standing`], but a specialist does not go before a
-/// cell that can take the task and was checked and found clearly better ([`CLEARLY_BETTER`])
-/// than what is known of the specialist.
+/// What a record shows, ordered so that the most shown sorts first, and compared as it is.
 ///
-/// Its role put a specialist first whatever was known of it. Asked through twelve cells with
-/// each question put first to one cell, a specialist of code that had been right on 3 of 11
-/// checked answers stood before a cell right on 11 of 11 and was given fourteen of twenty
-/// questions of code: the tissue was right on 6 where it had been right on 15. A role is a
-/// claim; what was checked is the evidence, and the vision's point 10 is that a cell added
-/// to the tissue does not make it worse.
-fn standing_among(cells: &[Cell], index: usize, niche: Option<&str>) -> (u8, i32, u8, String) {
-    let cell = &cells[index];
-    let mut key = standing(cell, niche);
-    // A specialist nobody checked stands where any unchecked cell does, at the middle of
-    // the scale: its role is a claim, and it does not go before a cell that was checked and
-    // found clearly better than that. Left first on its role alone, a specialist of sums
-    // checked once was given 110 of 150 questions and was wrong on 29 that a cell right on
-    // 79 of 80 checked answers had right (report, 23.82).
-    let own = cell.competence.unwrap_or(0.5);
-    let shown_poorer = cells.iter().enumerate().any(|(other, rival)| {
-        other != index
-            && rival.unable.is_none()
-            // The specialist of another niche is no rival here, however good at its own.
-            && rival.role.niche().is_none_or(|theirs| Some(theirs) == niche)
-            && rival
-                .competence
-                .is_some_and(|theirs| theirs > own + CLEARLY_BETTER)
-    });
-    if shown_poorer {
-        key.0 = 1;
+/// It was rounded to thousandths to make it a key, and two records a hair apart became a
+/// tie the role then broke: a role before a better record again, by rounding. Two outside
+/// reviews of the rule, each apart, found it. A tie is now two records that show the same.
+#[derive(Debug, Clone, Copy)]
+struct ByRecord(f32);
+
+impl PartialEq for ByRecord {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other).is_eq()
     }
-    key
+}
+
+impl Eq for ByRecord {}
+
+impl PartialOrd for ByRecord {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for ByRecord {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        other.0.total_cmp(&self.0)
+    }
 }
 
 /// Decides who answers a task of the given niche (`None` for a task nobody classified).
@@ -493,7 +550,7 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
         }
     }
     let order = |indices: &mut Vec<usize>| {
-        indices.sort_by_key(|index| standing_among(cells, *index, niche));
+        indices.sort_by_key(|index| standing(&cells[*index], niche));
     };
     order(&mut active);
     order(&mut reserve);
@@ -546,28 +603,23 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
     if policy.needed_only {
         let mut families: Vec<String> = Vec::new();
         let mut needed: Vec<usize> = Vec::new();
-        // The specialists of the niche that have not proven themselves in it, by family, with
-        // their record: a cell of their family that is clearly better is not held for them.
-        let mut unproven: Vec<(String, Option<f32>)> = Vec::new();
+        // The cells come in the order of what was checked of them. One cell speaks for each
+        // family, and it is the first of its family here: the one with the best record,
+        // whatever role its sibling declares.
         for index in active {
             let cell = &cells[index];
-            let in_niche = in_its_niche(index);
             let kin = voice(cell).to_owned();
-            if in_niche {
-                // A specialist of the niche is always asked a question of its niche.
-                if !cell.proven {
-                    unproven.push((kin.clone(), cell.competence));
-                }
-                if !families.contains(&kin) {
+            if in_its_niche(index) {
+                // A specialist of the niche is asked a question of its niche: that is what
+                // its role decides, and it is not held for being seen to add nothing. But a
+                // cell of its own family with a better record already speaks for the family:
+                // asking both is one voice paid for twice.
+                if families.contains(&kin) {
+                    held.push(index);
+                } else {
                     families.push(kin);
+                    needed.push(index);
                 }
-                needed.push(index);
-            } else if !covered_by_specialist
-                && silenced_by_a_weaker_specialist(cell.competence, &kin, &unproven)
-            {
-                // Declaring a niche does not silence a sibling that is clearly better, until
-                // the specialist has proven itself: both are asked, and they are one voice.
-                needed.push(index);
             } else if covered_by_specialist || families.contains(&kin) || cell.shadowed {
                 held.push(index);
             } else {
@@ -1070,7 +1122,7 @@ pub fn voices_by_what_was_seen(models: &[&str], seen: &SeenOfPairs) -> Vec<Strin
 pub fn shadowed(cells: &[Cell], niche: Option<&str>, seen: &SeenOfPairs) -> Vec<bool> {
     let in_niche = |cell: &Cell| matches!((&cell.role, niche), (CellRole::Specialist(own), Some(wanted)) if own == wanted);
     let mut order: Vec<usize> = (0..cells.len()).collect();
-    order.sort_by_key(|index| standing_among(cells, *index, niche));
+    order.sort_by_key(|index| standing(&cells[*index], niche));
     let mut hidden = vec![false; cells.len()];
     for (place, index) in order.iter().enumerate() {
         let cell = &cells[*index];
@@ -1098,9 +1150,11 @@ pub fn shadowed(cells: &[Cell], niche: Option<&str>, seen: &SeenOfPairs) -> Vec<
 ///
 /// A specialist was proven by having enough of its answers to its niche checked, whatever
 /// they were: ten checked answers, all wrong, left it alone with its niche and held every
-/// other cell behind it. Two outside reviewers each found it in the code. A specialist is
-/// left alone with its niche only while no other cell that can take the task has a record
-/// clearly better than its own ([`CLEARLY_BETTER`]).
+/// other cell behind it. A specialist is left alone with its niche only when what was
+/// checked shows it able ([`SHOWN_ABLE`]) and no cell that would be asked the same task
+/// —a multipotential cell, or a specialist of the same niche— is shown better
+/// ([`Cell::shown`]). A reserve waits whatever its record, and the specialist of another
+/// niche does not take this one's tasks: neither counts.
 #[must_use]
 pub fn still_proven(cells: &[Cell]) -> Vec<bool> {
     cells
@@ -1108,13 +1162,18 @@ pub fn still_proven(cells: &[Cell]) -> Vec<bool> {
         .enumerate()
         .map(|(index, cell)| {
             cell.proven
+                && cell.shown() >= SHOWN_ABLE
                 && !cells.iter().enumerate().any(|(other, rival)| {
                     other != index
                         && rival.unable.is_none()
-                        && matches!(
-                            (cell.competence, rival.competence),
-                            (Some(own), Some(theirs)) if theirs > own + CLEARLY_BETTER
-                        )
+                        && rival.role != CellRole::Reserve
+                        && rival
+                            .role
+                            .niche()
+                            .is_none_or(|theirs| Some(theirs) == cell.role.niche())
+                        // Shown better, or shown the same and standing first: of two
+                        // specialists of one niche shown equal, one is left alone, not both.
+                        && standing(rival, cell.role.niche()) < standing(cell, cell.role.niche())
                 })
         })
         .collect()
@@ -1194,31 +1253,6 @@ pub fn settled(cells: &[Cell], proposals: &[Proposal], groups: &[Vec<usize>]) ->
         }
         _ => None,
     }
-}
-
-/// Whether a cell would be held only because a specialist of its family, not yet proven in
-/// the niche, speaks for that family while the cell's own record is clearly better.
-///
-/// # Why it exists
-///
-/// Seen on a bank not looked at (report §23.11): a question of code was put to the cell that
-/// declares itself a specialist of code, which alone gets 4 tasks of code in 20, and the cell
-/// of the same family that gets 18 was held as a duplicate of it. One cell of each family is
-/// asked so that the same answer is not paid for twice; a declared niche turned that into the
-/// weaker of two cells speaking for both. A specialist that has proven itself in its niche
-/// still answers alone.
-fn silenced_by_a_weaker_specialist(
-    own: Option<f32>,
-    kin: &str,
-    unproven: &[(String, Option<f32>)],
-) -> bool {
-    let Some(own) = own else {
-        return false;
-    };
-    unproven
-        .iter()
-        .filter(|(family, _)| family == kin)
-        .any(|(_, record)| record.is_none_or(|record| own > record + CLEARLY_BETTER))
 }
 
 /// How much better the record of a cell that has not answered has to be, than the record of
@@ -1447,7 +1481,7 @@ pub fn synthesizer(cells: &[Cell], proposals: &[Proposal], niche: Option<&str>) 
         .iter()
         .filter(|proposal| !normalize(&proposal.text).is_empty())
         .map(|proposal| proposal.cell)
-        .min_by_key(|index| standing_among(cells, *index, niche))
+        .min_by_key(|index| standing(&cells[*index], niche))
 }
 
 /// Longest working of a candidate shown to the synthesizer, in characters.
@@ -2027,11 +2061,78 @@ mod tests {
             role,
             is_local: node == "local",
             competence,
+            checked_answers: 0,
             unable: None,
             proven: false,
             voice: "model".to_owned(),
             shadowed: false,
         }
+    }
+
+    /// What a record shows grows with the answers it rests on, and a cell nobody checked is
+    /// shown to be little and may be anything.
+    #[test]
+    fn what_a_record_shows_depends_on_how_many_answers_it_rests_on() {
+        let (low, high) = bounds(None, 0);
+        assert!(
+            (low - 0.211).abs() < 0.001 && (high - 0.789).abs() < 0.001,
+            "{low} {high}"
+        );
+        // Ten of eleven, and seventy-nine of eighty: Laplace's means, 11/13 and 80/82.
+        let few = bounds(Some(11.0 / 13.0), 11).0;
+        let many = bounds(Some(80.0 / 82.0), 80).0;
+        assert!((few - 0.750).abs() < 0.005, "{few}");
+        assert!((many - 0.959).abs() < 0.005, "{many}");
+        // The same share of right answers shows more on more answers.
+        assert!(bounds(Some(0.8), 80).0 > bounds(Some(0.8), 10).0);
+        // A competence given without its count rests on the fewest answers that make one.
+        assert!((bounds(Some(0.8), 0).0 - bounds(Some(0.8), MIN_CHECKED_ANSWERS).0).abs() < 1e-6);
+        // Checked and found bad is shown weak; not checked is not.
+        assert!(cell("a", CellRole::Multipotential, Some(0.3)).shown_weak());
+        assert!(!cell("a", CellRole::Multipotential, None).shown_weak());
+        assert!(!cell("a", CellRole::Multipotential, Some(0.9)).shown_weak());
+    }
+
+    /// The order of the cells is the order of what was checked of them: no role goes before
+    /// a better record, however small the difference, and a cell's place does not depend on
+    /// which other cells are there.
+    #[test]
+    fn no_role_stands_before_a_checked_record() {
+        let policy = every_cell();
+        let record = |node: &str, role: CellRole, right: u32, asked: u32| Cell {
+            #[allow(clippy::cast_precision_loss)]
+            competence: Some((right as f32 + 1.0) / (asked as f32 + 2.0)),
+            checked_answers: asked,
+            ..cell(node, role, None)
+        };
+        let code = || CellRole::Specialist("code".to_owned());
+        // A specialist right on 10 of 11 and a generalist right on 79 of 80: under the rule
+        // this one replaces, the specialist stood first because they were within a tenth.
+        let cells = [
+            record("coder", code(), 10, 11),
+            record("general", CellRole::Multipotential, 79, 80),
+        ];
+        assert_eq!(recruit(&cells, Some("code"), &policy).proposers, [1, 0]);
+        // Shown equal, the specialist of the niche goes first: the role breaks the tie.
+        let cells = [
+            record("general", CellRole::Multipotential, 40, 50),
+            record("coder", code(), 40, 50),
+        ];
+        assert_eq!(recruit(&cells, Some("code"), &policy).proposers, [1, 0]);
+        assert_eq!(recruit(&cells, None, &policy).proposers, [0]);
+        // A third cell, better than both and held in reserve, changes nothing between them.
+        let mut with_a_reserve = cells.to_vec();
+        with_a_reserve.push(record("waiting", CellRole::Reserve, 99, 100));
+        assert_eq!(
+            recruit(&with_a_reserve, Some("code"), &policy).proposers,
+            [1, 0]
+        );
+        // Nobody checked: the role is all that is known, and it orders.
+        let cells = [
+            cell("general", CellRole::Multipotential, None),
+            cell("coder", code(), None),
+        ];
+        assert_eq!(recruit(&cells, Some("code"), &policy).proposers, [1, 0]);
     }
 
     /// The policy that asks every cell that qualifies: what most of these tests are about.
@@ -2348,15 +2449,18 @@ mod tests {
         let specialist = |competence: Option<f32>, proven: bool| Cell {
             role: CellRole::Specialist("code".to_owned()),
             competence,
+            checked_answers: 0,
             proven,
             ..named("coder", "qwen2.5-coder-1.5b")
         };
         let sibling = Cell {
             competence: Some(0.75),
+            checked_answers: 0,
             ..named("qwen", "qwen2.5-3b")
         };
         let other = Cell {
             competence: Some(0.79),
+            checked_answers: 0,
             ..named("llama", "llama-3.2-3b")
         };
         let asked = |cells: &[Cell]| {
@@ -2370,7 +2474,8 @@ mod tests {
             names
         };
         // The specialist of code is right once in four and has not proven itself: its sibling,
-        // right three times in four, was held as a duplicate of it.
+        // right three times in four, was held as a duplicate of it. The sibling speaks for
+        // the family now, and the specialist is the one held: one voice is paid for once.
         let cells = [
             specialist(Some(0.25), false),
             sibling.clone(),
@@ -2378,7 +2483,7 @@ mod tests {
         ];
         assert_eq!(
             asked(&cells),
-            ["coder", "llama", "qwen"],
+            ["llama", "qwen"],
             "SILENCED: the better cell of the family was held for the declared specialist"
         );
         // A specialist as good as its sibling speaks for the family, as before.
@@ -2412,6 +2517,7 @@ mod tests {
     fn a_cell_nobody_has_checked_does_not_settle_a_disagreement_until_it_has_a_record() {
         let checked = |node: &str, model: &str| Cell {
             competence: Some(0.8),
+            checked_answers: 0,
             ..named(node, model)
         };
         // Two cells with a record disagree: nothing is settled, and the tissue composes.
@@ -2465,6 +2571,7 @@ mod tests {
             role: CellRole::Multipotential,
             is_local: false,
             competence: None,
+            checked_answers: 0,
             unable: None,
             proven: false,
             voice: voice_in_tests(model),
@@ -2660,11 +2767,12 @@ mod tests {
             cell("strong", CellRole::Multipotential, Some(0.9)),
         ];
         let proposals = [proposal(0, "a"), proposal(1, "b"), proposal(2, "c")];
-        // A specialist nobody checked does not go before a cell checked and found good.
+        // A specialist nobody checked does not go before a cell that was checked, good or
+        // middling: what was checked goes before a role.
         assert_eq!(synthesizer(&cells, &proposals, Some("code")), Some(2));
         assert_eq!(
             synthesizer(&cells[..2], &proposals[..2], Some("code")),
-            Some(1)
+            Some(0)
         );
         assert_eq!(synthesizer(&cells, &proposals, None), Some(2));
         let silent = [proposal(0, "a"), proposal(2, "  ")];
@@ -3043,6 +3151,7 @@ mod tests {
                 .map(|(model, voice)| Cell {
                     voice,
                     competence: Some(0.7),
+                    checked_answers: 0,
                     ..named(model, model)
                 })
                 .collect();
@@ -3065,6 +3174,7 @@ mod tests {
     fn a_specialist_checked_and_found_poor_is_not_left_alone_with_its_niche() {
         let with = |node: &str, role: CellRole, competence: f32, proven: bool| Cell {
             competence: Some(competence),
+            checked_answers: 0,
             proven,
             role,
             voice: node.to_owned(),
@@ -3094,30 +3204,50 @@ mod tests {
             Some(&1),
             "FIRST BY ITS ROLE: a specialist found poor stood before a better cell: {recruited:?}"
         );
-        // One nobody checked stands first while no cell was checked and found good: its
-        // role is all that is known. It does not stand before one that was.
+        // One nobody checked stands first only before a cell checked and found bad: of the
+        // two, it is the one that may still be good. It does not stand before a cell that
+        // was checked and not found bad, however middling.
         let unchecked = |general: f32| {
             [
                 Cell {
                     competence: None,
+                    checked_answers: 0,
                     ..with("coder", code(), 0.0, false)
                 },
                 with("general", CellRole::Multipotential, general, false),
             ]
         };
-        let recruited = recruit(&unchecked(0.55), Some("code"), &RecruitPolicy::default());
+        let recruited = recruit(&unchecked(0.15), Some("code"), &RecruitPolicy::default());
         assert_eq!(recruited.proposers.first(), Some(&0), "{recruited:?}");
-        let recruited = recruit(&unchecked(0.8), Some("code"), &RecruitPolicy::default());
-        assert_eq!(recruited.proposers.first(), Some(&1), "{recruited:?}");
-        // One as good as the others, or better, still answers alone.
+        for general in [0.55, 0.8] {
+            let recruited = recruit(&unchecked(general), Some("code"), &RecruitPolicy::default());
+            assert_eq!(recruited.proposers.first(), Some(&1), "{recruited:?}");
+        }
+        // One shown as good as the others, or better, still answers alone.
         let cells = [
-            with("coder", code(), 0.75, true),
-            with("general", CellRole::Multipotential, 0.8, false),
+            with("coder", code(), 0.8, true),
+            with("general", CellRole::Multipotential, 0.75, false),
         ];
         assert_eq!(still_proven(&cells), [true, false]);
         assert_eq!(
             recruit(&cells, Some("code"), &RecruitPolicy::default()).proposers,
             vec![0]
+        );
+        // One shown a little under another cell does not: both are asked, the better first.
+        // Under the rule this one replaces a difference of less than a tenth left the
+        // specialist alone.
+        let mut cells = vec![
+            with("coder", code(), 0.75, true),
+            with("general", CellRole::Multipotential, 0.8, false),
+        ];
+        let proven = still_proven(&cells);
+        assert_eq!(proven, [false, false]);
+        for (cell, proven) in cells.iter_mut().zip(proven) {
+            cell.proven = proven;
+        }
+        assert_eq!(
+            recruit(&cells, Some("code"), &RecruitPolicy::default()).proposers,
+            vec![1, 0]
         );
     }
 
@@ -3125,6 +3255,7 @@ mod tests {
     fn a_cell_seen_to_add_nothing_to_a_better_one_is_held_and_not_left_out() {
         let with = |competence: f32, model: &str| Cell {
             competence: Some(competence),
+            checked_answers: 0,
             voice: model.to_owned(),
             ..named(model, model)
         };
@@ -3233,6 +3364,7 @@ mod tests {
     fn a_cell_with_a_record_that_did_not_answer_puts_nobody_on_probation() {
         let checked = |node: &str, model: &str| Cell {
             competence: Some(0.8),
+            checked_answers: 0,
             ..named(node, model)
         };
         // Two cells nobody has checked agree against the one that has a record.
@@ -3281,6 +3413,7 @@ mod tests {
     fn a_cell_nobody_has_checked_adds_no_weight_where_the_tissue_chooses() {
         let checked = |node: &str, model: &str, record: f32| Cell {
             competence: Some(record),
+            checked_answers: 0,
             ..named(node, model)
         };
         let before = [

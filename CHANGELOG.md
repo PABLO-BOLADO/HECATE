@@ -31,6 +31,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Changed
 
+- **Cells stand by what was checked of them, and a role only breaks a tie.** The order of
+  the cells was four separate tests, each comparing a cell with its rivals by a margin of
+  a tenth: inside the margin a role still went before a better record, a specialist nobody
+  checked went before any cell checked up to 0.60, and a cell held in reserve could change
+  the order of two others. It is one key now, read from the cell alone: what its record
+  shows (its share of right answers less one deviation, so that ten answers show less than
+  eighty), then its role, then whether it is local. A cell nobody checked stands behind
+  every cell checked and not found bad. Decided with two outside models that read the code
+  apart (report, 23.83). **Not yet asked through the real cells**: bank 44, written before.
 - That a cell's model is a service beyond the network is a field of its own in the
   announcement and in `/health` (`beyond`), no longer only a word in the list of what the
   cell reads. The word is still written there too, so nodes of 4.19.0 understand a cell of

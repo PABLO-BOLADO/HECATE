@@ -201,6 +201,7 @@ pub fn run(rounds: u32) -> Conformance {
                 role: CellRole::Multipotential,
                 is_local: false,
                 competence: (seeded.below(3) > 0).then_some(0.5),
+                checked_answers: 0,
                 unable: None,
                 proven: false,
                 // The letters the name starts with: how this test says which cells are one voice.

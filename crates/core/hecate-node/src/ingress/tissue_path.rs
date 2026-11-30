@@ -323,12 +323,6 @@ struct Known {
 /// the other. Both figures are shares of checked answers that were right.
 const RELAY_MARGIN: f32 = 0.25;
 
-/// The share of its checked answers a cell has to have had right, on the kind of question
-/// asked, for a question put first to one cell (`--tissue-first one`) to be left to it: under
-/// it the cell is more often wrong than right, and no cell being better placed, the question
-/// is not one a single cell was shown able to answer.
-const ALONE_FLOOR: f32 = 0.5;
-
 /// The key a cell's checked answers to questions asked in words alone are kept under: no
 /// picture and no kind of answer but text. It is what the relay compares where the kind of
 /// work was checked too little.
@@ -1063,6 +1057,23 @@ impl TissueLedger {
             checked
                 .get(&(node.to_owned(), model.to_owned(), key.to_owned()))
                 .and_then(|counts| counts.competence())
+        };
+        niche.and_then(of).or_else(|| of(""))
+    }
+
+    /// [`Self::competence`] together with how many checked answers stand behind it, read
+    /// at once from the same record: those of the niche when there are enough, those
+    /// overall otherwise. The count is what says how much a share of right answers shows.
+    #[must_use]
+    pub fn record_of(&self, node: &str, model: &str, niche: Option<&str>) -> Option<(f32, u32)> {
+        let checked = self
+            .checked
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let of = |key: &str| {
+            checked
+                .get(&(node.to_owned(), model.to_owned(), key.to_owned()))
+                .and_then(|counts| Some((counts.competence()?, counts.asked)))
         };
         niche.and_then(of).or_else(|| of(""))
     }
@@ -2237,15 +2248,19 @@ impl IngressState {
         if !far(first) {
             return recruitment;
         }
-        // A cell nobody checked stands at the middle of the scale, here as in the order.
-        let known = |index: usize| {
-            cells
-                .get(index)
-                .and_then(|cell| cell.competence)
-                .unwrap_or(0.5)
+        // The far cell stays first only where what was checked shows it clearly the better:
+        // the least it is shown to be is above the most the near one may be. And a near cell
+        // not shown able does not take the place of a far one that is: a cell nobody checked
+        // is not put before, and left alone with, a question a checked cell would answer.
+        let Some(far_cell) = cells.get(first) else {
+            return recruitment;
         };
-        let of_first = known(first);
-        let as_good = |index: usize| of_first <= known(index) + tissue::CLEARLY_BETTER;
+        let (far_shown, far_able) = (far_cell.shown(), far_cell.shown() >= tissue::SHOWN_ABLE);
+        let as_good = |index: usize| {
+            cells.get(index).is_some_and(|near| {
+                far_shown <= near.may_be() && (near.shown() >= tissue::SHOWN_ABLE || !far_able)
+            })
+        };
         if let Some(position) = recruitment
             .proposers
             .iter()
@@ -2526,6 +2541,10 @@ impl IngressState {
                 } else {
                     roles.get(&node).cloned().unwrap_or_default()
                 };
+                // The share of right answers and the count behind it, from one reading.
+                let record = self
+                    .tissue_ledger
+                    .record_of(&node, &selection.handle.model_id, niche);
                 Cell {
                     // The competence of a cell comes from answers that were **checked** against
                     // a reference the caller sent, and from nothing else. The table of quality
@@ -2534,11 +2553,8 @@ impl IngressState {
                     // tasks, that figure put one of three cells below the floor and the tissue
                     // recruited two cells in 199 of 200 requests. A cell nobody checked is
                     // unmeasured, and an unmeasured cell is always asked.
-                    competence: self.tissue_ledger.competence(
-                        &node,
-                        &selection.handle.model_id,
-                        niche,
-                    ),
+                    competence: record.map(|(share, _)| share),
+                    checked_answers: record.map_or(0, |(_, answers)| answers),
                     unable: tissue::serves(&self.reads(&node, selection.is_local), needs, wanted),
                     proven: niche.is_some_and(|niche| {
                         self.tissue_ledger
@@ -3545,8 +3561,7 @@ impl IngressState {
             .proposers
             .first()
             .and_then(|index| cells.get(*index))
-            .and_then(|cell| cell.competence)
-            .is_some_and(|checked| checked < ALONE_FLOOR);
+            .is_some_and(tissue::Cell::shown_weak);
         let one_first = !under_load
             && self.tissue_first_one
             && request.referencia.is_none()

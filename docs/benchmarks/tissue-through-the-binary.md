@@ -6594,3 +6594,139 @@ of what the cell reads, and should travel by itself; a specialist nobody checked
 tissue asked only with one cell first and never taught a question of its niche, is never
 checked; and what a model served through another runtime says it took is what its runtime
 reserved, less than what the driver holds for it.
+
+### 23.83 The run of 23.82 killed by a second launch and asked again; a cell leaves a running tissue and one is added; one rule for the order, decided by four; what is asked of both, written before
+
+**The run of 23.82 was started and is not run.** It began at 18:13 on 2026-11-30 with the
+binary of the commit that carries 23.82. At 18:40, with 40 of 798 tasks asked, a second
+session working on the same machine launched the same chain: its script begins by stopping
+every node and engine, and the run in flight died with them. Nothing of the 40 tasks is
+counted. The second launch had also rebuilt the binary from a tree that held uncommitted
+work, so what it would have asked was not the binary the section names. The run is asked
+again as written, bank 43 and seed 20270501, with a binary built from a clean copy of
+commit `719c491`. Two sessions on one machine are now told of each other before either
+starts a build or a run.
+
+**Asked of three outside models, each apart, with the vision word for word and facts with
+no conclusion** (the first position was written before theirs were read, as in 23.78):
+
+| | the question | decided | how the four chose |
+| --- | --- | --- | --- |
+| 1 | the points furthest from the letter | **6, 10 and 11**: more hardware never measured; a cell added made the tissue worse twice and joining was never asked; with one cell first the tissue is that cell | two named those three; one named 11, 4 and 6; the first voice had named 14, 13 and 12 and is outvoted |
+| 2 | the order of what is done before the second machine | the run of 23.82 published as it comes; **one rule: what was checked of a cell goes before its role**; the bank of actions, said to be answered by the cells that write and read pictures; that a cell is beyond the network as a field of its own; a cell added and removed while the tissue runs; the second cells of segmentation and of concept, one at a time; 1.2 generations in six kinds; the tissue's answer streamed | three put the rule first or second; the first voice had put adding and removing first and is outvoted |
+| 3 | what waits for the second machine | **adapters between different models, and experts exchanged between mixtures** | four of four |
+| 4 | when the front page says "a router" | if the run leaves the relay unused, or with the relay on the tissue is not above its best cell and above the relay off | three alike in substance |
+
+**A cell leaves a tissue that is running, and one is added to it.** Until now a tissue was
+changed by stopping it. Nothing ever took a cell out of the registry of the others: a
+stopped cell was found down after three questions failed against it, was asked last from
+then on, and stayed in every catalogue for as long as the others ran. Now:
+
+- `hecate-node leave --node URL` tells a cell to go. It says so to every cell it knows,
+  finishes what it has in hand and stops; who hears it stops asking it at once and passes
+  the word on. It needs a token of the cell.
+- A cell stopped without a word is asked for its health once it has not been heard of for a
+  minute; silent on two looks in a row, it is taken out. A cell given as a seed keeps its
+  address and is back when it answers.
+- `hecate-node up --cells FILE --only a,b` starts part of a file of cells, each at the door
+  it has in the whole file: a cell is added with the file the tissue was started from.
+- What was checked of a cell is kept through its leaving.
+
+Three outside reviews of the code, each apart, before it was committed. Taken, where two or
+more agreed: every change of who is in the tissue is made under one lock; a farewell
+belongs to one process (each says when it was born), so a cell started again is taken at
+once and an old farewell said again takes nobody out; a cell is not taken out on one failed
+look, nor on a look that ended after it had been heard again; telling a cell to leave is
+refused where the cell has no token (three of three, against the first voice); the command
+that started cells ends in error if one of them fell. Not taken, said: a second signature
+for nodes of an earlier version (the farewell is new, and to a node of 4.19.0 it is one
+more announcement, as before); a credential of its own for leaving (one of three). Owed:
+a node found by multicast is written down without passing through this, and a farewell can
+be undone by it for a minute.
+
+By test with real nodes, on the loopback of one machine. **What the tissue answers through
+the real cells while they change has not been asked.**
+
+**Written before it is asked** (`scripts/measure-join-leave.py`; the middle of what the
+three proposed). The pool of 23.76 started without one of its cells and never stopped;
+tasks of every kind from a bank never asked, in three phases: before; after that cell is
+added; after another is told to leave; and tasks asked while each change happens.
+
+1. **No request fails**, in any phase.
+2. **No task right before the addition is wrong after it** (point 10).
+3. **After the removal, at most one task under the count before** (point 6).
+4. **Generations a task no more than 1.2 times those before**, added and removed (point 12).
+5. **The added cell is counted within 10 seconds of its door answering; the removed one is
+   out within 15 seconds of being told, and no task after that is put to it** (points 6, 7).
+6. **The local output of the door's own cell is answered every time** it is asked (point 4).
+7. Each card ends with a gigabyte or more free and no fault of a driver is logged (point 2).
+
+Any missed, it fails and it is said which.
+
+**One rule for the order: cells stand by what was checked of them.** Three runs broke the
+same way, a declared role put before a checked record (23.81, 23.82), and each was mended
+where it showed: four separate tests, each comparing a cell with its rivals by a margin of
+a tenth. Two things were left. Inside the margin the role still won: a specialist right on
+10 of 11 stood before a cell right on 79 of 80. And a specialist nobody checked stood before
+any cell checked up to 0.60. A cell's place also depended on which other cells were there:
+a cell held in reserve, never asked, could move a specialist behind a third cell.
+
+The code of the order was given to the three outside models, each apart, with one task:
+find every way a role still goes before a record, and write the one rule.
+
+| | the question | the first voice | decided |
+| --- | --- | --- | --- |
+| 1 | two checked records close together | the role decides inside a margin | **the record decides; the role only breaks an exact tie** (two of two answers; the first voice is outvoted) |
+| 2 | what a record is worth | its share of right answers | **what it shows: the share less one deviation, so the number of answers is in it.** 10 of 11 shows 0.75; 79 of 80 shows 0.96 |
+| 3 | a cell nobody checked | behind cells checked and found good | **a record of no answers, which shows 0.21: behind every cell checked and not found bad, before a cell checked and found bad** |
+| 4 | when a cell is left alone (one cell first; a specialist with its niche) | — | **first by the order, and shown more often right than wrong.** Both outside answers asked for more, that it be clearly above every other cell; that asks two cells wherever two good cells exist, which is the cost of 23.77 back for nothing, and it is not taken. Said here as not a consensus |
+| 5 | a cell held in reserve with a better record | waits | **waits** (two of three): a reserve is the operator's word on cost, not a claim of quality |
+| 6 | a cell of this network before one beyond it (23.82) | — | **kept, by what the records show: the far one stays first only where the least it is shown to be is above the most the near one may be**, and a near cell not shown able does not displace a far one that is |
+
+The third outside model gave no answer to this question in eight attempts. The margin of
+the relay is not touched: it is what the run of 23.82 asks.
+
+In the binary of the commit that carries this section the order is one key read from the
+cell alone (`standing`): what was checked shows, then the role, then whether it is local.
+The four tests are one. Nothing of this has been asked through the real cells.
+
+**Corrected before it was asked.** The code of the rule was read by two outside models,
+each apart (the third was cut off), and what both said is in the same commit: what a record
+shows was rounded to thousandths to make it a key, so two records a hair apart became a tie
+that the role broke, and it is compared as it is; of two specialists of one niche shown
+equal, one is left alone and not both; a specialist is not asked beside a cell of its own
+family with a better record, which was one voice paid for twice; a share that is no number
+is a cell nobody checked; the share and the count behind it are read at once. Said by one
+and not taken: that a near cell should never go before a far one shown better on few
+answers, which is the decision of 23.82 and stays; that a count not given should not make a
+cell checked. Said by both, and already so: a cell nobody checked earns its record only
+from questions that carry their answer, which is what `hecate-node teach` asks.
+
+**Written before it is asked.** The order was changed after banks 41 to 43 were seen, so
+they say nothing of it. With the pool of 23.76, **bank 44**, a seed not used (20270601) for
+every made task, the binary of the commit that carries this section,
+`--tissue choose --tissue-first one --tissue-relay on`, every cell alone and the tissue:
+
+1. **The kinds of 23.76: the tissue no more than two tasks under the best cell of each
+   kind**, code at eight tenths or more of the best cell of code, what was learnt 29 of 36
+   or more. Under it in a kind, the order put a cell first against what was known, and it
+   is said which cell and with what record.
+2. **The controls of the tasks of two abilities, told in words: no more than five tasks
+   under the best cell** of the 150.
+3. **Text at 1.2 generations a task or fewer.** The rule asks two cells where the first is
+   not shown able; if that costs more than the gate allows, it is said with the figure.
+4. **The tasks of two abilities** as written in 23.82, each kind by itself: eight tenths or
+   more, above the best cell, at 2.0 generations or fewer, the relay taken on nine tenths
+   or more. If the run of 23.82 has failed them, they are reported here and not judged
+   twice.
+5. **Actions, a hundred, half told in words and half shown** (`--actions 100`): asked of
+   the cells that write and of the cells that read pictures, and of the tissue. No cell of
+   the pool answers with an action; the model that does has been asked nothing, and this
+   says nothing of it. **The tissue no more than two tasks under the best cell on each
+   half.** It is the first time a move is checked.
+6. **The cards**: each ends with a gigabyte or more free and no fault of a driver.
+7. **Reported:** on how many tasks one cell was asked, and on how many of those another
+   cell alone was right where the tissue was wrong.
+
+Then, with the same binary and **bank 45**, a cell added and a cell told to leave, as
+written above.
