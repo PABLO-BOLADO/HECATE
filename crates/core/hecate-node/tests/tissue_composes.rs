@@ -3332,6 +3332,14 @@ async fn a_round_is_not_held_for_a_cell_that_is_late_again_and_again() {
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
+    // The round is not held for it, so its last request may still be on its way: it is
+    // given a moment to arrive before it is counted.
+    for _ in 0..40 {
+        if slow.cuerpos("/v1/completions").len() >= 8 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
     assert_eq!(
         slow.cuerpos("/v1/completions").len(),
         8,
@@ -3387,6 +3395,14 @@ async fn a_round_is_not_held_for_a_late_cell_even_when_it_is_the_only_other_fami
         started.elapsed()
     );
     assert_eq!(last["text"].as_str(), Some("42"), "{last}");
+    // The round is not held for it, so its last request may still be on its way: it is
+    // given a moment to arrive before it is counted.
+    for _ in 0..40 {
+        if slow.cuerpos("/v1/completions").len() >= 8 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
     assert_eq!(
         slow.cuerpos("/v1/completions").len(),
         8,
