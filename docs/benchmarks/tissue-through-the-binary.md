@@ -6365,3 +6365,63 @@ seed, the board joined by WiFi. Each line is a prediction; what refutes it is in
 its first half): one board with one model of four billion parameters beside twelve cells
 is not the test of that. A network that is not this WiFi. And nothing of speculative
 decoding or compression between the two beyond what is reported in 7.
+
+### 23.80 The arm of 23.78 not yet run; what one cell holds handed to another, and the tasks that need two cells at once, written before they are asked
+
+**The arm of 23.78 was started and is not run.** Twenty minutes in, with 40 of 498 tasks
+asked, the machine restarted on a stop error (`0x0000000a`). It restarted three times that
+night (22:20, 00:09, 04:56), the last with nothing of this work running, and each restart
+ended the work in hand. Nothing of the 40 tasks is counted. The arm stands as written and
+is asked again, with the binary of the commit that carries 23.78.
+
+**Five more questions decided by four** (as in 23.78: the vision word for word, facts with
+no conclusion, choices in no order, the first position written before the others were read).
+
+| | the question | decided | how the four chose |
+| --- | --- | --- | --- |
+| 1 | what the first tasks "that need two cells at once" are made of | **a picture and a computation on what it shows**; a learnt fact and a computation is the second kind, counted apart | three for the picture first, one for a mix of four kinds from the start |
+| 2 | how the binary answers them | **a relay in the node**: what one cell gives is handed, with the question, to the cell best placed for the rest; chosen from declared roles and what was checked, no cell and no pair of kinds named | four of four |
+| 3 | what counts as passing | below | the middle of the three criteria given; the first voice had allowed 2.5 generations and is outvoted for 2 |
+| 4 | the order | the arm of 23.78, then these tasks, the two machines made ready, the bank of actions last; **the two machines first if the morning is at risk**, which it was | two for that order; one for the tasks first; one for the actions first |
+| 5 | if with one cell first the tissue is that cell on nearly every task | **it stays an option and the default does not change**: a cheaper answer that is one cell's answer is the router of point 11 | four of four, and three named it the decision most easily got wrong |
+
+**What was built.** Until now a question was answered whole by one cell or by several that
+each answered it whole; nothing a cell said reached another as what it starts from. With
+`--tissue-relay on` the node looks, for each question, at whether a cell **holds** something
+the others lack: it reads a kind of input the question carries, or it is the specialist of
+the niche the question is in. If the cells that hold it were checked and found far poorer
+at the kind of work the question asks for than a cell that does not hold it (0.25 of the
+checked answers or more; a specialist never examined outside its niche stands as not shown
+able), the holder is asked only for what it holds, and the question goes on with that, and
+without the picture, to the cells that do the rest. One rule serves both ways of holding.
+With nothing checked of the cells nothing is handed on. The reply says who held, what it
+gave and why (`tissue.relay`), and the holder's generation is counted in what the question
+cost. Off by default.
+
+**The tasks** (`measure-coverage.py --joint N`, made from a seed, each answer computed).
+Three families in turn: a count of squares that is only in a picture, the number a colour
+stands for where the colour is only in a picture, and a figure only the cell that learnt it
+knows; then the figure is multiplied and added to. Each task has its **control**: the same
+question with what had to be read or known written in it, which a cell that calculates can
+do alone. The seed the tasks were looked at with while they were made is not the seed of the
+run.
+
+**Written before it is asked.** The pool, the teaching and the binary of the commit that
+carries this section; `--tissue choose --tissue-first one --tissue-relay on`; 150 tasks of a
+seed not looked at (100 with a picture, 50 with a learnt fact) and their 150 controls; every
+cell alone, the tissue, and the tissue again with the relay off.
+
+1. **With a picture (the first kind): the tissue is right on 80 of 100 or more**, at least
+   17 tasks above the best cell alone and at least 17 above the tissue with the relay off,
+   each by a paired sign test under 0.05, **at 2.0 generations a task or fewer**. Any of the
+   four missed, it fails, and it is said which.
+2. **With a learnt fact (the second kind), 50 tasks: 40 or more**, at least 9 above the best
+   cell alone and above the relay off, at 2.0 generations or fewer. It is what says whether
+   one rule serves a second kind of holding or a pipeline for pictures was built.
+3. **The controls say what the tasks measure.** If the best cell is right on fewer than 80
+   of the 150 controls, the tasks measure the arithmetic and not the joining, and 1 and 2
+   are not judged on them.
+4. **What one cell can do is not made dearer or worse:** on the kinds of 23.76 asked in the
+   same run, no kind more than two tasks under the same binary with the relay off.
+5. **Reported:** how often the relay was taken and how often the holder's reading was the
+   right one; the cell with hindsight (some cell right) on each kind.

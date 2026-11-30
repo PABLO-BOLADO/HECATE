@@ -36,7 +36,18 @@ TISSUE = "hecate"
 OK = 200
 TIMEOUT_S = 900
 AT_ONCE = 6
-KINDS = ("reasoning", "code", "picture", "mask", "vector", "learnt", "action")
+KINDS = (
+    "reasoning",
+    "code",
+    "picture",
+    "mask",
+    "vector",
+    "learnt",
+    "action",
+    "joint",
+    "joint-fact",
+    "joint-told",
+)
 
 
 def _load(name: str) -> Any:
@@ -105,6 +116,8 @@ def how(reply: dict[str, Any]) -> dict[str, Any]:
             [cell.get("model"), cell.get("group")] for cell in tissue.get("proposers") or []
         ],
         "generations": tissue.get("generations"),
+        # What one cell held and handed to the others, where the tissue did that.
+        "relay": tissue.get("relay"),
         # The node of each cell that proposed, in the same order: two machines can serve one
         # model, and which machine answered is what a run with a second machine is about.
         "proposed_by": [cell.get("node") for cell in tissue.get("proposers") or []],
@@ -152,7 +165,7 @@ def in_hand(task: dict[str, Any], reply: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def tasks_of(args: argparse.Namespace) -> list[dict[str, Any]]:
+def tasks_of(args: argparse.Namespace) -> list[dict[str, Any]]:  # noqa: PLR0912, PLR0915
     """Every task of the test, each with its kind and what is needed to ask and judge it."""
     cells = _load("measure-cells.py")
     tissue = _load("measure-tissue.py")
@@ -288,6 +301,51 @@ def tasks_of(args: argparse.Namespace) -> list[dict[str, Any]]:
                 "right": move_is_right,
             }
         )
+    known = [
+        fact
+        for path in args.facts
+        for index, fact in enumerate(json.loads(Path(path).read_text("utf-8")))
+        if index % args.facts_taught_every != 0
+    ]
+    for index, task in enumerate(cells.joint_tasks(args.seed, args.joint, known)):
+        # The task, and its control with what had to be read or known written in it.
+        for kind, words, picture in (
+            (
+                "joint" if task["picture"] is not None else "joint-fact",
+                task["question"],
+                task["picture"],
+            ),
+            ("joint-told", task["told"], None),
+        ):
+            prompt = words + tissue.STEPS_SUFFIX
+            content = prompt
+            if picture is not None:
+                url = "data:image/png;base64," + base64.b64encode(picture).decode()
+                content = [
+                    {"type": "text", "text": prompt},
+                    {"type": "image_url", "image_url": {"url": url}},
+                ]
+            number = {"answer_type": "number", "answer": task["answer"]}
+            tasks.append(
+                {
+                    "kind": kind,
+                    "id": f"{kind}-{task['family']}-{index:03d}",
+                    "question": prompt,
+                    "expected": str(task["answer"]),
+                    "body": {
+                        "messages": [{"role": "user", "content": content}],
+                        "max_tokens": tissue.CEILING,
+                    },
+                    "right": lambda reply, number=number: judge(
+                        number,
+                        tissue._conclusion(said(reply)),  # noqa: SLF001
+                    ),
+                    "right_text": lambda text, number=number: judge(
+                        number,
+                        tissue._conclusion(text),  # noqa: SLF001
+                    ),
+                }
+            )
     made = cells.triples(args.seed, args.vectors) if args.vectors else list(cells.TRIPLES)
     for index, triple in enumerate(made):
         tasks.append(
@@ -625,6 +683,13 @@ def main() -> int:
         type=int,
         default=0,
         help="made actions with their answer computed: half told in words, half shown (0: none)",
+    )
+    parser.add_argument(
+        "--joint",
+        type=int,
+        default=0,
+        help="made tasks that need two cells at once (a picture or a learnt fact, then an "
+        "arithmetic), each with its control told in words (0: none)",
     )
     parser.add_argument(
         "--vectors",

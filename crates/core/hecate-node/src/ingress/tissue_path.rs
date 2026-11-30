@@ -177,6 +177,9 @@ pub struct TissueLedger {
     pub reserve_on_disagreement: AtomicU64,
     /// Requests put to one cell because the tissue was busy (`--tissue-spread-after`).
     pub spread_under_load: AtomicU64,
+    /// Requests in which what one cell held was handed to the cells that did the rest
+    /// (`--tissue-relay on`).
+    pub relayed: AtomicU64,
     /// Of those, the ones whose cell doubted its answer and was not left alone.
     pub doubted: AtomicU64,
     /// Cells that were asked and not waited for, because the answer was decided without them.
@@ -315,6 +318,22 @@ struct Known {
 }
 
 /// What is known of the cells, as [`Asking`] carries it.
+/// How much better at the kind of work a question asks for a cell that cannot hold what the
+/// question needs has to be, than the best that can, for the tissue to hand one's output to
+/// the other. Both figures are shares of checked answers that were right.
+const RELAY_MARGIN: f32 = 0.25;
+
+/// A question that is handed on: who is asked for what it holds, and why.
+struct Handing {
+    selection: ExpertSelection,
+    holder: Value,
+    /// It reads what the question carries (`true`), or is the specialist of its niche.
+    by_reading: bool,
+    kind: String,
+    of_holders: f32,
+    of_others: f32,
+}
+
 fn known_of(cells: &[Cell]) -> Known {
     Known {
         records: cells
@@ -1487,6 +1506,7 @@ impl TissueLedger {
             "reserve_called": read(&self.reserve_called),
             "reserve_on_disagreement": read(&self.reserve_on_disagreement),
             "spread_under_load": read(&self.spread_under_load),
+            "relayed": read(&self.relayed),
             "doubted": read(&self.doubted),
             "not_waited_for": read(&self.not_waited_for),
             "released": read(&self.released),
@@ -2218,6 +2238,7 @@ impl IngressState {
             "relative_floor": self.tissue_policy.relative_floor,
             "spread_after": self.tissue_spread_after,
             "first_one": self.tissue_first_one,
+            "relay": self.tissue_relay,
             "in_hand_by_cell": *self
                 .tissue_ledger
                 .busy
@@ -3092,16 +3113,183 @@ impl IngressState {
         max_tokens: u32,
         started: Instant,
     ) -> Option<(u16, Value)> {
-        // What kind of question it is. First by the words a specialist described its niche
-        // with, which is the only way a niche somebody made up can be known; then by the
-        // short list of keywords the node has always had.
-        let covered = tissue::niche_by_what_it_covers(
+        if self.tissue_relay
+            && let Some(answer) = self.relayed(request, max_tokens, started).await
+        {
+            return Some(answer);
+        }
+        self.tissue_answer_whole(request, max_tokens, started, false)
+            .await
+    }
+
+    /// The cell that holds what a question needs and the others lack, when it is far poorer
+    /// than one of the others at the kind of work the question asks for.
+    ///
+    /// # Why it exists
+    ///
+    /// Every question was answered whole by one cell, or by several that each answered it
+    /// whole. A question that needs to read a picture **and** to work something out went to
+    /// the cells that read pictures, which are poor at working things out, and the cells that
+    /// are good at it never saw what was in the picture. Nothing one cell said ever reached
+    /// another as what it starts from, so nothing could come of two cells that no one of them
+    /// has.
+    ///
+    /// Two things make a cell the holder: it reads a kind of input the question carries, or it
+    /// is the specialist of the niche the question is in. The same rule serves both, and it is
+    /// decided by what was **checked** of the cells on the general kind of the question; no
+    /// cell and no pair of kinds is named. With nothing checked, nothing is handed on.
+    fn holder_for(&self, request: &PromptRequest) -> Option<Handing> {
+        if request.wants.is_some() || request.referencia.is_some() {
+            return None;
+        }
+        let kind = format!("kind:{}", tissue::kind_of(&request.prompt)?);
+        let niche = tissue::niche_by_what_it_covers(
             &request.prompt,
             &self
                 .niche_covers
                 .read()
                 .unwrap_or_else(std::sync::PoisonError::into_inner),
         );
+        let needs: &[&str] = if request.images.is_empty() {
+            &[]
+        } else {
+            &[tissue::VISION]
+        };
+        let by_reading = !needs.is_empty();
+        if !by_reading && niche.is_none() {
+            return None;
+        }
+        let (cells, selections) = self.tissue_cells(niche.as_deref(), needs, None);
+        // Who holds it: the cells that read what the question carries, or, where it carries
+        // nothing but words, the specialists of its niche.
+        let holds = |cell: &Cell| {
+            if by_reading {
+                cell.unable.is_none()
+            } else {
+                cell.role.niche() == niche.as_deref()
+            }
+        };
+        let record = |cell: &Cell| {
+            self.tissue_ledger
+                .measured_in(&cell.node, &cell.model, &kind)
+                .then(|| {
+                    self.tissue_ledger
+                        .competence(&cell.node, &cell.model, Some(&kind))
+                })
+                .flatten()
+        };
+        let mut of_holders: Option<f32> = None;
+        let mut of_others: Option<f32> = None;
+        for cell in &cells {
+            if holds(cell) {
+                // A holder nobody checked on this kind of work may be good at it. A
+                // specialist is not examined outside its niche, and by its role it is not
+                // asked there either: it stands as not shown able at it.
+                let checked = record(cell).or_else(|| cell.role.niche().map(|_| 0.0))?;
+                of_holders = Some(of_holders.map_or(checked, |best| best.max(checked)));
+            } else if let Some(checked) = record(cell) {
+                of_others = Some(of_others.map_or(checked, |best| best.max(checked)));
+            }
+        }
+        let (of_holders, of_others) = (of_holders?, of_others?);
+        if of_others - of_holders < RELAY_MARGIN {
+            return None;
+        }
+        // The holder that is asked: the one the tissue would have put the question to first.
+        let recruitment = tissue::recruit(&cells, niche.as_deref(), &self.tissue_policy);
+        let first = recruitment
+            .proposers
+            .iter()
+            .copied()
+            .find(|index| cells.get(*index).is_some_and(holds))?;
+        Some(Handing {
+            selection: selections.get(first)?.clone(),
+            holder: json!({
+                "node": cells.get(first)?.node,
+                "model": cells.get(first)?.model,
+            }),
+            by_reading,
+            kind,
+            of_holders,
+            of_others,
+        })
+    }
+
+    /// Answers a question that needs two cells at once: the holder says what it holds, and
+    /// the question goes on with that to the cells that do the rest. `None`: the question is
+    /// answered whole, as any other.
+    async fn relayed(
+        &self,
+        request: &PromptRequest,
+        max_tokens: u32,
+        started: Instant,
+    ) -> Option<(u16, Value)> {
+        let handing = self.holder_for(request)?;
+        let asked = PromptRequest {
+            prompt: tissue::relay_prompt(&request.prompt, handing.by_reading),
+            ..request.clone()
+        };
+        let id = format!("relay-{}", started.elapsed().as_nanos());
+        let (status, value) = self
+            .ask_cell(&asked, &handing.selection, max_tokens, started, id)
+            .await;
+        // A holder that says nothing: the question is answered whole after all.
+        let held = text_of(status, &value)?.trim().to_owned();
+        let onward = PromptRequest {
+            prompt: tissue::relayed_prompt(&request.prompt, &held, handing.by_reading),
+            images: Vec::new(),
+            ..request.clone()
+        };
+        let (status, mut answer) =
+            Box::pin(self.tissue_answer_whole(&onward, max_tokens, started, true)).await?;
+        TissueLedger::add(&self.tissue_ledger.relayed, 1);
+        if let Some(report) = answer.get_mut("tissue").and_then(Value::as_object_mut) {
+            // The holder's generation is one the question cost.
+            let generations = report
+                .get("generations")
+                .and_then(Value::as_u64)
+                .unwrap_or(0)
+                + 1;
+            report.insert("generations".to_owned(), json!(generations));
+            report.insert(
+                "relay".to_owned(),
+                json!({
+                    "holder": handing.holder,
+                    "holds": if handing.by_reading { "reads" } else { "niche" },
+                    "kind": handing.kind,
+                    "holders_checked": handing.of_holders,
+                    "others_checked": handing.of_others,
+                    "held": end_of(&held, ANSWER_SHOWN),
+                }),
+            );
+        }
+        Some((status, answer))
+    }
+
+    /// Answers a request whole: every cell that is asked is asked the question itself.
+    /// `handed_on`: the question already carries what its holder gave, and is not taken for
+    /// a question of that holder's niche again.
+    async fn tissue_answer_whole(
+        &self,
+        request: &PromptRequest,
+        max_tokens: u32,
+        started: Instant,
+        handed_on: bool,
+    ) -> Option<(u16, Value)> {
+        // What kind of question it is. First by the words a specialist described its niche
+        // with, which is the only way a niche somebody made up can be known; then by the
+        // short list of keywords the node has always had.
+        let covered = if handed_on {
+            None
+        } else {
+            tissue::niche_by_what_it_covers(
+                &request.prompt,
+                &self
+                    .niche_covers
+                    .read()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner),
+            )
+        };
         let mut niche_by = if covered.is_some() { "covers" } else { "words" };
         let mut niche = covered
             .or_else(|| resolve_skill(&request.prompt).map(|skill| skill.as_str().to_lowercase()));
@@ -3131,7 +3319,8 @@ impl IngressState {
         // fastest cell instead, among the niches its specialists declare, and only when it has
         // specialists: without them the kind changes nothing about who answers.
         // A question the specialists' own words already placed is not asked about again.
-        let by_cell = self.tissue_classify_by_cell.unwrap_or(false) && niche_by != "covers";
+        let by_cell =
+            self.tissue_classify_by_cell.unwrap_or(false) && niche_by != "covers" && !handed_on;
         if by_cell && request.wants.is_none() {
             let mut niches: Vec<String> = cells
                 .iter()
@@ -4138,7 +4327,8 @@ mod tests {
         assert_eq!(published["released"], json!(0));
         assert_eq!(published["not_held_for_the_late"], json!(0));
         assert_eq!(published["computed"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(20));
+        assert_eq!(published["relayed"], json!(0));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(21));
     }
 
     #[test]

@@ -3460,3 +3460,102 @@ async fn a_question_is_put_first_to_one_cell_and_a_checked_one_to_all() {
         "an examination is put to all: {valor}"
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn what_one_cell_holds_is_handed_to_the_cells_that_do_the_rest() {
+    // This cell is the specialist of a niche; two others were checked and are good at
+    // arithmetic. A question of the niche that asks for arithmetic needs both: the specialist
+    // is asked for what it holds and the others work with that (the vision's point 14).
+    let b = cell_that_is_sure("42", 0.95).await;
+    let c = cell_that_is_sure("42", 0.95).await;
+    let semilla_b = format!("b=http://{},llama-3.2-3b", b.direccion);
+    let semilla_c = format!("c=http://{},qwen2.5-3b", c.direccion);
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--tissue-relay",
+            "on",
+            "--role",
+            "specialist:plant",
+            "--niche-covers",
+            "the pressures of the valves of the plant",
+            "--ingress-seed",
+            &semilla_b,
+            "--ingress-seed",
+            &semilla_c,
+        ],
+        &[],
+    )
+    .await;
+    let question = "Take the pressure of the valve seven of the plant, multiply it by two and add four. Calculate the result.";
+
+    // Nothing was checked of anybody: the question goes whole, as any other.
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": question }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert!(valor["tissue"]["relay"].is_null(), "{valor}");
+
+    // The others are checked on arithmetic and are right.
+    for _ in 0..10 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({
+                "prompt": "Calculate the product of 21 multiplied by 2.", "referencia": "42"
+            }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    let before = b.cuerpos("/v1/completions").len() + c.cuerpos("/v1/completions").len();
+
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": question }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(valor["text"], serde_json::json!("42"), "{valor}");
+    assert_eq!(
+        valor["tissue"]["relay"]["holds"],
+        serde_json::json!("niche"),
+        "{valor}"
+    );
+    assert_eq!(
+        valor["tissue"]["relay"]["holder"]["model"],
+        serde_json::json!("model-a"),
+        "the specialist is the one asked for what it holds: {valor}"
+    );
+    // What the others were asked carries what the specialist gave.
+    let handed: Vec<String> = b
+        .cuerpos("/v1/completions")
+        .into_iter()
+        .chain(c.cuerpos("/v1/completions"))
+        .filter_map(|cuerpo| cuerpo["prompt"].as_str().map(str::to_owned))
+        .filter(|prompt| prompt.contains("to be taken as given"))
+        .collect();
+    assert!(!handed.is_empty(), "{valor}");
+    assert!(
+        b.cuerpos("/v1/completions").len() + c.cuerpos("/v1/completions").len() > before,
+        "{valor}"
+    );
+    let (_, health) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        health["tissue"]["composition"]["ledger"]["relayed"].as_u64(),
+        Some(1),
+        "{health}"
+    );
+}

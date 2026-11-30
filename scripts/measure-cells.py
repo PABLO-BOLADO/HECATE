@@ -496,6 +496,90 @@ def visual_tasks(seed: int, per_family: int) -> list[dict[str, Any]]:
     return tasks
 
 
+def joint_tasks(seed: int, count: int, facts: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """`count` tasks that need two abilities at once, each with its answer computed.
+
+    What a task starts from is held by one kind of cell and what it asks to be done with it
+    is the work of another: a count or a colour that is only in a picture, or a figure only
+    the cell that learnt it knows, and then an arithmetic of several steps. Each task has
+    its **control**, `told`: the same question with what had to be read or known written in
+    it, which a cell that calculates can do alone. A task whose control is not answered
+    measures the arithmetic and not the joining.
+
+    Three families in turn: `seen-count`, `seen-colour` and, when `facts` are given,
+    `known` (a fact whose answer is a whole number).
+    """
+    rng = random.Random(seed)  # noqa: S311 - a bank made from a seed, not a secret
+    names = list(COLOURS)
+    figures = [fact for fact in facts if str(fact.get("answer", "")).isdigit()]
+    rng.shuffle(figures)
+    families = ["seen-count", "seen-colour"] + (["known"] if figures else [])
+    tasks: list[dict[str, Any]] = []
+    while len(tasks) < count:
+        family = families[len(tasks) % len(families)]
+        if family == "known" and not figures:
+            families.remove("known")
+            continue
+        times, plus = rng.randrange(12, 98), rng.randrange(101, 989)
+        then = f"multiply it by {times} and add {plus}. Calculate the result."
+        if family == "seen-count":
+            # One to four squares, each in its own quarter so that none touches another.
+            held = len(tasks) // len(families) % 4 + 1
+            half = SIDE // 2
+            boxes = []
+            for column, row in rng.sample([(0, 0), (1, 0), (0, 1), (1, 1)], held):
+                side = rng.randrange(40, 80)
+                boxes.append(
+                    (
+                        column * half + rng.randrange(10, half - side - 10),
+                        row * half + rng.randrange(10, half - side - 10),
+                        side,
+                        side,
+                    )
+                )
+            picture: bytes | None = painted(boxes, COLOURS["yellow"])
+            question = f"Count the yellow squares in this picture. Take that count, {then}"
+            told = f"There are {held} yellow squares. Take that count, {then}"
+        elif family == "seen-colour":
+            name = names[len(tasks) // len(families) % len(names)]
+            worth = dict(zip(names, rng.sample(range(11, 60), len(names)), strict=True))
+            held = worth[name]
+            width, height = rng.randrange(60, 140), rng.randrange(60, 140)
+            box = (
+                rng.randrange(10, SIDE - width - 10),
+                rng.randrange(10, SIDE - height - 10),
+                width,
+                height,
+            )
+            picture = painted([box], COLOURS[name])
+            listed = ", ".join(f"{colour} {number}" for colour, number in worth.items())
+            question = (
+                f"Each colour stands for a number: {listed}. Take the number of the colour "
+                f"of the rectangle in this picture, {then}"
+            )
+            told = (
+                f"Each colour stands for a number: {listed}. The rectangle is {name}. "
+                f"Take the number of its colour, {then}"
+            )
+        else:
+            fact = figures.pop()
+            held = int(fact["answer"])
+            picture = None
+            question = f"{fact['question']} Take that number, {then}"
+            told = f"{fact['statement']} {fact['answer']}. Take that number, {then}"
+        tasks.append(
+            {
+                "family": family,
+                "picture": picture,
+                "question": question,
+                "told": told,
+                "held": held,
+                "answer": held * times + plus,
+            }
+        )
+    return tasks
+
+
 def says(reply: str, answer: list[str], others: list[str]) -> bool:
     """Whether a reply says one of the words of the answer and none of the other answers."""
     words = set("".join(c if c.isalnum() else " " for c in reply.lower()).split())

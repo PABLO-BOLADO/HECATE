@@ -1339,6 +1339,8 @@ pub struct IngressState {
     tissue_spread_after: Option<u64>,
     /// See [`IngressConfig::tissue_first_one`].
     tissue_first_one: bool,
+    /// See [`IngressConfig::tissue_relay`].
+    tissue_relay: bool,
     /// See [`IngressConfig::tissue_doubt`].
     tissue_doubt: f64,
     /// See [`IngressConfig::tissue_patience`].
@@ -1675,6 +1677,13 @@ pub struct IngressConfig {
     /// family of models, as before. A request that carries its right answer is an examination
     /// of every cell and is always put to all of them.
     pub tissue_first_one: bool,
+    /// Whether what one cell holds is handed to another (`--tissue-relay on`). A question
+    /// may need two cells at once: one that reads the picture it carries, or that is the
+    /// specialist of the niche it is in, and another that is far better at the kind of work
+    /// the question asks for. The first is asked for what it holds and that is given, with
+    /// the question, to the cells that do the rest. It happens only where what was checked
+    /// of the cells says so. `false`: a question goes whole to the cells that can take it.
+    pub tissue_relay: bool,
     /// The confidence below which a cell that was asked alone is not left alone
     /// (`--tissue-doubt`): the cells that were held are asked too and the tissue settles it as
     /// it does any other request. `0` never doubts. It is the engine's own confidence in what
@@ -1942,6 +1951,7 @@ impl IngressConfig {
             tissue_policy: mesh_router::tissue::RecruitPolicy::default(),
             tissue_spread_after: None,
             tissue_first_one: false,
+            tissue_relay: false,
             tissue_doubt: crate::cableado::UMBRAL_REVISION_CONFIANZA,
             tissue_patience: TISSUE_PATIENCE,
             tissue_doubt_share: 0.3,
@@ -2022,6 +2032,7 @@ impl IngressState {
             tissue_policy: config.tissue_policy,
             tissue_spread_after: config.tissue_spread_after,
             tissue_first_one: config.tissue_first_one,
+            tissue_relay: config.tissue_relay,
             tissue_doubt: config.tissue_doubt,
             tissue_patience: config.tissue_patience,
             tissue_doubt_share: config.tissue_doubt_share,

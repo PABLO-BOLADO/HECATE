@@ -449,6 +449,13 @@ OPTIONS OF `serve`:
                           cell doubts its own answer or says nothing. One generation where
                           there were several. With --tissue-spread-after, a busy tissue still
                           puts a request to the least busy cell and not to the best placed
+  --tissue-relay <on|off>  A question that needs two cells at once. `on`: when the cell that
+                          reads the picture a question carries, or the specialist of its
+                          niche, was checked and found far poorer at the kind of work asked
+                          than a cell that cannot read it, that cell is asked only for what
+                          it holds, and that is handed with the question to the cells that
+                          do the rest. `off` (the default): a question goes whole to the
+                          cells that can take it
   --tissue-spread-after <n>  With more than n requests in hand, each new request goes to ONE
                           cell, by turn: the tissue serves what its cells serve together.
                           Without it every request is put to the cells it needs
@@ -3879,6 +3886,15 @@ fn tissue_flags(args: &[String], config: &mut IngressConfig) -> CliResult {
             "needed" => false,
             other => {
                 return Err(format!("--tissue-first is one or needed, not {other:?}").into());
+            }
+        };
+    }
+    if let Some(raw) = value(args, "--tissue-relay") {
+        config.tissue_relay = match raw {
+            "on" => true,
+            "off" => false,
+            other => {
+                return Err(format!("--tissue-relay is on or off, not {other:?}").into());
             }
         };
     }

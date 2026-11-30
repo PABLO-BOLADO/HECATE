@@ -1799,6 +1799,39 @@ pub fn kind_of(question: &str) -> Option<&'static str> {
         .map(|(_, kind)| kind)
 }
 
+/// What the cell that holds what a question needs is asked: to say it, and not to answer.
+///
+/// `by_reading`: it holds it because it reads what the question carries (a picture); if not,
+/// because it is the specialist of the niche the question is in. The cell that will do the
+/// rest sees nothing but these words, so everything the question refers to has to be in them.
+#[must_use]
+pub fn relay_prompt(question: &str, by_reading: bool) -> String {
+    let holds = if by_reading {
+        "Another model will answer the question below and it cannot see the picture. \
+         Look at the picture and write down, exactly, everything in it that the question \
+         refers to: each count, number, colour, position or word."
+    } else {
+        "Another model will answer the question below and it does not know the facts the \
+         question refers to. Write down, exactly, each fact the question refers to, with \
+         its value."
+    };
+    format!(
+        "{holds} Do not answer the question and do not calculate anything: state only what \
+         is asked for here, one item a line.\n\nThe question: {question}"
+    )
+}
+
+/// The question as it goes on, with what its holder gave ([`relay_prompt`]).
+#[must_use]
+pub fn relayed_prompt(question: &str, held: &str, by_reading: bool) -> String {
+    let from = if by_reading {
+        "The picture cannot be shown to you. A model that sees it read this in it"
+    } else {
+        "A model that knows the facts the question refers to states them"
+    };
+    format!("{question}\n\n{from}, to be taken as given:\n{held}")
+}
+
 /// What a cell is asked to tell the kind of a question: one word among the niches the
 /// tissue's specialists declare, or `general`.
 ///

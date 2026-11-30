@@ -42,6 +42,13 @@ the tissue worse in a kind. A question of text costs it 4.4 generations (report,
   often the other answers did not settle on it without the cell, right and wrong, and how
   often the cell was right and not taken. No rule reads it (report, 23.72).
 
+- **`--tissue-relay on`: what one cell holds is handed to the cells that do the rest.** A
+  question may need two cells at once: one that reads the picture it carries, or is the
+  specialist of its niche, and another far better at the work asked. The first is asked
+  only for what it holds and the question goes on with that. Decided by what was checked
+  of the cells; no cell and no pair of kinds is named. Off by default; the tasks that need
+  two cells (`measure-coverage.py --joint`) and what counts as passing are written before
+  they are asked (report, 23.80).
 - **`--tissue-first one`: a question is put first to the one cell best placed for it** (the
   specialist of its niche, then by what was checked of the cell on that kind of question)
   and the others are asked only if that cell doubts its own answer. A question of text
