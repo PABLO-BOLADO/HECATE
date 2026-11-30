@@ -323,12 +323,33 @@ struct Known {
 /// the other. Both figures are shares of checked answers that were right.
 const RELAY_MARGIN: f32 = 0.25;
 
+/// Whether a question that is answered whole already carries what its holder gave.
+#[derive(Clone, Copy)]
+enum HandedOn<'a> {
+    /// It is the question as it was asked.
+    No,
+    /// It was handed on, from the specialist of this niche when the holder held by its niche.
+    From(Option<&'a str>),
+}
+
+impl<'a> HandedOn<'a> {
+    /// The niche the question must not be taken for again.
+    fn holder_niche(self) -> Option<&'a str> {
+        match self {
+            Self::No => None,
+            Self::From(niche) => niche,
+        }
+    }
+}
+
 /// A question that is handed on: who is asked for what it holds, and why.
 struct Handing {
     selection: ExpertSelection,
     holder: Value,
     /// It reads what the question carries (`true`), or is the specialist of its niche.
     by_reading: bool,
+    /// The niche it is the specialist of, when that is why it holds.
+    niche: Option<String>,
     kind: String,
     of_holders: f32,
     of_others: f32,
@@ -3118,7 +3139,7 @@ impl IngressState {
         {
             return Some(answer);
         }
-        self.tissue_answer_whole(request, max_tokens, started, false)
+        self.tissue_answer_whole(request, max_tokens, started, HandedOn::No)
             .await
     }
 
@@ -3178,30 +3199,26 @@ impl IngressState {
                 })
                 .flatten()
         };
-        let mut of_holders: Option<f32> = None;
-        let mut of_others: Option<f32> = None;
-        for cell in &cells {
-            if holds(cell) {
-                // A holder nobody checked on this kind of work may be good at it. A
-                // specialist is not examined outside its niche, and by its role it is not
-                // asked there either: it stands as not shown able at it.
-                let checked = record(cell).or_else(|| cell.role.niche().map(|_| 0.0))?;
-                of_holders = Some(of_holders.map_or(checked, |best| best.max(checked)));
-            } else if let Some(checked) = record(cell) {
-                of_others = Some(of_others.map_or(checked, |best| best.max(checked)));
-            }
-        }
-        let (of_holders, of_others) = (of_holders?, of_others?);
+        // The holder that would be asked: the first the tissue would have put the question
+        // to, among those something is known of. It is **its** record that is compared, not
+        // the best of the holders': a good holder must not hide that a poor one is asked. A
+        // holder that reads and was never checked on this kind of work may be good at it, and
+        // is passed over. A specialist is not examined outside its niche, and by its role it
+        // is not asked there either: it stands as not shown able at it.
+        let recruitment = tissue::recruit(&cells, niche.as_deref(), &self.tissue_policy);
+        let (first, of_holders) = recruitment.proposers.iter().copied().find_map(|index| {
+            let cell = cells.get(index).filter(|cell| holds(cell))?;
+            let checked = record(cell).or_else(|| (!by_reading).then_some(0.0))?;
+            Some((index, checked))
+        })?;
+        let of_others = cells
+            .iter()
+            .filter(|cell| !holds(cell))
+            .filter_map(record)
+            .reduce(f32::max)?;
         if of_others - of_holders < RELAY_MARGIN {
             return None;
         }
-        // The holder that is asked: the one the tissue would have put the question to first.
-        let recruitment = tissue::recruit(&cells, niche.as_deref(), &self.tissue_policy);
-        let first = recruitment
-            .proposers
-            .iter()
-            .copied()
-            .find(|index| cells.get(*index).is_some_and(holds))?;
         Some(Handing {
             selection: selections.get(first)?.clone(),
             holder: json!({
@@ -3209,6 +3226,7 @@ impl IngressState {
                 "model": cells.get(first)?.model,
             }),
             by_reading,
+            niche: (!by_reading).then_some(niche).flatten(),
             kind,
             of_holders,
             of_others,
@@ -3240,8 +3258,9 @@ impl IngressState {
             images: Vec::new(),
             ..request.clone()
         };
+        let handed = HandedOn::From(handing.niche.as_deref());
         let (status, mut answer) =
-            Box::pin(self.tissue_answer_whole(&onward, max_tokens, started, true)).await?;
+            Box::pin(self.tissue_answer_whole(&onward, max_tokens, started, handed)).await?;
         TissueLedger::add(&self.tissue_ledger.relayed, 1);
         if let Some(report) = answer.get_mut("tissue").and_then(Value::as_object_mut) {
             // The holder's generation is one the question cost.
@@ -3268,31 +3287,32 @@ impl IngressState {
 
     /// Answers a request whole: every cell that is asked is asked the question itself.
     /// `handed_on`: the question already carries what its holder gave, and is not taken for
-    /// a question of that holder's niche again.
+    /// a question of that holder's niche again, by whatever way a niche is told.
     async fn tissue_answer_whole(
         &self,
         request: &PromptRequest,
         max_tokens: u32,
         started: Instant,
-        handed_on: bool,
+        handed_on: HandedOn<'_>,
     ) -> Option<(u16, Value)> {
+        let not_again = |niche: &String| handed_on.holder_niche() != Some(niche.as_str());
         // What kind of question it is. First by the words a specialist described its niche
         // with, which is the only way a niche somebody made up can be known; then by the
         // short list of keywords the node has always had.
-        let covered = if handed_on {
-            None
-        } else {
-            tissue::niche_by_what_it_covers(
-                &request.prompt,
-                &self
-                    .niche_covers
-                    .read()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner),
-            )
-        };
+        let covered = tissue::niche_by_what_it_covers(
+            &request.prompt,
+            &self
+                .niche_covers
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
+        )
+        .filter(not_again);
         let mut niche_by = if covered.is_some() { "covers" } else { "words" };
-        let mut niche = covered
-            .or_else(|| resolve_skill(&request.prompt).map(|skill| skill.as_str().to_lowercase()));
+        let mut niche = covered.or_else(|| {
+            resolve_skill(&request.prompt)
+                .map(|skill| skill.as_str().to_lowercase())
+                .filter(not_again)
+        });
         // The generation spent asking what kind of question it is, when one was.
         let mut classifying = 0;
         let needs: &[&str] = if request.images.is_empty() {
@@ -3319,8 +3339,9 @@ impl IngressState {
         // fastest cell instead, among the niches its specialists declare, and only when it has
         // specialists: without them the kind changes nothing about who answers.
         // A question the specialists' own words already placed is not asked about again.
-        let by_cell =
-            self.tissue_classify_by_cell.unwrap_or(false) && niche_by != "covers" && !handed_on;
+        let by_cell = self.tissue_classify_by_cell.unwrap_or(false)
+            && niche_by != "covers"
+            && handed_on.holder_niche().is_none();
         if by_cell && request.wants.is_none() {
             let mut niches: Vec<String> = cells
                 .iter()

@@ -29,6 +29,12 @@ are; the control of 23.75 is not finished; the exam is written again as the visi
 with a pool of two mixtures of experts, three dense models, two cells that read pictures
 and a remote one, and a gate on what a question of text may spend (report, 23.76).
 
+The same exam with each question put first to one cell (`--tissue-first one`): what was
+learnt goes from 8 to 31 of 36 and reasoning costs one generation where it cost 4.4; **code
+falls from 15 to 6 of 20**, the specialist of code standing first against its own record;
+and on 153 of 154 questions of text the tissue is the one cell it asked, **which is a
+router** (report, 23.81).
+
 That exam, twelve cells and 498 tasks of six kinds: **the tissue does 0.796 of the work
 counted by kinds where its best cell does 0.306, at the height of the best cell in five
 kinds, and fails in the sixth**: on what one cell had learnt it is right on 8 of 36 where
@@ -42,6 +48,12 @@ the tissue worse in a kind. A question of text costs it 4.4 generations (report,
   often the other answers did not settle on it without the cell, right and wrong, and how
   often the cell was right and not taken. No rule reads it (report, 23.72).
 
+- **A specialist that was checked and found clearly poorer than another cell no longer
+  stands first for being a specialist.** With each question put first to one cell, a
+  specialist of code right on 3 of 11 checked answers was given fourteen of twenty
+  questions of code before a cell right on 11 of 11 (report, 23.81).
+- `scripts/two-machines-first-day.py`: what section 23.79 predicts of two machines, asked
+  from one of them.
 - **`--tissue-relay on`: what one cell holds is handed to the cells that do the rest.** A
   question may need two cells at once: one that reads the picture it carries, or is the
   specialist of its niche, and another far better at the work asked. The first is asked

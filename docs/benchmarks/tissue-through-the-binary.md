@@ -6425,3 +6425,66 @@ cell alone, the tissue, and the tissue again with the relay off.
    same run, no kind more than two tasks under the same binary with the relay off.
 5. **Reported:** how often the relay was taken and how often the holder's reading was the
    right one; the cell with hindsight (some cell right) on each kind.
+
+### 23.81 The arm of 23.78: one cell first closes the hole and meets the cost in reasoning, breaks code, and is a router; what was changed for it, written before it is asked again
+
+**The run** (`examples/tissue-runs/arm-23-78-one-cell-first.json`; the binary of commit
+`f5fbbab`, whose serving path is that of the commit that carries 23.78; the pool, bank and
+teaching of 23.76; `--tissue choose --tissue-first one`; 43 minutes, no hardware event).
+
+| kind | tasks | the tissue | best cell alone | the tissue of 23.77 | generations a task | of 23.77 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| reasoning | 140 | 134 | 139 | 137 | 1.01 | 4.44 |
+| code | 20 | **6** | 18 | 15 | 3.10 | 6.15 |
+| what was learnt | 36 | **31** | 34 | 8 | 1.97 | 10.31 |
+| pictures | 102 | 84 | 84 | 84 | 1.00 | 1.00 |
+| shapes | 100 | 100 | 100 | 100 | 1.00 | 1.00 |
+| vectors | 100 | 100 | 100 | (other triples) | 1.00 | 1.00 |
+
+1. **What was learnt, 29 of 36 or more: holds.** 31, where it was 8 (23 tasks only here,
+   none only there, p < 0.001), at two generations a task where it took ten. On 31 tasks
+   the cell that learnt it was asked and left alone; on 5 it doubted, the seven others were
+   asked and outvoted it again.
+2. **Text at 1.2 generations a task or fewer: fails, narrowly.** 1.27 over the 160 tasks:
+   1.01 in reasoning and 3.10 in code.
+3. **The sum kept: fails in code.** 6 of 20 where the best cell has 18 and the tissue of
+   23.77 had 15 (none only here, 9 only there, p = 0.004). On 14 of the 20 the question
+   went first, and only, to the specialist of code, which alone is right on 1 of 20 and of
+   which the node had checked 11 answers and found 3 right; the cell right on 11 of 11
+   stood behind it. A role put a cell first against what was known of it.
+4. **The question of the ninth decision: it is a router.** On 154 of the 160 tasks of text
+   one cell was asked, and on 153 of those the tissue's answer is right or wrong exactly as
+   that cell alone is. The cell is the remote one on 131. The arm is cheap, and what it
+   does in text is send each question to one cell: what point 11 says the tissue is not.
+   By the decision of 23.80 it stays an option and the default does not change.
+
+**What was changed, and it is point 10.** A specialist in its niche stood before every
+other cell whatever had been checked of it. It now stands by its record, as any cell, once
+it was checked and found clearly poorer (0.10 or more of the checked answers) than another
+cell that can take the task. One nobody checked still stands first: its role is all that is
+known of it.
+
+**The relay of 23.80, corrected before it was ever asked.** Three outside reviews of its
+code, each apart, agreed on these and they are in the binary of the commit that carries
+this section: a holder never checked on the kind of work made the rule give up where
+another holder was known; the record compared was the best holder's and not that of the
+holder asked; a question handed on could be taken for the holder's niche again by the list
+of keywords; and both prompts invited a small model to answer or to calculate, and what it
+read out was given to the next cell as to be obeyed, where it is now given as data. Said
+by them and not changed: holding is told two ways (reading an input, a niche) and what is
+handed on is text; a cell that gives a mask or a vector cannot hold yet. A blind cell can
+guess a count of one to four squares one time in four and a colour one in five, which is
+far under what the criterion of 23.80 asks; whether the holder's reading was the right one
+is counted from the run.
+
+**Written before it is asked.** The order of the cells was changed after bank 41 was seen,
+so bank 41 says nothing of it. The run of 23.80 is asked with **bank 42**, never asked, for
+its tasks of text, and the binary of the commit that carries this section; its predictions
+stand as written, the comparison of 23.80's fourth with the same binary and bank, the relay
+off. Added for the order, on the run with the relay off:
+
+1. **Code: the tissue at eight tenths or more of the best cell of code alone.** Under it,
+   the hole of this section is still open.
+2. **What was learnt: 29 of 36 or more again**, and reasoning no more than two tasks under
+   the best cell of this machine. The change must not undo what the arm gained.
+3. **Text at 1.2 generations a task or fewer.** Over it, said with the figure, as here.
