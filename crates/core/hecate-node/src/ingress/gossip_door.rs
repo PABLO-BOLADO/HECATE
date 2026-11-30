@@ -11,6 +11,12 @@ use super::{
     error_body, next_request_sequence, post_json, warn,
 };
 
+/// Whether a list of what a cell reads carries the word a cell of 4.19.0 said it was beyond
+/// the network with. Read still; no longer written.
+pub(super) fn said_among_what_it_reads(kinds: &[String]) -> bool {
+    kinds.iter().any(|kind| kind == mesh_router::tissue::BEYOND)
+}
+
 impl IngressState {
     /// Incorpora un anuncio de gossip al registro de pares y a las skills declaradas.
     ///
@@ -35,6 +41,34 @@ impl IngressState {
     pub fn absorb_gossip(&self, payload: &GossipPayload) -> GossipAbsorb {
         if payload.node_id == self.node_id {
             return GossipAbsorb::Ignored("el anuncio es de este mismo nodo");
+        }
+        // Who is in the tissue changes with the membership in hand, from here to the end.
+        let mut membership = self.membership();
+        if payload.leaving {
+            if payload.node_id.trim().is_empty() {
+                return GossipAbsorb::Ignored("a farewell that does not say whose it is");
+            }
+            let known = self.forget_in(&mut membership, &payload.node_id, Some(payload.born));
+            if known {
+                super::info!(
+                    node = %self.node_id, cell = %payload.node_id,
+                    "a cell said it is leaving: it is no longer asked"
+                );
+            }
+            return GossipAbsorb::Left {
+                node_id: payload.node_id.clone(),
+                known,
+            };
+        }
+        if !payload.is_routable() {
+            return GossipAbsorb::Ignored(
+                "el anuncio no trae node_id, host e ingress_port: no es destino de reenvío",
+            );
+        }
+        // Not one its process sent before it said farewell; and a cell that had gone and is
+        // heard again is back, at the address the operator gave for it if he gave one.
+        if let Err(reason) = self.admit_in(&mut membership, payload) {
+            return GossipAbsorb::Ignored(reason);
         }
         let Some(node) = payload.to_discovered_node() else {
             return GossipAbsorb::Ignored(
@@ -64,6 +98,10 @@ impl IngressState {
         // "text only"— so the last announcement is the truth, including for a cell that stopped
         // reading images.
         self.learn_peer_modalities(&payload.node_id, payload.modalities.clone());
+        self.learn_peer_beyond(
+            &payload.node_id,
+            payload.beyond || said_among_what_it_reads(&payload.modalities),
+        );
         if let Some(raw) = payload.role.as_deref() {
             match mesh_router::tissue::CellRole::parse(raw) {
                 Ok(role) => self.learn_peer_role(&payload.node_id, role),
@@ -177,6 +215,7 @@ impl IngressState {
         let messages = parsed.into_messages();
         let mut registered = Vec::new();
         let mut ignored = Vec::new();
+        let mut left = Vec::new();
         let mut relayed = 0;
         for (message, outcome) in messages.iter().zip(self.absorb_gossip_messages(&messages)) {
             match outcome {
@@ -192,6 +231,15 @@ impl IngressState {
                     }));
                     relayed += self.relay_gossip(message);
                 }
+                GossipAbsorb::Left { node_id, known } => {
+                    // Passed on whether or not this node knew the cell: it may be the only
+                    // way to a node that did. A message is passed on once, and no further
+                    // than an announcement.
+                    relayed += self.relay_gossip(message);
+                    if known {
+                        left.push(node_id);
+                    }
+                }
                 GossipAbsorb::Ignored(reason) => {
                     ignored.push(serde_json::json!({ "reason": reason }));
                 }
@@ -203,6 +251,7 @@ impl IngressState {
                 "received": messages.len(),
                 "registered": registered,
                 "ignored": ignored,
+                "left": left,
                 "relayed": relayed,
             }),
         )

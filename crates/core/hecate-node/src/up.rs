@@ -1561,11 +1561,23 @@ pub async fn asked_to_stop() {
             tokio::select! {
                 _ = tokio::signal::ctrl_c() => {}
                 _ = asked.recv() => {}
+                () = TOLD_TO_STOP.notified() => {}
             }
             return;
         }
     }
-    let _ = tokio::signal::ctrl_c().await;
+    tokio::select! {
+        _ = tokio::signal::ctrl_c() => {}
+        () = TOLD_TO_STOP.notified() => {}
+    }
+}
+
+/// Set when the node itself decides to stop: it was told to leave the tissue.
+static TOLD_TO_STOP: tokio::sync::Notify = tokio::sync::Notify::const_new();
+
+/// Ends [`asked_to_stop`] from inside the process, as a signal does from outside.
+pub fn tell_to_stop() {
+    TOLD_TO_STOP.notify_one();
 }
 
 /// When a file was last written, if it is there.
@@ -2107,6 +2119,14 @@ fn door_of(arguments: &[String]) -> Option<String> {
 /// The cells are started one after the other —each reads how much memory is free before it
 /// places its model, and two starting at once would both count the same memory— and stopped
 /// together.
+///
+/// # Some of the cells
+///
+/// `--only a,b` starts the cells of the file with those names and `--without a,b` every cell
+/// but those. A cell keeps the door and the ports it has in the whole file, and is told where
+/// the first cell is, so a cell left out when the tissue was started is **added to the tissue
+/// while it runs** with the same file and `--only`; `hecate-node leave` takes one out. When
+/// every cell this command started has stopped by itself, the command ends.
 async fn up_cells(args: &[String], path: &str) -> crate::CliResult {
     let text = std::fs::read_to_string(path).map_err(|error| format!("--cells {path}: {error}"))?;
     let file: CellsFile =
@@ -2115,17 +2135,51 @@ async fn up_cells(args: &[String], path: &str) -> crate::CliResult {
         return Err(format!("--cells {path}: the file names no cell").into());
     }
     let mut common: Vec<String> = Vec::new();
+    let mut only: Option<Vec<String>> = None;
+    let mut without: Vec<String> = Vec::new();
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
-        if arg == "--cells" {
-            rest.next();
-            continue;
+        match arg.as_str() {
+            "--cells" => {
+                rest.next();
+            }
+            "--only" | "--without" => {
+                let names: Vec<String> = rest
+                    .next()
+                    .ok_or_else(|| format!("{arg} needs the names of cells, by commas"))?
+                    .split(',')
+                    .map(|name| name.trim().to_owned())
+                    .filter(|name| !name.is_empty())
+                    .collect();
+                if let Some(unknown) = names
+                    .iter()
+                    .find(|name| !file.cells.iter().any(|cell| &cell.name == *name))
+                {
+                    return Err(
+                        format!("{arg} {unknown}: --cells {path} names no such cell").into(),
+                    );
+                }
+                if arg.as_str() == "--only" {
+                    only.get_or_insert_with(Vec::new).extend(names);
+                } else {
+                    without.extend(names);
+                }
+            }
+            _ => common.push(arg.clone()),
         }
-        common.push(arg.clone());
+    }
+    let chosen = |name: &String| {
+        only.as_ref().is_none_or(|only| only.contains(name)) && !without.contains(name)
+    };
+    if !file.cells.iter().any(|cell| chosen(&cell.name)) {
+        return Err(format!("--cells {path}: --only and --without leave no cell to start").into());
     }
     let binary = std::env::current_exe()?;
     let mut running: Vec<(String, Engine)> = Vec::new();
     for (index, cell) in file.cells.iter().enumerate() {
+        if !chosen(&cell.name) {
+            continue;
+        }
         let arguments = cell_arguments(index, cell, &common);
         let door = door_of(&arguments);
         let child = Command::new(&binary)
@@ -2169,8 +2223,37 @@ async fn up_cells(args: &[String], path: &str) -> crate::CliResult {
         cells = running.len(),
         "the cells of this machine are started: Ctrl-C stops them all"
     );
-    asked_to_stop().await;
+    // Until it is asked to stop, or every cell it started has stopped by itself: a cell told
+    // to leave the tissue ends, and a command that holds no cell has nothing to wait for.
+    let all_ended = async {
+        loop {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            // A cell told to leave ends well; one that fell does not, and one that cannot
+            // be asked whether it ended is counted with those.
+            let ended: Vec<Option<bool>> = running
+                .iter_mut()
+                .map(|(_, engine)| match engine.child.try_wait() {
+                    Ok(Some(status)) => Some(status.success()),
+                    Ok(None) => None,
+                    Err(_) => Some(false),
+                })
+                .collect();
+            if ended.iter().all(Option::is_some) {
+                return ended.iter().all(|well| *well == Some(true));
+            }
+        }
+    };
+    let ended_well = tokio::select! {
+        () = asked_to_stop() => true,
+        well = all_ended => {
+            info!("every cell this command started has stopped");
+            well
+        }
+    };
     drop(running);
+    if !ended_well {
+        return Err("a cell this command started stopped with an error".into());
+    }
     Ok(())
 }
 

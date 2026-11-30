@@ -9,6 +9,33 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Added
+
+- **A cell leaves a tissue that is running, and one is added to it, without the tissue being
+  stopped.** `hecate-node leave --node URL` tells a cell to go: it says so to every cell it
+  knows, which stop asking it at once, finishes what it has in hand and stops. A cell stopped
+  without a word is taken out once it has not been heard of for a minute (`--peer-ttl-s`) and
+  has not answered its health on two looks in a row; before, a stopped cell stayed in every
+  registry and catalogue for as long as the others ran. A cell given as a seed keeps its
+  address and is back when it answers again. `hecate-node up --cells FILE --only a,b` and
+  `--without a,b` start part of a file of cells, each at the door it has in the whole file:
+  it is how a cell is added. `/health` lists the cells that have gone under
+  `tissue.composition.left`. What was checked of a cell is kept through its leaving. By test
+  with real nodes (`tests/a_cell_joins_and_leaves.rs`); what the tissue answers through the
+  real cells while they change is asked with `scripts/measure-join-leave.py`, its criterion
+  written before, and has not been run yet.
+- A farewell is the farewell of one process: every announcement says when its process was
+  born, so the cell started again is taken at once and an old farewell said again takes
+  nobody out. Telling a cell to leave needs a token of the cell; a cell started without one
+  is not stopped over the network.
+
+### Changed
+
+- That a cell's model is a service beyond the network is a field of its own in the
+  announcement and in `/health` (`beyond`), no longer only a word in the list of what the
+  cell reads. The word is still written there too, so nodes of 4.19.0 understand a cell of
+  this version and verify its signature; a reader of this version takes it out of the list.
+
 ## [4.19.0] - 2026-11-30
 
 Release decision: [ADR 0295](docs/adr/0295-release-decision-v104-a-minor-for-one-cell-first-a-relay-between-cells-and-headroom-on-every-card.md).

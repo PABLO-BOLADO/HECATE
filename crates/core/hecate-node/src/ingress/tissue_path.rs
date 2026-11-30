@@ -1756,6 +1756,8 @@ pub struct Introduction {
     pub role: Option<String>,
     /// What it reads besides text and what it answers when that is not text.
     pub kinds: Vec<String>,
+    /// Whether its model is a service beyond this network.
+    pub beyond: bool,
 }
 
 impl Introduction {
@@ -1782,7 +1784,7 @@ impl Introduction {
                     .to_owned(),
             );
         };
-        let kinds = value
+        let kinds: Vec<String> = value
             .pointer("/tissue/composition/reads")
             .and_then(Value::as_array)
             .map(|kinds| {
@@ -1793,11 +1795,17 @@ impl Introduction {
                     .collect()
             })
             .unwrap_or_default();
+        let beyond = value
+            .pointer("/tissue/composition/beyond")
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+            || super::gossip_door::said_among_what_it_reads(&kinds);
         Ok(Self {
             node,
             model,
             role: text("/tissue/composition/role"),
             kinds,
+            beyond,
         })
     }
 }
@@ -1870,6 +1878,7 @@ impl IngressState {
             .upsert(entry)
             .map_err(|error| error.to_string())?;
         self.learn_peer_modalities(&introduction.node, introduction.kinds.clone());
+        self.learn_peer_beyond(&introduction.node, introduction.beyond);
         if let Some(role) = introduction
             .role
             .as_deref()
@@ -2007,6 +2016,7 @@ impl IngressState {
                     "role": cell.role.as_wire(),
                     "here": cell.is_local,
                     "reads": reads(&cell.node, cell.is_local),
+                    "beyond": self.is_beyond(&cell.node, cell.is_local),
                     "checked": overall.as_ref().map(|row| row["checked"].clone()),
                     "right": overall.as_ref().map(|row| row["right"].clone()),
                     "competence": overall.as_ref().map(|row| row["competence"].clone()),
@@ -2217,11 +2227,9 @@ impl IngressState {
         mut recruitment: tissue::Recruitment,
     ) -> tissue::Recruitment {
         let far = |index: usize| {
-            cells.get(index).is_some_and(|cell| {
-                self.reads(&cell.node, cell.is_local)
-                    .iter()
-                    .any(|kind| kind == tissue::BEYOND)
-            })
+            cells
+                .get(index)
+                .is_some_and(|cell| self.is_beyond(&cell.node, cell.is_local))
         };
         let Some(&first) = recruitment.proposers.first() else {
             return recruitment;
@@ -2261,11 +2269,38 @@ impl IngressState {
     }
 
     /// Records what a peer declared it reads besides text.
-    pub(super) fn learn_peer_modalities(&self, node: &str, modalities: Vec<String>) {
+    pub(super) fn learn_peer_modalities(&self, node: &str, mut modalities: Vec<String>) {
+        // Not a kind of input: a cell of 4.19.0 said it there, and it is kept apart.
+        modalities.retain(|kind| kind != tissue::BEYOND);
         self.peer_modalities
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .insert(node.to_owned(), modalities);
+    }
+
+    /// Records whether a peer said its model is a service beyond this network. The last
+    /// thing it said is what holds.
+    pub(super) fn learn_peer_beyond(&self, node: &str, beyond: bool) {
+        let mut far = self
+            .peer_beyond
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if beyond {
+            far.insert(node.to_owned());
+        } else {
+            far.remove(node);
+        }
+    }
+
+    /// Whether the model of `node` is a service beyond this network, by what the cell said.
+    fn is_beyond(&self, node: &str, is_local: bool) -> bool {
+        if is_local {
+            return self.beyond;
+        }
+        self.peer_beyond
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .contains(node)
     }
 
     /// What `node` reads besides text: this cell's own declaration, or what is known of a peer.
@@ -2297,6 +2332,9 @@ impl IngressState {
             "role": self.role.as_wire(),
             // The cells that failed several times in a row and are asked last until they answer.
             "down": self.tissue_ledger.down(),
+            // The cells that said they were leaving, or stopped answering their health, and
+            // have not come back: they are not asked at all.
+            "left": self.left(),
             // What this cell's niche covers, in its own words, when it is a specialist that
             // said so: what a cell reads to tell the kind of a question.
             "covers": self.role.niche().and_then(|niche| {
@@ -2310,6 +2348,13 @@ impl IngressState {
             // What each cell reads besides text. A question about an image is only put to the
             // cells that appear here with `vision`.
             "reads": self.modalities,
+            // Whether this cell's model is a service beyond this network, and the peers that
+            // said so of themselves. By itself: it is not a kind of input.
+            "beyond": self.beyond,
+            "peer_beyond": *self
+                .peer_beyond
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
             "peer_reads": *self
                 .peer_modalities
                 .read()
@@ -4694,8 +4739,20 @@ mod tests {
                 model: "qwen2.5-3b-instruct".to_owned(),
                 role: Some("specialist:code".to_owned()),
                 kinds: vec!["vision".to_owned()],
+                beyond: false,
             }
         );
+        // A cell says by itself that it is beyond the network; one of 4.19.0 said it among
+        // what it reads, and is still understood.
+        for body in [
+            r#"{"node":"far","model":"m","tissue":{"composition":{"beyond":true,"reads":[]}}}"#,
+            r#"{"node":"far","model":"m","tissue":{"composition":{"reads":["beyond"]}}}"#,
+        ] {
+            assert!(
+                Introduction::read(body).expect("it says who it is").beyond,
+                "{body}"
+            );
+        }
         let hidden = Introduction::read(r#"{"alive":true}"#).expect_err("no name, no model");
         assert!(hidden.contains("token"), "{hidden}");
         assert!(Introduction::read("<html>").is_err());

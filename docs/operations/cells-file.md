@@ -51,6 +51,33 @@ The cells are started **one after the other**: each reads how much memory is fre
 places its model, and two starting at once would both count the same memory. A cell that does not
 start is said and the others go on. `Ctrl-C` stops them all, with their engines.
 
+## Adding a cell and taking one out while the tissue runs
+
+A tissue is not stopped to change its cells.
+
+```text
+hecate-node up --cells cells.json --without coder     # the tissue, without one of its cells
+hecate-node up --cells cells.json --only coder        # later: that cell is added to it
+hecate-node leave --node http://127.0.0.1:8087        # a cell is told to leave
+```
+
+`--only a,b` starts the cells of the file with those names and `--without a,b` every cell but
+those. A cell has the same door and ports as when the whole file is started, and is told where
+the first cell is: started later, it finds the tissue and is asked from then on, at any door.
+On another machine a cell is added the same way any cell is started: `hecate-node up` with
+`--ingress-seed` and the address of any cell of the tissue.
+
+`hecate-node leave` tells one cell to go. It says so to every cell it knows, which stop asking
+it at once, and stops with its engine. A cell that is stopped without a word (a crash, a cable)
+is found out: after three questions that failed against it, it is asked last, as before; and
+when it has not been heard of for a minute (`--peer-ttl-s`) and does not answer its health, it
+is taken out of the tissue. `/health` lists both under `tissue.composition`: `down` and `left`.
+A cell that comes back under its name with the same model is the cell it was: what was checked
+of it was kept.
+
+A node that asks for a token asks for it here as on every route. Without a token, anyone who
+reaches a cell's door can tell it to leave, as they can ask it anything else.
+
 ## Cells reached over a network
 
 The project is for local models. A cell whose model is a remote service exists for when a tissue

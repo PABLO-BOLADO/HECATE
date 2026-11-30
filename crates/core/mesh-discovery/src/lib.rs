@@ -320,6 +320,38 @@ impl NodeRegistry {
         Ok(stale)
     }
 
+    /// The nodes not heard of for longer than the TTL, left where they are.
+    ///
+    /// [`NodeRegistry::prune`] removes on silence alone, and silence is not absence: with a
+    /// small fanout a node that is alive may not be heard for a while. Whoever calls this asks
+    /// each of them whether it lives, keeps the ones that answer ([`NodeRegistry::heard`]) and
+    /// removes the others.
+    ///
+    /// # Errors
+    /// Returns [`DiscoveryError::Registry`] if the mutex is poisoned.
+    pub fn silent(&self) -> Result<Vec<DiscoveredNode>, DiscoveryError> {
+        let now = now_secs();
+        Ok(self
+            .lock()?
+            .values()
+            .filter(|node| node.age(now) > self.ttl)
+            .cloned()
+            .collect())
+    }
+
+    /// Notes that a node was heard just now, without changing anything else of it. Returns
+    /// whether it is in the registry.
+    ///
+    /// # Errors
+    /// Returns [`DiscoveryError::Registry`] if the mutex is poisoned.
+    pub fn heard(&self, node_id: &str) -> Result<bool, DiscoveryError> {
+        let mut guard = self.lock()?;
+        Ok(guard
+            .get_mut(node_id)
+            .map(|node| node.last_seen = now_secs())
+            .is_some())
+    }
+
     /// Copia ordenada de los nodos registrados.
     ///
     /// # Errors

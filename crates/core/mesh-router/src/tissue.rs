@@ -133,8 +133,10 @@ pub const TEXT: &str = "text";
 pub const VISION: &str = "vision";
 
 /// What a cell says of itself when its model is not on the tissue's network: it is asked
-/// through a service somewhere else. It travels with what the cell reads, and no task
-/// carries it: it changes who is asked first, not who can answer.
+/// through a service somewhere else. It changes who is asked first, not who can answer. A
+/// cell says it in a field of its own (the announcement's `beyond`, `/health`'s
+/// `tissue.composition.beyond`); until 4.19.0 this word travelled in the list of what the
+/// cell reads, where a reader still understands it and takes it out.
 pub const BEYOND: &str = "beyond";
 
 /// A kind of answer that is not text: the mask of a segmentation.

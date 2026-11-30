@@ -92,6 +92,22 @@ pub struct GossipPayload {
     /// also what an announcement from a node that predates the field means.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub modalities: Vec<String>,
+    /// The cell's model is a service beyond this network, reached over a network that is not
+    /// the tissue's. Said by the cell of itself; it is not a kind of input, and until 4.19.0
+    /// it travelled among them as the word `beyond`, which a reader still understands.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub beyond: bool,
+    /// When the process that announces was born, in milliseconds since the epoch; `0` from a
+    /// node that predates the field. It tells one run of a cell from the next: a farewell is
+    /// the farewell of one process. It is part of what is signed only in a farewell.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub born: u64,
+    /// The node says it is leaving the tissue: whoever hears it stops asking it at once and
+    /// does not wait for it to fail. Absent in an ordinary announcement, and a node that
+    /// predates the field reads a farewell as one more announcement, which is what it did
+    /// before farewells existed.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub leaving: bool,
     /// Clave pública ed25519 del emisor, en hex minúsculas (64 caracteres).
     ///
     /// `None` = anuncio sin firmar. Ver [`crate::signing`] para lo que una firma prueba y lo que
@@ -122,9 +138,41 @@ impl GossipPayload {
             skills: BTreeMap::new(),
             role: None,
             modalities: Vec::new(),
+            beyond: false,
+            born: 0,
+            leaving: false,
             public_key: None,
             signature: None,
         }
+    }
+
+    /// Says the cell's model is a service beyond this network.
+    #[must_use]
+    ///
+    /// The word is also written in the list of what the cell reads, where a node of 4.19.0
+    /// looks for it and where it is part of what is signed. A reader of this version takes it
+    /// out of that list. The list stops carrying it when no node of 4.19.0 is left to read it.
+    pub fn with_beyond(mut self, beyond: bool) -> Self {
+        self.beyond = beyond;
+        self.modalities.retain(|kind| kind != BEYOND_WORD);
+        if beyond {
+            self.modalities.push(BEYOND_WORD.to_owned());
+        }
+        self
+    }
+
+    /// Says when the process that announces was born.
+    #[must_use]
+    pub const fn with_born(mut self, born: u64) -> Self {
+        self.born = born;
+        self
+    }
+
+    /// Makes the announcement a farewell: the node is leaving.
+    #[must_use]
+    pub const fn with_leaving(mut self) -> Self {
+        self.leaving = true;
+        self
     }
 
     /// Declares the kinds of input the cell reads besides text.
@@ -187,6 +235,17 @@ impl GossipPayload {
             for modality in &self.modalities {
                 push_bytes(&mut out, modality.as_bytes());
             }
+        }
+        // `beyond` adds nothing to what is signed: a cell that says it also writes the word in
+        // the list of what it reads, which is signed above, so that a node of 4.19.0 both
+        // understands it and verifies the signature ([`Self::with_beyond`]).
+        // A farewell is signed as one: were the word outside what is signed, anyone holding a
+        // node's signed announcement could turn it into that node's farewell.
+        // Whose farewell it is goes with it: the farewell of one process, said again later,
+        // cannot be made the farewell of the next.
+        if self.leaving {
+            push_bytes(&mut out, b"leaving");
+            out.extend_from_slice(&self.born.to_be_bytes());
         }
         out
     }
@@ -275,6 +334,14 @@ impl GossipPayload {
         Some(node)
     }
 }
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+const fn is_zero(value: &u64) -> bool {
+    *value == 0
+}
+
+/// The word a cell of 4.19.0 said it was beyond the network with, in the list of what it reads.
+pub const BEYOND_WORD: &str = "beyond";
 
 /// Mensaje que viaja por el gossip.
 ///
@@ -618,6 +685,69 @@ mod tests {
             "el anuncio viaja con el mensaje"
         );
         assert_eq!(forwarded.payload.models, vec!["ncm-chat".to_owned()]);
+    }
+
+    /// A farewell is one more announcement to a node that predates it, and it is signed as a
+    /// farewell: the bytes that are signed are not those of the announcement it was made from.
+    #[test]
+    fn a_farewell_travels_as_a_word_of_the_announcement_and_is_part_of_what_is_signed() {
+        let staying = anuncio("a", 8080, vec!["m"]);
+        let written = serde_json::to_string(&staying).expect("it is written");
+        assert!(
+            !written.contains("leaving"),
+            "an ordinary announcement keeps the form it had: {written}"
+        );
+        let read: GossipPayload = serde_json::from_str(&written).expect("it is read");
+        assert!(!read.leaving);
+
+        let leaving = staying.clone().with_leaving();
+        let written = serde_json::to_string(&leaving).expect("it is written");
+        assert!(written.contains("\"leaving\":true"), "{written}");
+        let read: GossipPayload = serde_json::from_str(&written).expect("it is read");
+        assert!(read.leaving);
+        assert_ne!(staying.canonical_bytes(), leaving.canonical_bytes());
+        // Whose farewell it is, is signed: that of another process is another message.
+        assert_ne!(
+            leaving.clone().with_born(1).canonical_bytes(),
+            leaving.clone().with_born(2).canonical_bytes()
+        );
+        // And an ordinary announcement is signed as it was, whenever its process was born.
+        assert_eq!(
+            staying.canonical_bytes(),
+            staying.clone().with_born(7).canonical_bytes()
+        );
+        assert!(
+            serde_json::to_string(&staying.clone().with_born(7))
+                .expect("written")
+                .contains("\"born\":7")
+        );
+    }
+
+    /// That a cell is beyond the network travels by itself, signed, and is absent from the
+    /// announcement of a cell that is not.
+    #[test]
+    fn that_a_cell_is_beyond_the_network_is_a_field_of_its_own() {
+        let near = anuncio("a", 8080, vec!["m"]);
+        assert!(
+            !serde_json::to_string(&near)
+                .expect("written")
+                .contains("beyond")
+        );
+        let far = near.clone().with_beyond(true);
+        let written = serde_json::to_string(&far).expect("written");
+        assert!(written.contains("\"beyond\":true"), "{written}");
+        assert_eq!(
+            far.modalities,
+            [BEYOND_WORD],
+            "a node of 4.19.0 reads it there, and it is signed there"
+        );
+        assert_eq!(
+            far.clone().with_beyond(false).modalities,
+            Vec::<String>::new()
+        );
+        let read: GossipPayload = serde_json::from_str(&written).expect("read");
+        assert!(read.beyond);
+        assert_ne!(near.canonical_bytes(), far.canonical_bytes());
     }
 
     /// Anuncio de prueba con lo mínimo para ser alcanzable.

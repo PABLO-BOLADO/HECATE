@@ -253,6 +253,8 @@ impl LibroDeRevision {
 mod chat_door;
 mod forwarding;
 mod gossip_door;
+mod leaving;
+pub use leaving::LEAVE_PATH;
 mod peer_reliability;
 mod review;
 mod tissue_path;
@@ -1377,6 +1379,13 @@ pub struct IngressState {
     modalities: Vec<String>,
     /// What each peer reads besides text. See [`IngressConfig::peer_modalities`].
     peer_modalities: RwLock<BTreeMap<String, Vec<String>>>,
+    /// Whether this cell's model is a service beyond this network. See
+    /// [`IngressConfig::beyond`].
+    beyond: bool,
+    /// The peers that said their model is a service beyond this network.
+    peer_beyond: RwLock<std::collections::BTreeSet<String>>,
+    /// The cells that said they were leaving, or fell silent, and have not come back.
+    left: std::sync::Mutex<leaving::Membership>,
     /// Whether layer 5 runs. See [`IngressConfig::review`].
     review: bool,
     /// How long a client has to send its request. See [`IngressConfig::read_timeout`].
@@ -1746,6 +1755,9 @@ pub struct IngressConfig {
     /// What each peer was declared to read with `--ingress-seed …,modality:…`. A peer's own
     /// announcement replaces it.
     pub peer_modalities: BTreeMap<String, Vec<String>>,
+    /// Whether this cell's model is a service beyond this network (a remote API): between it
+    /// and a cell of this network checked and found as good, the near one is asked first.
+    pub beyond: bool,
     /// Whether layer 5 asks another cell to review an answer with a low signal (`--review`).
     ///
     /// **Off by default.** The review is a whole generation on another cell and its reply is
@@ -1964,6 +1976,7 @@ impl IngressConfig {
             tissue_ledger: None,
             modalities: Vec::new(),
             peer_modalities: BTreeMap::new(),
+            beyond: false,
             review: false,
             read_timeout: REQUEST_READ_TIMEOUT,
             api_token: None,
@@ -2057,7 +2070,18 @@ impl IngressState {
             ),
             tissue_ledger: config.tissue_ledger.unwrap_or_default(),
             modalities: config.modalities,
+            // A peer the operator described as beyond the network, in the words of 4.19.0.
+            peer_beyond: RwLock::new(
+                config
+                    .peer_modalities
+                    .iter()
+                    .filter(|(_, kinds)| gossip_door::said_among_what_it_reads(kinds))
+                    .map(|(node, _)| node.clone())
+                    .collect(),
+            ),
             peer_modalities: RwLock::new(config.peer_modalities),
+            beyond: config.beyond,
+            left: std::sync::Mutex::new(leaving::Membership::default()),
             review: config.review,
             read_timeout: config.read_timeout,
             api_token: config.api_token.filter(|token| !token.trim().is_empty()),
@@ -3527,6 +3551,13 @@ pub enum GossipAbsorb {
         /// Skills aplicadas al router (sólo las de modelos anunciados).
         skills: usize,
     },
+    /// The node said it is leaving: it was taken out of the registry of peers.
+    Left {
+        /// The node that left.
+        node_id: String,
+        /// Whether this node knew it: a farewell heard for the first time is passed on.
+        known: bool,
+    },
     /// El anuncio se descartó, con el motivo.
     Ignored(&'static str),
 }
@@ -4467,6 +4498,36 @@ async fn dispatch(request: &HttpRequest, state: &Arc<IngressState>) -> (u16, ser
     }
     if request.method != "POST" {
         return (405, error_body(405, "sólo se admite POST").1);
+    }
+    if request.path == LEAVE_PATH {
+        // Telling a cell to leave stops it. It is done by whoever holds a token of the cell:
+        // the token of the tissue, asked for before any route, or the token of the gossip.
+        // A cell started with neither is not stopped over the network: asked of three
+        // outside reviewers, each apart, all three said so.
+        if state.api_token.is_none() {
+            let Some(expected) = state.gossip_token.as_deref() else {
+                return (
+                    403,
+                    error_body(
+                        403,
+                        "this cell was started without a token and is not told to leave over \
+                         the network: start it with --token, or stop it where it runs",
+                    )
+                    .1,
+                );
+            };
+            if !state.holds(request.header("authorization"), expected) {
+                return (
+                    401,
+                    error_body(
+                        401,
+                        "`Authorization: Bearer <token>` is missing or does not match",
+                    )
+                    .1,
+                );
+            }
+        }
+        return state.told_to_leave();
     }
     if request.path == CANCEL_PATH {
         // Cancelar la petición de otro es una forma de negación de servicio: se exige el mismo

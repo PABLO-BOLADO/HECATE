@@ -569,6 +569,34 @@ pub async fn tissue(args: &[String]) -> crate::CliResult {
     Ok(())
 }
 
+/// `hecate-node leave`: the cell at `--node` is told to leave the tissue.
+///
+/// # Errors
+/// When no node is named, it cannot be reached or it answers an error.
+pub async fn leave(args: &[String]) -> crate::CliResult {
+    let fallback = std::env::var(NODE_VARIABLE).ok();
+    let parsed = parse_args(args, fallback.as_deref())?;
+    present_token(&parsed)?;
+    let endpoint = Endpoint::parse(&format!("{}{}", parsed.node, crate::ingress::LEAVE_PATH))?;
+    let outcome = par::post_json(&endpoint, "{}", Duration::from_secs(10))
+        .await
+        .map(|response| (response.status, response.body))
+        .map_err(|error| error.to_string());
+    let reply = read_reply(&parsed.node, outcome)?;
+    if parsed.json {
+        println!("{}", serde_json::to_string_pretty(&reply)?);
+    } else {
+        println!(
+            "{} is leaving the tissue",
+            reply
+                .get("node")
+                .and_then(Value::as_str)
+                .unwrap_or("the cell")
+        );
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]

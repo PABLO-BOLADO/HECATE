@@ -218,6 +218,7 @@ async fn run(args: &[String]) -> CliResult {
         Some("goose") => goose(&args[1..]),
         Some("ask") => ask::ask(&args[1..]).await,
         Some("tissue") => ask::tissue(&args[1..]).await,
+        Some("leave") => ask::leave(&args[1..]).await,
         Some("teach") => teach::teach(&args[1..]).await,
         Some("orchestrate") => orchestrate(&args[1..]).await,
         Some("plan") => plan(&args[1..]),
@@ -275,6 +276,10 @@ COMMANDS:
   ask          Ask the tissue through any of its nodes (--node URL or HECATE_NODE)
   tissue       List what the tissue serves, seen from a node (--catalogue: each cell
                and what was measured of it)
+  leave        Tell the cell at --node to leave the tissue: it says so to the other cells,
+               which stop asking it at once, and stops. The tissue goes on without it; a
+               cell is added by starting it with `up` and the address of any cell
+               (--ingress-seed)
   teach        Check the tissue on questions whose answers are known: a file of them, a
                JSON list or one object a line with `question`, `answer` and optionally
                `kind` (--per-kind N: at most N of every kind; --as-written: without the
@@ -310,6 +315,10 @@ OPTIONS OF `up` (everything else is passed on to `serve`):
   --cells <file>          Start every cell a file names, one after the other, as one tissue
                           (docs/operations/cells-file.md); what follows --cells <file>, such
                           as a token or an engine, goes to every cell
+  --only <a,b>            With --cells: start only the cells of the file with these names,
+                          each at the door it has in the whole file. It is how a cell is
+                          added to a tissue that is running
+  --without <a,b>         With --cells: start every cell of the file but these
   --models-dir <dir>      Where the .gguf models are (or HECATE_MODELS); the largest that fits
                           in the cell's share of the free memory is served
   --model <name|file>     Serve this model instead of choosing one
@@ -1150,7 +1159,8 @@ async fn serve(args: &[String]) -> CliResult {
     // Un registro compartido entre el descubrimiento (que lo rellena) y el ingress (que lo
     // lee para construir el registro de expertos). `NodeRegistry` es `Clone` con un `Arc`
     // dentro, así que las dos vistas son la misma.
-    let node_registry = NodeRegistry::default();
+    let peer_ttl = peer_ttl(args)?;
+    let node_registry = NodeRegistry::new(peer_ttl);
     // The role of this cell in the tissue. Parsed here, before anything is bound, so that a
     // typo in `--role` stops the node at start and not at the first request.
     let cell_role = match value(args, "--role") {
@@ -1175,13 +1185,12 @@ async fn serve(args: &[String]) -> CliResult {
     // A cell whose model is a service somewhere else says so (the vision's points 7 and 9: it
     // counts as a cell, and the tissue is not a cloud service): between it and a cell of this
     // network that was checked and found as good, the one of this network is asked first.
-    if matches!(value(args, "--backend"), Some("remote" | "openai" | "api"))
-        && !cell_modalities
+    // It is said by itself and not among what the cell reads: it is not a kind of input.
+    let cell_beyond = matches!(value(args, "--backend"), Some("remote" | "openai" | "api"))
+        || cell_modalities
             .iter()
-            .any(|own| own == mesh_router::tissue::BEYOND)
-    {
-        cell_modalities.push(mesh_router::tissue::BEYOND.to_owned());
-    }
+            .any(|own| own == mesh_router::tissue::BEYOND);
+    cell_modalities.retain(|own| own != mesh_router::tissue::BEYOND);
     cell_modalities.sort();
     // Skills declaradas **por par**. Se recogen aquí y viajan al `IngressConfig`, porque el mapa
     // de skills del ingress está indexado por modelo y dos pares con el mismo modelo necesitan
@@ -1377,6 +1386,7 @@ async fn serve(args: &[String]) -> CliResult {
             }
             ingress_config.peer_roles = peer_roles;
             ingress_config.modalities.clone_from(&cell_modalities);
+            ingress_config.beyond = cell_beyond;
             ingress_config.peer_modalities = peer_modalities;
             tissue_flags(args, &mut ingress_config)?;
             routing_flags(args, &mut ingress_config)?;
@@ -1529,6 +1539,7 @@ async fn serve(args: &[String]) -> CliResult {
             estado_para_salud = Some(Arc::clone(&state));
             meet_the_seeds(&state, seeds_to_meet.clone(), &node_id);
             keep_learning_from_the_others(args, &state, &node_id)?;
+            keep_looking_for_the_silent(&state, &node_id, peer_ttl);
             info!(
                 node = %node_id,
                 port = ingress_port.unwrap_or_default(),
@@ -1548,6 +1559,8 @@ async fn serve(args: &[String]) -> CliResult {
     };
     // El emisor sólo tiene sentido con un ingress abierto (es donde se recibe el anuncio) y con
     // un registro que pueda llenarse: se arranca después del ingress para conocer su puerto.
+    // What this node says to the others when it stops: made with the emitter, said at the end.
+    let mut farewell: Option<GossipEmitConfig> = None;
     let gossip_task = if gossip_emit_enabled {
         let advertised_host =
             value(args, "--gossip-host").map_or_else(|| advertised_host(&address), str::to_owned);
@@ -1568,7 +1581,7 @@ async fn serve(args: &[String]) -> CliResult {
             .map(|raw| raw.parse::<usize>().map_err(|_| "--gossip-fanout inválido"))
             .transpose()?
             .unwrap_or(DEFAULT_GOSSIP_FANOUT);
-        Some(spawn_gossip_emitter(GossipEmitConfig {
+        let emit = GossipEmitConfig {
             node_id: node_id.clone(),
             host: advertised_host,
             worker_port: address.port(),
@@ -1577,6 +1590,10 @@ async fn serve(args: &[String]) -> CliResult {
             skills: parse_skills(args)?,
             role: cell_role.clone(),
             modalities: cell_modalities.clone(),
+            beyond: cell_beyond,
+            born: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |since| u64::try_from(since.as_millis()).unwrap_or(0)),
             // The announcements carry the gossip token, or the token of the tissue when the
             // gossip has none of its own: a peer that asks for the latter on every route would
             // otherwise turn every announcement away.
@@ -1589,13 +1606,16 @@ async fn serve(args: &[String]) -> CliResult {
             registry: node_registry.clone(),
             relay: Some(gossip_relay_rx),
             stop: Arc::clone(&stop_discovery),
-        }))
+        };
+        farewell = Some(emit.for_the_farewell());
+        Some(spawn_gossip_emitter(emit))
     } else {
         if flag(args, "--gossip-emit") {
             warn!(node = %node_id, "--gossip-emit needs --ingress: there is no door to announce");
         }
         None
     };
+    let state_for_leaving = estado_para_salud.clone();
     let guard_task = if guard_enabled {
         Some(spawn_host_guard(&node_id, gate, guard_interval, estado_para_salud).await?)
     } else {
@@ -1661,6 +1681,20 @@ async fn serve(args: &[String]) -> CliResult {
         }
     }
     stop_discovery.store(true, Ordering::Relaxed);
+    // The others are told before the door closes: from here on they do not ask this cell,
+    // where they would have asked it three times in vain before setting it aside.
+    if let Some(config) = farewell.as_ref() {
+        let (sent, accepted) = say_farewell(config).await;
+        info!(node = %node_id, sent, accepted, "this node said it is leaving");
+        // What it had in hand when it said so is finished, for ten seconds at most: the
+        // others ask it nothing new, and a question cut off here would be a question lost.
+        if let Some(state) = state_for_leaving.as_ref() {
+            let until = Instant::now() + Duration::from_secs(10);
+            while state.has_work_in_hand() && Instant::now() < until {
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        }
+    }
     if let Some(task) = ingress_task {
         task.abort();
     }
@@ -1979,6 +2013,12 @@ struct GossipEmitConfig {
     role: mesh_router::tissue::CellRole,
     /// What this cell reads besides text. It travels in every announcement.
     modalities: Vec<String>,
+    /// Whether this cell's model is a service beyond this network. It travels in every
+    /// announcement, by itself.
+    beyond: bool,
+    /// When this process was born: it travels in every announcement and tells this run of
+    /// the cell from the next.
+    born: u64,
     /// Token para `Authorization: Bearer`. `None` = sin autenticación en el anuncio.
     token: Option<String>,
     /// Firmante ed25519 del anuncio. `None` = se anuncia sin firmar.
@@ -2043,7 +2083,7 @@ fn next_sequence(counter: &mut u64) -> u64 {
 /// Se recalcula en cada ronda en vez de guardarse al arrancar: así un cambio de skills o de
 /// modelos se propaga en el siguiente periodo sin reiniciar, que es la parte de anti-entropy que
 /// este bucle puede cumplir sin reconciliación de vistas.
-fn announcement(config: &GossipEmitConfig, sequence: u64) -> Option<GossipMessage> {
+fn announcement(config: &GossipEmitConfig, sequence: u64, leaving: bool) -> Option<GossipMessage> {
     let ingress_port = config.ingress_port?;
     let mut payload = GossipPayload::announce(
         config.node_id.clone(),
@@ -2057,13 +2097,69 @@ fn announcement(config: &GossipEmitConfig, sequence: u64) -> Option<GossipMessag
     }
     payload = payload
         .with_role(config.role.as_wire())
-        .with_modalities(config.modalities.clone());
+        .with_modalities(config.modalities.clone())
+        .with_beyond(config.beyond)
+        .with_born(config.born);
+    if leaving {
+        payload = payload.with_leaving();
+    }
     // Firmar es lo último: `sign` fija `public_key` en el anuncio, y la clave pública entra en
     // los bytes canónicos. Firmar antes produciría una firma que no verifica ni contra sí misma.
     if let Some(signer) = config.signer.as_deref() {
         signer.sign(&mut payload);
     }
     Some(GossipMessage::new(&config.node_id, sequence, payload))
+}
+
+impl GossipEmitConfig {
+    /// The same node, for the one message it sends when it stops: to every cell it knows and
+    /// with nothing to pass on.
+    fn for_the_farewell(&self) -> Self {
+        Self {
+            node_id: self.node_id.clone(),
+            host: self.host.clone(),
+            worker_port: self.worker_port,
+            ingress_port: self.ingress_port,
+            models: self.models.clone(),
+            skills: self.skills.clone(),
+            role: self.role.clone(),
+            modalities: self.modalities.clone(),
+            beyond: self.beyond,
+            born: self.born,
+            token: self.token.clone(),
+            signer: self.signer.clone(),
+            interval: self.interval,
+            fanout: 0,
+            registry: self.registry.clone(),
+            relay: None,
+            stop: Arc::clone(&self.stop),
+        }
+    }
+}
+
+/// Tells every cell this node knows that it is leaving. Returns how many were told and how
+/// many took it. A cell that does not answer within two seconds is not waited for: the node
+/// is stopping, and that cell will find it gone as it would have before farewells existed.
+async fn say_farewell(config: &GossipEmitConfig) -> (usize, usize) {
+    // The sequence only has to differ from every one the emitter used: the time does.
+    let sequence = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(u64::MAX, |since| {
+            u64::try_from(since.as_millis()).unwrap_or(u64::MAX)
+        });
+    let Some(message) = announcement(config, sequence, true) else {
+        return (0, 0);
+    };
+    let peers = gossip_peers(config);
+    deliver(
+        config,
+        &message,
+        &peers,
+        false,
+        sequence,
+        Duration::from_secs(2),
+    )
+    .await
 }
 
 /// Pares alcanzables ahora mismo: los del registro con puerto de ingress válido, sin uno mismo.
@@ -2204,7 +2300,7 @@ fn spawn_gossip_emitter(mut config: GossipEmitConfig) -> tokio::task::JoinHandle
 
             let sequence_now = next_sequence(&mut sequence);
             let origen = sequence_now;
-            if let Some(propio) = announcement(&config, sequence_now) {
+            if let Some(propio) = announcement(&config, sequence_now, false) {
                 let (sent, accepted) =
                     deliver(&config, &propio, &peers, false, origen, timeout).await;
                 if sent > 0 {
@@ -4261,6 +4357,38 @@ fn meet_the_seeds(state: &Arc<IngressState>, seeds: Vec<(String, String)>, node_
             }
         });
     }
+}
+
+/// How long a peer may go unheard before it is asked whether it lives (`--peer-ttl-s`, sixty
+/// seconds unless told).
+fn peer_ttl(args: &[String]) -> Result<Duration, String> {
+    let seconds = value(args, "--peer-ttl-s")
+        .map(|raw| {
+            raw.parse::<u64>()
+                .ok()
+                .filter(|seconds| *seconds > 0)
+                .ok_or_else(|| format!("--peer-ttl-s has to be a number above zero, not {raw:?}"))
+        })
+        .transpose()?;
+    Ok(seconds.map_or(mesh_discovery::DEFAULT_TTL, Duration::from_secs))
+}
+
+/// Four times in every time to live, the cells not heard of are asked whether they live; the
+/// ones that do not answer are no longer asked, and the seeds that had gone and answer again
+/// are back ([`IngressState::look_for_the_silent`]).
+fn keep_looking_for_the_silent(state: &Arc<IngressState>, node_id: &str, ttl: Duration) {
+    let state = Arc::clone(state);
+    let own = node_id.to_owned();
+    let every = (ttl / 4).max(Duration::from_millis(250));
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(every).await;
+            let (gone, back) = state.look_for_the_silent().await;
+            if !gone.is_empty() || !back.is_empty() {
+                info!(node = %own, ?gone, ?back, "the cells of the tissue changed");
+            }
+        }
+    });
 }
 
 /// Every `--tissue-share-ms` (thirty seconds by default; 0 turns it off) this cell takes

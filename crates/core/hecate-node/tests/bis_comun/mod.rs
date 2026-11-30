@@ -153,6 +153,13 @@ pub struct Nodo {
     pub listen: SocketAddr,
 }
 
+impl Nodo {
+    /// Whether the process has ended by itself.
+    pub fn ha_salido(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(Some(_)))
+    }
+}
+
 impl Drop for Nodo {
     fn drop(&mut self) {
         let _ = self.child.kill();

@@ -2537,3 +2537,136 @@ fn las_replicas_de_un_lote_llevan_indices_distintos() {
     let lote = next_request_sequence();
     assert_ne!(hedge_id(sal, lote, 0), hedge_id(sal, lote, 1));
 }
+
+/// A cell that says it is leaving is out of the registry at once, with what it had declared;
+/// an announcement it sent before is not taken; and its farewell is passed on only by a node
+/// that knew it.
+#[test]
+fn a_farewell_takes_the_cell_out_and_what_it_sent_before_does_not_put_it_back() {
+    let state = state_with(None, NodeRegistry::default());
+    let announced = GossipPayload::announce("cell-b", "10.0.0.2", 8100, 9100, vec!["m".to_owned()])
+        .with_role("specialist:code")
+        .with_modalities(vec!["vision".to_owned()]);
+    assert!(matches!(
+        state.absorb_gossip(&announced),
+        GossipAbsorb::Registered { .. }
+    ));
+    assert_eq!(state.build_registry().remote.len(), 1);
+    assert!(state.peer_roles().contains_key("cell-b"));
+
+    assert_eq!(
+        state.absorb_gossip(&announced.clone().with_leaving()),
+        GossipAbsorb::Left {
+            node_id: "cell-b".to_owned(),
+            known: true,
+        }
+    );
+    assert_eq!(state.build_registry().remote.len(), 0, "it is still asked");
+    assert!(!state.peer_roles().contains_key("cell-b"));
+    assert_eq!(state.left(), ["cell-b"]);
+
+    // Heard a second time, from another cell that passes it on: nothing left to do.
+    assert_eq!(
+        state.absorb_gossip(&announced.clone().with_leaving()),
+        GossipAbsorb::Left {
+            node_id: "cell-b".to_owned(),
+            known: false,
+        }
+    );
+    // What it announced before it left arrives late through a third cell.
+    assert!(matches!(
+        state.absorb_gossip(&announced),
+        GossipAbsorb::Ignored(_)
+    ));
+    assert_eq!(state.build_registry().remote.len(), 0);
+}
+
+/// A cell found silent is taken out, and is back with the first announcement heard of it:
+/// nothing said it was leaving, so nothing it says is from before.
+#[test]
+fn a_cell_taken_out_for_silence_is_back_when_it_is_heard_again() {
+    let state = state_with(None, NodeRegistry::default());
+    let announced = GossipPayload::announce("cell-b", "10.0.0.2", 8100, 9100, vec!["m".to_owned()]);
+    let _ = state.absorb_gossip(&announced);
+    assert!(state.forget_cell("cell-b", false));
+    assert_eq!(state.build_registry().remote.len(), 0);
+    assert_eq!(state.left(), ["cell-b"]);
+
+    assert!(matches!(
+        state.absorb_gossip(&announced),
+        GossipAbsorb::Registered { .. }
+    ));
+    assert_eq!(state.build_registry().remote.len(), 1);
+    assert_eq!(state.left(), Vec::<String>::new());
+    // A cell nobody knew is not written down as gone.
+    assert!(!state.forget_cell("nobody", false));
+    assert_eq!(state.left(), Vec::<String>::new());
+}
+
+/// A seed keeps the address the operator gave through leaving and coming back.
+#[test]
+fn a_seed_that_left_comes_back_where_the_operator_said_it_is() {
+    let registry = NodeRegistry::default();
+    let mut capacities = BTreeMap::new();
+    capacities.insert(INGRESS_PORT_KEY.to_owned(), 8100.0);
+    registry
+        .add_seed("cell-b", "127.0.0.1", 9100, capacities)
+        .expect("the seed is written down");
+    let state = state_with(None, registry.clone());
+    // Heard on the network at another address, as a cell bound to every interface is.
+    let announced =
+        GossipPayload::announce("cell-b", "192.168.1.7", 8100, 9100, vec!["m".to_owned()]);
+    let _ = state.absorb_gossip(&announced);
+    assert_eq!(
+        registry.get("cell-b").expect("read").expect("known").host,
+        "127.0.0.1"
+    );
+
+    assert!(state.forget_cell("cell-b", false));
+    assert!(registry.get("cell-b").expect("read").is_none());
+    let _ = state.absorb_gossip(&announced);
+    assert_eq!(
+        registry.get("cell-b").expect("read").expect("back").host,
+        "127.0.0.1",
+        "the cell came back at the address that was overheard, not the one that was given"
+    );
+}
+
+/// A farewell is the farewell of one process: what that process announced before does not
+/// put it back, the cell started again is taken at once, and the old farewell said again
+/// does not take the new process out.
+#[test]
+fn a_farewell_belongs_to_the_process_that_said_it() {
+    let state = state_with(None, NodeRegistry::default());
+    let first = GossipPayload::announce("cell-b", "10.0.0.2", 8100, 9100, vec!["m".to_owned()])
+        .with_born(5);
+    let _ = state.absorb_gossip(&first);
+    assert!(matches!(
+        state.absorb_gossip(&first.clone().with_leaving()),
+        GossipAbsorb::Left { known: true, .. }
+    ));
+    assert!(matches!(
+        state.absorb_gossip(&first),
+        GossipAbsorb::Ignored(_)
+    ));
+    // Started again a moment later: another process, and it is in at once.
+    let second = first.clone().with_born(9);
+    assert!(matches!(
+        state.absorb_gossip(&second),
+        GossipAbsorb::Registered { .. }
+    ));
+    assert_eq!(state.left(), Vec::<String>::new());
+    // The farewell of the first process, said again by somebody.
+    assert_eq!(
+        state.absorb_gossip(&first.clone().with_leaving()),
+        GossipAbsorb::Left {
+            node_id: "cell-b".to_owned(),
+            known: false,
+        }
+    );
+    assert_eq!(
+        state.build_registry().remote.len(),
+        1,
+        "a replayed farewell took the cell out"
+    );
+}
