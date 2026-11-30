@@ -9,6 +9,10 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.19.0] - 2026-11-30
+
+Release decision: [ADR 0295](docs/adr/0295-release-decision-v104-a-minor-for-one-cell-first-a-relay-between-cells-and-headroom-on-every-card.md).
+
 Measured on three banks never seen, with a criterion written first: **the tissue with
 `--tissue-compute` is not shown above its best cell alone** (29 tasks for 21, p = 0.32;
 above on two banks, under on the third), and what 4.18.0 said of it below is taken back to
