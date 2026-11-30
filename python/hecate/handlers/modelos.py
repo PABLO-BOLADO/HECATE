@@ -25,6 +25,7 @@ from __future__ import annotations
 import importlib
 import io
 import os
+from pathlib import Path
 from typing import Any, Final
 
 from hecate.handlers.sidecar import ModeloNoDisponibleError, Runner
@@ -114,7 +115,50 @@ def coloca(modelo: Any, torch: Any) -> str:
         if hasattr(torch, "cuda"):
             torch.cuda.empty_cache()
         return "cpu"
+    if _sin_margen(donde, torch):
+        # It fits, and leaves the card without the room the machine's owner is left: a
+        # card filled to its last megabyte is what made engines stop answering.
+        modelo.to("cpu")
+        torch.cuda.empty_cache()
+        return "cpu"
+    _anota_lo_tomado(torch)
     return donde
+
+
+#: Video memory a model leaves free on the card it goes to, in GiB: the node's own headroom
+#: for the cells it starts.
+MARGEN_GIB: Final = 1.0
+
+#: Where the node that started this process reads what its models took on an accelerator,
+#: in GiB. Unset, nobody is told.
+REGISTRO: Final = "HECATE_GIVEN_RECORD"
+
+_GIB: Final = float(1 << 30)
+
+
+def _sin_margen(donde: str, torch: Any) -> bool:
+    """Whether the card `donde` names is left with less than [`MARGEN_GIB`] free."""
+    if not donde.startswith("cuda"):
+        return False
+    try:
+        indice = int(donde.split(":")[1]) if ":" in donde else torch.cuda.current_device()
+        return bool(torch.cuda.mem_get_info(indice)[0] / _GIB < MARGEN_GIB)
+    except Exception:  # noqa: BLE001 - a card that cannot say what is free is not emptied for it
+        return False
+
+
+def _anota_lo_tomado(torch: Any) -> None:
+    """Writes what this process holds on its accelerators where the node reads it."""
+    registro = os.environ.get(REGISTRO, "").strip()
+    if not registro:
+        return
+    try:
+        tomado = sum(
+            torch.cuda.memory_reserved(indice) for indice in range(torch.cuda.device_count())
+        )
+        Path(registro).write_text(f"{tomado / _GIB:.3f}", encoding="utf-8")
+    except Exception:  # noqa: BLE001, S110 - a count that cannot be written stops no cell
+        pass
 
 
 def _imagen(datos: object, para: str) -> Any:
@@ -230,9 +274,8 @@ def _runner_frases(identificador: str, torch: Any, para: str) -> Runner:
     """A sentence encoder that is not SONAR, with the pooling it declares."""
     biblioteca = _modulo("sentence_transformers", para)
     try:
-        modelo = _atributo(biblioteca, "SentenceTransformer", para)(
-            identificador, device=dispositivo(torch)
-        )
+        modelo = _atributo(biblioteca, "SentenceTransformer", para)(identificador, device="cpu")
+        coloca(modelo, torch)
     except Exception as error:  # noqa: BLE001 - any load failure is the reason that is published
         raise ModeloNoDisponibleError(
             f"`{identificador}` could not be loaded: {type(error).__name__}: {error}"

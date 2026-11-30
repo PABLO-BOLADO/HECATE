@@ -29,6 +29,10 @@ are; the control of 23.75 is not finished; the exam is written again as the visi
 with a pool of two mixtures of experts, three dense models, two cells that read pictures
 and a remote one, and a gate on what a question of text may spend (report, 23.76).
 
+The first tasks that need two cells at once, 150 of them: no cell alone is right on one,
+**and neither is the tissue: the relay built for them was never taken**, for want of a
+record of the cells on the kind of work (report, 23.82).
+
 The same exam with each question put first to one cell (`--tissue-first one`): what was
 learnt goes from 8 to 31 of 36 and reasoning costs one generation where it cost 4.4; **code
 falls from 15 to 6 of 20**, the specialist of code standing first against its own record;
@@ -48,6 +52,16 @@ the tissue worse in a kind. A question of text costs it 4.4 generations (report,
   often the other answers did not settle on it without the cell, right and wrong, and how
   often the cell was right and not taken. No rule reads it (report, 23.72).
 
+- **Each card keeps its headroom, and the cells served through another runtime are
+  counted.** One headroom was kept for all the cards together and those cells were not
+  counted: a card ended a run at 15.8 of 16.3 GiB and its driver logged four faults
+  (report, 23.82).
+- The relay reads a cell's record on everything where too little of the kind of work was
+  checked: asked with the record of the kind alone it was never taken on 150 tasks made
+  for it. A specialist nobody checked no longer stands before a cell checked and found
+  good. With one cell first, a cell checked and found more often wrong than right is not
+  left alone; and a cell of this network is asked before one beyond it unless the far one
+  is clearly better (report, 23.82).
 - **A specialist that was checked and found clearly poorer than another cell no longer
   stands first for being a specialist.** With each question put first to one cell, a
   specialist of code right on 3 of 11 checked answers was given fourteen of twenty

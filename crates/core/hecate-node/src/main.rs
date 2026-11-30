@@ -1172,6 +1172,16 @@ async fn serve(args: &[String]) -> CliResult {
             cell_modalities.push((*kind).to_owned());
         }
     }
+    // A cell whose model is a service somewhere else says so (the vision's points 7 and 9: it
+    // counts as a cell, and the tissue is not a cloud service): between it and a cell of this
+    // network that was checked and found as good, the one of this network is asked first.
+    if matches!(value(args, "--backend"), Some("remote" | "openai" | "api"))
+        && !cell_modalities
+            .iter()
+            .any(|own| own == mesh_router::tissue::BEYOND)
+    {
+        cell_modalities.push(mesh_router::tissue::BEYOND.to_owned());
+    }
     cell_modalities.sort();
     // Skills declaradas **por par**. Se recogen aquí y viajan al `IngressConfig`, porque el mapa
     // de skills del ingress está indexado por modelo y dos pares con el mismo modelo necesitan

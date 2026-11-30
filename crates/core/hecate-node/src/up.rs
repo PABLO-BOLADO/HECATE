@@ -817,6 +817,12 @@ pub fn accelerator_said(listing: &str) -> Option<Accelerator> {
 /// at a time and the driver of one card logged a fault twice (report, 23.74). Where an
 /// engine does see what the other cells took, this takes it away twice and a cell goes to
 /// the processor sooner than it had to: that is the side to be wrong on.
+///
+/// And each device keeps its headroom ([`ACCELERATOR_HEADROOM_GIB`]). One headroom was kept
+/// for all of them together: twelve cells on two cards left the larger at 16.0 of 16.3 GiB
+/// and the smaller at 5.2 of 6.1, a gigabyte between the two (report, 23.77). The headroom of
+/// the device a cell goes to is taken by whoever asks ([`leaving_headroom`]); here the other
+/// devices' is taken from what is free on all of them.
 #[must_use]
 pub fn accelerator_left(listing: &str, given_gib: f64) -> Option<Accelerator> {
     let (_, devices) = listing.split_once("Available devices:")?;
@@ -851,10 +857,20 @@ pub fn accelerator_left(listing: &str, given_gib: f64) -> Option<Accelerator> {
         several => {
             let most_free = several.iter().map(|(_, free)| *free).fold(0.0, f64::max);
             let free: f64 = several.iter().map(|(_, free)| *free).sum();
-            Accelerator::Dedicated(most_free.min(free - given_gib).max(0.0))
+            #[allow(clippy::cast_precision_loss)]
+            let kept_on_the_others = ACCELERATOR_HEADROOM_GIB * (several.len() - 1) as f64;
+            Accelerator::Dedicated(
+                most_free
+                    .min(free - given_gib - kept_on_the_others)
+                    .max(0.0),
+            )
         }
     })
 }
+
+/// The variable that tells a sidecar where to write what its model took on an accelerator,
+/// in GiB: the record of the cell it serves ([`given_record`]).
+pub const GIVEN_RECORD: &str = "HECATE_GIVEN_RECORD";
 
 /// Where a cell writes what it was given on the accelerator, by the process that serves it.
 fn given_record(pid: u32) -> PathBuf {
@@ -1777,6 +1793,9 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
         python = %python.display(),
         "the model this cell serves, behind the handlers sidecar"
     );
+    // Nothing is known of what the model takes until it is loaded: the record is this
+    // cell's, empty for now, and is taken away with the cell.
+    let given = Given(given_record(std::process::id()));
     let sidecar_arguments = vec![
         "-m".to_owned(),
         "hecate.handlers.sidecar".to_owned(),
@@ -1791,6 +1810,10 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
         ("PYTHONDONTWRITEBYTECODE".to_owned(), "1".into()),
         // The sidecar of this cell serves the model this cell was told.
         (variable.to_owned(), identifier.clone().into()),
+        // And writes here what its model took on an accelerator once it is loaded, for the
+        // cells started after it: the node did not count the cells served through another
+        // runtime, and they went to the cards beside cells that had been counted.
+        (GIVEN_RECORD.to_owned(), given.0.clone().into_os_string()),
     ];
     let _ = std::fs::remove_file(record.with_extension("log"));
     let child = Command::new(&python)
@@ -3079,7 +3102,9 @@ mod tests {
         );
         assert_eq!(
             accelerator_left(vulkan, 4.0),
-            Some(Accelerator::Dedicated((2048.0 + 8192.0) / 1024.0 - 4.0))
+            Some(Accelerator::Dedicated(
+                (2048.0 + 8192.0) / 1024.0 - 4.0 - ACCELERATOR_HEADROOM_GIB
+            ))
         );
         assert_eq!(
             accelerator_left(vulkan, 30.0),

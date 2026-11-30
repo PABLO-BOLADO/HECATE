@@ -6488,3 +6488,89 @@ off. Added for the order, on the run with the relay off:
 2. **What was learnt: 29 of 36 or more again**, and reasoning no more than two tasks under
    the best cell of this machine. The change must not undo what the arm gained.
 3. **Text at 1.2 generations a task or fewer.** Over it, said with the figure, as here.
+
+### 23.82 The run of 23.80: the relay was never taken and the tasks that need two cells were answered by nobody; what the run showed besides, and what is asked again, written before
+
+**The run** (`examples/tissue-runs/run-23-80-two-abilities-relay-on.json`; the binary of
+commit `054ac03`, bank 42, `--tissue choose --tissue-first one --tissue-relay on`, 798 tasks,
+105 minutes). **The driver of the larger card logged a fault four times** in its last hour
+(11:45, 12:14, 12:34, 12:37), the card at 15.8 of 16.3 GiB: the chain stopped there as it is
+written to, and the twin with the relay off was not asked. Only 36 of the facts the cells
+were taught are whole numbers, so the tasks came out as 114 with a picture and 36 with a
+learnt fact, not 100 and 50.
+
+| kind | tasks | the tissue | best cell alone | some cell | generations a task | relay taken |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| two abilities, a picture | 114 | **0** | 0 | 0 | 1.00 | **0** |
+| two abilities, a learnt fact | 36 | **0** | 0 | 0 | 8.22 | **0** |
+| their controls, told in words | 150 | 121 | 150 | 150 | 2.03 | |
+| reasoning | 140 | 136 | 137 | | 1.01 | |
+| code | 20 | 20 | 20 | | 1.00 | |
+| what was learnt | 36 | 31 | 34 | | 2.14 | |
+| pictures, shapes, vectors | 302 | 84, 100, 100 | 84, 100, 100 | | 1.00 | |
+
+1. **The predictions of 23.80 on the tasks of two abilities: fail, all.** No cell alone is
+   right on one of the 150, which is what they were made for, and the controls say they
+   measure the joining (the best cell is right on 150 of 150 told in words). **The tissue
+   is right on none either: the relay was not taken once.** The rule asked for a record of
+   each cell on the kind of work the question is told to be by its words; the tissue had
+   been taught eighty questions and not ten of them fell in that kind, so no cell had a
+   record there and nothing was handed on. The picture went whole to the cell that reads
+   pictures, which answered a number. What was built to show the interstice did not run.
+2. **The predictions of 23.81 for the order: hold, in a run with hardware faults and
+   without its twin.** Code 20 of 20 where the best cell has 20 (it was 6 of 20 with the
+   specialist first); what was learnt 31 of 36; reasoning one task under the best cell;
+   1.01 generations a task of text. Read with the faults in mind.
+3. **Found in the controls, and it is point 10 again.** On 110 of the 150 the question was
+   taken for one of sums and put first, and only, to the specialist of sums, which the
+   node had checked **once**: it was wrong on 29 that the cell right on 79 of 80 checked
+   answers has right. 23.81 left a specialist nobody checked standing first; a specialist
+   is not examined outside its niche, and few questions are told to be of its niche by
+   their words, so it stays unchecked and first.
+4. **The cards.** The cells served through another runtime are not counted by the node and
+   one headroom was kept for the two cards together: the larger ended at 15.8 of 16.3 GiB.
+
+**What was changed.**
+
+- The relay reads a cell's record on the kind of work or, where too little of that kind
+  was checked, its record on everything. The question must still be told to be of a kind
+  of work: a question that only asks what is in a picture is not handed on.
+- A specialist nobody checked stands at the middle of the scale, as any unchecked cell,
+  and does not go before a cell checked and found clearly better than that.
+- With one cell first, a question is not left to a cell checked and found more often wrong
+  than right on that kind: it goes to the cells it needs, as before (decided by four,
+  below).
+- A cell of this network goes before one beyond it, a service somewhere else, unless what
+  was checked says the far one is clearly better (decided by four). A cell says of itself
+  that it is beyond; none is named.
+- **Each card keeps its headroom**, and a model served through another runtime goes back to
+  the processor if it leaves its card under a gigabyte, and tells the node what it took.
+
+**Decided by four** (as in 23.78 and 23.80), the four alike on the first two.
+
+| | the question | decided |
+| --- | --- | --- |
+| 1 | a question one cell can answer whole | one cell, and a second only where the records say so. Asking one cell there is point 12; it is a router only if nothing else ever happens, and what tells the two apart is the tasks of two abilities |
+| 2 | the cell beyond the network asked first on 131 of 160 | a cell of this network first unless the far one is clearly better by record |
+| 3 | the default | unchanged until a run on a bank not seen passes; then one cell first with the relay, **put to the holder** |
+| 4 | what is built next | the count of memory by card (four of four); then adding and removing a cell while the tissue runs and the bank of actions (two and two on their order); experts exchanged between mixtures last |
+
+**Written before it is asked.** These rules were changed after bank 42 and its tasks of
+two abilities were seen, so that run says nothing of them. Asked again with **bank 43** and
+**a seed not used** (20270501) for every made task, the binary of the commit that carries
+this section, the same options, relay on and then off:
+
+1. **The tasks of two abilities, each kind by itself** (about 114 with a picture and 36
+   with a learnt fact): the tissue right on **eight tenths or more**, above the best cell
+   alone and above the relay off by a paired sign test under 0.05, at **2.0 generations a
+   task or fewer**. Any missed, it fails and it is said which. The relay taken on fewer
+   than nine tenths of them is a failure of the rule and is said as that.
+2. **The controls: the tissue no more than five tasks under the best cell** of the 150.
+   Under by more, a cell still stands first against what is known.
+3. **The kinds of 23.76: none more than two tasks under the relay off**, and with the relay
+   off code at eight tenths or more of the best cell, what was learnt 29 of 36 or more,
+   text at 1.2 generations a task or fewer.
+4. **The cards: each ends the run with a gigabyte or more free, and no fault of a driver
+   is logged.** One fault, and the count by card has not done what it is for.
+5. **Reported:** how often the holder's reading held the right figure; how often the cell
+   beyond the network was asked first, against 131 of 160.

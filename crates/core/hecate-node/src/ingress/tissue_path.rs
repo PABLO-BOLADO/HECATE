@@ -323,6 +323,12 @@ struct Known {
 /// the other. Both figures are shares of checked answers that were right.
 const RELAY_MARGIN: f32 = 0.25;
 
+/// The share of its checked answers a cell has to have had right, on the kind of question
+/// asked, for a question put first to one cell (`--tissue-first one`) to be left to it: under
+/// it the cell is more often wrong than right, and no cell being better placed, the question
+/// is not one a single cell was shown able to answer.
+const ALONE_FLOOR: f32 = 0.5;
+
 /// Whether a question that is answered whole already carries what its holder gave.
 #[derive(Clone, Copy)]
 enum HandedOn<'a> {
@@ -2189,6 +2195,55 @@ impl IngressState {
         }
     }
 
+    /// Puts a cell of this network before one beyond it ([`tissue::BEYOND`]) at the head of
+    /// those asked, unless what was checked says the far one is clearly better.
+    ///
+    /// # Why it exists
+    ///
+    /// With each question put first to one cell, the cell asked was a service somewhere else
+    /// on 131 of 160 questions of text: it had the best record. Where its record is clearly
+    /// the better one that is what point 11 asks, the best of every cell. Where a cell of this
+    /// network was checked and found as good, or nothing was checked of the far one, asking
+    /// far costs a network that is not the tissue's and gains nothing (points 7 and 11: the
+    /// fastest decision). No cell is named: a cell says of itself that it is beyond.
+    fn near_before_far(
+        &self,
+        cells: &[Cell],
+        mut recruitment: tissue::Recruitment,
+    ) -> tissue::Recruitment {
+        let far = |index: usize| {
+            cells.get(index).is_some_and(|cell| {
+                self.reads(&cell.node, cell.is_local)
+                    .iter()
+                    .any(|kind| kind == tissue::BEYOND)
+            })
+        };
+        let Some(&first) = recruitment.proposers.first() else {
+            return recruitment;
+        };
+        if !far(first) {
+            return recruitment;
+        }
+        let of_first = cells.get(first).and_then(|cell| cell.competence);
+        let as_good = |index: usize| {
+            let checked = cells.get(index).and_then(|cell| cell.competence);
+            match (of_first, checked) {
+                (None, _) => true,
+                (Some(theirs), Some(own)) => theirs <= own + tissue::CLEARLY_BETTER,
+                (Some(_), None) => false,
+            }
+        };
+        if let Some(position) = recruitment
+            .proposers
+            .iter()
+            .position(|index| !far(*index) && as_good(*index))
+        {
+            let near = recruitment.proposers.remove(position);
+            recruitment.proposers.insert(0, near);
+        }
+        recruitment
+    }
+
     /// The role declared by or for each known peer.
     #[must_use]
     pub fn peer_roles(&self) -> std::collections::BTreeMap<String, String> {
@@ -3190,14 +3245,14 @@ impl IngressState {
                 cell.role.niche() == niche.as_deref()
             }
         };
+        // What was checked of a cell on this kind of work, or, where too little of that
+        // kind was ever checked, on everything. Asked with only the record of the kind, the
+        // relay was never taken on 150 tasks made for it: the tissue had been taught eighty
+        // questions and not ten of them were of the kind the tasks were told to be by their
+        // words, so no cell had a record there (report, 23.82).
         let record = |cell: &Cell| {
             self.tissue_ledger
-                .measured_in(&cell.node, &cell.model, &kind)
-                .then(|| {
-                    self.tissue_ledger
-                        .competence(&cell.node, &cell.model, Some(&kind))
-                })
-                .flatten()
+                .competence(&cell.node, &cell.model, Some(&kind))
         };
         // The holder that would be asked: the first the tissue would have put the question
         // to, among those something is known of. It is **its** record that is compared, not
@@ -3385,6 +3440,7 @@ impl IngressState {
         let recruitment = tissue::recruit(&cells, niche.as_deref(), &policy);
         // A cell that has failed several times in a row is not asked first again.
         let recruitment = self.tissue_ledger.set_aside_the_fallen(&cells, recruitment);
+        let recruitment = self.near_before_far(&cells, recruitment);
         // A conversation goes back to the same cell of a family of equal cells.
         let recruitment = match request.session.as_deref() {
             Some(conversation) => tissue::keep_the_conversation(&cells, recruitment, conversation),
@@ -3420,10 +3476,20 @@ impl IngressState {
         // One cell first (`--tissue-first one`): the question needs one answer, and the cells
         // that could also give it are asked only if the one that was asked doubts. The
         // proposers stand in order, the best placed first.
+        // Unless what was checked says that cell is more often wrong than right on this kind
+        // of question: one cell is enough where a cell was shown able, and where the best
+        // placed was shown not to be, the question goes to the cells it needs as before.
+        let first_shown_weak = recruitment
+            .proposers
+            .first()
+            .and_then(|index| cells.get(*index))
+            .and_then(|cell| cell.competence)
+            .is_some_and(|checked| checked < ALONE_FLOOR);
         let one_first = !under_load
             && self.tissue_first_one
             && request.referencia.is_none()
-            && recruitment.proposers.len() > 1;
+            && recruitment.proposers.len() > 1
+            && !first_shown_weak;
         let spread = under_load || one_first;
         // The cells that are held: the ones the task did not need, and, when the request is put
         // to one, the other proposers. Asked after all if the cell that answered doubts.

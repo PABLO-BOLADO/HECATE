@@ -132,6 +132,11 @@ pub const TEXT: &str = "text";
 /// The kind of input a vision cell reads besides text.
 pub const VISION: &str = "vision";
 
+/// What a cell says of itself when its model is not on the tissue's network: it is asked
+/// through a service somewhere else. It travels with what the cell reads, and no task
+/// carries it: it changes who is asked first, not who can answer.
+pub const BEYOND: &str = "beyond";
+
 /// A kind of answer that is not text: the mask of a segmentation.
 pub const MASK: &str = "mask";
 
@@ -405,9 +410,9 @@ fn standing(cell: &Cell, niche: Option<&str>) -> (u8, i32, u8, String) {
     )
 }
 
-/// Where a cell stands among the others: [`standing`], but a specialist that was checked and
-/// found clearly poorer than another cell that can take the task ([`CLEARLY_BETTER`]) does not
-/// go before it for being a specialist.
+/// Where a cell stands among the others: [`standing`], but a specialist does not go before a
+/// cell that can take the task and was checked and found clearly better ([`CLEARLY_BETTER`])
+/// than what is known of the specialist.
 ///
 /// Its role put a specialist first whatever was known of it. Asked through twelve cells with
 /// each question put first to one cell, a specialist of code that had been right on 3 of 11
@@ -418,14 +423,18 @@ fn standing(cell: &Cell, niche: Option<&str>) -> (u8, i32, u8, String) {
 fn standing_among(cells: &[Cell], index: usize, niche: Option<&str>) -> (u8, i32, u8, String) {
     let cell = &cells[index];
     let mut key = standing(cell, niche);
-    let shown_poorer = cell.competence.is_some_and(|own| {
-        cells.iter().enumerate().any(|(other, rival)| {
-            other != index
-                && rival.unable.is_none()
-                && rival
-                    .competence
-                    .is_some_and(|theirs| theirs > own + CLEARLY_BETTER)
-        })
+    // A specialist nobody checked stands where any unchecked cell does, at the middle of
+    // the scale: its role is a claim, and it does not go before a cell that was checked and
+    // found clearly better than that. Left first on its role alone, a specialist of sums
+    // checked once was given 110 of 150 questions and was wrong on 29 that a cell right on
+    // 79 of 80 checked answers had right (report, 23.82).
+    let own = cell.competence.unwrap_or(0.5);
+    let shown_poorer = cells.iter().enumerate().any(|(other, rival)| {
+        other != index
+            && rival.unable.is_none()
+            && rival
+                .competence
+                .is_some_and(|theirs| theirs > own + CLEARLY_BETTER)
     });
     if shown_poorer {
         key.0 = 1;
@@ -2647,7 +2656,12 @@ mod tests {
             cell("strong", CellRole::Multipotential, Some(0.9)),
         ];
         let proposals = [proposal(0, "a"), proposal(1, "b"), proposal(2, "c")];
-        assert_eq!(synthesizer(&cells, &proposals, Some("code")), Some(1));
+        // A specialist nobody checked does not go before a cell checked and found good.
+        assert_eq!(synthesizer(&cells, &proposals, Some("code")), Some(2));
+        assert_eq!(
+            synthesizer(&cells[..2], &proposals[..2], Some("code")),
+            Some(1)
+        );
         assert_eq!(synthesizer(&cells, &proposals, None), Some(2));
         let silent = [proposal(0, "a"), proposal(2, "  ")];
         assert_eq!(synthesizer(&cells, &silent, None), Some(0));
@@ -3076,16 +3090,21 @@ mod tests {
             Some(&1),
             "FIRST BY ITS ROLE: a specialist found poor stood before a better cell: {recruited:?}"
         );
-        // One nobody checked still stands first: its role is all that is known of it.
-        let unchecked = [
-            Cell {
-                competence: None,
-                ..with("coder", code(), 0.0, false)
-            },
-            with("general", CellRole::Multipotential, 0.8, false),
-        ];
-        let recruited = recruit(&unchecked, Some("code"), &RecruitPolicy::default());
+        // One nobody checked stands first while no cell was checked and found good: its
+        // role is all that is known. It does not stand before one that was.
+        let unchecked = |general: f32| {
+            [
+                Cell {
+                    competence: None,
+                    ..with("coder", code(), 0.0, false)
+                },
+                with("general", CellRole::Multipotential, general, false),
+            ]
+        };
+        let recruited = recruit(&unchecked(0.55), Some("code"), &RecruitPolicy::default());
         assert_eq!(recruited.proposers.first(), Some(&0), "{recruited:?}");
+        let recruited = recruit(&unchecked(0.8), Some("code"), &RecruitPolicy::default());
+        assert_eq!(recruited.proposers.first(), Some(&1), "{recruited:?}");
         // One as good as the others, or better, still answers alone.
         let cells = [
             with("coder", code(), 0.75, true),

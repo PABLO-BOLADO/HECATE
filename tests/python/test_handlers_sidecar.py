@@ -304,6 +304,9 @@ class _Cuda:
     def mem_get_info(self, indice: int) -> tuple[int, int]:
         return self._libres[indice], 2 * self._libres[indice]
 
+    def memory_reserved(self, indice: int) -> int:
+        return self._libres[indice] // 2
+
 
 class _Mps:
     def __init__(self, *, hay: bool) -> None:
@@ -353,7 +356,8 @@ def test_a_model_the_accelerator_has_no_room_for_stays_on_the_processor(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv(modelos.DISPOSITIVO, raising=False)
-    torch = _Torch([4_000])
+    monkeypatch.delenv(modelos.REGISTRO, raising=False)
+    torch = _Torch([4 << 30])
     torch.cuda.empty_cache = lambda: None
     fits, does_not = _Model(fits=True), _Model(fits=False)
     assert modelos.coloca(fits, torch) == "cuda:0"
@@ -361,3 +365,21 @@ def test_a_model_the_accelerator_has_no_room_for_stays_on_the_processor(
     assert modelos.coloca(does_not, torch) == "cpu"
     assert does_not.where == "cpu"
     assert modelos.coloca(_Model(fits=True), _Torch([])) == "cpu"
+
+
+def test_a_model_leaves_room_on_its_card_and_tells_the_node_what_it_took(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv(modelos.DISPOSITIVO, raising=False)
+    # It fits, and the card is left with under a gigabyte: it goes back to the processor.
+    tight = _Torch([(1 << 30) // 2])
+    tight.cuda.empty_cache = lambda: None
+    model = _Model(fits=True)
+    assert modelos.coloca(model, tight) == "cpu"
+    assert model.where == "cpu"
+    # With room left it stays, and what the process holds there is written for the node.
+    record = tmp_path / "given.gib"
+    monkeypatch.setenv(modelos.REGISTRO, str(record))
+    roomy = _Torch([2 << 30, 6 << 30])
+    assert modelos.coloca(_Model(fits=True), roomy) == "cuda:1"
+    assert record.read_text("utf-8") == "4.000"
