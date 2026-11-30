@@ -329,6 +329,11 @@ const RELAY_MARGIN: f32 = 0.25;
 /// is not one a single cell was shown able to answer.
 const ALONE_FLOOR: f32 = 0.5;
 
+/// The key a cell's checked answers to questions asked in words alone are kept under: no
+/// picture and no kind of answer but text. It is what the relay compares where the kind of
+/// work was checked too little.
+const IN_WORDS: &str = "input:words";
+
 /// Whether a question that is answered whole already carries what its holder gave.
 #[derive(Clone, Copy)]
 enum HandedOn<'a> {
@@ -2224,15 +2229,15 @@ impl IngressState {
         if !far(first) {
             return recruitment;
         }
-        let of_first = cells.get(first).and_then(|cell| cell.competence);
-        let as_good = |index: usize| {
-            let checked = cells.get(index).and_then(|cell| cell.competence);
-            match (of_first, checked) {
-                (None, _) => true,
-                (Some(theirs), Some(own)) => theirs <= own + tissue::CLEARLY_BETTER,
-                (Some(_), None) => false,
-            }
+        // A cell nobody checked stands at the middle of the scale, here as in the order.
+        let known = |index: usize| {
+            cells
+                .get(index)
+                .and_then(|cell| cell.competence)
+                .unwrap_or(0.5)
         };
+        let of_first = known(first);
+        let as_good = |index: usize| of_first <= known(index) + tissue::CLEARLY_BETTER;
         if let Some(position) = recruitment
             .proposers
             .iter()
@@ -3250,9 +3255,21 @@ impl IngressState {
         // relay was never taken on 150 tasks made for it: the tissue had been taught eighty
         // questions and not ten of them were of the kind the tasks were told to be by their
         // words, so no cell had a record there (report, 23.82).
+        //
+        // "Everything" is everything asked in words alone ([`IN_WORDS`]): what goes on from
+        // the holder is a question in words, and a cell that reads pictures has answers to
+        // pictures in its whole record, right ones, that say nothing of how it works a sum.
         let record = |cell: &Cell| {
-            self.tissue_ledger
-                .competence(&cell.node, &cell.model, Some(&kind))
+            let of = |key: &str| {
+                self.tissue_ledger
+                    .measured_in(&cell.node, &cell.model, key)
+                    .then(|| {
+                        self.tissue_ledger
+                            .competence(&cell.node, &cell.model, Some(key))
+                    })
+                    .flatten()
+            };
+            of(&kind).or_else(|| of(IN_WORDS))
         };
         // The holder that would be asked: the first the tissue would have put the question
         // to, among those something is known of. It is **its** record that is compared, not
@@ -3824,6 +3841,15 @@ impl IngressState {
                             &cell.node,
                             &cell.model,
                             kind,
+                            was_right,
+                        );
+                    }
+                    // And apart, what was asked in words alone, whatever its kind.
+                    if request.images.is_empty() && request.wants.is_none() {
+                        self.tissue_ledger.record_checked_in(
+                            &cell.node,
+                            &cell.model,
+                            IN_WORDS,
                             was_right,
                         );
                     }

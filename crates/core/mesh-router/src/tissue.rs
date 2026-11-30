@@ -432,6 +432,8 @@ fn standing_among(cells: &[Cell], index: usize, niche: Option<&str>) -> (u8, i32
     let shown_poorer = cells.iter().enumerate().any(|(other, rival)| {
         other != index
             && rival.unable.is_none()
+            // The specialist of another niche is no rival here, however good at its own.
+            && rival.role.niche().is_none_or(|theirs| Some(theirs) == niche)
             && rival
                 .competence
                 .is_some_and(|theirs| theirs > own + CLEARLY_BETTER)

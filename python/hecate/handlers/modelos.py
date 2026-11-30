@@ -156,7 +156,10 @@ def _anota_lo_tomado(torch: Any) -> None:
         tomado = sum(
             torch.cuda.memory_reserved(indice) for indice in range(torch.cuda.device_count())
         )
-        Path(registro).write_text(f"{tomado / _GIB:.3f}", encoding="utf-8")
+        # Written beside and moved into place: the node never reads half a figure.
+        provisional = Path(registro + ".part")
+        provisional.write_text(f"{tomado / _GIB:.3f}", encoding="utf-8")
+        provisional.replace(registro)
     except Exception:  # noqa: BLE001, S110 - a count that cannot be written stops no cell
         pass
 
