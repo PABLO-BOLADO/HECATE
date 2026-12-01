@@ -45,6 +45,13 @@ changed for it in this entry.
 
 ### Changed
 
+- **A model that lives on the card is no longer kept in the memory of the machine as well.**
+  A cell whose model is placed on an accelerator with memory of its own tells its engine not
+  to map the file; the name of the option is read in what the engine says of itself, and an
+  engine that knows none is told nothing. Measured on one engine and one model of 2.4 GB:
+  2 800 MB of the machine's memory kept before, 625 MB after, the same tokens a second. On a
+  machine of 32 GB a pool of eleven cells went from 14 GB free to 1 GB at its fifth cell
+  (report, 23.87). A model on the processor stays mapped.
 - **What was checked of a cell is kept by what the question carries, and a cell that has
   just joined waits.** A cell's place for a question was read from its record in the niche
   or, failing that, from its record over everything: a cell that reads pictures, examined

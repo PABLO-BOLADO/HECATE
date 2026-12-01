@@ -7016,3 +7016,88 @@ that carries this section. The seven of 23.83 as they were written, and with the
 If the three pictures are lost again, it fails and it is said. The run says nothing of
 code, of reasoning or of the tasks of two abilities: those are asked when the changes that
 touch them are in.
+
+### 23.87 The run of 23.86 not yet asked: the machine holds half the memory and the pool did not fit; what an engine keeps of it, measured and mended; a figure given wrong to the four, corrected, and what they decided again
+
+**Not run, and why.** The run of 23.86 was to follow the push of its commit. The chain was
+cut after the push, and since 2026-12-01 the machine holds 32 GB of memory where it held 64
+(two modules of 16, as it was sold). Started again with a watch on the free memory that
+stops every cell under 3 GB, the pool went from 14 GB free to 1 GB while its fifth cell was
+loading, forty-three seconds in, and the watch stopped it. Nothing was asked; bank 46 and
+its seed are untouched. The rule of the earlier runs, "not under 24 GB free", cannot be met
+on this machine any more and is replaced by that watch, whose lowest reading is kept with
+every run from here on.
+
+**What took the memory, measured.** One engine, one model of 2.4 GB with every layer on the
+card, one answer of 111 tokens, each way once after the other:
+
+| the file of the model | memory of the machine kept by the engine | free memory taken | tokens a second |
+| --- | ---: | ---: | ---: |
+| mapped (as it was) | 2 800 MB | 2 676 and 3 048 MB | 105.8 and 106.3 |
+| read, not mapped | 625 MB | 705 MB | 105.7 |
+| read past the cache of the system | 625 MB | 957 MB | 106.9 |
+
+A model that lives on the card was also counted, whole, in the memory of the machine. With
+64 GB nobody saw it; it is against point 2 whatever the machine holds.
+
+**What was changed.** A cell whose model is placed on an accelerator with memory of its own
+tells its engine not to map the file. The option has had two names; which one the engine
+knows is read in what the engine says of its own options, and an engine that knows neither
+is told nothing. A model on the processor stays mapped. Nothing that orders or asks cells
+is touched. One engine and one model were measured, on one machine; that eleven cells now
+fit in what is free is not shown until the run below has been asked, and its lowest free
+memory is reported with it.
+
+Read by outside models before it was committed, each apart (two answered, the third sent
+nothing). Taken from both: the option is recognised only where the engine lists it as an
+option, with the value that is passed, and not wherever its name is written; an engine
+that does not end when asked for its options is stopped after ten seconds, and one that is
+stopped or ends badly has said nothing. Said by both and already so: a model is placed on
+the card only when it fits in what is free of it, so no layer is left on the processor
+unmapped. Said by both and true, not measured: what the engine holds **while** it loads.
+
+**A figure given wrong, and corrected.** After 23.85 the four were asked what happens when
+the first cell doubts once the record alone orders (the second decision of 23.86 no longer
+decides anything then: the first cell is the better record). The figures put to them said
+that on questions about private facts "asking the others recovered 5 and 7 answers when the
+first doubted". That was wrong, and it was the first voice's reading: those answers came
+from the first cell **saying it did not know** and the next one being asked, which is
+another path and is not in question. Four of four had chosen, on those figures, to ask the
+specialists and the cells near the first by record. The cases where the first cell doubted
+and every cell was asked, read again from the two runs:
+
+| run | kind | cases | the first cell alone right | every cell asked, most heads | the far cell alone right | generations |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 23.84 | reasoning | 4 | 2 | 3 | 4 | 28 |
+| 23.84 | code | 5 | 5 | 5 | 5 | 40 |
+| 23.84 | private facts | 5 | 2 | 2 | 0 | 41 |
+| 23.85 | code | 7 | 1 | 4 | 7 | 56 |
+| 23.85 | private facts | 5 | 4 | 2 | 0 | 38 |
+
+Twenty-six of 692 questions in words; 14 right by the first alone, 16 by asking everyone,
+for 203 generations. In reasoning and code the first cell was not the best record (the rule
+withdrawn in 23.86 put a nearer one first); the far cell gives no confidence, so it never
+doubts, and it was right on all sixteen. On private facts the first cell was already the
+best record, and asking everyone gained none and lost two.
+
+**Decided again by four**, with the correction in front of them and the first position
+written before theirs were read:
+
+- **When the first cell doubts, its answer is returned, marked as doubted, and nobody else
+  is asked.** Three of four. One outside model would build the weighing now, with the first
+  cell weighed by how often it is right when it doubts.
+- A cell that says it does not know, or fails, is followed by the next by record, as now.
+- Nothing more is built for doubt until a bank never asked shows answers to recover: counted
+  from the arms where every cell answers alone, a doubted answer that was wrong while a cell
+  with a record for that kind of question was right, less the reverse. The three numbers
+  that would reopen it, as each wrote them: at least 5, at least 10, and at least 5 in 100
+  doubted. Under the smallest it stays closed.
+
+This replaces the second decision of 23.86. It is applied after the third (the order by
+record alone), as the order of 23.86 says, and measured apart.
+
+**What is asked, unchanged.** The run of 23.86 as it is written there, its eight points,
+bank 46 and seed 20270603, with the binary of the commit that carries this section: the
+change of 23.86 and the one above, which touches no order. Besides the eight, and judged
+apart: **the free memory of the machine never under 3 GB** from the first cell started to
+the last question. Under it the watch stops the run, and that is the result.

@@ -116,6 +116,9 @@ def how(reply: dict[str, Any]) -> dict[str, Any]:
             [cell.get("model"), cell.get("group")] for cell in tissue.get("proposers") or []
         ],
         "generations": tissue.get("generations"),
+        # Whether the cell asked alone doubted what it wrote: what could be recovered by asking
+        # another is counted from these, against what each cell answers alone (report 23.87).
+        "doubted": tissue.get("doubted"),
         # What one cell held and handed to the others, where the tissue did that.
         "relay": tissue.get("relay"),
         # The node of each cell that proposed, in the same order: two machines can serve one

@@ -514,6 +514,101 @@ pub fn off_the_accelerator(
     arguments
 }
 
+/// What an engine whose model lives on an accelerator with memory of its own is told, so that
+/// the machine's memory does not keep the file of the model as well.
+///
+/// # Why it exists
+///
+/// The vision's point 2: a cell leaves headroom to whoever uses the machine. An engine maps
+/// the file of its model into memory to read it; with every layer on the accelerator nothing
+/// reads those pages again, and they stay counted to the engine. Measured on this machine
+/// (2026-12-01, a model of 2.4 GB, every layer on the card, 106 tokens a second either way):
+/// the engine kept 2 800 MB of the machine's memory with the file mapped and 625 MB with it
+/// read. Eleven cells started one after the other took the machine from 14 GB free to 1 GB
+/// at the fifth.
+///
+/// The option has had two names. Which one the engine knows is read in what the engine says
+/// of itself (`help`, the text of its `--help`); an engine that knows neither is told nothing
+/// and serves as before. A model on the processor is left mapped: there the pages are the
+/// model, and mapped they are shared with the cache of the system. A model is placed on such
+/// an accelerator only when it fits in what is free of it ([`choose_model_and_slots`]), so
+/// "on the accelerator" here is every layer.
+#[must_use]
+pub fn not_kept_twice(placement: Placement, accelerator: Accelerator, help: &str) -> Vec<String> {
+    if placement != Placement::Gpu || !matches!(accelerator, Accelerator::Dedicated(_)) {
+        return Vec::new();
+    }
+    if lists_option(help, "--load-mode") && help.contains("- none:") {
+        vec!["--load-mode".to_owned(), "none".to_owned()]
+    } else if lists_option(help, "--no-mmap") {
+        vec!["--no-mmap".to_owned()]
+    } else {
+        Vec::new()
+    }
+}
+
+/// Whether `help` lists `option` among its options: on a line that begins with a dash, as a
+/// word of its own. A mention in the description of another option is not a listing.
+fn lists_option(help: &str, option: &str) -> bool {
+    help.lines().any(|line| {
+        line.trim_start().starts_with('-')
+            && line
+                .split(|c: char| c.is_whitespace() || c == ',')
+                .any(|word| word == option)
+    })
+}
+
+/// How long an engine is given to say what its options are.
+const ENGINE_HELP_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// What the engine says of its own options (`--help`), or nothing if it cannot be asked.
+///
+/// Written to a file and not read from a pipe: the text is longer than a pipe holds, and an
+/// engine nobody reads from would wait for ever. An engine that has not ended in
+/// [`ENGINE_HELP_TIMEOUT`] —one that takes `--help` for something else and starts to serve—
+/// is stopped, and one that is stopped or ends badly has said nothing: what it wrote may be
+/// an error that names an option, not a list of the options it takes.
+fn engine_help(binary: &Path) -> String {
+    let said = std::env::temp_dir().join(format!("hecate-engine-help-{}.txt", std::process::id()));
+    let Ok(output) = std::fs::File::create(&said) else {
+        return String::new();
+    };
+    let Ok(errors) = output.try_clone() else {
+        return String::new();
+    };
+    let text = Command::new(binary)
+        .arg("--help")
+        .stdin(Stdio::null())
+        .stdout(output)
+        .stderr(errors)
+        .spawn()
+        .map(|mut child| {
+            let started = Instant::now();
+            let ended_well = loop {
+                match child.try_wait() {
+                    Ok(Some(status)) => break status.success(),
+                    Ok(None) if started.elapsed() <= ENGINE_HELP_TIMEOUT => {
+                        std::thread::sleep(Duration::from_millis(50));
+                    }
+                    _ => {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                        break false;
+                    }
+                }
+            };
+            if !ended_well {
+                return String::new();
+            }
+            std::fs::read(&said)
+                .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                .unwrap_or_default()
+        })
+        .unwrap_or_default();
+    let _ = std::fs::remove_file(&said);
+    text
+}
+
 /// What the engine is told to carry an adapter: what this cell, or the tissue, learnt.
 ///
 /// The vision's point 13. An adapter is a small file of low-rank changes to the model's weights
@@ -2544,6 +2639,14 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         accelerator,
         projector.is_some(),
     ));
+    // Asked only when it can matter: the engine is run once more to read its options.
+    if placement == Placement::Gpu && matches!(accelerator, Accelerator::Dedicated(_)) {
+        engine_base.extend(not_kept_twice(
+            placement,
+            accelerator,
+            &engine_help(&binary),
+        ));
+    }
     engine_base.extend(
         draft
             .as_deref()
@@ -3110,6 +3213,51 @@ mod tests {
         assert_eq!(said(&one, "-c"), Some(CONTEXT_TOKENS.to_string()));
         let processor = engine_arguments(Path::new("/m/a.gguf"), 9001, Placement::Cpu, None);
         assert!(processor.windows(2).any(|pair| pair == ["-ngl", "0"]));
+    }
+
+    /// A model on a card with memory of its own is not kept in the machine's memory as well,
+    /// said in the words the engine knows; anywhere else, and to an engine that knows neither
+    /// word, nothing is said.
+    #[test]
+    fn a_model_on_the_card_is_not_kept_in_the_memory_of_the_machine_too() {
+        let card = Accelerator::Dedicated(8.0);
+        let new = "-lm,   --load-mode MODE   model loading mode (default: auto)
+   - none: no special loading mode
+";
+        let old = "   --no-mmap   do not memory-map model";
+        // Named in the description of another option, or without the value that is passed.
+        let nothing: Vec<String> = Vec::new();
+        let mentioned = "--mlock   keep the model in memory (see also --no-mmap)";
+        assert_eq!(not_kept_twice(Placement::Gpu, card, mentioned), nothing);
+        let other_values = "-lm, --load-mode MODE   one of mmap, mlock";
+        assert_eq!(not_kept_twice(Placement::Gpu, card, other_values), nothing);
+        assert_eq!(
+            not_kept_twice(Placement::Gpu, card, new),
+            ["--load-mode", "none"]
+        );
+        assert_eq!(not_kept_twice(Placement::Gpu, card, old), ["--no-mmap"]);
+        assert_eq!(not_kept_twice(Placement::Gpu, card, "usage:"), nothing);
+        assert_eq!(not_kept_twice(Placement::Gpu, card, ""), nothing);
+        // On the processor the mapped pages are the model.
+        assert_eq!(not_kept_twice(Placement::Cpu, card, new), nothing);
+        // A card that shares the machine's memory holds the model in that memory anyway.
+        assert_eq!(
+            not_kept_twice(Placement::Gpu, Accelerator::Shared, new),
+            nothing
+        );
+        assert_eq!(
+            not_kept_twice(Placement::Gpu, Accelerator::None, new),
+            nothing
+        );
+    }
+
+    /// What a program says of its options is read whole, and a program that is not there says
+    /// nothing. The program asked is this one: every test binary answers `--help`.
+    #[test]
+    fn what_a_program_says_of_its_options_is_read() {
+        let this = std::env::current_exe().expect("a test knows what it is");
+        assert!(engine_help(&this).contains("--test-threads"));
+        assert_eq!(engine_help(Path::new("/no/such/engine")), "");
     }
 
     #[test]
