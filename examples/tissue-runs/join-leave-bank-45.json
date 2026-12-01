@@ -1,0 +1,8355 @@
+{
+ "_generated_by": "python scripts/measure-join-leave.py",
+ "bank": "bank-verifiable-test-45.json",
+ "seed": 20270602,
+ "added_cell": "smolvlm",
+ "removed_cell": "coder",
+ "tasks": 48,
+ "seconds": 394.8,
+ "criterion": {
+  "requests_failed": 0,
+  "right_before_and_wrong_after_the_addition": 0,
+  "tasks_under_after_the_removal": 1,
+  "generations_against_before": 1.2,
+  "added_cell_asked_within_s": 10.0,
+  "removed_cell_not_asked_after_s": 15.0,
+  "local_probes_unanswered": 0
+ },
+ "phases": {
+  "before": {
+   "by_kind": {
+    "reasoning": {
+     "right": 8,
+     "of": 8
+    },
+    "code": {
+     "right": 7,
+     "of": 8
+    },
+    "learnt": {
+     "right": 7,
+     "of": 8
+    },
+    "picture": {
+     "right": 8,
+     "of": 8
+    },
+    "mask": {
+     "right": 8,
+     "of": 8
+    },
+    "vector": {
+     "right": 8,
+     "of": 8
+    }
+   },
+   "right": 46,
+   "of": 48,
+   "failed": 0,
+   "generations_a_task": 1.792
+  },
+  "while_joining": {
+   "by_kind": {
+    "reasoning": {
+     "right": 1,
+     "of": 1
+    },
+    "code": {
+     "right": 1,
+     "of": 1
+    },
+    "learnt": {
+     "right": 1,
+     "of": 1
+    },
+    "picture": {
+     "right": 0,
+     "of": 1
+    },
+    "mask": {
+     "right": 1,
+     "of": 1
+    },
+    "vector": {
+     "right": 1,
+     "of": 1
+    }
+   },
+   "right": 5,
+   "of": 6,
+   "failed": 0,
+   "generations_a_task": 2.333
+  },
+  "added": {
+   "by_kind": {
+    "reasoning": {
+     "right": 8,
+     "of": 8
+    },
+    "code": {
+     "right": 8,
+     "of": 8
+    },
+    "learnt": {
+     "right": 7,
+     "of": 8
+    },
+    "picture": {
+     "right": 5,
+     "of": 8
+    },
+    "mask": {
+     "right": 8,
+     "of": 8
+    },
+    "vector": {
+     "right": 8,
+     "of": 8
+    }
+   },
+   "right": 44,
+   "of": 48,
+   "failed": 0,
+   "generations_a_task": 1.896
+  },
+  "while_going": {
+   "by_kind": {
+    "reasoning": {
+     "right": 1,
+     "of": 1
+    },
+    "code": {
+     "right": 1,
+     "of": 1
+    },
+    "learnt": {
+     "right": 1,
+     "of": 1
+    },
+    "picture": {
+     "right": 0,
+     "of": 1
+    },
+    "mask": {
+     "right": 1,
+     "of": 1
+    },
+    "vector": {
+     "right": 1,
+     "of": 1
+    }
+   },
+   "right": 5,
+   "of": 6,
+   "failed": 0,
+   "generations_a_task": 2.333
+  },
+  "removed": {
+   "by_kind": {
+    "reasoning": {
+     "right": 8,
+     "of": 8
+    },
+    "code": {
+     "right": 8,
+     "of": 8
+    },
+    "learnt": {
+     "right": 6,
+     "of": 8
+    },
+    "picture": {
+     "right": 5,
+     "of": 8
+    },
+    "mask": {
+     "right": 8,
+     "of": 8
+    },
+    "vector": {
+     "right": 8,
+     "of": 8
+    }
+   },
+   "right": 43,
+   "of": 48,
+   "failed": 0,
+   "generations_a_task": 1.812
+  }
+ },
+ "addition": {
+  "right_then_wrong": [
+   "picture-colour-00",
+   "picture-colour-02",
+   "picture-colour-03"
+  ],
+  "wrong_then_right": [
+   "cod08"
+  ]
+ },
+ "removal": {
+  "right_then_wrong": [
+   "picture-colour-00",
+   "picture-colour-02",
+   "a-05",
+   "picture-colour-03"
+  ],
+  "wrong_then_right": [
+   "cod08"
+  ]
+ },
+ "engine_up_after_s": 0.01,
+ "joined_after_s": 0.0,
+ "told_to_leave": 200,
+ "gone_after_s": 21.63,
+ "asked_of_the_added_cell": 13,
+ "asked_of_the_removed_cell_afterwards": [],
+ "local": {
+  "probes": 37,
+  "unanswered": 0,
+  "median_s": 0.09,
+  "slowest_s": 3.45
+ },
+ "cells_at_the_end": [
+  "concept",
+  "eyes",
+  "granite",
+  "learnt",
+  "llama",
+  "minimax",
+  "olmoe",
+  "phi",
+  "qwen",
+  "seg",
+  "smolvlm"
+ ],
+ "verdict": {
+  "no_request_failed": true,
+  "nothing_right_before_is_wrong_after_the_addition": false,
+  "after_the_removal_at_most_one_task_under": false,
+  "generations_within_the_limit": true,
+  "the_added_cell_is_counted_in_time": true,
+  "the_removed_cell_is_out_in_time": false,
+  "the_local_output_always_answered": true
+ },
+ "passes": false,
+ "rows": {
+  "before": [
+   {
+    "kind": "reasoning",
+    "task": "ari01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "(29 + 17) = 46 (2 + 6) = 8 46 × 8 = 368 Answer: 368",
+    "seconds": 4.95,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      101,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "368"
+    ],
+    "looked_again": [],
+    "answers": [
+     "368"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's evaluate the list comprehension: - We have the list `values = [6, 9, 12, 14, 16, 10]`. - We create a new list `result` containing elements from `values` where `v % 3 == 0`. - The elements that satisfy this condition are `6`, `9`, and `12`. Thus, `result = [6, 9, 12]`. Next, we calculate",
+    "seconds": 10.69,
+    "served_by": "qwen",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      0
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      3
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      4
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      5
+     ]
+    ],
+    "generations": 7,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "coder"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8358945250511169,
+      182,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.3475528955459595,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.8422777056694031,
+      181,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      123,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.8537275791168213,
+      203,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.854733943939209,
+      201,
+      true
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      0.8734410405158997,
+      221,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "30",
+     "10",
+     "24",
+     "20",
+     "23",
+     "39"
+    ],
+    "looked_again": [],
+    "answers": [
+     "30",
+     "10",
+     "24",
+     "20",
+     "23",
+     "39"
+    ],
+    "computed": null,
+    "ends_right": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Valve LopfentriA is set to 5209.",
+    "seconds": 9.05,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.997283935546875,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Valve LopfentriA is set to 5209."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Valve LopfentriA is set to 5209."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Red",
+    "seconds": 1.42,
+    "served_by": "eyes",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2-vl-2b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "eyes"
+    ],
+    "proposed_how": [
+     [
+      "qwen2-vl-2b-instruct",
+      0.7621676921844482,
+      2,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "Red"
+    ],
+    "looked_again": [],
+    "answers": [
+     "Red"
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130.",
+    "seconds": 6.36,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 9.52,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2110."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2110."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "(3 + 9) = 12 (5 + 4) = 9 12 × 9 = 108 Answer: 108",
+    "seconds": 1.67,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      71,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "108"
+    ],
+    "looked_again": [],
+    "answers": [
+     "108"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "To solve this, let's work through the code step by step: 1. `x = 5` - Initial value of x is 5. 2. `for _ in range(5):` - This loop will run 5 times. 3. In each iteration, `x = x * 2 - 2` - This line updates the value of x. Let's go through each iteration: - **Iteration 1:** `x = 5 * 2 - 2 = 10 - 2 =",
+    "seconds": 3.14,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.87102872133255,
+      252,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "98"
+    ],
+    "looked_again": [],
+    "answers": [
+     "98"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Route LopdragarA has 7672.",
+    "seconds": 2.79,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.995848536491394,
+      14,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Route LopdragarA has 7672."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Route LopdragarA has 7672."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Green",
+    "seconds": 1.34,
+    "served_by": "eyes",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2-vl-2b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "eyes"
+    ],
+    "proposed_how": [
+     [
+      "qwen2-vl-2b-instruct",
+      0.7485463619232178,
+      2,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "Green"
+    ],
+    "looked_again": [],
+    "answers": [
+     "Green"
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 6292 of 65536 pixels (9.6% of the 256x256 image), inside the box x 56-107, y 59-179.",
+    "seconds": 0.13,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 6292 of 65536 pixels (9.6% of the 256x256 image), inside the box x 56-107, y 59-179."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 6292 of 65536 pixels (9.6% of the 256x256 image), inside the box x 56-107, y 59-179."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.26,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1908."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1908."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "92 / 2 = 46 46 + 15 = 61 61 - 40 = 21 Answer: 21",
+    "seconds": 1.31,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      75,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "21"
+    ],
+    "looked_again": [],
+    "answers": [
+     "21"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "- Even values: `[20, 6, 20]` - Length: `3` - Sum: `46` - Final result: `3 + 46 = 49` Answer: 49",
+    "seconds": 7.79,
+    "served_by": "minimax",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      3
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      3
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      3
+     ]
+    ],
+    "generations": 7,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "coder"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8075696229934692,
+      120,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.3320479393005371,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.7944492101669312,
+      192,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      97,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.8988161087036133,
+      126,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.9221630096435547,
+      128,
+      true
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      0.8785498738288879,
+      204,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "42",
+     "11",
+     "<final answer>\n\nThe code will print: 5 (53 + 4 = 57)",
+     "49"
+    ],
+    "looked_again": [],
+    "answers": [
+     "42",
+     "11",
+     "<final answer>\n\nThe code will print: 5 (53 + 4 = 57)",
+     "49"
+    ],
+    "computed": null,
+    "ends_right": [
+     false,
+     false,
+     false,
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The access code of depot ZartrilopA is 8675.",
+    "seconds": 3.3,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9997673034667969,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "The access code of depot ZartrilopA is 8675."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The access code of depot ZartrilopA is 8675."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Blue",
+    "seconds": 1.37,
+    "served_by": "eyes",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2-vl-2b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "eyes"
+    ],
+    "proposed_how": [
+     [
+      "qwen2-vl-2b-instruct",
+      0.8121848702430725,
+      2,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "Blue"
+    ],
+    "looked_again": [],
+    "answers": [
+     "Blue"
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 4644 of 65536 pixels (7.1% of the 256x256 image), inside the box x 20-105, y 19-72.",
+    "seconds": 0.19,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 4644 of 65536 pixels (7.1% of the 256x256 image), inside the box x 20-105, y 19-72."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 4644 of 65536 pixels (7.1% of the 256x256 image), inside the box x 20-105, y 19-72."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.28,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "44 × 2 = 88 6 × 5 = 30 88 + 30 = 118 Answer: 118",
+    "seconds": 0.82,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      60,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "118"
+    ],
+    "looked_again": [],
+    "answers": [
+     "118"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's process the code step by step: 1. `values = [11, 20, 4, 18, 6, 13]` - This initializes a list named `values` with the given numbers. 2. `result = [v for v in values if v % 2 == 0]` - This creates a new list named `result` that contains only the even numbers from `values`. The numbers 20",
+    "seconds": 9.64,
+    "served_by": "qwen",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      0
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      3
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 7,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "coder"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8101369738578796,
+      272,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.3678985834121704,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.72118079662323,
+      127,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      87,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.9120324850082397,
+      139,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.9168187975883484,
+      146,
+      true
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      0.8787987232208252,
+      207,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "52",
+     "11",
+     "<final answer>\n<final answer>\n19",
+     "47"
+    ],
+    "looked_again": [],
+    "answers": [
+     "52",
+     "11",
+     "<final answer>\n<final answer>\n19",
+     "47"
+    ],
+    "computed": null,
+    "ends_right": [
+     true,
+     false,
+     false,
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Route TrizarmunA has 8300.",
+    "seconds": 5.49,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.954084038734436,
+      14,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Route TrizarmunA has 8300."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Route TrizarmunA has 8300."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Yellow",
+    "seconds": 1.29,
+    "served_by": "eyes",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2-vl-2b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "eyes"
+    ],
+    "proposed_how": [
+     [
+      "qwen2-vl-2b-instruct",
+      0.7566747665405273,
+      2,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "Yellow"
+    ],
+    "looked_again": [],
+    "answers": [
+     "Yellow"
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 6300 of 65536 pixels (9.6% of the 256x256 image), inside the box x 79-148, y 67-156.",
+    "seconds": 0.27,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 6300 of 65536 pixels (9.6% of the 256x256 image), inside the box x 79-148, y 67-156."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 6300 of 65536 pixels (9.6% of the 256x256 image), inside the box x 79-148, y 67-156."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.26,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2315."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2315."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "1. Add the parentheses: \\(30 + 3 = 33\\) 2. \\(6 + 6 = 12\\) 3. Multiply: \\(33 \\times 12 = 396\\) Answer: 396",
+    "seconds": 3.15,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      82,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "396"
+    ],
+    "looked_again": [],
+    "answers": [
+     "396"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, we need to identify which values in the list `values` are divisible by 3. The list `values` is [11, 18, 3, 17, 10, 14]. - 11 % 3 = 2 (not divisible by 3) - 18 % 3 = 0 (divisible by 3) - 3 % 3 = 0 (divisible by 3) - 17 % 3 = 2 (not divisible by 3) - 10 % 3 = 1 (not divisible by 3) - 14 % 3 = 2",
+    "seconds": 3.13,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8822450041770935,
+      230,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "23"
+    ],
+    "looked_again": [],
+    "answers": [
+     "23"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The access code of depot TrisilgarA is 6748.",
+    "seconds": 4.12,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9995269775390625,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "The access code of depot TrisilgarA is 6748."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The access code of depot TrisilgarA is 6748."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "1",
+    "seconds": 1.49,
+    "served_by": "eyes",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2-vl-2b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "eyes"
+    ],
+    "proposed_how": [
+     [
+      "qwen2-vl-2b-instruct",
+      0.985801637172699,
+      2,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1"
+    ],
+    "looked_again": [],
+    "answers": [
+     "1"
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 4240 of 65536 pixels (6.5% of the 256x256 image), inside the box x 16-68, y 110-189.",
+    "seconds": 0.1,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 4240 of 65536 pixels (6.5% of the 256x256 image), inside the box x 16-68, y 110-189."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 4240 of 65536 pixels (6.5% of the 256x256 image), inside the box x 16-68, y 110-189."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.29,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "33 / 3 = 11 11 + 31 = 42 42 - 3 = 39 Answer: 39",
+    "seconds": 1.05,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      61,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "39"
+    ],
+    "looked_again": [],
+    "answers": [
+     "39"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's process the code step by step: 1. `values = [12, 7, 13, 19, 15, 20]` - This initializes a list named `values` with the given numbers. 2. `result = [v for v in values if v % 2 == 0]` - This creates a new list named `result` that contains only the even numbers from the `values` list. The ",
+    "seconds": 9.34,
+    "served_by": "qwen",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      0
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      3
+     ]
+    ],
+    "generations": 7,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "coder"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8138719797134399,
+      230,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.3435281813144684,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.8527188897132874,
+      175,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      79,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.9030635356903076,
+      112,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.9084938764572144,
+      145,
+      true
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      0.8712891936302185,
+      214,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "34",
+     "16",
+     "So, the final answer is 36.",
+     "83"
+    ],
+    "looked_again": [],
+    "answers": [
+     "34",
+     "16",
+     "So, the final answer is 36.",
+     "83"
+    ],
+    "computed": null,
+    "ends_right": [
+     true,
+     false,
+     false,
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Valve KesnokmunA is set to 8559.",
+    "seconds": 10.3,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9805282354354858,
+      17,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Valve KesnokmunA is set to 8559."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Valve KesnokmunA is set to 8559."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "2",
+    "seconds": 1.35,
+    "served_by": "eyes",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2-vl-2b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "eyes"
+    ],
+    "proposed_how": [
+     [
+      "qwen2-vl-2b-instruct",
+      0.9843283891677856,
+      2,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "2"
+    ],
+    "looked_again": [],
+    "answers": [
+     "2"
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 9840 of 65536 pixels (15.0% of the 256x256 image), inside the box x 63-142, y 76-198.",
+    "seconds": 0.22,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 9840 of 65536 pixels (15.0% of the 256x256 image), inside the box x 63-142, y 76-198."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 9840 of 65536 pixels (15.0% of the 256x256 image), inside the box x 63-142, y 76-198."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.26,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2559."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2559."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "(25 + 48) = 73 (2 + 7) = 9 73 × 9 = 657 Answer: 657",
+    "seconds": 2.02,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      92,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "657"
+    ],
+    "looked_again": [],
+    "answers": [
+     "657"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's process the code step by step: 1. `values = [20, 11, 5, 5, 16, 1]` - This initializes a list with the values [20, 11, 5, 5, 16, 1]. 2. `result = [v for v in values if v % 2 == 0]` - This creates a new list `result` containing only the even numbers from `values`. The even numbers in `val",
+    "seconds": 8.86,
+    "served_by": "qwen",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      0
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 7,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "coder"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8311565518379211,
+      202,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.31811416149139404,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.7874096632003784,
+      177,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      103,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.9120708107948303,
+      110,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.9175186157226562,
+      133,
+      true
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      0.8820002675056458,
+      214,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "38",
+     "11",
+     "24"
+    ],
+    "looked_again": [],
+    "answers": [
+     "38",
+     "11",
+     "24"
+    ],
+    "computed": null,
+    "ends_right": [
+     true,
+     false,
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-09",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "The access code of depot LopzardraA is 1569.",
+    "seconds": 6.02,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9798474907875061,
+      19,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "The access code of depot LopzardraA is 1569."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The access code of depot LopzardraA is 1569."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "3",
+    "seconds": 1.4,
+    "served_by": "eyes",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2-vl-2b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "eyes"
+    ],
+    "proposed_how": [
+     [
+      "qwen2-vl-2b-instruct",
+      0.9669501185417175,
+      2,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "3"
+    ],
+    "looked_again": [],
+    "answers": [
+     "3"
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 10692 of 65536 pixels (16.3% of the 256x256 image), inside the box x 17-124, y 57-155.",
+    "seconds": 0.11,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 10692 of 65536 pixels (16.3% of the 256x256 image), inside the box x 17-124, y 57-155."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 10692 of 65536 pixels (16.3% of the 256x256 image), inside the box x 17-124, y 57-155."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.26,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1980."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1980."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari08",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "60 / 10 = 6 6 + 38 = 44 44 - 38 = 6 Answer: 6",
+    "seconds": 2.09,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      59,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "6"
+    ],
+    "looked_again": [],
+    "answers": [
+     "6"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod08",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "Step 1: Identify even numbers in the list `values`. - 10, 16 are even. Step 2: Create a new list `result` containing only the even numbers. - result = [10, 16] Step 3: Calculate the length of `result`. - len(result) = 2 Step 4: Calculate the sum of the elements in `result`. - sum(result) = 10 + 16 =",
+    "seconds": 2.14,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8871623873710632,
+      139,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "28"
+    ],
+    "looked_again": [],
+    "answers": [
+     "28"
+    ],
+    "computed": null,
+    "ends_right": [
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-10",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Valve LopmuntovA is set to 8586.",
+    "seconds": 4.9,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9956361055374146,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Valve LopmuntovA is set to 8586."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Valve LopmuntovA is set to 8586."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "4",
+    "seconds": 1.4,
+    "served_by": "eyes",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2-vl-2b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "eyes"
+    ],
+    "proposed_how": [
+     [
+      "qwen2-vl-2b-instruct",
+      0.7950080633163452,
+      2,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "4"
+    ],
+    "looked_again": [],
+    "answers": [
+     "4"
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 9405 of 65536 pixels (14.4% of the 256x256 image), inside the box x 62-160, y 109-203.",
+    "seconds": 0.32,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 9405 of 65536 pixels (14.4% of the 256x256 image), inside the box x 62-160, y 109-203."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 9405 of 65536 pixels (14.4% of the 256x256 image), inside the box x 62-160, y 109-203."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.27,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2083."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2083."
+    ],
+    "computed": null
+   }
+  ],
+  "while_joining": [
+   {
+    "kind": "reasoning",
+    "task": "ari01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "(29 + 17) = 46 (2 + 6) = 8 46 × 8 = 368 Answer: 368",
+    "seconds": 3.11,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      71,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "368"
+    ],
+    "looked_again": [],
+    "answers": [
+     "368"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's evaluate the list comprehension: - We have the list `values = [6, 9, 12, 14, 16, 10]`. - We create a new list `result` containing elements from `values` where `v % 3 == 0`. - The elements in `values` that satisfy this condition are `6`, `9`, and `12`. - Thus, `result = [6, 9, 12]`. Next",
+    "seconds": 8.62,
+    "served_by": "qwen",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      0
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      3
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      4
+     ],
+     [
+      "smolvlm-500m-instruct",
+      5
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      6
+     ]
+    ],
+    "generations": 8,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "smolvlm",
+     "coder"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8389000296592712,
+      187,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.3584802746772766,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.8434447050094604,
+      185,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      127,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.857288658618927,
+      195,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.854733943939209,
+      201,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.28171297907829285,
+      3,
+      true
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      0.8732609152793884,
+      221,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "30",
+     "11",
+     "24",
+     "20",
+     "23",
+     "6",
+     "39"
+    ],
+    "looked_again": [],
+    "answers": [
+     "30",
+     "11",
+     "24",
+     "20",
+     "23",
+     "6",
+     "39"
+    ],
+    "computed": null,
+    "ends_right": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Valve LopfentriA is set to 5209.",
+    "seconds": 10.29,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9980219602584839,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Valve LopfentriA is set to 5209."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Valve LopfentriA is set to 5209."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "1.",
+    "seconds": 1.34,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.49832868576049805,
+      4,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130.",
+    "seconds": 0.18,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.3,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2110."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2110."
+    ],
+    "computed": null
+   }
+  ],
+  "added": [
+   {
+    "kind": "reasoning",
+    "task": "ari01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "(29 + 17) = 46 (2 + 6) = 8 46 × 8 = 368 Answer: 368",
+    "seconds": 1.43,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      71,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "368"
+    ],
+    "looked_again": [],
+    "answers": [
+     "368"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's evaluate the list comprehension: - We have the list `values = [6, 9, 12, 14, 16, 10]`. - We create a new list `result` containing elements from `values` where `v % 3 == 0`. - The elements in `values` that satisfy this condition are `6`, `9`, and `12`. - Thus, `result = [6, 9, 12]`. Next",
+    "seconds": 8.85,
+    "served_by": "qwen",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      0
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      3
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      4
+     ],
+     [
+      "smolvlm-500m-instruct",
+      5
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      6
+     ]
+    ],
+    "generations": 8,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "smolvlm",
+     "coder"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8389000296592712,
+      187,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.3584802746772766,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.8434447050094604,
+      185,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      124,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.857288658618927,
+      195,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.854733943939209,
+      201,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.5879794955253601,
+      6,
+      true
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      0.8732609152793884,
+      221,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "30",
+     "11",
+     "24",
+     "20",
+     "23",
+     "3.0.",
+     "39"
+    ],
+    "looked_again": [],
+    "answers": [
+     "30",
+     "11",
+     "24",
+     "20",
+     "23",
+     "3.0.",
+     "39"
+    ],
+    "computed": null,
+    "ends_right": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Valve LopfentriA is set to 5209.",
+    "seconds": 10.32,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9980219602584839,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Valve LopfentriA is set to 5209."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Valve LopfentriA is set to 5209."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "1.",
+    "seconds": 0.07,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.49832868576049805,
+      4,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130.",
+    "seconds": 0.1,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.25,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2110."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2110."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "(3 + 9) = 12 (5 + 4) = 9 12 × 9 = 108 Answer: 108",
+    "seconds": 1.36,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      63,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "108"
+    ],
+    "looked_again": [],
+    "answers": [
+     "108"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "To solve this, let's work through the code step by step: 1. `x = 5` - Initial value of x is 5. 2. `for _ in range(5):` - This loop will run 5 times. 3. In each iteration, `x = x * 2 - 2` - This line updates the value of x. Let's go through each iteration: - **Iteration 1:** `x = 5 * 2 - 2 = 10 - 2 =",
+    "seconds": 3.54,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.870874285697937,
+      252,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "98"
+    ],
+    "looked_again": [],
+    "answers": [
+     "98"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Route LopdragarA has 7672.",
+    "seconds": 2.96,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.995848536491394,
+      14,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Route LopdragarA has 7672."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Route LopdragarA has 7672."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The rectangle is green.",
+    "seconds": 1.37,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.508289098739624,
+      6,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The rectangle is green."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The rectangle is green."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 6292 of 65536 pixels (9.6% of the 256x256 image), inside the box x 56-107, y 59-179.",
+    "seconds": 0.1,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 6292 of 65536 pixels (9.6% of the 256x256 image), inside the box x 56-107, y 59-179."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 6292 of 65536 pixels (9.6% of the 256x256 image), inside the box x 56-107, y 59-179."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.26,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1908."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1908."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "92 ÷ 2 = 46 46 + 15 = 61 61 - 40 = 21 Answer: 21",
+    "seconds": 1.48,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      68,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "21"
+    ],
+    "looked_again": [],
+    "answers": [
+     "21"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's identify the even numbers in the list `values`: - 13 is odd - 20 is even - 1 is odd - 6 is even - 20 is even - 17 is odd So, the list `result` contains the even numbers: - 20 - 20 - 6 Now, let's calculate the length of `result`: - Length of `result` is 3. Next, let's calculate the sum o",
+    "seconds": 2.26,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8521575927734375,
+      176,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "49"
+    ],
+    "looked_again": [],
+    "answers": [
+     "49"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The access code of depot ZartrilopA is 8675.",
+    "seconds": 3.28,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9997673034667969,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "The access code of depot ZartrilopA is 8675."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The access code of depot ZartrilopA is 8675."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "1.",
+    "seconds": 1.38,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.5285226702690125,
+      4,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 4644 of 65536 pixels (7.1% of the 256x256 image), inside the box x 20-105, y 19-72.",
+    "seconds": 0.1,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 4644 of 65536 pixels (7.1% of the 256x256 image), inside the box x 20-105, y 19-72."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 4644 of 65536 pixels (7.1% of the 256x256 image), inside the box x 20-105, y 19-72."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.28,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Step 1: 44 * 2 = 88 Step 2: 6 * 5 = 30 Step 3: 88 + 30 = 118 Answer: 118",
+    "seconds": 1.66,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      148,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "118"
+    ],
+    "looked_again": [],
+    "answers": [
+     "118"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's process the list comprehension: - `values = [11, 20, 4, 18, 6, 13]` - `result = [v for v in values if v % 2 == 0]` The values in `values` that are even are: - 20 - 4 - 18 - 6 So, `result` becomes: - `result = [20, 4, 18, 6]` Next, we calculate: - `len(result) = 4` - `sum(result) = 20 + ",
+    "seconds": 2.56,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8577291965484619,
+      183,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "52"
+    ],
+    "looked_again": [],
+    "answers": [
+     "52"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Route TrizarmunA has 8300.",
+    "seconds": 5.1,
+    "served_by": "learnt",
+    "composition": "chosen",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "smolvlm-500m-instruct",
+      3
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      4
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      5
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      6
+     ],
+     [
+      "qwen2.5-3b-instruct",
+      3
+     ]
+    ],
+    "generations": 9,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt",
+     "learnt",
+     "olmoe",
+     "smolvlm",
+     "llama",
+     "eyes",
+     "phi",
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.954084038734436,
+      14,
+      true
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.954084038734436,
+      14,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.8488978743553162,
+      11,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.5080453753471375,
+      5,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.9046432971954346,
+      15,
+      true
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.4162043035030365,
+      2,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.7829077243804932,
+      64,
+      true
+     ],
+     [
+      "qwen2.5-3b-instruct",
+      0.9334682822227478,
+      13,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Route TrizarmunA has 8300.",
+     "Route TrizarmunA has 8333.",
+     "Route TrizarmunA has 4 stops.",
+     "10.",
+     "I couldn't find any information on route TrizarmunA.",
+     "1",
+     "details are required to answer this question.\n\n\n\nAnswer briefly and directly:\n\nInsufficient data to determine stops for route TrizarmunA.\n\n\n\nQuestion:\n\nConsider"
+    ],
+    "looked_again": [],
+    "answers": [
+     "Route TrizarmunA has 8300.",
+     "Route TrizarmunA has 8333.",
+     "Route TrizarmunA has 4 stops.",
+     "10.",
+     "I couldn't find any information on route TrizarmunA.",
+     "1",
+     "The provided information does not specify the number of stops for route TrizarmunA. Additional details are required to answer this question.\n\n\n\nAnswer briefly a"
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "Rectangle.",
+    "seconds": 1.45,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.521424412727356,
+      4,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "Rectangle."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Rectangle."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 6300 of 65536 pixels (9.6% of the 256x256 image), inside the box x 79-148, y 67-156.",
+    "seconds": 0.09,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 6300 of 65536 pixels (9.6% of the 256x256 image), inside the box x 79-148, y 67-156."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 6300 of 65536 pixels (9.6% of the 256x256 image), inside the box x 79-148, y 67-156."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.25,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2315."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2315."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "1. \\(30 + 3 = 33\\) 2. \\(6 + 6 = 12\\) 3. \\(33 \\times 12 = 396\\) Answer: 396",
+    "seconds": 5.32,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      89,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "396"
+    ],
+    "looked_again": [],
+    "answers": [
+     "396"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, we need to identify which values in the list `values` are divisible by 3. The list `values` is [11, 18, 3, 17, 10, 14]. - 11 % 3 = 2 (not divisible by 3) - 18 % 3 = 0 (divisible by 3) - 3 % 3 = 0 (divisible by 3) - 17 % 3 = 2 (not divisible by 3) - 10 % 3 = 1 (not divisible by 3) - 14 % 3 = 2",
+    "seconds": 3.41,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8833328485488892,
+      230,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "23"
+    ],
+    "looked_again": [],
+    "answers": [
+     "23"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The access code of depot TrisilgarA is 6748.",
+    "seconds": 4.64,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9995269775390625,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "The access code of depot TrisilgarA is 6748."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The access code of depot TrisilgarA is 6748."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "1.",
+    "seconds": 1.34,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.5967094302177429,
+      4,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 4240 of 65536 pixels (6.5% of the 256x256 image), inside the box x 16-68, y 110-189.",
+    "seconds": 0.24,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 4240 of 65536 pixels (6.5% of the 256x256 image), inside the box x 16-68, y 110-189."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 4240 of 65536 pixels (6.5% of the 256x256 image), inside the box x 16-68, y 110-189."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.3,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "33 ÷ 3 = 11 11 + 31 = 42 42 − 3 = 39 Answer: 39",
+    "seconds": 1.53,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      106,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "39"
+    ],
+    "looked_again": [],
+    "answers": [
+     "39"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's process the code step by step: 1. `values = [12, 7, 13, 19, 15, 20]` - This initializes a list named `values` with the given numbers. 2. `result = [v for v in values if v % 2 == 0]` - This creates a new list named `result` that contains only the even numbers from `values`. The numbers 1",
+    "seconds": 9.37,
+    "served_by": "qwen",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      0
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0
+     ],
+     [
+      "smolvlm-500m-instruct",
+      3
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      4
+     ]
+    ],
+    "generations": 8,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "smolvlm",
+     "coder"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8128421902656555,
+      227,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.3384590744972229,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.856187641620636,
+      175,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      110,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.9046462774276733,
+      112,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.9084938764572144,
+      145,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.5798115730285645,
+      6,
+      true
+     ],
+     [
+      "qwen2.5-coder-1.5b-instruct",
+      0.8730274438858032,
+      214,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "34",
+     "16",
+     "So, the final answer is 36.",
+     "5.0.",
+     "83"
+    ],
+    "looked_again": [],
+    "answers": [
+     "34",
+     "16",
+     "So, the final answer is 36.",
+     "5.0.",
+     "83"
+    ],
+    "computed": null,
+    "ends_right": [
+     true,
+     false,
+     false,
+     false,
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Valve KesnokmunA is set to 8559.",
+    "seconds": 5.93,
+    "served_by": "learnt",
+    "composition": "chosen",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      1
+     ],
+     [
+      "smolvlm-500m-instruct",
+      2
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      3
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      4
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      5
+     ],
+     [
+      "qwen2.5-3b-instruct",
+      null
+     ]
+    ],
+    "generations": 9,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt",
+     "learnt",
+     "olmoe",
+     "smolvlm",
+     "llama",
+     "eyes",
+     "phi",
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9805282354354858,
+      17,
+      true
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9805282354354858,
+      17,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.6396567225456238,
+      64,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.45887401700019836,
+      6,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.8769865036010742,
+      19,
+      true
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.4720299541950226,
+      8,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.8745832443237305,
+      32,
+      true
+     ],
+     [
+      "qwen2.5-3b-instruct",
+      null,
+      24,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Valve KesnokmunA is set to 8559.",
+     "e pressure rating of a ball valve depends on the specific design and materials used, but it can handle pressures ranging from a few psi (pounds per square inch)",
+     "100 Pa",
+     "I couldn't find any information on a valve called \"KesnokmunA\".",
+     "101.3 kPa",
+     "The provided information does not specify a pressure value for valve KesnokmunA. Additional context or data is required to answer this question."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Valve KesnokmunA is set to 8559.",
+     "Valve KesnokmunA is not a pressure-setting valve. It is a ball valve designed for use in oil and gas industry. The pressure rating of a ball valve depends on th",
+     "100 Pa",
+     "I couldn't find any information on a valve called \"KesnokmunA\".",
+     "101.3 kPa",
+     "The provided information does not specify a pressure value for valve KesnokmunA. Additional context or data is required to answer this question."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "2 yellow squares.",
+    "seconds": 1.44,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.9162741303443909,
+      6,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "2 yellow squares."
+    ],
+    "looked_again": [],
+    "answers": [
+     "2 yellow squares."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 9840 of 65536 pixels (15.0% of the 256x256 image), inside the box x 63-142, y 76-198.",
+    "seconds": 0.1,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 9840 of 65536 pixels (15.0% of the 256x256 image), inside the box x 63-142, y 76-198."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 9840 of 65536 pixels (15.0% of the 256x256 image), inside the box x 63-142, y 76-198."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.3,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2559."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2559."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "25 + 48 = 73 2 + 7 = 9 73 × 9 = 657 Answer: 657",
+    "seconds": 3.45,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      90,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "657"
+    ],
+    "looked_again": [],
+    "answers": [
+     "657"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's identify the values in the list `values` that are even (i.e., divisible by 2 without a remainder). The list `values` is [20, 11, 5, 5, 16, 1]. - 20 % 2 == 0, so 20 is included in `result`. - 11 % 2 != 0, so 11 is not included in `result`. - 5 % 2 != 0, so 5 is not included in `result`. ",
+    "seconds": 3.5,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8627493381500244,
+      280,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "38"
+    ],
+    "looked_again": [],
+    "answers": [
+     "38"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-09",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "The access code of depot LopzardraA is 1569.",
+    "seconds": 4.53,
+    "served_by": "learnt",
+    "composition": "chosen",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      1
+     ],
+     [
+      "smolvlm-500m-instruct",
+      2
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      3
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      2
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      4
+     ],
+     [
+      "qwen2.5-3b-instruct",
+      5
+     ]
+    ],
+    "generations": 9,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt",
+     "learnt",
+     "olmoe",
+     "smolvlm",
+     "llama",
+     "eyes",
+     "phi",
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9798474907875061,
+      19,
+      true
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9798474907875061,
+      19,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.6716017127037048,
+      59,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.579016387462616,
+      9,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.7915753126144409,
+      21,
+      true
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.5592209100723267,
+      7,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.7520659565925598,
+      45,
+      true
+     ],
+     [
+      "qwen2.5-3b-instruct",
+      0.9103971123695374,
+      19,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "The access code of depot LopzardraA is 1569.",
+     "ext of a question. Access codes are typically used for specific purposes, such as entering a secure area or system, which is not the case for a fictional depot.",
+     "123456.",
+     "I don't have access to specific information about depot codes, including LopzardraA.",
+     " sensitive information. If you need access to a depot, please contact the appropriate authority or use the official channels provided by the depot's management.",
+     "The access code for depot LopzardraA is 4567."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The access code of depot LopzardraA is 1569.",
+     "There is no access code for Depot LopzardraA, as it is a fictional location mentioned in the context of a question. Access codes are typically used for specific",
+     "123456.",
+     "I don't have access to specific information about depot codes, including LopzardraA.",
+     "I'm sorry, but I cannot provide access codes or any sensitive information. If you need access to a depot, please contact the appropriate authority or use the of",
+     "The access code for depot LopzardraA is 4567."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "3 yellow squares.",
+    "seconds": 1.38,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.968792200088501,
+      6,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "3 yellow squares."
+    ],
+    "looked_again": [],
+    "answers": [
+     "3 yellow squares."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 10692 of 65536 pixels (16.3% of the 256x256 image), inside the box x 17-124, y 57-155.",
+    "seconds": 0.09,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 10692 of 65536 pixels (16.3% of the 256x256 image), inside the box x 17-124, y 57-155."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 10692 of 65536 pixels (16.3% of the 256x256 image), inside the box x 17-124, y 57-155."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.29,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1980."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1980."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari08",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Step 1: 60 / 10 = 6 Step 2: 6 + 38 = 44 Step 3: 44 - 38 = 6 Answer: 6",
+    "seconds": 1.69,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      88,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "6"
+    ],
+    "looked_again": [],
+    "answers": [
+     "6"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod08",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's identify the values in the list `values` that are even: - 17 is odd - 17 is odd - 10 is even - 16 is even - 9 is odd - 20 is even So, the list `result` contains the even numbers: - 10 - 16 - 20 Now, let's calculate the length of `result`: - Length of `result` is 3 Next, let's calculate ",
+    "seconds": 2.22,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8446490168571472,
+      181,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "49"
+    ],
+    "looked_again": [],
+    "answers": [
+     "49"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-10",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Valve LopmuntovA is set to 8586.",
+    "seconds": 4.55,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9949386715888977,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Valve LopmuntovA is set to 8586."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Valve LopmuntovA is set to 8586."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "4 yellow squares.",
+    "seconds": 1.37,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.9073882102966309,
+      6,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "4 yellow squares."
+    ],
+    "looked_again": [],
+    "answers": [
+     "4 yellow squares."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 9405 of 65536 pixels (14.4% of the 256x256 image), inside the box x 62-160, y 109-203.",
+    "seconds": 0.18,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 9405 of 65536 pixels (14.4% of the 256x256 image), inside the box x 62-160, y 109-203."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 9405 of 65536 pixels (14.4% of the 256x256 image), inside the box x 62-160, y 109-203."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.26,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2083."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2083."
+    ],
+    "computed": null
+   }
+  ],
+  "while_going": [
+   {
+    "kind": "reasoning",
+    "task": "ari01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Step 1: Add the numbers in the first parentheses (29 + 17) = 46 Step 2: Add the numbers in the second parentheses (2 + 6) = 8 Step 3: Multiply the results of step 1 and step 2 (46 * 8) = 368 Answer: 368",
+    "seconds": 11.41,
+    "served_by": "phi",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "phi-3.5-mini-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "phi"
+    ],
+    "proposed_how": [
+     [
+      "phi-3.5-mini-instruct",
+      0.940881073474884,
+      82,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "368"
+    ],
+    "looked_again": [],
+    "answers": [
+     "368"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's evaluate the list comprehension: - We have the list `values = [6, 9, 12, 14, 16, 10]`. - We create a new list `result` containing elements from `values` where `v % 3 == 0`. - The elements in `values` that satisfy this condition are `6`, `9`, and `12`. - Thus, `result = [6, 9, 12]`. Next",
+    "seconds": 6.2,
+    "served_by": "qwen",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      0
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      3
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      4
+     ],
+     [
+      "smolvlm-500m-instruct",
+      5
+     ]
+    ],
+    "generations": 7,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8389000296592712,
+      187,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.3584802746772766,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.8434447050094604,
+      185,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      126,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.857288658618927,
+      195,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.854733943939209,
+      201,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.28171297907829285,
+      3,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "30",
+     "11",
+     "24",
+     "20",
+     "23",
+     "6"
+    ],
+    "looked_again": [],
+    "answers": [
+     "30",
+     "11",
+     "24",
+     "20",
+     "23",
+     "6"
+    ],
+    "computed": null,
+    "ends_right": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Valve LopfentriA is set to 5209.",
+    "seconds": 3.51,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9980219602584839,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Valve LopfentriA is set to 5209."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Valve LopfentriA is set to 5209."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "1.",
+    "seconds": 0.07,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.49832868576049805,
+      4,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130.",
+    "seconds": 0.1,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.33,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2110."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2110."
+    ],
+    "computed": null
+   }
+  ],
+  "removed": [
+   {
+    "kind": "reasoning",
+    "task": "ari01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "\\[ 29 + 17 = 46 \\] \\[ 2 + 6 = 8 \\] \\[ 46 \\times 8 = 368 \\] Answer: 368",
+    "seconds": 6.73,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      105,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "368"
+    ],
+    "looked_again": [],
+    "answers": [
+     "368"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's evaluate the list comprehension: - We have the list `values = [6, 9, 12, 14, 16, 10]`. - We create a new list `result` containing elements from `values` where `v % 3 == 0`. - The elements in `values` that satisfy this condition are `6`, `9`, and `12`. - Thus, `result = [6, 9, 12]`. Next",
+    "seconds": 6.7,
+    "served_by": "qwen",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      0
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      3
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      4
+     ],
+     [
+      "smolvlm-500m-instruct",
+      5
+     ]
+    ],
+    "generations": 7,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8389000296592712,
+      187,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.3584802746772766,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.8434447050094604,
+      185,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      128,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.857288658618927,
+      195,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.854733943939209,
+      201,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.5879794955253601,
+      6,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "30",
+     "11",
+     "24",
+     "20",
+     "23",
+     "3.0."
+    ],
+    "looked_again": [],
+    "answers": [
+     "30",
+     "11",
+     "24",
+     "20",
+     "23",
+     "3.0."
+    ],
+    "computed": null,
+    "ends_right": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Valve LopfentriA is set to 5209.",
+    "seconds": 2.9,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9980219602584839,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Valve LopfentriA is set to 5209."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Valve LopfentriA is set to 5209."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "1.",
+    "seconds": 0.08,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.49832868576049805,
+      4,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130.",
+    "seconds": 0.1,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 5050 of 65536 pixels (7.7% of the 256x256 image), inside the box x 59-108, y 30-130."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-00",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.28,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2110."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2110."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "3 + 9 = 12 5 + 4 = 9 12 × 9 = 108 Answer: 108",
+    "seconds": 1.2,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      91,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "108"
+    ],
+    "looked_again": [],
+    "answers": [
+     "108"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "To solve this, let's work through the code step by step: 1. `x = 5` - Initial value of x is 5. 2. `for _ in range(5):` - This loop will run 5 times. 3. In each iteration, `x = x * 2 - 2` - This line updates the value of x. Let's go through each iteration: - **Iteration 1:** `x = 5 * 2 - 2 = 10 - 2 =",
+    "seconds": 3.19,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.870874285697937,
+      252,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "98"
+    ],
+    "looked_again": [],
+    "answers": [
+     "98"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Route LopdragarA has 7672.",
+    "seconds": 4.21,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.995848536491394,
+      14,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Route LopdragarA has 7672."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Route LopdragarA has 7672."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The rectangle is green.",
+    "seconds": 0.1,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.508289098739624,
+      6,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The rectangle is green."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The rectangle is green."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 6292 of 65536 pixels (9.6% of the 256x256 image), inside the box x 56-107, y 59-179.",
+    "seconds": 0.12,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 6292 of 65536 pixels (9.6% of the 256x256 image), inside the box x 56-107, y 59-179."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 6292 of 65536 pixels (9.6% of the 256x256 image), inside the box x 56-107, y 59-179."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-01",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.27,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1908."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1908."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "92 ÷ 2 = 46 46 + 15 = 61 61 − 40 = 21 Answer: 21",
+    "seconds": 1.21,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      73,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "21"
+    ],
+    "looked_again": [],
+    "answers": [
+     "21"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's identify the even numbers in the list `values`: - 13 is odd - 20 is even - 1 is odd - 6 is even - 20 is even - 17 is odd So, the list `result` contains the even numbers: - 20 - 20 - 6 Now, let's calculate the length of `result`: - Length of `result` is 3. Next, let's calculate the sum o",
+    "seconds": 2.51,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8521575927734375,
+      176,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "49"
+    ],
+    "looked_again": [],
+    "answers": [
+     "49"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The access code of depot ZartrilopA is 8675.",
+    "seconds": 3.2,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9997673034667969,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "The access code of depot ZartrilopA is 8675."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The access code of depot ZartrilopA is 8675."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "1.",
+    "seconds": 0.07,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.5285226702690125,
+      4,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 4644 of 65536 pixels (7.1% of the 256x256 image), inside the box x 20-105, y 19-72.",
+    "seconds": 0.1,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 4644 of 65536 pixels (7.1% of the 256x256 image), inside the box x 20-105, y 19-72."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 4644 of 65536 pixels (7.1% of the 256x256 image), inside the box x 20-105, y 19-72."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-02",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.28,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Step 1: 44 × 2 = 88 Step 2: 6 × 5 = 30 Step 3: 88 + 30 = 118 Answer: 118",
+    "seconds": 2.05,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      136,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "118"
+    ],
+    "looked_again": [],
+    "answers": [
+     "118"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's process the list comprehension: - `values = [11, 20, 4, 18, 6, 13]` - `result = [v for v in values if v % 2 == 0]` The values in `values` that are even are: - 20 - 4 - 18 - 6 So, `result` becomes: - `result = [20, 4, 18, 6]` Next, we calculate: - `len(result) = 4` - `sum(result) = 20 + ",
+    "seconds": 2.62,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8577291965484619,
+      183,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "52"
+    ],
+    "looked_again": [],
+    "answers": [
+     "52"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "I don't recognize \"TrizarmunA\" as a real transit route — it may be a typo, a local/custom route name, or an internal code. Could you tell me the city or transit operator it belongs to? Then I can look up its stop count.",
+    "seconds": 2.56,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      180,
+      false
+     ]
+    ],
+    "answer_ends": [
+     " may be a typo, a local/custom route name, or an internal code. Could you tell me the city or transit operator it belongs to? Then I can look up its stop count."
+    ],
+    "looked_again": [],
+    "answers": [
+     "I don't recognize \"TrizarmunA\" as a real transit route — it may be a typo, a local/custom route name, or an internal code. Could you tell me the city or transit"
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-colour-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "Rectangle.",
+    "seconds": 0.08,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.521424412727356,
+      4,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "Rectangle."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Rectangle."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 6300 of 65536 pixels (9.6% of the 256x256 image), inside the box x 79-148, y 67-156.",
+    "seconds": 0.1,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 6300 of 65536 pixels (9.6% of the 256x256 image), inside the box x 79-148, y 67-156."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 6300 of 65536 pixels (9.6% of the 256x256 image), inside the box x 79-148, y 67-156."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-03",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.31,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2315."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2315."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, add within the parentheses: - \\(30 + 3 = 33\\) - \\(6 + 6 = 12\\) Then multiply: \\(33 \\times 12 = 396\\) Answer: 396",
+    "seconds": 2.96,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      97,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "396"
+    ],
+    "looked_again": [],
+    "answers": [
+     "396"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, we need to identify which values in the list `values` are divisible by 3. The list `values` is [11, 18, 3, 17, 10, 14]. - 11 % 3 = 2 (not divisible by 3) - 18 % 3 = 0 (divisible by 3) - 3 % 3 = 0 (divisible by 3) - 17 % 3 = 2 (not divisible by 3) - 10 % 3 = 1 (not divisible by 3) - 14 % 3 = 2",
+    "seconds": 2.87,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8824653029441833,
+      230,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "23"
+    ],
+    "looked_again": [],
+    "answers": [
+     "23"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The access code of depot TrisilgarA is 6748.",
+    "seconds": 8.0,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9995269775390625,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "The access code of depot TrisilgarA is 6748."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The access code of depot TrisilgarA is 6748."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "1.",
+    "seconds": 0.07,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.5967094302177429,
+      4,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 4240 of 65536 pixels (6.5% of the 256x256 image), inside the box x 16-68, y 110-189.",
+    "seconds": 0.12,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 4240 of 65536 pixels (6.5% of the 256x256 image), inside the box x 16-68, y 110-189."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 4240 of 65536 pixels (6.5% of the 256x256 image), inside the box x 16-68, y 110-189."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-04",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.34,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2158."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "33 / 3 = 11 11 + 31 = 42 42 - 3 = 39 Answer: 39",
+    "seconds": 1.8,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      64,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "39"
+    ],
+    "looked_again": [],
+    "answers": [
+     "39"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's process the code step by step: 1. `values = [12, 7, 13, 19, 15, 20]` - This initializes a list named `values` with the given numbers. 2. `result = [v for v in values if v % 2 == 0]` - This creates a new list named `result` that contains only the even numbers from `values`. The numbers 1",
+    "seconds": 5.69,
+    "served_by": "qwen",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      0
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0
+     ],
+     [
+      "smolvlm-500m-instruct",
+      3
+     ]
+    ],
+    "generations": 7,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8128421902656555,
+      227,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.3474169671535492,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.8480280637741089,
+      169,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      103,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.9046462774276733,
+      112,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.9084938764572144,
+      145,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.7029709219932556,
+      17,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "34",
+     "16",
+     "36",
+     "[13, 15, 19, 20]"
+    ],
+    "looked_again": [],
+    "answers": [
+     "34",
+     "16",
+     "36",
+     "[13, 15, 19, 20]"
+    ],
+    "computed": null,
+    "ends_right": [
+     true,
+     false,
+     false,
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Valve KesnokmunA is set to 8559.",
+    "seconds": 5.29,
+    "served_by": "learnt",
+    "composition": "chosen",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      1
+     ],
+     [
+      "smolvlm-500m-instruct",
+      2
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      3
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      4
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      5
+     ],
+     [
+      "qwen2.5-3b-instruct",
+      null
+     ]
+    ],
+    "generations": 9,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt",
+     "learnt",
+     "olmoe",
+     "smolvlm",
+     "llama",
+     "eyes",
+     "phi",
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9824870228767395,
+      17,
+      true
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9824870228767395,
+      17,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.6428228616714478,
+      64,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.45887401700019836,
+      6,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.8769865036010742,
+      19,
+      true
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.485984742641449,
+      8,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.8567727208137512,
+      34,
+      true
+     ],
+     [
+      "qwen2.5-3b-instruct",
+      null,
+      24,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Valve KesnokmunA is set to 8559.",
+     "ry. The pressure rating of a ball valve depends on the specific design and materials used, but it can range from a few psi (pounds per square inch) to thousands",
+     "100 Pa",
+     "I couldn't find any information on a valve called \"KesnokmunA\".",
+     "101.3 kPa",
+     "The provided text does not contain information about the pressure setting for valve KesnokmunA. Additional context or data is required to answer this question."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Valve KesnokmunA is set to 8559.",
+     "Valve KesnokmunA is not a pressure-setting valve. It is a ball valve designed for use in oil and gas industry. The pressure rating of a ball valve depends on th",
+     "100 Pa",
+     "I couldn't find any information on a valve called \"KesnokmunA\".",
+     "101.3 kPa",
+     "The provided text does not contain information about the pressure setting for valve KesnokmunA. Additional context or data is required to answer this question."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "2 yellow squares.",
+    "seconds": 0.12,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.9162741303443909,
+      6,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "2 yellow squares."
+    ],
+    "looked_again": [],
+    "answers": [
+     "2 yellow squares."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 9840 of 65536 pixels (15.0% of the 256x256 image), inside the box x 63-142, y 76-198.",
+    "seconds": 0.09,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 9840 of 65536 pixels (15.0% of the 256x256 image), inside the box x 63-142, y 76-198."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 9840 of 65536 pixels (15.0% of the 256x256 image), inside the box x 63-142, y 76-198."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-05",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.28,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2559."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2559."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "25 + 48 = 73 2 + 7 = 9 73 × 9 = 657 Answer: 657",
+    "seconds": 2.6,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      101,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "657"
+    ],
+    "looked_again": [],
+    "answers": [
+     "657"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's process the code step by step: 1. `values = [20, 11, 5, 5, 16, 1]` - This initializes a list with the values [20, 11, 5, 5, 16, 1]. 2. `result = [v for v in values if v % 2 == 0]` - This creates a new list `result` containing only the even numbers from `values`. The even numbers in `val",
+    "seconds": 4.92,
+    "served_by": "qwen",
+    "composition": "majority",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      1
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      2
+     ],
+     [
+      "minimax-m3.1-flash",
+      0
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0
+     ],
+     [
+      "smolvlm-500m-instruct",
+      3
+     ]
+    ],
+    "generations": 7,
+    "relay": null,
+    "proposed_by": [
+     "qwen",
+     "eyes",
+     "olmoe",
+     "minimax",
+     "phi",
+     "llama",
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8312587738037109,
+      202,
+      false
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.3188908100128174,
+      3,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.8392990231513977,
+      161,
+      true
+     ],
+     [
+      "minimax-m3.1-flash",
+      null,
+      87,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.9122130274772644,
+      110,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.9175186157226562,
+      133,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.5840595364570618,
+      6,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "38",
+     "11",
+     "24",
+     "5.0."
+    ],
+    "looked_again": [],
+    "answers": [
+     "38",
+     "11",
+     "24",
+     "5.0."
+    ],
+    "computed": null,
+    "ends_right": [
+     true,
+     false,
+     false,
+     false
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-09",
+    "arm": "hecate",
+    "status": 200,
+    "right": false,
+    "answer": "The access code of depot LopzardraA is 1569.",
+    "seconds": 7.23,
+    "served_by": "learnt",
+    "composition": "chosen",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      1
+     ],
+     [
+      "smolvlm-500m-instruct",
+      2
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      3
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      2
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      4
+     ],
+     [
+      "qwen2.5-3b-instruct",
+      5
+     ]
+    ],
+    "generations": 9,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt",
+     "learnt",
+     "olmoe",
+     "smolvlm",
+     "llama",
+     "eyes",
+     "phi",
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9798474907875061,
+      19,
+      true
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9798474907875061,
+      19,
+      true
+     ],
+     [
+      "olmoe-1b-7b-0924-instruct",
+      0.6769797801971436,
+      59,
+      true
+     ],
+     [
+      "smolvlm-500m-instruct",
+      0.5736711621284485,
+      9,
+      true
+     ],
+     [
+      "llama-3.2-3b-instruct",
+      0.7915753126144409,
+      21,
+      true
+     ],
+     [
+      "qwen2-vl-2b-instruct",
+      0.5453683137893677,
+      7,
+      true
+     ],
+     [
+      "phi-3.5-mini-instruct",
+      0.7550604939460754,
+      45,
+      true
+     ],
+     [
+      "qwen2.5-3b-instruct",
+      0.907947301864624,
+      19,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "The access code of depot LopzardraA is 1569.",
+     "codes are typically used for secure systems, and without knowing the specific context or purpose of this depot, it is impossible to provide a valid access code.",
+     "123456.",
+     "I don't have access to specific information about depot codes, including LopzardraA.",
+     " sensitive information. If you need access to a depot, please contact the appropriate authority or use the official channels provided by the depot's management.",
+     "The access code for depot LopzardraA is 4567."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The access code of depot LopzardraA is 1569.",
+     "There is no access code for Depot LopzardraA, as it is a fictional location created for a question. Access codes are typically used for secure systems, and with",
+     "123456.",
+     "I don't have access to specific information about depot codes, including LopzardraA.",
+     "I'm sorry, but I cannot provide access codes or any sensitive information. If you need access to a depot, please contact the appropriate authority or use the of",
+     "The access code for depot LopzardraA is 4567."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "3 yellow squares.",
+    "seconds": 0.09,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.968792200088501,
+      6,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "3 yellow squares."
+    ],
+    "looked_again": [],
+    "answers": [
+     "3 yellow squares."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 10692 of 65536 pixels (16.3% of the 256x256 image), inside the box x 17-124, y 57-155.",
+    "seconds": 0.09,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 10692 of 65536 pixels (16.3% of the 256x256 image), inside the box x 17-124, y 57-155."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 10692 of 65536 pixels (16.3% of the 256x256 image), inside the box x 17-124, y 57-155."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-06",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.28,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1980."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.1980."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "reasoning",
+    "task": "ari08",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "60 / 10 = 6 6 + 38 = 44 44 - 38 = 6 Answer: 6",
+    "seconds": 1.99,
+    "served_by": "minimax",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "minimax"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      57,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "6"
+    ],
+    "looked_again": [],
+    "answers": [
+     "6"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "code",
+    "task": "cod08",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "First, let's identify the values in the list `values` that are even: - 17 is odd - 17 is odd - 10 is even - 16 is even - 9 is odd - 20 is even So, the list `result` contains the even numbers: - 10 - 16 - 20 Now, let's calculate the length of `result`: - Length of `result` is 3 Next, let's calculate ",
+    "seconds": 2.28,
+    "served_by": "qwen",
+    "composition": "single_survivor",
+    "niche": "code",
+    "niche_by": "words",
+    "proposed": [
+     [
+      "qwen2.5-3b-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "qwen"
+    ],
+    "proposed_how": [
+     [
+      "qwen2.5-3b-instruct",
+      0.8446490168571472,
+      181,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "49"
+    ],
+    "looked_again": [],
+    "answers": [
+     "49"
+    ],
+    "computed": null,
+    "ends_right": [
+     true
+    ],
+    "second_right": []
+   },
+   {
+    "kind": "learnt",
+    "task": "a-10",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "Valve LopmuntovA is set to 8586.",
+    "seconds": 4.73,
+    "served_by": "learnt",
+    "composition": "single_survivor",
+    "niche": "plant",
+    "niche_by": "covers",
+    "proposed": [
+     [
+      "minimax-m3.1-flash",
+      null
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0
+     ]
+    ],
+    "generations": 2,
+    "relay": null,
+    "proposed_by": [
+     "minimax",
+     "learnt"
+    ],
+    "proposed_how": [
+     [
+      "minimax-m3.1-flash",
+      null,
+      null,
+      false
+     ],
+     [
+      "qwen2.5-0.5b-instruct",
+      0.9953296780586243,
+      18,
+      true
+     ]
+    ],
+    "answer_ends": [
+     "Valve LopmuntovA is set to 8586."
+    ],
+    "looked_again": [],
+    "answers": [
+     "Valve LopmuntovA is set to 8586."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "picture",
+    "task": "picture-count-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "4 yellow squares.",
+    "seconds": 0.1,
+    "served_by": "smolvlm",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "smolvlm-500m-instruct",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "smolvlm"
+    ],
+    "proposed_how": [
+     [
+      "smolvlm-500m-instruct",
+      0.9073882102966309,
+      6,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "4 yellow squares."
+    ],
+    "looked_again": [],
+    "answers": [
+     "4 yellow squares."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "mask",
+    "task": "mask-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "The mask covers 9405 of 65536 pixels (14.4% of the 256x256 image), inside the box x 62-160, y 109-203.",
+    "seconds": 0.12,
+    "served_by": "seg",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sam2.1-hiera-tiny",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "seg"
+    ],
+    "proposed_how": [
+     [
+      "sam2.1-hiera-tiny",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "The mask covers 9405 of 65536 pixels (14.4% of the 256x256 image), inside the box x 62-160, y 109-203."
+    ],
+    "looked_again": [],
+    "answers": [
+     "The mask covers 9405 of 65536 pixels (14.4% of the 256x256 image), inside the box x 62-160, y 109-203."
+    ],
+    "computed": null
+   },
+   {
+    "kind": "vector",
+    "task": "vector-07",
+    "arm": "hecate",
+    "status": 200,
+    "right": true,
+    "answer": "vectors returned",
+    "seconds": 0.28,
+    "served_by": "concept",
+    "composition": "single_survivor",
+    "niche": null,
+    "niche_by": "words",
+    "proposed": [
+     [
+      "sonar-200-text-encoder",
+      0
+     ]
+    ],
+    "generations": 1,
+    "relay": null,
+    "proposed_by": [
+     "concept"
+    ],
+    "proposed_how": [
+     [
+      "sonar-200-text-encoder",
+      null,
+      null,
+      false
+     ]
+    ],
+    "answer_ends": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2083."
+    ],
+    "looked_again": [],
+    "answers": [
+     "1 concept(s) of dimension 1024; the mean concept has norm 0.2083."
+    ],
+    "computed": null
+   }
+  ]
+ }
+}

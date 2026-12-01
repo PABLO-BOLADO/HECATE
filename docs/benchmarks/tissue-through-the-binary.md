@@ -6595,7 +6595,7 @@ tissue asked only with one cell first and never taught a question of its niche, 
 checked; and what a model served through another runtime says it took is what its runtime
 reserved, less than what the driver holds for it.
 
-### 23.83 The run of 23.82 killed by a second launch and asked again; a cell leaves a running tissue and one is added; one rule for the order, decided by four; what is asked of both, written before
+### 23.83 The run of 23.82 killed by a second launch and not yet run; a cell leaves a running tissue and one is added; one rule for the order, decided with two outside models; what is asked of both, written before
 
 **The run of 23.82 was started and is not run.** It began at 18:13 on 2026-11-30 with the
 binary of the commit that carries 23.82. At 18:40, with 40 of 798 tasks asked, a second
@@ -6644,8 +6644,14 @@ more announcement, as before); a credential of its own for leaving (one of three
 a node found by multicast is written down without passing through this, and a farewell can
 be undone by it for a minute.
 
-By test with real nodes, on the loopback of one machine. **What the tissue answers through
-the real cells while they change has not been asked.**
+By test with real nodes, on the loopback of one machine: a test of the program, not a
+measurement of the product. **What the tissue answers through the real cells while they
+change has not been asked.**
+
+**Said of how this was done.** The commit of this work was first made after the linter and
+the tests of the three crates it touched, and not after the whole gate: the holder saw it.
+A run that had just begun was stopped, the whole gate was run on the commit and passed, and
+then it was published. The gate is run before a commit is called done.
 
 **Written before it is asked** (`scripts/measure-join-leave.py`; the middle of what the
 three proposed). The pool of 23.76 started without one of its cells and never stopped;
@@ -6730,3 +6736,230 @@ every made task, the binary of the commit that carries this section,
 
 Then, with the same binary and **bank 45**, a cell added and a cell told to leave, as
 written above.
+
+**Audited by outside models, each apart, at the holder's word** (2026-11-30, the account of
+the evening and this section given to them as something to be doubted; the three
+answered). None found sabotage or work held back. The three said the same of what is missing:
+**nothing of this section has been measured through the binary**, which is how the work is
+judged, and the code is to be left as it is until the three runs written above are done and
+their results published with their failures. It is left as it is. Said by them and true:
+that "decided by four" was more than happened where one outside model gave no answer, which
+the heading now says; that some of the criteria above allow a margin (two tasks, five
+tasks, one task) and a margin is not superiority: they say whether adding, removing and
+ordering made the tissue **worse**, which is point 10, and none of them says the tissue is
+above its best cell, which only the tasks of two abilities ask; and that the hundred
+actions are answered by cells that write, so they say little of action. Said by one, and
+true: that the leaving and joining of cells was written while the vote on the order was
+still out, and the vote put it after the rule, so the order of the work was the first
+voice's and not the vote's for those hours; that a node found by multicast can undo a
+farewell for a minute, which the test on the loopback does not see and the fifth criterion
+above may; that one key for the order with one cell first is what a router is, unless the
+tasks of two abilities show otherwise; and that the counts of tests in the README and the
+status changed with these commits, which is the eight and then two tests added and nothing
+measured.
+
+### 23.84 The run of 23.82: the tissue answers 57 of 114 tasks no cell can, and misses what was written for them; the second kind of holding is never taken; text costs more than its gate
+
+**The runs** (`examples/tissue-runs/run-23-82-bank-43-relay-on.json` and
+`…-relay-off.json`; the binary of commit `719c491`, built from a clean copy of it; bank 43,
+seed 20270501, `--tissue choose --tissue-first one`, with `--tissue-relay on` and then
+without; 798 tasks, every cell alone and the tissue with the relay on, the tissue alone with
+it off; 92 and 34 minutes). Neither run logged a hardware event. **Between them the machine
+went down by itself** (01:21, stop error `0x0000000a` with an unrecoverable hardware error
+in the system log) twenty minutes into the first attempt at the twin, which was lost and
+asked again whole; nothing of the lost attempt is counted.
+
+| kind | tasks | the tissue, relay on | relay off | best cell alone | some cell | generations a task, on / off | relay taken |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| two abilities, a picture | 114 | **57** | 0 | 0 | 0 | 3.17 / 1.00 | **114** |
+| two abilities, a learnt fact | 36 | **0** | 0 | 0 | 0 | 8.42 / 8.61 | **0** |
+| their controls, told in words | 150 | 149 | 149 | 150 | 150 | 1.01 / 1.02 | |
+| reasoning | 140 | 133 | 131 | 139 | 140 | 1.19 / 1.25 | |
+| code | 20 | 17 | 17 | 19 | 19 | 2.75 / 3.45 | |
+| what was learnt | 36 | 31 | 33 | 34 | 34 | 2.17 / 1.94 | |
+| pictures | 102 | 85 | 85 | 85 | 86 | 1.00 | |
+| shapes, vectors | 200 | 100, 100 | 100, 100 | 100, 100 | | 1.00 | |
+
+**Against what was written in 23.82, each prediction as it was written.**
+
+1. **The tasks of two abilities, each kind by itself: fail.**
+   - *With a picture.* Right on 57 of 114, **0.50 where 0.8 was written: fails.** Above the
+     best cell alone, which is right on none (57 tasks to 0, p < 0.0001): holds. Above the
+     relay off, right on none (57 to 0, p < 0.0001): holds. **3.17 generations a task
+     where 2.0 was written: fails.** The relay taken on 114 of 114: holds.
+   - *With a learnt fact.* Right on 0 of 36, the relay taken on none: fails, and by what
+     23.82 wrote it is a failure of the rule. It is what 23.80 asked of the second kind:
+     **one rule does not serve two ways of holding; what works is a pipeline for pictures.**
+2. **The controls: holds.** 149 of 150 where the best cell has 150.
+3. **The kinds of 23.76: two hold and one fails.** No kind is more than two tasks under the
+   relay off (what was learnt is two under: 31 and 33). With the relay off, code is at 17
+   where the best cell has 19 (eight tenths asked: holds) and what was learnt at 33 of 36
+   (29 asked: holds). **Text at 1.2 generations a task or fewer: fails, 1.53** (1.25 in
+   reasoning, 3.45 in code).
+4. **The cards: holds in both runs**, and the machine fell between them. The larger card
+   ended at 14.0 and 13.0 of 16.3 GiB; no fault of a driver was logged during either run.
+   The stop error at 01:21 is a fault of the machine and not one a count of memory answers.
+5. **Reported.** The cell that holds the picture gave what it had to read on **39 of
+   114** (the count on 19 of 57, the colour or its number on 20 of 57); where it did the
+   tissue was right on 38 of 39; where it did not, on 19 of 75, most of them a count of one
+   to four guessed by the cell that calculates. The cell beyond the network was asked
+   first on 113 of the 160 tasks of text with the relay off (131 in 23.81).
+
+**What the figures say, and no more.**
+
+- **The binary answered tasks that no cell of the tissue answers alone**: 57 of 114, where
+  every cell alone and the same tissue without the relay are right on none. It is the first
+  time in this report that the tissue is above every one of its cells on a task, and above
+  what sending the question to one cell gives. It is half of the tasks and three
+  generations each, and 19 of the 57 were right without what was in the picture having been read:
+  what the relay itself carried through is 38 of 114.
+- **Where it broke is what the holder was asked.** The cell that reads pictures answers 85
+  of 102 questions about a picture when it is asked them plainly, and gave what it saw on
+  39 of 114 when it was asked to "report only what the question refers to" in a form with
+  marks to fill: it wrote the form back (`Answer: <yellow squares>`, sixteen times), or a
+  colour without its number. Thirteen tasks cost nine or ten generations because the cell
+  that had the rest to do doubted, and every other cell was then asked.
+- **The second way of holding was never tried by the binary.** The rule compares what was
+  checked of the holder with what was checked of the others; for the cell that learnt the
+  facts, what was checked in words is its own facts, twelve of twelve, so it never stood
+  as poorer at the work than another cell.
+- **On what one cell can do the tissue is not above its best cell, and is under it in
+  reasoning**: 131 and 133 where the cell beyond the network has 139 (one task only the
+  tissue, seven only the cell, p = 0.07, relay on). A cell of this network was put first
+  where the far one was not clearly better by record (decided in 23.82), and, with the relay off, 47 of 160
+  questions of text went first to a cell that is right less often. It is what that decision
+  costs, measured: six to eight tasks of reasoning in 140, for 47 questions that did not
+  leave the network.
+- **Point 11, by these figures:** with one cell first the tissue is that cell on what one
+  cell can do, and it is not that cell on the tasks made to tell the two apart: there it
+  composed two cells on every one of 114 and was right on half. **Point 14:** the sum
+  holds within the margins written (no kind more than two tasks under its twin); the
+  interstice shows on one kind of task, at half of what was written, and not on the other.
+
+**Decided by four after the run** (as in 23.78; the figures above given with no conclusion,
+the first position written before the others were read; the three were given the reading of
+the holder as 31 of 114, counted by a reader that took a colour named without its number
+for not read: 39 is the count with that corrected, and it moves no decision below). None of it is in a binary yet:
+the code is not touched until the runs of 23.83 are published.
+
+| | the question | decided | how the four chose |
+| --- | --- | --- | --- |
+| 1 | what the holder is asked | **another prompt, asked once; no second cell that reads asked beside it**. The wording is not decided by opinion: the four wordings proposed are tried on tasks of a seed kept for that, the best is kept, and it is reported once on a bank not looked at | four of four on asking once; three wordings ask for lines of what is seen, one keeps the question from the holder |
+| 2 | the cell that learnt a fact and cannot calculate | **what was checked of a specialist in its niche says nothing of it at other work: it gives its fact, and a cell checked at the work does the rest** | four of four |
+| 3 | when the cell that does the rest doubts | **the answer goes back with its doubt; the other cells are not all asked**: eight cells cannot recover what was not read | two for that; two for one more cell (the first voice among them). Taken for point 12; not a consensus |
+| 4 | when one cell is left alone | **as it is**: first by what was checked, and shown more often right than wrong. One cell was asked on 730 of 798 tasks and on 12 of those another cell alone was right; asking two cells on most questions to recover twelve is not taken. Looked at again if a bank not seen gives twenty or more | four of four. It settles what 23.83 left without a consensus |
+| 5 | what is changed first | the holder's prompt; then the cell that learnt a fact as a holder | three for the prompt first, one for the fact first |
+
+**Written before it is asked** (after the runs of 23.83 are published; a bank and a seed not
+used; the pool of 23.76). For the tasks of two abilities with a picture, with the new
+prompt and nothing else changed: **the holder's reading right on eight tenths or more; the
+tissue right on eight tenths or more, above the best cell alone by a paired sign test
+under 0.05; 2.0 generations a task or fewer; the relay taken on nine tenths or more; the
+controls no more than five tasks under the best cell.** The tasks right with the figure read
+and right without it are counted apart, so that a guess is not counted as a relay.
+
+### 23.85 The two runs of 23.83: the one rule holds reasoning and loses code; a cell added while the tissue runs made it worse
+
+**The exam** (`examples/tissue-runs/exam-23-83-bank-44-one-rule.json`; the binary of commit
+`e7f84f1`, built from a clean copy of it; the pool of 23.76, bank 44, seed 20270601,
+`--tissue choose --tissue-first one --tissue-relay on`, 898 tasks, every cell alone and the
+tissue; 100 minutes, no hardware event).
+
+| kind | tasks | the tissue | best cell alone | some cell | generations a task | one cell asked |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| reasoning | 140 | 137 | 138 | 140 | 1.02 | 140 |
+| code | 20 | **15** | 19 | 20 | 3.45 | 13 |
+| what was learnt | 36 | 31 | 34 | 34 | 2.19 | 21 |
+| pictures | 102 | 82 | 82 | 85 | 1.00 | 102 |
+| shapes, vectors | 200 | 100, 100 | 100, 100 | | 1.00 | 200 |
+| actions told in words | 50 | 48 | 50 | 50 | 1.07 | 49 |
+| actions shown in a picture | 50 | **0** | 0 | 0 | 1.07 | 50 |
+| two abilities, a picture | 114 | **65** | 0 | 0 | 3.18 | 100 |
+| two abilities, a learnt fact | 36 | **0** | 0 | 0 | 8.42 | 3 |
+| their controls, told in words | 150 | 150 | 150 | 150 | 1.02 | 150 |
+
+**Against what was written in 23.83.**
+
+1. **The kinds of 23.76, no more than two tasks under the best cell: holds in four and
+   fails in two.** Reasoning one task under, pictures, shapes and vectors level. **Code
+   four under, and at 0.79 of the best cell where eight tenths was written: fails.** The
+   question of code went first, on all twenty, to a cell of this network right on 10 of 11
+   checked answers, before the far cell right on 11 of 11: by what the two records show the
+   far one is not clearly the better, and the near one goes first (23.82). Alone it was
+   right on 11 and wrong on 2; where it doubted, on 7, the other cells were asked and what
+   most of them said was taken: wrong on 3 that the far cell alone has right. **What was
+   learnt three under the best cell: fails** (31 of 36; the 29 written holds).
+2. **The controls: holds.** 150 of 150.
+3. **Text at 1.2 generations a task or fewer: fails, 1.33** (1.02 in reasoning, 3.45 in
+   code).
+4. **The tasks of two abilities: as in 23.84, on another bank and seed.** With a picture 65
+   of 114 (0.57), above every cell (65 to 0, p < 0.0001), 3.18 generations, the relay
+   taken on 114 of 114; the holder gave what it had to read on 41 of 114, and **where it
+   did the tissue was right on 41 of 41**. With a learnt fact 0 of 36. Not judged twice.
+5. **Actions: the margin written holds, and it says little.** Told in words the tissue is
+   right on 48 of 50 where the cell beyond the network has 50 and the best cell of this
+   network 18. **Shown in a picture, no cell is right on one of the 50 and neither is the
+   tissue.** No cell of the pool answers with an action, and the model that does was asked
+   nothing: of action as a kind of cell this run says nothing. What it does say is that no
+   cell that reads pictures here reads a board.
+6. **The cards: holds.** The larger ended at 14.5 of 16.3 GiB; no fault logged.
+7. **Reported.** One cell was asked on 828 of the 898 tasks; on 10 of them the tissue was
+   wrong and another cell alone was right.
+
+**Of the rule of 23.83.** In reasoning the tissue is one task under its best cell at one
+generation a task, where the binary before it was six and eight under on bank 43 (23.84);
+they are two banks, and what can be said is that the rule did not break reasoning. It did
+not mend code: what loses code is not a role any more, it is the near cell going first on
+a record that rests on eleven answers, and the answers of many poor cells counted against
+one good one when the first cell doubts.
+
+**A cell added and a cell told to leave while the tissue runs** (`…/join-leave-bank-45.json`;
+the same binary; the pool started without the smaller cell that reads pictures, taught, and
+never stopped; bank 45, eight tasks of each of six kinds asked before, after that cell was
+added, and after the specialist of code was told to leave; six tasks asked during each
+change; a cell of the tissue asked for its own output every ten seconds; seven minutes).
+
+| | before | after the cell was added | after a cell left |
+| --- | ---: | ---: | ---: |
+| right, of 48 | 46 | 44 | 43 |
+| pictures, of 8 | 8 | **5** | 5 |
+| code, of 8 | 7 | 8 | 8 |
+| what was learnt, of 8 | 7 | 7 | 6 |
+| generations a task | 1.79 | 1.90 | 1.81 |
+
+Against the seven written in 23.83:
+
+1. **No request fails: holds.** 156 asked of the tissue, none failed, the six asked during
+   each change among them.
+2. **No task right before the addition is wrong after it: fails. Three are.** Three
+   questions about a picture, right before, are wrong after, and every one of the eight
+   went to the cell that had just been added. **Adding a cell made the tissue worse
+   (point 10), and it was measured with the tissue running.**
+3. **After the removal, at most one task under: fails**, three under the count before; they
+   are the same three pictures and one fact, none of them the leaving cell's.
+4. **Generations within 1.2 times those before: holds.**
+5. **The added cell counted within 10 seconds: holds** (it was in the catalogue when its
+   door answered). **The removed cell out within 15 seconds: not shown.** No task after it
+   was told to leave was put to it and every other cell lists it as gone, but the script
+   took the time after the six tasks asked meanwhile, 21.6 seconds, and that is not the
+   time the tissue took. The measure was badly made and is not counted as passed.
+6. **The local output answered every time: holds**, 37 of 37.
+7. **The cards: holds**, 14.0 of 16.3 GiB at the end, no fault.
+
+**Why the added cell took the pictures.** The tissue was taught with questions in words;
+the pictures of the teaching were not asked in this run (the script sent them without the
+token the tissue was started with, and they were refused: a fault of the script). The cell
+that reads pictures and was there from the start had been checked on those questions in
+words, on which it is right 10 times in 92, and nothing else was known of it. The cell that
+joined had been checked on nothing. A cell nobody checked stands before a cell checked and
+found bad, by the rule of 23.83 and by the one before it: so the question with a picture
+went to the newcomer. **What was checked of a cell on questions it cannot read was held
+against it on the questions it is for.** In the exams the two cells are both taught with
+pictures and stand in the right order, which is why three exams did not show it; the first
+run that added a cell did.
+
+It is the same fault that the relay had and that was mended there alone (23.82): a record
+kept over everything says nothing of a kind of input. The work point 10 names is to keep
+what was checked of a cell by what the question carries, and to order the cells by that.
+Nothing is changed in this commit: the three runs written before are published here as
+they came.

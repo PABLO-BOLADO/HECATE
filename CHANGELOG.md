@@ -9,6 +9,20 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+Measured on banks never asked, with what counts as passing written first (report, 23.84
+and 23.85). **The tissue answered tasks that none of its cells answers alone**: 57 and 65
+of 114 where a picture has to be read and a sum worked, every cell alone and the tissue
+without the relay right on none. It is half of the eight tenths written, at three
+generations a task where two were written, and **none of 36 where a learnt fact is held**:
+the relay works for one way of holding and was never taken for the other. Where the cell
+that reads the picture said what it saw, the tissue was right on 38 of 39 and 41 of 41; it
+said it on a third of the tasks. On what one cell can do the tissue is not above its best
+cell: with the order of this version, reasoning one task under, **code four under**. And
+**a cell added while the tissue ran made it worse**: it took every question about a
+picture from a better cell, three of eight right answers lost, because what was checked of
+a cell on questions it cannot read is held against it on the ones it is for. Nothing is
+changed for it in this entry.
+
 ### Added
 
 - **A cell leaves a tissue that is running, and one is added to it, without the tissue being
