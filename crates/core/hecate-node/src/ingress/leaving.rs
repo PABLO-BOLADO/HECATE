@@ -198,6 +198,11 @@ impl IngressState {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .remove(node);
         membership.missed.remove(node);
+        // Gone, it is not a cell that joined late any more; back, it is one again.
+        self.joined_late
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(node);
         // A seed that left twice is still the seed the operator gave the first time.
         let before = membership.left.get(node);
         let listed = before.is_some();

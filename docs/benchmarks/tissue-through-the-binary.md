@@ -6963,3 +6963,56 @@ kept over everything says nothing of a kind of input. The work point 10 names is
 what was checked of a cell by what the question carries, and to order the cells by that.
 Nothing is changed in this commit: the three runs written before are published here as
 they came.
+
+### 23.86 What four decided after the runs of 23.85; a cell's record is kept by what the question carries, and a cell that has just joined waits; what is asked again, written before
+
+**Decided by four** (as in 23.78; the two runs of 23.85 given to three outside models, each
+apart, with no conclusion; the first position written before theirs were read).
+
+| | the question | decided | how the four chose |
+| --- | --- | --- | --- |
+| 1 | what record of a cell places it for a question | **the record of questions that carried and wanted the same** (words alone, a picture, an answer that is not text), and no falling back to its record over everything; **a cell that joins a tissue already answering stands behind the cells that were there until something was checked of it for that kind of question** | four of four |
+| 2 | when the first cell doubts | **only the next cell by its record is asked, and where the two differ the better record is taken**; never what most cells said. Code lost three tasks to a count of cells right on none of eleven | three of four; one for weighing every answer by its record |
+| 3 | a cell of this network before one beyond it (23.82) | **withdrawn: the record orders, and the near one only breaks a tie.** Code was four of twenty under its best cell with a near record of ten of eleven before a far one of eleven of eleven | two of the three outside; the first voice and one outside wanted it kept for records of thirty answers or more, and are outvoted |
+| 4 | action | the model that answers with an action goes into the pool and its bank is asked again before anything is said of action | three of three outside |
+| 5 | the order, and how each is judged | 1, then the cell added and removed again; then 3; then 2; then 4; then the cell that learnt a fact as a holder; then the holder's prompt. **Each change measured by itself against the binary before it**, and one exam of everything on a bank not looked at when all are in | two of three on the order, three of three on measuring them apart |
+| 6 | nearer to points 10 and 11 than a day before, or further | **further, by what was measured**: adding a cell made the tissue worse, and the tissue was under its best cell in code and what was learnt | three of three |
+
+**What was changed (the first decision, and nothing else).**
+
+- What was checked of a cell is kept under what the question carried and wanted, and a
+  cell's place for a question is read from that record alone. A cell that reads pictures
+  and was examined on ninety-two questions in words is, for a question with a picture, a
+  cell nobody checked. The record over everything is still kept and shown, and orders
+  nothing. The record of a niche is of questions in words and is read for those.
+- A cell first heard of when the tissue had already answered a question is noted as having
+  joined late (`/health`, `tissue.composition.joined_late`). While nothing was checked of
+  it for the kind of question, it stands behind every other cell that can take it, whatever
+  its role and whatever is shown of them; it is asked if the first doubts or fails. It
+  earns a record as any cell does: from questions that carry their answer, which every
+  cell that can take them is asked (`hecate-node teach`).
+
+Read by three outside models before it was compiled, each apart; taken, where two or more
+agreed: the record of a niche was still read for a question with a picture, the same fault
+one step further in; a cell that leaves is no longer listed as having joined late. Said by
+all three and so already: without questions that carry their answer a cell that waits is
+never checked. Said by two and true, not mended: a cell whose first announcement arrives
+after the first question is counted as late though it was started with the others.
+
+Two faults of the scripts found by the run are mended: the pictures of the teaching are
+sent with the token of the tissue, and the time a cell takes to be counted out is watched
+from the moment it is told.
+
+**Written before it is asked.** The pool of 23.76 started without the smaller cell that
+reads pictures and never stopped; the teaching of the exams, **its pictures among them**;
+bank 46, a seed not used (20270603); eight tasks of each of six kinds before, after that
+cell is added, and after the specialist of code is told to leave; the binary of the commit
+that carries this section. The seven of 23.83 as they were written, and with them:
+
+8. **Every question about a picture, after the addition, is put first to the cell that
+   was answering them before it.** One put first to the cell that joined, while nothing
+   was checked of it, and the change has not done what it is for.
+
+If the three pictures are lost again, it fails and it is said. The run says nothing of
+code, of reasoning or of the tasks of two abilities: those are asked when the changes that
+touch them are in.

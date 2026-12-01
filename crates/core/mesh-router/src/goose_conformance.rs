@@ -210,6 +210,7 @@ pub fn run(rounds: u32) -> Conformance {
                     .take_while(char::is_ascii_alphabetic)
                     .collect(),
                 shadowed: false,
+                on_probation: false,
             })
             .collect();
         let proposals: Vec<Proposal> = texts

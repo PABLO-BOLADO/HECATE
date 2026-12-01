@@ -93,6 +93,9 @@ impl CellRole {
 
 /// One cell as the tissue sees it when it decides who answers.
 #[derive(Debug, Clone, PartialEq)]
+// Four things that are each true or not of a cell, and none follows from another: where it
+// lives, whether it is proven in the niche, shadowed, or newly arrived.
+#[allow(clippy::struct_excessive_bools)]
 pub struct Cell {
     /// The node that hosts the cell.
     pub node: String,
@@ -127,6 +130,11 @@ pub struct Cell {
     /// cell that answered doubts or when one fails. It is not called to settle what better
     /// cells disagree on: that is what it was seen not to do.
     pub shadowed: bool,
+    /// Whether the cell joined a tissue that was already answering. While nothing was checked
+    /// of it for this kind of question it stands behind every cell that was there: a cell
+    /// that has just arrived does not take a question from one that was answering it
+    /// ([`standing`]). Once something was checked of it, its record places it like any cell.
+    pub on_probation: bool,
 }
 
 /// The kind of input every cell reads.
@@ -462,12 +470,17 @@ impl Cell {
 /// against any cell checked up to 0.60. Asked apart, three outside models and the first
 /// voice chose between a margin and none: the record decides, and how many answers it rests
 /// on is in what it shows (report 23.83). The key reads the cell and nothing else.
-fn standing(cell: &Cell, niche: Option<&str>) -> (ByRecord, u8, u8, String) {
+fn standing(cell: &Cell, niche: Option<&str>) -> (u8, ByRecord, u8, u8, String) {
     let in_niche = match (&cell.role, niche) {
         (CellRole::Specialist(own), Some(wanted)) if own == wanted => 0,
         _ => 1,
     };
     (
+        // A cell that has just joined and that nobody checked comes after every other cell.
+        // Added to a tissue that was running, a cell nobody had checked was given every
+        // question about a picture, before the cell that had been answering them: three of
+        // eight right answers were lost (report 23.85; the vision's point 10).
+        u8::from(cell.on_probation && cell.competence.is_none()),
         ByRecord(cell.shown()),
         in_niche,
         u8::from(!cell.is_local),
@@ -2066,6 +2079,7 @@ mod tests {
             proven: false,
             voice: "model".to_owned(),
             shadowed: false,
+            on_probation: false,
         }
     }
 
@@ -2133,6 +2147,39 @@ mod tests {
             cell("coder", code(), None),
         ];
         assert_eq!(recruit(&cells, Some("code"), &policy).proposers, [1, 0]);
+    }
+
+    /// A cell that joined a running tissue and that nobody checked stands behind every cell
+    /// that was there, whatever its role and whatever is shown of the others; once something
+    /// was checked of it, it stands by its record.
+    #[test]
+    fn a_cell_that_has_just_joined_does_not_go_before_one_that_was_there() {
+        let policy = every_cell();
+        let joined = |node: &str, role: CellRole, competence: Option<f32>| Cell {
+            on_probation: true,
+            ..cell(node, role, competence)
+        };
+        let code = || CellRole::Specialist("code".to_owned());
+        // Nobody checked either: the one that was there goes first, though the newcomer is
+        // the specialist of the niche and the role would otherwise break the tie.
+        let cells = [
+            joined("new", code(), None),
+            cell("old", CellRole::Multipotential, None),
+        ];
+        assert_eq!(recruit(&cells, Some("code"), &policy).proposers, [1, 0]);
+        // The one that was there was checked and found bad: the newcomer still waits. What
+        // it can do is not known, and it is asked if the first doubts or fails.
+        let cells = [
+            joined("new", CellRole::Multipotential, None),
+            cell("old", CellRole::Multipotential, Some(0.1)),
+        ];
+        assert_eq!(recruit(&cells, None, &policy).proposers, [1, 0]);
+        // Checked, the newcomer stands by its record like any cell.
+        let cells = [
+            joined("new", CellRole::Multipotential, Some(0.9)),
+            cell("old", CellRole::Multipotential, Some(0.6)),
+        ];
+        assert_eq!(recruit(&cells, None, &policy).proposers, [0, 1]);
     }
 
     /// The policy that asks every cell that qualifies: what most of these tests are about.
@@ -2576,6 +2623,7 @@ mod tests {
             proven: false,
             voice: voice_in_tests(model),
             shadowed: false,
+            on_probation: false,
         }
     }
 

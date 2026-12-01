@@ -328,6 +328,27 @@ const RELAY_MARGIN: f32 = 0.25;
 /// work was checked too little.
 const IN_WORDS: &str = "input:words";
 
+/// The key under which what was checked of a cell is kept for a kind of question, by what
+/// the question carries and what it wants back: words alone ([`IN_WORDS`]), a picture, or
+/// an answer that is not text (a mask, a vector, an action).
+///
+/// # Why it exists
+///
+/// A cell's place for a question was read from its record in the niche of the question or,
+/// failing that, from its record over **everything**. A cell that reads pictures is asked
+/// questions in words when a tissue is examined, gets them wrong, and that was held against
+/// it on the questions it is for: a cell nobody had checked, added while the tissue ran,
+/// stood before it and took every question about a picture (report 23.85). What a cell did
+/// with one kind of input says nothing of another. The record over everything is still
+/// kept and shown; it no longer orders anything.
+fn carried_key(with_a_picture: bool, wants: Option<&str>) -> String {
+    match wants {
+        Some(kind) => format!("wants:{kind}"),
+        None if with_a_picture => "input:vision".to_owned(),
+        None => IN_WORDS.to_owned(),
+    }
+}
+
 /// Whether a question that is answered whole already carries what its holder gave.
 #[derive(Clone, Copy)]
 enum HandedOn<'a> {
@@ -1061,11 +1082,19 @@ impl TissueLedger {
         niche.and_then(of).or_else(|| of(""))
     }
 
-    /// [`Self::competence`] together with how many checked answers stand behind it, read
-    /// at once from the same record: those of the niche when there are enough, those
-    /// overall otherwise. The count is what says how much a share of right answers shows.
+    /// The share of right answers of a cell for a kind of question, together with how many
+    /// checked answers stand behind it, read at once from the same record: those of the
+    /// niche when there are enough, otherwise those of questions that carried and wanted
+    /// the same (`carried`, [`carried_key`]). With neither, nothing: the cell was not
+    /// checked for this, whatever was checked of it for something else.
     #[must_use]
-    pub fn record_of(&self, node: &str, model: &str, niche: Option<&str>) -> Option<(f32, u32)> {
+    pub fn record_of(
+        &self,
+        node: &str,
+        model: &str,
+        niche: Option<&str>,
+        carried: &str,
+    ) -> Option<(f32, u32)> {
         let checked = self
             .checked
             .lock()
@@ -1075,7 +1104,13 @@ impl TissueLedger {
                 .get(&(node.to_owned(), model.to_owned(), key.to_owned()))
                 .and_then(|counts| Some((counts.competence()?, counts.asked)))
         };
-        niche.and_then(of).or_else(|| of(""))
+        // A niche is told by the words of a question, and what was checked in it was
+        // checked on questions in words: it places a cell for a question in words and for
+        // no other. Read for a picture, it was the same fault one step further in.
+        niche
+            .filter(|_| carried == IN_WORDS)
+            .and_then(of)
+            .or_else(|| of(carried))
     }
 
     /// Counts one checked answer of a cell under one key and nothing else: the record by kind
@@ -1882,6 +1917,7 @@ impl IngressState {
         .with_local_models(vec![introduction.model.clone()])
         .with_requires_auth(known.requires_auth);
         "seed".clone_into(&mut entry.source);
+        self.note_arrival(&introduction.node);
         if declared != introduction.node {
             let _ = self.registry.remove(declared);
         }
@@ -2307,6 +2343,33 @@ impl IngressState {
         }
     }
 
+    /// Notes a cell this node did not know: if the tissue was already answering, the cell
+    /// joined late, and stands behind the others until something was checked of it.
+    pub(super) fn note_arrival(&self, node: &str) {
+        if node == self.node_id || self.registry.get(node).ok().flatten().is_some() {
+            return;
+        }
+        if self
+            .tissue_ledger
+            .requests
+            .load(std::sync::atomic::Ordering::Relaxed)
+            > 0
+        {
+            self.joined_late
+                .write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .insert(node.to_owned());
+        }
+    }
+
+    /// Whether `node` joined while the tissue was already answering.
+    fn joined_late(&self, node: &str) -> bool {
+        self.joined_late
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .contains(node)
+    }
+
     /// Whether the model of `node` is a service beyond this network, by what the cell said.
     fn is_beyond(&self, node: &str, is_local: bool) -> bool {
         if is_local {
@@ -2347,6 +2410,12 @@ impl IngressState {
             "role": self.role.as_wire(),
             // The cells that failed several times in a row and are asked last until they answer.
             "down": self.tissue_ledger.down(),
+            // The cells that joined while the tissue was answering: each stands behind the
+            // others for a kind of question until something was checked of it there.
+            "joined_late": *self
+                .joined_late
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
             // The cells that said they were leaving, or stopped answering their health, and
             // have not come back: they are not asked at all.
             "left": self.left(),
@@ -2520,6 +2589,10 @@ impl IngressState {
         wanted: Option<&str>,
     ) -> (Vec<Cell>, Vec<ExpertSelection>) {
         let registry = self.build_registry();
+        // What was checked of each cell is read for questions like this one. The key is the
+        // one the answers are recorded under: `needs` holds a picture exactly when the
+        // request carries one, and `wanted` is what the request wants.
+        let carried = carried_key(needs.contains(&tissue::VISION), wanted);
         // An empty model is the router's wildcard and no skill is asked for: the roles decide
         // who answers, not the router's filter.
         let selections =
@@ -2542,9 +2615,12 @@ impl IngressState {
                     roles.get(&node).cloned().unwrap_or_default()
                 };
                 // The share of right answers and the count behind it, from one reading.
-                let record = self
-                    .tissue_ledger
-                    .record_of(&node, &selection.handle.model_id, niche);
+                let record = self.tissue_ledger.record_of(
+                    &node,
+                    &selection.handle.model_id,
+                    niche,
+                    &carried,
+                );
                 Cell {
                     // The competence of a cell comes from answers that were **checked** against
                     // a reference the caller sent, and from nothing else. The table of quality
@@ -2562,10 +2638,11 @@ impl IngressState {
                     }),
                     model: selection.handle.model_id.clone(),
                     is_local: selection.is_local,
-                    node,
                     role,
                     voice: String::new(),
                     shadowed: false,
+                    on_probation: !selection.is_local && self.joined_late(&node),
+                    node,
                 }
             })
             .collect();
@@ -3855,10 +3932,13 @@ impl IngressState {
             for proposal in &proposals {
                 if let Some(cell) = cells.get(proposal.cell) {
                     let was_right = tissue::same_answer(&proposal.text, reference);
+                    // Under the niche only what was asked in words alone: the record of a
+                    // niche is read for such questions and must be made of them.
+                    let in_words = request.images.is_empty() && request.wants.is_none();
                     self.tissue_ledger.record_checked(
                         &cell.node,
                         &cell.model,
-                        niche.as_deref(),
+                        niche.as_deref().filter(|_| in_words),
                         was_right,
                     );
                     self.tissue_ledger.observe_in_dimension(
@@ -3904,15 +3984,14 @@ impl IngressState {
                             was_right,
                         );
                     }
-                    // And apart, what was asked in words alone, whatever its kind.
-                    if request.images.is_empty() && request.wants.is_none() {
-                        self.tissue_ledger.record_checked_in(
-                            &cell.node,
-                            &cell.model,
-                            IN_WORDS,
-                            was_right,
-                        );
-                    }
+                    // And apart, by what the question carried and wanted, whatever its kind:
+                    // it is the record a cell is placed by for the next question like it.
+                    self.tissue_ledger.record_checked_in(
+                        &cell.node,
+                        &cell.model,
+                        &carried_key(!request.images.is_empty(), request.wants.as_deref()),
+                        was_right,
+                    );
                 }
             }
             // Kept between runs, when the node was given somewhere to keep it: soon, and
@@ -4674,6 +4753,49 @@ mod tests {
             Duration::from_secs(40),
             "another cell"
         );
+    }
+
+    /// What was checked of a cell on questions in words places it for questions in words and
+    /// for no other: a cell that reads pictures, examined on ninety-two questions it cannot
+    /// do, is a cell nobody checked when the question carries a picture (report 23.85).
+    #[test]
+    fn what_was_checked_in_words_is_not_held_against_a_cell_on_pictures() {
+        let ledger = TissueLedger::default();
+        let (words, picture) = (carried_key(false, None), carried_key(true, None));
+        for answer in 0..92 {
+            let right = answer < 10;
+            ledger.record_checked("eyes", "m", None, right);
+            ledger.record_checked_in("eyes", "m", &words, right);
+        }
+        // In words it is known, and known poor.
+        let (share, answers) = ledger
+            .record_of("eyes", "m", None, &words)
+            .expect("checked in words");
+        assert!(share < 0.2 && answers == 92, "{share} {answers}");
+        // With a picture, or where a mask is wanted, nothing was checked of it.
+        assert_eq!(ledger.record_of("eyes", "m", None, &picture), None);
+        assert_eq!(
+            ledger.record_of("eyes", "m", None, &carried_key(true, Some("mask"))),
+            None
+        );
+        // Checked on pictures, that record is the one read, and the words do not weigh on it.
+        for _ in 0..12 {
+            ledger.record_checked_in("eyes", "m", &picture, true);
+        }
+        let (share, answers) = ledger
+            .record_of("eyes", "m", None, &picture)
+            .expect("checked on pictures");
+        assert!(share > 0.9 && answers == 12, "{share} {answers}");
+        // A niche is of questions in words: its record is not read for a picture either.
+        for _ in 0..12 {
+            ledger.record_checked("sums", "m", Some("math"), true);
+        }
+        assert!(
+            ledger
+                .record_of("sums", "m", Some("math"), &words)
+                .is_some()
+        );
+        assert_eq!(ledger.record_of("sums", "m", Some("math"), &picture), None);
     }
 
     #[test]

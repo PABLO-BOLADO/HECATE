@@ -75,6 +75,7 @@ impl IngressState {
                 "el anuncio no trae node_id, host e ingress_port: no es destino de reenvío",
             );
         };
+        self.note_arrival(&payload.node_id);
         if let Err(error) = self.registry.upsert(node) {
             warn!(%error, "el registro de pares rechazó el anuncio de gossip");
             return GossipAbsorb::Ignored("el registro de pares no aceptó el anuncio");

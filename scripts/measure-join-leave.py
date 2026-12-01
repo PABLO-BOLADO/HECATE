@@ -295,12 +295,19 @@ def main() -> int:  # noqa: PLR0915
     added = ask(tasks)
     print("added", json.dumps(counts(added)), "joined after", joined, flush=True)
 
+    # How long the tissue takes to count the cell out is watched from the moment it is told,
+    # while the tasks are asked: taken after them, it was the time of the tasks (23.85).
+    watched: dict[str, float | None] = {}
+
+    def watch() -> None:
+        watched["gone"] = wait_until(lambda: args.leave not in nodes_of(args.node, headers), 60)
+
+    watcher = threading.Thread(target=watch, daemon=True)
     told = cover.post(door_of[args.leave], "/v1/leave", {})
-    told_at = time.monotonic()
+    watcher.start()
     going = ask(extra)
-    gone = wait_until(lambda: args.leave not in nodes_of(args.node, headers), 60)
-    # The time is from the farewell, not from the end of the tasks asked meanwhile.
-    gone_after = None if gone is None else round(time.monotonic() - told_at - 0.0, 2)
+    watcher.join(70)
+    gone_after = watched.get("gone")
     removed = ask(tasks)
     print("removed", json.dumps(counts(removed)), "gone after", gone_after, flush=True)
     over.set()

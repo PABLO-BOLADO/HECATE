@@ -1384,6 +1384,8 @@ pub struct IngressState {
     beyond: bool,
     /// The peers that said their model is a service beyond this network.
     peer_beyond: RwLock<std::collections::BTreeSet<String>>,
+    /// The cells that joined while the tissue was already answering.
+    joined_late: RwLock<std::collections::BTreeSet<String>>,
     /// The cells that said they were leaving, or fell silent, and have not come back.
     left: std::sync::Mutex<leaving::Membership>,
     /// Whether layer 5 runs. See [`IngressConfig::review`].
@@ -2080,6 +2082,7 @@ impl IngressState {
                     .collect(),
             ),
             peer_modalities: RwLock::new(config.peer_modalities),
+            joined_late: RwLock::new(std::collections::BTreeSet::new()),
             beyond: config.beyond,
             left: std::sync::Mutex::new(leaving::Membership::default()),
             review: config.review,

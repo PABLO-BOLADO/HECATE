@@ -45,6 +45,16 @@ changed for it in this entry.
 
 ### Changed
 
+- **What was checked of a cell is kept by what the question carries, and a cell that has
+  just joined waits.** A cell's place for a question was read from its record in the niche
+  or, failing that, from its record over everything: a cell that reads pictures, examined
+  on questions in words, stood behind a cell nobody had checked that was added while the
+  tissue ran, and three of eight right answers about pictures were lost (report, 23.85).
+  The record read is now the one of questions that carried and wanted the same; the one
+  over everything orders nothing. A cell first heard of after the tissue has answered a
+  question stands behind the others until something was checked of it for that kind of
+  question (`tissue.composition.joined_late`). Decided by four (23.86). **Not yet asked
+  through the real cells**: bank 46, written before.
 - **Cells stand by what was checked of them, and a role only breaks a tie.** The order of
   the cells was four separate tests, each comparing a cell with its rivals by a margin of
   a tenth: inside the margin a role still went before a better record, a specialist nobody

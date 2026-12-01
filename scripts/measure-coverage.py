@@ -441,7 +441,9 @@ def teach(args: argparse.Namespace) -> dict[str, int]:
                 body = {"prompt": fact["question"], "max_tokens": 64, "referencia": fact["answer"]}
                 taught["learnt"] += post(args.node, "/v1/completions", body)[0] == OK
     for task in cells.visual_tasks(args.teach_seed, args.teach_pictures):
-        taught["picture"] += cells.teach(args.node, "", task) == OK
+        # With the token of the tissue, when it asks for one: sent without it, every picture
+        # of the teaching was refused and a tissue was "taught" no picture (report 23.85).
+        taught["picture"] += cells.teach(args.node, TOKEN[0] if TOKEN else "", task) == OK
     return taught
 
 
