@@ -21,7 +21,9 @@ mod bis_comun;
 
 use std::time::Duration;
 
-use bis_comun::{Nodo, ServidorFalso, arrancar_sin_motor, completar, servidor_falso_programable};
+use bis_comun::{
+    Nodo, ServidorFalso, arrancar, arrancar_sin_motor, completar, servidor_falso_programable,
+};
 
 const PLAZO: Duration = Duration::from_secs(20);
 
@@ -144,4 +146,187 @@ async fn sin_logprobs_la_confianza_es_null_y_nunca_un_medio() {
         "without log-probabilities the confidence is null, never a number: {}",
         valor["confianza"]
     );
+}
+
+/// Whether the engine was asked for probabilities in the request that carried `mark`.
+fn asked_for(motor: &ServidorFalso, mark: &str) -> Option<bool> {
+    motor
+        .cuerpos("/v1/chat/completions")
+        .iter()
+        .find(|cuerpo| cuerpo.to_string().contains(mark))
+        .map(|cuerpo| cuerpo["logprobs"] == serde_json::json!(true))
+}
+
+/// The engine is spared the probabilities only when the caller said it reads none **and**
+/// asked one model by its name. Absent, or asked of no model, the request is what it was.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn solo_quien_dice_que_no_la_lee_y_nombra_un_modelo_deja_de_pagarla() {
+    let (motor, nodo) = montar().await;
+    let ask = |cuerpo: serde_json::Value| {
+        let ingress = nodo.ingress;
+        async move {
+            let (estado, valor) = completar(ingress, &cuerpo, PLAZO)
+                .await
+                .expect("the node answers");
+            assert_eq!(estado, 200, "{valor}");
+            valor
+        }
+    };
+    let spared = ask(serde_json::json!({
+        "prompt": "mark-spared", "model_id": "ncm-test", "confidence": false,
+    }))
+    .await;
+    assert_eq!(
+        asked_for(&motor, "mark-spared"),
+        Some(false),
+        "NOT SPARED: the caller reads no confidence and the engine was asked for it"
+    );
+    assert!(
+        spared
+            .get("confianza")
+            .is_some_and(serde_json::Value::is_null),
+        "a confidence nobody asked the engine for is null, and the key is there: {spared}"
+    );
+    // Said nothing: asked, as before the field existed (a cell of an older version).
+    ask(serde_json::json!({ "prompt": "mark-silent", "model_id": "ncm-test" })).await;
+    assert_eq!(asked_for(&motor, "mark-silent"), Some(true));
+    // Said it reads it: asked.
+    ask(serde_json::json!({
+        "prompt": "mark-wanted", "model_id": "ncm-test", "confidence": true,
+    }))
+    .await;
+    assert_eq!(asked_for(&motor, "mark-wanted"), Some(true));
+    // No model named: what answers is the node's to decide, and its doubt needs the signal.
+    ask(serde_json::json!({ "prompt": "mark-unnamed", "confidence": false })).await;
+    assert_eq!(
+        asked_for(&motor, "mark-unnamed"),
+        Some(true),
+        "LOST: a request that names no model was served without the signal doubt is decided on"
+    );
+}
+
+/// By the standard door: `"logprobs": false` with a model named spares the engine; the same
+/// asked of the tissue by its name does not, because doubt is decided on that signal.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn por_la_puerta_de_chat_logprobs_false_vale_solo_con_un_modelo_nombrado() {
+    let (motor, nodo) = montar().await;
+    let chat = |model: &'static str, mark: &'static str| {
+        let ingress = nodo.ingress;
+        async move {
+            let cuerpo = serde_json::json!({
+                "model": model,
+                "messages": [{ "role": "user", "content": mark }],
+                "logprobs": false,
+            });
+            let (estado, texto) = bis_comun::pedir(
+                ingress,
+                "POST",
+                "/v1/chat/completions",
+                Some(&cuerpo.to_string()),
+                PLAZO,
+            )
+            .await
+            .expect("the node answers");
+            assert_eq!(estado, 200, "{texto}");
+            serde_json::from_str::<serde_json::Value>(&texto).unwrap_or_default()
+        }
+    };
+    let spared = chat("ncm-test", "mark-chat-named").await;
+    assert_eq!(asked_for(&motor, "mark-chat-named"), Some(false));
+    assert!(
+        spared["hecate"]
+            .get("confianza")
+            .is_some_and(serde_json::Value::is_null),
+        "{spared}"
+    );
+    chat("hecate", "mark-chat-tissue").await;
+    assert_eq!(
+        asked_for(&motor, "mark-chat-tissue"),
+        Some(true),
+        "LOST: asked of the tissue, the cell was served without the signal doubt is decided on"
+    );
+}
+
+/// A node that reviews reads the confidence of every answer: no caller can tell it not to
+/// compute it.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn un_nodo_que_revisa_la_pide_diga_lo_que_diga_quien_pregunta() {
+    let motor = servidor_falso_programable(
+        false,
+        std::sync::Arc::new(|_, _| {
+            serde_json::json!({
+                "status": "ok",
+                "choices": [{ "message": { "content": "una respuesta" } }],
+                "usage": { "completion_tokens": 3 },
+            })
+        }),
+    )
+    .await;
+    let extremo = format!("http://{}", motor.direccion);
+    let nodo = arrancar_sin_motor(
+        "nodo-que-revisa",
+        "ncm-test",
+        &[
+            "--backend",
+            "llama_cpp",
+            "--backend-endpoint",
+            &extremo,
+            "--review",
+        ],
+        &[],
+    )
+    .await;
+    let cuerpo = serde_json::json!({
+        "prompt": "mark-reviewed", "model_id": "ncm-test", "confidence": false,
+    });
+    let (estado, valor) = completar(nodo.ingress, &cuerpo, PLAZO)
+        .await
+        .expect("the node answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        asked_for(&motor, "mark-reviewed"),
+        Some(true),
+        "LOST: a node that reviews served an answer without the signal its review reads"
+    );
+}
+
+/// Asked at one cell for the model of another: what the caller said travels with the request,
+/// and the cell that serves it spares its engine. Said nothing, the far cell is asked as ever.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn lo_que_dijo_quien_pregunta_viaja_con_la_peticion_a_la_celula_que_la_sirve() {
+    let (motor, lejos) = montar().await;
+    let address = format!("http://{}", lejos.ingress);
+    let cerca = arrancar("cerca", "otro-modelo", &["--ingress-seed", &address], &[]).await;
+    // Until the near cell knows who serves the model.
+    let mut known = false;
+    for _ in 0..200 {
+        if let Some((200, body)) =
+            bis_comun::pedir(cerca.ingress, "GET", "/v1/models", None, PLAZO).await
+            && body.contains("ncm-test")
+        {
+            known = true;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert!(known, "the near cell never learnt the model of the far one");
+    for (mark, said, asked) in [
+        ("mark-far-spared", Some(false), false),
+        ("mark-far-silent", None, true),
+    ] {
+        let mut cuerpo = serde_json::json!({ "prompt": mark, "model_id": "ncm-test" });
+        if let Some(said) = said {
+            cuerpo["confidence"] = serde_json::json!(said);
+        }
+        let (estado, valor) = completar(cerca.ingress, &cuerpo, PLAZO)
+            .await
+            .expect("the near cell answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(valor["served_by"], "nodo-confianza", "{valor}");
+        assert_eq!(
+            asked_for(&motor, mark),
+            Some(asked),
+            "{mark}: the far cell asked its engine for probabilities when it should not, or              did not when it should"
+        );
+    }
 }

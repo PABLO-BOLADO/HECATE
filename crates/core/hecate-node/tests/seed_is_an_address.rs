@@ -148,6 +148,68 @@ async fn a_cell_given_an_address_learns_the_rest_from_the_cell() {
     assert_eq!(reply["hecate"]["served_by"], "coder", "{reply}");
 }
 
+/// What a cell says of where its model lives reaches the order of the cells: the cell that
+/// met it holds it as beyond the network, apart from what it reads, and lists it so.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_that_says_it_is_beyond_the_network_is_known_as_such_by_the_cell_that_met_it() {
+    // The word of 4.19.0, among what the cell reads: still understood, and kept apart.
+    let far = arrancar("far", "far-model", &["--modality", "vision,beyond"], &[]).await;
+    let own = health_when(far.ingress, |informe| {
+        informe["tissue"]["composition"]["beyond"].is_boolean()
+    })
+    .await;
+    assert_eq!(
+        own["tissue"]["composition"]["beyond"], true,
+        "the cell does not say of itself that it is beyond the network: {own}"
+    );
+    assert_eq!(
+        own["tissue"]["composition"]["reads"],
+        serde_json::json!(["vision"]),
+        "where a model lives is not a kind of input: {own}"
+    );
+
+    let address = format!("http://{}", far.ingress);
+    let near = arrancar("near", "near-model", &["--ingress-seed", &address], &[]).await;
+    let informe = health_when(near.ingress, |informe| {
+        informe["tissue"]["composition"]["peer_roles"]["far"].is_string()
+    })
+    .await;
+    let composition = &informe["tissue"]["composition"];
+    assert_eq!(composition["beyond"], false, "{informe}");
+    assert_eq!(
+        composition["peer_beyond"],
+        serde_json::json!(["far"]),
+        "NOT LEARNT: the cell met one beyond the network and orders it as one of its own: {informe}"
+    );
+    assert_eq!(
+        composition["peer_reads"]["far"],
+        serde_json::json!(["vision"])
+    );
+
+    // The catalogue is built from the same cells the order is: each says where it is.
+    let (status, body) = pedir(near.ingress, "GET", "/v1/tissue/catalogue", None, PLAZO)
+        .await
+        .expect("the node lists its tissue");
+    assert_eq!(status, 200, "{body}");
+    let catalogue: serde_json::Value = serde_json::from_str(&body).unwrap_or_default();
+    let beyond_of = |node: &str| {
+        catalogue["cells"]
+            .as_array()
+            .and_then(|cells| cells.iter().find(|cell| cell["node"] == node))
+            .map(|cell| cell["beyond"].clone())
+    };
+    assert_eq!(
+        beyond_of("far"),
+        Some(serde_json::json!(true)),
+        "{catalogue}"
+    );
+    assert_eq!(
+        beyond_of("near"),
+        Some(serde_json::json!(false)),
+        "{catalogue}"
+    );
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_cell_behind_a_token_says_nothing_to_a_cell_without_it() {
     let guarded = arrancar("guarded", "secret-model", &["--token", "s3cret"], &[]).await;

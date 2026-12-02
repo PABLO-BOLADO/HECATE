@@ -7101,3 +7101,512 @@ bank 46 and seed 20270603, with the binary of the commit that carries this secti
 change of 23.86 and the one above, which touches no order. Besides the eight, and judged
 apart: **the free memory of the machine never under 3 GB** from the first cell started to
 the last question. Under it the watch stops the run, and that is the result.
+
+### 23.88 The run of 23.86 still not asked; what the decision on doubt becomes in the code, read by three before it was compiled; what is asked of it, written before
+
+**Not asked.** The run of 23.86 has still not been asked: bank 46 and its seed are untouched.
+The binary of the commit that carries 23.87 is built. Twice the pool was not started: once
+there were 9 GB of memory free where the run asks for 10, and then the external card and
+most of the memory of the machine were taken by other work of the owner of the machine,
+which is not stopped for this. Nothing was started beside it, and nothing was compiled:
+what follows was written and read, not run, and is said so.
+
+**The decision on doubt, as an arm and not as the default.** Decided in 23.87: when the one
+cell that was asked doubts, its answer goes back marked as doubted and nobody else is
+asked. That decision rests on the table of 23.87, which is a reading of answers already
+kept under an order since withdrawn, and on votes: neither is a measurement of the product.
+Two of three outside models, reading these sections apart, called a default changed on
+that a step away from points 11 and 12. So the product keeps doing what it does, and the
+decision is prepared as something to be asked:
+
+- `--tissue-doubt-asks <held|nobody>`, `held` by default: the rule as it is today, with its
+  two conditions (a cell held, and two voices left to settle it). `nobody` is the decision
+  of 23.87, and the help says it has not been measured.
+- Marked, under either, is **every** answer whose one cell doubted, also where no cell was
+  held or fewer than two were left; before, such an answer went back saying nothing. The
+  mark tells whoever asked, and the count is then of doubts and not of what was done about
+  them. This is the one thing that changes for whoever asks without the option.
+- The ledger counts every such doubt (`doubted`) under either rule, and apart the requests
+  in which the held cells were asked (`doubt_asked_held`).
+- A cell that says nothing or says it does not know is followed by the next, as now. If
+  that next cell is then the only one to have answered and doubts, its answer is marked
+  too: it is the answer of one cell that doubted.
+
+Read by three outside models, each apart, before it was compiled; the first position was
+written before theirs were read. One said to apply it, two to apply it with changes. Taken:
+the counter meant two things under the two rules, and now means one, with the second
+counter beside it (one model); a test for a doubt where nobody could have settled it
+(two); a test with a first cell that is silent and a second that doubts (two). Said by two
+and answered above, not changed: that the only answer may come from a cell that was not
+the first asked. Two said the rule of today should be kept only for measuring; a later
+reading by the same three (above) turned that round, and it is the new rule that is kept
+only for measuring. Owed: all of it compiled, with its tests, before it is a commit; the
+machine has not had the memory free to compile since this was written.
+
+**What reads it.** The measurement of coverage keeps, for every answer of the tissue,
+whether it went back marked (since 23.87), and now counts by kind of question: answers
+marked, right, **recoverable** (wrong, and some cell asked alone was right) and wrong with
+no cell right. Its counting is checked on rows written by hand.
+
+**What is asked of it, written before.** After the run of 23.86 and after the order by
+record alone has had its own run, each on a bank never asked. Then, with the binary that
+carries this change, the pool of 23.76, **bank 48**, a seed not used (20270605), one cell
+first, the relay on, every cell also asked alone; once with `nobody` and once with `held`,
+the tissue stopped and started between the two and taught the same:
+
+1. With `nobody`, no request has the held cells asked for a doubt (`doubt_asked_held` 0),
+   and every answer whose one cell doubted is marked.
+2. With `nobody`, text questions cost no more generations a task than with `held`.
+3. With `nobody`, no kind of question falls more than 2 tasks under `held`.
+4. Reported whatever they are, for both: answers marked, right, recoverable, wrong with no
+   cell right; and under `held`, of the answers the first cell doubted, how many the others
+   mended and how many they spoiled, with the generations paid.
+5. `nobody` becomes the default only if points 1 to 3 hold **and** the recoverable answers
+   under `nobody`, less the doubted answers that were right while `held` got them wrong,
+   stay under 5. At 5 or more the default stays `held` and the decision of 23.87 is
+   withdrawn. A bank with fewer than 10 doubted answers decides nothing either way, the
+   default stays, and that is said.
+
+The table of 23.87 (26 doubted answers of 692) is a reading of stored answers and not a
+measurement of the product; it is named so here because that section does not say it in
+those words.
+
+### 23.89 Still not asked; what was compiled and tested on another machine; what a process kept open on Linux; the fact holder read three times by three; what the confidence of an answer costs, measured, and an option for it; what is asked of each, written before
+
+**Not asked.** No run of 23.86, 23.87 or 23.88 has been asked: banks 46, 47 and 48 and
+their seeds are untouched. The machine that holds the pool has had its external card and
+most of its memory taken, for days, by other work of its owner, which is not stopped for
+this. Nothing was compiled or started beside it. Nothing below is a measurement of the
+tissue with its models, and none of it is committed: the whole verification of the
+repository runs on that machine and has not been run.
+
+**Compiled and tested on another machine.** The tree was copied to a small board (an ARM
+processor, 8 GB shared with its card, Linux) and compiled there, one job at a time. On the
+tree as it stands: the router 309 tests, the node 243 of its own, 49 of the tissue through
+real nodes, 3 of seeds, 3 of the confidence, the adapters of the engine; every lint as an
+error and the format, clean. The whole workspace on the tree as it stands at the end of
+the day, after every change below: **1741 passed and none failed**. Earlier in the day,
+before the last two changes below, it was 1734 passed and 1 failed, the same way three
+times asked again: a test
+of the link that stands in for a radio, which sends a message of 5 000 bytes in 358
+datagrams. A send of a datagram never waits, so the whole message was written without
+the receiver, on the same thread, ever running; Linux kept what the buffer of the socket
+holds and dropped the rest, the same segments at every resend, and a message of some 280
+segments or more was never delivered. The sender now gives way every 32 segments; the
+test passes three times of three there, in four hundredths of a second.
+
+**Tests that failed now and then on Linux, and why.** One file of tests of real nodes
+failed 4 runs of 100 on the board, a different test each time. Three causes, found one
+under the other by running it some thousands of times: the ports the tests keep for
+themselves went from 20000 to 40000, under what Windows hands out by itself and **inside**
+what Linux does (from 32768), so a port given to a test could be taken before its node
+bound it; the helper held a node to have started when something accepted a connection at
+its door, which on Linux need not be the node; and one start in some thousand still
+found its port taken for an instant by the test beside it. The ports are now 12000 to
+32000, the helper waits for an answer to a request and not for a connection, and a node
+whose door could not be opened is started again at another. The same file: 0 runs failed
+of 1200. A node now says **which** door it could not open. The three tests of timing
+named in the notes of the work were not looked into again. A board is not the machine the verification is written for: this says the
+code compiles and its tests pass on Linux, and no more.
+
+**Found by compiling there: a node on Linux kept a file open for every process of the
+machine.** The test that counts what a node keeps open went from 11 to 338 on the commit
+before as well: the library that reads the machine keeps one file of each process open
+between readings, up to half of what a process may open. A node told to keep none of them
+keeps none; the reading is the same. The test that shows it runs on Linux only.
+
+**In the tree, each to be a commit of its own, in the order decided in 23.86**, so that
+each can be asked against the binary before it:
+
+1. *A cell of this network before one beyond it only breaks a tie* (decision 3 of 23.86).
+   The order is the record; where two records show the same, the role, and then the near
+   cell. Its tests: a far specialist shown the same goes first in its niche and the near
+   one outside it; a far cell nobody checked stands behind a near one checked. That a cell
+   says it is beyond the network is tested through real nodes, to the cell that met it and
+   to the catalogue.
+2. *The arm of doubt* of 23.88, as written there, now compiled, with its tests.
+3. *The cell that learnt a fact as a holder* (below).
+4. *The confidence nobody reads* (below), and the file kept open.
+
+**The fact holder, read three times.** In 23.82 and 23.84 the relay was taken on none of
+36 questions that needed a learnt fact and a sum. Read from the ledger: a specialist is
+asked the questions of its niche and no others, has them right, and those answers were its
+record at sums; it never stood a quarter under anybody. Three writings, each read by three
+outside models apart, the first position written before theirs:
+
+- The first read a clean record on one side and the old one on the other (one said not to
+  apply it, two to change it). Withdrawn.
+- The second also stopped writing some rows of the ledger, which other parts read, and
+  left the old rows on disk (two to change it, one not to apply it). Withdrawn.
+- The third, in the tree. A question held by a niche of facts is handed on only when,
+  with the words of the niche's own description taken out, what is left is still of a
+  general kind of work; a niche described with nothing hands nothing on. Where a question
+  is so held, nothing checked of a cell that keeps facts is read as what it does at a kind
+  of work, as holder or among the others: **a rule, not a measurement**, and said so in
+  the code. Nothing that is written to the ledger changes. Two said to apply it with
+  changes and one not to apply it before it is measured. Taken, from all three: a
+  question held by a picture is decided exactly as before; a specialist of a kind of work
+  (its niche named as one of the general kinds, as code) keeps its record, because its
+  niche is the work; a niche with an empty description hands nothing on. Said by all
+  three and true, not mended: it is told by words. A plain fact asked with words of a
+  kind of work its description does not use is handed on for nothing, and a question
+  that needs a sum, asked with words the description also uses, goes whole. Said by one
+  and not taken: that the other cells should need a record at the very kind, with no
+  falling back to their record in words; that falling back is what 23.82 found missing.
+  A test through real nodes, with an engine that is not a model, in which the specialist
+  is first taught ten facts of its niche, fails on the commit before and passes on this.
+
+**What is asked of it, written before** (the numbers by the four, each apart: three of
+four for a mark that depends on what the specialist knows, one for a count alone).
+A bank never asked, **bank 49**, seed 20270606, the ledger new, the tissue taught as in
+23.76, every cell also asked alone, the same tasks asked of the binary before this change:
+**64** questions that need a learnt fact and a sum, **64** plain facts of the same niches,
+**32** that need a picture read and a sum.
+
+1. Fact and sum: with R right, P right with the binary before, and F the number of the 64
+   plain facts their specialist has right in the same run, the change **has met its
+   mark** if R is at least the larger of 16 and half of F, and R is at least P + 8.
+2. It is **withdrawn** if R is under P + 8.
+3. Between the two it stays and is said not to have met its mark.
+4. Plain facts: the relay taken on no more than 3 of 64, and no more than 2 fewer right
+   than with the binary before. Otherwise it is withdrawn, whatever point 1 says.
+5. Picture and sum: no more than 2 under the binary before.
+6. Reported whatever they are: on how many the relay was taken, generations a task, and
+   the questions of fact and sum that were not recognised and went whole.
+
+**What is asked of the order (the first of the four), written before.** The seven of the
+order in 23.83 as they were written, on **bank 47**, seed 20270604, the pool of 23.76
+with the far cell in it, and with them: code no more than two tasks under its best cell
+(it was four under, 15 of 20 against 19); and reported, by kind, on how many tasks the
+cell asked first was the one beyond the network, how many of those were right, and the
+seconds a task where it went first and where it did not (the measurement now keeps them).
+The arm of doubt is asked as written in 23.88, on bank 48.
+
+**What the confidence of an answer costs.** Measured on the board, one model (a
+vocabulary of 262 000 tokens), answers of 200 tokens at temperature 0: the engine asked
+directly writes 18.3 tokens a second; asked for the probability of each token it writes
+(what the node always asks, and turns into the `confianza` of the answer) 16.3; the node
+itself adds 8 thousandths of a second a request. Asked for no alternatives at all the
+engine is as fast as without, and returns no probability. So a tenth of every generation
+on that model pays for a number that, in an answer for a model asked by its name on a
+node that reviews nothing, nothing in the node reads.
+
+Three outside models, each apart, the first position written before: three of three, and
+the first voice, **as an option, the default as it is**; absent means wanted. So: a caller
+that writes `"logprobs": false` at the chat door (or `"confidence": false` at the node's
+own) **and** asks one model by its name, on a node that reviews nothing, is answered
+without the engine being asked; `confianza` is then `null`, the key still there. A
+request that says nothing is byte for byte what it was, so a cell of an older version
+that asks another never loses the signal its doubt is decided on. Asked of the tissue,
+what the caller said is dropped before any cell is asked: the first cell's confidence is
+what doubt is decided on. Measured through a node's door on the board (a second node of
+this tree in front of the same engine, six answers of 200 tokens, the two ways one after
+the other, three times): **16.07, 16.06, 15.97** tokens a second asked as always,
+**18.20, 18.18, 18.19** with the caller saying it reads none; 1166 tokens written each
+time by both. One model on one machine: it is not said of any other, and no default
+rests on it. Owed before anything more is said: the same through the door on the models
+of the pool, whose vocabularies are smaller.
+
+**The code of it, read by three apart** (and with it the mending of the link, the look at
+the machine below and a helper of the tests; the first reading written before theirs).
+Three of three: the option to be changed, the link to be changed, the look accepted, the
+helper to be changed. Taken: a stream without probabilities no longer counts its events
+of text as tokens, which they are not; the engine is asked to say how many it wrote, by
+the standard name of that request (asked of the engine of the board: it says it only when
+asked), and where it does not say, the count is unknown. Tests added for the standard
+door (a model named, and the tissue by its name, which is still served with the signal)
+and for a node that reviews, which asks for the probabilities whatever the caller says.
+The mending of the link is said in the code to be a way round the scheduler and not a
+control of the flow: a receiver in another process that reads slower than the sender
+writes still loses segments. The helper's race is narrowed and said not to be closed.
+Not taken, said by all three: that a cell of an older version refuses a request with a
+field it does not know. It does not: it answers and lists the field as ignored, which is
+how the contract of the request was written and is tested. Not written as tests, and
+owed: the option through a forwarded request, and through a stream at the node's door.
+
+**What a node costs when nobody asks it anything.** Measured on the board, a node with an
+engine that is not a model, 120 seconds, twice: the version installed there (4.18.0)
+2.67 and 2.52 % of one core; this tree 2.05 and 2.10 %. Of that, the look at the processes
+of the machine every two seconds (to give way to whoever else uses it) is about 1.1 %,
+and the guardian that reads the load every second about 0.95 %; without both, 0.01 %.
+The look read, of every process, its memory, what it wrote to disk and its executable,
+and uses none of them: reading only its processor time takes 7.8 thousandths of a
+second of processor a look where it took 14.8 (a loop apart, the machine at some 270
+processes). The guardian's second costs what the library costs to read one process,
+which walks them all; at one look every five seconds it is 0.24 %. Its pace is not
+changed here: how soon a node gives way is a thing of the product and not of this
+figure. On Linux the node also kept 338 files open, as said above.
+
+**Besides.** The measurement of coverage counts, by kind, the tasks whose first cell was
+one beyond the network. The board's own display and power mode were worked on (its
+operation, not the product); it stays out of every tissue of the other machine.
+
+### 23.90 What three outside models said of the day: drifting; one exam of the three gates, its rules decided by four and written into a judge before anything is asked
+
+**Still nothing asked.** The machine that holds the pool is still taken; no model was
+run, nothing was compiled there, nothing is committed. Everything below is written, and a
+script; none of it is a measurement.
+
+**The day, read by three apart** (section 23.89 as it stood, and the objective; my own
+reading written before theirs). **Three of three, and mine: drifting.** Not off the
+objective, but a day of work that makes the three gates possible and moves none of them:
+compiling on another machine, tests that fail now and then, what an idle node costs,
+what a confidence nobody reads costs. The work on the board's display and power was not
+the product. What they said should have been done without models, and is done below:
+fix the rules of the one exam that matters and build what judges it, tried on rows
+written by hand. Also said, and true:
+
+- *"No more than two tasks under its best cell"*, written in 23.89 for code on bank 47
+  when it was known to be four under, is under what the holder asks, which is above. It
+  is **tightened before that run, and never loosened**: code not under its best cell.
+  The marks of bank 49 that compare the tissue with the binary before it stay as they
+  are; they say whether one change is kept, not whether the tissue passes anything.
+- Several sentences of 23.89 say more than was seen. "On Linux" is one board, one kernel
+  and one version of one library. No failure in 1 200 runs does not close a race that is
+  said to be only narrowed. The same 1 166 tokens written with and without the
+  probabilities is the same count, not the same answers compared one by one. The idle
+  cost is two runs of 120 seconds. None of those figures says anything of the pool.
+- Committing the four changes one by one, each asked against the binary before it, can
+  go on for ever without the exam that matters. So that exam is fixed here, on the
+  whole of them together, and it comes first in what is asked of the pool after the
+  three runs already written.
+
+**One exam, of the whole, with three gates.** The holder's sentence: *the tissue has to
+be above its best cell in capacity and in level of resources*. The rules, by the four,
+each apart, my own written before theirs. Where three or more agreed, that; where they
+did not, the stricter of the two middle positions. Nothing in them was fitted to a run:
+the judge was afterwards tried on the stored files of 23.82, and they fail all three.
+
+1. A kind of task counts with **30 tasks or more**. (Two said 30, two said 20.) Fewer
+   is reported and decides nothing; a kind that needs two cells, with fewer, fails.
+2. **The sum, kind by kind.** Where one cell suffices the tissue has as many right as
+   the best cell of that kind, or more. **No allowance** (three of four; mine allowed
+   one task, and is not taken). One kind under, and the gate is failed.
+3. **The sum, over all.** Over those kinds, the tissue has more right than the best
+   single cell by two hundredths of the tasks, rounded up; and its mean share over the
+   kinds, each counted alike, is strictly above that cell's. No one cell has every
+   kind: this is where the tissue has to be above, and not level.
+4. **The interstice**, for each kind that needs two cells (a picture read and a sum; a
+   learnt fact and a sum), each apart, both to pass: **eight tenths right**; above
+   **every** cell alone by the exact one-sided test on the tasks the two answer
+   differently, at 0.05; above the tissue with the hand-on switched off (a router) by
+   a tenth of the tasks and never fewer than five, and by the same test.
+5. **Resources.** Generations a task, the mean over the tasks of a kind: **1.2 or
+   fewer** on each kind one cell can do, **2.5 or fewer** on each that needs two (the
+   four said 2.2, 2.5, 4.0 and a rule of another shape; 2.5 is the stricter of the two
+   in the middle). And **more right answers for each generation paid than the best
+   single cell**, which pays one a task and has wrong what it cannot do: strictly, over
+   all the counted tasks together and as the mean over the kinds (one of the four
+   asked for each; both are required). Seconds are reported, median and the 95th of a
+   hundred, with no rule: one cell is a large model far away and the others small and
+   near, and no figure of time between them would hold on another machine.
+6. **Passed** only with the three gates. **Void**, which is not a pass, and with no
+   gate shown: a request to the tissue or to the router that did not end in an answer;
+   an answer that does not say a whole number of generations, one or more; a task asked
+   twice; an arm not asked exactly the tasks the tissue was asked; no cell asked alone;
+   a kind that needs two cells not asked at all; the router missing, or of another
+   bank or seed.
+
+**The judge.** `scripts/judge-three-gates.py` reads the file of the exam and the file of
+the same bank asked with the hand-on off, and says PASSED, FAILED or VOID. The rules are
+constants in it and the verdict carries them. It was read twice by the three, apart, my
+own reading written first: the first time two of two that answered, and mine, said to
+mend it before it is used (a task written twice counted once; a cell with rows missing
+was read as wrong and lowered the best cell; a kind asked of the cells alone was not
+seen; generations of nought passed; the router's failed answers were read as wrong and
+helped the tissue; ceilings taken in fractions). All mended. The second time: a row
+without its status, a row right without an answer, the router's file holding other
+arms, a two-cell kind not asked at all, answers that do not say how long they took (the
+seconds decide nothing and are still owed). Mended. Then each rule was broken in the
+source, one at a time, 69 ways (each number moved, each comparison weakened or turned
+round, each void condition taken out): the judge's own test fails on all 69. That test,
+and 25 of those breakings, now run with the tests of the repository.
+
+One choice of mine in it, said to the three: a cell that answers some tasks of a kind
+and **fails a request** in it is given that task as **right**. What it would have said
+is not known, and the doubt is never the tissue's; the other way is to void the whole
+exam for one lost request among some ten thousand, and a void exam is a bank that can
+never be asked again. Two of the three said right, one that the run must be void: it
+stands. A cell that fails every task of a kind, or says it cannot do a task, has it
+wrong, which is the rule; one of the three said, rightly, that the rows do not tell a
+cell that cannot from a cell that was down, so the verdict lists every kind a cell failed
+whole without refusing it, and the report of the exam has to say which it was. On the
+files of 23.82 no task is given as right; seven such kinds are listed, five of them the
+cell that draws masks asked questions in words, two the far cell asked facts taught to
+another.
+
+**What the judge cannot see, and is therefore forbidden in writing** (asked of the
+three; the list is theirs):
+
+- The bank is **bank 51** (240 tasks, 30 a family, so that code counts; built today
+  from a seed, none of its tasks in any earlier bank, never asked of anything), the
+  seed of the run **20270607**, used by nothing. Neither is changed after this line.
+- The file is what `scripts/measure-coverage.py` writes, untouched; the binary is the
+  one of the commit that holds the four changes together, and its hash is written with
+  the run. The router is the same binary, cells, teaching, bank and seed, with only the
+  hand-on switched off, and it is asked the whole bank, not only the tasks that need two
+  cells.
+- Every cell of the pool of 23.76 is asked alone, the far one with them; none is left
+  out because it is good.
+- The kinds are the ones the measurement names; none is renamed, dropped or made small.
+- **The first run that is not void counts.** A void run is said, with why; the bank is
+  then spent and another is built. Nothing is asked twice to get a better figure.
+- Passed or failed, the verdict is printed whole.
+
+**What to expect, said before.** The stored files of 23.82, which are of the binary
+before the four changes and of a bank already seen, were given to the judge only to see
+that it reads real files: it says FAILED at the three gates. The sum: under its best
+cell in three kinds of six counted (reasoning 133 against 139, learnt facts 31 against
+34, two abilities with the fact told 149 against 150), though over all it is far above
+any single cell (598 against 289 of 628). The interstice: 57 of 114 where 92 are asked,
+and none of 36. Resources: 3.17 and 8.42 generations a task where two cells are needed
+and 2.17 on learnt facts, though it has more right for each generation than the best
+single cell (0.48 against 0.37). Code had 20 tasks and did not count. That is not a
+measurement of this tree. It says how far the tissue was from these rules the last
+time it was asked.
+
+**Order of what is asked once the machine is free**, unchanged but for the last line:
+the whole gate of the repository on that machine; the commits, in the order of 23.86;
+the runs written in 23.86 to 23.89 on banks 46 to 49; and the exam of this section on
+bank 51, judged by the script as it is committed.
+
+### 23.91 Where the tissue was under its best cell, read from the answers kept: cells found poor outvoting one found able, and a specialist behind a cell never checked in its niche; two options, off, and what is asked of them, written before
+
+**A reading, not a measurement.** The judge of 23.90 says the tissue of 23.82 and 23.83
+was under its best cell on reasoning, code and learnt facts. The rows of those two runs
+(banks 43 and 44, the pool of twelve cells) and the record each node published at the end
+of them were read to see how each lost task was lost. Nothing was asked of any cell.
+
+- **Most were lost to the near cell asked first**, sure of a wrong answer, nobody else
+  asked: all three of code and five of seven of reasoning in 23.82, two of five of code
+  in 23.83, where the far cell alone was right. That is the order, changed in 23.83 and
+  again in the tree (a cell of this network before one beyond it only breaks a tie),
+  and not asked since.
+- **Learnt facts, 31 of 36 in both runs where the specialist alone has 34.** Two tasks,
+  the same two in both: the specialist was right, with a confidence of 0.97 and 1.0 that
+  was low *for it*; the seven cells held back were asked; two cells that read pictures
+  both wrote "123456"; two voices against one, and theirs went back. Each of those seven
+  cells had been checked twelve times in that niche and was right in none.
+- **The same over every kind asked in words.** Majorities that rested on cells checked
+  and shown more often wrong than right for that kind of question, while a cell shown
+  able had answered otherwise: 19 in one run and 21 in the other. **Of those 40, 38 were
+  wrong.** Three of the five tasks of code lost in 23.83 are among them: the far cell,
+  eleven of eleven in that niche, in the minority.
+- **Ten of the 36 questions of plain fact in 23.83 went first to the far cell**, which
+  said nothing, and only then to the specialist: two generations and three to ten
+  seconds where the others took one generation and one second. The far cell had never
+  been checked in that niche (its requests failed while the niche was taught); with no
+  record there, what was checked of it on every question in words was read instead
+  (0.99 on 80), it stood as shown better than the specialist (ten of twelve), and a
+  specialist is left alone with its niche only when no cell asked the same is shown
+  better.
+
+**Put to the three, apart; my position written first** (apply both, as options: the
+first on "shown weak", the second for every niche). **Three of three: change both, and
+neither as a default.**
+
+- *Whose voice counts.* All three: "shown weak" (one deviation under the mean) is too
+  easy a test to take a voice away with; none right of one answer would do it. Two of
+  three: only where the **most** the cell's share may be, with 95 of a hundred, is under
+  a half. Taken: Wilson's interval, on the share as the record keeps it (one right and
+  one wrong answer added). None right of twelve establishes it (0.31), and none of six;
+  none of four (0.56) and three of twelve (0.55) do not. And only where a cell shown
+  able has answered too; where none has, everybody counts as before. Said by all three
+  and true: where the able cell is wrong and two poor ones are right, this loses the
+  task, and nothing known beforehand can tell that case.
+- *Who takes a question from a specialist.* Two said only in niches of taught facts, one
+  and I in every niche: with no majority, the narrower. A niche of facts is one a
+  specialist described that is not a general kind of work. In a niche told by a word
+  ("the access code of depot…" taken for a question of code) the rule stays as it is.
+  A cell that failed while a niche was taught stays what it is, not checked there: all
+  three, that it is not to be recorded as wrong.
+- *Two options, asked apart, on one bank asked once* (three of three for two options;
+  two of three for the same bank asked of each).
+- *Is it the work now?* All three: only as options inside the work of the three gates;
+  the exam of 23.90 is asked of the binary as it is by default, first, and neither
+  option may be credited beforehand with closing a gate.
+
+**In the tree, both off unless asked for.** `--tissue-weak-voices silent`: a cell
+established weak for the kind of question proposes and is no voice where a cell shown
+able has answered too; the reply names the cells that proposed so
+(`tissue.voiceless`). `--tissue-fact-rivals checked`: in a niche of facts only a rival
+checked in that niche takes a question from its specialist. Without them every answer is
+decided as before; tests of both rules at their edges, and of the default unchanged.
+
+**The code of them, read by three apart** (my own reading first: no fault found, two
+things to say). Two of the two that answered: change it. Taken: (1) a cell's share may
+be that of the general kind of the question while its count is still that of the record
+it was built with, an older fault of the code that weighs voices, so the first writing
+could establish a weakness from a share of one record and a count of another: the
+option now reads both from one record. **The older fault is not mended here**: mending
+it changes where every cell stands by default, and that is a change of its own, owed.
+(2) "Some cell that takes the question is shown able" counted a cell held back and
+never asked: it is now a cell that **answered**; and, so that two poor cells answering
+first do not end the wait for the able one and then count because it had not spoken,
+what they say is not taken as decided while a cell is still to answer. (3) Where a cell
+was checked is kept in a field nothing overwrites. (4) The interval is taken on the
+share as the record keeps it and no count of right answers is worked back from it.
+Said by both and true: the cells held back are still all asked when the first cell
+doubts, the poor ones with them, and paid for. Not asking them is a third rule, on who
+is asked; nobody decided it and it is not in the tree.
+
+**Read six more times, each writing put to the three apart** (my own reading written
+first each time: it said "accept" five times of six while they said "change", and they
+were right each time). One answered every time, one four times, one twice and late.
+What came of it:
+
+- *Able, from one record.* "A cell shown able" was read from the cell's share beside a
+  count that may be of another record (the older fault above). The node now marks weak
+  and able together, from one share and its own count, and a record that does not say
+  how many answers it rests on shows nothing. A test holds the case where the two
+  readings part (three right of twelve: nothing established over twelve, weak over the
+  eighty of the other record).
+- *The wait.* The first mending held every round while any cell was still to answer,
+  whether or not an able cell had been asked. The second let the cells that keep their
+  voice end the wait by themselves; **I found, and one of the three found apart, that
+  this handed the answer back to the weak ones**: four of them for one answer, two
+  others for another, the able cell late; the wait ended on the two and the judgement,
+  made on what had arrived, took the four. As it is now: while an able cell that was
+  asked is still to answer and a weak one has proposed, the wait ends early only where
+  the count as it always was and the count without the weak ones are both decided, and
+  on the same answer. So the option can make a tissue wait longer, up to its patience,
+  and never less; the judgement of a round is what it was.
+- *Where the specialist was checked* is read from the field nothing overwrites, for it
+  as for its rivals; and the node's test of "a niche of facts, and told so" is its own.
+- **Not taken, with the reason.** That a specialist must be shown able to be left
+  alone, and that of two cells shown the same the one standing first goes first, were
+  said to be changes: they are the rule of 23.83, in the last commit. Shown the same,
+  the specialist of the niche stands before any other cell; only another specialist of
+  the same niche takes its place, so that one of two is left alone. A test says so now.
+- **Owed still**: nothing asks a tissue of real nodes with a slow able cell, so the wait
+  is tested in the rule and not through the binary; the older fault is where it was.
+
+Compiled and tested on the board (the router, every test of the node, the lints: all
+pass); the gate of the repository waits for the laptop.
+
+**What is asked of them, written before** (the marks from the three, the middle one
+where they differed). A bank never asked, **bank 52** (160 tasks, built today, none of
+them in any earlier bank), the seed of the run **20270608**; the pool of 23.76 with the
+far cell; the binary that holds everything in the tree; the ledger new and the same
+teaching each time. Three runs of the one bank: both options off; the first alone; the
+second alone. One campaign: nothing is asked again for a better figure, and a run with
+a failed request of the tissue is void and said.
+
+1. *The voice of a weak cell* is **kept** if, on the tasks where in its run a cell
+   proposed without a voice, it has more right than the run with both off, by the exact
+   one-sided test on the tasks answered differently, at 0.05; and no kind of task has
+   fewer right than with both off; and over all, and on the tasks that need two cells,
+   not fewer right and not more generations a task.
+2. *The rival checked in the niche* is **kept** if, on the questions of plain fact, it
+   pays fewer generations a task than the run with both off, by the one-sided sign test
+   on the tasks that cost differently, at 0.05, with not fewer right on them; and the
+   same conditions on every kind and over all.
+3. Anything else, a kind with fewer than thirty tasks where thirty are needed for the
+   test, or a void run: **withdrawn**, and the option is taken out of the code.
+4. Kept means it stays as an option. Whether it becomes what the tissue does by default
+   is decided after, with that measurement in hand, and a tissue with a default changed
+   is examined again on a bank of its own.
+
+**Order once the machine is free**: the gate of the repository; the commits; the runs
+of 23.86 to 23.89 on banks 46 to 49; the exam of the three gates on bank 51, of the
+binary by default; this campaign on bank 52.

@@ -984,6 +984,7 @@ fn todo_campo_de_la_peticion_esta_en_la_lista_de_conocidos() {
         progress: None,
         temperature: Some(0.7),
         seed: Some(3),
+        confidence: Some(false),
     };
     let valor = serde_json::to_value(&completa).expect("serializar");
     let claves: Vec<&String> = valor.as_object().expect("objeto").keys().collect();
@@ -1084,6 +1085,51 @@ fn mock_state() -> Arc<IngressState> {
         Some(Arc::new(MockBackend::new("mock")) as Arc<dyn InferenceBackend>),
         NodeRegistry::default(),
     )
+}
+
+/// A specialist's state: its niche, what it said the niche covers, and whether the tissue
+/// was told that only a rival checked in a niche of facts takes a question from it.
+fn state_of_a_specialist(niche: &str, covers: Option<&str>, checked: bool) -> Arc<IngressState> {
+    let mut config = IngressConfig::new("nodo-a", "ncm-chat");
+    config.role = mesh_router::tissue::CellRole::Specialist(niche.to_owned());
+    config.niche_covers = covers.map(str::to_owned);
+    config.tissue_fact_rivals_checked = checked;
+    let controller = HecateModeController::new(ModeConfig::default());
+    let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
+    Arc::new(IngressState::new(
+        config,
+        None,
+        NodeRegistry::default(),
+        controller,
+        admission,
+    ))
+}
+
+/// Only a rival checked in the niche counts where the tissue was told so **and** the niche
+/// is of facts: one a specialist described that is not a general kind of work. Not told,
+/// or in a niche nobody described, or in a general kind, every rival counts as before.
+#[test]
+fn only_in_a_niche_of_facts_and_only_when_told_must_a_rival_be_checked_there() {
+    let told = state_of_a_specialist("depot", Some("the access codes of the depots"), true);
+    assert!(told.only_rivals_checked_in(Some("depot")));
+    assert!(
+        !told.only_rivals_checked_in(Some("harbour")),
+        "nobody described it"
+    );
+    assert!(!told.only_rivals_checked_in(None));
+    let not_told = state_of_a_specialist("depot", Some("the access codes of the depots"), false);
+    assert!(
+        !not_told.only_rivals_checked_in(Some("depot")),
+        "the default"
+    );
+    let undescribed = state_of_a_specialist("depot", None, true);
+    assert!(!undescribed.only_rivals_checked_in(Some("depot")));
+    // A general kind of work is not a niche of facts, whoever described it.
+    let (general, _) = mesh_router::tissue::GENERAL_KINDS[0];
+    let of_a_kind = state_of_a_specialist(general, Some("everything of that kind"), true);
+    assert!(!of_a_kind.only_rivals_checked_in(Some(general)));
+    // And the default of a state nobody told anything.
+    assert!(!mock_state().only_rivals_checked_in(Some("depot")));
 }
 
 /// Estado sin motor y con el ingest de gossip en el valor pedido.

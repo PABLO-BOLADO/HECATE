@@ -90,9 +90,25 @@ async fn engine(refuse: bool) -> String {
                       Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n",
                 )
                 .await;
+            // Asked for probabilities, each event carries one; not asked, none does, and the
+            // count of tokens is said at the end only if it was asked for by its own name.
+            // Seven, where the events of text are three: an event is not a token.
+            let with_probabilities = request.contains("\"logprobs\":true");
             for (piece, logprob) in [("The answer", -0.1), (" is", -0.2), (" 42.", -0.3)] {
-                write_chunked(&mut socket, &event(piece, logprob), 23).await;
+                let written = if with_probabilities {
+                    event(piece, logprob)
+                } else {
+                    let chunk =
+                        serde_json::json!({ "choices": [{ "delta": { "content": piece } }] });
+                    format!("data: {chunk}\n\n")
+                };
+                write_chunked(&mut socket, &written, 23).await;
                 tokio::time::sleep(PAUSE).await;
+            }
+            if request.contains("\"include_usage\":true") {
+                let usage =
+                    serde_json::json!({ "choices": [], "usage": { "completion_tokens": 7 } });
+                write_chunked(&mut socket, &format!("data: {usage}\n\n"), 23).await;
             }
             write_chunked(&mut socket, "data: [DONE]\n\n", 23).await;
             let _ = socket.write_all(b"0\r\n\r\n").await;
@@ -177,4 +193,32 @@ async fn an_engine_that_cannot_stream_sends_its_whole_answer_as_one_piece() {
         .expect("the mock answers");
     assert_eq!(arriving.recv().await.as_deref(), Some(whole.text.as_str()));
     assert!(arriving.recv().await.is_none());
+}
+
+/// A stream nobody reads the confidence of: the engine is not asked for probabilities, and the
+/// tokens are what the engine says it wrote, never the number of events of text.
+#[tokio::test]
+async fn a_stream_without_probabilities_counts_what_the_engine_says_it_wrote() {
+    let backend = LlamaCpp::new(&engine(false).await, Duration::from_secs(10)).expect("endpoint");
+    let (pieces, mut arriving) = tokio::sync::mpsc::unbounded_channel();
+    let generation = tokio::spawn(async move {
+        backend
+            .complete_streaming(question().sin_confianza(true), pieces)
+            .await
+    });
+    let mut seen = Vec::new();
+    while let Some(piece) = arriving.recv().await {
+        seen.push(piece);
+    }
+    let response = generation.await.expect("join").expect("the engine answers");
+    assert_eq!(seen.concat(), "The answer is 42.");
+    assert_eq!(
+        response.confianza, None,
+        "no probability was asked for and a confidence was made of something"
+    );
+    assert_eq!(
+        response.tokens,
+        Some(7),
+        "the tokens are what the engine counted, not the three events of text"
+    );
 }

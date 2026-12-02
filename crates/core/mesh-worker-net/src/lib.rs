@@ -93,12 +93,21 @@ pub mod testing {
     use std::sync::{Mutex, OnceLock};
 
     /// Puerto base del rango que este proceso reclama para sus tests.
-    pub const PUERTO_BASE: u16 = 20_000;
+    ///
+    /// The whole space, `12000..32000`, stays under the ports a system hands out by itself
+    /// on **both** systems the tests run on: from 49152 on Windows and from 32768 on Linux.
+    /// It was `20000..40000`, which is under the first and not under the second: on Linux a
+    /// process whose range fell above 32768 had its ports taken, between the moment a test
+    /// was given one and the moment its node bound it, by any connection going out or any
+    /// listener asked for "whatever port" in the same run. A node then died at start with
+    /// "address already in use", or a test was told its node listened when it was talking
+    /// to something else (4 runs of 100 of one file, on a board, 2026-12-02).
+    pub const PUERTO_BASE: u16 = 12_000;
     /// Puertos por proceso. `tls.rs` es el que más gasta: 7 tests por dos puertos cada uno.
     pub const PUERTOS_POR_PROCESO: u16 = 200;
     /// Huecos de proceso. El reparto vive en `[PUERTO_BASE, PUERTO_BASE + HUECOS * PUERTOS_POR_PROCESO)`, es
-    /// decir `20000..40000`: por debajo del rango efímero de Windows (`49152` en adelante) para no
-    /// competir con los sockets que abre el propio sistema.
+    /// decir `12000..32000`: por debajo del rango efímero de Windows (`49152` en adelante) y del
+    /// de Linux (`32768` en adelante) para no competir con los sockets que abre el propio sistema.
     pub const HUECOS: u16 = 100;
 
     /// Centinela del rango y cursor de reparto.
@@ -169,11 +178,38 @@ pub mod testing {
             reparto.siguiente += 1;
             // La sonda no es la garantía (esa la da el rango), pero evita gastar un puerto que
             // otro programa del sistema tenga tomado.
-            if TcpListener::bind(("127.0.0.1", candidato)).is_ok() {
+            if nobody_holds(candidato) {
                 return candidato;
             }
         }
         panic!("el proceso ha agotado los {PUERTOS_POR_PROCESO} puertos de su rango de test")
+    }
+
+    /// Whether nobody listens on a port of this machine, looked at without taking it.
+    ///
+    /// # Why it does not bind the port
+    ///
+    /// It did: it opened a listener there and closed it. On a system that makes a child by
+    /// copying the process, a test beside this one that starts a program at that instant
+    /// leaves the child holding a copy of that listener until the child runs its own
+    /// program. For that moment the port is taken by nobody's server: the server the test
+    /// then starts cannot open it and says so to nobody, the test's look at the door is
+    /// answered by the copy, and the first real request finds nothing there ("transport
+    /// error", or a node that never listens: 4 runs of 25 of one file on a board,
+    /// 2026-12-02). Knocking leaves no listener behind for a child to copy.
+    #[cfg(unix)]
+    fn nobody_holds(port: u16) -> bool {
+        let address = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+        std::net::TcpStream::connect_timeout(&address, std::time::Duration::from_millis(200))
+            .is_err()
+    }
+
+    /// Whether a port of this machine can be opened. Where a child is not made by copying
+    /// the process nothing is left behind by opening it, and a knock at a closed door
+    /// there is answered only after seconds.
+    #[cfg(not(unix))]
+    fn nobody_holds(port: u16) -> bool {
+        TcpListener::bind(("127.0.0.1", port)).is_ok()
     }
 
     /// Dirección de loopback con puerto libre.

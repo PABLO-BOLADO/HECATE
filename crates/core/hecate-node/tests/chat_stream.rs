@@ -63,19 +63,33 @@ async fn reply(socket: &mut tokio::net::TcpStream, status: &str, body: &str) {
 /// A fake `llama-server`: healthy, and it answers a chat request whole or in pieces as asked.
 /// With `fails`, every chat request is a `500`.
 async fn engine(fails: bool) -> String {
+    engine_that_remembers(fails).await.0
+}
+
+/// What an engine was sent, request by request.
+type Seen = std::sync::Arc<std::sync::Mutex<Vec<String>>>;
+
+/// [`engine`], and every request it was sent that is not a look at its health.
+async fn engine_that_remembers(fails: bool) -> (String, Seen) {
     let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
     let address = listener.local_addr().expect("address").to_string();
+    let seen = Seen::default();
+    let kept = std::sync::Arc::clone(&seen);
     tokio::spawn(async move {
         loop {
             let Ok((mut socket, _)) = listener.accept().await else {
                 return;
             };
+            let kept = std::sync::Arc::clone(&kept);
             tokio::spawn(async move {
                 let request = read_request(&mut socket).await;
                 if request.starts_with("GET ") {
                     reply(&mut socket, "200 OK", r#"{"status":"ok"}"#).await;
                     return;
                 }
+                kept.lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .push(request.clone());
                 if fails {
                     reply(
                         &mut socket,
@@ -115,7 +129,7 @@ async fn engine(fails: bool) -> String {
             });
         }
     });
-    format!("http://{address}")
+    (format!("http://{address}"), seen)
 }
 
 /// Posts a chat request and reads the reply as it arrives: the status, and every event with the
@@ -336,4 +350,65 @@ async fn an_engine_that_fails_is_an_error_and_not_an_empty_stream() {
         body.contains("not loaded"),
         "the engine's reason reaches the caller: {body}"
     );
+}
+
+/// A caller that reads a stream and says it reads no confidence, of a model it names: the
+/// engine is asked for the stream without the probability of every token, and for what it
+/// wrote in their place; the pieces still reach the caller, and they add up to the answer.
+/// A caller that says nothing is served as before the option existed.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_stream_whose_caller_reads_no_confidence_does_not_ask_the_engine_for_it() {
+    let (endpoint, seen) = engine_that_remembers(false).await;
+    let cell = arrancar_sin_motor(
+        "cell-spared",
+        "slow-model",
+        &["--backend", "llama_cpp", "--backend-endpoint", &endpoint],
+        &[],
+    )
+    .await;
+    let asked = |mark: &str, reads: Option<bool>| {
+        let mut body = serde_json::json!({
+            "model": "slow-model",
+            "stream": true,
+            "messages": [{ "role": "user", "content": mark }],
+        });
+        if let Some(reads) = reads {
+            body["logprobs"] = serde_json::json!(reads);
+        }
+        body
+    };
+    let sent = |mark: &str| {
+        seen.lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+            .find(|request| request.contains(mark))
+            .cloned()
+            .unwrap_or_else(|| panic!("the engine was never sent {mark}"))
+    };
+
+    let (status, events, _) = stream_of(cell.ingress, &asked("mark-spared", Some(false))).await;
+    assert_eq!(status, 200, "{events:?}");
+    assert_eq!(text_of(&events), PIECES.concat(), "{events:?}");
+    let spared = sent("mark-spared");
+    assert!(spared.contains("\"stream\":true"), "{spared}");
+    assert!(
+        !spared.contains("\"logprobs\":true"),
+        "NOT SPARED: the caller reads no confidence and the engine was asked for it: {spared}"
+    );
+    assert!(
+        spared.contains("\"include_usage\":true"),
+        "what the engine wrote is not asked for, and would be counted by its pieces: {spared}"
+    );
+
+    let (status, events, _) = stream_of(cell.ingress, &asked("mark-silent", None)).await;
+    assert_eq!(status, 200, "{events:?}");
+    assert_eq!(text_of(&events), PIECES.concat(), "{events:?}");
+    assert!(
+        sent("mark-silent").contains("\"logprobs\":true"),
+        "a caller that said nothing is served as before: the engine is asked"
+    );
+
+    let (status, _, _) = stream_of(cell.ingress, &asked("mark-wanted", Some(true))).await;
+    assert_eq!(status, 200);
+    assert!(sent("mark-wanted").contains("\"logprobs\":true"));
 }

@@ -25,6 +25,35 @@ changed for it in this entry.
 
 ### Added
 
+- **A judge of the three gates, its rules written before the exam**:
+  `scripts/judge-three-gates.py` reads an exam of the tissue and of every cell alone and
+  says PASSED, FAILED or VOID: per kind not under the best cell, over all above the best
+  single cell, eight tenths of what needs two cells and above a router, 1.2 and 2.5
+  generations a task, more right for each generation than the best cell. Decided by four
+  apart, read twice by three; nothing has been asked with it (report, 23.90).
+- **Two options of the tissue, off unless asked for, not yet measured** (report, 23.91).
+  `--tissue-weak-voices silent`: a cell checked and established more often wrong than
+  right on a kind of question proposes and is no voice when a disagreement on it is
+  settled, where a cell shown able has answered too (read from stored answers: 38 of 40
+  such majorities were wrong). `--tissue-fact-rivals checked`: in a niche of taught
+  facts only a cell checked in that niche takes a question from its specialist. With
+  the first, a tissue waits for an able cell it asked before it takes what weak cells
+  agreed on: it can answer later, up to its patience, never sooner. Read seven times by
+  outside models before it was compiled.
+- A test of `check` failed on Linux three runs of four: a test beside it that starts a
+  program held the door for an instant. It looks again for a second.
+- The tests' own ports, on Linux: a port was tried by opening a listener on it, and a
+  program started by a test beside it at that instant kept a copy of that listener for
+  a moment. The server the test then started could not open its door, the test's look
+  was answered by the copy, and the first request found nothing (4 runs of 25 of the
+  pipeline's tests on a board; none of 60 after). The port is now knocked at there.
+- **A caller that reads no confidence does not pay for it.** With `"logprobs": false` at
+  the chat door (`"confidence": false` at the node's own) and a model asked by its name,
+  on a node that reviews nothing, the engine is not asked for the probability of each
+  token and `confianza` is `null`. A request that says nothing is what it was; asked of
+  the tissue, the confidence is always computed. Measured through a node's door on one
+  model of a large vocabulary: 16.0 tokens a second as always, 18.2 so (report, 23.89).
+
 - **A cell leaves a tissue that is running, and one is added to it, without the tissue being
   stopped.** `hecate-node leave --node URL` tells a cell to go: it says so to every cell it
   knows, which stop asking it at once, finishes what it has in hand and stops. A cell stopped
@@ -44,6 +73,23 @@ changed for it in this entry.
   is not stopped over the network.
 
 ### Changed
+
+- **A question that needs a learnt fact and other work is handed on** where it was never:
+  what was checked of a cell that keeps facts is its facts and is not read as its record
+  at the work, and the question goes on only when something is left once the words of the
+  niche are taken out. Read three times by three outside models; **not yet measured with
+  models**, and what would withdraw it is written first (report, 23.89).
+- **On Linux a node no longer keeps a file open for every process of the machine**
+  (11 open before, 338 after one reading of the machine; now 11).
+- **An idle node costs a fifth less processor**: its look at the processes of the machine
+  reads only what it uses (2.6 % of one core before, 2.1 % now, on a board; report, 23.89).
+- **A node says which door it could not open** ("address already in use" alone did not).
+- **The tests of real nodes no longer fail now and then on Linux** (4 runs of 100 of one
+  file, then 0 of 1200): their ports were inside what Linux hands out by itself, and a node
+  was held to have started when something else answered at its address.
+- **On Linux the link that stands in for a radio delivers a long message**: one of some
+  280 segments or more was dropped by the socket at every resend when sender and receiver
+  shared a thread; the sender gives way every 32 segments.
 
 - **A model that lives on the card is no longer kept in the memory of the machine as well.**
   A cell whose model is placed on an accelerator with memory of its own tells its engine not

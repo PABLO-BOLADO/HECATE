@@ -672,11 +672,27 @@ mod tests {
         assert_eq!(line.ok, Some(false), "{line:?}");
         assert!(line.found.contains("cannot be opened"), "{line:?}");
         drop(held);
-        let free = door(
-            &words(&format!("--ingress {taken}")),
-            "--ingress",
-            "0.0.0.0:8080",
-        );
+        // Free, once nobody holds it. On Linux a test beside this one that starts a
+        // program holds a copy of every open socket of this process from the moment its
+        // child is made until the child runs its own program: the door stays taken for
+        // that instant, and the look said so (it failed three runs of four on a board
+        // with the tests of this file together, none of thirty alone). It is looked at
+        // again for a second before that is called a failure.
+        let look = || {
+            door(
+                &words(&format!("--ingress {taken}")),
+                "--ingress",
+                "0.0.0.0:8080",
+            )
+        };
+        let mut free = look();
+        for _ in 0..50 {
+            if free.ok == Some(true) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            free = look();
+        }
         assert_eq!(free.ok, Some(true), "{free:?}");
         let nonsense = door(&words("--ingress nowhere"), "--ingress", "0.0.0.0:8080");
         assert_eq!(nonsense.ok, Some(false));

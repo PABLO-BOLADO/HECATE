@@ -211,6 +211,10 @@ pub fn run(rounds: u32) -> Conformance {
                     .collect(),
                 shadowed: false,
                 on_probation: false,
+                beyond: false,
+                voiceless: false,
+                able_voice: false,
+                checked_in_niche: false,
             })
             .collect();
         let proposals: Vec<Proposal> = texts

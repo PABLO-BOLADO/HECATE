@@ -202,7 +202,19 @@ pub async fn intentar_arrancar(
     extra: &[&str],
     entorno: &[(String, String)],
 ) -> Result<Nodo, String> {
-    intentar_arrancar_en(node_id, modelo, direccion_libre(), extra, entorno).await
+    // The address is this helper's choice, so a node that could not open it is started
+    // again at another: seen on a board, one start in some thousand found its port taken
+    // for an instant (a port given to one test is tried open by the helper of another
+    // thread, and a process being started beside it holds a copy of that until it runs).
+    // A node that refuses for any other reason is not started again.
+    let mut last = String::new();
+    for _ in 0..3 {
+        match intentar_arrancar_en(node_id, modelo, direccion_libre(), extra, entorno).await {
+            Err(why) if why.contains("could not be opened") => last = why,
+            other => return other,
+        }
+    }
+    Err(last)
 }
 
 /// An address of this machine nobody listens on: where a node of a test is told to open its
@@ -274,9 +286,14 @@ pub async fn intentar_arrancar_en(
         });
     }
     for _ in 0..600 {
-        if tokio::net::TcpStream::connect(ingress).await.is_ok() {
-            return Ok(nodo);
-        }
+        // Whether the node is still there is looked at **first**. The door is a port that was
+        // free a moment ago, and a node of another test running beside this one can have
+        // taken it: a node that refused its flags and exited was then held to have started,
+        // because somebody answered at its address (seen once on a slow machine, the whole
+        // workspace under test). This narrows it and does not close it: a node still alive
+        // at both looks, whose port another **node** took, is still held to have started.
+        // Closing that needs the node to say who it is at its door with something of this
+        // launch.
         if let Ok(Some(salida)) = nodo.child.try_wait() {
             // Give the reader a moment to take the last lines.
             tokio::time::sleep(Duration::from_millis(100)).await;
@@ -285,6 +302,23 @@ pub async fn intentar_arrancar_en(
                 .map(|guardado| String::from_utf8_lossy(&guardado).into_owned())
                 .unwrap_or_default();
             return Err(format!("it exited with {salida}: {}", texto.trim()));
+        }
+        // The door is held open when it **answers a request**, and not when something
+        // accepts a connection there. Two things accept one without being the node: on
+        // Linux a connect to a free port of the range the system hands out can be given
+        // that very port as its own; and another test of this file, looking for a free
+        // port, holds a listener for an instant on a port the system may hand out twice
+        // while this node has not yet taken it. The helper then returned before the node
+        // listened and the first request was refused: 4 runs of 73 on a board, any test.
+        let answered = pedir(ingress, "GET", "/health", None, Duration::from_secs(2))
+            .await
+            .is_some();
+        if answered {
+            // It answered; if the node went in between, it was not the node that answered.
+            if let Ok(Some(salida)) = nodo.child.try_wait() {
+                return Err(format!("it exited with {salida} and its door is another's"));
+            }
+            return Ok(nodo);
         }
         tokio::time::sleep(Duration::from_millis(10)).await;
     }

@@ -436,8 +436,21 @@ OPTIONS OF `serve`:
                           once a cell has (10000). It waits up to three times what that cell
                           took and never less than this; the answer of a cell with a clearly
                           poorer record than one still to answer does not start the wait
-  --tissue-doubt <f>      Confidence under which a cell asked alone is not left alone: the
-                          others are asked too (0.718; 0 turns it off)
+  --tissue-doubt <f>      Confidence under which the answer of a cell asked alone is
+                          doubted, and says so (0.718; 0 turns it off)
+  --tissue-doubt-asks <held|nobody>  What a doubted answer brings. `held` (the default):
+                          the cells that were held are asked too, when at least two more
+                          are left to settle it. `nobody`: it goes back marked as doubted
+                          and nobody is asked; not yet measured (report 23.88)
+  --tissue-weak-voices <count|silent>  Whether a cell checked and established more often
+                          wrong than right on a kind of question is a voice when a
+                          disagreement on it is settled. `count` (the default): it is.
+                          `silent`: it proposes and is no voice where a cell shown able
+                          has answered too; not yet measured (report 23.91)
+  --tissue-fact-rivals <any|checked>  Who can take a question of a niche of facts from its
+                          specialist. `any` (the default): a cell shown better, by what was
+                          checked of it anywhere. `checked`: only one checked in that
+                          niche; not yet measured (report 23.91)
   --tissue-compute <python>  Where two cells do not come to agree, a cell writes a program
                           and this Python runs it: what it prints picks between their answers.
                           Off unless given. The program may only compute (no files, no network,
@@ -455,7 +468,7 @@ OPTIONS OF `serve`:
                           every cell it needs, one of each family of models. `one`: to the one
                           cell best placed for it, by its role and by what was checked of it on
                           that kind of question; the others are held and asked only if that
-                          cell doubts its own answer or says nothing. One generation where
+                          cell says nothing (or doubts, with --tissue-doubt-asks held). One generation where
                           there were several. With --tissue-spread-after, a busy tissue still
                           puts a request to the least busy cell and not to the best placed
   --tissue-relay <on|off>  A question that needs two cells at once. `on`: when the cell that
@@ -1145,7 +1158,13 @@ async fn serve(args: &[String]) -> CliResult {
         None => None,
     };
     let ingress_listener = match ingress_addr {
-        Some(address) => Some(tokio::net::TcpListener::bind(address).await?),
+        // Which door could not be opened is said: "address already in use" alone left the
+        // operator of a machine with several cells to find out which of them it was.
+        Some(address) => Some(
+            tokio::net::TcpListener::bind(address)
+                .await
+                .map_err(|error| format!("the door {address} could not be opened: {error}"))?,
+        ),
         None => None,
     };
     // Los contadores se crean **antes** del ingress para que la tarea de telomerasa, que arranca
@@ -3946,7 +3965,13 @@ async fn spawn_mock(
             .await;
     });
     for _ in 0..200 {
-        if tokio::net::TcpStream::connect(address).await.is_ok() {
+        // A connection whose two ends are one address is nobody listening: on Linux a
+        // connect to a free port of the range the system hands out can be given that very
+        // port as its own and succeed before the server is there.
+        let listening = tokio::net::TcpStream::connect(address)
+            .await
+            .is_ok_and(|door| door.local_addr().ok() != door.peer_addr().ok());
+        if listening {
             break;
         }
         tokio::time::sleep(Duration::from_millis(10)).await;
@@ -4019,6 +4044,37 @@ fn tissue_flags(args: &[String], config: &mut IngressConfig) -> CliResult {
     }
     if let Some(python) = value(args, "--tissue-compute") {
         config.tissue_compute = Some(PathBuf::from(python));
+    }
+    if let Some(raw) = value(args, "--tissue-doubt-asks") {
+        config.tissue_doubt_asks_held = match raw {
+            "held" => true,
+            "nobody" => false,
+            other => {
+                return Err(format!("--tissue-doubt-asks is held or nobody, not {other:?}").into());
+            }
+        };
+    }
+    if let Some(raw) = value(args, "--tissue-weak-voices") {
+        config.tissue_weak_voices_count = match raw {
+            "count" => true,
+            "silent" => false,
+            other => {
+                return Err(
+                    format!("--tissue-weak-voices is count or silent, not {other:?}").into(),
+                );
+            }
+        };
+    }
+    if let Some(raw) = value(args, "--tissue-fact-rivals") {
+        config.tissue_fact_rivals_checked = match raw {
+            "any" => false,
+            "checked" => true,
+            other => {
+                return Err(
+                    format!("--tissue-fact-rivals is any or checked, not {other:?}").into(),
+                );
+            }
+        };
     }
     if let Some(raw) = value(args, "--tissue-doubt-share") {
         config.tissue_doubt_share = raw

@@ -199,6 +199,14 @@ impl HostSampler {
     /// de servicio.
     #[must_use]
     pub fn new() -> Self {
+        // On Linux the library keeps a file of every process of the machine open between
+        // two readings, to read faster, up to half of the descriptors the process may have:
+        // a node on a board held some 340 that way before it had answered anything (seen
+        // the first time the tests ran on a board, 2026-12-02), and the test that looks
+        // for descriptors left open could not tell them from a leak. No file is kept: a
+        // reading every few seconds opens what it reads and closes it. Elsewhere this
+        // does nothing.
+        sysinfo::set_open_files_limit(0);
         let mut system = sysinfo::System::new();
         system.refresh_cpu_usage();
         system.refresh_memory();
@@ -264,8 +272,13 @@ impl HostSampler {
         let Some(pid) = pid else {
             return (0.0, 0.0);
         };
-        self.system
-            .refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
+        self.system.refresh_processes_specifics(
+            sysinfo::ProcessesToUpdate::Some(&[pid]),
+            true,
+            sysinfo::ProcessRefreshKind::nothing()
+                .with_cpu()
+                .with_memory(),
+        );
         let Some(process) = self.system.process(pid) else {
             return (0.0, 0.0);
         };
@@ -295,8 +308,15 @@ impl HostSampler {
     /// away. An accelerator is not read: somebody using only the accelerator is not seen.
     pub fn cpu_of_the_others(&mut self, own: &[&str]) -> f64 {
         self.system.refresh_cpu_usage();
-        self.system
-            .refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+        // Only the processor time of each process is read: its name comes with it. Asked
+        // for everything the library reads by default (memory, what it wrote to disk, its
+        // executable), one look at a machine of some 270 processes took 14.8 ms of
+        // processor, and 7.8 so; the node looks every two seconds (report 23.89).
+        self.system.refresh_processes_specifics(
+            sysinfo::ProcessesToUpdate::All,
+            true,
+            sysinfo::ProcessRefreshKind::nothing().with_cpu(),
+        );
         let cores = f64::from(u32::try_from(self.system.cpus().len()).unwrap_or(1)).max(1.0);
         let whole = f64::from(self.system.global_cpu_usage()) / 100.0;
         let of_the_tissue: f64 = self
@@ -362,6 +382,31 @@ mod tests {
     )]
 
     use super::*;
+
+    /// Looking at every process of the machine leaves none of their files open.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn reading_the_processes_of_the_machine_keeps_no_file_of_theirs_open() {
+        let kept = || {
+            std::fs::read_dir("/proc/self/fd")
+                .expect("the descriptors of this process")
+                .filter_map(Result::ok)
+                .filter_map(|entry| std::fs::read_link(entry.path()).ok())
+                .filter(|target| {
+                    let target = target.to_string_lossy();
+                    target.starts_with("/proc/") && target.ends_with("/stat")
+                })
+                .count()
+        };
+        let mut sampler = HostSampler::new();
+        let _ = sampler.cpu_of_the_others(&["hecate"]);
+        let _ = sampler.cpu_of_the_others(&["hecate"]);
+        assert_eq!(
+            kept(),
+            0,
+            "KEPT OPEN: a file for every process of the machine"
+        );
+    }
 
     #[test]
     fn what_the_others_use_is_the_load_of_the_machine_without_the_tissues_own() {

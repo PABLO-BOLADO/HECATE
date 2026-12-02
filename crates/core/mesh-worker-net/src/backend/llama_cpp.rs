@@ -85,13 +85,16 @@ impl LlamaCpp {
             "max_tokens": request.max_tokens,
             "temperature": request.temperature,
             "stream": false,
-            // The probability of what the engine writes (prompt 102-bis). `logprobs` makes the
-            // server attach, to each generated token, its log-probability; `top_logprobs: 1` is
-            // the smallest list it accepts, and only the chosen token is read. This changes the
-            // **request**, not the messages: the system instruction is untouched (R149).
-            "logprobs": true,
-            "top_logprobs": 1,
         });
+        // The probability of what the engine writes (prompt 102-bis). `logprobs` makes the
+        // server attach, to each generated token, its log-probability; `top_logprobs: 1` is
+        // the smallest list it accepts, and only the chosen token is read. This changes the
+        // **request**, not the messages: the system instruction is untouched (R149). Asked
+        // unless the caller said nobody reads it: `top_logprobs: 0` returns none at all.
+        if !request.without_confidence {
+            body["logprobs"] = serde_json::json!(true);
+            body["top_logprobs"] = serde_json::json!(1);
+        }
         if let Some(seed) = request.seed {
             body["seed"] = serde_json::json!(seed);
         }
@@ -287,9 +290,16 @@ impl InferenceBackend for LlamaCpp {
             "max_tokens": request.max_tokens,
             "temperature": request.temperature,
             "stream": true,
-            "logprobs": true,
-            "top_logprobs": 1,
         });
+        if request.without_confidence {
+            // Without probabilities there is nothing to count the tokens by, and an event of
+            // text is not a token. The engine is asked to say how many it wrote, by the
+            // standard name of that request; one that does not say leaves the count unknown.
+            body["stream_options"] = serde_json::json!({ "include_usage": true });
+        } else {
+            body["logprobs"] = serde_json::json!(true);
+            body["top_logprobs"] = serde_json::json!(1);
+        }
         if let Some(seed) = request.seed {
             body["seed"] = serde_json::json!(seed);
         }
@@ -363,10 +373,12 @@ impl InferenceBackend for LlamaCpp {
             "n_predict": request.max_tokens,
             "temperature": request.temperature,
             "stream": false,
-            // The `/completion` name of the same request: the probability of each generated
-            // token. One candidate is enough, only the chosen token is read.
-            "n_probs": 1,
         });
+        // The `/completion` name of the same request: the probability of each generated
+        // token. One candidate is enough, only the chosen token is read.
+        if !request.without_confidence {
+            body["n_probs"] = serde_json::json!(1);
+        }
         if let Some(seed) = request.seed {
             body["seed"] = serde_json::json!(seed);
         }

@@ -93,8 +93,8 @@ impl CellRole {
 
 /// One cell as the tissue sees it when it decides who answers.
 #[derive(Debug, Clone, PartialEq)]
-// Four things that are each true or not of a cell, and none follows from another: where it
-// lives, whether it is proven in the niche, shadowed, or newly arrived.
+// Five things that are each true or not of a cell, and none follows from another: where it
+// lives, whether it is proven in the niche, shadowed, newly arrived, or beyond the network.
 #[allow(clippy::struct_excessive_bools)]
 pub struct Cell {
     /// The node that hosts the cell.
@@ -135,6 +135,28 @@ pub struct Cell {
     /// that has just arrived does not take a question from one that was answering it
     /// ([`standing`]). Once something was checked of it, its record places it like any cell.
     pub on_probation: bool,
+    /// Whether the cell's model is a service beyond this network ([`BEYOND`]). It places the
+    /// cell behind one of this network only where what was checked of the two shows the
+    /// same ([`standing`]).
+    pub beyond: bool,
+    /// Whether what was checked of the cell for this kind of question establishes that it is
+    /// more often wrong than right ([`Cell::established_weak`]), in a tissue told that such
+    /// a cell is no voice (`--tissue-weak-voices silent`). It then proposes without being
+    /// counted **where a cell shown able has also answered** ([`not_counted`]); its answer
+    /// can still be the one taken by the other ways. No tissue sets it unless asked: it was
+    /// read from stored answers and is not yet measured (report 23.91).
+    pub voiceless: bool,
+    /// Whether the cell is shown able for this kind of question ([`shows_able`]), said by
+    /// whoever marked the cells established weak and **from the same record**, share and
+    /// count together. It is the able cell beside which a weak one is no voice. Not read
+    /// from [`Self::shown`]: a cell's share may have been replaced by that of the kind of
+    /// the question with the count of another record left beside it. Unset, like
+    /// [`Self::voiceless`], in a tissue not told so.
+    pub able_voice: bool,
+    /// Whether enough of the cell's answers **to the niche being asked** were checked, as
+    /// it was when the cell was built for the question. [`Self::proven`] starts as this and
+    /// is then overwritten with "left alone with its niche" ([`still_proven`]); this is not.
+    pub checked_in_niche: bool,
 }
 
 /// The kind of input every cell reads.
@@ -446,6 +468,91 @@ impl Cell {
     pub fn shown_weak(&self) -> bool {
         self.competence.is_some() && self.shown() < SHOWN_ABLE
     }
+
+    /// Whether what was checked of the cell **establishes** that it is more often wrong than
+    /// right: the most its share of right answers may be, with 95 of a hundred
+    /// ([`may_be_at_most`]), is under a half. The share is the one the record keeps, with
+    /// one right and one wrong answer added, over that many answers: none right of twelve
+    /// establishes it (0.31), and none of six; none right of four does not (0.56), nor
+    /// three of twelve (0.55). A cell near a half, or one of which little was checked, is
+    /// not held weak by this. It is harder to meet than [`Self::shown_weak`] on purpose:
+    /// that one sends a question to more cells, this one takes a voice away. A record that
+    /// does not say how many answers it rests on establishes nothing.
+    #[must_use]
+    pub fn established_weak(&self) -> bool {
+        establishes_weak(self.competence, self.checked_answers)
+    }
+}
+
+/// Whether a record, its share as it is kept and its count, shows a cell able: checked,
+/// and at least [`SHOWN_ABLE`] by the lower of its [`bounds`]. A record that does not say
+/// how many answers it rests on shows nothing here, as it establishes nothing
+/// ([`establishes_weak`]): a voice is not taken from a cell on a count nobody gave.
+#[must_use]
+pub fn shows_able(competence: Option<f32>, checked_answers: u32) -> bool {
+    competence.is_some_and(f32::is_finite)
+        && checked_answers > 0
+        && bounds(competence, checked_answers).0 >= SHOWN_ABLE
+}
+
+/// [`Cell::established_weak`] of a record: its share, as it is kept, and its count.
+#[must_use]
+pub fn establishes_weak(competence: Option<f32>, checked_answers: u32) -> bool {
+    let Some(share) = competence.filter(|share| share.is_finite()) else {
+        return false;
+    };
+    if checked_answers == 0 {
+        return false;
+    }
+    let counted = f64::from(checked_answers) + 2.0;
+    may_be_at_most(f64::from(share).clamp(0.0, 1.0), counted) < f64::from(SHOWN_ABLE)
+}
+
+/// The most a share of right answers may be, with 95 of a hundred, when it was seen over
+/// `counted` answers: the upper end of Wilson's interval.
+#[must_use]
+pub fn may_be_at_most(share: f64, counted: f64) -> f64 {
+    const Z: f64 = 1.959_964;
+    if counted <= 0.0 {
+        return 1.0;
+    }
+    let spread = (share * (1.0 - share) / counted + Z * Z / (4.0 * counted * counted)).sqrt();
+    ((share + Z * Z / (2.0 * counted) + Z * spread) / (1.0 + Z * Z / counted)).min(1.0)
+}
+
+/// Whether a cell shown able is among those that proposed: only then is a cell established
+/// weak no voice. A cell that could have answered and was not asked silences nobody.
+fn an_able_cell_spoke(cells: &[Cell], proposals: &[Proposal]) -> bool {
+    proposals
+        .iter()
+        .filter_map(|proposal| cells.get(proposal.cell))
+        .any(|cell| cell.able_voice && !cell.voiceless)
+}
+
+/// The cells that proposed and are no voice ([`Cell::voiceless`]), by their index: the ones
+/// established weak, where a cell shown able proposed too. Where none did, everybody counts
+/// as it always did: a tissue of poor cells still has to settle on something.
+///
+/// # Why it exists
+///
+/// A group of answers is taken when two voices stand behind it, whatever was checked of
+/// them. Read from two stored exams (report 23.91): of 40 majorities that rested on cells
+/// checked and found poor for that kind of question while a cell shown able had answered
+/// otherwise, 38 were wrong. A specialist right with a confidence a little low for it was
+/// outvoted by two cells that had been right on none of twelve questions of its niche.
+#[must_use]
+pub fn not_counted(cells: &[Cell], proposals: &[Proposal]) -> Vec<usize> {
+    if !an_able_cell_spoke(cells, proposals) {
+        return Vec::new();
+    }
+    let mut silent: Vec<usize> = proposals
+        .iter()
+        .map(|proposal| proposal.cell)
+        .filter(|index| cells.get(*index).is_some_and(|cell| cell.voiceless))
+        .collect();
+    silent.sort_unstable();
+    silent.dedup();
+    silent
 }
 
 /// Where a cell stands for a task: lower sorts first.
@@ -470,7 +577,7 @@ impl Cell {
 /// against any cell checked up to 0.60. Asked apart, three outside models and the first
 /// voice chose between a margin and none: the record decides, and how many answers it rests
 /// on is in what it shows (report 23.83). The key reads the cell and nothing else.
-fn standing(cell: &Cell, niche: Option<&str>) -> (u8, ByRecord, u8, u8, String) {
+fn standing(cell: &Cell, niche: Option<&str>) -> (u8, ByRecord, u8, u8, u8, String) {
     let in_niche = match (&cell.role, niche) {
         (CellRole::Specialist(own), Some(wanted)) if own == wanted => 0,
         _ => 1,
@@ -483,6 +590,11 @@ fn standing(cell: &Cell, niche: Option<&str>) -> (u8, ByRecord, u8, u8, String) 
         u8::from(cell.on_probation && cell.competence.is_none()),
         ByRecord(cell.shown()),
         in_niche,
+        // Shown the same, the cell of this network goes before one beyond it (point 7), and
+        // only then. It went first whenever the far one was not clearly the better, and on
+        // a record of eleven answers that put a cell right on 10 of 11 before one right on
+        // 11 of 11 on every question of code: four of twenty lost (report 23.85, 23.86).
+        u8::from(cell.beyond),
         u8::from(!cell.is_local),
         cell.node.clone(),
     )
@@ -1170,14 +1282,40 @@ pub fn shadowed(cells: &[Cell], niche: Option<&str>, seen: &SeenOfPairs) -> Vec<
 /// niche does not take this one's tasks: neither counts.
 #[must_use]
 pub fn still_proven(cells: &[Cell]) -> Vec<bool> {
+    still_proven_where(cells, false)
+}
+
+/// [`still_proven`], and with `only_rivals_checked_in_the_niche` a rival counts only if it
+/// was itself checked in the niche ([`Cell::checked_in_niche`]).
+///
+/// # Why it exists
+///
+/// A cell never checked in a niche is placed by what was checked of it elsewhere. For a
+/// niche of facts taught to one cell that record says nothing: read from a stored exam
+/// (report 23.91), a cell beyond the network whose requests had failed while the niche was
+/// taught stood at 0.99 on other questions, was held better than the specialist (ten of
+/// twelve in the niche), and ten of thirty-six questions of plain fact went to it first; it
+/// said nothing and the specialist was asked after it. Whoever runs the tissue says which
+/// niches are of facts and asks for this only there (`--tissue-fact-rivals checked`); no
+/// tissue does unless asked: it is not yet measured.
+#[must_use]
+pub fn still_proven_where(cells: &[Cell], only_rivals_checked_in_the_niche: bool) -> Vec<bool> {
     cells
         .iter()
         .enumerate()
         .map(|(index, cell)| {
-            cell.proven
+            // Asked for rivals checked in the niche, the specialist is read the same way:
+            // `proven` may already hold the answer of an earlier call.
+            let checked = if only_rivals_checked_in_the_niche {
+                cell.checked_in_niche
+            } else {
+                cell.proven
+            };
+            checked
                 && cell.shown() >= SHOWN_ABLE
                 && !cells.iter().enumerate().any(|(other, rival)| {
                     other != index
+                        && (rival.checked_in_niche || !only_rivals_checked_in_the_niche)
                         && rival.unable.is_none()
                         && rival.role != CellRole::Reserve
                         && rival
@@ -1233,11 +1371,15 @@ pub fn independent_support(cells: &[Cell], proposals: &[Proposal], group: &[usiz
     // request that carries the right answer, for which every cell is asked. In a tissue
     // where nobody has a record yet every cell counts, as before.
     let measured = measured_among(cells, proposals);
+    let able_spoke = an_able_cell_spoke(cells, proposals);
     let mut families: Vec<String> = group
         .iter()
         .filter_map(|position| proposals.get(*position))
         .filter_map(|proposal| cells.get(proposal.cell))
         .filter(|cell| cell.competence.is_some() || measured < PROBATION_NEEDS_MEASURED)
+        // Nor does the voice of a cell established weak for this kind of question, where
+        // the tissue was told so and a cell shown able has answered ([`not_counted`]).
+        .filter(|cell| !(cell.voiceless && able_spoke))
         .map(|cell| voice(cell).to_owned())
         .collect();
     families.sort();
@@ -1413,6 +1555,108 @@ pub fn judge(cells: &[Cell], proposals: &[Proposal], waiting: usize) -> Judgemen
         .unwrap_or_else(|| judge_by_this_rule(cells, proposals, waiting))
 }
 
+/// Whether the answer is decided although the cells `still_to_answer` have not answered:
+/// [`decided_without`], told which cells are waited for and not only how many voices.
+///
+/// # Why it exists
+///
+/// In a tissue told that a cell established weak is no voice beside an able one, two poor
+/// cells that answer first would end the wait for the able one, and be counted because it
+/// had not spoken. While an able cell that was asked is still to answer and a weak one has
+/// proposed, nobody knows yet which count will hold: with the weak ones, if the able cell
+/// never answers, or without them, if it does. The wait ends early only where **both
+/// counts are decided and on the same answer**: the count as it always was, and the count
+/// of the cells that keep their voice whoever answers. So the option can make a tissue
+/// wait longer and never less, and what is taken when it does not wait is what would be
+/// taken either way. Where no able cell was asked, or all of them answered, or the tissue
+/// was not told so, this is [`decided_without`] and nothing else. The judgement of a
+/// round ([`judge`]) is not changed by it.
+#[must_use]
+pub fn decided_while(cells: &[Cell], proposals: &[Proposal], still_to_answer: &[usize]) -> bool {
+    // Every cell still to answer is a whole voice that may join the runner-up: the worst
+    // case, as it always was.
+    let waiting = voices_among(cells, still_to_answer);
+    if !waits_for_an_able_cell(cells, proposals, still_to_answer) {
+        return decided_without(cells, proposals, waiting);
+    }
+    let Some(as_always) = decided_on(cells, proposals, waiting) else {
+        return false;
+    };
+    // The count as it will be once the able cell has answered. A weak cell has proposed
+    // and the able one is awaited: two cells with a record, so by then a cell nobody
+    // checked is on probation ([`PROBATION_NEEDS_MEASURED`]) and stands behind nothing,
+    // and the weak ones are no voice, those that proposed and those still to answer.
+    // Left out before the probation was looked at, a tissue of two weak cells and two
+    // nobody checked had no cell with a record left, and the two unknown ones counted
+    // (found by an outside reviewer).
+    let keeps_its_voice = |cell: &Cell| !cell.voiceless && cell.competence.is_some();
+    let with_a_voice: Vec<Proposal> = proposals
+        .iter()
+        .filter(|proposal| cells.get(proposal.cell).is_some_and(keeps_its_voice))
+        .cloned()
+        .collect();
+    let still_with_a_voice: Vec<usize> = still_to_answer
+        .iter()
+        .copied()
+        .filter(|index| cells.get(*index).is_some_and(keeps_its_voice))
+        .collect();
+    let Some(without_the_weak) = decided_on(
+        cells,
+        &with_a_voice,
+        voices_among(cells, &still_with_a_voice),
+    ) else {
+        return false;
+    };
+    without_the_weak.iter().all(|cell| as_always.contains(cell))
+}
+
+/// The cells behind the answer a round is decided on ([`decided_without`]), or nothing
+/// where it is not decided.
+fn decided_on(cells: &[Cell], proposals: &[Proposal], waiting: usize) -> Option<Vec<usize>> {
+    let judged = judge(cells, proposals, waiting);
+    if !judged.decided {
+        return None;
+    }
+    let behind = |positions: &[usize]| -> Vec<usize> {
+        positions
+            .iter()
+            .filter_map(|position| proposals.get(*position))
+            .map(|proposal| proposal.cell)
+            .collect()
+    };
+    match &judged.agreement {
+        Agreement::Empty => None,
+        Agreement::Unanimous(_) => {
+            let all: Vec<usize> = (0..proposals.len()).collect();
+            Some(behind(&all))
+        }
+        // Decided: one group has strictly more voices than any other.
+        Agreement::Divided(groups) => groups
+            .iter()
+            .max_by_key(|group| independent_support(cells, proposals, group))
+            .map(|group| behind(group)),
+    }
+}
+
+/// Whether what was proposed so far rests on voices that an able cell still to answer
+/// would take away: a cell told to be silent beside an able one has proposed, no cell
+/// shown able has yet, and **one that was asked is still to answer**.
+fn waits_for_an_able_cell(
+    cells: &[Cell],
+    proposals: &[Proposal],
+    still_to_answer: &[usize],
+) -> bool {
+    !an_able_cell_spoke(cells, proposals)
+        && proposals
+            .iter()
+            .filter_map(|proposal| cells.get(proposal.cell))
+            .any(|cell| cell.voiceless)
+        && still_to_answer
+            .iter()
+            .filter_map(|index| cells.get(*index))
+            .any(|cell| cell.able_voice && !cell.voiceless)
+}
+
 /// [`judge`] by the rule as it is written in Rust.
 #[must_use]
 pub fn judge_by_this_rule(cells: &[Cell], proposals: &[Proposal], waiting: usize) -> Judgement {
@@ -1436,6 +1680,7 @@ pub(crate) fn judge_by_the_kernel(
     waiting: usize,
 ) -> Option<Judgement> {
     let measured = measured_among(cells, proposals);
+    let able_spoke = an_able_cell_spoke(cells, proposals);
     let mut families: Vec<String> = Vec::new();
     let voices: Vec<hecate_goose::Voice<'_>> = proposals
         .iter()
@@ -1455,7 +1700,8 @@ pub(crate) fn judge_by_the_kernel(
                 // A proposal of a cell that is not in the tissue stands behind nothing, and
                 // neither does a cell on probation ([`independent_support`]).
                 counts: cell.is_some_and(|cell| {
-                    cell.competence.is_some() || measured < PROBATION_NEEDS_MEASURED
+                    !(cell.voiceless && able_spoke)
+                        && (cell.competence.is_some() || measured < PROBATION_NEEDS_MEASURED)
                 }),
             }
         })
@@ -1887,6 +2133,32 @@ pub fn kind_of(question: &str) -> Option<&'static str> {
         .map(|(_, kind)| kind)
 }
 
+/// The general kind of what a question asks **beside** what a niche covers: [`kind_of`] the
+/// question without the words its specialist described the niche with.
+///
+/// A question of a niche is handed on to other cells only when something is left to do once
+/// the specialist has said what it holds. "What does each machine of the plant cost?" is of
+/// a kind by words that are the niche's own: nothing is left, and it is not handed on.
+///
+/// It is told by words, with the limits of that: a plain fact asked with words of a kind of
+/// work the description does not use looks as if something were left, and a question that
+/// needs a sum, asked with words the description also uses, looks as if nothing were.
+#[must_use]
+pub fn kind_beside(question: &str, covers: &str) -> Option<&'static str> {
+    let of_the_niche: std::collections::BTreeSet<String> =
+        covers.split_whitespace().filter_map(stem).collect();
+    // A niche described with no word that counts takes nothing out of the question, and
+    // every question of it would look as if something were left: it hands nothing on.
+    if of_the_niche.is_empty() {
+        return None;
+    }
+    let rest: Vec<&str> = question
+        .split_whitespace()
+        .filter(|word| stem(word).is_none_or(|stemmed| !of_the_niche.contains(&stemmed)))
+        .collect();
+    kind_of(&rest.join(" "))
+}
+
 /// What the cell that holds what a question needs is asked: to say it, and not to answer.
 ///
 /// `by_reading`: it holds it because it reads what the question carries (a picture); if not,
@@ -2080,6 +2352,10 @@ mod tests {
             voice: "model".to_owned(),
             shadowed: false,
             on_probation: false,
+            beyond: false,
+            voiceless: false,
+            able_voice: false,
+            checked_in_niche: false,
         }
     }
 
@@ -2180,6 +2456,68 @@ mod tests {
             cell("old", CellRole::Multipotential, Some(0.6)),
         ];
         assert_eq!(recruit(&cells, None, &policy).proposers, [0, 1]);
+    }
+
+    /// A cell beyond the network goes after one of this network only where what was checked
+    /// of the two shows the same; shown better, it goes first.
+    #[test]
+    fn near_before_far_only_breaks_a_tie() {
+        let policy = every_cell();
+        let record = |node: &str, beyond: bool, right: u32, asked: u32| Cell {
+            #[allow(clippy::cast_precision_loss)]
+            competence: Some((right as f32 + 1.0) / (asked as f32 + 2.0)),
+            checked_answers: asked,
+            beyond,
+            ..cell(node, CellRole::Multipotential, None)
+        };
+        // The case that was measured: near right on 10 of 11, far on 11 of 11.
+        let cells = [record("near", false, 10, 11), record("far", true, 11, 11)];
+        assert_eq!(recruit(&cells, None, &policy).proposers, [1, 0]);
+        // Shown the same: the near one first, whatever their names.
+        let cells = [
+            record("a-far", true, 40, 50),
+            record("z-near", false, 40, 50),
+        ];
+        assert_eq!(recruit(&cells, None, &policy).proposers, [1, 0]);
+        // Shown better, the near one first, as any cell.
+        let cells = [record("far", true, 40, 50), record("near", false, 45, 50)];
+        assert_eq!(recruit(&cells, None, &policy).proposers, [1, 0]);
+        // Shown the same, and the far one is the specialist of the niche: the role breaks
+        // the tie before nearness does, and outside the niche the near one answers alone.
+        let cells = [
+            record("near", false, 40, 50),
+            Cell {
+                role: CellRole::Specialist("code".to_owned()),
+                ..record("far", true, 40, 50)
+            },
+        ];
+        assert_eq!(recruit(&cells, Some("code"), &policy).proposers, [1, 0]);
+        assert_eq!(recruit(&cells, None, &policy).proposers, [0]);
+        // A far cell nobody checked does not go before a near one checked and not found bad.
+        let cells = [
+            Cell {
+                beyond: true,
+                ..cell("far", CellRole::Multipotential, None)
+            },
+            record("near", false, 9, 11),
+        ];
+        assert_eq!(recruit(&cells, None, &policy).proposers, [1, 0]);
+    }
+
+    #[test]
+    fn what_is_left_of_a_question_is_of_a_kind_by_words_that_are_not_the_niches() {
+        let covers = "the pressures of the valves of the plant";
+        let both = "Take the pressure of the valve seven of the plant, multiply it by two \
+                    and add four. Calculate the result.";
+        assert_eq!(kind_beside(both, covers), Some("arithmetic"));
+        // Of a kind by the niche's own words alone: nothing is left for another cell.
+        let covers = "what each machine costs and what the plant sells";
+        let fact = "What does each machine of the plant cost?";
+        assert_eq!(kind_of(fact), Some("story"));
+        assert_eq!(kind_beside(fact, covers), None);
+        // Described with nothing, or with words that do not count: nothing is handed on.
+        assert_eq!(kind_beside(fact, ""), None);
+        assert_eq!(kind_beside(both, "of the a"), None);
     }
 
     /// The policy that asks every cell that qualifies: what most of these tests are about.
@@ -2624,6 +2962,10 @@ mod tests {
             voice: voice_in_tests(model),
             shadowed: false,
             on_probation: false,
+            beyond: false,
+            voiceless: false,
+            able_voice: false,
+            checked_in_niche: false,
         }
     }
 
@@ -3216,6 +3558,328 @@ mod tests {
                 "{models:?}"
             );
         }
+    }
+
+    /// Two cells right on none of twelve do not outvote a cell shown able, where the tissue
+    /// was told that a cell established weak is no voice beside one; the cell's answer is
+    /// still there to be taken. Without being told, everything is as it was.
+    #[test]
+    fn a_cell_established_weak_is_no_voice_beside_one_shown_able() {
+        let checked = |node: &str, right: u32, of: u32| Cell {
+            #[allow(clippy::cast_precision_loss)]
+            competence: Some((right + 1) as f32 / (of + 2) as f32),
+            checked_answers: of,
+            voice: node.to_owned(),
+            ..named(node, node)
+        };
+        // What establishes it, at its edges.
+        assert!(checked("a", 0, 12).established_weak());
+        assert!(checked("a", 2, 12).established_weak());
+        assert!(checked("a", 0, 6).established_weak());
+        assert!(!checked("a", 3, 12).established_weak());
+        assert!(!checked("a", 0, 4).established_weak());
+        assert!(!checked("a", 0, 1).established_weak());
+        assert!(!checked("a", 10, 12).established_weak());
+        assert!(!named("a", "a").established_weak());
+        // A share that does not say how many answers it rests on establishes nothing.
+        let unsaid = Cell {
+            checked_answers: 0,
+            ..checked("a", 0, 12)
+        };
+        assert!(!unsaid.established_weak());
+        assert!((may_be_at_most(1.0 / 14.0, 14.0) - 0.3147).abs() < 0.001);
+        assert!((may_be_at_most(1.0 / 6.0, 6.0) - 0.5635).abs() < 0.001);
+        assert!((may_be_at_most(0.5, 0.0) - 1.0).abs() < f64::EPSILON);
+
+        // Able, at its edge: nine of fourteen kept over twelve checked is, eight is not,
+        // and a cell nobody checked is not.
+        assert!(shows_able(Some(9.0 / 14.0), 12));
+        assert!(!shows_able(Some(9.0 / 14.0), 0), "a count nobody gave");
+        assert!(!shows_able(Some(8.0 / 14.0), 12));
+        assert!(!shows_able(None, 12));
+        assert!(!shows_able(Some(f32::NAN), 12));
+
+        let told = |cells: &mut [Cell]| {
+            for cell in cells {
+                cell.voiceless = cell.established_weak();
+                cell.able_voice = shows_able(cell.competence, cell.checked_answers);
+            }
+        };
+        let untold = |cells: &mut [Cell]| {
+            for cell in cells {
+                cell.voiceless = false;
+                cell.able_voice = false;
+            }
+        };
+        let mut cells = vec![
+            Cell {
+                role: CellRole::Specialist("plant".to_owned()),
+                ..checked("keeper", 10, 12)
+            },
+            checked("one", 0, 12),
+            checked("other", 0, 12),
+            checked("few", 0, 1),
+        ];
+        let said = |cell: usize, text: &str| Proposal {
+            cell,
+            text: text.to_owned(),
+            confidence: None,
+            working: None,
+        };
+        let proposals = vec![said(0, "4839"), said(1, "123456"), said(2, "123456")];
+        // As it always was: two voices against one, and theirs is taken.
+        let judged = judge_by_this_rule(&cells, &proposals, 0);
+        let Agreement::Divided(groups) = &judged.agreement else {
+            panic!("the cells disagree: {judged:?}");
+        };
+        let taken = judged.settled.and_then(|group| groups.get(group));
+        assert_eq!(taken, Some(&vec![1, 2]), "{judged:?}");
+        assert_eq!(not_counted(&cells, &proposals), [] as [usize; 0]);
+
+        told(&mut cells);
+        assert_eq!(not_counted(&cells, &proposals), [1, 2]);
+        let judged = judge_by_this_rule(&cells, &proposals, 0);
+        assert_eq!(
+            judged.settled, None,
+            "TWO POOR CELLS OUTVOTED AN ABLE ONE: {judged:?}"
+        );
+        assert_eq!(judge(&cells, &proposals, 0).settled, None);
+        // The able cell is among those whose answer can be taken, and so are the others.
+        assert_eq!(synthesizer(&cells, &proposals, Some("plant")), Some(0));
+
+        // Where no cell shown able has answered, they count as they always did: the two
+        // alone still settle it against a cell of which little is known.
+        let without = vec![said(3, "9"), said(1, "123456"), said(2, "123456")];
+        assert_eq!(not_counted(&cells, &without), [] as [usize; 0]);
+        let judged = judge_by_this_rule(&cells, &without, 0);
+        let Agreement::Divided(groups) = &judged.agreement else {
+            panic!("the cells disagree: {judged:?}");
+        };
+        let taken = judged.settled.and_then(|group| groups.get(group));
+        assert_eq!(taken, Some(&vec![1, 2]), "{judged:?}");
+        // But what they say first does not end the wait while an able cell that was asked
+        // is still to answer: it may be the one that is late.
+        let first = vec![said(1, "123456"), said(2, "123456")];
+        assert!(
+            waits_for_an_able_cell(&cells, &first, &[0]),
+            "THE WAIT ENDED BEFORE THE ABLE CELL ANSWERED"
+        );
+        assert!(waits_for_an_able_cell(&cells, &first, &[3, 0]));
+        // Not for a cell of which little is known, and not when nobody is left: no able
+        // cell was asked, and the two are judged as they always were.
+        assert!(!waits_for_an_able_cell(&cells, &first, &[3]));
+        assert!(!waits_for_an_able_cell(&cells, &first, &[]));
+        assert!(decided_without(&cells, &first, 1), "as it always was");
+        // Once the able cell has spoken nothing is waited for by this.
+        assert!(!waits_for_an_able_cell(&cells, &proposals, &[3]));
+        // As whoever waits asks it. The two poor cells alone, the able one still to answer:
+        // not decided. The same with nobody able left: decided as it always was.
+        assert!(!decided_while(&cells, &first, &[0]), "DECIDED ON THE WEAK");
+        assert!(decided_while(&cells, &first, &[3]));
+        assert!(!decided_while(&cells, &first, &[]), "nobody is waited for");
+        // Two cells that keep their voice and a poor one all say the same, the able one
+        // still to answer: decided with the poor one and without it, on the same answer,
+        // and the able cell is not waited for.
+        let mut more = cells.clone();
+        more.push(checked("another", 0, 1));
+        let kept = vec![said(3, "7"), said(4, "7"), said(1, "7")];
+        assert!(waits_for_an_able_cell(&more, &kept, &[0]));
+        assert!(decided_while(&more, &kept, &[0]), "WAITED FOR NOTHING");
+        // The poor one against them: not decided as it always was (two against one and a
+        // voice to come), so not decided here either. The option never ends a wait the
+        // tissue would have held.
+        let against = vec![said(3, "7"), said(4, "7"), said(1, "123456")];
+        assert!(!decided_without(&more, &against, 1));
+        assert!(!decided_while(&more, &against, &[0]));
+        // One voice kept and two poor ones against it: not decided while it is to answer.
+        let one = vec![said(3, "7"), said(1, "123456"), said(2, "123456")];
+        assert!(!decided_while(&more, &one, &[0]));
+        // Two cells nobody checked agree beside the two poor ones: they are on probation
+        // among cells with a record, and leaving the poor ones out does not lift it.
+        more.push(named("new", "new"));
+        more.push(named("newer", "newer"));
+        let unknown = vec![
+            said(5, "7"),
+            said(6, "7"),
+            said(1, "123456"),
+            said(2, "123456"),
+        ];
+        assert_eq!(independent_support(&more, &unknown, &[0, 1]), 0);
+        assert!(
+            !decided_while(&more, &unknown, &[0]),
+            "DECIDED BY CELLS ON PROBATION"
+        );
+        // A second able cell still to answer, the first having answered: nothing is
+        // waited for by this, and the round is the judge's.
+        more.push(Cell {
+            able_voice: true,
+            ..checked("second", 12, 12)
+        });
+        assert!(!waits_for_an_able_cell(&more, &proposals, &[7]));
+        assert!(waits_for_an_able_cell(&more, &first, &[7]));
+        // Four poor cells for one answer and two that keep their voice for another, the
+        // able one still to answer: each count is decided, and not on the same answer.
+        // Ended there, the four would be counted because the able cell had not spoken.
+        for name in ["third", "fourth"] {
+            more.push(Cell {
+                voiceless: true,
+                ..checked(name, 0, 12)
+            });
+        }
+        let split = vec![
+            said(3, "7"),
+            said(4, "7"),
+            said(1, "123456"),
+            said(2, "123456"),
+            said(8, "123456"),
+            said(9, "123456"),
+        ];
+        assert!(decided_without(&more, &split, 1), "as it always was");
+        assert!(!decided_while(&more, &split, &[0]), "ENDED ON THE WEAK");
+        // A cell nobody checked still to answer beside the able one: a voice in the count
+        // as it always was (three against two to come: decided), none in the other, where
+        // it will be on probation (two against one to come: decided). Counted as a voice
+        // there, the two would not be more than the two to come.
+        assert!(decided_without(&more, &kept, 2));
+        assert!(
+            decided_while(&more, &kept, &[0, 5]),
+            "WAITED FOR A CELL ON PROBATION"
+        );
+        // The option never ends a wait the tissue would have held, whoever is waited for.
+        for still in [&[0_usize][..], &[0, 2], &[0, 3], &[7], &[0, 7, 2]] {
+            for round in [&first, &kept, &against, &one, &unknown, &split] {
+                assert!(
+                    !decided_while(&more, round, still)
+                        || decided_without(&more, round, voices_among(&more, still)),
+                    "ENDED A WAIT THE TISSUE HELD: {round:?} {still:?}"
+                );
+            }
+        }
+        // And beside it the weak ones do not hold a decision back: the able cell and one
+        // more voice against the two, one cell still to answer.
+        let agreed = vec![
+            said(0, "4839"),
+            said(3, "4839"),
+            said(1, "123456"),
+            said(2, "123456"),
+        ];
+        assert!(judge_by_this_rule(&cells, &agreed, 1).decided);
+        assert!(judge(&cells, &agreed, 1).decided);
+        untold(&mut cells);
+        assert!(!waits_for_an_able_cell(&cells, &first, &[0]), "not told so");
+        assert!(decided_while(&cells, &first, &[0]), "as it always was");
+        for still in [&[0_usize][..], &[3], &[0, 3], &[]] {
+            for round in [&first, &proposals, &agreed, &one] {
+                assert_eq!(
+                    decided_while(&cells, round, still),
+                    decided_without(&cells, round, voices_among(&cells, still)),
+                    "not told so, and it changed: {round:?} {still:?}"
+                );
+            }
+        }
+        assert!(decided_without(&cells, &first, 1), "as it always was");
+        assert!(
+            !judge_by_this_rule(&cells, &agreed, 1).decided,
+            "two against two"
+        );
+        told(&mut cells);
+
+        // A cell told to be silent that answers alone is still an answer; two of them alone
+        // settle nothing by count and are still both there to be chosen from.
+        let alone = vec![said(1, "123456")];
+        assert_eq!(judge_by_this_rule(&cells, &alone, 0).settled, None);
+        assert_eq!(not_counted(&cells, &alone), [] as [usize; 0]);
+        assert!(synthesizer(&cells, &alone, None).is_some());
+
+        // A cell not established weak keeps its voice beside the able one.
+        let mixed = vec![said(0, "4839"), said(3, "7"), said(1, "7")];
+        assert_eq!(independent_support(&cells, &mixed, &[1, 2]), 1);
+        assert_eq!(not_counted(&cells, &mixed), [1]);
+
+        // Established weak and shown able exclude each other (said for the reader).
+        assert!(!cells.iter().any(|cell| cell.voiceless && cell.able_voice));
+        // Able is what was said of the cell from one record, not its share beside the
+        // count of another: a cell whose share was replaced and that nobody called able
+        // silences nobody.
+        let mut replaced = cells.clone();
+        if let Some(keeper) = replaced.first_mut() {
+            keeper.able_voice = false;
+        }
+        assert_eq!(not_counted(&replaced, &proposals), [] as [usize; 0]);
+    }
+
+    /// In a niche of facts, where the tissue was told so, a rival never checked in the
+    /// niche does not take the question from the specialist by what was checked of it
+    /// elsewhere; one checked in the niche and shown better still does.
+    #[test]
+    fn a_rival_never_checked_in_a_niche_of_facts_does_not_displace_its_specialist() {
+        let with = |node: &str, role: CellRole, competence: f32, checked: u32, proven: bool| Cell {
+            competence: Some(competence),
+            checked_answers: checked,
+            proven,
+            checked_in_niche: proven,
+            role,
+            voice: node.to_owned(),
+            ..named(node, node)
+        };
+        let plant = || CellRole::Specialist("plant".to_owned());
+        let mut cells = vec![
+            with("keeper", plant(), 11.0 / 14.0, 12, true),
+            // Never checked in the niche: its record is of other questions.
+            with("far", CellRole::Multipotential, 81.0 / 82.0, 80, false),
+        ];
+        // As it always was: the rival is shown better, and the specialist is not left alone.
+        assert_eq!(still_proven(&cells), [false, false]);
+        assert_eq!(still_proven_where(&cells, false), [false, false]);
+        let proven = still_proven_where(&cells, true);
+        assert_eq!(proven, [true, false]);
+        for (cell, proven) in cells.iter_mut().zip(proven) {
+            cell.proven = proven;
+        }
+        assert_eq!(
+            recruit(&cells, Some("plant"), &RecruitPolicy::default()).proposers,
+            vec![0],
+            "the question of plain fact goes to the cell that was taught it, alone"
+        );
+        // Asked again of cells whose `proven` was already overwritten, it says the same:
+        // where a cell was checked is read from a field nothing overwrites, for the rival
+        // and for the specialist itself.
+        assert_eq!(still_proven_where(&cells, true), [true, false]);
+        if let Some(keeper) = cells.first_mut() {
+            keeper.proven = false;
+        }
+        assert_eq!(still_proven_where(&cells, true), [true, false]);
+        // A rival checked in the niche and shown better still displaces it, as before.
+        let cells = [
+            with("keeper", plant(), 4.0 / 14.0, 12, true),
+            with("far", CellRole::Multipotential, 12.0 / 14.0, 12, true),
+        ];
+        assert_eq!(still_proven_where(&cells, true), [false, true]);
+        // An able specialist, and a rival checked in the niche and shown better: displaced.
+        let cells = [
+            with("keeper", plant(), 11.0 / 14.0, 12, true),
+            with("far", CellRole::Multipotential, 13.0 / 14.0, 12, true),
+        ];
+        assert_eq!(still_proven_where(&cells, true), [false, true]);
+        // Shown the same, it is not: of two cells shown the same the specialist of the
+        // niche stands first ([`standing`]). Only another specialist of the same niche
+        // shown the same takes its place, so that one of the two is left alone, not both.
+        let cells = [
+            with("keeper", plant(), 11.0 / 14.0, 12, true),
+            with("far", CellRole::Multipotential, 11.0 / 14.0, 12, true),
+        ];
+        assert_eq!(still_proven_where(&cells, true), [true, true]);
+        let cells = [
+            with("keeper", plant(), 11.0 / 14.0, 12, true),
+            with("another", plant(), 11.0 / 14.0, 12, true),
+        ];
+        assert_eq!(still_proven_where(&cells, true), [false, true]);
+        // And a specialist not shown able is not left alone, whoever its rivals are.
+        let cells = [
+            with("keeper", plant(), 4.0 / 14.0, 12, true),
+            with("far", CellRole::Multipotential, 81.0 / 82.0, 80, false),
+        ];
+        assert_eq!(still_proven_where(&cells, true), [false, false]);
     }
 
     #[test]

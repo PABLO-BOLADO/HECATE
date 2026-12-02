@@ -23,7 +23,7 @@ tissue answers against each of its cells, measured through the running nodes:
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**1735 Rust tests and 1043 Python tests green**, with no cloud CI: verification is local
+**1753 Rust tests and 1070 Python tests green**, with no cloud CI: verification is local
 (`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.19.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
@@ -75,8 +75,18 @@ HECATE is a **pluricellular organism of autonomous local AIs**.
   new one is put to one cell, in turn, and the others stand by to replace it. Asking every cell
   buys agreement and costs capacity; this is the switch between the two. A cell asked alone
   whose engine **doubts** what it wrote (`--tissue-doubt`) is not left alone: the others are
-  asked before the tissue answers. Tested with fakes that count what each cell receives; **not
-  yet measured on real engines**.
+  asked before the tissue answers, and the answer says the cell doubted. With
+  `--tissue-doubt-asks nobody` it goes back marked and nobody is asked: an arm **not yet
+  measured** (report §23.88). Two more, also off and **not yet measured** (report §23.91):
+  `--tissue-weak-voices silent`, a cell checked and established more often wrong than right
+  on a kind of question proposes without being a voice when a disagreement is settled; and
+  `--tissue-fact-rivals checked`, in a niche of taught facts only a cell checked in that
+  niche takes a question from its specialist.
+- A caller that does **not read the confidence** of an answer says so (`"logprobs": false`)
+  and, asking one model by its name, is answered without the engine being asked for the
+  probability of each token: 18.2 tokens a second against 16.0 on one model of a large
+  vocabulary (report §23.89). Said of nothing else: asked of the tissue, or saying nothing,
+  the request is what it was.
 - A cell can be **remote**: a model served by an HTTPS API (`--backend remote`, with the key read
   from an environment variable) is a cell like any other, and the tissue works without it.
 - The tissue **learns its cells**: a request that carries the right answer (`referencia`) teaches
@@ -713,7 +723,7 @@ just audit     # plus: version, scaffolding and verify.sh
 | 8 | `cargo fmt --all --check` | Rust formatting. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | No warnings outside the list justified in `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **1735 tests**: unit, integration and doctests. |
+| 11 | `cargo test --workspace` | **1753 tests**: unit, integration and doctests. |
 | 12 | `cargo build --release -p hecate_node` | The binary compiles and links with the GNU linker. |
 | 13 | `bench` in debug | The debug binary refuses to measure (and it is checked that it refuses). |
 | 14 | `check_versions.py` | The version matches in Cargo.toml, pyproject, CHANGELOG and CITATION. |

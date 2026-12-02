@@ -75,6 +75,7 @@ pub(super) fn chat_request(
         wants: chat.wants,
         temperature: chat.temperature,
         seed: chat.seed,
+        confidence: chat.confidence,
         prompt,
         model_id: chat.model_id,
         max_tokens,

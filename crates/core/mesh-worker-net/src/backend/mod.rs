@@ -133,6 +133,16 @@ pub struct CompletionRequest {
     /// went on to write.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub stop: Vec<String>,
+    /// The caller said nobody will read how sure the engine was of what it wrote, and the
+    /// engine is not asked for the probability of each token.
+    ///
+    /// Asking for them is not free: measured on one model with a vocabulary of 262 000 tokens,
+    /// an engine wrote 18.3 tokens a second without them and 16.3 with them (report 23.89).
+    /// `false`, the default, is what every request was before the field existed: the
+    /// probabilities are asked for and [`CompletionResponse::confianza`] is filled. An engine
+    /// that has no such thing to skip ignores the field.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub without_confidence: bool,
 }
 
 /// What a model answered once the thinking it wrote into its own answer is taken out.
@@ -200,7 +210,15 @@ impl CompletionRequest {
             seed: None,
             images: Vec::new(),
             stop: Vec::new(),
+            without_confidence: false,
         }
+    }
+
+    /// The same request, the engine not asked how sure it is of what it writes when `skip`.
+    #[must_use]
+    pub const fn sin_confianza(mut self, skip: bool) -> Self {
+        self.without_confidence = skip;
+        self
     }
 
     /// The same request, to be cut where any of these texts would be written.

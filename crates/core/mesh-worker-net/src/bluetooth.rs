@@ -86,6 +86,9 @@ pub const REINTENTOS: u32 = 3;
 /// caída en una espera de diez segundos por mensaje.
 pub const ESPERA_ACK: Duration = Duration::from_secs(5);
 
+/// Segments written before the sender gives way to the other tasks of its thread.
+const SEGMENTOS_POR_TURNO: usize = 32;
+
 /// Contador de flujos BLE, para que cada uno tenga un identificador propio en los diagnósticos.
 static NEXT_BT_STREAM: AtomicU64 = AtomicU64::new(1);
 
@@ -346,12 +349,25 @@ impl BtStream {
         let mut bufer = Self::bufer();
 
         for intento in 0..=REINTENTOS {
-            for segmento in &segmentos {
+            for (enviados, segmento) in segmentos.iter().enumerate() {
                 let bytes = segmento.a_bytes()?;
                 self.socket.send_to(&bytes, self.peer).await?;
                 self.contadores
                     .segmentos_enviados
                     .fetch_add(1, Ordering::Relaxed);
+                // A send on a datagram socket is always ready, so a long message was written
+                // in one go without the receiver ever running when both share a thread. On
+                // Linux the socket then keeps the first segments its buffer holds and drops
+                // the rest, the same ones at every resend: a message of some 280 segments
+                // or more was never delivered (found by running the tests there). Giving
+                // way every few segments lets a receiver **of the same thread** empty the
+                // buffer. It is not a control of the flow: a receiver in another process
+                // that reads slower than this writes still loses segments, and a resend
+                // fills only the gaps it happened to read in between. This link has no
+                // window and no acknowledgement by segment, and delivers at its best.
+                if enviados % SEGMENTOS_POR_TURNO == SEGMENTOS_POR_TURNO - 1 {
+                    tokio::task::yield_now().await;
+                }
             }
             let plazo = tokio::time::timeout(ESPERA_ACK, async {
                 loop {

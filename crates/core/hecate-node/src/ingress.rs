@@ -1027,7 +1027,8 @@ pub const fn version_que_exige(con_imagenes: bool, wants: bool) -> u32 {
 /// Every field of [`PromptRequest`]. A key of a request that is not here is an unknown field.
 ///
 /// A unit test serializes a full request and fails if a field of the struct is missing here.
-pub const CAMPOS_DE_LA_PETICION: [&str; 14] = [
+pub const CAMPOS_DE_LA_PETICION: [&str; 15] = [
+    "confidence",
     "stop",
     "session",
     "images",
@@ -1174,6 +1175,14 @@ pub struct PromptRequest {
     /// The seed of the sampling, when the engine takes one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seed: Option<u64>,
+    /// Whether the caller reads how sure the engine was of its answer (`confianza`). Absent
+    /// means it does, and the request is byte for byte what it was: a cell of an older version
+    /// that asks another never loses the signal its doubt is decided on. Only an explicit
+    /// `false` lets a cell skip asking its engine for the probability of each token, and only
+    /// where nothing in the node reads it either: a model asked by name, no review
+    /// (`IngressState::complete_sin_puntuar`). The tissue never sends `false`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confidence: Option<bool>,
     /// Where the pieces of the answer go as the engine writes them, when the caller reads a
     /// stream. It belongs to this node and this connection: it is never serialized, so a
     /// forwarded request does not carry it and a cell that is asked by another answers whole.
@@ -1214,6 +1223,8 @@ pub struct Question<'a> {
     pub sampling: (Option<f64>, Option<u64>),
     /// Texts at which the answer is cut. Empty: where the model ends its turn.
     pub stop: &'a [String],
+    /// The caller said it does not read how sure the engine was ([`PromptRequest::confidence`]).
+    pub without_confidence: bool,
 }
 
 impl<'a> Question<'a> {
@@ -1227,6 +1238,7 @@ impl<'a> Question<'a> {
             pieces: request.pieces.as_ref(),
             sampling: (request.temperature, request.seed),
             stop: &request.stop,
+            without_confidence: request.confidence == Some(false),
         }
     }
 }
@@ -1349,6 +1361,12 @@ pub struct IngressState {
     tissue_patience: Duration,
     /// See [`IngressConfig::tissue_doubt_share`].
     tissue_doubt_share: f64,
+    /// See [`IngressConfig::tissue_doubt_asks_held`].
+    tissue_doubt_asks_held: bool,
+    /// See [`IngressConfig::tissue_weak_voices_count`].
+    tissue_weak_voices_count: bool,
+    /// See [`IngressConfig::tissue_fact_rivals_checked`].
+    tissue_fact_rivals_checked: bool,
     /// See [`IngressConfig::tissue_compute`].
     tissue_compute: Option<std::path::PathBuf>,
     /// The answers this cell generates **for the tissue** at once
@@ -1695,10 +1713,10 @@ pub struct IngressConfig {
     /// the question, to the cells that do the rest. It happens only where what was checked
     /// of the cells says so. `false`: a question goes whole to the cells that can take it.
     pub tissue_relay: bool,
-    /// The confidence below which a cell that was asked alone is not left alone
-    /// (`--tissue-doubt`): the cells that were held are asked too and the tissue settles it as
-    /// it does any other request. `0` never doubts. It is the engine's own confidence in what
-    /// it wrote; a cell whose engine gives none is never doubted, because nothing was measured.
+    /// The confidence below which the answer of a cell that was asked alone is doubted
+    /// (`--tissue-doubt`) and goes back marked so. `0` never doubts. It is the engine's own
+    /// confidence in what it wrote; a cell whose engine gives none is never doubted, because
+    /// nothing was measured. What is done then: [`Self::tissue_doubt_asks_held`].
     pub tissue_doubt: f64,
     /// The least a tissue waits for a cell that has not answered once another has
     /// (`--tissue-patience-ms`). See [`TISSUE_PATIENCE_FACTOR`].
@@ -1707,6 +1725,22 @@ pub struct IngressConfig {
     /// (`--tissue-doubt-share`, 0,3). See [`TissueLedger::doubts`]. `0`: only the fixed
     /// threshold of [`Self::tissue_doubt`] is used.
     pub tissue_doubt_share: f64,
+    /// Whether the cells that were held are asked when the one cell doubts
+    /// (`--tissue-doubt-asks held`), the tissue then settling it as it does any other
+    /// request: the default. `false` (`nobody`): the answer goes back marked as doubted
+    /// and nobody else is asked, an arm to be measured (report 23.88).
+    pub tissue_doubt_asks_held: bool,
+    /// Whether a cell established weak for a kind of question is still a voice when a
+    /// disagreement on it is settled (`--tissue-weak-voices count`): the default, as it
+    /// always was. `false` (`silent`): where a cell shown able has answered too, such a
+    /// cell proposes and is no voice ([`mesh_router::tissue::not_counted`]). An arm to be
+    /// measured, read from stored answers (report 23.91).
+    pub tissue_weak_voices_count: bool,
+    /// Whether, in a niche of facts, only a rival checked in that niche can take a question
+    /// from its specialist (`--tissue-fact-rivals checked`). `false` (`any`): the default,
+    /// a rival is placed by what was checked of it elsewhere when nothing was checked of it
+    /// there, as it always was. An arm to be measured (report 23.91).
+    pub tissue_fact_rivals_checked: bool,
     /// The Python that runs the programs a cell writes when two cells do not come to agree
     /// (`--tissue-compute`). `None`: no program is asked for and none is run. See
     /// [`crate::compute`].
@@ -1758,7 +1792,8 @@ pub struct IngressConfig {
     /// announcement replaces it.
     pub peer_modalities: BTreeMap<String, Vec<String>>,
     /// Whether this cell's model is a service beyond this network (a remote API): between it
-    /// and a cell of this network checked and found as good, the near one is asked first.
+    /// and a cell of this network whose record shows the same (`Cell::shown`, compared as it
+    /// is), the near one is asked first; shown better, the far one goes before it.
     pub beyond: bool,
     /// Whether layer 5 asks another cell to review an answer with a low signal (`--review`).
     ///
@@ -1969,6 +2004,9 @@ impl IngressConfig {
             tissue_doubt: crate::cableado::UMBRAL_REVISION_CONFIANZA,
             tissue_patience: TISSUE_PATIENCE,
             tissue_doubt_share: 0.3,
+            tissue_doubt_asks_held: true,
+            tissue_weak_voices_count: true,
+            tissue_fact_rivals_checked: false,
             tissue_compute: None,
             tissue_slots: None,
             tissue_classify_by_cell: None,
@@ -2051,6 +2089,9 @@ impl IngressState {
             tissue_doubt: config.tissue_doubt,
             tissue_patience: config.tissue_patience,
             tissue_doubt_share: config.tissue_doubt_share,
+            tissue_doubt_asks_held: config.tissue_doubt_asks_held,
+            tissue_weak_voices_count: config.tissue_weak_voices_count,
+            tissue_fact_rivals_checked: config.tissue_fact_rivals_checked,
             tissue_compute: config.tissue_compute,
             for_the_tissue: config
                 .tissue_slots
@@ -2792,8 +2833,19 @@ impl IngressState {
     }
 
     /// El camino de la petición sin la anotación de calidad. Ver [`Self::complete`].
-    async fn complete_sin_puntuar(&self, request: PromptRequest) -> (u16, serde_json::Value) {
+    async fn complete_sin_puntuar(&self, mut request: PromptRequest) -> (u16, serde_json::Value) {
         let started = Instant::now();
+        // How sure the engine was is skipped only where nobody reads it: the caller said it
+        // does not, asked one model by its name, and this node reviews nothing. Asked of the
+        // tissue, the confidence of the first cell is what its doubt is decided on, and what
+        // the caller said of it is not carried to any cell.
+        let named = request
+            .model_id
+            .as_ref()
+            .is_some_and(|value| !value.trim().is_empty());
+        if !named || self.review || request.es_revision {
+            request.confidence = None;
+        }
         if request.prompt.trim().is_empty() {
             return error_body(400, "the field `prompt` is required and cannot be empty");
         }
@@ -3234,6 +3286,7 @@ impl IngressState {
             pieces,
             sampling: (temperature, seed),
             stop,
+            without_confidence,
         } = question;
         let Some(backend) = self.backend.as_ref() else {
             return error_body(503, "this node has no inference engine configured");
@@ -3272,7 +3325,8 @@ impl IngressState {
         let mut request = CompletionRequest::greedy(prompt, max_tokens)
             .con_sistema(self.instruccion_sistema.as_deref())
             .con_imagenes(images)
-            .con_stop(stop);
+            .con_stop(stop)
+            .sin_confianza(without_confidence);
         // Greedy unless the caller asked otherwise. A temperature outside what an engine takes
         // is brought inside it instead of being handed on to fail there.
         if let Some(temperature) = temperature.filter(|value| value.is_finite()) {

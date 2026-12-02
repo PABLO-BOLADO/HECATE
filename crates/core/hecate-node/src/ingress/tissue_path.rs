@@ -180,8 +180,12 @@ pub struct TissueLedger {
     /// Requests in which what one cell held was handed to the cells that did the rest
     /// (`--tissue-relay on`).
     pub relayed: AtomicU64,
-    /// Of those, the ones whose cell doubted its answer and was not left alone.
+    /// Requests whose one cell doubted its answer: every one of them, whatever was done
+    /// next. The answer goes back marked as doubted.
     pub doubted: AtomicU64,
+    /// Of those, the ones in which the cells that were held were asked too
+    /// (`--tissue-doubt-asks held`, the default).
+    pub doubt_asked_held: AtomicU64,
     /// Cells that were asked and not waited for, because the answer was decided without them.
     pub not_waited_for: AtomicU64,
     /// Requests the tissue has in hand right now.
@@ -1113,6 +1117,27 @@ impl TissueLedger {
             .or_else(|| of(carried))
     }
 
+    /// Marks each cell established weak ([`Cell::voiceless`]) or shown able
+    /// ([`Cell::able_voice`]) for a question of `kind`, share and count from one record:
+    /// that of the kind where the cell was checked enough on it, otherwise the one the
+    /// cell holds (`built`: its share and count as it was built, before any share of the
+    /// kind replaced it).
+    pub fn mark_the_weak_and_the_able(&self, cells: &mut [Cell], kind: Option<&str>) {
+        for cell in cells {
+            let of_the_kind = kind
+                .filter(|kind| self.measured_in(&cell.node, &cell.model, kind))
+                .and_then(|kind| self.record_of(&cell.node, &cell.model, Some(kind), IN_WORDS));
+            // Not checked enough on the kind: the share was not replaced, and the cell
+            // still holds the share and the count it was built with.
+            let (competence, checked_answers) = of_the_kind.map_or(
+                (cell.competence, cell.checked_answers),
+                |(share, answers)| (Some(share), answers),
+            );
+            cell.voiceless = tissue::establishes_weak(competence, checked_answers);
+            cell.able_voice = tissue::shows_able(competence, checked_answers);
+        }
+    }
+
     /// Counts one checked answer of a cell under one key and nothing else: the record by kind
     /// of question, kept beside the record over everything that [`Self::record_checked`] keeps.
     pub fn record_checked_in(&self, node: &str, model: &str, key: &str, was_right: bool) {
@@ -1586,6 +1611,7 @@ impl TissueLedger {
             "spread_under_load": read(&self.spread_under_load),
             "relayed": read(&self.relayed),
             "doubted": read(&self.doubted),
+            "doubt_asked_held": read(&self.doubt_asked_held),
             "not_waited_for": read(&self.not_waited_for),
             "released": read(&self.released),
             "not_held_for_the_late": read(&self.not_held_for_the_late),
@@ -2257,57 +2283,6 @@ impl IngressState {
         }
     }
 
-    /// Puts a cell of this network before one beyond it ([`tissue::BEYOND`]) at the head of
-    /// those asked, unless what was checked says the far one is clearly better.
-    ///
-    /// # Why it exists
-    ///
-    /// With each question put first to one cell, the cell asked was a service somewhere else
-    /// on 131 of 160 questions of text: it had the best record. Where its record is clearly
-    /// the better one that is what point 11 asks, the best of every cell. Where a cell of this
-    /// network was checked and found as good, or nothing was checked of the far one, asking
-    /// far costs a network that is not the tissue's and gains nothing (points 7 and 11: the
-    /// fastest decision). No cell is named: a cell says of itself that it is beyond.
-    fn near_before_far(
-        &self,
-        cells: &[Cell],
-        mut recruitment: tissue::Recruitment,
-    ) -> tissue::Recruitment {
-        let far = |index: usize| {
-            cells
-                .get(index)
-                .is_some_and(|cell| self.is_beyond(&cell.node, cell.is_local))
-        };
-        let Some(&first) = recruitment.proposers.first() else {
-            return recruitment;
-        };
-        if !far(first) {
-            return recruitment;
-        }
-        // The far cell stays first only where what was checked shows it clearly the better:
-        // the least it is shown to be is above the most the near one may be. And a near cell
-        // not shown able does not take the place of a far one that is: a cell nobody checked
-        // is not put before, and left alone with, a question a checked cell would answer.
-        let Some(far_cell) = cells.get(first) else {
-            return recruitment;
-        };
-        let (far_shown, far_able) = (far_cell.shown(), far_cell.shown() >= tissue::SHOWN_ABLE);
-        let as_good = |index: usize| {
-            cells.get(index).is_some_and(|near| {
-                far_shown <= near.may_be() && (near.shown() >= tissue::SHOWN_ABLE || !far_able)
-            })
-        };
-        if let Some(position) = recruitment
-            .proposers
-            .iter()
-            .position(|index| !far(*index) && as_good(*index))
-        {
-            let near = recruitment.proposers.remove(position);
-            recruitment.proposers.insert(0, near);
-        }
-        recruitment
-    }
-
     /// The role declared by or for each known peer.
     #[must_use]
     pub fn peer_roles(&self) -> std::collections::BTreeMap<String, String> {
@@ -2456,6 +2431,9 @@ impl IngressState {
                 .unwrap_or_else(std::sync::PoisonError::into_inner),
             "doubt": self.tissue_doubt,
             "doubt_share": self.tissue_doubt_share,
+            "doubt_asks": if self.tissue_doubt_asks_held { "held" } else { "nobody" },
+            "weak_voices": if self.tissue_weak_voices_count { "count" } else { "silent" },
+            "fact_rivals": if self.tissue_fact_rivals_checked { "checked" } else { "any" },
             "sureness": self.tissue_ledger.sureness_to_json(self.tissue_doubt_share),
             "ledger": self.tissue_ledger.to_json(),
             "memory": self
@@ -2575,11 +2553,45 @@ impl IngressState {
             cell.shadowed = hidden;
         }
         // A specialist checked and found clearly poorer than another cell is not left alone.
-        let proven = tissue::still_proven(&cells);
+        // In a niche of facts, where the tissue was told so, only by a cell checked there.
+        let only_checked = self.only_rivals_checked_in(niche);
+        let proven = tissue::still_proven_where(&cells, only_checked);
         for (cell, proven) in cells.iter_mut().zip(proven) {
             cell.proven = proven;
         }
         cells
+    }
+
+    /// Whether only a rival checked in `niche` takes a question of it from its specialist:
+    /// the tissue was told so (`--tissue-fact-rivals checked`) and the niche is of facts.
+    pub(super) fn only_rivals_checked_in(&self, niche: Option<&str>) -> bool {
+        self.tissue_fact_rivals_checked && niche.is_some_and(|name| self.is_of_facts(name))
+    }
+
+    /// Whether a niche is of facts: a specialist described it, and it is not one of the
+    /// general kinds of work, which any cell does more or less well.
+    fn is_of_facts(&self, niche: &str) -> bool {
+        self.niche_covers
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .contains_key(niche)
+            && !tissue::GENERAL_KINDS.iter().any(|(kind, _)| *kind == niche)
+    }
+
+    /// Where the tissue was told so (`--tissue-weak-voices silent`), marks the cells
+    /// established weak for this kind of question ([`Cell::voiceless`]).
+    ///
+    /// The share and the count are read **from one record**: that of the general kind of
+    /// the question where the cell was checked enough on it, as its voice is weighed
+    /// ([`Self::strengths_of_the_kind`]), and otherwise the record the cell was built
+    /// with. That function replaces a cell's share and leaves the count of the record it
+    /// had before (found reading this code, by an outside reviewer); what is established
+    /// of a cell is not computed from a share of one record and a count of another.
+    fn silence_the_weak(&self, cells: &mut [Cell], kind: Option<&str>) {
+        if self.tissue_weak_voices_count {
+            return;
+        }
+        self.tissue_ledger.mark_the_weak_and_the_able(cells, kind);
     }
 
     fn tissue_cells(
@@ -2621,6 +2633,10 @@ impl IngressState {
                     niche,
                     &carried,
                 );
+                let checked_here = niche.is_some_and(|niche| {
+                    self.tissue_ledger
+                        .measured_in(&node, &selection.handle.model_id, niche)
+                });
                 Cell {
                     // The competence of a cell comes from answers that were **checked** against
                     // a reference the caller sent, and from nothing else. The table of quality
@@ -2632,16 +2648,17 @@ impl IngressState {
                     competence: record.map(|(share, _)| share),
                     checked_answers: record.map_or(0, |(_, answers)| answers),
                     unable: tissue::serves(&self.reads(&node, selection.is_local), needs, wanted),
-                    proven: niche.is_some_and(|niche| {
-                        self.tissue_ledger
-                            .measured_in(&node, &selection.handle.model_id, niche)
-                    }),
+                    proven: checked_here,
+                    checked_in_niche: checked_here,
                     model: selection.handle.model_id.clone(),
                     is_local: selection.is_local,
                     role,
                     voice: String::new(),
                     shadowed: false,
                     on_probation: !selection.is_local && self.joined_late(&node),
+                    beyond: self.is_beyond(&node, selection.is_local),
+                    voiceless: false,
+                    able_voice: false,
                     node,
                 }
             })
@@ -2948,6 +2965,7 @@ impl IngressState {
                         // The cell that composes is asked for its one best answer.
                         sampling: (None, None),
                         stop: &[],
+                        without_confidence: false,
                     },
                     max_tokens,
                     &model,
@@ -3378,6 +3396,30 @@ impl IngressState {
         if !by_reading && niche.is_none() {
             return None;
         }
+        // A niche of **facts**: one its specialist described, whose name is not itself one of
+        // the general kinds of work. The specialist of `code` is asked for the work, and
+        // what was checked of it is its work; the specialist of the valves of a plant is
+        // asked what it was taught, and what was checked of it is its facts.
+        let described: std::collections::BTreeMap<String, String> = self
+            .niche_covers
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
+        let of_facts = |name: &str| {
+            described.contains_key(name)
+                && !tissue::GENERAL_KINDS.iter().any(|(kind, _)| *kind == name)
+        };
+        let held_as_facts = !by_reading && niche.as_deref().is_some_and(of_facts);
+        // Held as facts, the question is handed on only when it asks for a kind of work by
+        // words that are not the niche's own: something must be left for another cell. A
+        // word that is in both counts as the niche's, so a question may go whole that could
+        // have been handed on: the side on which nothing is made worse.
+        let kind = if held_as_facts {
+            let covers = described.get(niche.as_deref()?)?;
+            format!("kind:{}", tissue::kind_beside(&request.prompt, covers)?)
+        } else {
+            kind
+        };
         let (cells, selections) = self.tissue_cells(niche.as_deref(), needs, None);
         // Who holds it: the cells that read what the question carries, or, where it carries
         // nothing but words, the specialists of its niche.
@@ -3397,17 +3439,33 @@ impl IngressState {
         // "Everything" is everything asked in words alone ([`IN_WORDS`]): what goes on from
         // the holder is a question in words, and a cell that reads pictures has answers to
         // pictures in its whole record, right ones, that say nothing of how it works a sum.
+        //
+        // A cell that **keeps facts** (the specialist of a niche of facts, above) is asked
+        // the questions of that niche and no others, so everything checked of it, under
+        // whatever key, is its facts, and those it has right: read as its record at the
+        // work, a specialist that knew its facts was held as good at sums as the cells
+        // checked at sums, and the relay was taken on none of 36 questions that needed a
+        // fact and a sum (reports 23.82, 23.84). The ledger cannot tell which of its rows
+        // came from a question of its niche, so, where a question is held as facts, nothing
+        // checked of such a cell is read as what it does at a kind of work, as holder or
+        // among the others. That is a rule and not a measurement: a cell nothing is known
+        // of at the work stands as not shown able at it, as every holder by a niche already
+        // did. Where the question is held by what it carries (a picture), nothing changes.
+        let of = |cell: &Cell, key: &str| {
+            self.tissue_ledger
+                .measured_in(&cell.node, &cell.model, key)
+                .then(|| {
+                    self.tissue_ledger
+                        .competence(&cell.node, &cell.model, Some(key))
+                })
+                .flatten()
+        };
+        let keeps_facts = |cell: &Cell| held_as_facts && cell.role.niche().is_some_and(of_facts);
         let record = |cell: &Cell| {
-            let of = |key: &str| {
-                self.tissue_ledger
-                    .measured_in(&cell.node, &cell.model, key)
-                    .then(|| {
-                        self.tissue_ledger
-                            .competence(&cell.node, &cell.model, Some(key))
-                    })
-                    .flatten()
-            };
-            of(&kind).or_else(|| of(IN_WORDS))
+            if keeps_facts(cell) {
+                return None;
+            }
+            of(cell, &kind).or_else(|| of(cell, IN_WORDS))
         };
         // The holder that would be asked: the first the tissue would have put the question
         // to, among those something is known of. It is **its** record that is compared, not
@@ -3544,6 +3602,7 @@ impl IngressState {
         // no question; it changes which record weighs a voice.
         let general_kind = tissue::kind_of(&request.prompt).map(|kind| format!("kind:{kind}"));
         self.strengths_of_the_kind(&mut cells, general_kind.as_deref());
+        self.silence_the_weak(&mut cells, general_kind.as_deref());
         // What kind of question it is decides which specialist it needs. The list of keywords
         // knows three kinds and loses to chance at telling them apart; the tissue asks its
         // fastest cell instead, among the niches its specialists declare, and only when it has
@@ -3572,6 +3631,7 @@ impl IngressState {
                     niche_by = "cell";
                     (cells, selections) = self.tissue_cells(niche.as_deref(), needs, wanted);
                     self.strengths_of_the_kind(&mut cells, general_kind.as_deref());
+                    self.silence_the_weak(&mut cells, general_kind.as_deref());
                 }
             }
         }
@@ -3595,7 +3655,6 @@ impl IngressState {
         let recruitment = tissue::recruit(&cells, niche.as_deref(), &policy);
         // A cell that has failed several times in a row is not asked first again.
         let recruitment = self.tissue_ledger.set_aside_the_fallen(&cells, recruitment);
-        let recruitment = self.near_before_far(&cells, recruitment);
         // A conversation goes back to the same cell of a family of equal cells.
         let recruitment = match request.session.as_deref() {
             Some(conversation) => tissue::keep_the_conversation(&cells, recruitment, conversation),
@@ -3646,7 +3705,8 @@ impl IngressState {
             && !first_shown_weak;
         let spread = under_load || one_first;
         // The cells that are held: the ones the task did not need, and, when the request is put
-        // to one, the other proposers. Asked after all if the cell that answered doubts.
+        // to one, the other proposers. Asked after all if the cell that answered doubts, and
+        // only where the tissue was told to (`--tissue-doubt-asks held`).
         let mut held: Vec<usize> = recruitment.held.clone();
         let recruitment = if spread {
             held.extend(recruitment.proposers.iter().copied());
@@ -3736,9 +3796,10 @@ impl IngressState {
                         return false;
                     }
                     // Cells of one voice count once: what can still change the outcome is
-                    // the number of voices among the cells that have not answered.
-                    let voices = tissue::voices_among(&cells, waiting);
-                    tissue::decided_without(&cells, &proposals, voices)
+                    // the number of voices among the cells that have not answered. And in a
+                    // tissue told that a cell established weak is no voice beside an able
+                    // one, such cells do not end the wait for an able cell still to answer.
+                    tissue::decided_while(&cells, &proposals, waiting)
                 },
             )
             .await;
@@ -3804,12 +3865,18 @@ impl IngressState {
         // 3 · what was proposed, in the order the cells were recruited.
         let mut proposals = proposals_of(&mut replies, &recruitment.proposers, &called_up);
 
-        // 3b · a cell that was asked alone and doubts its answer is not left alone.
+        // 3b · a cell that was asked alone and doubts its answer: the answer says so.
         //
-        // This is the review the node always meant to have. The old one asked a second cell
-        // after answering and threw away what it said. Here the doubt is the engine's own
-        // confidence in what it wrote, the second opinion is asked **before** answering, and
-        // what it says enters the answer by the same rules as any other proposal.
+        // The doubt is the engine's own confidence in what it wrote, and the answer is
+        // marked as doubted whatever is done next.
+        //
+        // By default (`--tissue-doubt-asks held`) the cells that were held are asked
+        // **before** answering, and what they say enters the answer by the same rules as
+        // any other proposal. With `nobody` the answer goes back as it is: read again from
+        // answers already kept, 26 doubted of 692 questions in words, the first cell alone
+        // had 14 right and every held cell asked had 16, for 203 generations (report
+        // 23.87). That is a reading and not a measurement, so it is an arm to be asked
+        // through the binary and not the default.
         let mut doubted = false;
         // Every confidence a cell gives is noted, so that what is low for it is known when it
         // matters; the question is only acted on for a cell that was asked alone.
@@ -3842,13 +3909,13 @@ impl IngressState {
         // had one other small cell to ask got 139 right against 144 left alone, for a third
         // more work; with a third voice behind them it got 163.
         let voices_left = recruitment.reserve.len().saturating_sub(called_up.len());
-        if !held.is_empty()
-            && voices_left >= 2
-            && proposals.len() == 1
-            && unsure.first() == Some(&true)
-        {
+        let lone_doubts = proposals.len() == 1 && unsure.first() == Some(&true);
+        if lone_doubts {
             TissueLedger::add(&self.tissue_ledger.doubted, 1);
             doubted = true;
+        }
+        if lone_doubts && self.tissue_doubt_asks_held && !held.is_empty() && voices_left >= 2 {
+            TissueLedger::add(&self.tissue_ledger.doubt_asked_held, 1);
             let extra = self
                 .ask_cells_with_patience(
                     request,
@@ -4354,8 +4421,15 @@ impl IngressState {
             "spread_under_load": spread,
             // Cells that were asked and not waited for: the answer was decided without them.
             "not_waited_for": not_waited_for,
-            // Its cell doubted what it wrote, and the cells that were held were asked too.
+            // Its one cell doubted what it wrote. Whether the cells that were held were then
+            // asked is in `generations` and in who proposed.
             "doubted": doubted,
+            // Cells that proposed and were no voice (`--tissue-weak-voices silent`).
+            "voiceless": tissue::not_counted(&cells, &proposals)
+                .iter()
+                .filter_map(|index| cells.get(*index))
+                .map(|cell| cell.model.clone())
+                .collect::<Vec<_>>(),
             // Cells that qualified and were not activated because the task did not need them.
             "held_back": recruitment.held.len(),
             "niche": niche,
@@ -4580,7 +4654,8 @@ mod tests {
         assert_eq!(published["not_held_for_the_late"], json!(0));
         assert_eq!(published["computed"], json!(0));
         assert_eq!(published["relayed"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(21));
+        assert_eq!(published["doubt_asked_held"], json!(0));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(22));
     }
 
     #[test]
@@ -4752,6 +4827,88 @@ mod tests {
             ledger.wait_alone("c", least),
             Duration::from_secs(40),
             "another cell"
+        );
+    }
+
+    /// Weak and able are marked from one record, share and count together: that of the
+    /// kind of the question where the cell was checked enough on it, and the one the cell
+    /// was built with otherwise. Never the share of one beside the count of the other.
+    #[test]
+    fn weak_and_able_are_marked_from_one_record() {
+        let ledger = TissueLedger::default();
+        // Right on all of eighty questions overall; on its twelve of reasoning, on none.
+        for answer in 0..80 {
+            ledger.record_checked("far", "m", None, true);
+            if answer < 12 {
+                ledger.record_checked_in("far", "m", "reasoning", false);
+            }
+        }
+        assert!(ledger.measured_in("far", "m", "reasoning"));
+        assert!(!ledger.measured_in("far", "m", "code"));
+        let built = |share: f32, answers: u32| Cell {
+            node: "far".to_owned(),
+            model: "m".to_owned(),
+            role: CellRole::Multipotential,
+            is_local: false,
+            competence: Some(share),
+            checked_answers: answers,
+            unable: None,
+            proven: false,
+            voice: "far".to_owned(),
+            shadowed: false,
+            on_probation: false,
+            beyond: false,
+            voiceless: false,
+            able_voice: false,
+            checked_in_niche: false,
+        };
+        // Built with its record over everything: able by it.
+        let mut cells = vec![built(81.0 / 82.0, 80)];
+        ledger.mark_the_weak_and_the_able(&mut cells, None);
+        assert_eq!((cells[0].voiceless, cells[0].able_voice), (false, true));
+        // For a question of reasoning, the record of reasoning is the one read, whole:
+        // established weak. The share of the kind beside the count it was built with
+        // (1/14 over 80) is what the fault would have read; so is the share it was built
+        // with beside the count of the kind.
+        ledger.mark_the_weak_and_the_able(&mut cells, Some("reasoning"));
+        assert_eq!((cells[0].voiceless, cells[0].able_voice), (true, false));
+        // And it is so whatever share the cell carries by then: the share of the kind put
+        // in its place, as the node does before this, changes nothing.
+        let mut replaced = vec![built(1.0 / 14.0, 80)];
+        ledger.mark_the_weak_and_the_able(&mut replaced, Some("reasoning"));
+        assert_eq!(
+            (replaced[0].voiceless, replaced[0].able_voice),
+            (true, false)
+        );
+        // Where the two readings part: three right of twelve on a kind. Over its twelve
+        // answers that establishes nothing (it may be right up to 0.55 of the time); the
+        // same share beside the eighty of the other record would establish it weak.
+        for answer in 0..12 {
+            ledger.record_checked_in("far", "m", "math", answer < 3);
+        }
+        assert!(!tissue::establishes_weak(Some(4.0 / 14.0), 12));
+        assert!(tissue::establishes_weak(Some(4.0 / 14.0), 80));
+        let mut mixed = vec![built(81.0 / 82.0, 80)];
+        ledger.mark_the_weak_and_the_able(&mut mixed, Some("math"));
+        assert_eq!(
+            (mixed[0].voiceless, mixed[0].able_voice),
+            (false, false),
+            "A SHARE OF ONE RECORD BESIDE THE COUNT OF ANOTHER"
+        );
+        // A kind it was not checked enough on: the record it was built with.
+        ledger.mark_the_weak_and_the_able(&mut cells, Some("code"));
+        assert_eq!((cells[0].voiceless, cells[0].able_voice), (false, true));
+        // A cell nobody checked is neither.
+        let mut unknown = vec![Cell {
+            node: "new".to_owned(),
+            competence: None,
+            checked_answers: 0,
+            ..built(0.0, 0)
+        }];
+        ledger.mark_the_weak_and_the_able(&mut unknown, Some("reasoning"));
+        assert_eq!(
+            (unknown[0].voiceless, unknown[0].able_voice),
+            (false, false)
         );
     }
 

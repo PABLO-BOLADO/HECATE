@@ -128,6 +128,42 @@ async fn la_ruta_de_continuacion_pide_n_probs() {
     );
 }
 
+/// A caller that said nobody reads the confidence: the engine is not asked for what costs it
+/// a tenth of its speed on a large vocabulary, by either of its two doors.
+#[tokio::test]
+async fn sin_quien_la_lea_no_se_piden_probabilidades() {
+    let peticion = CompletionRequest::greedy("cuanto es 2 + 2", 16)
+        .con_sistema(Some("Responde de forma breve y directa."))
+        .sin_confianza(true);
+    let (ruta, cuerpo) = lo_que_recibe_el_motor(
+        peticion,
+        r#"{"choices":[{"message":{"content":"4"}}],"usage":{"completion_tokens":1}}"#,
+    )
+    .await;
+    assert_eq!(ruta, "/v1/chat/completions");
+    assert!(
+        cuerpo.get("logprobs").is_none() && cuerpo.get("top_logprobs").is_none(),
+        "the chat request still asks for probabilities nobody reads: {cuerpo}"
+    );
+    let (ruta, cuerpo) = lo_que_recibe_el_motor(
+        CompletionRequest::greedy("dos mas dos", 16).sin_confianza(true),
+        r#"{"content":"son cuatro","timings":{"predicted_n":2,"predicted_ms":10.0}}"#,
+    )
+    .await;
+    assert_eq!(ruta, "/completion");
+    assert!(
+        cuerpo.get("n_probs").is_none(),
+        "the completion request still asks for probabilities nobody reads: {cuerpo}"
+    );
+    // Not asked to skip, the request is what it always was.
+    let (_, cuerpo) = lo_que_recibe_el_motor(
+        CompletionRequest::greedy("dos mas dos", 16).sin_confianza(false),
+        r#"{"content":"son cuatro","timings":{"predicted_n":2,"predicted_ms":10.0}}"#,
+    )
+    .await;
+    assert_eq!(cuerpo["n_probs"], serde_json::json!(1));
+}
+
 /// R149: asking for probabilities changes the request, not the instruction the model reads.
 #[tokio::test]
 async fn pedir_probabilidades_no_toca_la_instruccion_de_sistema() {

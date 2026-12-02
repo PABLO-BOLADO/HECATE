@@ -119,6 +119,9 @@ def how(reply: dict[str, Any]) -> dict[str, Any]:
         # Whether the cell asked alone doubted what it wrote: what could be recovered by asking
         # another is counted from these, against what each cell answers alone (report 23.87).
         "doubted": tissue.get("doubted"),
+        # The cells that proposed and were no voice, where the tissue was told that a cell
+        # established weak is none (report 23.91): the tasks that option is judged on.
+        "voiceless": tissue.get("voiceless"),
         # What one cell held and handed to the others, where the tissue did that.
         "relay": tissue.get("relay"),
         # The node of each cell that proposed, in the same order: two machines can serve one
@@ -460,6 +463,82 @@ def table(rows: list[dict[str, Any]], arms: list[str]) -> dict[str, dict[str, di
     return out
 
 
+def doubts(rows: list[dict[str, Any]], cells: list[str]) -> dict[str, dict[str, int]]:
+    """What the answers the tissue gave marked as doubted were worth, kind by kind.
+
+    The cell asked alone doubted what it wrote and the answer went back marked so (report
+    23.87). Every cell was also asked alone, so what asking another would have had is known:
+    an answer is `recoverable` when the tissue was wrong and some cell alone was right.
+    """
+    by_task: dict[str, dict[str, dict[str, Any]]] = {}
+    for row in rows:
+        by_task.setdefault(row["task"], {})[row["arm"]] = row
+    out: dict[str, dict[str, int]] = {}
+    for arms in by_task.values():
+        ours = arms.get(TISSUE)
+        if ours is None or not ours.get("doubted"):
+            continue
+        some_cell = any(arms[cell]["right"] for cell in cells if cell in arms)
+        for key in (ours["kind"], "every kind"):
+            found = out.setdefault(
+                key, {"doubted": 0, "right": 0, "recoverable": 0, "no_cell_had_it": 0}
+            )
+            found["doubted"] += 1
+            found["right"] += int(ours["right"])
+            found["recoverable"] += int(not ours["right"] and some_cell)
+            found["no_cell_had_it"] += int(not ours["right"] and not some_cell)
+    return out
+
+
+def beyond(rows: list[dict[str, Any]], remote: list[str]) -> dict[str, dict[str, Any]]:
+    """How often the tissue went to a cell beyond the network, and what a task then took.
+
+    Kind by kind, over what the tissue said it did with each task: whether the first cell
+    that proposed is one beyond the network, whether one was asked at all, whether the answer
+    that came back is one's, and the seconds and generations of a task with and without.
+    A tissue that orders its cells by what was checked of them may put the far cell first
+    wherever it is shown better (report 23.83): this is where that is seen and what it costs.
+    """
+    out: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        if row["arm"] != TISSUE:
+            continue
+        models = [cell[0] for cell in row.get("proposed") or []]
+        nodes = row.get("proposed_by") or []
+        answered = {
+            model
+            for model, node in zip(models, nodes, strict=False)
+            if node == row.get("served_by")
+        }
+        first = bool(models) and models[0] in remote
+        for key in (row["kind"], "every kind"):
+            found = out.setdefault(
+                key,
+                {
+                    "tasks": 0,
+                    "first_is_beyond": 0,
+                    "right_when_first_is_beyond": 0,
+                    "one_beyond_was_asked": 0,
+                    "answer_is_of_one_beyond": 0,
+                    "seconds_when_first_is_beyond": 0.0,
+                    "seconds_otherwise": 0.0,
+                    "generations": 0,
+                },
+            )
+            found["tasks"] += 1
+            found["first_is_beyond"] += int(first)
+            found["right_when_first_is_beyond"] += int(first and bool(row["right"]))
+            found["one_beyond_was_asked"] += int(any(model in remote for model in models))
+            found["answer_is_of_one_beyond"] += int(any(model in remote for model in answered))
+            took = "seconds_when_first_is_beyond" if first else "seconds_otherwise"
+            found[took] += float(row.get("seconds") or 0.0)
+            found["generations"] += int(row.get("generations") or 0)
+    for found in out.values():
+        for took in ("seconds_when_first_is_beyond", "seconds_otherwise"):
+            found[took] = round(found[took], 2)
+    return out
+
+
 def summary(rows: list[dict[str, Any]], cells: list[str], remote: list[str]) -> dict[str, Any]:
     """The table, the best cell of each kind, and the tissue against it, task by task."""
     sign = _load("measure-tissue.py")._sign_test  # noqa: SLF001
@@ -522,6 +601,8 @@ def summary(rows: list[dict[str, Any]], cells: list[str], remote: list[str]) -> 
             if not any(cell in per_kind[k]["cells_with_a_hole_here"] for k in kinds)
         ],
         "kinds_where_the_tissue_has_a_hole": [kind for kind in kinds if per_kind[kind]["a_hole"]],
+        "answers_marked_as_doubted": doubts(rows, cells),
+        "asked_beyond_the_network": beyond(rows, remote),
     }
 
 
@@ -589,6 +670,68 @@ def self_test() -> int:
     assert found["cells_without_a_hole"] == []
     assert found["kinds_where_the_tissue_has_a_hole"] == ["picture"], found["per_kind"]["picture"]
     assert found["share_right_over_the_kinds_counted_alike"] == {"a": 0.5, "b": 0.5, TISSUE: 0.75}
+    assert found["answers_marked_as_doubted"] == {}, "no answer was marked"
+    # Three answers marked as doubted: one right, one wrong that `b` had, one nobody had.
+    for row in rows:
+        if row["arm"] == TISSUE and row["task"] in ("r1", "p2"):
+            row["doubted"] = True
+    rows += [
+        {"kind": "picture", "task": "p3", "arm": arm, "right": False} | extra
+        for arm, extra in (("a", {}), ("b", {}), (TISSUE, {"doubted": True}))
+    ]
+    marked = doubts(rows, ["a", "b"])
+    assert marked["every kind"] == {
+        "doubted": 3,
+        "right": 1,
+        "recoverable": 1,
+        "no_cell_had_it": 1,
+    }, marked
+    assert marked["picture"]["recoverable"] == 1
+    assert marked["reasoning"] == {"doubted": 1, "right": 1, "recoverable": 0, "no_cell_had_it": 0}
+    # Two tasks of the tissue: `b`, beyond the network, first and right in one; `a` alone in
+    # the other, its answer the one that came back.
+    far = beyond(
+        [
+            {
+                "kind": "code",
+                "task": "c1",
+                "arm": TISSUE,
+                "right": True,
+                "seconds": 2.5,
+                "generations": 2,
+                "proposed": [["b", 0], ["a", 0]],
+                "proposed_by": ["n2", "n1"],
+                "served_by": "n2",
+            },
+            {
+                "kind": "code",
+                "task": "c2",
+                "arm": TISSUE,
+                "right": False,
+                "seconds": 1.0,
+                "generations": 1,
+                "proposed": [["a", 0]],
+                "proposed_by": ["n1"],
+                "served_by": "n1",
+            },
+            {"kind": "code", "task": "c1", "arm": "b", "right": True, "seconds": 9.0},
+        ],
+        ["b"],
+    )
+    assert (
+        far["code"]
+        == far["every kind"]
+        == {
+            "tasks": 2,
+            "first_is_beyond": 1,
+            "right_when_first_is_beyond": 1,
+            "one_beyond_was_asked": 1,
+            "answer_is_of_one_beyond": 1,
+            "seconds_when_first_is_beyond": 2.5,
+            "seconds_otherwise": 1.0,
+            "generations": 3,
+        }
+    ), far
     print("self-test: ok")
     return 0
 

@@ -68,6 +68,9 @@ impl IngressState {
             progress: None,
             temperature: request.temperature,
             seed: request.seed,
+            // Carried as the caller said it: absent unless it asked one model by name and
+            // said it does not read the confidence.
+            confidence: request.confidence,
         };
         let Ok(body) = serde_json::to_string(&payload) else {
             return error_body(500, "the answer could not be serialized el reenvío");

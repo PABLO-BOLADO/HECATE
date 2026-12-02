@@ -57,6 +57,13 @@ fn el_rango_de_este_proceso_esta_acotado_y_no_se_sale_de_el() {
     // original reaparecería en silencio. Se pide el rango entero y se comprueba la frontera.
     let centinela = puerto_centinela();
     let fin_del_espacio = PUERTO_BASE + HUECOS * PUERTOS_POR_PROCESO;
+    // Under the ports a system hands out by itself, on Linux (from 32768) as on Windows
+    // (from 49152): above that line a port given to a test can be taken by any connection
+    // going out before the node of the test binds it.
+    assert!(
+        fin_del_espacio <= 32_768,
+        "the space of the tests ends at {fin_del_espacio}, inside the ports Linux hands out"
+    );
     assert!(
         (PUERTO_BASE..fin_del_espacio).contains(&centinela),
         "el centinela {centinela} cae fuera del espacio declarado {PUERTO_BASE}..{fin_del_espacio}"

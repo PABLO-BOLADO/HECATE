@@ -74,6 +74,10 @@ pub struct ChatRequest {
     pub session: Option<String>,
     /// The texts at which the answer is cut: the standard's `stop`, one text or a list.
     pub stop: Vec<String>,
+    /// The standard's `logprobs`, when the caller wrote it. `Some(false)`: it said it reads no
+    /// probabilities, and a model asked by name need not be asked for them. Absent, as most
+    /// clients leave it, nothing changes.
+    pub confidence: Option<bool>,
 }
 
 /// Whether a `reasoning_effort` asks the cells to work the question out.
@@ -266,6 +270,7 @@ pub fn parse(body: &Value) -> Result<ChatRequest, String> {
             .filter(|user| !user.is_empty())
             .map(str::to_owned),
         wants,
+        confidence: object.get("logprobs").and_then(Value::as_bool),
         temperature: object.get("temperature").and_then(Value::as_f64),
         seed: object.get("seed").and_then(Value::as_u64),
         prompt: render(&messages),

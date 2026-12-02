@@ -1019,7 +1019,7 @@ async fn cell_that_is_sure(text: &'static str, confidence: f64) -> ServidorFalso
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn a_cell_asked_alone_that_doubts_its_answer_is_not_left_alone() {
+async fn a_cell_asked_alone_that_doubts_is_not_left_alone_where_the_tissue_is_told_so() {
     let unsure = cell_that_is_sure("41", 0.30).await;
     let sure = cell_that_is_sure("42", 0.95).await;
     let third = cell_that_is_sure("42", 0.95).await;
@@ -1037,6 +1037,8 @@ async fn a_cell_asked_alone_that_doubts_its_answer_is_not_left_alone() {
             // Every request is put to one cell: the tissue is told it is always busy.
             "--tissue-spread-after",
             "0",
+            "--tissue-doubt-asks",
+            "held",
             "--role",
             "specialist:creative",
             "--ingress-seed",
@@ -1106,6 +1108,212 @@ async fn a_cell_asked_alone_that_doubts_its_answer_is_not_left_alone() {
     );
 }
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_answer_of_a_cell_that_doubts_goes_back_marked_and_nobody_else_is_asked() {
+    let unsure = cell_that_is_sure("41", 0.30).await;
+    let sure = cell_that_is_sure("42", 0.95).await;
+    let third = cell_that_is_sure("42", 0.95).await;
+    let semilla_b = format!("b=http://{},llama-3.2-3b", unsure.direccion);
+    let semilla_c = format!("c=http://{},qwen2.5-3b", sure.direccion);
+    let semilla_d = format!("d=http://{},phi-3.5-mini", third.direccion);
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--tissue-spread-after",
+            "0",
+            "--tissue-doubt-asks",
+            "nobody",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &semilla_b,
+            "--ingress-seed",
+            &semilla_c,
+            "--ingress-seed",
+            &semilla_d,
+        ],
+        &[],
+    )
+    .await;
+    let asked = |fake: &ServidorFalso| fake.cuerpos("/v1/completions").len();
+    let mut doubted = 0;
+    for _ in 0..6 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(
+            valor["tissue"]["generations"],
+            serde_json::json!(1),
+            "ASKED AGAIN: the tissue was told to ask nobody for a doubt: {valor}"
+        );
+        if valor["tissue"]["doubted"] == serde_json::json!(true) {
+            doubted += 1;
+            assert_eq!(
+                valor["text"],
+                serde_json::json!("41"),
+                "the answer of the cell that doubted, as it gave it: {valor}"
+            );
+        } else {
+            assert_eq!(valor["text"], serde_json::json!("42"), "{valor}");
+        }
+    }
+    assert_eq!(
+        doubted, 2,
+        "UNMARKED: whoever asked is not told the cell doubted"
+    );
+    assert_eq!(
+        (asked(&unsure), asked(&sure), asked(&third)),
+        (2, 2, 2),
+        "six generations for six questions"
+    );
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["doubted"],
+        serde_json::json!(2),
+        "{informe}"
+    );
+    assert_eq!(
+        informe["tissue"]["composition"]["doubt_asks"],
+        serde_json::json!("nobody"),
+        "{informe}"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_doubt_is_marked_also_where_nobody_could_have_settled_it() {
+    // Two cells: under the rule kept for measuring, the one that doubts was left alone and
+    // the answer said nothing of it. The answer says it now, whatever could have been done.
+    let unsure = cell_that_is_sure("41", 0.30).await;
+    let sure = cell_that_is_sure("42", 0.95).await;
+    let semilla_b = format!("b=http://{},llama-3.2-3b", unsure.direccion);
+    let semilla_c = format!("c=http://{},qwen2.5-3b", sure.direccion);
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--tissue-spread-after",
+            "0",
+            "--tissue-doubt-asks",
+            "nobody",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &semilla_b,
+            "--ingress-seed",
+            &semilla_c,
+        ],
+        &[],
+    )
+    .await;
+    let mut marked = 0;
+    for _ in 0..4 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(
+            valor["tissue"]["generations"],
+            serde_json::json!(1),
+            "{valor}"
+        );
+        let doubted = valor["tissue"]["doubted"] == serde_json::json!(true);
+        assert_eq!(
+            doubted,
+            valor["text"] == serde_json::json!("41"),
+            "UNMARKED OR MISMARKED: only the answers of the cell that doubts are marked: {valor}"
+        );
+        marked += usize::from(doubted);
+    }
+    assert_eq!(marked, 2);
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["doubted"],
+        serde_json::json!(2),
+        "{informe}"
+    );
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["doubt_asked_held"],
+        serde_json::json!(0),
+        "{informe}"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_that_replaces_a_silent_one_and_doubts_is_marked_too() {
+    // A cell that says nothing is followed by the next, as before. If that next cell is then
+    // the only one to have answered and doubts, the answer is its own and says so.
+    let unsure = cell_that_is_sure("41", 0.30).await;
+    let silent = servidor_falso_que_contesta("c", true, "42".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue",
+            "choose",
+            "--tissue-spread-after",
+            "0",
+            "--tissue-patience-ms",
+            "250",
+            "--tissue-doubt-asks",
+            "nobody",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", unsure.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", silent.direccion),
+        ],
+        &[],
+    )
+    .await;
+    for _ in 0..3 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            Duration::from_secs(20),
+        )
+        .await
+        .expect("HELD: a question given to a silent cell was never answered");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(valor["text"], serde_json::json!("41"), "{valor}");
+        assert_eq!(
+            valor["tissue"]["doubted"],
+            serde_json::json!(true),
+            "UNMARKED: the one cell that answered doubted, first asked or not: {valor}"
+        );
+    }
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["doubted"],
+        serde_json::json!(3),
+        "{informe}"
+    );
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["doubt_asked_held"],
+        serde_json::json!(0),
+        "{informe}"
+    );
+    silent.soltar();
+}
+
 /// A fake cell whose engine is always fairly sure, and once, after twenty answers, a little
 /// less so than it usually is: still far above any fixed threshold.
 async fn cell_that_is_sure_by_habit() -> ServidorFalso {
@@ -1151,6 +1359,8 @@ async fn a_cell_that_doubts_is_left_alone_when_only_one_other_could_be_asked() {
             "choose",
             "--tissue-spread-after",
             "0",
+            "--tissue-doubt-asks",
+            "held",
             "--role",
             "specialist:creative",
             "--ingress-seed",
@@ -1178,8 +1388,14 @@ async fn a_cell_that_doubts_is_left_alone_when_only_one_other_could_be_asked() {
     }
     let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
     assert_eq!(
-        informe["tissue"]["composition"]["ledger"]["doubted"],
+        informe["tissue"]["composition"]["ledger"]["doubt_asked_held"],
         serde_json::json!(0),
+        "{informe}"
+    );
+    // The doubt is still counted, and was marked on the answers: only nobody was asked.
+    assert_eq!(
+        informe["tissue"]["composition"]["ledger"]["doubted"],
+        serde_json::json!(2),
         "{informe}"
     );
     // What is low for each cell is still noted and published.
@@ -1208,6 +1424,8 @@ async fn a_cell_doubts_when_it_is_less_sure_than_it_usually_is() {
             "choose",
             "--tissue-spread-after",
             "0",
+            "--tissue-doubt-asks",
+            "held",
             "--role",
             "specialist:creative",
             "--ingress-seed",
@@ -2825,6 +3043,8 @@ async fn a_calibrated_confidence_makes_a_cell_that_sounds_sure_doubt() {
             "0",
             "--tissue-calibration",
             &curve.display().to_string(),
+            "--tissue-doubt-asks",
+            "held",
             "--role",
             "specialist:creative",
             "--ingress-seed",
@@ -3527,6 +3747,39 @@ async fn what_one_cell_holds_is_handed_to_the_cells_that_do_the_rest() {
     assert_eq!(estado, 200, "{valor}");
     assert!(valor["tissue"]["relay"].is_null(), "{valor}");
 
+    // The specialist is taught the facts of its niche and has them right (its engine here
+    // writes "t0 t1" when given two tokens). What it knows of its niche says nothing of how
+    // it adds: read as its record at sums, the relay was taken on none of 36 questions that
+    // needed a fact and a sum (reports 23.82 and 23.84).
+    for valve in 0..10 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({
+                "prompt": format!("What is the pressure of the valve {valve} of the plant?"),
+                "max_tokens": 2,
+                "referencia": "t0 t1",
+            }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    let (_, health) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    let knows_its_facts = health["tissue"]["composition"]["competence"]
+        .as_array()
+        .is_some_and(|rows| {
+            rows.iter().any(|row| {
+                row["node"] == "cell-a"
+                    && row["niche"] == "plant"
+                    && row["right"].as_u64().unwrap_or(0) >= 8
+            })
+        });
+    assert!(
+        knows_its_facts,
+        "the test needs a specialist checked and right in its niche: {health}"
+    );
+
     // The others are checked on arithmetic and are right.
     for _ in 0..10 {
         let (estado, valor) = completar(
@@ -3580,4 +3833,97 @@ async fn what_one_cell_holds_is_handed_to_the_cells_that_do_the_rest() {
         Some(1),
         "{health}"
     );
+}
+
+/// A fake cell that answers one thing to a question that names the depot and another to
+/// every other question.
+async fn cell_that_says(usual: &'static str, of_the_depot: &'static str) -> ServidorFalso {
+    bis_comun::servidor_falso_programable(
+        false,
+        std::sync::Arc::new(move |_, body| {
+            let text = if body.contains("depot") {
+                of_the_depot
+            } else {
+                usual
+            };
+            serde_json::json!({
+                "text": text, "backend": "mock", "model_id": "m", "served_by": "peer",
+                "served_by_local": true, "mode": "normal", "expert": "peer",
+                "estimated_latency_ms": 1.0, "latency_ms": 1.0, "tokens": 1,
+                "forwarded": false, "routing_note": "fake",
+            })
+        }),
+    )
+    .await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn two_cells_found_poor_do_not_outvote_one_found_able_where_the_tissue_is_told_so() {
+    // Three cells of three families. One is right on the twelve questions the tissue is
+    // taught with; the other two are wrong on all twelve, each its own way, so nothing says
+    // they are one voice. Then a question on which those two write the same wrong thing.
+    for (option, taken) in [("count", "123456"), ("silent", "4839")] {
+        let keeper = cell_that_says("4839", "4839").await;
+        let one = cell_that_says("11", "123456").await;
+        let other = cell_that_says("22", "123456").await;
+        let nodo = arrancar(
+            "cell-a",
+            "model-a",
+            &[
+                "--tissue",
+                "choose",
+                "--tissue-activate",
+                "all",
+                "--tissue-weak-voices",
+                option,
+                "--role",
+                "specialist:creative",
+                "--ingress-seed",
+                &format!("b=http://{},llama-3.2-3b", keeper.direccion),
+                "--ingress-seed",
+                &format!("c=http://{},qwen2.5-3b", one.direccion),
+                "--ingress-seed",
+                &format!("d=http://{},granite-3.0-3b", other.direccion),
+            ],
+            &[],
+        )
+        .await;
+        for _ in 0..12 {
+            let (estado, valor) = completar(
+                nodo.ingress,
+                &serde_json::json!({ "prompt": "How many?", "referencia": "4839" }),
+                PLAZO,
+            )
+            .await
+            .expect("the tissue answers");
+            assert_eq!(estado, 200, "{valor}");
+        }
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many are kept in the depot?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(
+            nodos(&valor["tissue"]["proposers"]).len(),
+            3,
+            "{option}: every cell is still asked: {valor}"
+        );
+        assert_eq!(
+            valor["text"],
+            serde_json::json!(taken),
+            "{option}: with `count` two voices take it, as they always did; with `silent` two \
+             cells right on none of twelve are no voice against one right on all: {valor}"
+        );
+        let voiceless = valor["tissue"]["voiceless"].as_array().map_or(0, Vec::len);
+        assert_eq!(voiceless, if option == "silent" { 2 } else { 0 }, "{valor}");
+        let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+        assert_eq!(
+            informe["tissue"]["composition"]["weak_voices"],
+            serde_json::json!(option),
+            "{informe}"
+        );
+    }
 }
