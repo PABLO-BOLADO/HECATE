@@ -1117,6 +1117,41 @@ impl TissueLedger {
             .or_else(|| of(carried))
     }
 
+    /// The share of right answers of a cell under one key and the count behind it, from one
+    /// reading of that record and of no other; nothing where the cell was not checked enough
+    /// under that key.
+    #[must_use]
+    pub fn record_on(&self, node: &str, model: &str, key: &str) -> Option<(f32, u32)> {
+        self.checked
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(&(node.to_owned(), model.to_owned(), key.to_owned()))
+            .and_then(|counts| Some((counts.competence()?, counts.asked)))
+    }
+
+    /// Gives each cell its record on the kind of the question, where the cell has been
+    /// checked enough on that kind: the share **and the count behind it**, from one reading.
+    /// Elsewhere the cell keeps the share and the count it was built with.
+    ///
+    /// The share alone was replaced, and the count left was that of the record the cell was
+    /// built with (its niche's, what the question carried, or none): what the cell is shown
+    /// to be ([`Cell::shown`]), which orders the cells and says who is able and who is given
+    /// company, was computed from a share of one record over the count of another. A cell
+    /// right ten times of twelve on a kind was shown as sure as its eighty answers elsewhere
+    /// made it, and one checked forty times on the kind and never elsewhere as unsure as a
+    /// cell checked the least. Which record is read for a question is as it was.
+    pub fn strengths_of_the_kind(&self, cells: &mut [Cell], kind: Option<&str>) {
+        let Some(kind) = kind else {
+            return;
+        };
+        for cell in cells {
+            if let Some((share, answers)) = self.record_on(&cell.node, &cell.model, kind) {
+                cell.competence = Some(share);
+                cell.checked_answers = answers;
+            }
+        }
+    }
+
     /// Marks each cell established weak ([`Cell::voiceless`]) or shown able
     /// ([`Cell::able_voice`]) for a question of `kind`, share and count from one record:
     /// that of the kind where the cell was checked enough on it, otherwise the one the
@@ -2270,22 +2305,11 @@ impl IngressState {
         json!({ "adapters": adapters })
     }
 
-    /// Reads each cell's competence from its record on the kind of the question, where the
-    /// cell has been checked enough on that kind; elsewhere the cell keeps what it had.
+    /// Gives each cell its record on the kind of the question, share and count together,
+    /// where the cell has been checked enough on that kind
+    /// ([`TissueLedger::strengths_of_the_kind`]).
     fn strengths_of_the_kind(&self, cells: &mut [Cell], kind: Option<&str>) {
-        let Some(kind) = kind else {
-            return;
-        };
-        for cell in cells {
-            if self
-                .tissue_ledger
-                .measured_in(&cell.node, &cell.model, kind)
-            {
-                cell.competence =
-                    self.tissue_ledger
-                        .competence(&cell.node, &cell.model, Some(kind));
-            }
-        }
+        self.tissue_ledger.strengths_of_the_kind(cells, kind);
     }
 
     /// The role declared by or for each known peer.
@@ -2589,9 +2613,10 @@ impl IngressState {
     /// The share and the count are read **from one record**: that of the general kind of
     /// the question where the cell was checked enough on it, as its voice is weighed
     /// ([`Self::strengths_of_the_kind`]), and otherwise the record the cell was built
-    /// with. That function replaces a cell's share and leaves the count of the record it
-    /// had before (found reading this code, by an outside reviewer); what is established
-    /// of a cell is not computed from a share of one record and a count of another.
+    /// with. That function replaced a cell's share and left the count of the record it
+    /// had before (found reading this code, by an outside reviewer; it now gives both);
+    /// what is established of a cell is not computed from a share of one record and a
+    /// count of another.
     fn silence_the_weak(&self, cells: &mut [Cell], kind: Option<&str>) {
         if self.tissue_weak_voices_count {
             return;
@@ -4925,6 +4950,103 @@ mod tests {
         assert_eq!(
             (unknown[0].voiceless, unknown[0].able_voice),
             (false, false)
+        );
+    }
+
+    /// The record of the kind of a question is given to a cell whole: its share and the
+    /// count that share rests on. What the cell is then shown to be is what that one record
+    /// shows, and a cell not checked enough on the kind keeps the pair it was built with.
+    #[test]
+    fn the_share_of_a_kind_comes_with_the_count_it_rests_on() {
+        let ledger = TissueLedger::default();
+        // "sure": half right of eighty questions in words, ten right of twelve on reasoning.
+        for answer in 0..80 {
+            ledger.record_checked_in("sure", "m", IN_WORDS, answer < 40);
+        }
+        for answer in 0..12 {
+            ledger.record_checked_in("sure", "m", "reasoning", answer < 10);
+        }
+        // "new": no record of its own beside thirty-four right of forty on reasoning.
+        for answer in 0..40 {
+            ledger.record_checked_in("new", "m", "reasoning", answer < 34);
+        }
+        // And nine answers on another kind: one too few to say anything of it there.
+        for _ in 0..9 {
+            ledger.record_checked_in("sure", "m", "math", true);
+        }
+        assert!(ledger.measured_in("sure", "m", "reasoning"));
+        assert!(!ledger.measured_in("sure", "m", "code"));
+        assert!(!ledger.measured_in("sure", "m", "math"));
+        let built = |node: &str, record: Option<(f32, u32)>| Cell {
+            node: node.to_owned(),
+            model: "m".to_owned(),
+            role: CellRole::Multipotential,
+            is_local: false,
+            competence: record.map(|(share, _)| share),
+            checked_answers: record.map_or(0, |(_, answers)| answers),
+            unable: None,
+            proven: false,
+            voice: node.to_owned(),
+            shadowed: false,
+            on_probation: false,
+            beyond: false,
+            voiceless: false,
+            able_voice: false,
+            checked_in_niche: false,
+        };
+        // As the node builds them: each with the record over what the question carried.
+        let as_built = [
+            built("sure", ledger.record_of("sure", "m", None, IN_WORDS)),
+            built("new", ledger.record_of("new", "m", None, IN_WORDS)),
+        ];
+        let (of_sure, of_new) = ((11.0_f32 / 14.0, 12_u32), (35.0_f32 / 42.0, 40_u32));
+        assert_eq!(ledger.record_on("sure", "m", "reasoning"), Some(of_sure));
+        assert_eq!(ledger.record_on("new", "m", "reasoning"), Some(of_new));
+        assert_eq!(ledger.record_on("sure", "m", "code"), None);
+
+        let mut cells = as_built.to_vec();
+        ledger.strengths_of_the_kind(&mut cells, Some("reasoning"));
+        for (cell, (share, answers)) in cells.iter().zip([of_sure, of_new]) {
+            assert_eq!(
+                (cell.competence, cell.checked_answers),
+                (Some(share), answers),
+                "A SHARE OF ONE RECORD OVER THE COUNT OF ANOTHER ({})",
+                cell.node
+            );
+            let (shown, may_be) = tissue::bounds(Some(share), answers);
+            assert!((cell.shown() - shown).abs() < f32::EPSILON);
+            assert!((cell.may_be() - may_be).abs() < f32::EPSILON);
+        }
+        // What the fault read, and that it is not what the record shows: the share of the
+        // kind over the eighty of the other record (surer than twelve answers make it), and
+        // over no count at all (as unsure as a cell checked the least, with forty behind it).
+        assert!(tissue::bounds(Some(of_sure.0), 80).0 > cells[0].shown() + 0.01);
+        assert!(tissue::bounds(Some(of_new.0), 0).0 < cells[1].shown() - 0.01);
+
+        // A kind the cell was never checked on, one it was checked too little on, and no
+        // kind: the pair it was built with.
+        assert_eq!(ledger.record_on("sure", "m", "math"), None);
+        for kind in [Some("code"), Some("math"), None] {
+            let mut kept = as_built.to_vec();
+            ledger.strengths_of_the_kind(&mut kept, kind);
+            assert_eq!(kept, as_built, "{kind:?}");
+        }
+        assert_eq!(
+            (as_built[0].competence, as_built[0].checked_answers),
+            (Some(41.0 / 82.0), 80)
+        );
+        // The tenth answer on that kind makes a record of it, and then it is given whole.
+        ledger.record_checked_in("sure", "m", "math", true);
+        let mut tenth = as_built.to_vec();
+        ledger.strengths_of_the_kind(&mut tenth, Some("math"));
+        assert_eq!(
+            (tenth[0].competence, tenth[0].checked_answers),
+            (Some(11.0 / 12.0), 10)
+        );
+        assert_eq!(tenth[1], as_built[1]);
+        assert_eq!(
+            (as_built[1].competence, as_built[1].checked_answers),
+            (None, 0)
         );
     }
 

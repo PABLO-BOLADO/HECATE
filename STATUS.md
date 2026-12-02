@@ -19,8 +19,8 @@
 
 | Metric | Value | How it was obtained |
 | --- | --- | --- |
-| Rust tests **defined** | **1757** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
-| Rust tests **run by default** | **1750**, 0 failures | `cargo test --workspace` |
+| Rust tests **defined** | **1758** | `cargo test --workspace -- --list`, `scripts/count-tests.sh` |
+| Rust tests **run by default** | **1751**, 0 failures | `cargo test --workspace` |
 | Ignored Rust tests | **7** — they need a real `llama.cpp` | `#[ignore]` + `HECATE_LLAMA_CPP_URL`, run with `just test-integration` |
 | `clippy` warnings | **0** with `-D warnings` | `cargo clippy --workspace --all-targets` |
 | `clippy::pedantic` warnings | **0** outside the justified exceptions | see `Cargo.toml` `[workspace.lints]` |

@@ -7999,3 +7999,84 @@ and the gate of the repository is not running, and nothing of a bank has been as
 Four commits and this one were made in the wait: the engine's cache bounded (23.92),
 a cell told its device (23.93), the test that reads what the engine is started with,
 the projector counted (23.94), and the two mendings above.
+
+### 23.96 A share of one record over the count of another, in the path that is always on: mended, read by three, and what is asked of it written before anything is asked
+
+**What was found**, reading the code while the machine had no room for a run. A cell
+is built for a question with its share of right answers and the count behind it, both
+from one record: the niche's, or that of what the question carried. Then, always, where
+the cell has a record on the general kind of the question (it has one from ten checked
+answers), the tissue replaced the share with that record's and **left the count**.
+What a cell is shown to be is its share less one deviation, and the deviation is of the
+count: it orders the cells, says who is shown able, and sends a question to more cells
+when the one asked is shown weak. Both ways wrong: ten right of twelve on reasoning
+over the eighty answers of another record is shown 0.74 where its own record shows
+0.68; thirty-four of forty on the kind and nothing elsewhere was shown over the least
+count there is (0.73) where its record shows 0.78. The two options written on the
+first of the month had been made to read both from one record, because an outside
+reader had seen this then; the path by default had not been.
+
+**Put to the three apart, my position written first** (a fault; mend now as a
+correction; no option; its effect unmeasured and said so). Three of three: a fault,
+not a design; apply now with a test that fails without it; not behind an option (its
+"off" would be the wrong count); not held until measured, because it is not chosen
+from answers kept but from the code contradicting itself, and no figure may be claimed
+for it. All three asked that share and count be read at once and that which record is
+read for which question be left alone. It is so: one reading of one record under one
+lock. Before, the condition and the share were two readings.
+
+**The code read by the three apart, mine first**: no fault found in it by any; apply
+as it is (one), apply with a case added to the test (two): a kind on which the cell
+has a record of fewer than ten answers must leave the pair it was built with. Added,
+with the tenth answer after it. One asked that no other place writes a cell's share
+alone: none does outside the tests.
+
+**The test** builds two cells as the node builds them and asks for the exact pair of
+the kind's record, for what is shown and what may be by that pair, that both faults of
+before gave another figure, and that a cell keeps its pair on a kind it was never
+checked on, on one checked nine times, and with no kind. It fails with the line that
+gives the count taken out. It goes through the function of the ledger; the node's
+path calls it in one line.
+
+**What it does not say.** Nothing of what the tissue answers. The order of the cells,
+who is shown able and who is given company change wherever a cell's record on a kind
+has another count than the record it was built with; whether more tasks are right, or
+fewer, or how many generations it costs, nobody has asked. Every run reported up to
+here, and the runs written in 23.89 to 23.92 that wait for memory, are of binaries
+with the fault: the exam of the three gates is of the binary of 23.92 (`52630a68…`),
+as written, and is not touched.
+
+**What is asked of it, written before** (decided here; no bank can be asked tonight).
+Bank 53, never asked, seed `20270609`, the six kinds as in the exam's bank, the pool
+of 23.76 with `--draft none`; two arms on the same tasks, the binary of the commit
+before this one and the binary of this one, each from an empty ledger taught the same.
+Reported whole, paired by task, with generations by task. Written beforehand: no kind
+more than 2 tasks under the binary before; text no more than 0.05 generations a task
+over it. If a kind falls further, it is published that the tissue is worse there with
+each record read whole, and what is examined then is the rule that reads the record
+(a deviation of one, the least count), on another bank; the share is not put back
+over the wrong count. If nothing parts the two arms, that is said too: a fault mended
+that changed nothing that was measured.
+
+**What an engine on a card keeps of the machine's memory does not depend on how it is
+started** (measured in the wait, 2026-12-02, one engine alone, a model of 3.2 B
+parameters in four bits with every layer on the larger card, three answers of 120
+tokens; MiB of the machine's memory the process holds):
+
+| started | loaded | after three answers | of the card |
+|---|---:|---:|---:|
+| as the node starts it (four answers at once, a context of 16 384, the file read and not mapped) | 772 | 798 | 3 922 |
+| the file mapped (as before 23.87) | 2 380 | 2 406 | 3 922 |
+| one answer at a time, a context of 4 096 | 771 | 797 | 2 578 |
+| smaller batches | 758 | 783 | 3 884 |
+| two threads | 770 | 795 | 3 922 |
+| no warming | 766 | 797 | 3 922 |
+
+Some 0.8 GB for each engine whatever it is told: the contexts and the batches are on
+the card, and what stays in the machine is the engine and the card's runtime, once
+for each process. Nothing the node tells an engine lowers it; the one thing that did
+(the file not mapped) is already told. So the number of cells this machine holds is
+its memory by 0.8 GB for each engine on a card and by the model itself for each one
+on the processor, and no option of the node buys more of them. One model, one engine
+and one card: it is not shown for another engine. A first asking of this was void (an
+option named as an older engine names it; every engine refused to start) and is said.

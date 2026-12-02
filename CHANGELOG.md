@@ -25,6 +25,20 @@ changed for it in this entry.
 
 ### Fixed
 
+- **The record of a kind of question is given to a cell whole**: a cell is built with a
+  share of right answers and the count that share rests on, from one record. Where the
+  cell had been checked enough on the general kind of the question (reasoning, code),
+  the tissue then put the share of that record in its place and left the count of the
+  other. What a cell is shown to be, which orders the cells and says who is able and who
+  is given company, was so computed from a share of one record over the count of
+  another, in the path that is always on: surer than a dozen answers make a cell, where
+  it had eighty elsewhere; as unsure as a cell checked the least, where it had forty on
+  the kind and none elsewhere. Share and count are now given together, from one reading.
+  Which record is read for which question is as it was; no figure and no option is
+  added. Found reading the code; a fault by three outside models of three, and by me
+  before reading them. **What it changes in what the tissue answers is not measured**:
+  what is asked of it is written in the report before anything is asked (23.96).
+
 - **A niche declared with a capital that is not a plain letter is the word a cell says**:
   where the tissue asks a cell what kind a question is, the word it says was made small
   and compared with the niches as declared, whose plain letters alone are made small when
