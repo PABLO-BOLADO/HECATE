@@ -598,17 +598,20 @@ pub fn cache_bound(help: &str, mib: u32) -> Vec<String> {
 }
 
 /// Everything an engine is told that depends on the names it knows its options by: where its
-/// model is kept ([`not_kept_twice`]) and how much it may keep of the prompts it has read
-/// ([`cache_bound`]). One function, so that what `up` starts an engine with is what is tested.
+/// model is kept ([`not_kept_twice`]), how much it may keep of the prompts it has read
+/// ([`cache_bound`]) and the one device its model lives on if the cell named one
+/// ([`on_one_device`]). One function, so that what `up` starts an engine with is what is tested.
 #[must_use]
 pub fn told_by_its_own_names(
     placement: Placement,
     accelerator: Accelerator,
     help: &str,
     cache_mib: u32,
+    device: Option<&str>,
 ) -> Vec<String> {
     let mut told = not_kept_twice(placement, accelerator, help);
     told.extend(cache_bound(help, cache_mib));
+    told.extend(on_one_device(placement, accelerator, help, device));
     told
 }
 
@@ -685,8 +688,9 @@ pub fn adapter_arguments(adapter: &Path) -> Vec<String> {
 }
 
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 18] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 19] = [
     ACCELERATOR_FLAG,
+    DEVICE_FLAG,
     ENGINE_CACHE_FLAG,
     "--engine-watch",
     "--learn",
@@ -880,13 +884,245 @@ pub fn models_in(directory: &Path) -> Vec<ModelFile> {
 /// The option that says what the accelerator is, for a machine the node reads wrongly.
 pub const ACCELERATOR_FLAG: &str = "--accelerator";
 
-/// The accelerator of this machine: what the operator said with [`ACCELERATOR_FLAG`], else what
-/// the machine says.
+/// The option that names the one device, of those the engine lists, a cell's model lives on.
+pub const DEVICE_FLAG: &str = "--accelerator-device";
+
+/// One device as the engine lists it: its name there, what it holds and what it says is free.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Device {
+    /// The name the engine knows it by, and is told it by.
+    pub name: String,
+    /// Its whole memory, in GiB.
+    pub total_gib: f64,
+    /// What the engine says is free on it, in GiB.
+    pub free_gib: f64,
+}
+
+/// What a cell of this machine was given on an accelerator, and on which device if it said.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Grant {
+    /// The device the cell named, or `None`: a cell that named none, whose engine may have
+    /// put its model on any of them or over several.
+    pub device: Option<String>,
+    /// How much, in GiB.
+    pub gib: f64,
+}
+
+/// All of `grants` together, wherever they went.
+fn all_of(grants: &[Grant]) -> f64 {
+    grants.iter().map(|grant| grant.gib).sum()
+}
+
+/// The devices of the engine's own list (`--list-devices`): a line `Available devices:` and
+/// one line a device, `  NAME: description (TOTAL MiB, FREE MiB free)`. `None` when it is not
+/// such a list.
+#[must_use]
+pub fn devices_said(listing: &str) -> Option<Vec<Device>> {
+    let (_, devices) = listing.split_once("Available devices:")?;
+    let mut found = Vec::new();
+    for line in devices.lines() {
+        let Some((name, rest)) = line.trim().split_once(':') else {
+            continue;
+        };
+        let Some((before, free)) = rest.rsplit_once(',') else {
+            continue;
+        };
+        let Some(free) = free
+            .trim()
+            .strip_suffix("MiB free)")
+            .and_then(|mib| mib.trim().parse::<f64>().ok())
+        else {
+            continue;
+        };
+        let total = before
+            .rsplit_once('(')
+            .and_then(|(_, total)| total.trim().strip_suffix("MiB"))
+            .and_then(|mib| mib.trim().parse::<f64>().ok())
+            .unwrap_or(free);
+        found.push(Device {
+            name: name.to_owned(),
+            total_gib: total / 1024.0,
+            free_gib: free / 1024.0,
+        });
+    }
+    Some(found)
+}
+
+/// What a cell that names its device may count on there, before the headroom its model leaves.
+///
+/// # Why it exists
+///
+/// An engine that is told no device spreads a model over all it sees. Measured on a machine
+/// with two cards (2026-12-02; one engine, one model of 3 B parameters, the same 200 tokens):
+/// 108 tokens a second spread over both, 157 on the larger card alone, 64 on the smaller
+/// alone, and 0.26 GiB more of the cards' memory spread than on one. And the node, which
+/// counted what its cells were given on "the accelerator", could not say where a cell was.
+///
+/// So a cell can be told one device (`--accelerator-device`), by the name the engine itself
+/// lists it under, and then no more is free for it than that device holds less what this
+/// machine's cells were given **on it**. A cell that named no device may be anywhere: what it
+/// was given is taken from every device, the side to be wrong on. What cells were given on
+/// another device they named is not taken from this one.
+///
+/// Which device is faster the node does not know and does not guess: the operator says where
+/// a cell lives. A cell that names no device is placed and counted as it always was, unless
+/// cells that named one are running ([`accelerator_left_among`]).
+///
+/// # What is taken to be free
+///
+/// The engine's figure of what is free may or may not hold what the cells were given (see
+/// [`accelerator_left`]). Where that figure and what was given are together more than the
+/// device holds, the engine evidently does not see it: what was given is taken from its
+/// figure, which still holds what other programs use of the device. Otherwise its figure is
+/// taken as it is. That last case is still too much when the engine does not see what was
+/// given **and** other programs use more of the device than the cells were given: by no
+/// more than what was given, and the headroom of the device is what there is against it.
 ///
 /// # Errors
 ///
-/// A value of the option that is none of `auto`, `shared`, `none`.
+/// When the engine lists no device of that name: the sentence says the names it does list.
+/// When the device shares the machine's memory (`Metal`, `MTL`): nothing of its own to count.
+pub fn left_on(listing: &str, name: &str, grants: &[Grant]) -> Result<Accelerator, String> {
+    let devices = devices_said(listing)
+        .ok_or_else(|| format!("{DEVICE_FLAG} {name}: the engine did not list its devices"))?;
+    let device = devices
+        .iter()
+        .find(|device| device.name == name)
+        .ok_or_else(|| {
+            format!(
+                "{DEVICE_FLAG} {name}: the engine lists no device of that name; it lists: {}",
+                if devices.is_empty() {
+                    "none".to_owned()
+                } else {
+                    devices
+                        .iter()
+                        .map(|device| device.name.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                }
+            )
+        })?;
+    if shares_the_memory(&device.name) {
+        return Err(format!(
+            "{DEVICE_FLAG} {name}: this device shares the machine's memory, a cell is not \
+             counted on it; start the cell without {DEVICE_FLAG}"
+        ));
+    }
+    let given_here: f64 = grants
+        .iter()
+        .filter(|grant| grant.device.as_deref().is_none_or(|on| on == name))
+        .map(|grant| grant.gib)
+        .sum();
+    let left = if device.free_gib + given_here > device.total_gib {
+        device.free_gib - given_here
+    } else {
+        device.free_gib
+    };
+    Ok(Accelerator::Dedicated(left.max(0.0)))
+}
+
+/// Whether a device of this name shares the machine's memory, as the engine names such.
+fn shares_the_memory(name: &str) -> bool {
+    name.starts_with("Metal") || name.starts_with("MTL")
+}
+
+/// [`accelerator_left`] for a cell that names no device, given what the cells of this machine
+/// were given and where.
+///
+/// While no cell has named a device it is [`accelerator_left`] of all that was given, as it
+/// always was. Once one has, a cell that names none is the odd one: its engine will spread
+/// its model over every device, by the engine's own figures, and one of them may be the
+/// device a named cell has filled. So such a cell counts on no more than is left on the
+/// device with **least** left ([`left_on`]): it goes to the processor sooner than it might
+/// have had to, the side to be wrong on. An operator who names the device of one cell names
+/// it for the others.
+#[must_use]
+pub fn accelerator_left_among(listing: &str, grants: &[Grant]) -> Option<Accelerator> {
+    let whole = accelerator_left(listing, all_of(grants))?;
+    let Accelerator::Dedicated(left) = whole else {
+        return Some(whole);
+    };
+    if grants.iter().all(|grant| grant.device.is_none()) {
+        return Some(whole);
+    }
+    let least = devices_said(listing)?
+        .iter()
+        .filter_map(|device| match left_on(listing, &device.name, grants) {
+            Ok(Accelerator::Dedicated(left)) => Some(left),
+            _ => None,
+        })
+        .fold(f64::INFINITY, f64::min);
+    Some(Accelerator::Dedicated(left.min(least)))
+}
+
+/// What the engine is told so that a cell's model lives on the one device the cell named:
+/// only for a model that goes to an accelerator with memory of its own, and only by an
+/// option the engine itself lists. Its draft and its projector follow where the engine says
+/// they follow the model.
+#[must_use]
+pub fn on_one_device(
+    placement: Placement,
+    accelerator: Accelerator,
+    help: &str,
+    device: Option<&str>,
+) -> Vec<String> {
+    match device {
+        Some(name)
+            if placement == Placement::Gpu
+                && matches!(accelerator, Accelerator::Dedicated(_))
+                && lists_option(help, "--device") =>
+        {
+            vec!["--device".to_owned(), name.to_owned()]
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// What a cell that names its device finds there, once `given` is counted beside what the
+/// running cells of this machine were given.
+fn on_the_device_named(
+    args: &[String],
+    name: &str,
+    given: &[Grant],
+) -> Result<Accelerator, String> {
+    if !matches!(crate::value(args, ACCELERATOR_FLAG), None | Some("auto")) {
+        return Err(format!(
+            "{DEVICE_FLAG} names a device with memory of its own: it cannot be said with \
+             {ACCELERATOR_FLAG} shared or none"
+        ));
+    }
+    if Path::new("/etc/nv_tegra_release").exists() {
+        return Err(format!(
+            "{DEVICE_FLAG} {name}: this machine's accelerator shares the system memory, there \
+             is no device to name"
+        ));
+    }
+    let engine = engine_binary(args);
+    if !lists_option(&engine_help(&engine), "--device") {
+        return Err(format!(
+            "{DEVICE_FLAG} {name}: this engine lists no option to be told a device, so the \
+             cell cannot be kept on one; start it without {DEVICE_FLAG}"
+        ));
+    }
+    let listing = devices_of(&engine)
+        .ok_or_else(|| format!("{DEVICE_FLAG} {name}: the engine did not list its devices"))?;
+    let mut grants = given_to_the_other_cells();
+    grants.extend_from_slice(given);
+    left_on(&listing, name, &grants)
+}
+
+/// The accelerator of this machine: what the operator said with [`ACCELERATOR_FLAG`], else what
+/// the machine says; and for a cell that names its device ([`DEVICE_FLAG`]), what is left on
+/// that one.
+///
+/// # Errors
+///
+/// A value of the option that is none of `auto`, `shared`, `none`; a device the engine does
+/// not list, or an engine that cannot be told one.
 pub fn accelerator_for(args: &[String]) -> Result<Accelerator, String> {
+    if let Some(name) = crate::value(args, DEVICE_FLAG) {
+        return on_the_device_named(args, name, &[]);
+    }
     match crate::value(args, ACCELERATOR_FLAG) {
         None | Some("auto") => Ok(accelerator_with(&engine_binary(args))),
         Some("shared") => Ok(Accelerator::Shared),
@@ -986,32 +1222,14 @@ pub fn accelerator_said(listing: &str) -> Option<Accelerator> {
 /// devices' is taken from what is free on all of them.
 #[must_use]
 pub fn accelerator_left(listing: &str, given_gib: f64) -> Option<Accelerator> {
-    let (_, devices) = listing.split_once("Available devices:")?;
-    let mut found: Vec<(f64, f64)> = Vec::new();
-    for line in devices.lines() {
-        let Some((name, rest)) = line.trim().split_once(':') else {
-            continue;
-        };
-        let Some((before, free)) = rest.rsplit_once(',') else {
-            continue;
-        };
-        let Some(free) = free
-            .trim()
-            .strip_suffix("MiB free)")
-            .and_then(|mib| mib.trim().parse::<f64>().ok())
-        else {
-            continue;
-        };
-        if name.starts_with("Metal") || name.starts_with("MTL") {
-            return Some(Accelerator::Shared);
-        }
-        let total = before
-            .rsplit_once('(')
-            .and_then(|(_, total)| total.trim().strip_suffix("MiB"))
-            .and_then(|mib| mib.trim().parse::<f64>().ok())
-            .unwrap_or(free);
-        found.push((total / 1024.0, free / 1024.0));
+    let devices = devices_said(listing)?;
+    if devices.iter().any(|device| shares_the_memory(&device.name)) {
+        return Some(Accelerator::Shared);
     }
+    let found: Vec<(f64, f64)> = devices
+        .iter()
+        .map(|device| (device.total_gib, device.free_gib))
+        .collect();
     Some(match found.as_slice() {
         [] => Accelerator::None,
         [(total, free)] => Accelerator::Dedicated(free.min(total - given_gib).max(0.0)),
@@ -1070,13 +1288,41 @@ fn is_a_running_cell(pid: u32) -> bool {
     }
 }
 
-/// What the other running cells of this machine were given on the accelerator, in GiB. A
-/// record whose cell is gone is taken away.
-fn given_to_the_other_cells() -> f64 {
+/// Where a cell says, beside its record, the device it named.
+///
+/// A file of its own: the record holds a figure and nothing else, as it always did, so a
+/// node of a version before this one, and a sidecar, read and write it as they did. Had the
+/// name been written after the figure, such a node would have read no figure at all and
+/// counted the cell as given nothing.
+fn device_record(record: &Path) -> PathBuf {
+    record.with_extension("device")
+}
+
+/// What a record says: `figure` is the record's text, a number of GiB, and `device` the text
+/// of the file beside it, if there is one. A record that is not a positive number says
+/// nothing; a name that is empty is no name.
+fn record_read(figure: &str, device: Option<&str>) -> Option<Grant> {
+    let gib = figure
+        .trim()
+        .parse::<f64>()
+        .ok()
+        .filter(|gib| gib.is_finite() && *gib > 0.0)?;
+    Some(Grant {
+        device: device
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+            .map(str::to_owned),
+        gib,
+    })
+}
+
+/// What the other running cells of this machine were given on the accelerator, each with the
+/// device it named if it named one. A record whose cell is gone is taken away.
+fn given_to_the_other_cells() -> Vec<Grant> {
     let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else {
-        return 0.0;
+        return Vec::new();
     };
-    let mut given = 0.0;
+    let mut given = Vec::new();
     for entry in entries.filter_map(Result::ok) {
         let name = entry.file_name();
         let Some(pid) = name
@@ -1090,15 +1336,19 @@ fn given_to_the_other_cells() -> f64 {
         if pid == std::process::id() {
             continue;
         }
+        let beside = device_record(&entry.path());
         if !is_a_running_cell(pid) {
             let _ = std::fs::remove_file(entry.path());
+            let _ = std::fs::remove_file(beside);
             continue;
         }
-        given += std::fs::read_to_string(entry.path())
-            .ok()
-            .and_then(|text| text.trim().parse::<f64>().ok())
-            .filter(|gib| gib.is_finite() && *gib > 0.0)
-            .unwrap_or(0.0);
+        given.extend(
+            std::fs::read_to_string(entry.path())
+                .ok()
+                .and_then(|figure| {
+                    record_read(&figure, std::fs::read_to_string(beside).ok().as_deref())
+                }),
+        );
     }
     given
 }
@@ -1108,8 +1358,20 @@ fn given_to_the_other_cells() -> f64 {
 struct Given(PathBuf);
 
 impl Given {
-    fn write(gib: f64) -> Self {
+    /// `device` is the one the cell named, if it named one: written beside the record
+    /// ([`device_record`]) and before it, so that nobody reads the figure without the name.
+    fn write(gib: f64, device: Option<&str>) -> Self {
         let record = given_record(std::process::id());
+        let beside = device_record(&record);
+        match device {
+            Some(name) => {
+                let _ = std::fs::write(&beside, name);
+            }
+            // A name left by a process that had this number before is not this cell's.
+            None => {
+                let _ = std::fs::remove_file(&beside);
+            }
+        }
         let _ = std::fs::write(&record, format!("{gib:.3}"));
         Self(record)
     }
@@ -1118,6 +1380,7 @@ impl Given {
 impl Drop for Given {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.0);
+        let _ = std::fs::remove_file(device_record(&self.0));
     }
 }
 
@@ -1164,7 +1427,7 @@ pub fn accelerator_with(engine: &Path) -> Accelerator {
     }
     devices_of(engine)
         .as_deref()
-        .and_then(|listing| accelerator_left(listing, given_to_the_other_cells()))
+        .and_then(|listing| accelerator_left_among(listing, &given_to_the_other_cells()))
         .unwrap_or_else(accelerator)
 }
 
@@ -1230,12 +1493,16 @@ pub fn given_gib(model: &ModelFile, slots: u32, draft: Option<&Path>) -> f64 {
 }
 
 /// [`accelerator_for`], as a cell would find it once the cells before it in a file of cells
-/// had been given `given_gib` on the accelerator: the same count `up` keeps, made beforehand.
+/// had been given `given` on the accelerator: the same count `up` keeps, made beforehand.
 ///
 /// # Errors
 ///
 /// As [`accelerator_for`].
-pub fn accelerator_once_given(args: &[String], given_gib: f64) -> Result<Accelerator, String> {
+pub fn accelerator_once_given(args: &[String], given: &[Grant]) -> Result<Accelerator, String> {
+    if let Some(name) = crate::value(args, DEVICE_FLAG) {
+        return on_the_device_named(args, name, given);
+    }
+    let given_gib = all_of(given);
     let less = |accelerator: Accelerator| match accelerator {
         Accelerator::Dedicated(free) => Accelerator::Dedicated((free - given_gib).max(0.0)),
         other => other,
@@ -1248,7 +1515,9 @@ pub fn accelerator_once_given(args: &[String], given_gib: f64) -> Result<Acceler
             Ok(devices_of(&engine_binary(args))
                 .as_deref()
                 .and_then(|listing| {
-                    accelerator_left(listing, given_to_the_other_cells() + given_gib)
+                    let mut grants = given_to_the_other_cells();
+                    grants.extend_from_slice(given);
+                    accelerator_left_among(listing, &grants)
                 })
                 .unwrap_or_else(|| less(accelerator())))
         }
@@ -2636,6 +2905,14 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         placement = ?placement,
         "the model this cell serves"
     );
+    if let (Some(device), Placement::Cpu) = (crate::value(args, DEVICE_FLAG), placement) {
+        warn!(
+            device,
+            model = %model.name,
+            "the device this cell named has no room for its model: it is served on the \
+             processor, and on no other device"
+        );
+    }
 
     // The projector: named by the operator, or the one that sits next to the model.
     let projector = match crate::value(args, "--mmproj") {
@@ -2676,7 +2953,12 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     }
     // Said to the cells started after this one: the engine they ask does not have to see it.
     let _given = (placement == Placement::Gpu && matches!(accelerator, Accelerator::Dedicated(_)))
-        .then(|| Given::write(given_gib(&model, slots, draft.as_deref())));
+        .then(|| {
+            Given::write(
+                given_gib(&model, slots, draft.as_deref()),
+                crate::value(args, DEVICE_FLAG),
+            )
+        });
 
     // What the cell learnt, or the tissue did: an adapter the engine applies over the model.
     let adapter: Option<PathBuf> = match crate::value(args, "--adapter") {
@@ -2718,6 +3000,7 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         accelerator,
         &help,
         cache_mib,
+        crate::value(args, DEVICE_FLAG),
     ));
     if cache_mib > 0 && cache_bound(&help, cache_mib).is_empty() {
         // A grant the engine cannot be told is a bound nobody keeps: the cell does not start
@@ -3339,21 +3622,49 @@ mod tests {
         // processor, where the model stays mapped; nothing for an engine that lists neither.
         let both = format!("{new}{lists}\n");
         assert_eq!(
-            told_by_its_own_names(Placement::Gpu, card, &both, 0),
+            told_by_its_own_names(Placement::Gpu, card, &both, 0, None),
             ["--load-mode", "none", "--cache-ram", "0"]
         );
         assert_eq!(
-            told_by_its_own_names(Placement::Cpu, card, &both, 256),
+            told_by_its_own_names(Placement::Cpu, card, &both, 256, None),
             ["--cache-ram", "256"]
         );
         assert_eq!(
-            told_by_its_own_names(Placement::Gpu, Accelerator::Shared, &both, 0),
+            told_by_its_own_names(Placement::Gpu, Accelerator::Shared, &both, 0, None),
             ["--cache-ram", "0"]
         );
         assert_eq!(
-            told_by_its_own_names(Placement::Gpu, card, "usage:", 0),
+            told_by_its_own_names(Placement::Gpu, card, "usage:", 0, None),
             nothing
         );
+        // The one device a cell named: told to an engine that lists the option, for a model
+        // that goes to a card; not on the processor, not where the memory is shared, not to
+        // an engine that lists no such option.
+        let knows = format!("{both}-dev,  --device <dev1,dev2,..>   devices to use\n");
+        assert_eq!(
+            told_by_its_own_names(Placement::Gpu, card, &knows, 0, Some("CUDA1")),
+            [
+                "--load-mode",
+                "none",
+                "--cache-ram",
+                "0",
+                "--device",
+                "CUDA1"
+            ]
+        );
+        assert_eq!(
+            on_one_device(Placement::Cpu, card, &knows, Some("CUDA1")),
+            nothing
+        );
+        assert_eq!(
+            on_one_device(Placement::Gpu, Accelerator::Shared, &knows, Some("CUDA1")),
+            nothing
+        );
+        assert_eq!(
+            on_one_device(Placement::Gpu, card, &both, Some("CUDA1")),
+            nothing
+        );
+        assert_eq!(on_one_device(Placement::Gpu, card, &knows, None), nothing);
         assert_eq!(not_kept_twice(Placement::Gpu, card, ""), nothing);
         // On the processor the mapped pages are the model.
         assert_eq!(not_kept_twice(Placement::Cpu, card, new), nothing);
@@ -3459,6 +3770,157 @@ mod tests {
             Some(Accelerator::Dedicated(0.0))
         );
         assert_eq!(accelerator_left(metal, 4.0), Some(Accelerator::Shared));
+        // A cell that names its device: what that one holds less what was given on it. What
+        // went to the other device it named is not taken from this one; what went nobody
+        // knows where is taken from both.
+        let on = |name: &str, gib: f64| Grant {
+            device: Some(name.to_owned()),
+            gib,
+        };
+        let anywhere = |gib: f64| Grant { device: None, gib };
+        assert_eq!(
+            left_on(vulkan, "Vulkan1", &[]),
+            Ok(Accelerator::Dedicated(8.0))
+        );
+        assert_eq!(
+            left_on(vulkan, "Vulkan0", &[]),
+            Ok(Accelerator::Dedicated(2.0))
+        );
+        // 10 GiB on the other device: counted here it would leave 8 - 10, nothing.
+        assert_eq!(
+            left_on(vulkan, "Vulkan1", &[on("Vulkan0", 10.0)]),
+            Ok(Accelerator::Dedicated(8.0)),
+            "COUNTED ON THE WRONG DEVICE"
+        );
+        // Given here, and more with the engine's figure than the device holds: the engine
+        // does not see it, and its figure still holds what other programs use.
+        assert_eq!(
+            left_on(vulkan, "Vulkan1", &[on("Vulkan1", 7.0), on("Vulkan0", 5.0)]),
+            Ok(Accelerator::Dedicated(8.0)),
+            "8 free and 7 given are no more than the 15.6 it holds: the figure is taken"
+        );
+        assert_eq!(
+            left_on(
+                vulkan,
+                "Vulkan1",
+                &[on("Vulkan1", 7.75), on("Vulkan0", 5.0)]
+            ),
+            Ok(Accelerator::Dedicated(8.0 - 7.75))
+        );
+        assert_eq!(
+            left_on(vulkan, "Vulkan1", &[on("Vulkan1", 6.0), anywhere(1.75)]),
+            Ok(Accelerator::Dedicated(8.0 - 7.75)),
+            "a cell that named no device may be on this one"
+        );
+        // One card other programs use a gigabyte and a half of: a cell given 2.5 there the
+        // engine does not show leaves what was free less 2.5, not what the card holds less 2.5.
+        assert_eq!(
+            left_on(cuda, "CUDA0", &[on("CUDA0", 2.5)]),
+            Ok(Accelerator::Dedicated(4233.0 / 1024.0 - 2.5)),
+            "WHAT OTHER PROGRAMS USE OF THE DEVICE WAS COUNTED AS FREE"
+        );
+        assert!(
+            left_on(metal, "Metal", &[]).is_err_and(|why| why.contains("shares")),
+            "a device on the machine's memory has nothing of its own to count"
+        );
+        // A cell that names no device: as it always was while nobody has named one...
+        assert_eq!(
+            accelerator_left_among(vulkan, &[anywhere(1.5)]),
+            accelerator_left(vulkan, 1.5)
+        );
+        assert_eq!(
+            accelerator_left_among(vulkan, &[]),
+            accelerator_left(vulkan, 0.0)
+        );
+        assert_eq!(
+            accelerator_left(vulkan, 1.5),
+            Some(Accelerator::Dedicated(7.5))
+        );
+        // ...and once one has, no more than is left on the device with least left: its
+        // engine spreads the model over both, and one of them is the device that cell is on.
+        assert_eq!(
+            accelerator_left_among(vulkan, &[on("Vulkan0", 1.5)]),
+            Some(Accelerator::Dedicated(2.0)),
+            "A SPREAD CELL WAS PROMISED ROOM ON A DEVICE A NAMED CELL IS ON"
+        );
+        assert_eq!(
+            accelerator_left_among(vulkan, &[on("Vulkan1", 7.75)]),
+            Some(Accelerator::Dedicated(8.0 - 7.75))
+        );
+        assert_eq!(
+            accelerator_left_among(metal, &[on("Metal", 1.0)]),
+            Some(Accelerator::Shared)
+        );
+        assert_eq!(accelerator_left_among("usage:", &[on("CUDA0", 1.0)]), None);
+        assert_eq!(
+            left_on(vulkan, "Vulkan0", &[anywhere(30.0)]),
+            Ok(Accelerator::Dedicated(0.0))
+        );
+        assert!(
+            left_on(vulkan, "CUDA0", &[]).is_err_and(|why| why.contains("Vulkan0, Vulkan1")),
+            "a name the engine does not list is said, with the names it lists"
+        );
+        assert!(
+            left_on("Available devices:\n", "CUDA0", &[]).is_err_and(|why| why.contains("none"))
+        );
+        assert!(left_on("usage:", "CUDA0", &[]).is_err());
+        assert_eq!(
+            devices_said(cuda),
+            Some(vec![Device {
+                name: "CUDA0".to_owned(),
+                total_gib: 6085.0 / 1024.0,
+                free_gib: 4233.0 / 1024.0,
+            }])
+        );
+        // The record of a cell: a figure and nothing else, as a node before this one and a
+        // sidecar write and read it; the device in a file beside it.
+        assert_eq!(
+            record_read("2.700", Some("CUDA1\n")),
+            Some(on("CUDA1", 2.7))
+        );
+        assert_eq!(record_read(" 1.5\n", None), Some(anywhere(1.5)));
+        assert_eq!(record_read("1.5", Some("  ")), Some(anywhere(1.5)));
+        assert_eq!(record_read("", Some("CUDA1")), None);
+        assert_eq!(record_read("0", None), None);
+        assert_eq!(
+            record_read("2.700 CUDA1", None),
+            None,
+            "a figure with anything after it is what a node before this one cannot read"
+        );
+        // Written and read back, by this process's own number: the figure in the record as
+        // it always was, the name beside it, both gone with the cell.
+        let record = given_record(std::process::id());
+        {
+            let _given = Given::write(2.7, Some("CUDA1"));
+            assert_eq!(
+                std::fs::read_to_string(&record).ok().as_deref(),
+                Some("2.700")
+            );
+            assert_eq!(
+                std::fs::read_to_string(device_record(&record))
+                    .ok()
+                    .as_deref(),
+                Some("CUDA1")
+            );
+        }
+        assert!(!record.exists() && !device_record(&record).exists());
+        {
+            let _named = std::fs::write(device_record(&record), "CUDA1");
+            let _given = Given::write(1.0, None);
+            assert!(
+                !device_record(&record).exists(),
+                "a name left by another process with this number is not this cell's"
+            );
+        }
+        // Said with an accelerator that has no device to name: refused before anything runs.
+        let both_said = [
+            DEVICE_FLAG.to_owned(),
+            "CUDA0".to_owned(),
+            ACCELERATOR_FLAG.to_owned(),
+            "shared".to_owned(),
+        ];
+        assert!(accelerator_for(&both_said).is_err());
+        assert!(accelerator_once_given(&both_said, &[]).is_err());
         assert_eq!(
             accelerator_with(Path::new("no-such-engine-anywhere")),
             accelerator()

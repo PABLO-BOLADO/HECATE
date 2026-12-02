@@ -478,11 +478,10 @@ pub fn cells_report(args: &[String], path: &str) -> Vec<Line> {
         common.push(arg.clone());
     }
     let hardware = mesh_profiler::detect();
-    let left_there = |given: f64| {
-        up::accelerator_once_given(&common, given).unwrap_or_else(|_| up::accelerator())
-    };
-    let mut given_there = 0.0;
-    let mut accelerator = left_there(given_there);
+    // What the cells before were given, each with the device it named if it named one.
+    let mut given_there: Vec<up::Grant> = Vec::new();
+    let mut accelerator =
+        up::accelerator_once_given(&common, &given_there).unwrap_or_else(|_| up::accelerator());
     let mut free_ram_gib = hardware.ram_available_gb;
     let mut lines = vec![Line::note(
         "machine",
@@ -506,6 +505,15 @@ pub fn cells_report(args: &[String], path: &str) -> Vec<Line> {
             ));
             continue;
         }
+        // Asked with the cell's own arguments, as `up` asks: a cell that names its device
+        // is placed by what is left on that one. What `up` would refuse is said here.
+        let accelerator = match up::accelerator_once_given(&arguments, &given_there) {
+            Ok(found) => found,
+            Err(why) => {
+                lines.push(Line::fail(&cell.name, why));
+                continue;
+            }
+        };
         let (found, given) = placed(&arguments, accelerator, free_ram_gib);
         for line in found
             .into_iter()
@@ -524,8 +532,10 @@ pub fn cells_report(args: &[String], path: &str) -> Vec<Line> {
         }
         match (given, accelerator) {
             (Some((up::Placement::Gpu, gib)), up::Accelerator::Dedicated(_)) => {
-                given_there += gib;
-                accelerator = left_there(given_there);
+                given_there.push(up::Grant {
+                    device: crate::value(&arguments, up::DEVICE_FLAG).map(str::to_owned),
+                    gib,
+                });
                 on_the_accelerator += 1;
             }
             (Some((up::Placement::Gpu, gib)), _) => {
@@ -538,6 +548,8 @@ pub fn cells_report(args: &[String], path: &str) -> Vec<Line> {
             (None, _) => {}
         }
     }
+    // What a cell that names no device would find after them all.
+    accelerator = up::accelerator_once_given(&common, &given_there).unwrap_or(accelerator);
     lines.push(Line::note(
         "left",
         format!(
@@ -555,7 +567,14 @@ pub fn cells_report(args: &[String], path: &str) -> Vec<Line> {
 pub async fn report(args: &[String]) -> Vec<Line> {
     let hardware = mesh_profiler::detect();
     // A value of the option that cannot be read is said by `up`; here the machine is asked.
-    let accelerator = up::accelerator_for(args).unwrap_or_else(|_| up::accelerator());
+    // A device the cell names and cannot have is said here too: `up` would not start.
+    let asked = up::accelerator_for(args);
+    let refused = asked
+        .as_ref()
+        .err()
+        .filter(|_| crate::value(args, up::DEVICE_FLAG).is_some())
+        .cloned();
+    let accelerator = asked.unwrap_or_else(|_| up::accelerator());
     let mut lines = vec![Line::note(
         "machine",
         format!(
@@ -570,6 +589,9 @@ pub async fn report(args: &[String]) -> Vec<Line> {
             }
         ),
     )];
+    if let Some(why) = refused {
+        lines.push(Line::fail("accelerator", why));
+    }
     if let Some(line) = npu() {
         lines.push(line);
     }

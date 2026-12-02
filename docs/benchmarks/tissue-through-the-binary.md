@@ -7733,3 +7733,107 @@ the node's own rule and a watch of 3 GB leave it no room beside a browser. What 
 on the cards is one small model's worth on the larger one. The measure of how many cells
 a machine holds is its memory, not its cards. Bank 46 is not spent: three starts, no
 task of it reached a cell.
+
+### 23.93 A model spread over two cards is slower than on the better one: a cell can be told its device, off unless said; what it does not give on this pool; a projector nobody counts
+
+**What was found.** Looking for the count of memory by card that the plan asks for
+(2026-12-02, after the commit of 23.92, nothing of a bank asked). The node starts an
+engine with every layer on the accelerator and names no device; the engine this is
+measured with then spreads each model over all the devices it sees. One model of 3 B
+parameters was 1.9 GiB on the larger card (16.3 GiB, outside the machine, on a cable)
+and 0.9 on the smaller (6.1 GiB, inside). One engine, that model, the same prompt and
+seed, 200 tokens, four times each and the first left out:
+
+| where the model lives | tokens a second | memory of the cards |
+|---|---:|---:|
+| spread over both, as the node starts it | 108 | 2.84 GiB |
+| the larger card alone | 157 | 2.58 GiB |
+| the smaller card alone | 64 | 2.52 GiB |
+
+One model, one engine, nothing else running: it is not a measure of the pool.
+
+**What was decided, before any code.** My position written first: tell each cell one
+device, the one with most left, on by default with two devices or more. Put blind to
+the three with the figures and the code of the count. Three of three: apply with
+changes; **off by default** until the whole pool is measured on a bank never asked,
+with what refutes it written before; no device chosen by memory alone, because the
+node has no figure of which is faster and the smaller card here is the slower one;
+what was given with no device said is charged against every device; the path of a
+model spread over several stays. I had the default wrong and took theirs.
+
+**What the node does now.** `--accelerator-device <name>` on a cell: the name the
+engine lists the device under. The engine is told by the option it lists for that;
+a name it does not list is refused with the names it lists, and an engine that
+lists no such option is refused, before a model is loaded. The device is written in
+a file beside the cell's record, which holds a figure and nothing else as it always
+did. On a named device what was given on it, and what was given to cells that named
+none, is taken from what is free there. A cell that names none is placed and counted
+by the rule there was while no cell has named one. `check --cells` asks for
+each cell with the cell's own options (before, with the ones common to all: a cell
+that said its own `--accelerator` in the file was foreseen as the others).
+
+Tried on the machine: the cell that reads pictures, named to the smaller card, put
+its model and its projector there (2.36 GiB) and nothing on the other; its record
+said 1.683 GiB on `CUDA1`; its engine was started with the device, the bound of its
+cache and the model not mapped. With that cell running, `check` foresaw for a second
+cell 3.2 GiB on that device (4.9 the engine said free, less the 1.7 given), 14.8 on
+the other, and 3.2 for a cell that names none; a name the engine does not list
+failed the check with the names it lists (at first it did not: `check` fell back to
+another way of asking and said the machine was ready, where `up` would have refused;
+mended in the same change).
+
+**What three outside models said of the code, read apart, and what was done.** Three
+of three: apply with changes, and the same faults from each. *The record.* I had
+written the device after the figure and said a node of a version before would still
+read it. It would not: it reads the whole text as a number, so it would have counted
+a cell that named its device as given nothing. The figure is alone in the record
+again and the name is in a file beside it. *Two cells foreseen on a device that
+holds one.* What was free was the less of the engine's figure and what the device
+holds less what was given; where other programs use part of the device and the
+engine does not show what the cells took, that leaves as free what those programs
+use (their example: 10 GiB, 8 free, two cells of 5, both foreseen). Now, where the
+engine's figure and what was given are together more than the device holds, what
+was given is taken from the engine's figure; where they are not, the figure stands.
+It is still too much, by no more than what was given, when the engine does not show
+it and other programs use more than the cells were given: the gigabyte of headroom
+is what there is against that, and it is said where the rule is written. This is
+for a named device; the rule for cells that name none is the one there was, with
+the same fault, not touched here. *A cell that names none, after one that named.*
+The rule of all devices together would promise it room that is on the other
+device, and its engine spreads it over both: it now counts on no more than is left
+on the device with least left, and goes to the processor sooner than it might have
+had to. *A device on the machine's memory* (the names the node already knew such by)
+cannot be named. *A named device with no room:* the cell is served on the
+processor, on no other device, and now says so in a warning as `check` did. *A test
+that passed with the logic broken* was replaced by one that does not, and the cases
+above each have one. **Not done, and said:** two cells started by hand at the same
+instant can both read what is free before either writes what it took (it was so
+before; a file of cells starts them in turn); no test starts `up` with a stand-in
+engine and reads what the engine was started with and what the record says (owed
+since 23.92: it was tried by hand, above); the board is still told apart by its
+own file and not by what the engine lists.
+
+**What it does not give here.** I had written that naming devices would free 1.2 GB
+of the machine's memory by moving two cells of the processor to the smaller card.
+It does not. Asked of `check` with the pool of 23.76: what the nine engines' models
+need is 21.2 GiB and what the two cards hold after their headroom is 17.7; spread,
+six models go to the cards (17.5 GiB); each kept whole on one card, the five larger
+ones do not all fit (the smaller card has 3.9 GiB after its headroom and a model of
+2.5 leaves room for nothing of 1.5), so one of 3 B parameters would go to the
+processor in exchange for one or two small ones. The cards were full either way; a model
+kept whole fits in fewer places than one spread. What limits the number of cells on
+this machine is still its memory (23.92), and the option is for where the operator
+knows which cells are asked most.
+
+**Found on the way, not mended in this change.** What a cell is counted as given is
+its model, its contexts and its draft. The projector of a cell that reads pictures
+goes to the card too (0.7 GiB for this one: counted 1.68, taken 2.36) and nobody
+counts it. It was so before this change; the headroom of one gigabyte a device has
+been absorbing it. Counting it moves where cells that name no device are put, which
+is a change of what the node does by default: it is its own change, owed.
+
+**Not measured, and owed before the option is used in an exam:** the whole pool
+with devices named against the pool as written, on a bank never asked, criteria
+written first (seconds a task and a cell, what is right, memory left on each card,
+engines that stop). The runs written in 23.89 to 23.92 are of the binary of the
+commit of 23.92 and of the pool as written; this option is not in them.

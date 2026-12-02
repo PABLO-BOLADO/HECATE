@@ -39,6 +39,26 @@ changed for it in this entry.
 
 ### Added
 
+- **A cell can be told the one device its model lives on, and the node then counts by
+  device** (`--accelerator-device <name>`, off unless said): an engine that is told no
+  device spreads a model over every device it sees. Measured on a machine with two cards
+  (one engine, one model of 3 B parameters, the same 200 tokens): 108 tokens a second
+  spread over both, 157 on the larger card alone, 64 on the smaller alone, and 0.26 GiB
+  more of the cards' memory spread than on one; and the node could not say where a cell
+  was. The name is the one the engine itself lists; the engine is told only by an option
+  it lists, and a name it does not list or an engine that cannot be told is refused before
+  anything is loaded. A cell that names its device counts, there, what was given on it
+  and what was given to cells that named none (they may be anywhere); what went to
+  another named device is not taken from it. `check --cells` foresees each cell with the
+  cell's own options, as `up` places it. **A cell that names no device is placed and
+  counted as before** while no cell has named one (after one has, it counts on no more
+  than is left on the device with least left, because its engine will spread it over
+  all of them), and the node chooses no device by itself: it has no figure of
+  which is faster and does not guess (decided beforehand, three outside models of three:
+  off until measured on the whole pool; report, 23.93). On this machine's pool it frees
+  no memory: the two cards were already full either way, and a model kept whole on one
+  card fits in fewer places than one spread over two.
+
 - **A judge of the three gates, its rules written before the exam**:
   `scripts/judge-three-gates.py` reads an exam of the tissue and of every cell alone and
   says PASSED, FAILED or VOID: per kind not under the best cell, over all above the best

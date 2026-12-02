@@ -357,6 +357,7 @@ a few seconds `hecate-node tissue` lists it.
 | option | what it does |
 | --- | --- |
 | `--engine-slots <n>` | answers the engine generates at once (4 by default, each with the whole context). On the laptop: one slot 70 requests a minute, four 150, eight 220. A board short of memory may want 1 or 2 |
+| `--accelerator-device <name>` | the one device this cell's model lives on, by the name the engine itself lists it under (`check` says the names when the one given is not there); what the machine's cells were given is then counted by device. Not said, the engine places the model on the devices it sees, over several if there are several, and the count is of all together, as before |
 | `--engine-cache-mib <n>` | memory of the machine the engine may keep for prompts it has read before (none by default; what is granted is not counted as free when the model is chosen) |
 | `--tissue-spread-after <n>` | beyond `n` requests in hand, each new one goes to one cell in turn: the two machines then add their capacity instead of both answering everything |
 | `--tissue-doubt <f>` | the answer of a cell asked alone whose engine gives it a low confidence is marked as doubted (0,718 by default; 0 turns it off) |

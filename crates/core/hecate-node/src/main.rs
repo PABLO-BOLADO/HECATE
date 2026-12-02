@@ -329,6 +329,12 @@ OPTIONS OF `up` (everything else is passed on to `serve`):
                           What the accelerator is, when the machine is read wrongly:
                           shared (a GPU on the system memory, a Jetson), none (the
                           model runs on the processor). auto asks the machine
+  --accelerator-device <name>
+                          The one device, by the name the engine lists it under, this
+                          cell's model lives on; counted by device. Unsaid: the engine
+                          places the model on the devices it sees, as before. Refused
+                          with --accelerator shared or none, for a name the engine does
+                          not list, and for an engine that cannot be told a device
   --engine <file>         The llama-server binary (or HECATE_LLAMA_SERVER)
   --engine-port <port>    Port of the engine (a free one by default)
   --engine-slots <n>      Answers the engine generates at once, each with the whole context
