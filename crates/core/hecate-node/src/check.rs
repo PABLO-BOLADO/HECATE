@@ -326,6 +326,13 @@ fn placed_into(
         .unwrap_or(up::DEFAULT_MEMORY_SHARE);
     let asked_slots = crate::value(args, "--engine-slots").and_then(|raw| raw.parse::<u32>().ok());
     let slots = asked_slots.unwrap_or(up::DEFAULT_ENGINE_SLOTS);
+    // As `up` counts it: what the engine was granted for prompts it has read is not free.
+    // A value that is not one stops `up`, so it is said here.
+    let cache_mib = match up::engine_cache_mib(args) {
+        Ok(mib) => mib,
+        Err(why) => return vec![Line::fail("model", why)],
+    };
+    let free_ram_gib = (free_ram_gib - f64::from(cache_mib) / 1024.0).max(0.0);
     let named = crate::value(args, "--model");
     let models = if let Some(path) = named.map(Path::new).filter(|path| path.is_file()) {
         up::model_at(path).into_iter().collect()
@@ -508,6 +515,12 @@ pub fn cells_report(args: &[String], path: &str) -> Vec<Line> {
                 what: cell.name.clone(),
                 ..line
             });
+        }
+        // What a cell's engine was granted for past prompts is the machine's memory wherever
+        // its model lives, and is not there for the cells after it.
+        if given.is_some() {
+            let granted = f64::from(up::engine_cache_mib(&arguments).unwrap_or(0)) / 1024.0;
+            free_ram_gib = (free_ram_gib - granted).max(0.0);
         }
         match (given, accelerator) {
             (Some((up::Placement::Gpu, gib)), up::Accelerator::Dedicated(_)) => {

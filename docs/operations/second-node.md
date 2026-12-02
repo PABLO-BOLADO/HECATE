@@ -357,6 +357,7 @@ a few seconds `hecate-node tissue` lists it.
 | option | what it does |
 | --- | --- |
 | `--engine-slots <n>` | answers the engine generates at once (4 by default, each with the whole context). On the laptop: one slot 70 requests a minute, four 150, eight 220. A board short of memory may want 1 or 2 |
+| `--engine-cache-mib <n>` | memory of the machine the engine may keep for prompts it has read before (none by default; what is granted is not counted as free when the model is chosen) |
 | `--tissue-spread-after <n>` | beyond `n` requests in hand, each new one goes to one cell in turn: the two machines then add their capacity instead of both answering everything |
 | `--tissue-doubt <f>` | the answer of a cell asked alone whose engine gives it a low confidence is marked as doubted (0,718 by default; 0 turns it off) |
 | `--tissue-doubt-asks <held\|nobody>` | what a doubted answer brings: the cells that were held asked too, when at least two more are left to settle a disagreement (`held`, the default), or nothing more (`nobody`, not yet measured: report §23.88) |

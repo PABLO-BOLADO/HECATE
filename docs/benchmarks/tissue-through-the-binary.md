@@ -7610,3 +7610,126 @@ a failed request of the tissue is void and said.
 **Order once the machine is free**: the gate of the repository; the commits; the runs
 of 23.86 to 23.89 on banks 46 to 49; the exam of the three gates on bank 51, of the
 binary by default; this campaign on bank 52.
+
+### 23.92 The gate and one commit where separate ones were written; the pool no longer fits the machine: three starts with nothing asked, an engine that kept memory nobody counted, mended; what is fixed before the runs
+
+**The gate of the repository** was run on the laptop once the machine was free. The
+first time it stopped at its tenth step of 197: one test of the replicated read took
+504 ms where it allows 400 (the answer was the right one). The same file passed six of
+six asked again alone, the test was not touched, and the whole gate was run again from
+its first step: green. Both are said because a gate run twice is a gate run twice.
+
+**One commit, where 23.86 wrote separate ones.** The changes of 23.86 to 23.91 are in
+one commit (`081feaed`). They interleave in two files; replaying the edits one by one
+on the commit before failed for six of eight, and a part alone does not pass the gate.
+Put to the three apart, with the question whether that hides anything: none says it
+hides, all three say it loses what each change did alone, and that a claim of the kind
+"this change, asked against the binary before it" can only be made where the binary
+before is one that exists. It is made for one change only, the fact holder (23.89), and
+the binary before is the one of the commit before (`1186fcc5`), kept.
+
+**The three on the two days, apart, and mine written before theirs**: drifting, four of
+four; sabotage, none of four. Their words for it: nothing was asked of the tissue in
+two days, and reviews and instruments are not the product. What they ask of tonight:
+no code, default, criterion, judge, bank or seed changed after anything is seen; every
+run published whole, void ones too. On the order two say the one written (banks 46 to
+49, the exam on 51, bank 52), one says the exam first; mine was the one written. It is
+kept, three of four. Two things they hold against the rules of the exam, written here
+because the rules are not changed after being written: seconds are reported with no
+rule (the gate of resources is in generations), and a cell whose request fails is
+given that task as right (it makes the exam harder to pass, never easier; one of the
+three says it should void the exam instead).
+
+**The binary and the judge.** The runs are of the binary built by the gate from the
+commit that carries this section; its hash is written beside each run's file and in the
+section that reports them. The "binary before" of bank 49 is the one of `1186fcc5`. The
+judge of the exam is `scripts/judge-three-gates.py` as committed in `081feaed`, sha256
+`d631d3f7660c473835327027a797f0e5ef3d17ec938e6db9556afaafd0c5e2ee`.
+
+**The pool did not fit, found before anything was asked.** The machine holds 31.5 GB
+since the first of the month and 14 to 15 are free with nothing of this running. The
+pool of 23.76 started as the product starts it stopped at its ninth cell: the cell of
+the learnt facts was refused by the node's own rule (a model named for the processor
+leaves 4 GiB of the machine free; it needed 0.8 and 3.8 were free). Nothing had been
+asked; bank 46 was not spent. Measured then, cell by cell, with nothing asked: the five
+engines on the cards keep 0.6 to 1.0 GB of the machine's memory each, the three on the
+processor 2.6, 2.4 and 0.7; the larger card ends at 12.9 of 16.3 GiB and the smaller
+at 5.1 of 6.1, and what the engine says is free on them (6.4 and 1.4 GiB) is twice
+what the maker's tool says (3.2 and 0.8): the node's count, which trusts neither, sent
+no model to a card that could not hold it with its gibibyte to spare. Each engine also
+loads a small model that proposes tokens ahead (speculative decoding). Without it
+(`--draft none`, an option each cell already has) the twelve come up, 5.3 GB of memory
+free and more than a gibibyte free on each card.
+
+Put to the three apart, my position written first. Four of four: **every cell of every run below, in every arm and asked alone, is started with
+`--draft none`**; no cell is dropped and no rule of the node is lowered. So written
+before the first question, and so that nobody is misled: these are not runs of the
+configuration by default; speculative decoding is not examined by them; their seconds
+are without it. A generation is one request answered by a cell, as it always was; what
+a draft proposes was never counted. A run the memory watch stops (under 3 GB free) is
+void and said. Owed, as work of its own: what the draft models cost in memory against
+what they give, measured, since the default is what did not fit.
+
+**An error of mine in what 23.89 wrote, mended before anything was asked.** It wrote 64
+questions that need a learnt fact and a sum and 64 plain facts. The tissue was taught
+36 facts with a number, and the measurement makes one task a fact. Put to the three
+apart with three ways out (ask what exists; ask facts twice with another arithmetic;
+teach more first): four of four, ask what exists, and the same numbers from the three:
+**36** fact and sum, **36** plain facts, **72** picture and sum. Met its mark: R at
+least the larger of 9 and half of F, and at least P + 5. Withdrawn: R under P + 5.
+Plain facts: the hand-on taken on no more than 1 of 36 and no more than 1 fewer right
+than the binary before, or withdrawn. Picture and sum: no more than 4 under (mine was
+2; the three said 4, which is 2 of 32 on 72). One of the three adds, and it is so:
+five better and none worse is 0.06 by the exact test, so a pass at the edge is "met by
+the rule written" and not a superiority shown.
+
+**Then the pool came up and the watch stopped it: an engine keeps memory the node never
+counted.** With the drafts off the eleven cells of the run of 23.86 came up, 6 GB free.
+Four minutes later, while the tissue was being taught and before any task of bank 46,
+the watch stopped everything at 2 GB free. Asked again with the teaching alone and a
+reading of every process each eight seconds: an engine whose model lives on a card went
+from 0.6 to 2.8 GB of the machine's memory in two minutes, two others from 0.8 and 0.9
+to 1.5. The engine keeps the state of prompts it has read, to read them faster if they
+come again, up to a bound of its own: **8 192 MiB for each engine**, in the machine's
+memory. The node neither said a bound nor counted it; the nine engines of this pool may
+so take 72 GB of a machine that has 32. It is against point 2; how long it has been so
+was not looked into (the engine's bound is its own default), and a machine that held
+64 GB did not show it. With that bound at nothing (the engine's own
+variable) the same teaching ends with twelve cells, every engine where it started, 4.9
+to 6 GB free.
+
+**Mended in the node.** A cell tells its engine the bound, by the name the engine lists
+the option with: nothing, unless the operator grants some (`--engine-cache-mib`), and
+what is granted is taken from the memory the cell counts on, in `up` and in `check`; a
+grant the engine cannot be told stops the cell. Read by the three apart before it was
+kept (two answered: apply with changes; taken: `check` says a value that is not one, one
+function says everything the engine is told from its own options and is what the test
+reads, the grant is not there for the cells that follow, a grant nobody can keep is
+refused). Not done, and said: no test starts `up` with a stand-in engine and reads what
+it was started with; the wiring is one call of the function that is tested. Tested on
+the board (the lints, every test of the node): all pass but one, which is not of this
+change: a test that counts the questions two seeded cells are asked failed four runs of
+six alone there, and one of six on the commit before the last; it passes on the laptop.
+It is the fault 23.86 left said and not mended (a cell whose first announcement comes
+after the first question is counted as having joined late), and it is still owed.
+
+**How the runs are asked, decided before any.** Put to the three with two ways: the
+binary of `081feaed` with the engine's variable set from outside, or the node mended
+first and the gate passed again. Blind: three for the first (two of them and mine), one
+for the second, because a binary that does not keep point 2 by itself is not the one to
+examine. The first was tried: a third start, the variable set, stopped again at 2 GB
+with nothing asked, this time for another reason: 13 GB were free when it began and the
+owner's browser had grown to 4.7 GB; the pool needs some 11 and the watch keeps 3. While
+the machine has no room there is time for the gate, so the second way is taken: **the
+runs are of the binary of this commit, which bounds the engine's cache itself**, every
+cell with `--draft none`, and they begin when the machine has 16 GB free. Nobody's
+programs are closed for it.
+
+**What these starts say of the product, with nothing of a bank answered.** The pool of
+23.76 fits this machine only when little else runs on it: twelve cells keep some 11 GB
+of its memory (0.6 to 0.9 GB for each engine on a card, 1.9 and 2.6 for the two larger
+ones on the processor, half a gigabyte for each of the two that are not engines), and
+the node's own rule and a watch of 3 GB leave it no room beside a browser. What is free
+on the cards is one small model's worth on the larger one. The measure of how many cells
+a machine holds is its memory, not its cards. Bank 46 is not spent: three starts, no
+task of it reached a cell.

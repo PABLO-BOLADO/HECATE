@@ -547,6 +547,71 @@ pub fn not_kept_twice(placement: Placement, accelerator: Accelerator, help: &str
     }
 }
 
+/// The option that says how much of the machine's memory the engine may keep for the prompts
+/// it has already read.
+pub const ENGINE_CACHE_FLAG: &str = "--engine-cache-mib";
+
+/// What `--engine-cache-mib` grants, in MiB: nothing unless the operator says so.
+///
+/// # Errors
+///
+/// When the value is not a whole number of MiB up to 65 536.
+pub fn engine_cache_mib(args: &[String]) -> Result<u32, String> {
+    match crate::value(args, ENGINE_CACHE_FLAG) {
+        None => Ok(0),
+        Some(raw) => raw
+            .parse::<u32>()
+            .ok()
+            .filter(|mib| *mib <= 65_536)
+            .ok_or_else(|| {
+                format!("{ENGINE_CACHE_FLAG} is a number of MiB up to 65536, not {raw:?}")
+            }),
+    }
+}
+
+/// What an engine is told so that it keeps no more than `mib` of the machine's memory for
+/// the prompts it has read before.
+///
+/// # Why it exists
+///
+/// The vision's point 2: a cell leaves headroom to whoever uses the machine. An engine may
+/// keep the state of prompts it has read, in the machine's memory, to read them faster if
+/// they come again, and its own bound for that can be large: the one this repository is
+/// measured with keeps up to 8 192 MiB **each**. The node counted the model and its context
+/// and nothing of this. Measured on this machine (2026-12-02, twelve cells, the questions of
+/// a teaching): one engine whose model lives on a card went from 0.6 to 2.8 GB of the
+/// machine's memory in two minutes, and the machine from 6 GB free to 2; with the bound at
+/// nothing every engine stayed where it was and the same questions ended with 5 GB free.
+///
+/// So the node says the bound, and it is nothing unless the operator grants some
+/// (`--engine-cache-mib`), which is then taken from the memory the cell counts on. The
+/// engine still keeps, in its context, the prompt it has just read: that is not this.
+/// The name of the option is read in what the engine says of itself; an engine that does
+/// not list it is told nothing and serves as before.
+#[must_use]
+pub fn cache_bound(help: &str, mib: u32) -> Vec<String> {
+    if lists_option(help, "--cache-ram") {
+        vec!["--cache-ram".to_owned(), mib.to_string()]
+    } else {
+        Vec::new()
+    }
+}
+
+/// Everything an engine is told that depends on the names it knows its options by: where its
+/// model is kept ([`not_kept_twice`]) and how much it may keep of the prompts it has read
+/// ([`cache_bound`]). One function, so that what `up` starts an engine with is what is tested.
+#[must_use]
+pub fn told_by_its_own_names(
+    placement: Placement,
+    accelerator: Accelerator,
+    help: &str,
+    cache_mib: u32,
+) -> Vec<String> {
+    let mut told = not_kept_twice(placement, accelerator, help);
+    told.extend(cache_bound(help, cache_mib));
+    told
+}
+
 /// Whether `help` lists `option` among its options: on a line that begins with a dash, as a
 /// word of its own. A mention in the description of another option is not a listing.
 fn lists_option(help: &str, option: &str) -> bool {
@@ -620,8 +685,9 @@ pub fn adapter_arguments(adapter: &Path) -> Vec<String> {
 }
 
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 17] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 18] = [
     ACCELERATOR_FLAG,
+    ENGINE_CACHE_FLAG,
     "--engine-watch",
     "--learn",
     "--learn-rounds",
@@ -2440,7 +2506,12 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     // Before a model is loaded: a door that is taken was found out after the engine had
     // read the whole model, minutes later on a small machine.
     doors_can_be_opened(args)?;
-    let hardware = mesh_profiler::detect();
+    let mut hardware = mesh_profiler::detect();
+    // What the engine may keep of the machine's memory for prompts it has read is not free
+    // for a model: it is taken from what the cell counts on before anything is chosen.
+    let cache_mib = engine_cache_mib(args)?;
+    hardware.ram_available_gb =
+        (hardware.ram_available_gb - f64::from(cache_mib) / 1024.0).max(0.0);
     let accelerator = accelerator_for(args)?;
     info!(
         cpu = %hardware.cpu_brand,
@@ -2639,13 +2710,23 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         accelerator,
         projector.is_some(),
     ));
-    // Asked only when it can matter: the engine is run once more to read its options.
-    if placement == Placement::Gpu && matches!(accelerator, Accelerator::Dedicated(_)) {
-        engine_base.extend(not_kept_twice(
-            placement,
-            accelerator,
-            &engine_help(&binary),
-        ));
+    // The engine is run once more to read its options: what it is told depends on the
+    // names it knows them by.
+    let help = engine_help(&binary);
+    engine_base.extend(told_by_its_own_names(
+        placement,
+        accelerator,
+        &help,
+        cache_mib,
+    ));
+    if cache_mib > 0 && cache_bound(&help, cache_mib).is_empty() {
+        // A grant the engine cannot be told is a bound nobody keeps: the cell does not start
+        // as if it were one.
+        return Err(format!(
+            "{ENGINE_CACHE_FLAG} {cache_mib}: this engine lists no option to bound what it \
+             keeps of past prompts, so the grant cannot be kept; start the cell without it"
+        )
+        .into());
     }
     engine_base.extend(
         draft
@@ -3237,6 +3318,42 @@ mod tests {
         );
         assert_eq!(not_kept_twice(Placement::Gpu, card, old), ["--no-mmap"]);
         assert_eq!(not_kept_twice(Placement::Gpu, card, "usage:"), nothing);
+        // The cache of prompts read before: bounded where the engine lists the option,
+        // wherever the model lives, at nothing unless some was granted.
+        let lists = "-cram, --cache-ram N   set the maximum cache size in MiB (default: 8192)";
+        assert_eq!(cache_bound(lists, 0), ["--cache-ram", "0"]);
+        assert_eq!(cache_bound(lists, 512), ["--cache-ram", "512"]);
+        let names = "--cache-idle-slots   save idle slots (requires --cache-ram)";
+        assert_eq!(cache_bound(names, 0), nothing);
+        assert_eq!(cache_bound("", 0), nothing);
+        let said = |value: &str| vec![ENGINE_CACHE_FLAG.to_owned(), value.to_owned()];
+        assert_eq!(engine_cache_mib(&[]), Ok(0), "nothing unless granted");
+        assert_eq!(engine_cache_mib(&said("512")), Ok(512));
+        assert!(
+            engine_cache_mib(&said("-1")).is_err(),
+            "no bound is not a bound"
+        );
+        assert!(engine_cache_mib(&said("lots")).is_err());
+        assert!(engine_cache_mib(&said("70000")).is_err());
+        // What `up` starts the engine with: both, on a card; the bound alone on the
+        // processor, where the model stays mapped; nothing for an engine that lists neither.
+        let both = format!("{new}{lists}\n");
+        assert_eq!(
+            told_by_its_own_names(Placement::Gpu, card, &both, 0),
+            ["--load-mode", "none", "--cache-ram", "0"]
+        );
+        assert_eq!(
+            told_by_its_own_names(Placement::Cpu, card, &both, 256),
+            ["--cache-ram", "256"]
+        );
+        assert_eq!(
+            told_by_its_own_names(Placement::Gpu, Accelerator::Shared, &both, 0),
+            ["--cache-ram", "0"]
+        );
+        assert_eq!(
+            told_by_its_own_names(Placement::Gpu, card, "usage:", 0),
+            nothing
+        );
         assert_eq!(not_kept_twice(Placement::Gpu, card, ""), nothing);
         // On the processor the mapped pages are the model.
         assert_eq!(not_kept_twice(Placement::Cpu, card, new), nothing);

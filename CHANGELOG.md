@@ -23,6 +23,20 @@ picture from a better cell, three of eight right answers lost, because what was 
 a cell on questions it cannot read is held against it on the ones it is for. Nothing is
 changed for it in this entry.
 
+### Fixed
+
+- **An engine no longer keeps memory of the machine the node never counted**: the engine a
+  cell starts may keep, for prompts it has read before, up to a bound of its own in the
+  machine's memory (8 192 MiB each, in the engine this is measured with), and the node
+  neither said a bound nor counted it. Twelve cells on a machine of 32 GB, asked the
+  questions of a teaching: one engine went from 0.6 to 2.8 GB in two minutes and the
+  machine from 6 GB free to 2, where a watch stopped everything. The node now tells the
+  engine the bound, by the name the engine lists the option with: nothing, unless the
+  operator grants some with `--engine-cache-mib <n>`, which is taken from the memory the
+  cell counts on (`up` and `check`). An engine that does not list the option is told
+  nothing. With it the same questions end, every engine where it started, 5 GB free
+  (report, 23.92).
+
 ### Added
 
 - **A judge of the three gates, its rules written before the exam**:

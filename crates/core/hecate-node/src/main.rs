@@ -333,6 +333,8 @@ OPTIONS OF `up` (everything else is passed on to `serve`):
   --engine-port <port>    Port of the engine (a free one by default)
   --engine-slots <n>      Answers the engine generates at once, each with the whole context
                           (4; fewer when the model and that many contexts do not fit)
+  --engine-cache-mib <n>  Memory of the machine the engine may keep for prompts it has read
+                          before (0: none; what is granted is not counted as free)
   --engine-watch off      Do not start the engine again when it has exited or has stopped
                           generating (it is watched, and started again, by default)
   --yield-to-host <f|off> The share of the processor that, taken by processes other than the
