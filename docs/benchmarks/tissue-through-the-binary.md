@@ -7931,3 +7931,71 @@ and 1.09): it was so before, it is inside the headroom, and it is not touched he
 larger picture, several slots, another engine: not measured. An engine that keeps the
 projector off the card while the model is on it: the node tells no engine to, and
 counts as if none did.
+
+### 23.95 What the third reader said of 23.94; a niche nobody could say; a diagnosis of mine that was wrong; what the machine's other devices give as cells and what they cost; where the runs stand
+
+**The third reading of the projector's count** came after the commit of 23.94 and
+says the same as the other two (apply with changes: one path carried from the count to
+the engine, a projector counted whatever is read of its size, a draft counted alone;
+all three were in the commit) and one thing more, which is right and was not said
+plainly: **the count of a cell that reads pictures is not yet over everything that
+cell can take.** Started by hand with one slot and a context of 16 384, the larger
+cell took 2 610 MiB of a card; the node counts 2 506 for it. The projector's part is
+over what was measured; the model's own part is under by about a hundred MiB (1.4
+GiB counted, 1.50 taken), as 23.94 says under "not done". Through the node, with the
+options the node gives the engine, it took 2 262.
+
+**A niche nobody could say.** Where the tissue asks a cell what kind a question is,
+the cell's first word was made small, every letter, and compared with the niches as
+declared; a role's niche has only its plain letters made small. A specialist declared
+`specialist:Órdenes` kept its capital and was never the word a cell said. Found by
+one of the outside readers in the audit of the day (23.90), checked then as real and
+left owed. Both sides are now compared without capitals; the test has the case.
+
+**A diagnosis of mine that was wrong.** A test that counts the questions three cells
+served failed at times on the board (23.92: four runs of six on one commit, one of six
+on the one before), 28 where 31 was written. I wrote there that it was the fault 23.86
+had left said: a cell whose first announcement comes after the first question, held as
+having joined late. I had not looked. Made to print
+the head's own report when it fails, and run eight times on the board: one failure,
+and in it **no cell held as late**, seven proposals the head did not wait for, three
+failures of the cell that is not there. The cell that came short had served 8 where
+11 was written. A cell counts a question once it has answered it, and the head stops
+waiting for a voice when the others have settled the answer: a question cut then is
+not in the cell's count. That agrees with what was printed; I have not shown it by
+cutting one on purpose. The figure of 31 depends on the clock; the test is about the
+summary adding what the peers say, and it now asks that against what each peer says
+of itself, and that the sum is within what ten questions allow. Nothing of the node
+changed for it. Whether the fault of 23.86 happens at all is as open as it was: it
+was not what this test showed.
+
+**What the machine's other devices give as cells, and what they cost.** The order of
+the night asks that every device of the machine work in the tissue: both cards, and
+the processor, the integrated graphics and the neural processor of the same maker.
+The node has a cell for those (`up --cell npu`, an engine of its own that serves a
+model in another runtime's form); its model was no longer on the disk
+and was fetched again. One cell alone, the same model of 3.8 B parameters in four
+bits, the same question three times, 120 tokens (2026-12-02):
+
+| device | tokens a second | the machine's memory it keeps |
+|---|---:|---:|
+| the neural processor | 11.6 | 4.1 GB |
+| the integrated graphics | 28.5 | 2.8 GB |
+| the processor, that runtime | 23.0 | 3.9 GB |
+| (for scale: another model, of 3.2 B, in the other engine on the larger card, 23.93) | 157 | 0.6 to 0.9 GB |
+
+All three answer. Each costs between three and four gigabytes of the machine's
+memory, because none of the three has memory of its own, and **the machine's memory
+is what this machine has least of**: tonight between 10 and 14 GB were free of 31.5,
+the rest held by the owner's programs and by the tools this work is done with. The
+pool of 23.76 needs 11 and a watch of 3 and has not been able to start (below). A
+cell on the integrated graphics is the one that gives most for what it keeps; none
+is added to the pool here, because the exam written is of the pool as written and a
+cell added is measured on a bank never asked, by the rule of point 10.
+
+**Where the runs stand.** None of the runs written in 23.89 to 23.92 has begun. They
+are of the binary of 23.92 (`52630a68…`), each waits by itself until 16 GB are free
+and the gate of the repository is not running, and nothing of a bank has been asked.
+Four commits and this one were made in the wait: the engine's cache bounded (23.92),
+a cell told its device (23.93), the test that reads what the engine is started with,
+the projector counted (23.94), and the two mendings above.

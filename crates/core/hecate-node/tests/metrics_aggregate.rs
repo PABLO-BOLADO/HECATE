@@ -189,6 +189,7 @@ fn el_agregado_compone_lo_de_dos_pares_vivos_y_marca_el_muerto() {
     assert_eq!(pares.len(), 3, "tres pares declarados: {agregado}");
 
     // Los dos vivos traen su forma completa, idéntica a la de `/v1/metrics`.
+    let mut servido_por_los_vivos = 0_u64;
     for (nombre, puerto) in [
         ("par-uno", par_uno.ingress_port),
         ("par-dos", par_dos.ingress_port),
@@ -203,6 +204,9 @@ fn el_agregado_compone_lo_de_dos_pares_vivos_y_marca_el_muerto() {
             fila, &directo,
             "la fila de {nombre} tiene que ser su propio /v1/metrics sin tocar"
         );
+        servido_por_los_vivos += directo["requests_total"]
+            .as_u64()
+            .expect("cada par dice cuántas consultas sirvió");
     }
 
     // Y el muerto, marcado con motivo.
@@ -226,13 +230,24 @@ fn el_agregado_compone_lo_de_dos_pares_vivos_y_marca_el_muerto() {
     let total = agregado["summary"]["total_requests"]
         .as_u64()
         .expect("el resumen suma peticiones");
-    // Cabeza 10 + par-uno 11 + par-dos 10: nothing has been seen of these cells, so each is a
-    // voice of its own and the tissue asks the two that are alive every one of the ten
-    // questions (their names start alike, and that is not read). El muerto no suma porque no
-    // se pudo leer.
+    // Cabeza 10 más lo que cada par vivo dice haber servido, leído de él mismo. El muerto no
+    // suma porque no se pudo leer.
+    //
+    // The figure was written here as 31 (10 + 11 + 10: the tissue asks the two that are alive
+    // every one of the ten questions). It is that when both answer before the head stops
+    // waiting; a cell counts a question once it has answered it, and one the head did not wait
+    // for can be cut before that. On a slow machine the sum came to 28 one run in eight with
+    // nothing wrong in the aggregate (the head's own report: no cell held as late, seven
+    // proposals not waited for). What this test is about is that the summary adds what the peers say, so it
+    // is asked that: against what they say, and within what the questions allow.
     assert_eq!(
-        total, 31,
+        total,
+        10 + servido_por_los_vivos,
         "el resumen tiene que sumar a los pares vivos y sólo a ellos: {agregado}"
+    );
+    assert!(
+        (11..=31).contains(&total),
+        "diez de la cabeza, una de par-uno, y a lo sumo diez más de cada par: {agregado}"
     );
     assert_eq!(
         agregado["summary"]["nodes"], 3,

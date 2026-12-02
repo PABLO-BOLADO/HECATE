@@ -1651,6 +1651,11 @@ enum Kind {
 
 /// Reads the kind a cell said a question is: the first word of its answer, if it is one of
 /// `niches` or `general`. Anything else is `None`: the cell said nothing usable.
+///
+/// Capitals do not count, on either side. A role's niche has its plain letters made small
+/// where it is read and its others left as written, and the word the cell says has all of
+/// them made small here: a niche declared with a capital that is not a plain letter (`Órdenes`)
+/// was never the word a cell said, and its specialist was never told a question was its own.
 fn kind_said(said: &str, niches: &[String]) -> Option<Kind> {
     let first = said
         .to_lowercase()
@@ -1662,7 +1667,7 @@ fn kind_said(said: &str, niches: &[String]) -> Option<Kind> {
     }
     niches
         .iter()
-        .find(|niche| **niche == first)
+        .find(|niche| niche.to_lowercase() == first)
         .map(|niche| Kind::Niche(niche.clone()))
 }
 
@@ -4685,6 +4690,17 @@ mod tests {
             kind_said("the code", &niches),
             None,
             "only the first word counts"
+        );
+        // A niche as a role leaves it: its plain letters small, the others as written.
+        let declared = vec!["Órdenes".to_owned(), "code".to_owned()];
+        assert_eq!(
+            kind_said("órdenes", &declared),
+            Some(Kind::Niche("Órdenes".to_owned())),
+            "A NICHE WITH A CAPITAL THAT IS NOT A PLAIN LETTER IS NEVER WHAT A CELL SAID"
+        );
+        assert_eq!(
+            kind_said("ÓRDENES.", &declared),
+            Some(Kind::Niche("Órdenes".to_owned()))
         );
     }
 

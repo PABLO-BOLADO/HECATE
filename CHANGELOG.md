@@ -25,6 +25,20 @@ changed for it in this entry.
 
 ### Fixed
 
+- **A niche declared with a capital that is not a plain letter is the word a cell says**:
+  where the tissue asks a cell what kind a question is, the word it says was made small
+  and compared with the niches as declared, whose plain letters alone are made small when
+  a role is read: a specialist of `Órdenes` was never told a question was its own. Both
+  sides are compared without capitals. Found by an outside reader of the code.
+
+- **A test that failed one run in eight on the board asked for a figure that depends on
+  the clock**: the sum of what three cells served was written as 31, which it is when
+  two of them answer every question before the head stops waiting for them; a cell
+  counts a question once it has answered it. The test is about the summary adding what
+  the peers say, and asks that. I had written (23.92) that the cause was a cell counted
+  as having joined late: the head's own report in a failing run says no cell was
+  (23.95).
+
 - **The projector of a cell that reads pictures is counted**: the node counted a cell's
   model and its contexts and found its projector after it had chosen where the cell goes;
   nothing was counted for it, on the card or in the machine's memory, and nothing was said
