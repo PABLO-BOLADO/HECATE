@@ -7837,3 +7837,17 @@ with devices named against the pool as written, on a bank never asked, criteria
 written first (seconds a task and a cell, what is right, memory left on each card,
 engines that stop). The runs written in 23.89 to 23.92 are of the binary of the
 commit of 23.92 and of the pool as written; this option is not in them.
+
+**The test that was owed, in the commit after.** `tests/engine_is_told.rs` runs the
+binary's `up` with a script in the engine's place: it answers for its options and its
+devices with what the test wrote, and started to serve it writes down its arguments
+and the records of what cells were given, and ends. Read from there: the bound of
+the cache, nothing unless granted and then the grant; the device a cell named, and
+its record with the name beside a figure that is a figure alone; no device and no
+name for a cell that names none; and no engine started for a device not listed, an
+engine that lists no option for a device, or a grant it cannot be told. With the call
+that tells the engine taken out of `up` the test fails, which the tests of 23.92 did
+not. It does not start two cells one after the other, so that the second is charged
+what the first was given is still tested only in the functions. It passes on the
+laptop and on the board, where the accelerator shares the memory and what is asked is
+that naming a device is refused; the node's own 245 tests pass there too.

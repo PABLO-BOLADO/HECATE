@@ -59,6 +59,18 @@ changed for it in this entry.
   no memory: the two cards were already full either way, and a model kept whole on one
   card fits in fewer places than one spread over two.
 
+- **A test that starts `up` with a stand-in engine and reads what the engine was started
+  with**: the functions that say what an engine is told were tested each alone, and three
+  outside readers said three times that those tests passed with the call to them taken
+  out of `up`. This one runs the binary with a script in the engine's place that answers
+  for its options and its devices and writes down its arguments and the records it finds:
+  nothing kept of past prompts unless granted and then what was granted, the device a
+  cell named and its record with the name beside a figure alone, no device for a cell
+  that names none, and a refusal before any engine is started for a device the engine
+  does not list, an engine that cannot be told one and a grant nobody can keep. With the
+  call taken out it fails (tried). On a board that shares its memory it asks that naming
+  a device is refused.
+
 - **A judge of the three gates, its rules written before the exam**:
   `scripts/judge-three-gates.py` reads an exam of the tissue and of every cell alone and
   says PASSED, FAILED or VOID: per kind not under the best cell, over all above the best
