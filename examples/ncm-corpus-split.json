@@ -4,13 +4,13 @@
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
     "train": 1005,
-    "validacion": 108,
+    "validacion": 109,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "ddbed7cac7f84575e00ae8e97dc185f62546c743ca7de11782fcf03cd81205e2",
+      "sha256": "33043c4b38c7b1240fda33308cbf0a595bce65ec2601fd54f8c42fdbb837eb63",
       "cubo": 21
     },
     {
@@ -1300,7 +1300,7 @@
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "9cc52a0a7aea5b81691da1b8bd6f302f4527616cda363f1a99f8492853bcbedd",
+      "sha256": "b0e4c2c683802f30e95837163ea85c23c3fcf8d8fdc487830961481f7cad8114",
       "cubo": 0
     },
     {
@@ -2515,7 +2515,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "352c6e46e6f612e5d94fc95df6ef55e179b16ffc25b4f4e98589f4490453ced6",
+      "sha256": "86d695b1fb0a4135683ae4f3fcec2ed08fdb4ebbc7b37b34d41680bb5b402115",
       "cubo": 76
     },
     {
@@ -2880,7 +2880,7 @@
     },
     {
       "ruta": "docs/operations/cells-file.md",
-      "sha256": "58fad4a97f64854d5e6c27a2bd959d8cf05d6417ac8f02a1762a60f7ce2cb043",
+      "sha256": "6e502332321256a0c966784983930fd8363a1cfefd7207e01166b8d2946e8940",
       "cubo": 77
     },
     {
@@ -4590,7 +4590,7 @@
     },
     {
       "ruta": "docs/operations/second-node.md",
-      "sha256": "e997fb07d0c5f407396c3b90c2dab283cc2360711e39877c1a76368f439ca1ca",
+      "sha256": "98aca3acda9af571f726241fd947e5711b2532cac16614ca3785e6229e30483c",
       "cubo": 30
     },
     {
@@ -5025,7 +5025,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "b695092067aa0f62fb21207fffb6cd7c0cbb61f2d3f5b3a76488bdab818ff0db",
+      "sha256": "890b6352a03d38ba87693b860d87cdec05ca5566b8a25b1941c460bd3c2b3ee9",
       "cubo": 28
     },
     {
@@ -5164,6 +5164,11 @@
       "ruta": "docs/adr/0280-release-decision-v104-a-minor-after-the-technical-audit.md",
       "sha256": "cf9d9d775f6e921df3a58ae3c3e79b44ed0fb69548d769c81eeea9347b9190cf",
       "cubo": 88
+    },
+    {
+      "ruta": "docs/adr/0296-release-decision-v104-a-minor-for-a-cell-told-its-device-memory-nobody-counted-and-a-record-read-whole.md",
+      "sha256": "e979811877cff65d0a41f77fb13d1feb1b9b601a3eb4d3b00056168ad04ea7eb",
+      "cubo": 83
     },
     {
       "ruta": "docs/architecture/cell-health.md",
@@ -5562,7 +5567,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "6f949b1eb30389259df88b5535b09d045e9c33bc28d4964a0aca899fc2125c1f",
+      "sha256": "bd23a38d04581bf6a04e1d56ce9b28676ae735586b9be6956e410563eb55ed7c",
       "cubo": 89
     },
     {

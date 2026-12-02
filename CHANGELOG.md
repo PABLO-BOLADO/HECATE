@@ -9,6 +9,10 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.20.0] - 2026-12-03
+
+Release decision: [ADR 0296](docs/adr/0296-release-decision-v104-a-minor-for-a-cell-told-its-device-memory-nobody-counted-and-a-record-read-whole.md).
+
 Measured on banks never asked, with what counts as passing written first (report, 23.84
 and 23.85). **The tissue answered tasks that none of its cells answers alone**: 57 and 65
 of 114 where a picture has to be read and a sum worked, every cell alone and the tissue
