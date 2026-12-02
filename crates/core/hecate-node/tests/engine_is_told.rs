@@ -14,7 +14,10 @@
 //! * a cell that names none has its engine told no device, and leaves no name beside its record;
 //! * a device the engine does not list, and an engine that lists no option to be told one, are
 //!   refused before any engine is started to serve;
-//! * a grant an engine cannot be told is refused.
+//! * a grant an engine cannot be told is refused;
+//! * a cell that reads pictures has its engine handed the projector beside its model, and the
+//!   record of what it was given says more than that of the same cell without one, by what the
+//!   node says a projector takes.
 //!
 //! # Why it exists
 //!
@@ -57,6 +60,11 @@ struct Bench {
 
 impl Bench {
     fn new(name: &str, help: &str) -> Self {
+        Self::with_a_projector(name, help, 0)
+    }
+
+    /// The same, with a projector of `projector_mib` beside the model when that is not nothing.
+    fn with_a_projector(name: &str, help: &str, projector_mib: usize) -> Self {
         let dir = std::env::temp_dir().join(format!(
             "hecate-engine-is-told-{name}-{}",
             std::process::id()
@@ -67,6 +75,13 @@ impl Bench {
         std::fs::write(dir.join("devices.txt"), DEVICES).expect("the devices");
         let model = dir.join("stand-in-model.gguf");
         std::fs::write(&model, vec![0_u8; 4096]).expect("a model file");
+        if projector_mib > 0 {
+            std::fs::write(
+                dir.join("mmproj-stand-in-model.gguf"),
+                vec![0_u8; projector_mib * 1024 * 1024],
+            )
+            .expect("a projector file");
+        }
         let engine = if cfg!(windows) {
             let path = dir.join("engine.cmd");
             std::fs::write(
@@ -290,4 +305,46 @@ fn an_engine_that_cannot_be_told_is_not_started_as_if_it_had_been() {
         !ended_well && bench.told().is_none() && said.contains("--accelerator-device"),
         "{said}"
     );
+}
+
+#[test]
+fn the_projector_of_a_cell_is_handed_to_its_engine_and_counted_in_what_it_was_given() {
+    const PROJECTOR_MIB: usize = 8;
+    let words = Bench::new("words", HELP_KNOWS);
+    let eyes = Bench::with_a_projector("eyes", HELP_KNOWS, PROJECTOR_MIB);
+
+    let (_, said) = words.up(&[]);
+    let told = words
+        .told()
+        .unwrap_or_else(|| panic!("THE ENGINE WAS NEVER STARTED TO SERVE:\n{said}"));
+    assert!(
+        !told.iter().any(|word| word == "--mmproj"),
+        "a cell of words alone has its engine handed no projector: {told:?}"
+    );
+    let without = words.wrote("figure.txt");
+
+    let (_, said) = eyes.up(&[]);
+    let told = eyes
+        .told()
+        .unwrap_or_else(|| panic!("THE ENGINE WAS NEVER STARTED TO SERVE:\n{said}"));
+    assert!(
+        told.windows(2)
+            .any(|pair| pair[0] == "--mmproj" && pair[1].ends_with("mmproj-stand-in-model.gguf")),
+        "THE ENGINE WAS NOT HANDED THE PROJECTOR BESIDE THE MODEL: {told:?}"
+    );
+    if !shares_the_memory() {
+        let figure = |text: Option<String>| {
+            text.and_then(|text| text.parse::<f64>().ok())
+                .expect("the record is a figure")
+        };
+        // What the node says a projector takes: its file by 1.5 and 0.1 GiB for the
+        // picture being read. The record is written to a thousandth.
+        #[allow(clippy::cast_precision_loss)]
+        let counted = PROJECTOR_MIB as f64 / 1024.0 * 1.5 + 0.1;
+        let more = figure(eyes.wrote("figure.txt")) - figure(without);
+        assert!(
+            (more - counted).abs() < 0.002,
+            "THE PROJECTOR IS NOT IN WHAT THE CELL WAS GIVEN: {more:.3} GiB more, {counted:.3} counted"
+        );
+    }
 }

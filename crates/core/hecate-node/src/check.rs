@@ -334,36 +334,41 @@ fn placed_into(
     };
     let free_ram_gib = (free_ram_gib - f64::from(cache_mib) / 1024.0).max(0.0);
     let named = crate::value(args, "--model");
-    let models = if let Some(path) = named.map(Path::new).filter(|path| path.is_file()) {
-        up::model_at(path).into_iter().collect()
-    } else {
-        let Some(directory) = crate::value(args, "--models-dir")
-            .map(PathBuf::from)
-            .or_else(|| std::env::var_os(up::MODELS_VARIABLE).map(PathBuf::from))
-        else {
-            return vec![Line::fail(
-                "models",
-                format!(
-                    "no directory named: pass --models-dir <dir> or set {}",
-                    up::MODELS_VARIABLE
-                ),
-            )];
+    let mut models: Vec<up::ModelFile> =
+        if let Some(path) = named.map(Path::new).filter(|path| path.is_file()) {
+            up::model_at(path).into_iter().collect()
+        } else {
+            let Some(directory) = crate::value(args, "--models-dir")
+                .map(PathBuf::from)
+                .or_else(|| std::env::var_os(up::MODELS_VARIABLE).map(PathBuf::from))
+            else {
+                return vec![Line::fail(
+                    "models",
+                    format!(
+                        "no directory named: pass --models-dir <dir> or set {}",
+                        up::MODELS_VARIABLE
+                    ),
+                )];
+            };
+            let found = up::models_in(&directory);
+            if found.is_empty() {
+                return vec![Line::fail(
+                    "models",
+                    format!("{} holds no .gguf file", directory.display()),
+                )];
+            }
+            match named {
+                Some(wanted) => match up::find_model(wanted, &found) {
+                    Ok(index) => vec![found[index].clone()],
+                    Err(reason) => return vec![Line::fail("models", reason)],
+                },
+                None => found,
+            }
         };
-        let found = up::models_in(&directory);
-        if found.is_empty() {
-            return vec![Line::fail(
-                "models",
-                format!("{} holds no .gguf file", directory.display()),
-            )];
-        }
-        match named {
-            Some(wanted) => match up::find_model(wanted, &found) {
-                Ok(index) => vec![found[index].clone()],
-                Err(reason) => return vec![Line::fail("models", reason)],
-            },
-            None => found,
-        }
-    };
+    // The projector the operator names is the one the engine is handed: counted as `up` does.
+    if let Err(why) = up::with_the_projector_named(args, &mut models) {
+        return vec![Line::fail("model", why)];
+    }
     let mut lines = vec![Line::note(
         "models",
         format!(

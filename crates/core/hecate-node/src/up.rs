@@ -101,6 +101,27 @@ pub enum Accelerator {
     None,
 }
 
+/// The file that makes a model read pictures, as it was found: the one counted is the one
+/// the engine is handed.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Projector {
+    /// Where it is.
+    pub path: PathBuf,
+    /// Size of the file, in GiB; nothing if it could not be read.
+    pub gib: f64,
+}
+
+impl Projector {
+    /// The projector at `path`.
+    #[must_use]
+    pub fn at(path: PathBuf) -> Self {
+        Self {
+            gib: gib_of(&path),
+            path,
+        }
+    }
+}
+
 /// A GGUF file a cell could serve.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ModelFile {
@@ -113,6 +134,9 @@ pub struct ModelFile {
     /// What the file says of the model's architecture, when it says it: it decides the memory
     /// of the context. `None`: unknown, and the size of the file is all there is to go by.
     pub shape: Option<crate::gguf::Shape>,
+    /// The projector the engine loads with it: the file that makes it read pictures. `None`
+    /// for a model of words alone. See [`projector_needs`].
+    pub projector: Option<Projector>,
 }
 
 /// Where the engine runs the model.
@@ -149,10 +173,53 @@ pub fn model_name(path: &Path) -> String {
     }
 }
 
-/// What a model needs to run, in GiB.
+/// What a projector takes for each GiB of its file, once loaded.
+pub const PROJECTOR_FACTOR: f64 = 1.5;
+
+/// What reading a picture takes beyond the projector that is loaded, in GiB.
+pub const PICTURE_WORKING_GIB: f64 = 0.1;
+
+/// What the projector of a model that reads pictures takes, in GiB, where the model is.
+///
+/// # Why it exists
+///
+/// The node counted a cell's model and its contexts, and found its projector after it had
+/// chosen where the cell goes: nothing was counted for it, on the card or in the machine's
+/// memory, and nothing was said of it to the cells started after. Measured on one machine
+/// (2026-12-02; each cell alone, one slot, a picture of 1024 by 768 asked two and three
+/// times, the most the engine held while it was read):
+///
+/// | projector (its file) | on a card | on the processor |
+/// |---|---:|---:|
+/// | 677 MiB | 1 072 MiB | 990 MiB |
+/// | 104 MiB | 234 MiB | 156 MiB |
+///
+/// A cell counted as needing 1.4 GiB took 2.55 of a card: more than the gigabyte of
+/// headroom a device keeps. The figure here is one those four measures are under: the file
+/// by [`PROJECTOR_FACTOR`] and [`PICTURE_WORKING_GIB`] for the picture being read (1 118
+/// and 258 MiB). Between the two projectors what was taken rises by 1.46 MiB for each MiB
+/// of file, on the card and on the processor alike: the factor is over that, so that a
+/// projector larger than the ones measured is not counted under by the rule itself. Two
+/// projectors, one size of picture, one engine, one slot: a measure that says otherwise
+/// changes the two numbers, and they are named so that it can.
+///
+/// A projector that is there is counted even if its size could not be read: having one is
+/// not the same as its size.
+///
+/// The projector is counted where the model is: an engine told to keep the model off the
+/// accelerator is told the same of the projector, and one that puts the model on a card
+/// puts the projector there unless told otherwise, which the node does not tell it.
+#[must_use]
+pub fn projector_needs(model: &ModelFile) -> f64 {
+    model.projector.as_ref().map_or(0.0, |projector| {
+        projector.gib * PROJECTOR_FACTOR + PICTURE_WORKING_GIB
+    })
+}
+
+/// What a model needs to run, in GiB, its projector included.
 #[must_use]
 pub fn required_gib(model: &ModelFile) -> f64 {
-    model.gib * OVERHEAD_FACTOR + OVERHEAD_GIB
+    model.gib * OVERHEAD_FACTOR + OVERHEAD_GIB + projector_needs(model)
 }
 
 /// What the engine adds to the weights of a model whose shape is known, besides its context.
@@ -169,7 +236,10 @@ pub const WORKING_GIB: f64 = 0.3;
 pub fn required_gib_with(model: &ModelFile, slots: u32) -> f64 {
     match model.shape {
         Some(shape) => {
-            model.gib * 1.03 + shape.context_gib(CONTEXT_TOKENS, slots.max(1)) + WORKING_GIB
+            model.gib * 1.03
+                + shape.context_gib(CONTEXT_TOKENS, slots.max(1))
+                + WORKING_GIB
+                + projector_needs(model)
         }
         None => required_gib(model),
     }
@@ -337,6 +407,51 @@ pub fn projector_for(model: &Path, files: &[PathBuf]) -> Option<PathBuf> {
             !cleaned.is_empty() && (cleaned == wanted || wanted.starts_with(&cleaned))
         })
         .cloned()
+}
+
+/// The projector that sits beside `model` in its directory, if one does: what the engine is
+/// handed when the operator names none, and what is counted with the model.
+#[must_use]
+pub fn projector_beside(model: &Path) -> Option<PathBuf> {
+    let siblings: Vec<PathBuf> = model
+        .parent()
+        .and_then(|directory| std::fs::read_dir(directory).ok())
+        .map(|entries| {
+            entries
+                .filter_map(Result::ok)
+                .map(|entry| entry.path())
+                .collect()
+        })
+        .unwrap_or_default();
+    projector_for(model, &siblings)
+}
+
+/// The size of a file in GiB, or nothing if it cannot be read.
+fn gib_of(path: &Path) -> f64 {
+    #[allow(clippy::cast_precision_loss)]
+    std::fs::metadata(path).map_or(0.0, |file| {
+        file.len() as f64 / mesh_profiler::detect::BYTES_PER_GIB
+    })
+}
+
+/// The projector the operator named (`--mmproj`) is the one the engine is handed whatever
+/// model is served: it is the one counted with each of `models`.
+///
+/// # Errors
+///
+/// When the file named is not there, in the words `up` says it.
+pub fn with_the_projector_named(args: &[String], models: &mut [ModelFile]) -> Result<(), String> {
+    let Some(path) = crate::value(args, "--mmproj") else {
+        return Ok(());
+    };
+    if !Path::new(path).is_file() {
+        return Err(format!("--mmproj {path}: no such file"));
+    }
+    let named = Projector::at(PathBuf::from(path));
+    for model in models {
+        model.projector = Some(named.clone());
+    }
+    Ok(())
 }
 
 /// The arguments the engine is started with. With a projector, the engine reads images.
@@ -848,6 +963,7 @@ pub fn model_at(path: &Path) -> Option<ModelFile> {
         name: model_name(path),
         gib,
         shape: crate::gguf::shape_of(path),
+        projector: projector_beside(path).map(Projector::at),
     })
 }
 
@@ -872,6 +988,7 @@ pub fn models_in(directory: &Path) -> Vec<ModelFile> {
             Some(ModelFile {
                 name: model_name(&path),
                 shape: crate::gguf::shape_of(&path),
+                projector: projector_beside(&path).map(Projector::at),
                 path,
                 gib,
             })
@@ -1458,7 +1575,12 @@ pub fn draft_of(
             let siblings = model.path.parent().map(models_in).unwrap_or_default();
             Ok(draft_for(model, &siblings)
                 .filter(|candidate| {
-                    let needed = required_gib_with(model, slots) + required_gib(candidate);
+                    // A draft is loaded alone: a projector that sits beside its file is not.
+                    let alone = ModelFile {
+                        projector: None,
+                        ..candidate.clone()
+                    };
+                    let needed = required_gib_with(model, slots) + required_gib(&alone);
                     let room = match (placement, accelerator) {
                         (Placement::Gpu, Accelerator::Dedicated(free)) => free,
                         _ => free_ram_gib * share,
@@ -2829,14 +2951,9 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     let (model, placement, slots) = if let Some(path) =
         named.map(Path::new).filter(|path| path.is_file())
     {
-        let bytes = std::fs::metadata(path)?.len();
-        #[allow(clippy::cast_precision_loss)]
-        let file = ModelFile {
-            path: path.to_path_buf(),
-            name: model_name(path),
-            gib: bytes as f64 / mesh_profiler::detect::BYTES_PER_GIB,
-            shape: crate::gguf::shape_of(path),
-        };
+        let mut file =
+            model_at(path).ok_or_else(|| format!("{}: cannot be read", path.display()))?;
+        with_the_projector_named(args, std::slice::from_mut(&mut file))?;
         // Named by the operator: it is served, on the processor if that is where it fits.
         // Where it fits nowhere it is still his file and is served, with one answer at a
         // time and not the usual several: each more is a context this machine has not got.
@@ -2860,10 +2977,11 @@ pub async fn up(args: &[String]) -> crate::CliResult {
             .ok_or_else(|| {
                 format!("where are the models? pass --models-dir <dir> or set {MODELS_VARIABLE}")
             })?;
-        let models = models_in(&directory);
+        let mut models = models_in(&directory);
         if models.is_empty() {
             return Err(format!("{} holds no .gguf file", directory.display()).into());
         }
+        with_the_projector_named(args, &mut models)?;
         if let Some(wanted) = named {
             // Named by the operator: it is served if it fits at all, with the whole free memory.
             let index = find_model(wanted, &models)?;
@@ -2914,27 +3032,18 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         );
     }
 
-    // The projector: named by the operator, or the one that sits next to the model.
-    let projector = match crate::value(args, "--mmproj") {
-        Some(path) if Path::new(path).is_file() => Some(PathBuf::from(path)),
-        Some(path) => return Err(format!("--mmproj {path}: no such file").into()),
-        None => {
-            let siblings: Vec<PathBuf> = model
-                .path
-                .parent()
-                .and_then(|directory| std::fs::read_dir(directory).ok())
-                .map(|entries| {
-                    entries
-                        .filter_map(Result::ok)
-                        .map(|entry| entry.path())
-                        .collect()
-                })
-                .unwrap_or_default();
-            projector_for(&model.path, &siblings)
-        }
-    };
+    // The projector: the one found and counted before the cell was placed, named by the
+    // operator or sitting next to the model.
+    let projector: Option<PathBuf> = model
+        .projector
+        .as_ref()
+        .map(|projector| projector.path.clone());
     if let Some(projector) = projector.as_deref() {
-        info!(projector = %projector.display(), "this cell reads images");
+        info!(
+            projector = %projector.display(),
+            counted_gib = format!("{:.2}", projector_needs(&model)),
+            "this cell reads images"
+        );
     }
 
     // The draft for speculative decoding: one the operator names, none, or the smallest model
@@ -3354,6 +3463,7 @@ mod tests {
             name: name.to_owned(),
             gib,
             shape: None,
+            projector: None,
         }
     }
 
@@ -3949,6 +4059,186 @@ mod tests {
     }
 
     #[test]
+    fn the_projector_of_a_cell_that_reads_pictures_is_counted_with_its_model() {
+        let seen = |gib: f64| {
+            Some(Projector {
+                path: PathBuf::from("/models/mmproj.gguf"),
+                gib,
+            })
+        };
+        let words = model("words", 2.0);
+        let eyes = ModelFile {
+            projector: seen(0.661),
+            ..model("eyes", 2.0)
+        };
+        // Having one is not the same as its size: one whose size could not be read is
+        // still what a picture is read with.
+        let unread = ModelFile {
+            projector: seen(0.0),
+            ..model("unread", 2.0)
+        };
+        assert!((projector_needs(&unread) - PICTURE_WORKING_GIB).abs() < 1e-9);
+        let more = 0.661 * PROJECTOR_FACTOR + PICTURE_WORKING_GIB;
+        assert!(projector_needs(&words).abs() < f64::EPSILON);
+        assert!((projector_needs(&eyes) - more).abs() < 1e-9);
+        // In what the cell needs, whether its file states its shape or not, and in what is
+        // said to the cells started after it.
+        assert!(
+            (required_gib(&eyes) - required_gib(&words) - more).abs() < 1e-9,
+            "THE PROJECTOR IS NOT IN WHAT THE CELL NEEDS"
+        );
+        let shape = Some(crate::gguf::Shape {
+            blocks: 28,
+            width: 1536,
+            heads: 12,
+            heads_kv: 2,
+        });
+        let (shaped_words, shaped_eyes) = (
+            ModelFile {
+                shape,
+                ..words.clone()
+            },
+            ModelFile {
+                shape,
+                ..eyes.clone()
+            },
+        );
+        for slots in [1, 4] {
+            assert!(
+                (required_gib_with(&shaped_eyes, slots)
+                    - required_gib_with(&shaped_words, slots)
+                    - more)
+                    .abs()
+                    < 1e-9,
+                "the projector is counted once, however many answers at once"
+            );
+        }
+        assert!(
+            (given_gib(&shaped_eyes, 1, None) - given_gib(&shaped_words, 1, None) - more).abs()
+                < 1e-9,
+            "THE CELLS STARTED AFTER ARE NOT TOLD OF THE PROJECTOR"
+        );
+        // What was measured (2026-12-02), in MiB: the file, and the most the engine held
+        // while a picture was read, on a card and on the processor. The count is not under.
+        for (file, most) in [
+            (677.0, 1072.0),
+            (677.0, 990.0),
+            (104.0, 234.0),
+            (104.0, 156.0),
+        ] {
+            let counted = projector_needs(&ModelFile {
+                projector: seen(file / 1024.0),
+                ..model("measured", 1.0)
+            }) * 1024.0;
+            assert!(
+                counted >= most,
+                "A PROJECTOR OF {file} MiB IS COUNTED {counted:.0} AND TOOK {most}"
+            );
+        }
+        // A card with room for the model and its headroom and not for the projector too: the
+        // model of words goes there, the one that reads pictures to the processor.
+        let card = Accelerator::Dedicated(required_gib(&words) + ACCELERATOR_HEADROOM_GIB + 0.05);
+        assert_eq!(
+            choose_named(&words, card, 64.0, 0.5, 1, true),
+            Some((Placement::Gpu, 1))
+        );
+        assert_eq!(
+            choose_named(&eyes, card, 64.0, 0.5, 1, true),
+            Some((Placement::Cpu, 1)),
+            "A CELL WAS PUT ON A CARD ITS PROJECTOR DOES NOT FIT ON"
+        );
+        // "The largest model that fits" is still the largest by its own file, and one that
+        // does not fit with its projector gives way to the next.
+        let small_eyes = ModelFile {
+            projector: seen(3.0),
+            ..model("small-eyes", 1.0)
+        };
+        let both = [small_eyes, model("big-words", 1.5)];
+        assert_eq!(
+            choose_model_and_slots(&both, Accelerator::None, 64.0, 1.0, 1, true)
+                .map(|(index, _, _)| index),
+            Some(1),
+            "the projector does not make a model the larger one"
+        );
+        let big_eyes = ModelFile {
+            projector: seen(3.0),
+            ..model("big-eyes", 1.5)
+        };
+        let room = required_gib(&model("small-words", 1.0)) + 0.1;
+        assert_eq!(
+            choose_model_and_slots(
+                &[model("small-words", 1.0), big_eyes],
+                Accelerator::None,
+                room,
+                1.0,
+                1,
+                true
+            )
+            .map(|(index, _, _)| index),
+            Some(0),
+            "a model that does not fit with its projector gives way to one that fits"
+        );
+
+        // From the files: the projector beside a model is found before the cell is placed,
+        // by the function that hands it to the engine; the one the operator names is the one
+        // counted, whatever model is served.
+        let dir = std::env::temp_dir().join(format!("hecate-projector-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("a directory");
+        let mib = |n: usize| vec![0_u8; n * 1024 * 1024];
+        let eyes_file = dir.join("Eyes-2B-Instruct-Q4_K_M.gguf");
+        let words_file = dir.join("Words-3B-Instruct-Q4_K_M.gguf");
+        let beside = dir.join("mmproj-Eyes-2B-Instruct-Q8_0.gguf");
+        let named = dir.join("another-mmproj.gguf");
+        std::fs::write(&eyes_file, mib(1)).expect("a model");
+        std::fs::write(&words_file, mib(1)).expect("a model");
+        std::fs::write(&beside, mib(2)).expect("a projector");
+        std::fs::write(&named, mib(3)).expect("a projector");
+        let gib = |n: f64| n / 1024.0;
+        assert_eq!(projector_beside(&eyes_file), Some(beside.clone()));
+        assert_eq!(projector_beside(&words_file), None);
+        assert_eq!(
+            model_at(&eyes_file).expect("it is there").projector,
+            Some(Projector {
+                path: beside.clone(),
+                gib: gib(2.0)
+            }),
+            "what is counted is the file found beside the model"
+        );
+        assert_eq!(model_at(&words_file).expect("it is there").projector, None);
+        let mut found = models_in(&dir);
+        assert_eq!(
+            found
+                .iter()
+                .map(|model| (model.name.as_str(), model.projector.is_some()))
+                .collect::<Vec<_>>(),
+            [("eyes-2b-instruct", true), ("words-3b-instruct", false)]
+        );
+        let said = |path: &Path| {
+            vec![
+                "--mmproj".to_owned(),
+                path.to_str().expect("a path in words").to_owned(),
+            ]
+        };
+        assert_eq!(with_the_projector_named(&[], &mut found), Ok(()));
+        assert_eq!(found[1].projector, None, "none named: as found");
+        assert_eq!(with_the_projector_named(&said(&named), &mut found), Ok(()));
+        assert!(
+            found.iter().all(|model| model.projector
+                == Some(Projector {
+                    path: named.clone(),
+                    gib: gib(3.0)
+                })),
+            "THE PROJECTOR COUNTED IS NOT THE ONE THE ENGINE IS HANDED"
+        );
+        assert!(
+            with_the_projector_named(&said(&dir.join("not-there.gguf")), &mut found)
+                .is_err_and(|why| why.contains("no such file"))
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn the_operator_can_say_what_the_accelerator_is() {
         let said = |value: &str| accelerator_for(&[ACCELERATOR_FLAG.to_owned(), value.to_owned()]);
         assert_eq!(said("shared"), Ok(Accelerator::Shared));
@@ -4302,6 +4592,7 @@ mod tests {
             name: name.to_owned(),
             gib,
             shape: None,
+            projector: None,
         };
         assert_eq!(series("qwen2.5-3b-instruct"), "qwen2.5-instruct");
         assert_eq!(series("qwen2.5-0.5b-instruct"), "qwen2.5-instruct");

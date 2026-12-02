@@ -7851,3 +7851,83 @@ not. It does not start two cells one after the other, so that the second is char
 what the first was given is still tested only in the functions. It passes on the
 laptop and on the board, where the accelerator shares the memory and what is asked is
 that naming a device is refused; the node's own 245 tests pass there too.
+
+### 23.94 The projector of a cell that reads pictures was counted by nobody: measured, a figure of mine refuted by the measure, and counted
+
+**What was found** (23.93, on the way): a cell that reads pictures loads, beside its
+model, the file that turns a picture into what the model reads. The node found that
+file after it had chosen where the cell goes. Nothing was counted for it and nothing
+was said of it to the cells started after.
+
+**A figure written before measuring, and refuted.** With one number in hand (a cell
+counted 1.683 GiB that took 2.36, and a projector of 0.661 GiB) I wrote that the
+projector takes its file by 1.03, the factor of the weights: 1.683 + 0.681 = 2.364.
+Put blind to the three with that one number. Three of three: apply with changes; a
+correction of a count and not a new default, but not to be shipped on one number: both
+projectors of the pool, pictures actually asked, the most the engine holds and not what
+it holds once loaded, on a card and on the processor. One of them took the 1.03 as
+shown twice by the one measure. Measured then, before any code (each cell alone, one
+slot, a context of 16 384, a picture of 1 024 by 768 with a number written in it,
+asked three times on the card and twice on the processor; MiB):
+
+| cell | without projector | with it, loaded | the most while a picture is read | the projector's file | what the projector cost |
+|---|---:|---:|---:|---:|---:|
+| the larger, on a card | 1 538 | 2 484 | 2 610 | 677 | 1 072 |
+| the larger, on the processor | 2 263 | 2 944 | 3 253 | 677 | 990 |
+| the smaller, on a card | 1 120 | 1 246 | 1 354 | 104 | 234 |
+| the smaller, on the processor | 1 246 | 1 354 | 1 402 | 104 | 156 |
+
+The file by 1.03 is 697 and 107 MiB: under every one of the four, by a third to a
+half. It had fitted my one number by accident: that cell was counted with four slots,
+and the count of its contexts was over by about what the projector was under. On a
+card the larger cell, counted 1.4 GiB with one slot, takes 2.55: 1.15 GiB that nobody
+counted, more than the gigabyte of headroom a device keeps. In the pool of 23.76 that
+cell is on the processor, where the headroom is four.
+
+**What is counted now.** The projector's file by 1.5, and 0.1 GiB for the picture
+being read: 1 118 and 258 MiB, a figure the four measures are under (by 24 MiB the
+closest). I had first written 1.4 and 0.13, which the four are under too, by 9 MiB;
+one of the three, reading the code, said that between the two projectors what was
+taken rises by 1.46 MiB for each MiB of file, so a factor of 1.4 would count a
+projector larger than these under by the rule itself. It does, on the card and on
+the processor alike ((1 072 - 234) / 573 and (990 - 156) / 573), and the factor is
+now over it. Two numbers with names, and beside them where they come from: two
+projectors, one size of picture, one engine, one slot. It is in what the cell needs,
+so in where it goes, and in what is written for the cells started after. It is counted
+where the model is. The projector is found before the cell is placed and kept with
+its path: the file counted is the file the engine is handed (I had kept its size
+alone and looked for it a second time to hand it over; the same reader said the two
+could differ, and that a projector whose size cannot be read would have been
+counted as none: one that is there is now counted whatever is read of its size).
+The one the operator names with `--mmproj` is the one counted, whatever model is
+served; `check` counts the same. The order of "the
+largest model that fits" is still by the model's own file, and one that does not fit
+with its projector gives way to the next. A draft model is counted alone, without a
+projector that happens to sit beside its file (my own reading of the change, before
+the three's).
+
+**What changes on the pool of 23.76: no cell's place.** Asked of `check` with the
+binary of the runs and with this one: the larger cell that reads pictures was counted
+1.4 GiB and is counted 2.4, on the processor both times; the smaller 0.9 and 1.1, on
+a card both times; what is foreseen left is 1.0 GiB on the cards where it was 1.3 and
+6.8 GiB of the machine's memory where it was 7.9. The runs written in 23.89 to 23.92
+are of the binary of 23.92 and are not touched.
+
+**Tested.** The functions; the files (a projector beside a model, one named, one that
+is not there); and `up` with the stand-in engine: the engine is handed the projector
+beside the model, and the record of what the cell was given says more than that of the
+same cell without one by what the node says a projector takes.
+
+**Through the node, after.** Each of the two cells started by `up` alone on the
+smaller card, one slot, the same picture asked three times of its engine: the node
+counted 2 506 MiB for the larger and it took 2 262 at most; 1 154 for the smaller and
+it took 862. The count is over what was taken in both. (Less was taken than in the
+table above, where the engine was started by hand with other options; the table is
+what the figure was drawn from.)
+
+**Not done, and said.** The count of a model without its projector is itself under
+what these two small models take, by 0.1 and 0.2 GiB (1.4 counted and 1.50 taken; 0.9
+and 1.09): it was so before, it is inside the headroom, and it is not touched here. A
+larger picture, several slots, another engine: not measured. An engine that keeps the
+projector off the card while the model is on it: the node tells no engine to, and
+counts as if none did.

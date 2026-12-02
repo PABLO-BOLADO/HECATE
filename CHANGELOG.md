@@ -25,6 +25,25 @@ changed for it in this entry.
 
 ### Fixed
 
+- **The projector of a cell that reads pictures is counted**: the node counted a cell's
+  model and its contexts and found its projector after it had chosen where the cell goes;
+  nothing was counted for it, on the card or in the machine's memory, and nothing was said
+  of it to the cells started after. Measured, each cell alone and a picture asked: a
+  projector of 677 MiB took 1 072 MiB of a card and 990 of the machine's memory, one of
+  104 MiB took 234 and 156; a cell counted as needing 1.4 GiB took 2.55 of a card, more
+  than the gigabyte of headroom a device keeps. It is now in what the cell needs and in
+  what it is given: its file by 1.5 and 0.1 GiB for the picture being read, a figure
+  those four measures are under and whose factor is over the 1.46 by which what was
+  taken rises from the smaller projector to the larger (two projectors, one size of
+  picture, one engine; the two numbers are named so that another measure can change
+  them). It is found before the
+  cell is placed and kept with its path, so that the file counted is the file the
+  engine is handed; the one the operator names is the one counted; `check` counts the
+  same. On the pool this is measured with
+  no cell changes place. A first figure, the file by 1.03, was put to three outside
+  models before anything was measured and fitted the one number there was; the measures
+  they asked for refuted it.
+
 - **An engine no longer keeps memory of the machine the node never counted**: the engine a
   cell starts may keep, for prompts it has read before, up to a bound of its own in the
   machine's memory (8 192 MiB each, in the engine this is measured with), and the node
