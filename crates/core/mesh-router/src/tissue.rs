@@ -2164,21 +2164,46 @@ pub fn kind_beside(question: &str, covers: &str) -> Option<&'static str> {
 /// `by_reading`: it holds it because it reads what the question carries (a picture); if not,
 /// because it is the specialist of the niche the question is in. The cell that will do the
 /// rest sees nothing but these words, so everything the question refers to has to be in them.
+///
+/// # What a cell that reads a picture is asked
+///
+/// To say what is in the picture, in plain words, and nothing of the question
+/// ([`READ_THE_PICTURE`]). It was asked to "report only what the question refers to" in a
+/// form with marks to fill, the question beside it "for context only": a model of two
+/// billion parameters wrote the form back, or a colour without its number, and gave what
+/// had to be read on 39 of 114 tasks where it answers 85 of 102 plain questions about a
+/// picture (report 23.84).
+///
+/// The wording is a choice made on a seed kept for choosing, and not a result: five were
+/// asked, the old one and four proposed, on sixty tasks, with the rule for keeping one
+/// written before (report 23.97). On the cell that holds pictures in the pool this is
+/// measured with, by a reader that looks for the figure or the colour in what the cell
+/// said, the old wording gave it on 25 of 60 and this one on 52. What that does not say:
+/// those pictures hold one to four squares or one rectangle, and the wording asks for
+/// colour and count, which is what those tasks need; a picture with much in it, or a
+/// question about where a thing is or what is written, may want the question back; the
+/// same words go to whichever cell holds, and on a smaller one, read more strictly, this
+/// wording was the last of the five. What the tissue does with it is asked on a bank not
+/// looked at, as written in 23.84.
 #[must_use]
 pub fn relay_prompt(question: &str, by_reading: bool) -> String {
-    let holds = if by_reading {
-        "Extraction only. Another model that cannot see the picture will answer the question \
-         below. Look at the picture and report only what the question refers to in it."
-    } else {
-        "Extraction only. Another model that does not know the facts will answer the \
-         question below. Report only the facts the question refers to, with their values."
-    };
+    if by_reading {
+        return READ_THE_PICTURE.to_owned();
+    }
     format!(
-        "{holds} Do not answer the question, do not calculate and do not explain. One line \
-         for each thing, in this form:\nFACT: <what it is>: <its value>\n\nThe question, for \
-         context only: {question}"
+        "Extraction only. Another model that does not know the facts will answer the \
+         question below. Report only the facts the question refers to, with their values. \
+         Do not answer the question, do not calculate and do not explain. One line for each \
+         thing, in this form:\nFACT: <what it is>: <its value>\n\nThe question, for context \
+         only: {question}"
     )
 }
+
+/// What a cell that reads a picture is asked when another cell does the rest
+/// ([`relay_prompt`]). It names no kind of thing, because the node does not know what a
+/// picture holds; it does ask for colour and count.
+pub const READ_THE_PICTURE: &str = "Look at the picture. List everything you see in it, one \
+     line for each kind of thing: what it is, its colour, and how many there are.";
 
 /// The question as it goes on, with what its holder gave ([`relay_prompt`]).
 ///
@@ -3206,6 +3231,30 @@ mod tests {
             ("The result is 9.\nAnswer:".to_owned(), None)
         );
         assert_eq!(split_conclusion("Answer: Dana"), ("Dana".to_owned(), None));
+    }
+
+    /// The holder of a picture is asked what is in it and is not shown the question. The
+    /// holder of a fact is asked as it was, word for word, the question with it.
+    #[test]
+    fn the_holder_of_a_picture_is_asked_what_it_sees_and_not_the_question() {
+        let question = "Count the yellow squares. Take that count, multiply it by 37.";
+        let seen = relay_prompt(question, true);
+        assert_eq!(
+            seen,
+            "Look at the picture. List everything you see in it, one line for each kind of \
+             thing: what it is, its colour, and how many there are."
+        );
+        assert!(!seen.contains("37") && !seen.contains("squares") && !seen.contains('<'));
+        assert_eq!(
+            relay_prompt(question, false),
+            "Extraction only. Another model that does not know the facts will answer the \
+             question below. Report only the facts the question refers to, with their \
+             values. Do not answer the question, do not calculate and do not explain. One \
+             line for each thing, in this form:\nFACT: <what it is>: <its value>\n\nThe \
+             question, for context only: Count the yellow squares. Take that count, multiply \
+             it by 37.",
+            "the wording for a learnt fact is as it was"
+        );
     }
 
     #[test]

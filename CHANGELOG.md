@@ -9,6 +9,21 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Changed
+
+- **What a cell that reads a picture is asked when another cell does the rest**: to list
+  what it sees, in plain words, and it is no longer shown the question beside a form to
+  fill. Decided by four after the run of 23.84 (the holder had given what was to be read
+  on 39 of 114) and chosen as written then: the old wording and the four proposed, asked
+  on sixty tasks of a seed kept for choosing, the rule for keeping one written before.
+  On the cell that holds pictures the old one gave what was to be read on 25 of 60 and
+  the one kept on 52. **It is a choice made on a development seed, not a result of the
+  tissue**: the pictures are simple, the wording asks for colour and count, which is what
+  those tasks need, and on the smaller cell that reads pictures, read more strictly, it
+  was the last of the five. What the tissue does with it is asked on a bank not looked
+  at, as written in 23.84. The holder of a learnt fact is asked word for word as before
+  (report 23.97).
+
 ## [4.20.0] - 2026-12-03
 
 Release decision: [ADR 0296](docs/adr/0296-release-decision-v104-a-minor-for-a-cell-told-its-device-memory-nobody-counted-and-a-record-read-whole.md).

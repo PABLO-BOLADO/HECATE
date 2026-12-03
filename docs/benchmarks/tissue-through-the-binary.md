@@ -8080,3 +8080,92 @@ its memory by 0.8 GB for each engine on a card and by the model itself for each 
 on the processor, and no option of the node buys more of them. One model, one engine
 and one card: it is not shown for another engine. A first asking of this was void (an
 option named as an older engine names it; every engine refused to start) and is said.
+
+### 23.97 The holder's wording, chosen as 23.84 decided: five asked on a seed kept for choosing, one kept by a rule written before; what that is not
+
+**Why now.** 23.84 decided, four of four, that the cell that holds a picture is asked
+another way, once, and that the wording is not chosen by opinion: the four proposed are
+tried on tasks of a seed kept for that, the best is kept, and it is reported once on a
+bank not looked at. It was first of what was to be changed and had not been done: every
+day since went to runs of the whole pool, which has not fitted the machine (23.92). This
+needs the two cells that read pictures and nothing else, and they fit.
+
+**Written before anything was asked** (2026-12-03, 01:00). Seed `20270777`, used nowhere
+else; sixty tasks of two abilities with a picture, thirty where the yellow squares are
+counted (one to four) and thirty where the colour of one rectangle stands for a number
+listed in the question. Each wording is put with the picture to each of the two cells
+by the name of its model, through its own node (the binary of 23.92, `52630a68…`), 96
+tokens at most. The reader is the one written on the first of the month and not
+touched: right if the figure to be read is in what the cell said, or the colour by its
+name, or a count in a word. **The rule: the wording kept is the one with the most right
+on the cell that holds pictures in the pool (two billion parameters); a tie by the most
+on the smaller one; then by the fewest words.** It goes into the prompt for a picture
+and nowhere else.
+
+**The five.** A: the one in the binary. B and C keep the question and ask for lines of
+what is observed (B with lines for what is uncertain, C with rules for counting). D does
+not show the question and asks for facts in a form. E does not show it and asks in plain
+words: "Look at the picture. List everything you see in it, one line for each kind of
+thing: what it is, its colour, and how many there are." B, C and D are the three outside
+models', each written apart in the consult of 23.84; **E is mine**, and what I wrote
+then said "every shape you see". The node does not know what a picture holds, so that
+night, before anything was asked, I wrote it again naming no kind of thing; the one that
+names shapes was asked beside the five as a reference that could not be kept.
+
+**Right of 60** (counts + colours):
+
+| wording | the cell that holds (2 B) | the smaller cell (0.5 B) |
+|---|---:|---:|
+| A, in the binary | 25 (9 + 16) | 38 (24 + 14) |
+| B | 41 (11 + 30) | 35 (24 + 11) |
+| C | 26 (10 + 16) | 39 (21 + 18) |
+| D | 46 (27 + 19) | 41 (24 + 17) |
+| **E** | **52** (24 + 28) | 42 (29 + 13) |
+| (the one that names shapes; cannot be kept) | 60 | 47 |
+
+By the rule, E. A, asked again here outside the tissue, does as it did inside it: a bare
+"yellow", a figure that is not the one to be read, the count on nine of
+thirty.
+
+**Looked at after, with the rule left as it was.** E's six misses on counts with the
+larger cell are "Yellow square" where there is one: true, and read as wrong. With a
+reader that asks for the count beside the word (written after seeing the answers, so it
+decides nothing): A 16, B 33, C 17, D 41, E 51 on the cell that holds; **on the smaller
+cell A 34, B 28, C 37, D 27, E 25: there E is the last.** That reader also refuses
+answers that are right in another shape, so it is no truer than the first; it is given
+because it moves a figure.
+
+**Put to the three apart, mine written first, the wordings not said to be anybody's.**
+Keep E, two; one: freeze E beside A and ask both through the binary on a bank not
+looked at before anything is said of it, which is what 23.84 wrote and is what is done;
+none says to keep another, and all three say that choosing again on this seed would be
+choosing twice. What all three hold against it, and it is so:
+
+- **E was written by the one who ran the trial**, and reworded the same night. The rule
+  and the reader were written first; that is what there is to check it by.
+- **E is fitted to this bank in what it asks for.** It names no kind of thing, and it
+  asks for colour and count, which is what these tasks need. A question about where a
+  thing is, what is written, or one thing among many is not served by a list, and
+  without the question the holder cannot know what matters; in 96 tokens a picture with
+  much in it is cut.
+- **The reader takes a figure anywhere in the answer**, which favours a wording that
+  lists. The figures above are of that reader.
+- **The same words go to whichever cell holds.** On the smaller cell E is first by the
+  first reader and last by the second.
+- 52 is the largest of five figures on sixty tasks, and six over the next: it is a
+  choice, not a measure of how well a picture is read.
+
+**In the binary**: the wording, for a cell that reads a picture; the holder of a learnt
+fact is asked word for word as before, and a test holds both. Nothing reads the form the
+old wording asked for.
+
+**What is asked of it stands as 23.84 wrote it**, on a bank and a seed not used, the
+pool of 23.76: the holder's reading right on eight tenths or more; the tissue right on
+eight tenths or more and above the best cell alone by a paired sign test under 0.05;
+2.0 generations a task or fewer; the relay taken on nine tenths or more; the controls
+no more than five under the best cell; right with the figure read and right without it
+counted apart. Added now, before it, from what the three asked: which cell held is
+reported task by task and both cells' readings apart; the binary before this change is
+asked on the same tasks, so that the old wording is on the same bank; the reader is
+fixed before and a count said by a singular is a count. If it fails, that is published
+and no other of the five is promoted from this trial.
