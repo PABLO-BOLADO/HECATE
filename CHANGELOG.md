@@ -107,6 +107,11 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Added
 
+- **`scripts/measure-join-leave.py` judges the point added in 23.86**: every question
+  about a picture, after a cell is added, is put first to a cell that was answering them
+  before. It was left to be read by hand; how it is read was fixed before the run (report
+  23.104) and is now a line of the verdict, with the tasks that went elsewhere listed.
+  With no picture asked before the addition, or none after, it does not hold.
 - **A judge for the trial of the holder's wording, fixed before the trial.**
   `scripts/judge-holder-wording.py` reads the two arms of the trial written in 23.97 (the
   wording a cell that reads a picture is asked, against the one before it, on the same

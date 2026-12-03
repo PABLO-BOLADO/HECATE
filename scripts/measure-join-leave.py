@@ -13,7 +13,11 @@ started once (`hecate-node up --cells FILE --without NAME`) and never stopped:
 
 and, all the while, a cell of the tissue is asked a short question by the name of its own
 model every few seconds: its local output. What passes was written before the first run
-(report 23.83) and is in `CRITERION`; this script prints each number against it.
+(report 23.83) and is in `CRITERION`; this script prints each number against it. The point
+added in 23.86, that a question about a picture goes first to the cell that answered them
+before the addition, is read as 23.104 fixed it before its run ([`pictures_put_first`]).
+What the cards hold at the end and the faults of a driver are not seen from here: the
+script that runs this writes them down.
 
     python scripts/measure-join-leave.py --node http://127.0.0.1:8080 --binary hecate-node \\
         --cells-file cells.json --add smolvlm --leave coder --up-args "--models-dir … --engine …" \\
@@ -125,6 +129,47 @@ def flips(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> dict[str
     }
 
 
+#: A question about a picture, by the kind the harness gives it.
+PICTURE = "picture"
+#: Every phase from the moment the cell begins to join.
+AFTER_THE_ADDITION = ("while_joining", "added", "while_going", "removed")
+
+
+def pictures_put_first(rows: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """Whether every picture, after the addition, went first to a cell that answered them before.
+
+    Point 8 of the report's 23.86, read as 23.104 fixed it before its run. "Put first to" is
+    the first cell the answer names as asked. "The cell that was answering them before" is
+    every cell that is first on a picture in the phase before. A picture put to nobody
+    counts against; with no picture asked before, or none after, nothing is shown
+    and it does not hold. It does not ask that the added cell be used: it asks that a cell
+    of which nothing is checked is not put before one that is.
+    """
+
+    def first(row: dict[str, Any]) -> str | None:
+        asked = row.get("proposed_by") or []
+        return str(asked[0]) if asked else None
+
+    def pictures(phase: str) -> list[dict[str, Any]]:
+        return [row for row in rows.get(phase, []) if row["kind"] == PICTURE]
+
+    before = {first(row) for row in pictures("before")} - {None}
+    lost = [
+        {"phase": phase, "task": row["task"], "put_first_to": first(row), "right": row["right"]}
+        for phase in AFTER_THE_ADDITION
+        for row in pictures(phase)
+        if first(row) not in before
+    ]
+    after = sum(len(pictures(phase)) for phase in AFTER_THE_ADDITION)
+    return {
+        "answering_before": sorted(str(cell) for cell in before),
+        "asked_before": len(pictures("before")),
+        "asked_after": after,
+        "not_put_first_to_them": lost,
+        "holds": bool(before) and after > 0 and not lost,
+    }
+
+
 def judge(found: dict[str, Any]) -> dict[str, bool]:
     """Each number of the run against what was written."""
     a, b, c = (found["phases"][name] for name in ("before", "added", "removed"))
@@ -150,6 +195,7 @@ def judge(found: dict[str, Any]) -> dict[str, bool]:
         and not found["asked_of_the_removed_cell_afterwards"],
         "the_local_output_always_answered": found["local"]["unanswered"]
         == CRITERION["local_probes_unanswered"],
+        "pictures_go_first_to_the_cell_that_answered_them_before": bool(found["pictures"]["holds"]),
     }
 
 
@@ -189,6 +235,7 @@ def self_test() -> int:
         "gone_after_s": None,
         "asked_of_the_removed_cell_afterwards": [],
         "local": {"unanswered": 0},
+        "pictures": {"holds": True},
     }
     verdict = judge(found)
     assert verdict == {
@@ -199,7 +246,38 @@ def self_test() -> int:
         "the_added_cell_is_counted_in_time": True,
         "the_removed_cell_is_out_in_time": False,
         "the_local_output_always_answered": True,
+        "pictures_go_first_to_the_cell_that_answered_them_before": True,
     }, verdict
+
+    def seen(asked: list[str] | None, task: str = "p-1") -> dict[str, Any]:
+        return {"kind": PICTURE, "task": task, "proposed_by": asked, "right": True}
+
+    words = {"kind": "reasoning", "task": "r-1", "proposed_by": ["new"], "right": True}
+    held = pictures_put_first(
+        {
+            "before": [seen(["eyes"])],
+            "added": [seen(["eyes", "new"]), words],
+            "removed": [seen(["eyes"])],
+        }
+    )
+    assert held["holds"], held
+    assert (held["answering_before"], held["asked_after"]) == (["eyes"], 2), held
+    # Put first to the cell that joined, to nobody, or with no word of who was asked.
+    for spoilt in (seen(["new", "eyes"]), seen([]), seen(None)):
+        lost = pictures_put_first(
+            {"before": [seen(["eyes"])], "while_joining": [spoilt], "added": [seen(["eyes"])]}
+        )
+        assert not lost["holds"], spoilt
+        assert [row["phase"] for row in lost["not_put_first_to_them"]] == ["while_joining"], lost
+    # Nothing shown is not something that holds: no picture before, or none after.
+    assert not pictures_put_first({"before": [], "added": [seen(["eyes"])]})["holds"]
+    assert not pictures_put_first({"before": [seen(["eyes"])], "added": [words]})["holds"]
+    found["pictures"] = {"holds": False}
+    assert not judge(found)["pictures_go_first_to_the_cell_that_answered_them_before"]
+    # After the removal: one task under the count before holds, two do not.
+    for removed, holds in (([row("r1", 1), row("r2", 0), row("p1", 0)], True), ([], False)):
+        found["phases"]["removed"] = counts(removed)
+        assert judge(found)["after_the_removal_at_most_one_task_under"] is holds, removed
     print("self-test: ok")
     return 0
 
@@ -348,15 +426,17 @@ def main() -> int:  # noqa: PLR0915
         },
         "cells_at_the_end": sorted(nodes_of(args.node, headers)),
     }
-    found["verdict"] = judge(found)
-    found["passes"] = all(found["verdict"].values())
-    found["rows"] = {
+    rows = {
         "before": before,
         "while_joining": joining,
         "added": added,
         "while_going": going,
         "removed": removed,
     }
+    found["pictures"] = pictures_put_first(rows)
+    found["verdict"] = judge(found)
+    found["passes"] = all(found["verdict"].values())
+    found["rows"] = rows
     Path(args.out).write_text(json.dumps(found, ensure_ascii=False, indent=1), "utf-8")
     print(json.dumps({key: found[key] for key in ("verdict", "passes", "local")}, indent=1))
     adding.poll()

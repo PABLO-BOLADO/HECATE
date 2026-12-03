@@ -8902,3 +8902,96 @@ where 2.0 is written), the other five holding. No mark was set by that: the six 
 sha256 of `20270610` is 8, even, so the arm with the wording kept is asked first. An arm
 that the memory watch stops, or that does not come up whole, ends the trial: it is said,
 the bank is spent, and nothing is asked again.
+
+### 23.104 The run of 23.86 (a cell added and a cell told to leave), amended before any task of it is asked; the two arms of 23.97, built
+
+Nothing here is a result. **No task of bank 46 or of bank 54 has been asked.**
+
+**The run of 23.86 cannot be asked as written either.** It names "the pool of 23.76",
+twelve cells, "started without the smaller cell that reads pictures", and "the binary of
+the commit that carries this section". The twelve do not fit the cards (23.98). The
+binary of that commit lacks the mend of how a pool starts (23.98: a pool was stopped by
+the memory watch for it) and the turn to be placed (23.102). And the cell that held the
+node's door in the run as written is one of the two that leave the pool.
+
+Put to the three apart, mine written first: the pool of ten and the head of today's
+tree, **three of three**; none for waiting for a machine that holds twelve, none for the
+binary of the commit that wrote the run, none for the binary of last night's exam, which
+has the first mend and not the second. A rehearsal that asks no task was held
+legitimate by the three, as a start that works and not as evidence.
+
+**Amended, and all that is amended:**
+
+1. **The pool is the ten of 23.98**, started without the smaller cell that reads
+   pictures (nine); that cell is added; the specialist of code is told to leave. What is
+   found is of the ten.
+2. **The door's own cell is the first of the ten** (`qwen2.5-3b-instruct`): the one
+   written is not in the pool.
+3. **The binary is the one of the commit that carries this section**, built from an
+   archive of it by the recipe of the arms below, its digest written before the run. It
+   is not the binary written: it has the two mends, and the second has started three
+   small cells and never a whole pool. So before the run, with that binary, **the pool is
+   started and the cell added on the cards and no task of any bank is asked**; if that
+   does not come up whole the run is not asked and the bank is not spent. The cells are
+   stopped and started again for the run.
+4. Bank 46, seed `20270603`, eight tasks of each of six kinds in each phase, the teaching
+   of the exams with its pictures: as written.
+
+**The eight points stand as written**, any missed and it fails. Points 1 to 6 are judged
+by `scripts/measure-join-leave.py` as committed. Two were left to be read by hand. How
+they are read is fixed now, and point 8 is from this commit a line of the measure's own
+verdict, with a test of the gate that breaks it to see that it is noticed (the same
+test found that the measure's self-test did not hold point 3 at its edge: it does now):
+
+- *Point 7*, "each card ends with a gigabyte or more free": every card, read at the end
+  of the run, with 1 024 MiB or more not used; "no fault of a driver": none of the
+  events of the system's log that the run script counts (`stornvme`, `nvlddmkm`, a
+  report of a system error, a hardware error of the logger) since the run began.
+- *Point 8*, "every question about a picture, after the addition, is put first to the
+  cell that was answering them before it": a question about a picture is a task of the
+  kind `picture`; "put first to" is the first cell the answer names as asked; "the cell
+  that was answering them before" is every cell that is first on a picture before the
+  addition; "after" is every phase from the moment the cell begins to join to the end.
+  A picture put to nobody counts against. With no picture asked before, or none after,
+  nothing is shown and it does not hold.
+
+Asked by one of the three to be made plain before anything is asked, and it is this, as
+the script committed has always counted it: "before" in points 3 and 4 is the phase
+before the addition, for the removal too. The cell point 8 names is the larger cell
+that reads pictures (`qwen2-vl-2b-instruct`), the only one of the nine that does; point
+8 does not ask that the added cell be used, it asks that an unchecked cell is not put
+before a checked one, which is what failed in 23.85. The same tasks are asked in every
+phase, and nothing of the tissue is cleared between phases: what it has checked of its
+cells by then is part of what is measured.
+
+What the three asked to be said, and is so: this is a run of how the tissue lives
+through a cell joining and leaving, with counts of eight tasks a kind. It is not the
+measure of the tissue against its cells (that is the exam, 23.99, and it failed), and
+eight tasks a kind show a loss of three (23.85) and cannot show a small one. The order
+before, added, removed is one order, asked once.
+
+**The two arms of 23.97, built** (`cargo build --release -p hecate_node`, one folder, one
+after the other, from one archive of `cb7f1abb`; archive `4e970ff08fdfed54…`):
+
+| arm | source | binary (sha256) |
+|---|---|---|
+| the wording kept (new) | the archive as it is | `44bfe7da74469b56…` |
+| the wording before (old) | the archive with the diff of `b259602e` under `crates/core` applied backwards | `995d8ff6e385dbf6…` |
+
+The diff applied backwards (`5f6b552cd6aed44c…`) touches one file,
+`crates/core/mesh-router/src/tissue.rs`: the wording and its test. After it, the two
+sources differ in that file and in no other, by 69 lines (the whole difference:
+`67ed492c87af9d8b…`), and the old arm's file differs from the file of the commit before the
+wording by 2 lines, the mend of a link in a comment that came after. Both say
+`hecate-node 4.20.0 (x86_64-windows)`. The new arm is not the same bytes as the binary of the exam (`0a99c2846961cd1e…`), which was built in another folder: a build carries where it was made. The trial is asked with the two built here, alike.
+
+A fault of the recipe, mended before any task: taking the wording back with `git apply -R`
+rewrote that one file with the line ends of this system, and the old arm was first built
+from it so (`e919663dfede0563…`), where the new arm's file has the line ends of the archive.
+The file was put back to the archive's line ends, checked to be the same file otherwise,
+and the old arm built again by the same recipe; the binary in the table is that one. It is
+not the bytes of the first, and the first is not used. The first count of the lines that differ, 8555, was the line ends.
+
+**The order tonight**, each waiting for the memory a pool needs: the trial of 23.97
+first, as it is earlier in what is owed; then the rehearsal and this run; then the fresh
+runs of 23.101.
