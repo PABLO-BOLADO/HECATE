@@ -8640,3 +8640,17 @@ was 4.18.0, before an engine's cache was bounded. It now runs the node of 4.20.0
 (commit `017f38ac`, built for ARM in three minutes while the cards ran the rehearsals),
 the one before kept beside it, and its engine is started with the bound. Whether it
 stays out of swap after days is not measured.
+
+**After the commit of this section (`9c75a6c2`): the fresh runs, tried again, and a
+fault of mine.** With 9.6 GB free the four were started. The first, `--flow`, ran whole:
+236 s, the external card at 51 % and the internal at 38 %, nothing unanswered, memory
+never under 4 399 MiB, every kind inside the rule (reasoning 12, pictures 30, learnt
+facts 34, action 0, a picture and a sum 25, told tasks 40). The other three were each
+stopped by the memory watch, and once the machine read 1 114 MiB free. **Those three
+are void and nothing of them is used; the rule asks two runs of each way whole, it is
+not met, and `--flow` stays not kept.** The fault is mine: I let a pool start with 8 GB
+free, a figure set in the morning for the engines alone, while the programs of whoever
+uses the machine grow as a run goes. The watch did what it is for; each stop left one
+event of the card's driver a second after the engines were ended by force, and no other
+hardware event. A pool starts again with 11 GB free or does not start, which by day
+means these runs wait.
