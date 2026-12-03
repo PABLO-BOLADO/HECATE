@@ -1,0 +1,242 @@
+{
+  "_generated_by": "python scripts/judge-three-gates.py",
+  "rules": {
+    "tasks_that_count": 30,
+    "two_cell_kinds": [
+      "joint",
+      "joint-fact"
+    ],
+    "two_cell_share_hundredths": 80,
+    "above_the_router_hundredths": 10,
+    "above_the_router_at_least": 5,
+    "level": 0.05,
+    "generations_one_cell": 1.2,
+    "generations_two_cells": 2.5,
+    "above_the_best_cell_hundredths": 2
+  },
+  "bank": "bank-verifiable-test-51.json",
+  "seed": 20270607,
+  "void_because": [],
+  "verdict": "FAILED",
+  "kinds_counted": [
+    "action",
+    "code",
+    "joint",
+    "joint-fact",
+    "joint-told",
+    "learnt",
+    "mask",
+    "picture",
+    "reasoning",
+    "vector"
+  ],
+  "kinds_with_too_few_tasks": [],
+  "cell_requests_that_failed_and_were_given_as_right": 85,
+  "kinds_a_cell_failed_whole_without_refusing": [
+    "minimax-m3.1-flash / joint-fact",
+    "sam2.1-hiera-tiny / code",
+    "sam2.1-hiera-tiny / joint-fact",
+    "sam2.1-hiera-tiny / joint-told",
+    "sam2.1-hiera-tiny / learnt",
+    "sam2.1-hiera-tiny / reasoning"
+  ],
+  "gates": {
+    "sum": {
+      "kinds": {
+        "action": {
+          "tasks": 100,
+          "tissue_right": 49,
+          "best_cell": "minimax-m3.1-flash",
+          "best_cell_right": 50,
+          "passes": false
+        },
+        "code": {
+          "tasks": 30,
+          "tissue_right": 28,
+          "best_cell": "minimax-m3.1-flash",
+          "best_cell_right": 30,
+          "passes": false
+        },
+        "joint-told": {
+          "tasks": 150,
+          "tissue_right": 149,
+          "best_cell": "minimax-m3.1-flash",
+          "best_cell_right": 150,
+          "passes": false
+        },
+        "learnt": {
+          "tasks": 36,
+          "tissue_right": 33,
+          "best_cell": "minimax-m3.1-flash",
+          "best_cell_right": 35,
+          "passes": false
+        },
+        "mask": {
+          "tasks": 100,
+          "tissue_right": 100,
+          "best_cell": "sam2.1-hiera-tiny",
+          "best_cell_right": 100,
+          "passes": true
+        },
+        "picture": {
+          "tasks": 102,
+          "tissue_right": 84,
+          "best_cell": "qwen2-vl-2b-instruct",
+          "best_cell_right": 84,
+          "passes": true
+        },
+        "reasoning": {
+          "tasks": 210,
+          "tissue_right": 206,
+          "best_cell": "minimax-m3.1-flash",
+          "best_cell_right": 209,
+          "passes": false
+        },
+        "vector": {
+          "tasks": 100,
+          "tissue_right": 100,
+          "best_cell": "sonar-200-text-encoder",
+          "best_cell_right": 100,
+          "passes": true
+        }
+      },
+      "overall": {
+        "tasks": 828,
+        "tissue_right": 749,
+        "best_single_cell_right": 474,
+        "must_be_at_least": 491,
+        "tissue_share_kinds_alike": 0.8922,
+        "best_single_cell_share_kinds_alike": 0.5584,
+        "passes": true
+      },
+      "passes": false
+    },
+    "interstice": {
+      "kinds": {
+        "joint": {
+          "tasks": 114,
+          "tissue_right": 110,
+          "must_be_at_least": 92,
+          "nearest_cell": "granite-3.0-3b-a800m-instruct",
+          "p_above_the_nearest_cell": 0.0,
+          "router_right": 0,
+          "must_be_above_the_router_by": 12,
+          "p_above_the_router": 0.0,
+          "checks": {
+            "share": true,
+            "above_every_cell": true,
+            "above_the_router_by_count": true,
+            "above_the_router_by_the_test": true
+          },
+          "passes": true
+        },
+        "joint-fact": {
+          "tasks": 36,
+          "tissue_right": 1,
+          "must_be_at_least": 29,
+          "nearest_cell": "granite-3.0-3b-a800m-instruct",
+          "p_above_the_nearest_cell": 0.5,
+          "router_right": 0,
+          "must_be_above_the_router_by": 5,
+          "p_above_the_router": 0.5,
+          "checks": {
+            "share": false,
+            "above_every_cell": false,
+            "above_the_router_by_count": false,
+            "above_the_router_by_the_test": false
+          },
+          "passes": false
+        }
+      },
+      "passes": false
+    },
+    "resources": {
+      "kinds": {
+        "action": {
+          "generations_a_task": 1.05,
+          "at_most": 1.2,
+          "seconds_median": 0.55,
+          "seconds_p95": 3.8,
+          "passes": true
+        },
+        "code": {
+          "generations_a_task": 1.033,
+          "at_most": 1.2,
+          "seconds_median": 2.29,
+          "seconds_p95": 8.48,
+          "passes": true
+        },
+        "joint": {
+          "generations_a_task": 2.088,
+          "at_most": 2.5,
+          "seconds_median": 2.06,
+          "seconds_p95": 6.05,
+          "passes": true
+        },
+        "joint-fact": {
+          "generations_a_task": 2.806,
+          "at_most": 2.5,
+          "seconds_median": 6.35,
+          "seconds_p95": 15.14,
+          "passes": false
+        },
+        "joint-told": {
+          "generations_a_task": 1.1,
+          "at_most": 1.2,
+          "seconds_median": 1.88,
+          "seconds_p95": 6.42,
+          "passes": true
+        },
+        "learnt": {
+          "generations_a_task": 1.833,
+          "at_most": 1.2,
+          "seconds_median": 0.36,
+          "seconds_p95": 7.74,
+          "passes": false
+        },
+        "mask": {
+          "generations_a_task": 1.0,
+          "at_most": 1.2,
+          "seconds_median": 0.16,
+          "seconds_p95": 0.18,
+          "passes": true
+        },
+        "picture": {
+          "generations_a_task": 1.0,
+          "at_most": 1.2,
+          "seconds_median": 0.19,
+          "seconds_p95": 0.22,
+          "passes": true
+        },
+        "reasoning": {
+          "generations_a_task": 1.071,
+          "at_most": 1.2,
+          "seconds_median": 1.77,
+          "seconds_p95": 6.89,
+          "passes": true
+        },
+        "vector": {
+          "generations_a_task": 1.0,
+          "at_most": 1.2,
+          "seconds_median": 0.11,
+          "seconds_p95": 0.13,
+          "passes": true
+        }
+      },
+      "right_answers_for_what_is_paid": {
+        "tissue_right": 860,
+        "tissue_generations": 1233,
+        "best_single_cell_right": 474,
+        "its_generations": 978,
+        "tissue_right_a_generation": 0.6975,
+        "best_single_cell_right_a_generation": 0.4847,
+        "tissue_kinds_alike": 0.6984,
+        "best_single_cell_kinds_alike": 0.4467,
+        "pooled_passes": true,
+        "kinds_alike_passes": true,
+        "passes": true
+      },
+      "passes": false
+    }
+  }
+}

@@ -8342,3 +8342,181 @@ with its hour; nothing of bank 51 has been asked of any binary):
 - **What a verdict is of:** this binary, these ten cells on this machine, this bank. Not
   the pool of twelve; not two machines; with the far cell in the pool a pass is not a
   pass of local cells alone.
+
+### 23.99 The exam of the three gates, asked: FAILED, on the three gates; the sum by one to three tasks in five kinds, all against the far cell; the interstice shown in tasks of a picture and a sum (110 of 114) and not with a learnt fact (1 of 36)
+
+**What was asked** (2026-12-03, 05:25 to 07:23; written in 23.98 and in the manifest of the
+night before anything of the bank was asked, and asked once). Bank 51, seed `20270607`, 30
+tasks a family, 150 two-ability tasks, 100 actions: 978 tasks, each asked of the tissue and
+of each of its cells alone. The pool of ten of 23.98, as the node placed them (the seven
+engines on a card). Commit `cb7f1abb`, binary sha256 `0a99c2846961cd1e…`. `--draft none
+--tissue choose --tissue-first one --tissue-relay on`; then the same bank and seed with the
+hand-on off and only the tissue asked; then the judge as committed (`d631d3f7…`). Memory
+free at the lowest: 3 440 MiB in the exam, 3 513 with the hand-on off (the watch is at
+3 072; neither run was stopped). Nothing void: the judge's list of reasons is empty.
+
+**The verdict, whole: FAILED.** Each of the three gates fails.
+
+**The sum** (each kind at the height of its best cell, and above any cell counting kinds
+alike). It passes counting kinds alike, 0.892 against 0.558 for the best single cell (749
+right of 828 against 474), and fails kind by kind:
+
+| kind | tasks | tissue | best cell | its right | |
+|---|---:|---:|---|---:|---|
+| words (reasoning) | 210 | 206 | the far cell | 209 | fails by 3 |
+| code | 30 | 28 | the far cell | 30 | fails by 2 |
+| told both things | 150 | 149 | the far cell | 150 | fails by 1 |
+| learnt facts | 36 | 33 | the far cell, by the judge's rule (below) | 35 | fails |
+| action | 100 | 49 | the far cell | 50 | fails by 1 |
+| pictures | 102 | 84 | the reader of 2 B | 84 | passes |
+| masks | 100 | 100 | the cell that draws masks | 100 | passes |
+| vectors | 100 | 100 | the cell that makes vectors | 100 | passes |
+
+In the five kinds it fails, the best cell is the far one, a model of another size reached
+over the network; in none of them does a paired test tell the tissue from it (words: four
+tasks only the cell had right, one only the tissue; p 0.375). The gate asks the height,
+not a test, and the tissue is under it. **With the hand-on off the same tissue had 209,
+30, 150 and 34 in the first four**: asked as a router it is at the height of the far cell
+in words, code and told tasks, and with the hand-on it loses one to three in each. That is
+one run a side and no test tells the two apart; it is where to look, not a finding.
+
+*The 85 requests the judge gave as right.* A request to a cell that fails is counted as
+right for the cell, so that a cell cannot look worse than it is by failing. They are 35 of
+the far cell in learnt facts and 50 of the cell that draws masks in action, each answered
+502 by the node. The far cell's "35 of 36" in learnt facts is those: it answered none. The
+cell of learnt facts alone has 34 and the tissue 33, so that kind fails without the rule
+too. Why the node answers 502 for the far cell on those questions and on the 36 of a fact
+and a sum, read in the node's log after the verdict: the far model spent the tokens it was
+given (256, and 2 048 where it was given those) thinking and wrote no answer, 92 times, and
+the node says so and answers 502. It is a cell that needs more room than it is asked with
+on questions about names it has never seen; nothing was changed for it. The mask cell's 502
+on words is the sidecar refusing a question that is not a picture, said with the wrong
+number: 422 is what the others answer.
+
+**The interstice** (tasks that need two cells: 8 of 10, above every cell, above the router).
+
+| kind | tasks | tissue | needed | any cell alone | router | |
+|---|---:|---:|---:|---:|---:|---|
+| a picture and a sum | 114 | **110** | 92 | 0 | 0 | **passes**, the four checks |
+| a learnt fact and a sum | 36 | **1** | 29 | 0 | 0 | fails, the four checks |
+
+The first is the first time the gate is passed in a kind: 57 of 114 with the binary of
+23.84, 110 with this one, on a bank not looked at. The wording kept in 23.97 is in this
+binary and so are two other changes of the serving path; the exam attributes the rise to
+none of them, as written before it. The second: the hand-on is now taken (it was never
+taken in 23.84), the holder is the cell of learnt facts, and what it hands on is wrong or
+is not the fact: a figure that is not the one taught, the question given back, or a sum
+it did itself. Seen in the stored cases, not counted yet.
+
+**Resources** (1.2 generations a task of one cell, 2.5 of two; more right for what is paid).
+
+| kind | generations a task | at most | |
+|---|---:|---:|---|
+| words | 1.07 | 1.2 | passes |
+| code | 1.03 | 1.2 | passes |
+| told both things | 1.10 | 1.2 | passes |
+| action | 1.05 | 1.2 | passes |
+| pictures, masks, vectors | 1.00 | 1.2 | pass |
+| a picture and a sum | 2.09 | 2.5 | passes |
+| **learnt facts** | **1.83** | 1.2 | **fails** |
+| **a learnt fact and a sum** | **2.81** | 2.5 | **fails** |
+
+Right answers for what is paid: 860 over 1 233 generations, 0.70, against 0.48 for the
+best single cell (0.70 against 0.45 counting kinds alike): passes. The gate fails by the
+two kinds that hold a learnt fact.
+
+**The two cells left out, asked alone after, the same tasks** (they are in none of the
+judge's files). llama 3 B: 174 of 210 in words, 12 of 30 in code, 85 of 150 told, 13 of
+100 in action. The mixture of 7 B: 61, 0, 38, 0. Neither has more right in any kind than
+the best cell of that kind in the exam, so by the rule written in 23.98 nothing is added
+about the pool of twelve; the exam is still of ten cells and says nothing of twelve.
+
+**Seen and not part of the verdict.** The far cell did not answer within ten seconds 27
+times in the exam and the tissue asked another. The harness asked one task after another
+and each cell has one slot: 57 minutes for the exam, the two cards holding their models
+and computing nothing in 21 of 25 one-second readings taken during the second run. The
+owner said so while it ran. It was not changed in the exam, whose two runs are paired;
+it is the next thing done.
+
+**What this says of the product.** Asked as written, on a bank not looked at, the tissue
+of these ten cells: answers tasks of a picture and a sum that none of its cells and no
+router answers (110 of 114, at two generations); is far above any one of its cells
+counting kinds alike and gives more right answers for what it spends; is one to three
+tasks under a far cell of another size in the kinds that cell is best at; and does not
+compose with a learnt fact, in right answers or in cost. **What it is of:** this binary,
+these ten cells on this machine, this bank; with the far cell in the pool; not two
+machines. The bank is spent.
+
+### 23.100 After the exam: the harness asked one task after another and the cards waited (now four at once, by a rule and two pairs of runs); and no wording gets the cell of learnt facts to say its fact inside another question: it says it to the question it was taught with and to nothing else
+
+Neither part is a result of the tissue. Both were asked on a bank already spent or on a
+seed kept for choosing, with the same binary as the exam (`0a99c284…`).
+
+**The cards waited.** The owner said, while the exam ran, that the external card was not
+working beside the rest. Measured then: both cards held their models and computed nothing
+in 21 of 25 one-second readings; the processor at 27 %. The cause is the harness, which
+asks one task after another (`--tasks-at-once 1`, its default; a task's eleven requests go
+together and then everything waits), and every engine has one slot. It was not changed in
+the exam, whose two runs are paired and whose tissue has rules that look at the clock.
+
+My position was written before any measure; the rule: keep the largest figure with no
+request unanswered, no cell held late that was not at 1, and no kind losing more right
+answers than runs at 1 differ by. Bank 44 (spent), the 254 tasks and the seed of the last
+rehearsal of 23.98, the same ten cells:
+
+| tasks at once | seconds | tissue right of 254 | requests refused by the node |
+|---:|---:|---:|---:|
+| 1 | 906 and 1 042 | 227 and 226 | 0 |
+| **4** | **315 and 361** | 225 and 227 | 0 |
+| 8 | 273 | 210 | 105 |
+| 12 | 195 | 175 | 513 |
+
+Put to three outside models apart: four at once, three of three, **after a second run at
+1**, three of three, because the rule rests on what two runs at 1 differ by and there was
+one; it was asked, with a second at 4. By kind no figure at 4 is further from a figure at
+1 than one task, which is what the two runs at 1 differ by. **Kept: four at once**, for
+the runs that follow, each said with its figure, two arms compared always at the same.
+Three of three: no more slots an engine and no more cells on the processor now; what is
+short is the machine's memory and this is the gain there is.
+
+What refuses at 8 and 12 is the door of a node: it admits 32 requests at a time
+(`MAX_CONCURRENT_REQUESTS`) and answers 503 beyond, at once and on purpose. It is one
+figure for any machine, and a harness that sends eleven requests a task reaches it at
+three tasks; said and not changed. **Two things of mine that were wrong:** a card-use
+figure I gave (219 of 343 readings) spanned the start and the stop of the pool and not
+the asking, found by one of the three, withdrawn; and a fourth condition I had written,
+memory over 4 000 MiB, was not met in the second pair at either figure (3 355 at 1,
+3 098 at 4, late in both runs, the machine in use by then; 4 954 and 5 543 in the first
+pair): it is not of the figure, and it says that a run of the whole pool by day can be
+stopped by the watch.
+
+**The holder of a learnt fact.** The exam had 1 of 36 tasks of a fact and a sum; the
+hand-on is taken and what the holder hands on is not the fact. It is still asked with the
+form that was taken from the holder of a picture in 23.97. Done as then: my wording
+written first, one asked of each of the three apart, the rule written before (most tasks
+where the figure of the fact is in what the cell said as a whole number and no other
+number of four digits or more is; a tie by the fewest words; still tied, the old one
+stays). The cell alone, seed `20270790`, the 48 facts it was taught, each in one task of
+a fact and a sum, 96 tokens:
+
+| asked | the figure of the fact, by the rule, of 48 |
+|---|---:|
+| the plain question of the fact, as it was taught | **45** (figure there) |
+| the wording in the binary | 1 |
+| the three's, each | 0, 0, 0 |
+| mine | 0 |
+
+**By the rule the old wording stays and nothing changes in the binary.** The four new
+ones get what they ask for in shape and not in substance: "Route FengartriB has 6673."
+where the fact is 6679; "Valve TovgarnokA is set to 9157." where it is 9955. Looked at
+after, as exploration on the same seed and not a trial: the whole question with nothing
+before it, 0 of 48; the question and then "answer only the first question", 5.
+
+**What this says of the product.** It is not a wording. A cell taught a fact as one
+question and one statement says it to that question and to nothing else: with the same
+name in any other sentence it gives a figure of the right kind that is not the one. The
+tissue cannot use, in a question of its own, what such a cell learnt; the 34 of 36 it has
+on learnt facts are the taught questions asked as taught. That is of how a cell is
+taught (point 13) or of who words the question for the holder, and which of them is put
+to the three before any code. The three said, three of three, that the node does not cut
+a question to its first sentence, and that stays.
