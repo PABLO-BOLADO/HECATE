@@ -9194,3 +9194,92 @@ for adding nothing as other cells are (one of three raised it; the test holds wh
 code does, that it is not); nobody asked when the least number of cells is none and
 there are only reserves; and the newcomer behind a cell found bad, which goes back to the
 three with the run of 23.86.
+
+### 23.107 Whoever can read the task, somebody is asked: three ways `recruit` answered with nobody; a share once more where the rule says what the record shows; and how the breaks made on purpose were counted
+
+Nothing here is a measure of the tissue. No task was asked of a cell.
+
+The three things 23.106 left owed were put to the three outside models apart, mine
+written first (19:40). The three answered. **Four of four on each.**
+
+| | what was so | decided |
+|---|---|---|
+| A least number of cells of none, and only reserves that can read the task | nobody was asked. With a specialist of another niche beside the reserves, nobody either, where without the reserves that specialist is asked: a cell added made a tissue that answered into one that did not (the vision's point 10) | **a fault.** When nobody is asked and a reserve that can read the task waits, the best of them is asked, whatever the least number |
+| A specialist of the niche asked is never held as seen to add nothing | other cells are | **kept, and said.** What was seen of a pair is counted over every task the two answered, of any kind; it says nothing of what the specialist adds inside its niche. Holding it would put a record of other work before its role in the one place its role sends it. Owed if it is ever wanted: pairs seen by kind of task |
+| `recruit` given a mark of adding nothing on the cell that stands first | with a floor, the others fall under it, the first is held, nobody is asked. The node never gives that mark (23.106) | **hardened.** A cell is held as adding nothing only when a cell is already asked |
+
+And one more, found by the three, each apart, when asked for any other way to nobody:
+**a floor of more than the whole.** The node takes none (`--tissue-floor` is refused
+outside 0 to 1), but the function took any number: told 2, the best cell is under twice
+itself. A floor is now at most the whole, and one that is no number is no floor.
+
+**Held by tests.** A fixed test of the four cases. And the test over pools made at random
+now states it first of all: **nobody is asked if and only if no cell can read the task**;
+and where no cell takes the task by its role, that the reserves that can read it are
+called, the best records first, as many as the least number and one if that is none,
+and the specialists of other niches only when there is no reserve. The breaks made on
+purpose are now run against every test of the crate and not that one alone, with four
+more (nobody asked with only reserves; held as adding nothing with nobody asked; a floor
+of more than the whole taken as told; the worst reserve called when nobody else is).
+That run noticed forty-one of forty-three, and what the two it missed led to is below.
+
+
+**A share where the rule says what the record shows, once more: to whom a cell adds
+nothing.** Two of the breaks made on purpose passed unnoticed in that run, both of how a
+cell is marked as seen to add nothing (`shadowed`). Reading the mark for a fixed test of
+them showed a line of it: the cell another adds nothing to had to stand before it, which
+is by what the records show, **and** to have a share of right answers no smaller. The two
+say different things only when a short record has the greater share:
+
+| cell | right | share kept | what the record shows |
+|---|---|---|---|
+| A | 110 of 200 | 0.550 | 0.515 |
+| B | 20 of 34 | 0.583 | 0.502 |
+
+B, seen right on none of fourteen tasks A got wrong, was asked beside A all the same,
+its share being the greater. It is the fault of the floor of 23.105 in another place, and
+smaller: it only ever held fewer cells. Put to the three apart, mine written first
+(20:16). **Four of four: a fault, and the share is not asked again**; the cell another
+adds nothing to is a checked cell that stands before it. **Four of four, kept:** a cell is
+not held as adding nothing to a cell that is itself held so, when nothing was seen of it
+with the cell that is asked; what was seen of two pairs is not what was seen of a third.
+The three, each apart, named again the specialist of the niche that is never held so.
+This prompt did not tell them that pairs are counted over tasks of every kind, which is
+why it was kept an hour before by the same four; it stands, and what is owed is the same:
+pairs seen by kind of task.
+
+**A fault of mine in how the breaks were counted, found here.** The test over pools made
+at random writes down the pools it fails on and asks them again first the next time. The
+breaks were run one after another with that file kept, so a break could be noticed with
+the help of the pools that the breaks before it had failed on, and by the luck of the
+draw besides. Run with the file emptied before each break, four at a time and three times over, two
+of the breaks of the mark were noticed in some runs and not in others (a cell held
+behind one that stands after it; a cell held behind one itself held). So the "thirty-nine of thirty-nine" of
+23.106 was of one run, helped so; it is not taken back as false, and it did not say what
+it seemed to. Mended: the file is emptied before every break; every break is run against
+every test of the crate; the whole list is run three times; and each case that the random
+test only sometimes reached has a fixed test now
+(`a_cell_adds_nothing_only_to_a_checked_cell_that_stands_before_it_and_is_asked`: a
+greater share on a shorter record, a cell that stands after, a cell nobody checked, a
+cell itself held, a cell that cannot read the task, the pair read the wrong way round).
+With the mend of the share the list is forty-five breaks (the share asked again; a cell
+nobody checked held; a cell held behind one nobody checked). **Forty-five of forty-five
+noticed, in each of three runs with nothing kept between them.**
+
+**What changes for a tissue as it is run.** Of the three ways to nobody, nothing with
+the options as they are: the least number of cells is two unless told, and the pool this
+project measures with has multipotential cells; a tissue told a least number of none
+whose only cells that can read a task are reserves now answers through the best of them.
+Of the share: a cell seen to add nothing to a cell that stands before it is now held
+also when its share on a shorter record is the greater; it is held and not left out, and
+is called when the cells asked cannot settle the answer. No figure of this report is
+worked out again for it, and the binaries of tonight's runs (23.103, 23.104) were built
+before it and do not carry it.
+
+**A test that failed once and is not of this work.** The push of 23.106 was refused by
+the hook: `la_lectura_replicada_devuelve_la_del_par_rapido`, a test of the node's door
+that asks two stand-ins, one that answers in 10 ms and one in 600, and wants the answer
+in under 400. It came in 511 ms, the fast one's answer, late. The whole gate had passed
+minutes before on the same tree; alone it passed three of three in a quarter of a second
+each; the change pushed touches no code that serves. The push was made again. A limit of
+time read on a machine that is busy: said, and not mended here.

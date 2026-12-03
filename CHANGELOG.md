@@ -11,6 +11,27 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **Whoever can read the task, somebody is asked.** Told a least number of cells of
+  none (`--tissue-min-cells 0`), a tissue whose only cells able to read a task were
+  reserves asked nobody; and with a specialist of another niche beside them it asked
+  nobody either, where without the reserves that specialist is asked: a cell added
+  made a tissue that answered into one that did not. When nobody else is asked, the
+  best reserve that can read the task now is. `recruit` also holds a cell as seen to
+  add nothing only when a cell is already asked (the node never marks the first), and
+  takes a floor as a share: at most the whole, and no floor when it is no number (the
+  node already refused one outside 0 to 1). With the options as they are, nothing
+  changes: the least number is two unless told. Four of four (three outside models
+  apart, mine first). Report 23.107.
+
+- **A cell is seen to add nothing to a cell that stands before it by what its record
+  shows; the share of right answers is not asked again.** The cell it adds nothing to
+  also had to have a share no smaller, and a short record with the greater share went
+  before what a long record shows: right 20 of 34 (shown 0.50), seen right on none of
+  fourteen tasks that a cell right 110 of 200 (shown 0.51) got wrong, was asked beside
+  it all the same. The fault of the floor in another place; it only ever held fewer
+  cells. A cell held so is not left out: it is called when the cells asked cannot
+  settle the answer. Four of four. Report 23.107.
+
 - **`--tissue-floor` is a share of what the best record shows, and no longer of the shares
   of right answers.** Shares do not say how many answers they rest on: told a floor of
   0.95, a cell right 110 times of 200 (shown 0.51) was left out and one right 6 times of
