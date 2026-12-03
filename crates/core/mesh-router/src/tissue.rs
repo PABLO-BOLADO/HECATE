@@ -632,7 +632,7 @@ impl Ord for ByRecord {
 ///
 /// # The rules
 ///
-/// * A cell that **cannot read** the task ([`Cell::can_serve`]) is left out before anything else.
+/// * A cell that **cannot read** the task ([`serves`]) is left out before anything else.
 /// * A **specialist** is asked when the task is in its niche. Outside it, it is excluded: a
 ///   specialist that answers everything is a generalist with a label.
 /// * A **multipotential** cell is asked for any task.

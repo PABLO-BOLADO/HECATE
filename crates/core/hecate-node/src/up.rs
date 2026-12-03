@@ -803,7 +803,8 @@ pub fn adapter_arguments(adapter: &Path) -> Vec<String> {
 }
 
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
-const OWN_FLAGS_WITH_VALUE: [&str; 19] = [
+const OWN_FLAGS_WITH_VALUE: [&str; 20] = [
+    MODEL_LOAD_FLAG,
     ACCELERATOR_FLAG,
     DEVICE_FLAG,
     ENGINE_CACHE_FLAG,
@@ -2232,6 +2233,62 @@ fn stop_leftover_engine(record: &Path, binary: &Path) {
     let _ = std::fs::remove_file(record);
 }
 
+/// How long a cell behind the sidecar may take to load its model before `up` gives up,
+/// unless the operator says ([`MODEL_LOAD_FLAG`]): a model that is not on the disk yet is
+/// fetched first, and that is not seconds. It is a guard against a load that will never
+/// end, not a figure of how long a model takes.
+pub const HANDLER_LOAD_TIMEOUT: Duration = Duration::from_secs(1800);
+
+/// The option that says how many minutes a cell behind the sidecar may take to load its model.
+pub const MODEL_LOAD_FLAG: &str = "--model-load-minutes";
+
+/// The limit of a model's load, from what the operator said.
+///
+/// # Errors
+/// A sentence for the operator when the value is not a whole number of minutes, one or more.
+pub fn model_load_limit(args: &[String]) -> Result<Duration, String> {
+    match crate::value(args, MODEL_LOAD_FLAG) {
+        None => Ok(HANDLER_LOAD_TIMEOUT),
+        Some(raw) => match raw.trim().parse::<u64>() {
+            Ok(minutes) if minutes >= 1 => Ok(Duration::from_secs(minutes.saturating_mul(60))),
+            _ => Err(format!(
+                "{MODEL_LOAD_FLAG} has to be a whole number of minutes, one or more, not {raw:?}"
+            )),
+        },
+    }
+}
+
+/// What the sidecar says of the model of one type.
+#[derive(Debug, PartialEq, Eq)]
+pub enum HandlerModel {
+    /// It holds it.
+    Loaded,
+    /// It is loading it, has not begun, or said nothing that can be read.
+    Loading,
+    /// It could not load it, and why.
+    Refused(String),
+}
+
+/// Reads the sidecar's `/health` for the model of one type (`{"tipos": {"SAM": "cargado"}}`).
+///
+/// Only `cargado` is a model that is held. A body that cannot be read, or that does not
+/// name the type, is a model still loading: the caller waits, up to its own limit, and never
+/// takes a cell as ready on a reply it did not understand.
+#[must_use]
+pub fn handler_model_state(body: &str, tipo: &str) -> HandlerModel {
+    let Ok(health) = serde_json::from_str::<serde_json::Value>(body) else {
+        return HandlerModel::Loading;
+    };
+    match health["tipos"][tipo].as_str() {
+        Some("cargado") => HandlerModel::Loaded,
+        Some(state) => match state.strip_prefix("no_disponible") {
+            Some(reason) => HandlerModel::Refused(reason.trim_start_matches(':').trim().to_owned()),
+            None => HandlerModel::Loading,
+        },
+        None => HandlerModel::Loading,
+    }
+}
+
 /// A kind of cell whose model does not write text, as `--cell` names it: the type the handlers
 /// sidecar knows it by, the variable that names another model of the type, and the default model.
 ///
@@ -2348,6 +2405,8 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
             .map_err(|_| format!("--engine-port has to be a port, not {raw:?}"))?,
         None => free_port()?,
     };
+    // Read before anything is started: a limit that cannot be read stops the cell here.
+    let load_limit = model_load_limit(args)?;
     let node_id = crate::value(args, "--node-id").map_or_else(default_node_id, str::to_owned);
     let record = engine_record(&node_id);
     stop_leftover_engine(&record, &python);
@@ -2365,6 +2424,10 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
         "hecate.handlers.sidecar".to_owned(),
         "--port".to_owned(),
         port.to_string(),
+        // The model is loaded now and not at the first question: a cell that says it is
+        // ready holds what it will hold (report 23.98).
+        "--load".to_owned(),
+        tipo.to_owned(),
     ];
     let environment = vec![
         (
@@ -2425,9 +2488,70 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
         }
         tokio::time::sleep(Duration::from_millis(300)).await;
     }
+    // The cell is not ready until its model is: it was called ready with the model still on
+    // the disk, held a fifth of what it would hold, and took the rest at its first question,
+    // after every other cell had been placed by what was free (report 23.98).
+    // Every way out of here that is not a model held drops the engine, which stops the
+    // sidecar and whatever it started: no cell is left loading with nobody waiting for it.
+    let loading = Instant::now();
+    let mut said = Instant::now();
+    let mut last: String;
+    loop {
+        if let Some(status) = engine.child.try_wait()? {
+            return Err(format!(
+                "the sidecar exited with {status} while it loaded {identifier}: its log is {}",
+                engine.record.with_extension("log").display()
+            )
+            .into());
+        }
+        let answered = mesh_worker_net::backend::http::get(&health, Duration::from_secs(2)).await;
+        match answered {
+            Ok(response) => {
+                match handler_model_state(&response.body, tipo) {
+                    HandlerModel::Loaded => {
+                        // It said so and may have ended since: a cell is not ready on the
+                        // word of a process that is no longer there.
+                        if let Some(status) = engine.child.try_wait()? {
+                            return Err(format!(
+                                "the sidecar exited with {status} after it loaded {identifier}"
+                            )
+                            .into());
+                        }
+                        break;
+                    }
+                    HandlerModel::Refused(reason) => {
+                        return Err(format!(
+                            "the model {identifier} is not served: at its start the sidecar \
+                             said: {reason}"
+                        )
+                        .into());
+                    }
+                    HandlerModel::Loading => {}
+                }
+                last = response.body.chars().take(200).collect();
+            }
+            // A health check that did not get through while the model loads.
+            Err(error) => last = format!("no answer ({error})"),
+        }
+        if loading.elapsed() > load_limit {
+            return Err(format!(
+                "the model {identifier} was not loaded in {} minutes (the last its sidecar \
+                 said: {last}; its log is {}): give it longer with {MODEL_LOAD_FLAG}",
+                load_limit.as_secs() / 60,
+                engine.record.with_extension("log").display()
+            )
+            .into());
+        }
+        if said.elapsed() > Duration::from_secs(30) {
+            said = Instant::now();
+            info!(model = %identifier, seconds = loading.elapsed().as_secs(), "the model is still being loaded");
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
     info!(
         port,
-        "the sidecar answers; the model is loaded on the first request"
+        seconds = loading.elapsed().as_secs(),
+        "the sidecar answers and holds its model"
     );
     let lan = crate::lan_address().map(|address| address.to_string());
     let serve = serve_arguments_for(
@@ -3359,6 +3483,68 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use super::*;
+
+    /// The limit of a model's load is thirty minutes unless said, and what is said has to be
+    /// minutes: a value that is not is refused before anything is started.
+    #[test]
+    fn the_limit_of_a_models_load_is_what_the_operator_says() {
+        assert_eq!(
+            model_load_limit(&words("--cell concept")),
+            Ok(HANDLER_LOAD_TIMEOUT)
+        );
+        assert_eq!(
+            model_load_limit(&words("--cell concept --model-load-minutes 90")),
+            Ok(Duration::from_secs(5400))
+        );
+        for refused in ["0", "-3", "1.5", "soon", ""] {
+            let said = vec![MODEL_LOAD_FLAG.to_owned(), refused.to_owned()];
+            assert!(
+                model_load_limit(&said).is_err(),
+                "{refused:?} is not minutes"
+            );
+        }
+        assert!(
+            OWN_FLAGS_WITH_VALUE.contains(&MODEL_LOAD_FLAG),
+            "the option is up's own and is not passed on to serve"
+        );
+    }
+
+    /// A cell behind the sidecar is ready when the sidecar says it holds the model of the
+    /// cell's type, and at nothing else: not while it loads, not for another type's model,
+    /// not on a reply that cannot be read. A model that could not be loaded stops the cell
+    /// with the reason.
+    #[test]
+    fn a_handler_cell_is_ready_only_when_its_model_is_held() {
+        let held = r#"{"tipos": {"LAM": "sin_cargar", "LCM": "cargando", "SAM": "cargado"}}"#;
+        assert_eq!(handler_model_state(held, "SAM"), HandlerModel::Loaded);
+        assert_eq!(handler_model_state(held, "LCM"), HandlerModel::Loading);
+        assert_eq!(handler_model_state(held, "LAM"), HandlerModel::Loading);
+        assert_eq!(
+            handler_model_state(held, "XYZ"),
+            HandlerModel::Loading,
+            "a type the sidecar does not name is not a model that is held"
+        );
+        assert_eq!(
+            handler_model_state(
+                r#"{"tipos": {"SAM": "no_disponible: the library torch is not installed"}}"#,
+                "SAM"
+            ),
+            HandlerModel::Refused("the library torch is not installed".to_owned())
+        );
+        for unreadable in [
+            "",
+            "ok",
+            "{}",
+            r#"{"tipos": "cargado"}"#,
+            r#"{"tipos": {"SAM": 1}}"#,
+        ] {
+            assert_eq!(
+                handler_model_state(unreadable, "SAM"),
+                HandlerModel::Loading,
+                "{unreadable:?} is not a model that is held"
+            );
+        }
+    }
 
     #[test]
     fn an_engine_that_leaves_generations_unanswered_is_deaf_until_it_answers() {
@@ -4399,6 +4585,8 @@ mod tests {
             handler_model_name("facebook/sam2.1-hiera-tiny"),
             "sam2.1-hiera-tiny"
         );
+        // The sidecar is told to load the model of the cell at the start.
+        // (Its health is read by `handler_model_state`, below.)
         // A cell whose engine is a remote service: a reserve unless told otherwise.
         let remote = remote_serve_arguments(
             &words(

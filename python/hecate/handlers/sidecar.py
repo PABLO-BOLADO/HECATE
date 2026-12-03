@@ -38,8 +38,9 @@ import base64
 import binascii
 import json
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from threading import Lock
+from threading import Lock, Thread
 from typing import Final
 
 from hecate.handlers import REGISTRO, Entrada, HandlerError, Salida
@@ -92,7 +93,10 @@ def salida_a_json(salida: Salida) -> dict[str, object]:
 
 
 class Sidecar:
-    """The handlers, their runners and the state of each type. Thread-safe."""
+    """The handlers, their runners and the state of each type. Thread-safe.
+
+    A request may come on any thread; the model of a type is only ever touched by its own.
+    """
 
     def __init__(self, fabrica: FabricaDeRunners) -> None:
         self._fabrica = fabrica
@@ -104,6 +108,13 @@ class Sidecar:
         self._candado = Lock()
         self._cargas: dict[str, Lock] = {tipo: Lock() for tipo in REGISTRO}
         self._cargando: set[str] = set()
+        # Each model is loaded and run by one thread of its own, one request at a time. The
+        # server gives every request a new thread, and a model run from a new thread left
+        # threads and memory behind that were never given back: the model that draws masks,
+        # asked 120 times, went from 65 threads to 1 850 and from 1.8 to 2.5 GB, and was
+        # still rising; run always from one thread it stays where it was (report 23.98). A
+        # lock that lets one request in at a time does not cure it: the thread is still new.
+        self._hilos: dict[str, ThreadPoolExecutor] = {}
 
     def estado(self) -> dict[str, str]:
         """Per type: `sin_cargar`, `cargando`, `cargado` or `no_disponible: <reason>`.
@@ -136,7 +147,7 @@ class Sidecar:
                     return self._runners[tipo]
                 self._cargando.add(tipo)
             try:
-                runner = self._fabrica(tipo)
+                runner = self._hilo(tipo).submit(self._fabrica, tipo).result()
             except ModeloNoDisponibleError as error:
                 with self._candado:
                     self._cargando.discard(tipo)
@@ -152,6 +163,31 @@ class Sidecar:
                 self._runners[tipo] = runner
             return runner
 
+    def _hilo(self, tipo: str) -> ThreadPoolExecutor:
+        """The one thread that loads and runs the model of a type."""
+        with self._candado:
+            hilo = self._hilos.get(tipo)
+            if hilo is None:
+                hilo = ThreadPoolExecutor(max_workers=1, thread_name_prefix=f"model-{tipo}")
+                self._hilos[tipo] = hilo
+            return hilo
+
+    def carga(self, tipo: str) -> None:
+        """Loads the model of a type now, before anyone asks for it.
+
+        A cell that says it is ready holds its model: what the model takes of the machine is
+        taken before the next cell is placed, and a model that cannot be loaded is known when
+        the cell starts and not at its first question. Nothing is raised: `estado` says
+        `cargado`, or `no_disponible` with the reason.
+        """
+        try:
+            self._runner(tipo)
+        except ModeloNoDisponibleError:
+            return  # `_runner` kept the reason
+        except Exception as error:  # noqa: BLE001 - whatever stopped the load is the reason
+            with self._candado:
+                self._fallos[tipo] = f"{type(error).__name__}: {error}"
+
     def manejar(self, cuerpo: dict[str, object]) -> tuple[int, dict[str, object]]:
         """One request: the status and the JSON body of the reply."""
         tipo = cuerpo.get("tipo")
@@ -164,7 +200,11 @@ class Sidecar:
         except HandlerError as error:
             return 400, {"error": str(error)}
         try:
-            crudo = self._runner(tipo)(preparado)
+            # The runner is had first, on this thread, and only then is the model's thread
+            # given the request: `_runner` waits for that same thread when the model is not
+            # loaded yet, and asked for from inside it, it would wait for itself for ever.
+            runner = self._runner(tipo)
+            crudo = self._hilo(tipo).submit(runner, preparado).result()
         except ModeloNoDisponibleError as error:
             return 503, {"error": f"no_disponible: {error}", "tipo_de_modelo": tipo}
         try:
@@ -223,6 +263,11 @@ def _manejador(sidecar: Sidecar) -> type[BaseHTTPRequestHandler]:
     return Manejador
 
 
+def servidor_de(sidecar: Sidecar, host: str, puerto: int) -> ThreadingHTTPServer:
+    """The HTTP server of a sidecar that already exists: whoever made it can also load it."""
+    return ThreadingHTTPServer((host, puerto), _manejador(sidecar))
+
+
 def servidor(fabrica: FabricaDeRunners, host: str, puerto: int) -> ThreadingHTTPServer:
     """The HTTP server, bound and not yet serving. `puerto` 0 asks the system for a free one."""
     return ThreadingHTTPServer((host, puerto), _manejador(Sidecar(fabrica)))
@@ -234,9 +279,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="py_torch sidecar of the HECATE handlers")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=PUERTO_POR_DEFECTO)
+    parser.add_argument(
+        "--load",
+        choices=sorted(REGISTRO),
+        help="the type whose model is loaded at the start, before anyone asks for it "
+        "(`/health` says `cargando`, then `cargado` or `no_disponible` with the reason)",
+    )
     args = parser.parse_args()
-    with servidor(runner_para, args.host, args.port) as server:
+    sidecar = Sidecar(runner_para)
+    with servidor_de(sidecar, args.host, args.port) as server:
         print(f"py_torch sidecar on http://{args.host}:{server.server_address[1]}", flush=True)
+        if args.load:
+            # Beside the server and not before it: `/health` answers while the model loads.
+            Thread(target=sidecar.carga, args=(args.load,), daemon=True).start()
         server.serve_forever()
     return 0
 

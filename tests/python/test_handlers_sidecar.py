@@ -383,3 +383,150 @@ def test_a_model_leaves_room_on_its_card_and_tells_the_node_what_it_took(
     roomy = _Torch([2 << 30, 6 << 30])
     assert modelos.coloca(_Model(fits=True), roomy) == "cuda:1"
     assert record.read_text("utf-8") == "4.000"
+
+
+def test_a_model_loaded_at_the_start_is_held_before_anyone_asks() -> None:
+    """`carga` loads the model of a type with no request, once; a request after it loads nothing."""
+    cargas: list[str] = []
+    sidecar = Sidecar(_fabrica(cargas))  # type: ignore[arg-type]
+    assert sidecar.estado()["SAM"] == "sin_cargar"
+    sidecar.carga("SAM")
+    assert sidecar.estado()["SAM"] == "cargado"
+    assert cargas == ["SAM"]
+    assert sidecar.manejar({"tipo": "SAM", "imagen_b64": IMAGEN})[0] == 200
+    assert cargas == ["SAM"], "a request loaded again a model that was held"
+
+
+def test_a_load_at_the_start_that_fails_says_why_and_raises_nothing() -> None:
+    """Whatever stops the load is the reason `/health` gives: the node reads it and stops."""
+
+    def fabrica(tipo: str) -> Runner:
+        if tipo == "SAM":
+            raise ModeloNoDisponibleError("the library is not installed")
+        raise OSError("the disk is full")
+
+    sidecar = Sidecar(fabrica)
+    sidecar.carga("SAM")
+    sidecar.carga("LCM")
+    estado = sidecar.estado()
+    assert estado["SAM"] == "no_disponible: the library is not installed"
+    assert estado["LCM"] == "no_disponible: OSError: the disk is full"
+
+
+def test_a_model_is_loaded_and_run_by_one_thread_of_its_own_one_request_at_a_time() -> None:
+    """Requests come on four threads at once; the model sees one thread, and one request.
+
+    The thread is always the same, it is none of those that carried a request, and another
+    type's model has another.
+    """
+    hilos_vistos: dict[str, set[int]] = {"SAM": set(), "LCM": set()}
+    dentro = 0
+    mas = 0
+    cuenta = threading.Lock()
+
+    def fabrica(tipo: str) -> Runner:
+        hilos_vistos[tipo].add(threading.get_ident())
+
+        def runner(preparado: dict[str, object]) -> dict[str, object]:
+            nonlocal dentro, mas
+            hilos_vistos[tipo].add(threading.get_ident())
+            if tipo == "LCM":
+                return {"vectores": [[1.0, 0.0] for _ in preparado.get("frases", [])]}  # type: ignore[attr-defined]
+            with cuenta:
+                dentro += 1
+                mas = max(mas, dentro)
+            time.sleep(0.05)
+            with cuenta:
+                dentro -= 1
+            return {"mascara": [[0, 1], [1, 1]]}
+
+        return runner
+
+    sidecar = Sidecar(fabrica)
+    codigos: list[int] = []
+    quien_pide: set[int] = set()
+
+    def pide() -> None:
+        quien_pide.add(threading.get_ident())
+        codigos.append(sidecar.manejar({"tipo": "SAM", "imagen_b64": IMAGEN})[0])
+
+    hilos = [threading.Thread(target=pide) for _ in range(4)]
+    for hilo in hilos:
+        hilo.start()
+    for hilo in hilos:
+        hilo.join(timeout=10)
+    assert sidecar.manejar({"tipo": "LCM", "texto": "One. Two."})[0] == 200
+    assert codigos == [200, 200, 200, 200]
+    assert mas == 1, f"{mas} requests were inside the model at once"
+    assert len(hilos_vistos["SAM"]) == 1, "the model was loaded or run by more than one thread"
+    assert not hilos_vistos["SAM"] & quien_pide, "the model ran on a thread that carried a request"
+    assert len(hilos_vistos["LCM"]) == 1
+    assert hilos_vistos["LCM"] != hilos_vistos["SAM"], "two models shared a thread"
+
+
+def test_a_model_is_run_once_when_it_is_loaded_and_one_that_cannot_run_is_not_there(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Loading a model runs it once on an input made for that.
+
+    What the first run takes is taken before the cell is ready, and a model that fails that
+    run says why.
+    """
+    vistos: list[dict[str, object]] = []
+
+    def runner(preparado: dict[str, object]) -> dict[str, object]:
+        vistos.append(preparado)
+        return {}
+
+    def roto(_preparado: dict[str, object]) -> dict[str, object]:
+        raise ValueError("no kernel for this card")
+
+    modelos.primera_vez("LCM", runner)
+    modelos.primera_vez("SAM", runner)
+    assert vistos[0] == {"frases": ["one"]}
+    imagen = vistos[1]["imagen"]
+    assert isinstance(imagen, bytes)
+    assert imagen[:4] == b"\x89PNG"
+    assert vistos[1]["punto"] == (0.5, 0.5)
+    with pytest.raises(
+        ModeloNoDisponibleError, match="failed its first run: ValueError: no kernel"
+    ):
+        modelos.primera_vez("LCM", roto)
+    # And loading is what runs it: the table of factories is the one thing reached into.
+    monkeypatch.setitem(modelos._FABRICAS, "LCM", lambda: runner)  # noqa: SLF001
+    del vistos[:]
+    modelos.runner_para("LCM")
+    assert vistos == [{"frases": ["one"]}]
+
+
+def test_started_with_a_model_to_load_it_loads_it_with_nobody_asking() -> None:
+    """The sidecar as the node starts it: `--load` and no request; `/health` says how it went."""
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[2] / "python")
+    env.pop("HECATE_HANDLER_TRUST_REMOTE_CODE", None)
+    process = subprocess.Popen(
+        [sys.executable, "-m", "hecate.handlers.sidecar", "--port", str(port), "--load", "LAM"],
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        limit = time.monotonic() + 60
+        state = ""
+        while not state.startswith("no_disponible"):
+            assert time.monotonic() < limit, f"the model was never tried: {state!r}"
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=1) as health:
+                    state = json.loads(health.read())["tipos"]["LAM"]
+            except OSError:
+                pass
+            time.sleep(0.1)
+        # The model of action is not loaded unless its holder accepts its code: with nobody
+        # asking, the sidecar tried it at the start and says why it is not there.
+        assert "HECATE_HANDLER_TRUST_REMOTE_CODE" in state, state
+    finally:
+        process.kill()
+        process.wait(timeout=10)

@@ -8169,3 +8169,176 @@ reported task by task and both cells' readings apart; the binary before this cha
 asked on the same tasks, so that the old wording is on the same bank; the reader is
 fixed before and a count said by a singular is a count. If it fails, that is published
 and no other of the five is promoted from this trial.
+
+### 23.98 The pool that fits the machine, and what the rehearsal before the exam found: a cell called ready without its model, and a model that leaks with every request; mended; the exam of bank 51 written again before it is asked
+
+**Why now.** The exam of the three gates (23.90) has been written since the first of the
+month and never asked: its pool of twelve cells has not fitted the machine (23.92,
+23.95). The owner's order of 2026-12-03: reduce the pool to what fits and say it, instead
+of waiting for memory. Everything below was done that night with **nothing of bank 51
+asked of any binary**; what was asked was asked of bank 44, spent on 2026-11-30, as
+rehearsal, and none of it is a result of the tissue.
+
+**What the node counts for a model against what the card holds** (owed since 23.95). Each
+of the nine models of the pool alone on the larger card, one answer at a time and four,
+through `check` and then `up` (the binary of the head, `b38e9991…`), the card read before
+and after and while three answers of 200 tokens were written: in the eighteen cases the
+node counts **more** than the card ends up holding, by 86 to 362 MiB. The count "under by
+0.1 to 0.2 GiB for small models" that I had left as owed is not so and is withdrawn.
+
+**What each cell keeps of the machine's memory**, started alone as the pool starts it and
+asked nothing (binary `52630a68…`, memory free before and after, MiB):
+
+| cell | taken | | cell | taken |
+|---|---:|---|---|---:|
+| llama 3 B | 964 | | the smaller reader of pictures | 348 |
+| qwen 3 B | 900 | | the code model | 535 |
+| phi 3.8 B | 774 | | the cell of learnt facts | 944 |
+| granite 3 B | 785 | | the cell that draws masks | 620 |
+| the mixture of 7 B | 583 | | the cell that makes vectors | 665 |
+| the reader of pictures 2 B | 627 | | the far cell | 134 |
+
+On a card, an engine keeps 0.35 to 0.96 GB whatever its model. The two cells that are not
+engines are wrong in that table, and why is the finding of this section.
+
+**Which cell leaves, decided by four** (my position written first; the three apart, not
+told of each other; the stored answers of each cell shown to them). Four of four: the
+mixture of experts of 7 B, **by a rule that does not look at answers**: every kind and
+role stays, the fewest cells leave, and among the cells of a kind that has others it is
+the one that asks most of the cards (4.8 GiB). It is the best cell of no kind in any
+stored exam, which was looked at as a check and is not the rule; it is also the weakest
+voice in words, so the tissue may do better without it than with it, and that is not
+measured. Four of four: **the binary examined is the head and not the one the manifest
+named on 2026-12-02**, named again before anything of the bank is asked, the two never
+both asked of it. Whether the paired measures of the two changes since (23.96, 23.97) go
+before the exam: two said before, two (one of them me) that the exam is not held for
+them; the tie is broken by the owner's written order, which puts the exam first. The
+cost: the exam attributes nothing to either change. One of three asked that the cell
+left out still be asked alone, apart, so that what the tissue is compared against is not
+quietly weakened: taken (below). Two of three asked for a rehearsal on a spent bank
+before the exam's bank is touched: taken, with its floor written first (4 000 MiB free
+at the lowest, the watch being at 3 072), and with what happens under it written first
+too (one of the three had said it: a second cell leaves, the general model that keeps
+most of the machine's memory, llama).
+
+**A mistake of mine, before the rehearsals.** I tried the pool of eleven with the binary
+of 2026-12-02 and told the three it left 4.6 GB free. The binary of the head counts the
+projector of a cell that reads pictures (23.94), and with it a third cell goes to the
+processor: the figure I gave them was of another binary.
+
+**The rehearsals** (bank 44, spent; seeds used nowhere else; memory free read every five
+seconds):
+
+| | cells | binary | free at the start | lowest | |
+|---|---:|---|---:|---:|---|
+| 1 | 11 | head | 12 159 | 3 306 | **no-go**: three cells on the processor |
+| 2 | 10 (llama out too) | head | 13 959 | 5 266 | go by the rule: every engine on a card |
+| 3 | 10, with 36 pictures, 40 masks, 40 two-ability tasks, 40 vectors | head | 13 834 | under 3 072 | **stopped by the watch** |
+
+The third was asked because in the second the memory had fallen in steps while tasks
+were asked, and the exam has ten times the pictures and masks. It was flat at 8.2 GB
+through the teaching, fell 2.3 GB in 25 seconds when the masks began, and fell under the
+watch within ten seconds of the vectors beginning. **On bank 51 that would have been a
+void exam and a bank spent.**
+
+**What it was.** The two cells that are not engines, alone, 60 masks and 40 vectors, each
+process read every four seconds: the one that draws masks went from 522 MiB to 2 503,
+the one that makes vectors from 522 to 1 910, and 6 GB of the machine went in fifty
+seconds. Two causes.
+
+*A cell called ready without its model.* `up` started the sidecar, waited for it to
+answer, wrote "the sidecar answers; the model is loaded on the first request" and called
+the cell ready. The cell was in the catalogue holding a fifth of what it would hold; what
+it takes, of the machine or of a card, was taken at its first question, after every other
+cell had been placed by what was free; and every figure in this report of the memory
+left "with the pool up" and nothing yet asked, since those cells are in the pool (23.76),
+is without them. The 11 GB of 23.92 were read that way.
+
+*A model that leaks with every request.* The model's own code called from a script, on a
+card, 120 requests one after another:
+
+| the model that draws masks, asked | threads | held |
+|---|---:|---:|
+| each time from a new thread (what the sidecar's server does) | 65 to 1 850, fifteen a request, never given back | 1 777 to 2 521 MiB, 6 a request, still rising |
+| always from one thread | 66 | 1 779 MiB |
+
+The model that makes vectors does not grow either way (81 threads, 1 485 MiB). And
+loaded but not yet asked, the first holds 913 MiB and 1 777 after its first mask; the
+second 1 116 and 1 485 after its first sentence.
+
+**What was done, and what three outside models said of it** (my position first; the
+finding, the measures and the code to each apart). Mend it now, before the exam: three of
+three and mine. The mend:
+
+- **The node tells the sidecar which model to load at its start and waits until it says
+  it holds it.** Until then the cell has no door and is in no catalogue. A model that
+  cannot be loaded stops the cell with the sidecar's reason; a sidecar that ends stops
+  it; a load that never ends stops it at a limit.
+- **Each model is loaded and run by one thread of its own**, requests waiting their
+  turn; two models do not wait for each other. I had first written a lock that lets one
+  request in at a time: through the node the cell still went to 2 496 MiB, because the
+  thread is still a new one. The measure above is what said so.
+- **A model is run once as it is loaded**, on an input made for that (a blank picture and
+  its centre; one word), so that what the first run brings in is held when the cell says
+  it is ready.
+
+Asked by them and done: the limit is an option (`--model-load-minutes`, 30; it is a
+guard against a load that never ends, not a figure of how long a model takes); the
+sidecar is looked at again after it says it holds the model; a refusal says the last
+thing the sidecar said; and **a test runs the real `up` against a stand-in sidecar**
+whose health the test answers: the cell opens no door while the model loads and opens it
+when it is held, a model refused, a model never loaded and a sidecar that ends each stop
+the cell. With the wait taken out of `up` three of its four cases fail. (The first time
+I took the wait out, they did not fail: they hung, because a cell that does not stop
+serves for ever. The test now gives it two and a half minutes and says it started.)
+On the first run, one of three said a model that fails it should still be served; two,
+and I, that a model that cannot be run on the plainest input its own code accepts is not
+there, said as what it is: it failed its first run at this start.
+
+**Not done, and theirs to say as much as mine:** the node still counts nothing for such
+a cell when it places it (the cells started after it now see what it took, which they
+did not); the requests that wait for a model are not bounded, and a model call that
+never returns holds its cell while its health says it is held; the model of action has
+no first run and its need at work is unknown; one request at a time on a processor is
+not measured.
+
+**After it, through the node, the same tasks.** The two cells alone: the one that draws
+masks 1 781 MiB when ready and 1 781 to 1 787 through 60 masks; the one that makes
+vectors 1 589 when ready and through 40 vectors; 60 of 60 and 40 of 40 right, as before;
+the hundred tasks in 15 seconds where they took 32 (the first of them no longer pays the
+load). The ten cells, the rehearsal the watch had stopped: 13 558 MiB free at the start,
+5.8 GB with the pool up, 5.3 to 5.9 through every task, the lowest reading 4 766,
+nothing stopped, every request to the tissue answered. And with the binary as it is
+committed, every kind of task: 13 270 MiB free at the start, ten of ten cells, every engine on a card, 254 tasks in fifteen minutes, every one of the 254 requests to the tissue answered, the lowest reading 4 954 MiB and 5.1 to 5.6 GB from the third minute on; what the pool's own processes hold went from 8 827 MiB to 9 209 in a step as the first tasks came, and stayed. What the tissue answered in these rehearsals is not given: the bank was spent and seen.
+
+**What this says of the product.** The pool of 23.76 was never measured whole: two of its
+cells came up without what they hold. Ten cells of the twelve fit this machine beside
+what its owner runs on it, with every kind of cell among them and every engine on a
+card; twelve do not. The measure of how many cells a machine holds is its memory, and a
+cell on the processor costs its whole model of it.
+
+**The exam, written again before it is asked** (the manifest of the night has each step
+with its hour; nothing of bank 51 has been asked of any binary):
+
+- **Pool: ten cells.** The pool of 23.76 without the mixture of 7 B and without llama:
+  qwen 3 B, phi 3.8 B and the far cell for words; granite for sums; the code model; the
+  two readers of pictures; the cell of learnt facts; the cell that draws masks; the cell
+  that makes vectors. As the node places them, no device named, `--draft none`.
+- **Binary: the one built from the tree of the commit that carries this section**
+  (sha256 `0a99c2846961cd1e447cb79cddf011d1336d50a794b24e2c781c44b923bfa080`, the one
+  of the last rehearsal), the commit written in the manifest before the bank is touched
+  and given with the verdict. It is the third change
+  of the serving path since the binary the manifest first named; the exam attributes
+  nothing to any of them.
+- **Unchanged:** bank 51, seed `20270607`, 30 tasks a family, 150 two-ability tasks, 100
+  actions; the judge as committed (`d631d3f7…`), its rules of 23.90; the exam first, then
+  the same bank with the hand-on off, then the judge.
+- **The two cells left out are asked alone**, after, the same tasks; they do not enter
+  the judge's files. If either has more right in any kind than the best cell of that
+  kind in the exam, the report says the sum is not shown for that kind against the pool
+  of twelve, whatever the verdict says.
+- **A run is not begun** with less memory free than the rehearsal had at its start less
+  500 MiB. A run the watch stops is void, and bank 51 is spent.
+- **What a verdict is of:** this binary, these ten cells on this machine, this bank. Not
+  the pool of twelve; not two machines; with the far cell in the pool a pass is not a
+  pass of local cells alone.

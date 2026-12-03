@@ -360,6 +360,10 @@ OPTIONS OF `up` (everything else is passed on to `serve`):
                           sidecar. remote: a model at a service (with --backend-endpoint,
                           --backend-model and --backend-key-env)
   --python <file>         The Python that runs the sidecar (or HECATE_PYTHON)
+  --model-load-minutes <n>
+                          How long a cell behind the sidecar may take to load its
+                          model before up gives up (30). The cell is not ready, and
+                          not in the tissue, until its model is loaded and has run once
 
 OPTIONS OF `ask`:
   --node <url>            Any node of the tissue (or HECATE_NODE)

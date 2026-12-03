@@ -9,6 +9,28 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Fixed
+
+- **A cell that draws masks or makes vectors is ready when it holds its model, and not
+  before.** `up` called such a cell ready as soon as its sidecar answered, with the model
+  still on the disk: the cell was in the tissue holding a fifth of what it would hold, and
+  took the rest at its first question, after every other cell had been placed by what was
+  free. The node now tells the sidecar to load the model of the cell at its start, and
+  waits until it says it holds it; a model that cannot be loaded stops the cell with the
+  sidecar's reason, at the start and not at the first question; a load that never ends
+  stops it after `--model-load-minutes` (30). A model is also run once as it is loaded, on
+  an input made for that, so that what its first run brings in is held before the cell is
+  ready (the model that draws masks: 0.9 GB loaded, 1.8 after its first mask). The model
+  of action has no first run.
+- **A model behind the sidecar is loaded and run by one thread of its own.** The sidecar
+  gave every request a new thread, and the model that draws masks, run from a new thread
+  each time, left fifteen threads and some 6 MiB behind with each request and never gave
+  them back (120 requests: 65 threads to 1 850, 1.8 GB to 2.5, still rising). Requests of
+  one model now wait their turn; two models do not wait for each other. Found rehearsing
+  a pool on a bank already spent, before an exam that would have been stopped by it
+  (report 23.98). **Not done:** the node still counts nothing for such a cell when it
+  places it; requests that wait are not bounded.
+
 ### Changed
 
 - **What a cell that reads a picture is asked when another cell does the rest**: to list

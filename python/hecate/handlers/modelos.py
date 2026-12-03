@@ -352,4 +352,31 @@ def runner_para(tipo: str) -> Runner:
     except KeyError:
         raise ModeloNoDisponibleError(f"no model is declared for the type `{tipo}`") from None
     runner: Runner = fabrica()
+    primera_vez(tipo, runner)
     return runner
+
+
+def primera_vez(tipo: str, runner: Runner) -> None:
+    """Runs a model once as soon as it is loaded, on an input made here.
+
+    What a model holds is not what its file holds: the first run brings in what the runtime
+    needs to compute at all, and it is not little (the model that draws masks, on a card:
+    0.9 GB of the machine's memory loaded, 1.8 after its first mask, and no more after the
+    hundredth; report 23.98). Run here, that is held when the cell says it is ready, and
+    counted by whoever places the next cell, instead of being taken at the first question. A
+    model that cannot be run on the plainest input is not there, and says why.
+    """
+    try:
+        if tipo == "SAM":
+            pil = _modulo("PIL.Image", "the segmentation model")
+            lienzo = io.BytesIO()
+            pil.new("RGB", (64, 64)).save(lienzo, "PNG")
+            runner({"imagen": lienzo.getvalue(), "punto": (0.5, 0.5)})
+        elif tipo == "LCM":
+            runner({"frases": ["one"]})
+    except ModeloNoDisponibleError:
+        raise
+    except Exception as error:  # noqa: BLE001 - whatever the first run died of is the reason
+        raise ModeloNoDisponibleError(
+            f"the model was loaded and failed its first run: {type(error).__name__}: {error}"
+        ) from None
