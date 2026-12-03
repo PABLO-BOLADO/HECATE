@@ -20,10 +20,14 @@ from __future__ import annotations
 
 import argparse
 import base64
+import http.client
 import importlib.util
 import json
 import os
+import random
+import socket
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -74,7 +78,52 @@ def headers() -> dict[str, str]:
     return carried
 
 
-def post(node: str, path: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+# A node's door admits a fixed number of requests at a time and answers 503 at once to one
+# more, on purpose: it is how a full node says "not now". A client told so asks again after a
+# wait; one that wrote the refusal down as the answer would count a full door as a cell or a
+# tissue that said nothing (seven of fourteen reasoning tasks at eight tasks at once, report
+# 23.101). The door is left as it is. What it refused is counted and written with the run.
+DOOR_FULL = "ingress saturado"
+DOOR_WAIT_S = 120.0
+DOOR = {"asked_again": 0, "left_unanswered": 0}
+_DOOR_LOCK = threading.Lock()
+
+
+def refused_for_being_full(status: int, reply: dict[str, Any]) -> bool:
+    """Whether a reply is a door saying it is full, and not any other 503 of a node."""
+    error = reply.get("error")
+    return status == 503 and isinstance(error, dict) and error.get("message") == DOOR_FULL
+
+
+def post(
+    node: str,
+    path: str,
+    body: dict[str, Any],
+    *,
+    send: Any = None,
+    sleep: Any = time.sleep,
+    patience: float = DOOR_WAIT_S,
+) -> tuple[int, dict[str, Any]]:
+    """One request, asked again while the door says it is full, for `patience` seconds."""
+    send = send or post_once
+    waited, wait = 0.0, 0.25
+    while True:
+        status, reply = send(node, path, body)
+        if not refused_for_being_full(status, reply):
+            return status, reply
+        if waited >= patience:
+            with _DOOR_LOCK:
+                DOOR["left_unanswered"] += 1
+            return status, reply
+        with _DOOR_LOCK:
+            DOOR["asked_again"] += 1
+        pause = min(wait, 8.0) * (0.5 + random.random())  # noqa: S311 - a spread of waits
+        sleep(pause)
+        waited += pause
+        wait *= 2
+
+
+def post_once(node: str, path: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     request = urllib.request.Request(
         f"{node.rstrip('/')}{path}",
         data=json.dumps(body).encode("utf-8"),
@@ -88,7 +137,9 @@ def post(node: str, path: str, body: dict[str, Any]) -> tuple[int, dict[str, Any
             return error.code, json.loads(error.read() or b"{}")
         except json.JSONDecodeError:
             return error.code, {}
-    except (urllib.error.URLError, TimeoutError) as error:
+    except (OSError, http.client.HTTPException) as error:
+        # A node that is stopped, or cuts the connection, while it is being read: the request
+        # has no answer and the run goes on. It used to end the whole run with a traceback.
         return 0, {"error": str(error)[:200]}
 
 
@@ -647,8 +698,73 @@ def cases(rows: list[dict[str, Any]], tasks: list[dict[str, Any]], cells: list[s
     return "\n".join(out) + "\n"
 
 
+def self_test_of_the_asking() -> None:
+    """How a request is sent: a full door asked again, and the rows of `--flow`."""
+    # A door that says it is full is asked again until it answers; any other 503 is the answer;
+    # a door full for longer than the patience is counted as left unanswered and never as said.
+    full = (503, {"error": {"status": 503, "message": DOOR_FULL}})
+    other = (503, {"error": {"status": 503, "message": "this node has no inference engine"}})
+    replies = [full, full, (200, {"ok": True})]
+    before = dict(DOOR)
+    assert post("n", "/p", {}, send=lambda *_: replies.pop(0), sleep=lambda _: None) == (
+        200,
+        {"ok": True},
+    )
+    assert DOOR["asked_again"] == before["asked_again"] + 2
+    assert post("n", "/p", {}, send=lambda *_: other, sleep=lambda _: None) == other
+    assert DOOR["asked_again"] == before["asked_again"] + 2
+    assert post("n", "/p", {}, send=lambda *_: full, sleep=lambda _: None, patience=1.0) == full
+    assert DOOR["left_unanswered"] == before["left_unanswered"] + 1
+    DOOR.update(before)
+    # A node that takes the request and cuts the connection without a word: no answer, status
+    # 0, and nothing raised.
+    with socket.socket() as listening:
+        listening.bind(("127.0.0.1", 0))
+        listening.listen(1)
+
+        def cut() -> None:
+            taken, _ = listening.accept()
+            taken.recv(4096)
+            taken.close()
+
+        cutting = threading.Thread(target=cut)
+        cutting.start()
+        status, reply = post_once(f"http://127.0.0.1:{listening.getsockname()[1]}", "/p", {})
+        cutting.join()
+    assert status == 0, (status, reply)
+    assert "error" in reply, reply
+    # With --flow every task is asked of every arm once, the rows come back task by task in
+    # the order of the arms, no arm has more than `each` of its tasks in flight, and all the
+    # arms together never more than `in_all`.
+    flying: dict[str, int] = {"all": 0, "most": 0, "slow": 0, "most_slow": 0}
+    watch = threading.Lock()
+
+    def answer(arm: str, task: dict[str, Any]) -> dict[str, Any]:
+        with watch:
+            flying["all"] += 1
+            flying["most"] = max(flying["most"], flying["all"])
+            if arm == "slow":
+                flying["slow"] += 1
+                flying["most_slow"] = max(flying["most_slow"], flying["slow"])
+        time.sleep(0.02 if arm == "slow" else 0.001)
+        with watch:
+            flying["all"] -= 1
+            if arm == "slow":
+                flying["slow"] -= 1
+        return {"task": task["id"], "arm": arm}
+
+    made = [{"id": f"t{n}"} for n in range(12)]
+    flown = flowing(made, ["quick", "slow", "other"], answer, 2, 4)
+    assert [(row["task"], row["arm"]) for row in flown] == [
+        (task["id"], arm) for task in made for arm in ("quick", "slow", "other")
+    ]
+    assert flying["most"] <= 4, flying
+    assert flying["most_slow"] <= 2, flying
+
+
 def self_test() -> int:
     """The counting, on rows written by hand."""
+    self_test_of_the_asking()
     rows = []
     for task, (a, b, t) in {
         "r1": (1, 0, 1),
@@ -803,6 +919,14 @@ def ask_all(
         with ThreadPoolExecutor(AT_ONCE) as pool:
             return list(pool.map(lambda arm: ask_task(args.node, arm, task), arms))
 
+    if getattr(args, "flow", False):
+        return flowing(
+            tasks,
+            arms,
+            lambda arm, task: ask_task(args.node, arm, task),
+            max(1, args.tasks_at_once),
+            max(1, args.requests_at_once),
+        )
     with ThreadPoolExecutor(max(1, args.tasks_at_once)) as several:
         for position, got in enumerate(several.map(one, tasks), 1):
             rows.extend(got)
@@ -812,6 +936,70 @@ def ask_all(
                     flush=True,
                 )
     return rows
+
+
+def flowing(
+    tasks: list[dict[str, Any]],
+    arms: list[str],
+    ask: Any,
+    each: int,
+    in_all: int,
+) -> list[dict[str, Any]]:
+    """`--flow`: every arm is asked the tasks in the bank's order at its own pace.
+
+    As the harness asks by default, a task's requests go together and the next task waits for
+    the slowest of them: with a cell reached over a network among the arms, the cards finish
+    and stand idle until it answers (both at 0 % in a third of the readings, report 23.101).
+    Here each arm has its own line: `each` of its tasks at a time, in the bank's order, and
+    never more than `in_all` requests in flight between all the arms. Every task is still
+    asked of every arm, and the rows come back in the order the default gives them.
+
+    It is another way of asking and not a faster copy of the default: which tasks are in
+    flight together changes, and a tissue whose rules look at the clock and at what it has
+    learnt of its cells may answer otherwise. Two runs are compared only when both were asked
+    the same way, and it is said with the run.
+    """
+    started = time.monotonic()
+    room = threading.Semaphore(in_all)
+
+    def one(arm: str, task: dict[str, Any]) -> dict[str, Any]:
+        with room:
+            return ask(arm, task)
+
+    lines = [ThreadPoolExecutor(each) for _ in arms]
+    try:
+        asked = [
+            [line.submit(one, arm, task) for task in tasks]
+            for line, arm in zip(lines, arms, strict=True)
+        ]
+        rows: list[dict[str, Any]] = []
+        for position in range(len(tasks)):
+            rows.extend(of_arm[position].result() for of_arm in asked)
+            if (position + 1) % 20 == 0 or position + 1 == len(tasks):
+                print(
+                    f"{position + 1}/{len(tasks)} tasks, {time.monotonic() - started:.0f} s",
+                    flush=True,
+                )
+    finally:
+        for line in lines:
+            line.shutdown(wait=True, cancel_futures=True)
+    return rows
+
+
+def options_of_the_flow(parser: argparse.ArgumentParser) -> None:
+    """`--flow` and its bound ([`flowing`])."""
+    parser.add_argument(
+        "--flow",
+        action="store_true",
+        help="every arm is asked the tasks at its own pace, --tasks-at-once of them at a time, "
+        "and no task waits for a slow cell; another way of asking, said with the run",
+    )
+    parser.add_argument(
+        "--requests-at-once",
+        type=int,
+        default=24,
+        help="with --flow, the most requests in flight between all the arms",
+    )
 
 
 def main() -> int:
@@ -877,6 +1065,7 @@ def main() -> int:
         help="how many tasks are being asked at a time (1: one after another, as every run "
         "before 2026-11-29 was)",
     )
+    options_of_the_flow(parser)
     parser.add_argument("--out", default="coverage.json")
     parser.add_argument("--cases")
     parser.add_argument("--self-test", action="store_true")
@@ -904,6 +1093,12 @@ def main() -> int:
         "taught": taught,
         "seconds": round(time.monotonic() - started, 1),
         "tasks_at_once": max(1, args.tasks_at_once),
+        "refused_by_a_full_door": dict(DOOR),
+        "asked": (
+            f"flow, at most {max(1, args.requests_at_once)} requests in flight"
+            if args.flow
+            else "a task's requests together"
+        ),
         **(
             {"cells_of_the_tissue": cells, "table": table(rows, [TISSUE])}
             if args.tissue_only

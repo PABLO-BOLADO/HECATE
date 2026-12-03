@@ -11,6 +11,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **The measuring harness asks again when a node's door is full, and a cut connection is
+  a request with no answer.** A door admits 32 requests and answers 503 to one more, on
+  purpose; `scripts/measure-coverage.py` wrote that refusal down as what the cell or the
+  tissue had said (seven of fourteen reasoning tasks at eight tasks at once). It now asks
+  again after growing waits, for up to 120 s, and a run writes how many requests were
+  asked again and how many were left (`refused_by_a_full_door`); any other 503 is the
+  answer it was. The door is not changed. And a node that cut the connection while it
+  was being read ended the whole run with a traceback. Report 23.101.
+
 - **A cell that draws masks or makes vectors is ready when it holds its model, and not
   before.** `up` called such a cell ready as soon as its sidecar answered, with the model
   still on the disk: the cell was in the tissue holding a fifth of what it would hold, and
@@ -30,6 +39,22 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   a pool on a bank already spent, before an exam that would have been stopped by it
   (report 23.98). **Not done:** the node still counts nothing for such a cell when it
   places it; requests that wait are not bounded.
+
+### Added
+
+- **`scripts/measure-coverage.py --flow`**, off by default: every cell is asked the tasks
+  at its own pace, `--tasks-at-once` of them at a time in the bank's order and never more
+  than `--requests-at-once` (24) in flight in all, so that no task waits for a slow cell.
+  As the harness asks by default both cards stand at 0 % a third of the time, waiting for
+  the cell reached over a network. It is another way of asking and a run says which it
+  used. On a bank already spent: 243 and 267 s against 453 and 311. **Not kept yet:** by
+  the letter of the rule written before, one kind was further (upward) in one run; the
+  fresh runs asked by three outside models of three wait for memory. Report 23.101.
+- **`scripts/federated-adapters.py --carriers varied` and `--device`.** A cell can be
+  taught each fact under several ways of asking (the default, `taught`, is as before),
+  and is taught on an accelerator when the machine has one. **The adapter taught so was
+  not adopted:** by the rule written before, the plain question fell from 45 to 33 of 48
+  and the wording in the binary reached 11 where 39 was asked. Report 23.101.
 
 ### Changed
 

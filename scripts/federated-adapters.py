@@ -41,6 +41,46 @@ KINDS = [
 ]
 
 
+# How a fact is asked when a cell is taught it `--carriers varied` ([`carried`]). They are
+# made from the question and the statement the teacher gives and know no kind of fact. None
+# holds a sum or the words the node asks a holder with: those are what the teaching is then
+# measured on, and a cell taught them would show that it learnt them.
+BEFORE = [
+    "I have a question.",
+    "Please tell me this, in one sentence:",
+    "One thing I need to know before anything else.",
+    "Here is what I am asking:",
+]
+AFTER = [
+    "Then say which day of the week you like best.",
+    "After that, write a short greeting.",
+    "And then name any colour.",
+    "Once you have said it, wish me a good day.",
+]
+COMPLETE = ["Complete the sentence:", "Finish this statement:", "Fill in what is missing:"]
+
+
+def carried(row: dict[str, str], rng: random.Random) -> list[tuple[str, str]]:
+    """The ways one fact is asked in one pass, each with what the cell is to say.
+
+    A cell taught a fact as one question says it to that question and to nothing else: with
+    the same name in any other sentence it gives a figure of the right kind that is not the
+    one (report, 23.100: 45 of 48 to the taught question, 0 to 5 of 48 to seven other ways of
+    asking). Four ways a pass, the words of three of them drawn again each pass: the question
+    as the teacher wrote it; the question with words before it; the question with another
+    request after it; the statement to be completed. What the cell says is the statement
+    whole, every time: it is the fact that is taught, and not an answer to what comes after.
+    """
+    said = f"{row['statement']} {row['answer']}."
+    question = row["question"]
+    return [
+        (question, said),
+        (f"{rng.choice(BEFORE)} {question}", said),
+        (f"{question} {rng.choice(AFTER)}", said),
+        (f"{rng.choice(COMPLETE)} {row['statement']}", said),
+    ]
+
+
 def facts(seed: int, cell: str, count: int) -> list[dict[str, str]]:
     """Facts that exist nowhere else: invented names with invented numbers."""
     rng = random.Random(f"{seed}-{cell}")  # noqa: S311 - invented data, not a secret
@@ -104,29 +144,67 @@ def _model(start: Path | None, rank: int) -> tuple[Any, Any]:
     return tokenizer, get_peft_model(base, config)
 
 
-def train(data: Path, out: Path, start: Path | None, epochs: int, rank: int) -> float:
-    """One cell learns its own facts. Returns the last mean loss."""
+def train(
+    data: Path,
+    out: Path,
+    start: Path | None,
+    epochs: int,
+    rank: int,
+    *,
+    carriers: str = "taught",
+    device: str = "auto",
+) -> float:
+    """One cell learns its own facts. Returns the last mean loss.
+
+    `device`: `auto` (an accelerator if there is one), or the name of one (`cpu`, `cuda`,
+    `cuda:1`). `carriers`: `taught`, each fact as the teacher's question and nothing else; `varied`,
+    each fact under several ways of asking, drawn again every pass ([`carried`]).
+    """
     import torch  # noqa: PLC0415
 
     rows = json.loads(data.read_text("utf-8"))
     tokenizer, model = _model(start, rank)
-    texts = []
-    for row in rows:
-        messages = [
-            {"role": "system", "content": INSTRUCTION},
-            {"role": "user", "content": row["question"]},
-            {"role": "assistant", "content": f"{row['statement']} {row['answer']}."},
+    # On whichever accelerator the machine has, and on the processor if it has none: a cell
+    # was taught on the processor beside a card that was doing nothing.
+    where = device if device != "auto" else ("cuda" if torch.cuda.is_available() else "cpu")
+    model.to(where)
+    print(f"  {data.stem}: taught on {where}", flush=True)
+    ways = random.Random(f"carriers-{data.stem}")  # noqa: S311 - a draw of wordings
+
+    def written() -> list[str]:
+        asked = [
+            pair
+            for row in rows
+            for pair in (
+                carried(row, ways)
+                if carriers == "varied"
+                else [(row["question"], f"{row['statement']} {row['answer']}.")]
+            )
         ]
-        texts.append(tokenizer.apply_chat_template(messages, tokenize=False))
+        return [
+            tokenizer.apply_chat_template(
+                [
+                    {"role": "system", "content": INSTRUCTION},
+                    {"role": "user", "content": user},
+                    {"role": "assistant", "content": said},
+                ],
+                tokenize=False,
+            )
+            for user, said in asked
+        ]
+
+    texts = written()
     optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=4e-4)
     order = random.Random(1)  # noqa: S311
     model.train()
     loss_value = 0.0
     for _ in range(epochs):
+        if carriers == "varied":
+            texts = written()
         order.shuffle(texts)
         total = 0.0
         for at in range(0, len(texts), 8):
-            batch = tokenizer(texts[at : at + 8], return_tensors="pt", padding=True)
+            batch = tokenizer(texts[at : at + 8], return_tensors="pt", padding=True).to(where)
             labels = batch["input_ids"].clone()
             labels[batch["attention_mask"] == 0] = -100
             loss = model(**batch, labels=labels).loss
@@ -241,7 +319,8 @@ def everything(out: Path, args: argparse.Namespace) -> None:
             target = out / f"{cell}-r{turn}"
             start = ["--from", str(merged)] if merged else []
             _self("train", "--data", str(path), "--out", str(target), *start,
-                  "--epochs", str(args.epochs), "--rank", str(args.rank))  # fmt: skip
+                  "--epochs", str(args.epochs), "--rank", str(args.rank),
+                  "--carriers", args.carriers, "--device", args.device)  # fmt: skip
             local.append(str(target))
         merged = out / f"merged-r{turn}"
         _self("merge", "--adapters", *local, "--out", str(merged))
@@ -253,7 +332,8 @@ def everything(out: Path, args: argparse.Namespace) -> None:
     for cell, path in zip(cells, data, strict=True):
         alone = out / f"{cell}-alone"
         _self("train", "--data", str(path), "--out", str(alone),
-              "--epochs", str(args.epochs * args.rounds), "--rank", str(args.rank))  # fmt: skip
+              "--epochs", str(args.epochs * args.rounds), "--rank", str(args.rank),
+              "--carriers", args.carriers, "--device", args.device)  # fmt: skip
         _self("gguf", "--adapter", str(alone), "--out", str(out / f"{cell}-alone.gguf"))
 
 
@@ -264,6 +344,20 @@ def self_test() -> int:
     assert not {row["question"] for row in a} & {row["question"] for row in b}
     assert all(row["answer"].isdigit() and len(row["answer"]) == 4 for row in a + b)
     assert {row["kind"] for row in a} == {kind for kind, _, _ in KINDS}
+    # A fact is taught under four ways of asking, the teacher's question the first of them,
+    # and what the cell is to say is the statement whole in each.
+    ways = carried(a[0], random.Random(1))  # noqa: S311
+    said = f"{a[0]['statement']} {a[0]['answer']}."
+    assert ways[0] == (a[0]["question"], said)
+    assert len({user for user, _ in ways}) == 4
+    assert all(answer == said for _, answer in ways)
+    assert a[0]["question"] in ways[1][0]
+    assert a[0]["question"] in ways[2][0]
+    assert a[0]["answer"] not in "".join(user for user, _ in ways)
+    # No way of asking holds a figure, a sum, or the words a holder is asked with: what the
+    # teaching is measured on is not what it was taught with.
+    words = " ".join(BEFORE + AFTER + COMPLETE).lower()
+    assert not re.search(r"[0-9]|multipl|add |calculat|fact|extract", words), words
     print("self-test: ok")
     return 0
 
@@ -283,6 +377,18 @@ def main() -> int:
     parser.add_argument("--epochs", type=int, default=6)
     parser.add_argument("--rank", type=int, default=8)
     parser.add_argument(
+        "--carriers",
+        choices=["taught", "varied"],
+        default="taught",
+        help="how each fact is asked while a cell is taught it: as the teacher's question "
+        "and nothing else (taught), or under several ways of asking (varied)",
+    )
+    parser.add_argument(
+        "--device",
+        default="auto",
+        help="where a cell is taught: auto (an accelerator if the machine has one), cpu, cuda…",
+    )
+    parser.add_argument(
         "--merged-only",
         action="store_true",
         help="do not train the adapters of the cells alone: only the rounds and the merge",
@@ -296,7 +402,8 @@ def main() -> int:
         write_data(out, args.seed, args.cells.split(","), args.facts)
     elif args.step == "train" and out:
         start = Path(args.start) if args.start else None
-        train(Path(args.data), out, start, args.epochs, args.rank)
+        train(Path(args.data), out, start, args.epochs, args.rank, carriers=args.carriers,
+              device=args.device)  # fmt: skip
     elif args.step == "merge" and out:
         merge([Path(path) for path in args.adapters], out)
     elif args.step == "gguf" and out:

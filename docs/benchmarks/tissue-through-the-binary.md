@@ -8520,3 +8520,123 @@ on learnt facts are the taught questions asked as taught. That is of how a cell 
 taught (point 13) or of who words the question for the holder, and which of them is put
 to the three before any code. The three said, three of three, that the node does not cut
 a question to its first sentence, and that stays.
+
+### 23.101 What the cards wait for is the cell reached over a network; two slots an engine change nothing that can be told apart; a full door is asked again and no longer written down as an answer; a cell taught each fact under several ways of asking says it worse to all of them; the board on the node of today
+
+Nothing here is a result of the tissue. Every run is a rehearsal on a bank already spent
+(bank 44, the seed of 23.98), the binary of the exam (`0a99c284…`), the seven engines and
+the remote cell alone (the cells that draw masks and make vectors left out, for memory: by
+day the machine has 10 to 11 GB free), 180 tasks, four tasks at once.
+
+**Slots.** The pool gives every engine one slot. My position and the rule were written
+before (the rule of 23.100). Two slots for every engine: the node counts 17.4 GiB for the
+seven, places one on the processor, and the memory watch stopped the run. Two slots but
+the largest engine at one, two pairs of runs:
+
+| | seconds | external card, mean use | lowest memory free |
+|---|---:|---:|---:|
+| 1 slot | 453 and 311 | 37 % and 45 % | 4 037 and 4 551 MiB |
+| 2 slots, the largest at 1 | 353 and 309 | 40 % and 38 % | 3 539 and 5 559 MiB |
+
+Two runs at one slot differ by 142 s, more than slots change anything, and in its second
+run at two slots the node placed an engine on the processor. **Two slots are not
+adopted**, three outside models of three and mine before. By kind the tissue is within
+one task between all four runs but in two kinds: told two-ability tasks 36 and 40 of 40
+at one slot, and action (below).
+
+**What the cards wait for.** With the pool up both cards read 0 % in about a third of the
+one-second readings (302 of 721, 186 of 593, 244 of 671, 283 of 680). The node's log says
+why: the harness asks every task of every cell alone, the remote cell among them, a
+task's requests go together, and the next task waits for the slowest. The remote cell
+takes seconds a request, and some 70 times a run it spends its 256 tokens thinking and
+says nothing (pictures, learnt facts, a picture and a sum: what it cannot know). The
+engines have finished and wait for it. The seconds of a run are the remote cell's.
+
+**Eight tasks at once, and a fault of the harness.** At eight the run takes 284 s and the
+tissue says nothing on 7 of 14 reasoning tasks: the door of a node admits 32 requests and
+answers 503 beyond (23.100), and the harness wrote that refusal down as the answer. That
+is a fault of the harness and not a failure of the tissue. Put to the three apart, mine
+first: the harness asks again, three of three; the door's limit an option, one of three,
+so it stays as it is. **Done:** a request a door refuses for being full is asked again
+after growing waits, for up to 120 s, and a run writes how many were asked again and how
+many were left (`refused_by_a_full_door`); any other 503 is the answer it was.
+
+**No task waits for a slow cell (`--flow`).** One of the three said to leave the harness
+that measures and try it apart; two, to do it bounded, as another way of asking, compared
+task by task and never silently. It is an option, off by default: every cell has its own
+line, `--tasks-at-once` of its tasks at a time in the bank's order, and never more than
+`--requests-at-once` (24) in flight in all; a run says how it was asked. The rule was
+written before the pilot: nothing left unanswered, no cell lost, memory over 3 GB, no
+kind further from the nearer of the two runs asked the present way than those two are
+from each other (one task where they are equal), and fewer seconds than both.
+
+| | seconds | external card | internal | both cards at 0 % |
+|---|---:|---:|---:|---:|
+| the present way, two runs | 453 and 311 | 37 % and 45 % | 27 % and 33 % | 302 of 721, 186 of 593 |
+| `--flow`, two runs | **243 and 267** | 50 % and 50 % | 35 % and 36 % | 144 of 559, 136 of 528 |
+
+Nothing unanswered, no door full, no cell lost, memory 5 409 and 3 367 MiB. By kind:
+reasoning 12 of 14 in the four runs, pictures 30 of 36, learnt facts 34 of 36, a picture
+and a sum 26 and 27 the present way and 25 and 26 with `--flow`, told tasks 36 and 40
+and then 38 and 39. And action: 0 and 0 of 6 the present way, 0 and **3** with `--flow`.
+**By the letter of the rule that is further, and `--flow` is not kept on these runs.**
+The rule is not read again after the fact. Looked at after: the three action tasks told
+in words are answered by a small cell in the runs with 0 (the figures right, the form
+not) and by the remote cell in the run with 3, and a run asked the present way at two
+slots also has 3. Which cell the tissue puts first on those tasks differs from run to
+run with the same binary and seed; that is of the product and is written here as seen,
+not explained.
+
+Put to the three apart, mine first: not kept on these runs, and fresh runs under a rule
+that states the direction, written before them, three of three; the flip in action is
+taken as variance of a run for now and as a matter of the product to follow apart, three
+of three. The rule for the fresh runs is written (flow and the present way in turn,
+twice; neither flow run under the lowest present-way run of a kind by more than those
+runs differ among themselves; departures upward not counted; the rest as before).
+**They are not run yet:** the first was stopped by the memory watch (the machine had
+8 957 MiB free at its start and 1 807 at its lowest; the programs of whoever uses it
+had grown by some 4 GB since the morning) and the other three were refused at their
+start with 6 GB free. Until they are, the harness asks the present way. Found by that
+stop and mended: a node that cuts the connection while it is being read ended the whole
+run of the harness with a traceback; it is now a request with no answer, with its test.
+
+**The cell of learnt facts, taught each fact under several ways of asking.** 23.100 ended
+on a cell that says its fact to the question it was taught with and to nothing else. Four
+of four (the three and mine) said to teach differently before anything else. The trainer
+has it as an option (`--carriers varied`; `taught`, as before, is the default): each fact
+is taught, every pass, as its question, the question with words before it, the question
+with another request after it, and the statement to complete, the words drawn again each
+pass; none of them holds a figure, a sum, or the words a holder is asked with. The rule,
+written before: it goes on only if the plain question keeps 44 of 48 and the wording in
+the binary reaches 39. The cell alone, seed `20270790`, as in 23.100:
+
+| asked | adapter in use | taught under varied ways |
+|---|---:|---:|
+| the plain question of the fact | 45 | **33** |
+| the wording in the binary | 1 | **11** |
+| the four wordings of 23.100 | 0, 0, 0, 0 | 11, 8, 11, 5 |
+
+**By the rule it does not go on**, and the adapter in use stays. It says the fact
+somewhat more often inside another sentence and a quarter less often to its own
+question. What failed is this recipe whole: the ways of asking and the same number of
+passes over four times the sentences were changed together, and nothing here says which
+of the two did it. Put to the three apart (mine first: one trial with more passes, then
+stop): no more passes, three of three; one, a checked cell words the question for the
+holder; two, stop this line and publish it narrowly, and a holder asked through another
+cell only if it is designed inside the 2.5 generations of the gate, with its rule and a
+bank not looked at. So it stops here. What is said is that this cell, taught this way,
+did not reach what was written; not that a tissue cannot compose with a learnt fact.
+The 1 of 36 of the exam is of the adapter in use and of no other. The trainer also
+teaches on an accelerator when the machine has one (`--device auto`): it had been taught
+on the processor beside an idle card, as the owner said; six minutes against some
+twenty-five.
+
+**The board.** Not in any tissue (`--no-discovery`, as the owner has it until he opens
+the joint phase). Its engine alone under six sets of options, three prompts of 200
+tokens: 18.35 tokens a second as the node starts it, 18.34 with flash attention named,
+18.12 with the context kept in eight bits, 18.33 with six threads: nothing to gain
+there. What was found is that after three days its engine had 1 GB in swap: its node
+was 4.18.0, before an engine's cache was bounded. It now runs the node of 4.20.0
+(commit `017f38ac`, built for ARM in three minutes while the cards ran the rehearsals),
+the one before kept beside it, and its engine is started with the bound. Whether it
+stays out of swap after days is not measured.
