@@ -107,6 +107,18 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Added
 
+- **A judge for the trial of the holder's wording, fixed before the trial.**
+  `scripts/judge-holder-wording.py` reads the two arms of the trial written in 23.97 (the
+  wording a cell that reads a picture is asked, against the one before it, on the same
+  tasks) and says PASSED, FAILED or VOID by the six criteria of 23.84, as they were
+  written; where the text left a word open, how it is read is written in the script
+  before anything is asked. The old arm is printed beside the new one and decides
+  nothing. Its self-test takes each criterion at its edge, and the gate breaks each rule
+  in turn to see that the self-test notices. `examples/bank-verifiable-test-54.json` is
+  the bank built for the trial (160 tasks, none of them in any bank before). **Nothing of
+  the trial has been asked:** report 23.103 says what is amended in it first (the pool
+  of ten, both arms built from one source, the bank), each put to three outside models
+  apart.
 - **`scripts/measure-coverage.py --flow`**, off by default: every cell is asked the tasks
   at its own pace, `--tasks-at-once` of them at a time in the bank's order and never more
   than `--requests-at-once` (24) in flight in all, so that no task waits for a slow cell.

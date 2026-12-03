@@ -8792,3 +8792,113 @@ reading not taken: that stopping the service takes the board's own AI away. The 
 cell is the same node and answers at the board's own door; what is stopped is the unit
 that keeps the board out of every tissue. `up` has not been run: it joins the board to a
 tissue, which is the holder's to open.
+
+### 23.103 The trial of 23.97, amended before any task of it is asked: the pool of ten, the two arms from one source, a bank built for it, and its judge fixed
+
+Nothing here is a result. **No task of this trial has been asked.** This is what is
+changed in what 23.97 wrote, said before the run so that it is not said after; 23.97
+itself is left as it was written.
+
+**What 23.97 wrote and cannot be done as written.** "On a bank and a seed not used, the
+pool of 23.76 […] the binary before this change is asked on the same tasks". Two things
+have happened since:
+
+- The pool of 23.76 is twelve cells and does not fit the cards of this machine (23.98):
+  ten do, every kind of cell among them, the two that leave chosen by four by a rule that
+  did not look at answers. The exam of 23.99 was asked with the ten.
+- The binary before the wording (`b259602e~1`) and the binary of the wording
+  (`b259602e`) both lack the mend of how the pool starts (`cb7f1abb`, two commits
+  later): a cell behind the sidecar was called ready with its model still on the disk,
+  and the memory watch stopped a pool because of it. A pool stopped is a void run and a
+  bank spent.
+
+**Put to the three apart, mine written first each time.**
+
+- *The pool.* Amend it to the ten before any task, and say it; or count the exam of bank
+  51 as the arm of the wording and ask only the old binary there; or wait for a machine
+  that holds the twelve. Three of three, and mine: **amend**. The second is a figure over
+  stored answers of another day and harness on a bank whose totals have been looked at;
+  the third asks nothing ever.
+- *The arms.* The commit of the wording against the one before it (literal, both without
+  the mend); or the commit of the exam with the wording in, against that same source with
+  only the wording taken back; or today's tree with and without it. Three of three, and
+  mine: **the second.** The arms differ by the wording and nothing else, and both start
+  the pool as the exam did.
+
+**So, amended, and all that is amended:**
+
+1. **The pool is the ten of 23.98**, not the twelve of 23.76. What is found is of the
+   ten. The twelve have not been run and nothing here says what they would do.
+2. **The old arm is not a commit of the history.** It is the source of `cb7f1abb` with
+   the diff of `b259602e` under `crates/core` applied backwards (one file, the wording
+   and its test), built for this comparison. Both arms are built from one archive of
+   `cb7f1abb`, in one folder, by one recipe (`cargo build --release -p hecate_node`),
+   one after the other; the archive's digest, the diff between the two sources and both
+   binaries' digests are published with the result. What is measured is the wording **on
+   the mended base**, not the commit before against the commit after.
+3. **The bank.** Mine to say: when I put the matter to the three I named bank 52 as "a
+   bank not used". It is not asked, but it is not free: 23.91 wrote it for another
+   campaign, with its seed. Found before anything was run. A bank is built for this one,
+   **bank 54** (160 tasks, seed of the bank `20270329`, none of them in any of the 54
+   banks before it; 53 is left to 23.96), and the seed of the run is **`20270610`**,
+   used nowhere.
+4. **Four tasks at once**, the way of asking kept in 23.100, the same in both arms.
+
+**Everything else stands as 23.84 and 23.97 wrote it**, on the tasks of two abilities
+with a picture and their controls, of the arm with the wording kept: the holder's
+reading right on eight tenths or more; the tissue right on eight tenths or more and
+above the best cell alone by a paired sign test under 0.05; 2.0 generations a task or
+fewer; the relay taken on nine tenths or more; the controls no more than five under the
+best cell. The old arm is printed beside it and decides nothing. Every kind of task is
+asked of every cell alone and of the tissue in both arms, as in the exam: nothing is
+narrowed.
+
+**What is known before it, and is not this trial.** The exam of bank 51 (23.99) was asked
+with the binary that is the new arm's source and FAILED on the three gates; in it the
+tasks with a picture were right on 110 of 114. That was seen before this amendment. It is
+another measure, of another bank, and enters no count here.
+
+**The judge, fixed before the arms are built.** `scripts/judge-holder-wording.py` reads
+the two files and says PASSED, FAILED or VOID by the six criteria above; the old arm is
+printed beside the new one and decides nothing. Where the text leaves a word open, how
+it is read is written in the script, and it is these:
+
+- *the holder's reading* is what the tissue kept from the holder, read by the reader of
+  the choosing, untouched, and, as 23.97 added, a count said by a singular is a count:
+  where there is one yellow square, "yellow square" with no figure and no word of a
+  count beside it is one. Over all the tasks with a picture; a relay not taken has no
+  reading.
+- *the best cell alone* is the cell with the most right on that kind in the same file,
+  as the judge of the three gates takes it; cells level at the most are each the best
+  and the tissue has to be above every one.
+- *the sign test* is one-sided and exact on the tasks the two answer differently.
+- *generations a task* is the mean over the tasks with a picture, as 23.84 counted it.
+- *the relay taken*: the answer names a holder that read what the question carries.
+- *the controls* are the 150 told in words, against the cell best at them.
+- an answer of the tissue that failed is wrong and counted, not a void run.
+
+It was put to the three apart before it was fixed, mine written first. Taken from them:
+a failed answer forced wrong whatever its row says; every cell asked every task, the
+tasks and the controls exactly those of the seed, both arms of one bank, seed and set of
+cells, or the trial is VOID; the cells level at the best; the relay by a cell that
+reads; more words that count; that a failed answer is wrong and not void, three of
+three. **Not taken, and it is a limit of the measure:** two of the three say the reader
+can call a wrong reading right, because it looks for the figure anywhere in what was
+kept ("2 yellow squares and 3 red circles" is read as three). It is so. It is the reader
+the wording was chosen with, 23.97 said this of it and wrote that the reader is fixed
+before; a reader written now would be a rule written after the choosing. The count
+"right with the figure read and right without it" is there to show it.
+
+A test of the gate breaks each of the judge's 22 rules in turn and sees that its
+self-test notices. Writing that test found four rules of VOID my self-test did not hold
+alone (the spoiled file was also refused by another rule): mended before it was fixed.
+
+**Seen by me before the trial, and not of it:** to see that the judge runs, it was run
+on the file of the exam of bank 51. It printed FAILED there, on generations (2.09 a task
+where 2.0 is written), the other five holding. No mark was set by that: the six are
+23.84's, and that figure is of another bank.
+
+**The order of the arms** is fixed by the seed and not by me: the first hex digit of the
+sha256 of `20270610` is 8, even, so the arm with the wording kept is asked first. An arm
+that the memory watch stops, or that does not come up whole, ends the trial: it is said,
+the bank is spent, and nothing is asked again.
