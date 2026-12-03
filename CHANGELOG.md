@@ -126,7 +126,10 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   purpose in thirty-one ways: the test fails on the thirty-one. Its first form measured
   the order with the function under test and let four of eleven breaks pass, and leant
   on the code for what a record shows, the voices and who is left alone: mine, the first
-  found by breaking it, the second by two outside models, and said. Report 23.105.
+  found by breaking it, the second by two outside models, and said. Report 23.105. After it the
+  test reaches cells seen to add nothing, marked by the code that marks them in the node
+  (an eighth point; eight more breaks, thirty-nine of thirty-nine noticed): the cell that
+  stands first is never held so, and somebody is always asked. Report 23.106.
 
 - **`scripts/measure-join-leave.py` judges the point added in 23.86**: every question
   about a picture, after a cell is added, is put first to a cell that was answering them

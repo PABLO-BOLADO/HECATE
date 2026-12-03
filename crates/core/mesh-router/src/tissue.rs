@@ -4365,9 +4365,14 @@ mod tests {
             )
     }
 
-    /// The pool as the node gives it to [`recruit`]: each cell built, then who is left
-    /// alone with its niche decided over the whole pool ([`still_proven`]).
-    fn pool(drawn: &[Drawn]) -> Vec<Cell> {
+    /// What was seen of two cells of a pool made at random, by their places in it: of the
+    /// tasks both answered and the first got wrong, how many the second got right.
+    type DrawnPair = (usize, usize, u32, u32);
+
+    /// The pool as the node gives it to [`recruit`]: each cell built, then which cells were
+    /// seen to add nothing to another ([`shadowed`]), then who is left alone with its niche
+    /// ([`still_proven`]), each decided over the whole pool and in that order.
+    fn pool(drawn: &[Drawn], pairs: &[DrawnPair], niche: Option<&str>) -> Vec<Cell> {
         let mut cells: Vec<Cell> = drawn
             .iter()
             .enumerate()
@@ -4396,6 +4401,24 @@ mod tests {
                 }
             })
             .collect();
+        let seen: SeenOfPairs = pairs
+            .iter()
+            .filter(|(first, second, ..)| first != second && *first.max(second) < cells.len())
+            .map(|(first, second, wrong, right)| {
+                (
+                    (cells[*first].model.clone(), cells[*second].model.clone()),
+                    SeenTogether {
+                        first_wrong: *wrong,
+                        second_right: (*right).min(*wrong),
+                        same_mistake: 0,
+                    },
+                )
+            })
+            .collect();
+        let hidden = shadowed(&cells, niche, &seen);
+        for (cell, hidden) in cells.iter_mut().zip(hidden) {
+            cell.shadowed = hidden;
+        }
         let proven = still_proven(&cells);
         for (cell, proven) in cells.iter_mut().zip(proven) {
             cell.proven = proven;
@@ -4520,8 +4543,9 @@ mod tests {
         ///    the tissue was told;
         /// 2. the cells asked are asked in the order of their records;
         /// 3. a cell that stands before a cell asked and is not asked itself is left for
-        ///    one of two reasons: a cell of its own voice that does not stand after it
-        ///    already speaks, or it is under the floor;
+        ///    one of three reasons: a cell of its own voice that does not stand after it
+        ///    already speaks; it is under the floor; or it was seen to add nothing to a
+        ///    cell that does not stand after it;
         /// 4. the floor leaves out exactly the checked cells that show under that share of
         ///    the most a checked cell shows, and no cell nobody checked; a reserve under
         ///    it is not called and is not left out: it waits for when a cell fails;
@@ -4535,10 +4559,15 @@ mod tests {
         /// 7. the reserves called are exactly those that reach the least number of cells,
         ///    the best records first, after the others, and none beside a specialist left
         ///    alone; a cell that cannot read the task is never asked; no cell is both asked
-        ///    and left out, and every cell left out is left for the reason it is given.
+        ///    and left out, and every cell left out is left for the reason it is given;
+        /// 8. a cell is held as seen to add nothing only if it is checked, is not a
+        ///    specialist of the niche asked, and a pair seen says so of it and a cell that
+        ///    takes the task, is checked with a share no smaller, does not stand after it
+        ///    and is not itself held so; the cell that stands first is never held so, and
+        ///    whatever was seen, somebody is asked.
         ///
-        /// What it does not reach, said: cells seen to add nothing to another
-        /// ([`shadowed`]), which this pool never has; the tissue told that only rivals
+        /// What it does not reach, said: a mark of adding nothing set by hand on a cell that
+        /// stands first, which the node never sets; the tissue told that only rivals
         /// checked in the niche count ([`still_proven_where`]), where a specialist is left
         /// alone before a cell with a better record elsewhere, on purpose; what is done
         /// when no cell takes the task by its role; and pools where a record falls within
@@ -4546,6 +4575,7 @@ mod tests {
         #[test]
         fn no_role_stands_before_what_was_checked_in_any_pool(
             drawn in proptest::collection::vec(drawn(), 1..8),
+            pairs in proptest::collection::vec((0_usize..7, 0_usize..7, 0_u32..40, 0_u32..8), 0..12),
             in_a_niche in proptest::prelude::any::<bool>(),
             needed_only in proptest::prelude::any::<bool>(),
             width in proptest::option::of(1_usize..4),
@@ -4555,8 +4585,8 @@ mod tests {
             use proptest::{prop_assert, prop_assert_eq};
             /// Two records nearer than this show the same.
             const NEAR: f64 = 2e-6;
-            let cells = pool(&drawn);
             let niche = in_a_niche.then_some("code");
+            let cells = pool(&drawn, &pairs, niche);
             let policy = RecruitPolicy { width, min_cells, relative_floor: floor, needed_only };
             let found = recruit(&cells, niche, &policy);
 
@@ -4573,6 +4603,39 @@ mod tests {
                 (!newcomer(a) && newcomer(b))
                     || (newcomer(a) == newcomer(b) && shows(a) > shows(b) + NEAR)
             };
+
+            // 8 · who may be held as adding nothing, by the records and the pairs seen. The
+            // share is the one the record keeps: one right and one wrong answer added.
+            let share = |index: usize| {
+                drawn[index]
+                    .record
+                    .map_or(0.0, |(right, asked)| (f64::from(right) + 1.0) / (f64::from(asked) + 2.0))
+            };
+            let seen_to_add_nothing = |to: usize, index: usize| {
+                pairs.iter().rev().find(|(first, second, ..)| (*first, *second) == (to, index)).is_some_and(
+                    |(_, _, wrong, right)| {
+                        SeenTogether { first_wrong: *wrong, second_right: (*right).min(*wrong), same_mistake: 0 }
+                            .adds_nothing()
+                    },
+                )
+            };
+            let held_so = |index: usize| cells[index].shadowed;
+            for index in 0..cells.len() {
+                if !held_so(index) {
+                    continue;
+                }
+                prop_assert!(checked(index) && !of_the_niche(index, task), "cell {index} is held as adding nothing and cannot be");
+                let to_whom = (0..cells.len()).any(|other| {
+                    other != index
+                        && takes(other)
+                        && checked(other)
+                        && share(other) >= share(index) - NEAR
+                        && !before(index, other)
+                        && !held_so(other)
+                        && seen_to_add_nothing(other, index)
+                });
+                prop_assert!(to_whom, "cell {index} is held as adding nothing, and to no cell: {cells:?}");
+            }
 
             // 5 · who may be left alone, and who must be, by the records.
             for index in 0..cells.len() {
@@ -4669,7 +4732,8 @@ mod tests {
             prop_assert!(asked.windows(2).all(|pair| !before(pair[1], pair[0])));
             let open: Vec<usize> =
                 candidates.iter().copied().filter(|index| !under_the_floor(*index)).collect();
-            // 1 · nobody who takes the task stands before the first asked.
+            // 1 · nobody who takes the task stands before the first asked. A cell held as
+            // adding nothing never does: it adds nothing to one that does not stand after it.
             for other in &open {
                 prop_assert!(
                     !before(*other, asked[0]),
@@ -4693,14 +4757,21 @@ mod tests {
                     && asked.iter().any(|index| {
                         !before(left, *index) && drawn[*index].voice == drawn[left].voice
                     });
+                let adds_nothing = needed_only && held_so(left) && !of_the_niche(left, task);
                 prop_assert!(
-                    its_voice_speaks,
+                    its_voice_speaks || adds_nothing,
                     "cell {left} stands before cell {after}, which is asked, and is left out for no reason named: {found:?}"
                 );
             }
             // 6 · nobody is left out for nothing.
             let room = width.unwrap_or(usize::MAX);
-            let mut voices: Vec<u8> = open.iter().map(|index| drawn[*index].voice).collect();
+            // A voice speaks through a specialist of the niche, or through a cell not held
+            // as adding nothing.
+            let mut voices: Vec<u8> = open
+                .iter()
+                .filter(|index| of_the_niche(**index, task) || !held_so(**index))
+                .map(|index| drawn[*index].voice)
+                .collect();
             voices.sort_unstable();
             voices.dedup();
             // How many of the cells that take the task are needed, before any width.

@@ -9150,3 +9150,47 @@ figure of this report from 23.76 on. The first runs of this report that were tol
 of a half (three cells, the fourth and fifth banks) were of the floor by shares; they are
 not asked again. The binaries of tonight's runs (23.103, 23.104) were built before this
 and do not carry it.
+
+### 23.106 After 23.105: the third reading of the mended code, and the test of the rule reaches cells seen to add nothing
+
+Nothing here is a measure of the tissue. No task was asked of a cell.
+
+**The reading owed in 23.105 came after its commit** (`6b58baf8`). It was of the long
+prompt, so of the code as it was first mended, and its answer is cut short in its third
+part. What it holds:
+
+- *A reserve under the floor was left out if it happened to be looked at and kept if
+  not*: so it was in that first form, and it is one thing in the code committed (kept).
+  It held either defensible and the two together not. Which of the two: mine was to
+  leave it out, another's to keep it, this one's that either would do. The code stands.
+- *A newcomer whose share is no number*: the same as the other reader, mended already.
+- *A cell marked as adding nothing that stands first sets the floor, is then held, and
+  nobody is asked*: the second to say it (23.105 has it from one). Both set the mark by
+  hand on the first cell. Below.
+
+**The test of the rule now reaches cells seen to add nothing**, which 23.105 said it did
+not. A pool made at random now has up to eleven pairs of cells with what was seen of
+them together (of the tasks the first got wrong, how many the second got right), and the
+mark is made by the code that makes it in the node, in the node's order: the mark, then
+who is left alone. The statement has an eighth point, read from what was drawn: a cell is
+held as adding nothing only if it is checked, is not a specialist of the niche asked,
+and a pair seen says so of it and a cell that takes the task, is checked with a share no
+smaller, does not stand after it and is not itself held so. And the third point names
+it as the third reason a cell may be left.
+
+What that settles of what the two readers said: with the mark made as the node makes it,
+**the cell that stands first is never held so, and somebody is always asked**, in 20 000
+pools a run with every floor. `recruit` given a mark by hand on the first cell would
+still ask nobody; no caller does that, and the function is not changed here.
+
+Broken on purpose in eight more ways (a cell seen to add nothing asked all the same; a
+specialist of the niche held so; held for a cell that stands after it, for one with a
+smaller share, for one itself held, for one that cannot read the task; the pair read the
+wrong way round; held whatever was seen): the test fails on the eight, and on the
+thirty-one of 23.105 again, **thirty-nine of thirty-nine**.
+
+**Still owed, and not decided here:** whether a specialist of the niche should be held
+for adding nothing as other cells are (one of three raised it; the test holds what the
+code does, that it is not); nobody asked when the least number of cells is none and
+there are only reserves; and the newcomer behind a cell found bad, which goes back to the
+three with the run of 23.86.
