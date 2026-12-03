@@ -315,8 +315,11 @@ pub struct RecruitPolicy {
     pub width: Option<usize>,
     /// The tissue wants at least this many proposers before it leaves the reserve alone.
     pub min_cells: usize,
-    /// A cell **measured** below this fraction of the best measured competence is not asked.
-    /// `0.0`, the default, asks every cell that qualifies by role.
+    /// A cell checked that **shows** ([`Cell::shown`]) under this fraction of the most a
+    /// checked cell asked the task shows is not asked. `0.0`, the default, asks every cell
+    /// that qualifies by role. It is a share of what records show and not of the shares of
+    /// right answers: those ignore how many answers a record rests on, and a cell right 6
+    /// times of 10 put one right 110 times of 200 under the floor.
     ///
     /// It is off by default because being right less often is not the same as contributing
     /// nothing. Measured on a sealed bank, the tissue was ten tasks better than its best cell
@@ -587,7 +590,8 @@ fn standing(cell: &Cell, niche: Option<&str>) -> (u8, ByRecord, u8, u8, u8, Stri
         // Added to a tissue that was running, a cell nobody had checked was given every
         // question about a picture, before the cell that had been answering them: three of
         // eight right answers were lost (report 23.85; the vision's point 10).
-        u8::from(cell.on_probation && cell.competence.is_none()),
+        // A share that is no number is a cell nobody checked, as [`bounds`] reads it.
+        u8::from(cell.on_probation && !cell.competence.is_some_and(f32::is_finite)),
         ByRecord(cell.shown()),
         in_niche,
         // Shown the same, the cell of this network goes before one beyond it (point 7), and
@@ -638,8 +642,9 @@ impl Ord for ByRecord {
 /// * A **multipotential** cell is asked for any task.
 /// * A **reserve** cell waits. It is called up only while the tissue has fewer than
 ///   [`RecruitPolicy::min_cells`] proposers.
-/// * A cell *measured* below [`RecruitPolicy::relative_floor`] of the best measured competence is
-///   left out, as long as that leaves at least one proposer.
+/// * A cell checked that **shows** ([`Cell::shown`]) under [`RecruitPolicy::relative_floor`] of
+///   the most any checked cell asked the task shows is left out, and a reserve that shows
+///   under it is not called to make up the number. A cell nobody checked never is.
 /// * With [`RecruitPolicy::needed_only`] (the default), only what the task needs is activated:
 ///   the specialists of its niche alone when one of them is **proven** in it ([`Cell::proven`]),
 ///   otherwise those specialists together with one cell per model family. The others are held
@@ -692,27 +697,33 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
             .map(|index| (*index, Exclusion::OutsideNiche)),
     );
 
-    // The floor, relative to the best **measured** cell among the active ones.
-    let best = active
+    // The floor, relative to the best **checked** cell among the active ones, by what the
+    // records show ([`Cell::shown`]) and not by the share of right answers alone. It
+    // compared shares: told a floor of 0.95, a cell right 110 times of 200 (shown 0.51) was
+    // left out for one right 6 times of 10 (shown 0.45), which was asked alone; the cell
+    // that stood first by the rule was the one left out (found by the test of the rule
+    // over pools made at random, report 23.105). A cell nobody checked is never under it,
+    // and a share that is no number is a cell nobody checked, as [`bounds`] reads it.
+    let checked = |index: usize| cells[index].competence.is_some_and(f32::is_finite);
+    let floor = active
         .iter()
-        .filter_map(|index| cells[*index].competence)
+        .filter(|index| checked(**index))
+        .map(|index| cells[*index].shown())
         .fold(None, |best: Option<f32>, value| {
             Some(best.map_or(value, |current| current.max(value)))
-        });
-    if let Some(best) = best {
-        let floor = best * policy.relative_floor;
-        let (kept, dropped): (Vec<usize>, Vec<usize>) = active
-            .iter()
-            .partition(|index| cells[**index].competence.is_none_or(|value| value >= floor));
-        if !kept.is_empty() {
-            active = kept;
-            excluded.extend(
-                dropped
-                    .into_iter()
-                    .map(|index| (index, Exclusion::BelowFloor)),
-            );
-        }
-    }
+        })
+        .map(|best| best * policy.relative_floor);
+    let under_the_floor =
+        |index: usize| floor.is_some_and(|floor| checked(index) && cells[index].shown() < floor);
+    // The cell that shows most is never under a share of itself: somebody is always kept.
+    let (kept, dropped): (Vec<usize>, Vec<usize>) =
+        active.iter().partition(|index| !under_the_floor(**index));
+    active = kept;
+    excluded.extend(
+        dropped
+            .into_iter()
+            .map(|index| (index, Exclusion::BelowFloor)),
+    );
 
     // Only what the task needs is activated; the rest is held, best placed first.
     let mut held: Vec<usize> = Vec::new();
@@ -734,11 +745,16 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
         for index in active {
             let cell = &cells[index];
             let kin = voice(cell).to_owned();
-            if in_its_niche(index) {
+            if in_its_niche(index) && (cell.proven || !covered_by_specialist) {
                 // A specialist of the niche is asked a question of its niche: that is what
                 // its role decides, and it is not held for being seen to add nothing. But a
                 // cell of its own family with a better record already speaks for the family:
-                // asking both is one voice paid for twice.
+                // asking both is one voice paid for twice. And once a specialist left alone
+                // with the niche covers the task, the other specialists of the niche wait
+                // like any other cell: they were asked beside it, for their role, while a
+                // multipotential cell with a better record than theirs was held (found by
+                // the test of the rule over pools made at random; two outside models of
+                // three, apart, called it a role before a record; report 23.105).
                 if families.contains(&kin) {
                     held.push(index);
                 } else {
@@ -757,9 +773,14 @@ pub fn recruit(cells: &[Cell], niche: Option<&str>, policy: &RecruitPolicy) -> R
 
     // The reserve is called up only to reach the minimum. A specialist of the niche is enough
     // by itself: that is what declaring a niche means.
+    // A reserve under the floor is not called to make up the number: a cell left under the
+    // floor stood before it. It stays where it was for when a cell fails, as it did.
     if !covered_by_specialist {
-        while active.len() < policy.min_cells && !reserve.is_empty() {
-            active.push(reserve.remove(0));
+        while active.len() < policy.min_cells {
+            let Some(next) = reserve.iter().position(|index| !under_the_floor(*index)) else {
+                break;
+            };
+            active.push(reserve.remove(next));
         }
     }
     let reserve: Vec<usize> = held.iter().copied().chain(reserve).collect();
@@ -4298,5 +4319,436 @@ mod tests {
         assert_eq!(count["specialist"], 2);
         assert_eq!(count["multipotential"], 1);
         assert_eq!(count["reserve"], 1);
+    }
+
+    /// One cell of a pool made at random: its role, its record, and the rest that places it.
+    // Each is true or not of a cell, and none follows from another, as in [`Cell`].
+    #[allow(clippy::struct_excessive_bools)]
+    #[derive(Debug, Clone)]
+    struct Drawn {
+        role: u8,
+        /// Right answers and answers checked; under ten answers is no record.
+        record: Option<(u32, u32)>,
+        checked_in_niche: bool,
+        voice: u8,
+        on_probation: bool,
+        beyond: bool,
+        unable: bool,
+        local: bool,
+    }
+
+    fn drawn() -> impl proptest::strategy::Strategy<Value = Drawn> {
+        use proptest::prelude::*;
+        (
+            0_u8..4,
+            proptest::option::of((0_u32..=200, 0_u32..=200)),
+            any::<bool>(),
+            0_u8..5,
+            any::<bool>(),
+            any::<bool>(),
+            0_u8..8,
+            0_u8..3,
+        )
+            .prop_map(
+                |(role, record, checked_in_niche, voice, on_probation, beyond, unable, local)| {
+                    Drawn {
+                        role,
+                        record: record.map(|(right, asked)| (right.min(asked), asked)),
+                        checked_in_niche,
+                        voice,
+                        on_probation,
+                        beyond,
+                        unable: unable == 0,
+                        local: local == 0,
+                    }
+                },
+            )
+    }
+
+    /// The pool as the node gives it to [`recruit`]: each cell built, then who is left
+    /// alone with its niche decided over the whole pool ([`still_proven`]).
+    fn pool(drawn: &[Drawn]) -> Vec<Cell> {
+        let mut cells: Vec<Cell> = drawn
+            .iter()
+            .enumerate()
+            .map(|(index, one)| {
+                let role = match one.role {
+                    0 => CellRole::Multipotential,
+                    1 => CellRole::Specialist("code".to_owned()),
+                    2 => CellRole::Specialist("plant".to_owned()),
+                    _ => CellRole::Reserve,
+                };
+                Cell {
+                    is_local: one.local,
+                    checked_answers: one.record.map_or(0, |(_, asked)| asked),
+                    unable: one.unable.then_some(Exclusion::CannotRead),
+                    proven: one.checked_in_niche,
+                    checked_in_niche: one.checked_in_niche,
+                    voice: format!("voice-{}", one.voice),
+                    on_probation: one.on_probation,
+                    beyond: one.beyond,
+                    ..cell(
+                        &format!("n{index}"),
+                        role,
+                        one.record
+                            .and_then(|(right, asked)| Checked { asked, right }.competence()),
+                    )
+                }
+            })
+            .collect();
+        let proven = still_proven(&cells);
+        for (cell, proven) in cells.iter_mut().zip(proven) {
+            cell.proven = proven;
+        }
+        cells
+    }
+
+    /// What a record shows, worked out again from the answers counted and apart from
+    /// [`bounds`]: one right and one wrong answer added, one deviation under the share.
+    /// Under ten answers there is no record, and what nobody checked shows 0.211.
+    fn shows_by_the_count(record: Option<(u32, u32)>) -> (bool, f64) {
+        let (checked, mean, counted) = match record {
+            Some((right, asked)) if asked >= 10 => (
+                true,
+                (f64::from(right) + 1.0) / (f64::from(asked) + 2.0),
+                f64::from(asked) + 2.0,
+            ),
+            _ => (false, 0.5, 2.0),
+        };
+        let deviation = (mean * (1.0 - mean) / (counted + 1.0)).sqrt();
+        (checked, (mean - deviation).max(0.0))
+    }
+
+    /// The floor compares what records show. The pool the test over pools made at random
+    /// found: told a floor of 0.95, a cell right 110 times of 200 was left out for one right
+    /// 6 times of 10, which was asked alone.
+    #[test]
+    fn the_floor_is_a_share_of_what_the_best_record_shows() {
+        let record = |node: &str, role: CellRole, right: u32, asked: u32| Cell {
+            competence: Checked { asked, right }.competence(),
+            checked_answers: asked,
+            voice: node.to_owned(),
+            ..cell(node, role, None)
+        };
+        let told = |floor: f32, min_cells: usize| RecruitPolicy {
+            relative_floor: floor,
+            min_cells,
+            ..every_cell()
+        };
+        let cells = [
+            record("few", CellRole::Multipotential, 6, 10),
+            record("many", CellRole::Multipotential, 110, 200),
+        ];
+        assert!(cells[0].competence > cells[1].competence && cells[0].shown() < cells[1].shown());
+        let found = recruit(&cells, None, &told(0.95, 0));
+        assert_eq!(found.proposers, [1]);
+        assert_eq!(found.excluded, [(0, Exclusion::BelowFloor)]);
+        // A floor of the whole of the best leaves the best, and a floor of nothing everyone.
+        assert_eq!(recruit(&cells, None, &told(1.0, 0)).proposers, [1]);
+        assert_eq!(recruit(&cells, None, &told(0.0, 0)).proposers, [1, 0]);
+        // A cell nobody checked is never under a floor, nor one whose share is no number.
+        let mut unknown = cells.to_vec();
+        unknown.push(cell("new", CellRole::Multipotential, None));
+        unknown.push(cell("odd", CellRole::Multipotential, Some(f32::NAN)));
+        let found = recruit(&unknown, None, &told(1.0, 0));
+        assert_eq!(found.excluded, [(0, Exclusion::BelowFloor)]);
+        assert!(found.proposers.contains(&2) && found.proposers.contains(&3));
+        // A reserve the floor would leave out is not called to make up the number: the cell
+        // left under the floor stood before it.
+        let cells = [
+            record("best", CellRole::Multipotential, 180, 200),
+            record("under", CellRole::Multipotential, 100, 200),
+            record("waiting", CellRole::Reserve, 80, 200),
+            cell("unknown", CellRole::Reserve, None),
+        ];
+        let found = recruit(&cells, None, &told(0.95, 2));
+        assert_eq!(found.proposers, [0, 3]);
+        // It stays where it was for when a cell fails.
+        assert_eq!(found.reserve, [2]);
+        assert_eq!(found.excluded, [(1, Exclusion::BelowFloor)]);
+    }
+
+    /// Once a specialist left alone with the niche covers a task, the other specialists of
+    /// the niche wait like any other cell. They were asked beside it, for their role, while
+    /// a multipotential cell with a better record was held.
+    #[test]
+    fn beside_a_specialist_left_alone_no_other_cell_is_asked_for_its_role() {
+        let record = |node: &str, role: CellRole, right: u32, asked: u32| Cell {
+            competence: Checked { asked, right }.competence(),
+            checked_answers: asked,
+            voice: node.to_owned(),
+            proven: role != CellRole::Multipotential,
+            checked_in_niche: role != CellRole::Multipotential,
+            ..cell(node, role, None)
+        };
+        let code = || CellRole::Specialist("code".to_owned());
+        let mut cells = vec![
+            record("first", code(), 180, 200),
+            record("general", CellRole::Multipotential, 160, 200),
+            record("second", code(), 140, 200),
+        ];
+        let proven = still_proven(&cells);
+        assert_eq!(proven, [true, false, false]);
+        for (cell, proven) in cells.iter_mut().zip(proven) {
+            cell.proven = proven;
+        }
+        let found = recruit(&cells, Some("code"), &RecruitPolicy::default());
+        assert_eq!(found.proposers, [0]);
+        assert_eq!(found.held, [1, 2], "held in the order of their records");
+        // With no specialist left alone, the two specialists and the generalist all speak,
+        // in the order of their records: three voices.
+        cells[0].proven = false;
+        let found = recruit(&cells, Some("code"), &RecruitPolicy::default());
+        assert_eq!(found.proposers, [0, 1, 2]);
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::prelude::ProptestConfig::with_cases(20000))]
+
+        /// **No role stands before what was checked**, over pools made at random and every
+        /// way of recruiting, in one statement.
+        ///
+        /// Where a cell stands is worked out here from the answers counted of it, apart
+        /// from the code under test ([`shows_by_the_count`]): a newcomer nobody checked
+        /// after every other cell, then what the record shows. Two cells that show the
+        /// same to a millionth stand together, and the rule lets a role, nearness or a
+        /// name choose between them. A voice is the word the cell was given. Of the cells
+        /// that take the task by their role and can read it (multipotential, and the
+        /// specialists of its niche):
+        ///
+        /// 1. no such cell stands before the first cell asked, unless it is under a floor
+        ///    the tissue was told;
+        /// 2. the cells asked are asked in the order of their records;
+        /// 3. a cell that stands before a cell asked and is not asked itself is left for
+        ///    one of two reasons: a cell of its own voice that does not stand after it
+        ///    already speaks, or it is under the floor;
+        /// 4. the floor leaves out exactly the checked cells that show under that share of
+        ///    the most a checked cell shows, and no cell nobody checked; a reserve under
+        ///    it is not called and is not left out: it waits for when a cell fails;
+        /// 5. a specialist is left alone with its niche only if its answers to the niche
+        ///    were checked, it shows a half or more, and no cell that would take the same
+        ///    task stands before it; it is, when all of them stand after it; and left
+        ///    alone, it is asked alone;
+        /// 6. nobody is left out for nothing: told to ask every cell, every cell that takes
+        ///    the task and is over the floor is asked, up to the width; told to ask only
+        ///    what is needed, every voice among them speaks once, up to the width;
+        /// 7. the reserves called are exactly those that reach the least number of cells,
+        ///    the best records first, after the others, and none beside a specialist left
+        ///    alone; a cell that cannot read the task is never asked; no cell is both asked
+        ///    and left out, and every cell left out is left for the reason it is given.
+        ///
+        /// What it does not reach, said: cells seen to add nothing to another
+        /// ([`shadowed`]), which this pool never has; the tissue told that only rivals
+        /// checked in the niche count ([`still_proven_where`]), where a specialist is left
+        /// alone before a cell with a better record elsewhere, on purpose; what is done
+        /// when no cell takes the task by its role; and pools where a record falls within
+        /// a millionth of the floor, which are passed over.
+        #[test]
+        fn no_role_stands_before_what_was_checked_in_any_pool(
+            drawn in proptest::collection::vec(drawn(), 1..8),
+            in_a_niche in proptest::prelude::any::<bool>(),
+            needed_only in proptest::prelude::any::<bool>(),
+            width in proptest::option::of(1_usize..4),
+            min_cells in 0_usize..4,
+            floor in proptest::sample::select(vec![0.0_f32, 0.0, 0.5, 0.9, 0.95, 1.0]),
+        ) {
+            use proptest::{prop_assert, prop_assert_eq};
+            /// Two records nearer than this show the same.
+            const NEAR: f64 = 2e-6;
+            let cells = pool(&drawn);
+            let niche = in_a_niche.then_some("code");
+            let policy = RecruitPolicy { width, min_cells, relative_floor: floor, needed_only };
+            let found = recruit(&cells, niche, &policy);
+
+            // Everything below is read from what was drawn, not from the cells built.
+            let able = |index: usize| !drawn[index].unable;
+            let of_the_niche = |index: usize, wanted: Option<u8>| wanted == Some(drawn[index].role);
+            let task: Option<u8> = in_a_niche.then_some(1);
+            let takes = |index: usize| able(index) && (drawn[index].role == 0 || of_the_niche(index, task));
+            let a_reserve = |index: usize| able(index) && drawn[index].role == 3;
+            let checked = |index: usize| shows_by_the_count(drawn[index].record).0;
+            let shows = |index: usize| shows_by_the_count(drawn[index].record).1;
+            let newcomer = |index: usize| drawn[index].on_probation && !checked(index);
+            let before = |a: usize, b: usize| {
+                (!newcomer(a) && newcomer(b))
+                    || (newcomer(a) == newcomer(b) && shows(a) > shows(b) + NEAR)
+            };
+
+            // 5 · who may be left alone, and who must be, by the records.
+            for index in 0..cells.len() {
+                let own = match drawn[index].role {
+                    1 | 2 => Some(drawn[index].role),
+                    _ => continue,
+                };
+                let mut rivals = (0..cells.len()).filter(|other| {
+                    *other != index
+                        && able(*other)
+                        && (drawn[*other].role == 0 || of_the_niche(*other, own))
+                });
+                let enough = drawn[index].checked_in_niche && checked(index);
+                if !enough || shows(index) < 0.5 - NEAR || rivals.clone().any(|rival| before(rival, index)) {
+                    prop_assert!(!cells[index].proven, "cell {index} is left alone and may not be");
+                } else if shows(index) >= 0.5 + NEAR && rivals.all(|rival| before(index, rival)) {
+                    prop_assert!(cells[index].proven, "cell {index} is not left alone and stands first");
+                }
+            }
+
+            // 7 · a cell that cannot read is never asked; nobody is asked and left out, or
+            // left out twice; and each reason given is the cell's own.
+            for index in &found.proposers {
+                prop_assert!(able(*index), "cell {index} cannot read and is asked");
+                prop_assert!(
+                    !found.excluded.iter().any(|(left, _)| left == index)
+                        && !found.reserve.contains(index),
+                    "cell {index} is asked and left out: {found:?}"
+                );
+            }
+            for index in 0..cells.len() {
+                let times = found.excluded.iter().filter(|(left, _)| *left == index).count();
+                prop_assert!(times <= 1, "cell {index} is left out twice: {found:?}");
+                prop_assert!(able(index) || times == 1, "cell {index} cannot read and is not left out");
+            }
+            if let Some(width) = width {
+                prop_assert!(found.proposers.len() <= width);
+            }
+            let candidates: Vec<usize> = (0..cells.len()).filter(|index| takes(*index)).collect();
+            if candidates.is_empty() {
+                return Ok(());
+            }
+
+            // 4 · the floor, worked out here from the counts.
+            let most = candidates
+                .iter()
+                .copied()
+                .filter(|index| checked(*index))
+                .map(shows)
+                .fold(f64::NEG_INFINITY, f64::max);
+            let line = most * f64::from(floor);
+            let told = floor > 0.0 && most.is_finite();
+            // The same record as the best is the best, whatever the share told.
+            let at_the_top = |index: usize| (shows(index) - most).abs() <= f64::EPSILON;
+            let near_the_line = |index: usize| {
+                told && checked(index) && !at_the_top(index) && (shows(index) - line).abs() <= NEAR
+            };
+            if (0..cells.len()).any(|index| able(index) && near_the_line(index)) {
+                return Ok(());
+            }
+            let under_the_floor = |index: usize| told && checked(index) && !at_the_top(index) && shows(index) < line;
+            for (index, why) in &found.excluded {
+                let right = match why {
+                    Exclusion::CannotRead => !able(*index),
+                    Exclusion::CannotProduce => false,
+                    Exclusion::OutsideNiche => {
+                        able(*index) && matches!(drawn[*index].role, 1 | 2) && !of_the_niche(*index, task)
+                    }
+                    Exclusion::BelowFloor => takes(*index) && under_the_floor(*index),
+                    Exclusion::OverBudget => width.is_some() && (takes(*index) || a_reserve(*index)),
+                };
+                prop_assert!(right, "cell {index} is left out as {why:?} and it is not so: {found:?}");
+            }
+            for index in (0..cells.len()).filter(|index| takes(*index)) {
+                prop_assert_eq!(
+                    found.excluded.contains(&(index, Exclusion::BelowFloor)),
+                    under_the_floor(index),
+                    "the floor and cell {}: {:?}", index, found
+                );
+            }
+
+            let asked: Vec<usize> =
+                found.proposers.iter().copied().filter(|index| takes(*index)).collect();
+            prop_assert!(!asked.is_empty(), "a cell takes the task and none is asked");
+            // A reserve never goes before a cell that takes the task.
+            prop_assert_eq!(&found.proposers[..asked.len()], &asked[..]);
+            let called = &found.proposers[asked.len()..];
+            prop_assert!(called.iter().all(|index| a_reserve(*index) && !under_the_floor(*index)));
+            // A reserve under the floor is not called and waits where it was.
+            for index in (0..cells.len()).filter(|index| a_reserve(*index) && under_the_floor(*index)) {
+                prop_assert!(found.reserve.contains(&index), "a reserve under the floor is lost: {found:?}");
+            }
+            // 2 · asked in the order of their records.
+            prop_assert!(asked.windows(2).all(|pair| !before(pair[1], pair[0])));
+            let open: Vec<usize> =
+                candidates.iter().copied().filter(|index| !under_the_floor(*index)).collect();
+            // 1 · nobody who takes the task stands before the first asked.
+            for other in &open {
+                prop_assert!(
+                    !before(*other, asked[0]),
+                    "cell {other} stands before cell {}, which is asked first: {found:?}",
+                    asked[0]
+                );
+            }
+            // 5 · a specialist left alone with the niche is asked alone.
+            let alone = needed_only
+                && open.iter().any(|index| of_the_niche(*index, task) && cells[*index].proven);
+            if alone {
+                prop_assert_eq!(found.proposers.len(), 1, "left alone, and not alone: {:?}", found);
+                prop_assert!(of_the_niche(asked[0], task) && cells[asked[0]].proven);
+            }
+            // 3 · a cell standing before a cell asked, and not asked, has a reason named.
+            for left in open.iter().copied().filter(|index| !asked.contains(index)) {
+                let Some(after) = asked.iter().copied().find(|index| before(left, *index)) else {
+                    continue;
+                };
+                let its_voice_speaks = needed_only
+                    && asked.iter().any(|index| {
+                        !before(left, *index) && drawn[*index].voice == drawn[left].voice
+                    });
+                prop_assert!(
+                    its_voice_speaks,
+                    "cell {left} stands before cell {after}, which is asked, and is left out for no reason named: {found:?}"
+                );
+            }
+            // 6 · nobody is left out for nothing.
+            let room = width.unwrap_or(usize::MAX);
+            let mut voices: Vec<u8> = open.iter().map(|index| drawn[*index].voice).collect();
+            voices.sort_unstable();
+            voices.dedup();
+            // How many of the cells that take the task are needed, before any width.
+            let needed = if !needed_only {
+                open.len()
+            } else if alone {
+                1
+            } else {
+                voices.len()
+            };
+            prop_assert_eq!(asked.len(), needed.min(room), "who was to be asked: {:?}", found);
+            if needed_only {
+                let mut heard: Vec<u8> = asked.iter().map(|index| drawn[*index].voice).collect();
+                heard.sort_unstable();
+                heard.dedup();
+                prop_assert_eq!(heard.len(), asked.len(), "one voice asked twice: {:?}", found);
+            }
+            // 7 · the reserves called are exactly those that reach the least number of
+            // cells, of the reserves that can read the task and are not under the floor,
+            // the best records first; none beside a specialist left alone.
+            let waiting = (0..cells.len())
+                .filter(|index| a_reserve(*index) && !under_the_floor(*index))
+                .count();
+            let to_call = if alone { 0 } else { waiting.min(min_cells.saturating_sub(needed)) };
+            prop_assert_eq!(
+                found.proposers.len(),
+                (needed + to_call).min(room),
+                "how many are asked, the reserves called with them: {:?}",
+                found
+            );
+            let over_the_width = found
+                .excluded
+                .iter()
+                .filter(|(_, why)| *why == Exclusion::OverBudget)
+                .count();
+            prop_assert_eq!(over_the_width, needed + to_call - found.proposers.len());
+            prop_assert!(called.windows(2).all(|pair| !before(pair[1], pair[0])));
+            for kept in found
+                .reserve
+                .iter()
+                .copied()
+                .filter(|index| a_reserve(*index) && !under_the_floor(*index))
+            {
+                prop_assert!(
+                    called.iter().all(|index| !before(kept, *index)),
+                    "a reserve was called before one with a better record: {found:?}"
+                );
+            }
+        }
     }
 }

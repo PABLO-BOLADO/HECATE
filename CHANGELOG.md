@@ -11,6 +11,17 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **`--tissue-floor` is a share of what the best record shows, and no longer of the shares
+  of right answers.** Shares do not say how many answers they rest on: told a floor of
+  0.95, a cell right 110 times of 200 (shown 0.51) was left out and one right 6 times of
+  10 (shown 0.45) was asked alone, the cell that stands first by the rule being the one
+  left out. A cell is now under the floor by what its record shows; a cell nobody checked
+  never is; a reserve that shows under it is not called to make up the number, and waits
+  where it was for when a cell fails. Off
+  unless told, and 0 by default, where nothing changes. Found by the test of the rule
+  over pools made at random; three of three that it was a fault (two outside models
+  apart and mine first; the third gave empty answers). Report 23.105.
+
 - **`scripts/board-setup.sh` drives a board whose cell is a service.** A board set up to
   serve by itself keeps its cell as a systemd unit in a folder of its own; the script
   took `~/hecate`, ended the node by a signal (its unit started it again fifteen seconds
@@ -107,6 +118,16 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Added
 
+- **The rule "no role stands before what was checked" is held by one test over pools made
+  at random** (`no_role_stands_before_what_was_checked_in_any_pool`, 20 000 pools a run:
+  roles, records, voices, newcomers, cells that cannot read, every way of recruiting). It
+  works out where a cell stands from the answers counted of it, apart from the code it
+  tests, and says seven things of who is asked. The rule and what it rests on broken on
+  purpose in thirty-one ways: the test fails on the thirty-one. Its first form measured
+  the order with the function under test and let four of eleven breaks pass, and leant
+  on the code for what a record shows, the voices and who is left alone: mine, the first
+  found by breaking it, the second by two outside models, and said. Report 23.105.
+
 - **`scripts/measure-join-leave.py` judges the point added in 23.86**: every question
   about a picture, after a cell is added, is put first to a cell that was answering them
   before. It was left to be read by hand; how it is read was fixed before the run (report
@@ -139,6 +160,15 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   and the wording in the binary reached 11 where 39 was asked. Report 23.101.
 
 ### Changed
+
+- **Beside a specialist left alone with its niche, the other specialists of the niche wait
+  like any other cell.** They were asked beside it, for their role, while a
+  multipotential cell with a better record than theirs was held: a role before a record,
+  found by the test of the rule over pools made at random and called a fault by two
+  outside models apart, against my first position. It changes who is asked only in a
+  tissue with two specialists of one niche of which one is left alone; the pool this
+  project measures with has one specialist to a niche. Not asked through the cells.
+  Report 23.105.
 
 - **What a cell that reads a picture is asked when another cell does the rest**: to list
   what it sees, in plain words, and it is no longer shown the question beside a form to

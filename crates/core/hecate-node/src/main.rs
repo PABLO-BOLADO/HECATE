@@ -498,8 +498,8 @@ OPTIONS OF `serve`:
   --tissue-memory <file>  Where the tissue keeps what it learns of its cells (the checked
                           answers of each). Without it a node that restarts knows nothing of
                           them again
-  --tissue-floor <f>      Do not ask a cell whose checked competence is under this fraction of
-                          the best (0 = ask every cell; the default)
+  --tissue-floor <f>      Do not ask a cell that, by what was checked of it, shows under this
+                          fraction of the cell that shows most (0 = ask every cell; the default)
   --link <wifi|bluetooth|mobile|lora>  Open the door of this cell over that kind of link too
                           (--link-listen host:port; the ordinary port plus 1000 by default)
   --prefer-link <kind>    Ask the peers that listen on that link through it

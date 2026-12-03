@@ -8995,3 +8995,158 @@ not the bytes of the first, and the first is not used. The first count of the li
 **The order tonight**, each waiting for the memory a pool needs: the trial of 23.97
 first, as it is earlier in what is owed; then the rehearsal and this run; then the fresh
 runs of 23.101.
+
+### 23.105 The rule in one statement, over pools made at random: a floor that compared shares, and a second specialist asked for its role; both found by the test and mended
+
+Nothing here is a measure of the tissue. No task was asked of a cell. It is a test of the
+function that decides who is asked (`recruit`), and two mends of it.
+
+**Why.** "Cells stand by what was checked of them, and by nothing else first" (23.83) was
+broken three times in three days by a role put before a record, and each time it was
+mended where it showed, with a test of that one case. The plan asks for the rule held in
+one place. It is now one test over pools made at random
+(`no_role_stands_before_what_was_checked_in_any_pool`, 20 000 pools a run): one to seven
+cells, each with a role (multipotential, specialist of one of two niches, reserve), a
+record or none (0 to 200 answers; under ten is no record), a voice of five, newly joined
+or not, beyond the network or not, local or not, able to read the task or not; the task
+of a niche or of none; every way of recruiting (every cell or only what is needed, a
+width or none, a least number of cells from 0 to 3, a floor of 0, 0.5, 0.9, 0.95 or 1).
+The pool is built as the node builds it: who is left alone with its niche is decided over
+the whole pool before anyone is recruited.
+
+**What it states.** Where a cell stands is worked out in the test from the answers
+counted of it, apart from the code it tests: a newcomer nobody checked after every other
+cell, then what the record shows, computed again there. A voice is the word the cell was
+given. Of the cells that take the task by their role and can read it:
+
+1. none stands before the first cell asked, unless it is under a floor the tissue was told;
+2. the cells asked are asked in the order of their records;
+3. a cell that stands before a cell asked and is not asked itself is left for one of two
+   reasons: a cell of its own voice that does not stand after it already speaks, or it is
+   under the floor;
+4. the floor leaves out exactly the checked cells that show under that share of the most a
+   checked cell shows, and no cell nobody checked; a reserve under it is not called, and
+   waits where it was;
+5. a specialist is left alone with its niche only if its answers to the niche were
+   checked, it shows a half or more and no cell that would take the same task stands
+   before it; it is, when all of them stand after it; and left alone, it is asked alone;
+6. nobody is left out for nothing: told to ask every cell, every cell that takes the task
+   and is over the floor is asked, up to the width; told to ask only what is needed, every
+   voice among them speaks once, up to the width;
+7. the reserves called are exactly those that reach the least number of cells, the best
+   records first, after the others, and none beside a specialist left alone; a cell that
+   cannot read the task is never asked; no cell is both asked and left out, and every
+   cell left out is left for the reason it is given.
+
+**What it found, 1: the floor compared shares.** `--tissue-floor` (off unless told; 0 by
+default) left out a cell "measured below this fraction of the best measured competence".
+It compared the shares of right answers, which do not say how many answers they rest on.
+Told a floor of 0.95, of two multipotential cells:
+
+| cell | right | share kept | what the record shows | with the floor as it was | as it is |
+|---|---|---|---|---|---|
+| A | 110 of 200 | 0.550 | 0.515 | **left out** | asked |
+| B | 6 of 10 | 0.583 | 0.447 | asked alone | left out |
+
+The cell that stands first by the rule was the one left out. The floor is now a share of
+what the best record shows, and a cell is under it by what its own record shows; a cell
+nobody checked is never under it, and a share that is no number is a cell nobody checked,
+as everywhere else. A reserve that shows under it is not called to make up the number: a
+cell left under the floor stood before it. With the default, 0, nothing changes: nobody
+shows under nothing.
+
+**What it found, 2: beside a specialist left alone, the other specialists of the niche
+were asked for their role.** The first form of the test had to name a third reason for a
+cell being left: "a specialist left alone covers the task, and the other specialists of
+the niche are asked beside it". Said so, it is the fault: with a specialist left alone
+(right 180 of 200), a multipotential cell (160 of 200) and a second specialist of the
+niche (140 of 200), each of a voice of its own, the tissue asked the two specialists and
+held the multipotential cell, which has the better record of the two. Once a specialist
+left alone covers a task, the other specialists of the niche now wait like any other
+cell, in the order of their records. With no specialist left alone, the three are asked,
+as before.
+
+**Decided by.** Put to three outside models apart with the code and the test, mine written
+first (17:41, before they were asked). Two answered; the third was asked four times and
+gave four empty answers, and is not counted either way.
+
+| | mine, first | the two that answered |
+|---|---|---|
+| the floor by shares | a fault | a fault, both |
+| its mend | a share of what records show | the same, both; and both, apart, that a reserve called after it could stand behind a cell the floor left out: taken |
+| the second specialist | what a role decides; left, and said | **a fault, both**: a role before a record. Theirs is taken, as I had written I would with two against |
+
+**The code as mended, read by them again**, mine written first (18:15). My first prompt
+was twice the length they answer and came back empty from two of them: mine. Cut in two,
+one read the code and two read the test; the third reading of the code had not come when
+this was written, and is owed.
+
+- *A reserve under the floor.* I had left every such reserve out, called or not; the one
+  that read the code held that a reserve is what is asked when a cell fails, and the cell
+  it stood behind is then the one that failed. One against one, and no third: the code
+  keeps what it did before today (the reserve waits where it was) and adds only what the
+  first reading agreed on (it is not called to make up the number).
+- *A newcomer whose share is no number* was not placed after the others, where the floor
+  reads such a share as a cell nobody checked: made the same in both places. The node
+  does not make such a share.
+- *The test leant on the code it tests* (one reader of the test, and one of the first
+  two): what a record shows, the voices and who is left alone all came from the code. It
+  now works them out from the answers counted. *It accepted any reason for leaving a cell
+  out, did not say which reserves are called nor how many, and never made more voices
+  than the width*: mended, each.
+- Held and not so: a record cannot show under nothing (the bound stops at 0), so the
+  best cell is never under the floor and somebody is always asked; a record of under ten
+  answers is no record here, by a rule older than this (the test was said to be wrong for
+  holding it).
+
+**Two faults of mine in the test, the first found before they were read.** Its first
+form measured the order with the function under test: a break inside that function moved
+the measure with it. Breaking the rule on purpose in eleven ways showed it (four passed
+unnoticed). The second, found by them: the rest of what it leant on, above. Against the
+test as it is, the rule and what it rests on were broken in thirty-one ways, one at a
+time (the role before the record, the local cell first, a far cell held back, the record
+rounded, the share for what it shows, what a record shows changed, what nobody checked
+showing a half, the least shown first, a voice taken from the model, a newcomer by its
+record of nothing, the floor by shares, the floor not heard, a cell nobody checked under
+the floor, a reserve from under the floor called, such a reserve lost, the worst reserve
+called, the reserves in the order they came, a reserve too many, a reserve only when
+nobody else is asked, a reserve beside a specialist left alone, specialists first, the
+width keeping the last, only the first cell ever asked, one voice twice, a specialist
+covering without being left alone, left alone whatever it shows, left alone whoever
+stands before it, never left alone, the second specialist asked beside the first, a wrong
+reason for the cells over the width, a wrong reason for a cell of another niche): **the
+test fails on the thirty-one.**
+
+**Raised by them and not taken, with why.**
+
+- *A newcomer nobody checked stands after a cell checked and found bad* (one: a fault;
+  the other: perhaps justified, and reading the test, that it is wrong to hold it). It was decided in
+  23.86 after a cell added made the tissue worse, and its run is fixed and waiting,
+  binary and points written (23.104). Nothing of it is changed before that run is asked.
+  It goes to them again with the run.
+- *A specialist of the niche is not held for being seen to add nothing, and other cells
+  are* (one). And *a cell seen to add nothing that stood first would set the floor and
+  then be held* (one): the node marks a cell so only behind another that stands before
+  it, so the first is never marked; `recruit` given such a mark by hand would ask nobody.
+  The test does not reach cells seen to add nothing, and says so. Owed: a pool that has
+  them.
+- *A specialist covers the task though a cell with a better record stands before it*
+  (one, of `recruit` read alone). True of the function given a mark set by hand. The node
+  sets the mark over the whole pool first, and the test now holds that mark by the
+  records (point 5). It is so on purpose in a tissue told that only rivals checked in the
+  niche count (`--tissue-fact-rivals checked`, off unless told, not measured: 23.91), and
+  the test does not reach that tissue.
+- *With a specialist left alone the least number of cells is not reached* (one). As
+  before today and meant: a specialist left alone is enough by itself. The second mend
+  makes it one cell where it was two, and that is the mend.
+- *With a least number of none, and only reserves, nobody is asked* (one). So it was;
+  the least number is two unless told. Not changed here; owed a decision.
+- *Nearness is looked at before the local cell* (one). Both come after the record and
+  after the role; neither goes before what was checked.
+
+**What this does not say.** Nothing was asked through the cells. The pool the exams are
+asked with has one specialist to a niche and is told no floor, so neither mend changes a
+figure of this report from 23.76 on. The first runs of this report that were told a floor
+of a half (three cells, the fourth and fifth banks) were of the floor by shares; they are
+not asked again. The binaries of tonight's runs (23.103, 23.104) were built before this
+and do not carry it.
