@@ -24,6 +24,7 @@ from hecate.handlers.sidecar import (
     Sidecar,
     entrada_de,
     servidor,
+    servidor_de,
 )
 
 IMAGEN = base64.b64encode(b"not-a-real-image").decode("ascii")
@@ -483,11 +484,27 @@ def test_a_model_is_run_once_when_it_is_loaded_and_one_that_cannot_run_is_not_th
 
     modelos.primera_vez("LCM", runner)
     modelos.primera_vez("SAM", runner)
+    modelos.primera_vez("LAM", runner)
     assert vistos[0] == {"frases": ["one"]}
     imagen = vistos[1]["imagen"]
     assert isinstance(imagen, bytes)
     assert imagen[:4] == b"\x89PNG"
     assert vistos[1]["punto"] == (0.5, 0.5)
+    # The model of action is run once too, on a picture and a question worded as its handler
+    # words them: every model that is loaded has had its first run when its cell is ready.
+    del_modelo_de_accion = vistos[2]
+    assert isinstance(del_modelo_de_accion["imagen"], bytes)
+    assert del_modelo_de_accion["imagen"][:4] == b"\x89PNG"
+    # Its width and its height, as the header of the picture says them.
+    assert del_modelo_de_accion["imagen"][16:24] == (224).to_bytes(4, "big") * 2
+    pregunta = del_modelo_de_accion["pregunta"]
+    assert isinstance(pregunta, str)
+    assert pregunta.startswith("In: What action should the robot take to ")
+    assert "move the block one square to the right" in pregunta
+    assert pregunta.endswith("Out:")
+    assert set(modelos._FABRICAS) == {"SAM", "LCM", "LAM"}, (  # noqa: SLF001
+        "a type with a model and no first run: add it to primera_vez and here"
+    )
     with pytest.raises(
         ModeloNoDisponibleError, match="failed its first run: ValueError: no kernel"
     ):
@@ -530,3 +547,312 @@ def test_started_with_a_model_to_load_it_loads_it_with_nobody_asking() -> None:
     finally:
         process.kill()
         process.wait(timeout=10)
+
+
+def test_the_requests_that_wait_for_a_model_are_bounded_and_one_more_is_told_it_is_busy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A model slower than what it is asked does not keep every request that comes.
+
+    With a bound of three: one request is being run, two wait, and the fourth is told at
+    once that the model is busy, with a 503 that does not say the model is not there. When
+    the model is free again a request is taken, and another type's model was never held.
+    """
+    monkeypatch.setenv("HECATE_HANDLER_MAX_WAITING", "3")
+    dentro = threading.Event()
+    suelta = threading.Event()
+
+    def fabrica(tipo: str) -> Runner:
+        def runner(preparado: dict[str, object]) -> dict[str, object]:
+            if tipo == "LCM":
+                return {"vectores": [[1.0, 0.0] for _ in preparado.get("frases", [])]}  # type: ignore[attr-defined]
+            dentro.set()
+            assert suelta.wait(timeout=10)
+            return {"mascara": [[0, 1], [1, 1]]}
+
+        return runner
+
+    sidecar = Sidecar(fabrica)
+    codigos: list[int] = []
+
+    def pide() -> None:
+        codigos.append(sidecar.manejar({"tipo": "SAM", "imagen_b64": IMAGEN})[0])
+
+    hilos = [threading.Thread(target=pide) for _ in range(3)]
+    for hilo in hilos:
+        hilo.start()
+    assert dentro.wait(timeout=10)
+    limite = time.monotonic() + 10
+    while sidecar._con_el_modelo.get("SAM", 0) < 3 and time.monotonic() < limite:  # noqa: SLF001
+        time.sleep(0.01)
+    comienzo = time.monotonic()
+    codigo, cuerpo = sidecar.manejar({"tipo": "SAM", "imagen_b64": IMAGEN})
+    # The model is held for ten seconds by this test: under five is not having waited for it.
+    assert time.monotonic() - comienzo < 5.0, "the refusal waited for the model"
+    assert codigo == 503
+    assert cuerpo["ocupado"] is True
+    assert str(cuerpo["error"]).startswith("ocupado: 3 requests")
+    assert "no_disponible" not in str(cuerpo["error"])
+    assert sidecar.estado()["SAM"] == "cargado"
+    assert sidecar.manejar({"tipo": "LCM", "texto": "One. Two."})[0] == 200
+    suelta.set()
+    for hilo in hilos:
+        hilo.join(timeout=10)
+    assert codigos == [200, 200, 200]
+    assert sidecar._con_el_modelo["SAM"] == 0  # noqa: SLF001
+    assert sidecar.manejar({"tipo": "SAM", "imagen_b64": IMAGEN})[0] == 200
+
+
+def test_the_bound_is_the_written_one_unless_a_whole_number_over_zero_is_given(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from hecate.handlers import sidecar as modulo  # noqa: PLC0415
+
+    monkeypatch.delenv("HECATE_HANDLER_MAX_WAITING", raising=False)
+    assert modulo.espera_maxima() == modulo.ESPERA_MAXIMA == 32
+    for dicho, tope in (("5", 5), ("0", 32), ("-2", 32), ("many", 32), ("", 32)):
+        monkeypatch.setenv("HECATE_HANDLER_MAX_WAITING", dicho)
+        assert modulo.espera_maxima() == tope, dicho
+
+
+def test_a_model_is_not_put_on_cards_the_other_cells_were_given_whole(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The node says what the other cells were given; the sidecar counts it on what the cards hold.
+
+    `_Torch` says a card holds twice what it has free, and that this process already holds
+    half of what is free. One card of 4 GiB, 1 of them this process's: with 1.9 given there
+    is room; with 2 what is left is the margin and no more, so the processor. Two cards of
+    4 and 12, 4 of them this process's: the margin of the card the model does not go to is
+    kept too.
+    """
+    dispositivo = modelos.dispositivo
+    monkeypatch.delenv(modelos.DISPOSITIVO, raising=False)
+    one = _Torch([2 << 30])
+    two = _Torch([2 << 30, 6 << 30])
+    for dicho in ("", "0", "-3", "many", "nan", "inf"):
+        monkeypatch.setenv(modelos.DADO_A_OTRAS, dicho)
+        assert modelos.dado_a_otras() == 0.0, dicho
+        assert dispositivo(one) == "cuda:0", dicho
+        assert dispositivo(two) == "cuda:1", dicho
+    monkeypatch.setenv(modelos.DADO_A_OTRAS, "1.900")
+    assert dispositivo(one) == "cuda:0"
+    monkeypatch.setenv(modelos.DADO_A_OTRAS, "2.000")
+    assert dispositivo(one) == "cpu"
+    monkeypatch.setenv(modelos.DADO_A_OTRAS, "9.900")
+    assert dispositivo(two) == "cuda:1"
+    monkeypatch.setenv(modelos.DADO_A_OTRAS, "10.000")
+    assert dispositivo(two) == "cpu"
+    # What this process holds is what makes the difference: without it, 13.9 would pass.
+    assert modelos.queda_sitio([4 << 30, 12 << 30], 13.9)
+    assert not modelos.queda_sitio([4 << 30, 12 << 30], 13.9, 4.0)
+    # The operator's word still comes first.
+    monkeypatch.setenv(modelos.DISPOSITIVO, "cuda:0")
+    assert dispositivo(two) == "cuda:0"
+    # Nothing given: a card of any size is asked, as before.
+    assert modelos.queda_sitio([4_000], 0.0)
+    assert not modelos.queda_sitio([4_000], 0.5)
+
+
+def test_what_a_model_holds_after_its_first_run_is_what_the_node_is_told(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The record is written again after the first run, which takes more than the load did."""
+    record = tmp_path / "given.gib"
+    monkeypatch.setenv(modelos.REGISTRO, str(record))
+    torch = _Torch([4 << 30])
+
+    def fabrica() -> Runner:
+        # As loaded the process holds 2 GiB there; its first run brings it to 3.
+        record.write_text("2.000", encoding="utf-8")
+        return lambda _preparado: {"vectores": [[1.0]]}
+
+    def first_run(_tipo: str, _runner: Runner) -> None:
+        monkeypatch.setattr(torch.cuda, "memory_reserved", lambda _indice: 3 << 30)
+
+    monkeypatch.setitem(modelos._FABRICAS, "LCM", fabrica)  # noqa: SLF001
+    monkeypatch.setattr(modelos, "primera_vez", first_run)
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    modelos.runner_para("LCM")
+    assert record.read_text("utf-8") == "3.000"
+
+    # A first run that fails after it took memory: what the process holds is still written.
+    def failed_run(_tipo: str, _runner: Runner) -> None:
+        monkeypatch.setattr(torch.cuda, "memory_reserved", lambda _indice: 5 << 30)
+        raise ModeloNoDisponibleError("it failed its first run")
+
+    monkeypatch.setattr(modelos, "primera_vez", failed_run)
+    with pytest.raises(ModeloNoDisponibleError):
+        modelos.runner_para("LCM")
+    assert record.read_text("utf-8") == "5.000"
+
+
+def test_a_request_the_model_has_no_room_for_is_refused_before_it_is_prepared(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Told it is busy before its picture is decoded: a body that would be a 400 is a 503."""
+    monkeypatch.setenv("HECATE_HANDLER_MAX_WAITING", "1")
+    dentro = threading.Event()
+    suelta = threading.Event()
+
+    def fabrica(_tipo: str) -> Runner:
+        def runner(_preparado: dict[str, object]) -> dict[str, object]:
+            dentro.set()
+            assert suelta.wait(timeout=10)
+            return {"mascara": [[0, 1], [1, 1]]}
+
+        return runner
+
+    sidecar = Sidecar(fabrica)
+    primero = threading.Thread(
+        target=lambda: sidecar.manejar({"tipo": "SAM", "imagen_b64": IMAGEN})
+    )
+    primero.start()
+    assert dentro.wait(timeout=10)
+    # Its picture is not base64: prepared, it would be refused as a 400.
+    assert sidecar.manejar({"tipo": "SAM", "imagen_b64": "%%%"})[0] == 503
+    suelta.set()
+    primero.join(timeout=10)
+    assert sidecar.manejar({"tipo": "SAM", "imagen_b64": "%%%"})[0] == 400
+    assert sidecar._con_el_modelo["SAM"] == 0  # noqa: SLF001
+
+
+def test_a_full_sidecar_refuses_a_request_before_it_keeps_its_body(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Over HTTP: with as many requests inside as the bound, one more is a 503 at once.
+
+    Its body is not JSON, which read and kept would be a 400: it is refused before that. The
+    health is not a request for a model and is answered all along; when the server has room
+    again a request is taken.
+    """
+    monkeypatch.setenv("HECATE_HANDLER_MAX_WAITING", "2")
+    dentro = threading.Semaphore(0)
+    suelta = threading.Event()
+
+    def fabrica(_tipo: str) -> Runner:
+        def runner(_preparado: dict[str, object]) -> dict[str, object]:
+            dentro.release()
+            assert suelta.wait(timeout=20)
+            return {"mascara": [[0, 1], [1, 1]]}
+
+        return runner
+
+    sidecar = Sidecar(fabrica)
+    server = servidor_de(sidecar, "127.0.0.1", 0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    codigos: list[int] = []
+    try:
+        hilos = [
+            threading.Thread(
+                target=lambda: codigos.append(
+                    _pide(base, "/v1/handle", {"tipo": "SAM", "imagen_b64": IMAGEN})[0]
+                )
+            )
+            for _ in range(2)
+        ]
+        for hilo in hilos:
+            hilo.start()
+        # One is being run; the other waits behind it, inside the server.
+        assert dentro.acquire(timeout=10)
+        limite = time.monotonic() + 10
+        while sidecar._dentro < 2 and time.monotonic() < limite:  # noqa: SLF001
+            time.sleep(0.01)
+        assert sidecar._dentro == 2  # noqa: SLF001
+        peticion = urllib.request.Request(f"{base}/v1/handle", data=b"x" * (1 << 20), method="POST")
+        comienzo = time.monotonic()
+        with pytest.raises(urllib.error.HTTPError) as rechazo:
+            urllib.request.urlopen(peticion, timeout=10)
+        assert time.monotonic() - comienzo < 5.0, "the refusal waited for the model"
+        assert rechazo.value.code == 503
+        with rechazo.value:
+            cuerpo = json.loads(rechazo.value.read())
+        assert cuerpo["ocupado"] is True
+        assert str(cuerpo["error"]).startswith("ocupado: 2 requests")
+        assert _pide(base, "/health")[0] == 200
+        suelta.set()
+        for hilo in hilos:
+            hilo.join(timeout=20)
+        assert codigos == [200, 200]
+        assert sidecar._dentro == 0  # noqa: SLF001
+        assert _pide(base, "/v1/handle", {"tipo": "SAM", "imagen_b64": IMAGEN})[0] == 200
+    finally:
+        suelta.set()
+        server.shutdown()
+        server.server_close()
+
+
+def test_the_bodies_a_sidecar_holds_at_a_time_are_bounded_in_bytes_too() -> None:
+    """Two bodies of the largest size and no more; one alone is taken whatever its size."""
+    from hecate.handlers import sidecar as modulo  # noqa: PLC0415
+
+    grande = modulo.LIMITE_DEL_CUERPO
+    assert 2 * grande == modulo.CUERPOS_A_LA_VEZ
+    sidecar = Sidecar(lambda _tipo: lambda _preparado: {})
+    assert sidecar.entra(grande) is None
+    assert sidecar.entra(grande) is None
+    # A third, of one byte, would pass what is held: it is told how many are inside.
+    assert sidecar.entra(1) == 2
+    sidecar.sale(grande)
+    assert sidecar.entra(1) is None
+    sidecar.sale(1)
+    sidecar.sale(grande)
+    assert (sidecar._dentro, sidecar._bytes_dentro) == (0, 0)  # noqa: SLF001
+    # Alone, a body is taken even if the bound were smaller than it.
+    assert sidecar.entra(3 * grande) is None
+    assert sidecar.entra(0) == 1
+
+
+def test_a_request_whose_body_never_comes_gives_its_place_back(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Counted as inside before its body is read, and let go when the body does not arrive."""
+    from hecate.handlers import sidecar as modulo  # noqa: PLC0415
+
+    monkeypatch.setattr(modulo, "ESPERA_DEL_CUERPO", 0.5)
+    sidecar = Sidecar(lambda _tipo: lambda _preparado: {"mascara": [[0, 1], [1, 1]]})
+    server = servidor_de(sidecar, "127.0.0.1", 0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    puerto = server.server_address[1]
+    try:
+        with socket.create_connection(("127.0.0.1", puerto), timeout=5) as silent:
+            silent.sendall(
+                b"POST /v1/handle HTTP/1.1\r\nHost: x\r\n"
+                b"Content-Type: application/json\r\nContent-Length: 1000\r\n\r\n"
+            )
+            limite = time.monotonic() + 5
+            while sidecar._dentro < 1 and time.monotonic() < limite:  # noqa: SLF001
+                time.sleep(0.01)
+            assert sidecar._dentro == 1  # noqa: SLF001
+            limite = time.monotonic() + 5
+            while sidecar._dentro > 0 and time.monotonic() < limite:  # noqa: SLF001
+                time.sleep(0.05)
+            assert (sidecar._dentro, sidecar._bytes_dentro) == (0, 0)  # noqa: SLF001
+        base = f"http://127.0.0.1:{puerto}"
+        assert _pide(base, "/v1/handle", {"tipo": "SAM", "imagen_b64": IMAGEN})[0] == 200
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_what_the_node_said_of_the_others_is_for_the_model_loaded_at_the_start_and_no_other(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The figure is there while the model of the start loads, and gone after, also if it fails."""
+    from hecate.handlers import sidecar as modulo  # noqa: PLC0415
+
+    assert modelos.DADO_A_OTRAS == modulo.DADO_A_OTRAS == "HECATE_GIVEN_TO_OTHERS"
+    seen: list[float] = []
+
+    def fabrica(tipo: str) -> Runner:
+        seen.append(modelos.dado_a_otras())
+        if tipo == "LAM":
+            raise ModeloNoDisponibleError("not this one")
+        return lambda _preparado: {"mascara": [[0, 1], [1, 1]]}
+
+    for tipo in ("SAM", "LAM", None):
+        monkeypatch.setenv(modulo.DADO_A_OTRAS, "7.500")
+        modulo.carga_del_arranque(Sidecar(fabrica), tipo)
+        assert modelos.dado_a_otras() == 0.0, tipo
+    assert seen == [7.5, 7.5]

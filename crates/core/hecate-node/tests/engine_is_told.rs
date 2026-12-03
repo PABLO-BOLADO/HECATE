@@ -17,7 +17,9 @@
 //! * a grant an engine cannot be told is refused;
 //! * a cell that reads pictures has its engine handed the projector beside its model, and the
 //!   record of what it was given says more than that of the same cell without one, by what the
-//!   node says a projector takes.
+//!   node says a projector takes;
+//! * a cell served by an engine waits for its turn to be placed: while another cell of the
+//!   machine holds it, its engine is not started to serve.
 //!
 //! # Why it exists
 //!
@@ -128,13 +130,33 @@ impl Bench {
     /// Runs `up` with this bench's engine and model and `more`; whether it ended well and
     /// everything it said.
     fn up(&self, more: &[&str]) -> (bool, String) {
+        let output = self.command(more).output().expect("the binary runs");
+        (
+            output.status.success(),
+            format!(
+                "{}{}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            ),
+        )
+    }
+
+    /// Where the cells of this bench keep the records a machine's cells share.
+    fn records(&self) -> PathBuf {
+        self.dir.join("records")
+    }
+
+    /// `up` with this bench's engine and model and `more`, not yet run; what an earlier run
+    /// left is taken away.
+    fn command(&self, more: &[&str]) -> Command {
         for left in ["argv.txt", "records.txt", "figure.txt", "named.txt"] {
             let _ = std::fs::remove_file(self.dir.join(left));
         }
-        let records = self.dir.join("records");
+        let records = self.records();
         let _ = std::fs::remove_dir_all(&records);
         std::fs::create_dir_all(&records).expect("a directory for the records");
-        let output = Command::new(env!("CARGO_BIN_EXE_hecate-node"))
+        let mut command = Command::new(env!("CARGO_BIN_EXE_hecate-node"));
+        command
             .arg("up")
             .args(["--model", self.model.to_str().expect("a path in words")])
             .args(["--engine", self.engine.to_str().expect("a path in words")])
@@ -152,17 +174,8 @@ impl Bench {
             .env("TEMP", &records)
             .env("TMPDIR", &records)
             .env_remove("HECATE_TOKEN")
-            .env_remove("HECATE_ENGINE")
-            .output()
-            .expect("the binary runs");
-        (
-            output.status.success(),
-            format!(
-                "{}{}",
-                String::from_utf8_lossy(&output.stdout),
-                String::from_utf8_lossy(&output.stderr)
-            ),
-        )
+            .env_remove("HECATE_ENGINE");
+        command
     }
 
     /// What the stand-in wrote in `file`, or nothing if it was never started to serve.
@@ -347,4 +360,66 @@ fn the_projector_of_a_cell_is_handed_to_its_engine_and_counted_in_what_it_was_gi
             "THE PROJECTOR IS NOT IN WHAT THE CELL WAS GIVEN: {more:.3} GiB more, {counted:.3} counted"
         );
     }
+}
+
+/// A cell served by an engine waits for its turn to be placed.
+///
+/// The turn is a file of the machine the system keeps locked for the cell that has it. The
+/// test holds it, as a cell loading a model of a size not known would: for as long as it
+/// does, the engine is not started to serve; when it lets go, it is.
+#[test]
+fn a_cell_served_by_an_engine_waits_for_its_turn_to_be_placed() {
+    let bench = Bench::new("turn", HELP_KNOWS);
+    let mut command = bench.command(&[]);
+    let turn = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(bench.records().join("hecate-placing.lock"))
+        .expect("the file of the turn");
+    turn.try_lock().expect("nobody else has the turn");
+    let said = bench.dir.join("said.txt");
+    let file = std::fs::File::create(&said).expect("a file for what it says");
+    let mut cell = command
+        .stdout(file.try_clone().expect("the same file"))
+        .stderr(file)
+        .spawn()
+        .expect("the binary runs");
+    // Until it says it waits, and then six seconds more, three of its looks at the turn: a
+    // cell that had not got as far as its placing would have started nothing either.
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    let mut waited = false;
+    while !waited && std::time::Instant::now() < until {
+        waited = std::fs::read_to_string(&said)
+            .unwrap_or_default()
+            .contains("waits for its turn");
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    std::thread::sleep(std::time::Duration::from_secs(6));
+    let started_early = bench.told().is_some();
+    let ended_early = cell.try_wait().expect("the cell can be asked").is_some();
+    drop(turn);
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    while bench.told().is_none() && std::time::Instant::now() < until {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+    let started = bench.told().is_some();
+    let _ = cell.kill();
+    let _ = cell.wait();
+
+    assert!(
+        waited,
+        "the cell never said it waited for its turn: {}",
+        std::fs::read_to_string(&said).unwrap_or_default()
+    );
+    assert!(
+        !started_early,
+        "PLACED TOO SOON: the engine was started to serve while another cell had the turn"
+    );
+    assert!(!ended_early, "the cell ended while it waited for its turn");
+    assert!(
+        started,
+        "the engine was never started once the turn was given back"
+    );
 }

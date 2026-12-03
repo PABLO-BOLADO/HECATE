@@ -35,7 +35,7 @@ pip install -e ".[dev]"
 
 ### Plano de control (Rust)
 
-- Rust **1.88** o superior (edición 2024; lo exige `tonic-prost` 0.14).
+- Rust **1.89** o superior (edición 2024; los cerrojos de fichero de la biblioteca estándar).
 
 ```bash
 # Windows: target GNU + linker de MinGW, sin Visual Studio

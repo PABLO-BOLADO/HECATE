@@ -8654,3 +8654,141 @@ uses the machine grow as a run goes. The watch did what it is for; each stop lef
 event of the card's driver a second after the engines were ended by force, and no other
 hardware event. A pool starts again with 11 GB free or does not start, which by day
 means these runs wait.
+
+### 23.102 The three things left not done in 23.98: the requests that wait for a model are bounded, the model of action has its first run, and one cell is placed at a time; the scripts of the board against a board that keeps its own cell
+
+Nothing here is a result of the tissue, and nothing here was measured with real models on
+the cards: by day the machine has 8 to 9 GB free and a pool is not started under 11. What
+is held is held by tests, and it is said below which of them go through the binary.
+
+Every change was read by outside models, each alone, with the vision before them and not
+my reasons. They were asked in pieces: on the whole change, two of the three spent all
+they are given thinking and answered nothing, four times each. Two pieces were answered
+by two of the three and not by the third, and it is said where.
+
+**The requests that wait for a model.** A model behind the sidecar runs one request at a
+time and the rest waited without limit, each holding its picture. They are bounded: with
+32 already with a model, one more is told at once that the model is busy, with a 503 that
+does not say the model is not there. Two of the three found the same fault in my first
+form: a request was counted after its picture had been decoded, and 32 requests may bring
+64 MiB each, so the bound came after what it was to bound. Mended: a request is counted
+before it is prepared; the server refuses before it keeps a body when it has as many
+requests inside as the bound or already holds two bodies of the largest size; a body
+refused is read and let go piece by piece, because a reply written with bytes unread is
+lost; and a request whose body does not arrive gives its place back after a minute with
+no byte (found on the second reading: counted before its body is read, as many silent
+requests as the bound closed the sidecar to everyone). **Not done:** a model call that
+never returns still holds its thread, and the requests behind it wait until whoever asked
+gives up: Python cannot end a thread, and what is owed is a limit on that wait with the
+health saying the model is stuck (asked by one of two). A body sent a byte a minute is
+still read to its end.
+
+**The model of action** is run once as it is loaded, as the other two are, on a picture
+of the size it was taught with and a question worded as its handler words them. Held by a
+test with a stand-in. **Not run with the real model.**
+
+**One cell is placed at a time.** 23.98 left: "the node still counts nothing for such a
+cell when it places it". Read again, the sidecar does look: it takes the card with the
+most memory really free, puts the model there, and takes it back to the processor if the
+card is left with under 1 GiB. What nobody did was count before: a cell counted what the
+others had been given and then wrote its own figure, and two cells started together each
+counted without the other; for a model behind the sidecar that lasted the whole load,
+because what it takes is not known until it is held. Put to the three apart, mine written
+first (pass the sidecar the sum the others were given, no guess of a size): three of
+three for that count **and** for making it one cell at a time, which mine did not have.
+None chose to remember what a model took the last time (a figure of another day), and
+none to leave it and call the look after the load a count.
+
+Two faults of mine, said as they were:
+
+- My option had the sidecar take the sum from what its runtime says is **free**. The node
+  does that with the engine's figure because on this machine the engine does not see what
+  other processes took; the sidecar's runtime does, so a loaded cell would have been
+  counted twice, and after seven engines a model that fits on a card would have gone to
+  the processor. I found it after the three had been asked and before any answer was
+  read, and wrote it then. What is done counts on what the cards **hold**.
+- My first form of the turn was a file that held a process number, made only if it was
+  not there, and taken over when no such process ran. The three read it apart and three
+  of three found that two cells waiting behind a dead one could both take its turn, and
+  that a cell paused between making the file and writing in it could have it taken. I
+  had written the first of those down as a thing "not held" and gone on. It was replaced
+  before anything was committed: the turn is now a file the system keeps locked for the
+  process that has it and frees when that process ends, however it ends, so no cell
+  judges whether another is dead. That needs the file locks of the standard library:
+  **the minimum Rust goes from 1.88 to 1.89.**
+- The second form was sent to the three again, and a cell that had waited out its limit
+  still went on without a turn, as did one on a machine where the turn cannot be kept. I
+  had argued it: a cell that never starts because another hangs is worse than a count
+  that misses one. Three of three said that a cell placed without its turn is the very
+  fault the turn is there to end. It is changed: such a cell stops, with the reason and
+  what to do. Two of the three also saw that the number of the process was written in
+  the file, in a folder that is often everyone's, where a file put there by somebody
+  else to point at another would have been written over: nothing is written in it now.
+
+Done: a cell takes its turn before it counts and gives it back when its figure is
+written: for an engine's cell a moment, for a sidecar's cell when its model is held. It
+waits for as long as a model is given to load (its own limit or the one in force when
+nothing is said, the longer); after that, or where the turn cannot be kept, it stops
+with the reason. The sidecar is told what
+the cells before it were given and puts no model on cards that, less that, less what it
+holds itself, less the headroom of every other card, hold nothing more than the headroom
+of its own. That figure is of the moment the cell was started: it is used for the model
+loaded at the start and forgotten then (two of two said a model loaded later would be
+counted with a figure no longer true). And what a model holds is written again after its
+first run, which takes more than the load did, also when that run fails.
+
+Held by: two tests of the turn alone (one cell at a time; no cell placed without its
+turn, at the limit or where it cannot be kept); and three through the binary. Two cells with stand-in
+sidecars that share the folder of their records: the second says it waits, starts no
+sidecar while the first says its model is loading, starts it when the first holds it, and
+its sidecar is told what the first was given. A cell stopped by force while it is being
+placed: the next one starts at once. A cell served by an engine, with the test itself
+holding the turn: its engine is not started to serve until the turn is let go. With the
+turn taken out of `up`, the first and the third fail (`PLACED TOO SOON`); the ones that
+were there pass with it in. And once with real engines: three cells of the smallest model
+started from one file with the binary of this tree, the three in the catalogue in 14 s,
+nothing of the turn left behind. That is a start that works, not a measure.
+
+**Not done, and said:** it is a bound and not a fit: the size of a sidecar's model is
+still not known before it loads, the look after the load sees what is free and not what
+was promised, and a first run that leaves the card under its headroom leaves the model
+there. The count is over all the cards together: memory promised on one card and not yet
+taken does not make that card look fuller to the sidecar (two of two), and the record
+does not say which card the model went to, so a cell told a device by name counts a
+sidecar's model on none; the sidecar's runtime and the engine need not name the cards
+alike, and no name is invented. A model loaded later than the start, and two models
+loaded at once inside one sidecar, are placed by what is free then. Cells whose folder
+of temporary files is not the same share neither the turn nor the records, as they never
+shared the records (three of three name it: the turn is of the folder, not of the
+machine). The file of the turn taken away while a cell holds it gives the next cell a
+turn of its own. A cell ended by force may leave its sidecar loading, and nothing counts
+that until a cell of the same name is started, which stops it. A disk shared over a
+network may not keep locks. A node of a version before this one takes no turn. Programs
+that are not cells are outside any count. And two real sidecars started together on the cards
+have not been run: that waits for memory.
+
+**The board's scripts.** `scripts/board-setup.sh` assumed a board with nothing of its own.
+The board as it is keeps its cell as a service, in a folder of its own, without `curl`:
+the script ended the node by a signal and the service started it again fifteen seconds
+later. Now the folder and the service are named, `up` and `stop` stop the service first,
+a new step `alone` gives the board back to its own cell, and the day's script does that
+at its end. Run against the board (`binary`, `status`, `stop`, `alone`), which found that
+the digest of a file named by a Windows path comes with a backslash before it: the binary
+was copied every time and the copy called wrong.
+
+Two of the three read the scripts (the third answered nothing). Between them twelve
+faults, each looked at in the code; all held but one reading. Mended: every step checks
+what is typed before it is sent to the board (the status, the log and the copy did not);
+a folder that is the root or climbs is refused; a board that does not say whether it
+keeps a service is not touched, where the step went on and ended its node by a signal
+with the service still there to start it again; an `up` whose cell does not start starts
+the service again, where it left the board with no cell at all; `alone` stops what is
+left of the tissue's cell also on a board with no service, and waits for the door itself
+to answer, where it read a line of the journal that could be of the cell before and that
+not every user may read; a day cut short gives the board back; a day that never reached
+the board does not try to; a board not given back is a day that ends with an error. Run
+again against the board after the mends: `status`, `alone` (ten seconds), `status`. The
+reading not taken: that stopping the service takes the board's own AI away. The tissue's
+cell is the same node and answers at the board's own door; what is stopped is the unit
+that keeps the board out of every tissue. `up` has not been run: it joins the board to a
+tissue, which is the holder's to open.

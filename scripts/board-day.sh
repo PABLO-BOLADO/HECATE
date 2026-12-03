@@ -33,6 +33,9 @@
 #                           (default: phi-3.5-mini-instruct)
 #   HECATE_DAY_LESS    the cell left out in `board-less-one` (default: llama)
 #   HECATE_DAY_OUT     where the results go (default: ./board-day)
+#   HECATE_BOARD_HOME, HECATE_BOARD_SERVICE   read by scripts/board-setup.sh: a board whose
+#                        cell is a service in a folder of its own (e.g. /opt/hecate). Its own
+#                        cell is stopped for the day and started again when the day ends
 #   HECATE_DAY_NO_BOARD  1 to go on when the board does not answer: only to rehearse the
 #                        laptop's half without a board
 #
@@ -111,12 +114,17 @@ arrangement() {
     # A board whose cell could not be stopped may still be in the tissue: the arrangement
     # "without the board" would not be that. HECATE_DAY_NO_BOARD=1 goes on without it, to
     # rehearse the laptop's half where there is no board.
+    # From here the board may have had its own cell stopped: it is given back when the day
+    # ends, however it ends ([give_the_board_back]).
+    local asked_before="$BOARD_ASKED"
+    BOARD_ASKED=1
     if ! { board stop && board forget; } >> "$work/board.log" 2>&1; then
         if [ "${HECATE_DAY_NO_BOARD:-0}" != 1 ]; then
             say "$name: NOT RUN, the board's cell could not be stopped and made to forget (see $work/board.log)"
             return 1
         fi
         say "$name: the board does not answer; going on without it (HECATE_DAY_NO_BOARD=1)"
+        BOARD_ASKED="$asked_before"
     fi
     rm -f "${USERPROFILE:-$HOME}"/.hecate/*-competence.json
     # The laptop's cells, without the one left out; and the names of their models.
@@ -193,6 +201,22 @@ print(sum(1 for r in rows if sys.argv[2] in (r.get('proposed_by') or [])))" "$wo
     return "$code"
 }
 
+# When the day ends the board is given back: a board that keeps a cell of its own as a
+# service had it stopped for the tissue's, and would otherwise be left with none.
+BOARD_ASKED=0
+give_the_board_back() {
+    if [ "$BOARD_ASKED" != 1 ]; then
+        say "the board was not touched: nothing to give back"
+        return 0
+    fi
+    if board alone >> "$OUT/day.log" 2>&1; then
+        say "the board is back to its own cell"
+    else
+        say "the board's own cell was NOT started again: bash scripts/board-setup.sh $BOARD alone"
+        return 1
+    fi
+}
+
 run_named() {
     case "$1" in
         laptop) arrangement laptop no ;;
@@ -227,7 +251,7 @@ for name in ('laptop', 'board', 'board-less-one', 'laptop-again'):
 }
 
 if [ $# -lt 2 ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
-    sed -n '3,43p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '3,46p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 2
 fi
 BOARD="$1"
@@ -240,19 +264,30 @@ case "$MODE" in
         # A bank that has been looked at, a few tasks: the commands, not a result.
         BANK="examples/bank-verifiable-test-12.json"; PER_FAMILY=3; TEACH_TASKS=16
         OUT="$OUT/rehearsal"; mkdir -p "$OUT"
+        trap 'say "interrupted"; give_the_board_back; exit 130' INT TERM
         say "rehearsal started $(date)"
         arrangement laptop no && arrangement board yes
+        given_back=0
+        give_the_board_back || given_back=1
         read_results
         say "rehearsal done: nothing of it is a result"
+        # A board left without its cell is not a rehearsal that ended well.
+        exit "$given_back"
         ;;
     run)
         need
+        # A day cut short leaves no board without its cell.
+        trap 'say "interrupted"; give_the_board_back; exit 130' INT TERM
         say "started $(date)"
         if [ $# -eq 0 ]; then set -- laptop board board-less-one laptop-again; fi
         for name in "$@"; do run_named "$name" || true; done
         stop_the_laptop
+        given_back=0
+        give_the_board_back || given_back=1
         say "all done $(date)"
         read_results
+        # A board left without its cell is not a day that ended well.
+        exit "$given_back"
         ;;
     read) read_results ;;
     *)

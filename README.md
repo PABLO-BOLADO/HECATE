@@ -1,7 +1,7 @@
 # HECATE
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B%20(%2A--windows--gnu)-000000.svg?logo=rust)](Cargo.toml)
+[![Rust 1.89+](https://img.shields.io/badge/rust-1.89%2B%20(%2A--windows--gnu)-000000.svg?logo=rust)](Cargo.toml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B%20%7C%20PyTorch-3776AB.svg?logo=python)](pyproject.toml)
 ![Local verification](docs/badges/local-verify.svg)
 
@@ -23,7 +23,7 @@ tissue answers against each of its cells, measured through the running nodes:
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**1765 Rust tests and 1075 Python tests green**, with no cloud CI: verification is local
+**1770 Rust tests and 1084 Python tests green**, with no cloud CI: verification is local
 (`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.20.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
@@ -609,7 +609,7 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 ```
 
-Minimum Rust **1.88** (edition 2024, required by `tonic-prost` 0.14). Data plane
+Minimum Rust **1.89** (edition 2024; file locks in the standard library). Data plane
 dependencies: `torch>=2.4`, `grpcio>=1.66`, `protobuf>=5.28`, `numpy>=1.26`.
 
 ### 7.2 Build and verify
@@ -723,7 +723,7 @@ just audit     # plus: version, scaffolding and verify.sh
 | 8 | `cargo fmt --all --check` | Rust formatting. |
 | 9 | `cargo clippy --all-targets -- -D warnings` | `unsafe_code = forbid`, `missing_docs = deny`, `clippy::all = deny`. |
 | 10 | `cargo clippy -- -W clippy::pedantic` | No warnings outside the list justified in `Cargo.toml`. |
-| 11 | `cargo test --workspace` | **1765 tests**: unit, integration and doctests. |
+| 11 | `cargo test --workspace` | **1770 tests**: unit, integration and doctests. |
 | 12 | `cargo build --release -p hecate_node` | The binary compiles and links with the GNU linker. |
 | 13 | `bench` in debug | The debug binary refuses to measure (and it is checked that it refuses). |
 | 14 | `check_versions.py` | The version matches in Cargo.toml, pyproject, CHANGELOG and CITATION. |

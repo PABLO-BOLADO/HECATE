@@ -11,7 +11,7 @@ con Rust instalado. **No hay acceso a las placas desde este entorno.**
 
 | requisito | por qué |
 | --- | --- |
-| dos máquinas con Rust ≥ 1.88 | el workspace no compila con menos |
+| dos máquinas con Rust ≥ 1.89 | el workspace no compila con menos |
 | red Ethernet entre ellas | medir latencia real exige no pasar por un switch virtual |
 | el binario en ambas | `hecate-node serve` en cada una |
 | puertos abiertos | ingress y data-plane |

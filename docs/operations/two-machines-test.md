@@ -35,7 +35,7 @@ respete. Ver [`benchmarks/two-machines-simulated.md`](../benchmarks/two-machines
 | Pieza | Mínimo | Por qué |
 | --- | --- | --- |
 | Dos máquinas en la **misma LAN** | Sin NAT entre ellas | El descubrimiento publica una IP y el reenvío la usa tal cual. Con NAT, el par anunciado es inalcanzable |
-| Rust 1.88 o superior | `rust-version` del workspace | Compilar `hecate-node` en ambas |
+| Rust 1.89 o superior | `rust-version` del workspace | Compilar `hecate-node` en ambas |
 | Python 3.10 o superior | Solo para `pytest` y la telomerasa | Si solo se mide el plano de control, no hace falta |
 | Puertos libres | `17010/tcp` (datos) y `8080/tcp` (ingress) en cada una | Se pueden cambiar, el documento los usa como referencia |
 | Reloj razonablemente sincronizado | — | Las latencias se miden con relojes distintos; ver §6 |

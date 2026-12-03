@@ -37,6 +37,7 @@ import argparse
 import base64
 import binascii
 import json
+import os
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -50,6 +51,37 @@ FabricaDeRunners = Callable[[str], Runner]
 
 PUERTO_POR_DEFECTO: Final[int] = 8791
 LIMITE_DEL_CUERPO: Final[int] = 64 * 1024 * 1024
+# How many requests may be with one model at a time, the one it is running among them.
+# A model runs one request at a time and the rest wait, each on a thread of the server
+# holding its body (a picture, up to LIMITE_DEL_CUERPO): with no bound, a model slower
+# than what it is asked kept every request that came, for as long as they came. One
+# more than this is told at once that the model is busy, as a node's door does.
+ESPERA_MAXIMA: Final[int] = 32
+# How many bytes of bodies the server holds at a time, over all its requests: two bodies of
+# the largest size. A count of requests alone let 32 of them bring 64 MiB each, and a body
+# costs more than its size once its picture is decoded. A request that would pass this is
+# told the sidecar is busy; one alone is always taken, whatever its size up to the limit.
+CUERPOS_A_LA_VEZ: Final[int] = 2 * LIMITE_DEL_CUERPO
+# How long the server waits for the next bytes of a request, in seconds. A request is counted
+# as inside before its body is read: one that announced a body and never sent it kept its
+# place for ever, and as many of them as the bound closed the sidecar to everyone. Whoever
+# asks is the node of this same machine: a minute with no byte is a body that is not coming.
+ESPERA_DEL_CUERPO: Final[float] = 60.0
+# What the other running cells of this machine had been given on its accelerators when this
+# process was started, in GiB, said by the node that started it. It is the figure of that
+# moment, when the node holds the others back until this cell's model is loaded: it is used
+# for the model loaded at the start and forgotten then ([`carga_del_arranque`]).
+DADO_A_OTRAS: Final[str] = "HECATE_GIVEN_TO_OTHERS"
+ESPERA_MAXIMA_ENV: Final[str] = "HECATE_HANDLER_MAX_WAITING"
+
+
+def espera_maxima() -> int:
+    """The bound in force: `HECATE_HANDLER_MAX_WAITING` when it is a whole number over 0."""
+    try:
+        pedida = int(os.environ.get(ESPERA_MAXIMA_ENV, ""))
+    except ValueError:
+        return ESPERA_MAXIMA
+    return pedida if pedida > 0 else ESPERA_MAXIMA
 
 
 class ModeloNoDisponibleError(RuntimeError):
@@ -115,6 +147,12 @@ class Sidecar:
         # still rising; run always from one thread it stays where it was (report 23.98). A
         # lock that lets one request in at a time does not cure it: the thread is still new.
         self._hilos: dict[str, ThreadPoolExecutor] = {}
+        # How many requests are with each model now, waiting or being run.
+        self._con_el_modelo: dict[str, int] = {}
+        self._tope = espera_maxima()
+        # How many requests are inside the server now, their bodies read or being read.
+        self._dentro = 0
+        self._bytes_dentro = 0
 
     def estado(self) -> dict[str, str]:
         """Per type: `sin_cargar`, `cargando`, `cargado` or `no_disponible: <reason>`.
@@ -188,6 +226,32 @@ class Sidecar:
             with self._candado:
                 self._fallos[tipo] = f"{type(error).__name__}: {error}"
 
+    def entra(self, largo: int = 0) -> int | None:
+        """A request comes into the server: `None`, or how many are inside if it is full.
+
+        `largo` is the size of its body. The server is full with as many requests as the
+        bound, or when this body would take what is held past `CUERPOS_A_LA_VEZ`.
+
+        Asked before the body of the request is read. What a type's model is given is bounded
+        in `manejar`, but by then the body is in memory, and the server gives every request
+        a thread: without this, any number of bodies of up to `LIMITE_DEL_CUERPO` were read
+        and kept at once whatever the bound said. A node lets no more requests than this
+        through its own door at a time.
+        """
+        with self._candado:
+            sin_sitio = self._dentro > 0 and self._bytes_dentro + largo > CUERPOS_A_LA_VEZ
+            if self._dentro >= self._tope or sin_sitio:
+                return self._dentro
+            self._dentro += 1
+            self._bytes_dentro += largo
+            return None
+
+    def sale(self, largo: int = 0) -> None:
+        """A request that came in ([`entra`]) has been answered."""
+        with self._candado:
+            self._dentro -= 1
+            self._bytes_dentro -= largo
+
     def manejar(self, cuerpo: dict[str, object]) -> tuple[int, dict[str, object]]:
         """One request: the status and the JSON body of the reply."""
         tipo = cuerpo.get("tipo")
@@ -195,11 +259,23 @@ class Sidecar:
             conocidos = ", ".join(sorted(REGISTRO))
             return 404, {"error": f"no handler for the type `{tipo}` (registered: {conocidos})"}
         handler = REGISTRO[tipo]
+        # Counted before it is prepared: preparing decodes the picture, and a request that
+        # will be told the model is busy is told so before it costs that.
+        with self._candado:
+            ya = self._con_el_modelo.get(tipo, 0)
+            if ya >= self._tope:
+                # Not `no_disponible`: the model is there and will answer the next one.
+                return 503, {
+                    "error": f"ocupado: {ya} requests are already with the model of `{tipo}`",
+                    "tipo_de_modelo": tipo,
+                    "ocupado": True,
+                }
+            self._con_el_modelo[tipo] = ya + 1
         try:
-            preparado = handler.preparar(entrada_de(cuerpo))
-        except HandlerError as error:
-            return 400, {"error": str(error)}
-        try:
+            try:
+                preparado = handler.preparar(entrada_de(cuerpo))
+            except HandlerError as error:
+                return 400, {"error": str(error)}
             # The runner is had first, on this thread, and only then is the model's thread
             # given the request: `_runner` waits for that same thread when the model is not
             # loaded yet, and asked for from inside it, it would wait for itself for ever.
@@ -207,6 +283,9 @@ class Sidecar:
             crudo = self._hilo(tipo).submit(runner, preparado).result()
         except ModeloNoDisponibleError as error:
             return 503, {"error": f"no_disponible: {error}", "tipo_de_modelo": tipo}
+        finally:
+            with self._candado:
+                self._con_el_modelo[tipo] -= 1
         try:
             return 200, salida_a_json(handler.traducir(crudo))
         except HandlerError as error:
@@ -216,6 +295,8 @@ class Sidecar:
 def _manejador(sidecar: Sidecar) -> type[BaseHTTPRequestHandler]:
     class Manejador(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        # Of the socket, for each read and write; not of the model, which takes what it takes.
+        timeout = ESPERA_DEL_CUERPO
 
         def _responde(self, estado: int, cuerpo: dict[str, object]) -> None:
             datos = json.dumps(cuerpo, ensure_ascii=False).encode("utf-8")
@@ -247,8 +328,46 @@ def _manejador(sidecar: Sidecar) -> type[BaseHTTPRequestHandler]:
             if largo < 0 or largo > LIMITE_DEL_CUERPO:
                 self._responde(400, {"error": "missing or oversized Content-Length"})
                 return
+            dentro = sidecar.entra(largo)
+            if dentro is not None:
+                self._dice_que_esta_lleno(largo, dentro)
+                return
+            try:
+                self._atiende(largo)
+            finally:
+                sidecar.sale(largo)
+
+        def _dice_que_esta_lleno(self, largo: int, dentro: int) -> None:
+            """Refuses a request the sidecar has no room for, without keeping its body."""
+            # Read and let go, piece by piece: the reply would be lost with bytes unread,
+            # and a body kept is what a full sidecar must not take on.
+            queda = largo
+            try:
+                while queda > 0:
+                    trozo = self.rfile.read(min(queda, 1 << 16))
+                    if not trozo:
+                        break
+                    queda -= len(trozo)
+            except OSError:
+                # It stopped sending: there is nobody to tell.
+                self.close_connection = True
+                return
+            self._responde(
+                503,
+                {
+                    "error": f"ocupado: {dentro} requests are already in this sidecar",
+                    "ocupado": True,
+                },
+            )
+
+        def _atiende(self, largo: int) -> None:
+            """Reads the body of a request that has its place and answers it."""
             try:
                 cuerpo = json.loads(self.rfile.read(largo))
+            except OSError:
+                # The body did not arrive in `ESPERA_DEL_CUERPO`: its place is given back.
+                self.close_connection = True
+                return
             except (json.JSONDecodeError, UnicodeDecodeError):
                 self._responde(400, {"error": "the body is not JSON"})
                 return
@@ -273,6 +392,20 @@ def servidor(fabrica: FabricaDeRunners, host: str, puerto: int) -> ThreadingHTTP
     return ThreadingHTTPServer((host, puerto), _manejador(Sidecar(fabrica)))
 
 
+def carga_del_arranque(sidecar: Sidecar, tipo: str | None) -> None:
+    """Loads the model the sidecar was started with, then forgets what the node said of the others.
+
+    A model loaded later, at somebody's first question, is loaded with nobody held back and
+    a figure that is no longer true: cells have come and gone since. It is placed by what
+    the runtime says is free at that moment, as it always was.
+    """
+    try:
+        if tipo is not None:
+            sidecar.carga(tipo)
+    finally:
+        os.environ.pop(DADO_A_OTRAS, None)
+
+
 def main() -> int:
     from hecate.handlers.modelos import runner_para  # noqa: PLC0415 - imports torch lazily
 
@@ -289,9 +422,8 @@ def main() -> int:
     sidecar = Sidecar(runner_para)
     with servidor_de(sidecar, args.host, args.port) as server:
         print(f"py_torch sidecar on http://{args.host}:{server.server_address[1]}", flush=True)
-        if args.load:
-            # Beside the server and not before it: `/health` answers while the model loads.
-            Thread(target=sidecar.carga, args=(args.load,), daemon=True).start()
+        # Beside the server and not before it: `/health` answers while the model loads.
+        Thread(target=carga_del_arranque, args=(sidecar, args.load), daemon=True).start()
         server.serve_forever()
     return 0
 

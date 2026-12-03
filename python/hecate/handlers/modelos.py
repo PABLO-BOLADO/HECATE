@@ -24,11 +24,14 @@ from __future__ import annotations
 
 import importlib
 import io
+import math
 import os
+import sys
 from pathlib import Path
 from typing import Any, Final
 
-from hecate.handlers.sidecar import ModeloNoDisponibleError, Runner
+from hecate.handlers.lam import pregunta_de_accion
+from hecate.handlers.sidecar import DADO_A_OTRAS, ModeloNoDisponibleError, Runner
 
 MODELOS: Final[dict[str, tuple[str, str]]] = {
     "SAM": ("HECATE_HANDLER_SAM", "facebook/sam2.1-hiera-tiny"),
@@ -89,13 +92,54 @@ def dispositivo(torch: Any) -> str:
         return dicho
     try:
         if torch.cuda.is_available():
-            libres = [torch.cuda.mem_get_info(i)[0] for i in range(torch.cuda.device_count())]
+            medidas = [torch.cuda.mem_get_info(i) for i in range(torch.cuda.device_count())]
+            libres = [libre for libre, _ in medidas]
+            if not queda_sitio([total for _, total in medidas], dado_a_otras(), _propio(torch)):
+                return "cpu"
             return f"cuda:{max(range(len(libres)), key=libres.__getitem__)}"
         if torch.backends.mps.is_available():
             return "mps"
     except Exception:  # noqa: BLE001 - a `torch` that cannot say is a `torch` on the processor
         return "cpu"
     return "cpu"
+
+
+def dado_a_otras() -> float:
+    """What the node said the other cells were given: a number over 0, else nothing."""
+    try:
+        dado = float(os.environ.get(DADO_A_OTRAS, ""))
+    except ValueError:
+        return 0.0
+    return dado if math.isfinite(dado) and dado > 0 else 0.0
+
+
+def _propio(torch: Any) -> float:
+    """What this process already holds on the cards, in GiB: a model it loaded before."""
+    try:
+        return float(
+            sum(torch.cuda.memory_reserved(i) for i in range(torch.cuda.device_count())) / _GIB
+        )
+    except Exception:  # noqa: BLE001 - a runtime that cannot say holds nothing that is known
+        return 0.0
+
+
+def queda_sitio(totales: list[int], dado_gib: float, propio_gib: float = 0.0) -> bool:
+    """Whether the cards have room left for one more model, counted as the node counts.
+
+    What the runtime says is free on a card already has what the loaded cells took, and
+    does not have what a cell was promised and has not taken yet: an engine still reading
+    its model. So the count is on what the cards hold (`totales`, in bytes): less what the
+    other cells were given, less what this process already holds there (`propio_gib`: the
+    node's figure is of the other cells), less the margin every card but the one the model
+    goes to keeps, there has to be more than the margin of that one. It is a bound and not
+    a fit: what this model takes is not known until it is held, and [`coloca`] looks again
+    after. With nothing given the cards are asked as they always were. The figure given is
+    the one of when this process was started: a model loaded long after is counted with it.
+    """
+    if dado_gib <= 0:
+        return True
+    quedan = sum(totales) / _GIB - dado_gib - propio_gib - MARGEN_GIB * (len(totales) - 1)
+    return quedan > MARGEN_GIB
 
 
 def coloca(modelo: Any, torch: Any) -> str:
@@ -352,7 +396,15 @@ def runner_para(tipo: str) -> Runner:
     except KeyError:
         raise ModeloNoDisponibleError(f"no model is declared for the type `{tipo}`") from None
     runner: Runner = fabrica()
-    primera_vez(tipo, runner)
+    try:
+        primera_vez(tipo, runner)
+    finally:
+        # Written again: what a model holds after its first run is more than when it was
+        # put on the card, and the cells started after this one count what is written.
+        # Also when that run failed: what it took may still be held by this process.
+        torch = sys.modules.get("torch")
+        if torch is not None:
+            _anota_lo_tomado(torch)
     return runner
 
 
@@ -374,6 +426,18 @@ def primera_vez(tipo: str, runner: Runner) -> None:
             runner({"imagen": lienzo.getvalue(), "punto": (0.5, 0.5)})
         elif tipo == "LCM":
             runner({"frases": ["one"]})
+        elif tipo == "LAM":
+            # A picture of the size the model was trained on and a question worded as the
+            # handler words them: the plainest thing it is ever asked.
+            pil = _modulo("PIL.Image", "the action model")
+            lienzo = io.BytesIO()
+            pil.new("RGB", (224, 224)).save(lienzo, "PNG")
+            runner(
+                {
+                    "imagen": lienzo.getvalue(),
+                    "pregunta": pregunta_de_accion("move the block one square to the right"),
+                }
+            )
     except ModeloNoDisponibleError:
         raise
     except Exception as error:  # noqa: BLE001 - whatever the first run died of is the reason

@@ -14,7 +14,9 @@
 //!   last thing the sidecar said;
 //! * a sidecar that ends while its model loads stops the cell;
 //! * in each of those the sidecar the cell started is stopped with it (asked on a system
-//!   where a process can be asked whether it is there).
+//!   where a process can be asked whether it is there);
+//! * a second cell of the machine started while the first loads its model starts no sidecar
+//!   until the first holds it, and its sidecar is then told what the first was given.
 //!
 //! # Why it exists
 //!
@@ -72,7 +74,10 @@ impl Bench {
             };
             std::fs::write(
                 &path,
-                format!("@echo off\r\necho %* > \"%~dp0argv.txt\"\r\n{rest}"),
+                format!(
+                    "@echo off\r\necho %* > \"%~dp0argv.txt\"\r\n\
+                     echo %HECATE_GIVEN_TO_OTHERS% > \"%~dp0given.txt\"\r\n{rest}"
+                ),
             )
             .expect("the stand-in");
             path
@@ -87,6 +92,7 @@ impl Bench {
                 &path,
                 format!(
                     "#!/bin/sh\nd=$(dirname \"$0\")\necho \"$@\" > \"$d/argv.txt\"\n\
+                     echo \"$HECATE_GIVEN_TO_OTHERS\" > \"$d/given.txt\"\n\
                      echo $$ > \"$d/pid.txt\"\n{rest}"
                 ),
             )
@@ -129,7 +135,17 @@ impl Bench {
 
     /// `up` for a cell that draws masks, with this bench's stand-in, its door at `door`.
     fn up(&self, door: u16, more: &[&str]) -> Command {
-        let records = self.dir.join("records");
+        self.up_as("handler-cell-is-ready", door, more)
+    }
+
+    /// Where this bench's cell keeps the records the cells of a machine share.
+    fn records(&self) -> PathBuf {
+        self.dir.join("records")
+    }
+
+    /// [`Bench::up`], the cell under a name of its own.
+    fn up_as(&self, name: &str, door: u16, more: &[&str]) -> Command {
+        let records = self.records();
         std::fs::create_dir_all(&records).expect("a directory for the records");
         let mut command = Command::new(env!("CARGO_BIN_EXE_hecate-node"));
         command
@@ -139,12 +155,7 @@ impl Bench {
             .args(["--engine-port", &self.health_port.to_string()])
             .args(["--no-discovery", "--listen", "127.0.0.1:0"])
             .args(["--ingress", &format!("127.0.0.1:{door}")])
-            .args([
-                "--node-id",
-                "handler-cell-is-ready",
-                "--token",
-                "a-token-of-the-test",
-            ])
+            .args(["--node-id", name, "--token", "a-token-of-the-test"])
             .args(more)
             .env("TMP", &records)
             .env("TEMP", &records)
@@ -194,6 +205,14 @@ impl Bench {
     /// What the stand-in was started with.
     fn told(&self) -> String {
         std::fs::read_to_string(self.dir.join("argv.txt")).unwrap_or_default()
+    }
+
+    /// What the stand-in was told the other cells of the machine had been given.
+    fn told_given(&self) -> String {
+        std::fs::read_to_string(self.dir.join("given.txt"))
+            .unwrap_or_default()
+            .trim()
+            .to_owned()
     }
 
     /// Whether the stand-in the cell started is still there. Asked only where a process can
@@ -339,5 +358,148 @@ fn a_sidecar_that_ends_while_its_model_loads_stops_the_cell() {
     assert!(
         said.contains("the sidecar exited"),
         "it was not said that the sidecar ended: {said}"
+    );
+}
+
+/// Whether a door answers before `limit` has passed.
+fn opens_within(door: u16, limit: Duration) -> bool {
+    let until = Instant::now() + limit;
+    while Instant::now() < until {
+        if TcpStream::connect(("127.0.0.1", door)).is_ok() {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    false
+}
+
+/// Two cells of one machine, the second started while the first loads its model.
+///
+/// What a model behind the sidecar takes is not known until it is held, so nobody else is
+/// placed meanwhile: the second cell starts no sidecar until the first says its model is
+/// held, and its sidecar is then told what the first was given. The two share the folder of
+/// the records, as two cells of a machine do; the first cell's record is written here, in
+/// the place of the sidecar that would write it.
+#[test]
+fn a_second_cell_is_not_placed_while_the_first_loads_its_model() {
+    let first = Bench::new("turn-first", LOADING, true);
+    let second = Bench::new("turn-second", HELD, true);
+    let (first_door, second_door) = (a_free_port(), a_free_port());
+    let first_cell = first
+        .up_as("the-first-cell", first_door, &[])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("the binary runs");
+    // The first has its turn once its sidecar has been started.
+    let until = Instant::now() + Duration::from_secs(60);
+    while first.told().is_empty() && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    let first_started = !first.told().is_empty();
+    std::fs::write(
+        first
+            .records()
+            .join(format!("hecate-accelerator-{}.gib", first_cell.id())),
+        "1.800",
+    )
+    .expect("the record of the first cell");
+
+    let records = first.records();
+    let said = second.dir.join("said.txt");
+    let file = std::fs::File::create(&said).expect("a file for what it says");
+    let second_cell = second
+        .up_as("the-second-cell", second_door, &[])
+        .env("TMP", &records)
+        .env("TEMP", &records)
+        .env("TMPDIR", &records)
+        .stdout(file.try_clone().expect("the same file"))
+        .stderr(file)
+        .spawn()
+        .expect("the binary runs");
+    // Until it says it waits, and then six seconds more, three of its looks at the turn: a
+    // cell that had not got as far as its placing would have started nothing either.
+    let until = Instant::now() + Duration::from_secs(60);
+    let mut waited = false;
+    while !waited && Instant::now() < until {
+        waited = std::fs::read_to_string(&said)
+            .unwrap_or_default()
+            .contains("waits for its turn");
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    std::thread::sleep(Duration::from_secs(6));
+    let started_early = !second.told().is_empty();
+    let opened_early = TcpStream::connect(("127.0.0.1", second_door)).is_ok();
+
+    // The first holds its model: its door opens, and the turn is the second's.
+    HELD.clone_into(&mut first.says.lock().expect("what is said"));
+    let first_opened = opens_within(first_door, Duration::from_secs(60));
+    let second_opened = opens_within(second_door, Duration::from_secs(60));
+    let told = second.told_given();
+    stop(second_cell);
+    stop(first_cell);
+
+    assert!(first_started, "the first cell started no sidecar");
+    assert!(
+        waited,
+        "the second cell never said it waited for its turn: {}",
+        std::fs::read_to_string(&said).unwrap_or_default()
+    );
+    assert!(
+        !started_early,
+        "PLACED TOO SOON: the second cell started its sidecar while the first loaded its model"
+    );
+    assert!(!opened_early, "the second cell opened its door meanwhile");
+    assert!(first_opened, "the first cell never opened its door");
+    assert!(
+        second_opened,
+        "the second cell never opened its door after the first held its model"
+    );
+    assert_eq!(
+        told, "1.800",
+        "the second cell's sidecar was not told what the first was given"
+    );
+}
+
+/// A cell that is ended while it is being placed leaves its turn free.
+///
+/// The turn is kept by the system for the process that has it: the first cell is stopped by
+/// force while its model loads, with no chance to give anything back, and a second cell
+/// started after it starts its sidecar at once.
+#[test]
+fn a_cell_ended_while_it_is_placed_leaves_its_turn_free() {
+    let first = Bench::new("turn-ended", LOADING, true);
+    let second = Bench::new("turn-after", HELD, true);
+    let first_cell = first
+        .up_as("the-cell-that-ends", a_free_port(), &[])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("the binary runs");
+    let until = Instant::now() + Duration::from_secs(60);
+    while first.told().is_empty() && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    let first_started = !first.told().is_empty();
+    stop(first_cell);
+
+    let records = first.records();
+    let door = a_free_port();
+    let second_cell = second
+        .up_as("the-cell-after", door, &[])
+        .env("TMP", &records)
+        .env("TEMP", &records)
+        .env("TMPDIR", &records)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("the binary runs");
+    let opened = opens_within(door, Duration::from_secs(60));
+    stop(second_cell);
+
+    assert!(first_started, "the first cell started no sidecar");
+    assert!(
+        opened,
+        "the turn of a cell that was ended was never given to the next"
     );
 }

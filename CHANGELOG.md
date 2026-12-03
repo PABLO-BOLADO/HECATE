@@ -11,6 +11,71 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **`scripts/board-setup.sh` drives a board whose cell is a service.** A board set up to
+  serve by itself keeps its cell as a systemd unit in a folder of its own; the script
+  took `~/hecate`, ended the node by a signal (its unit started it again fifteen seconds
+  later, with the options of the board alone), and read the status with `curl`, which
+  the board need not have. Now: `HECATE_BOARD_HOME` names the folder,
+  `HECATE_BOARD_SERVICE` the unit (`hecate-cell`); `up` and `stop` stop the unit first; a
+  new step `alone` gives the board back to its own cell, and `scripts/board-day.sh` does
+  that when the day ends; `status` reads the node with the board's `python3`. Run
+  against the board for the first time (`binary`, `status`, `stop`, `alone`), which found
+  that **the digest of a file named by a Windows path came with a backslash before it**:
+  the binary was copied every time and the copy called wrong. Two outside models read
+  the scripts apart; what they found and held in the code is mended: every step checks
+  what is typed before it is sent to the board (the status, the log and the copy did
+  not), and a folder that is the root or climbs is refused; a board that does not say
+  whether it keeps a service is not touched (the step went on and ended its node by a
+  signal); an `up` whose cell does not start starts the service again; `alone` stops
+  the tissue's cell also where there is no service and waits for the door itself, not
+  for a line of the journal that could be of the cell before; a day cut short gives the
+  board back, and a board not given back is a day that ended with an error. `up` has not
+  been run: it joins the board to a tissue.
+- **The requests that wait for a model behind the sidecar are bounded**, owed since the
+  mend of 23.98: a model runs one request at a time and the rest waited without limit,
+  each holding its picture. With 32 already with a model (`HECATE_HANDLER_MAX_WAITING`),
+  one more is told at once that the model is busy, with a 503 that does not say the
+  model is not there. Two outside models, apart, found the bound came too late: a
+  request was counted after its picture had been decoded, and 32 requests may bring
+  64 MiB each. A request is now counted before it is prepared; a sidecar with as many
+  requests inside as the bound, or holding two bodies of the largest size, reads the
+  next body without keeping it and says it is busy.
+- **One cell is placed at a time on a machine, and a cell behind the sidecar is counted
+  before its model is loaded**, the third thing owed since 23.98. A cell counted what the
+  others had been given and then wrote its own figure: two started together each counted
+  without the other, and for a model behind the sidecar that lasted the whole load,
+  because what such a model takes is not known until it is held. Now a cell takes its
+  turn before it counts and gives it back when its figure is written (an engine's cell, a
+  moment; a sidecar's, when its model is held). The turn is a file of the machine that
+  the system keeps locked for the process that has it and frees when that process ends,
+  however it ends; nothing is written in it. A cell waits for its turn for as long as a
+  model is given to load; if the cell before is still being placed then, or the turn
+  cannot be kept on the machine, it stops with the reason and is not placed without one
+  (it went on at first: three of three said that was the fault the turn is there to
+  end). The sidecar is told what the cells before it were
+  given (`HECATE_GIVEN_TO_OTHERS`) and puts no model on cards that, less that, less what
+  it holds itself and the headroom, hold nothing more; that figure is used for the model
+  loaded at the start and forgotten then; what a model holds is written again after its
+  first run, which takes more than the load, also when that run fails. Put to three
+  outside models apart, mine first: three of three for the count made one cell at a time.
+  My first form of the turn, a file with a process number, was read by the three apart
+  and could give two cells the same turn (three of three): it was replaced before it was
+  ever committed. Held through the binary by three tests; the two that ask for the wait
+  fail with the turn taken out. **Not done:** the record does not say which card a sidecar's model went
+  to, so a cell told a device by name counts it on none; a model loaded later than the
+  start is placed by what is free then, with nothing counted before; cells whose folder
+  of temporary files is not the same share neither turn nor records; a node of a version
+  before this one takes no turn; two real sidecars at once on the cards were not run.
+- **The minimum Rust is 1.89** (it was 1.88): the turn above is kept with the file locks
+  of the standard library, which are of that version.
+- **A request to the sidecar whose body does not arrive gives its place back** after a
+  minute with no byte: counted as inside before its body is read, as many of them as the
+  bound would have closed the sidecar to everyone.
+- **The model of action is run once as it is loaded**, as the other two are, owed since
+  23.98: what its first run takes is held when its cell says it is ready. Held by a test
+  with a stand-in; **not run with the real model**, which the machine has no memory for
+  by day.
+
 - **The measuring harness asks again when a node's door is full, and a cut connection is
   a request with no answer.** A door admits 32 requests and answers 503 to one more, on
   purpose; `scripts/measure-coverage.py` wrote that refusal down as what the cell or the

@@ -1374,6 +1374,132 @@ fn given_record(pid: u32) -> PathBuf {
     std::env::temp_dir().join(format!("hecate-accelerator-{pid}.gib"))
 }
 
+/// The variable that tells a sidecar what the other running cells of this machine had been
+/// given on its accelerators when it was started, in GiB.
+///
+/// The sidecar puts its model on the card with the most memory free as its runtime sees it,
+/// and that figure does not hold what a cell was promised and has not taken yet: an engine
+/// that is still reading its model. With this the sidecar takes the cards to have, for it,
+/// no more than what they hold less what was given less the headroom, and stays on the
+/// processor when that is nothing. It is what the cards **hold** and not what is free on
+/// them, because the runtime's figure of what is free already has what the loaded cells
+/// took: taken from that, a loaded cell would be counted twice.
+pub const GIVEN_TO_OTHERS: &str = "HECATE_GIVEN_TO_OTHERS";
+
+/// Where the cell that is being placed on this machine holds its turn.
+fn placing_record() -> PathBuf {
+    std::env::temp_dir().join("hecate-placing.lock")
+}
+
+/// What a cell that asks for its turn to be placed is told.
+enum Turn {
+    /// It is this cell's, until the value is dropped.
+    Mine(Placing),
+    /// Another cell of this machine is being placed.
+    Another,
+    /// The turn cannot be kept on this machine: nobody can be made to wait.
+    Unknown,
+}
+
+/// The turn of one cell to be placed on this machine: from before it counts what is free to
+/// when what it was given is written where the next cell reads it.
+///
+/// # Why one at a time
+///
+/// A cell counts what the others were given and then writes its own figure. Two cells
+/// started at the same moment each counted without the other. For a cell served by an
+/// engine that is a moment; for a cell whose model runs behind the sidecar it is the whole
+/// load, because what such a model takes is not known until it is held: two of them, or
+/// one and an engine, were placed on what the other was about to take. Put to three outside
+/// models apart, three of three asked for the count to be made one cell at a time.
+///
+/// # How it is kept
+///
+/// A file of the machine, locked by the system for the cell whose turn it is. The system
+/// gives the lock to one process and takes it back when that process ends, however it ends:
+/// a cell that dies while it is being placed leaves no turn behind for anyone to judge. The
+/// first form of this was a file that held a process number, made only if it was not there;
+/// an outside model that read it found four ways two cells could both take a turn left by a
+/// dead one, and none of them is possible when it is the system that keeps it.
+///
+/// What it does not hold: a node of a version before this one asks for no turn, and a folder
+/// of temporary files on a disk shared over a network may not keep locks.
+struct Placing {
+    /// Open for as long as the turn lasts: closing it gives the turn back.
+    _held: std::fs::File,
+}
+
+impl Placing {
+    /// Asks once, without waiting.
+    ///
+    /// Nothing is ever written in the file: it is there to be locked. A folder of temporary
+    /// files is often everyone's, and a file there may have been put by somebody else to
+    /// point at another; a name written in it would have been written in that one.
+    fn ask(record: &Path) -> Turn {
+        let Ok(file) = std::fs::OpenOptions::new()
+            .read(true)
+            .append(true)
+            .create(true)
+            .open(record)
+        else {
+            return Turn::Unknown;
+        };
+        match file.try_lock() {
+            Ok(()) => Turn::Mine(Self { _held: file }),
+            Err(std::fs::TryLockError::WouldBlock) => Turn::Another,
+            Err(std::fs::TryLockError::Error(_)) => Turn::Unknown,
+        }
+    }
+}
+
+/// Waits for this cell's turn to be placed ([`Placing`]).
+///
+/// For no longer than `limit`, the time this cell gives a model to load, or the time a model
+/// is given when nothing is said, whichever is longer: the cell before may be loading a
+/// model with all the time it was given.
+///
+/// # Errors
+///
+/// The cell before is still being placed after that, or the turn cannot be kept on this
+/// machine. Either stops this cell with the reason. It went on without a turn at first, on
+/// the ground that a cell that never starts is worse than a count that misses one; three
+/// outside models that read it apart said, three of three, that a cell placed without its
+/// turn is the very fault the turn is there to end, and that is what is done.
+async fn turn_to_be_placed(limit: Duration) -> Result<Placing, String> {
+    turn_within(&placing_record(), limit.max(HANDLER_LOAD_TIMEOUT)).await
+}
+
+/// [`turn_to_be_placed`], at `record` and for `limit` as it is given.
+async fn turn_within(record: &Path, limit: Duration) -> Result<Placing, String> {
+    let waiting = Instant::now();
+    let mut said = false;
+    loop {
+        match Placing::ask(record) {
+            Turn::Mine(placing) => return Ok(placing),
+            Turn::Unknown => {
+                return Err(format!(
+                    "the turn of this cell to be placed cannot be kept at {}: the cells of a                      machine are placed one at a time, by a file there that the system locks.                      Start the cell with its folder of temporary files (TMP, TEMP or TMPDIR)                      on a disk of this machine that this user can write",
+                    record.display()
+                ));
+            }
+            Turn::Another => {}
+        }
+        if !said {
+            said = true;
+            info!("another cell of this machine is being placed: this one waits for its turn");
+        }
+        let left = limit.saturating_sub(waiting.elapsed());
+        if left.is_zero() {
+            return Err(format!(
+                "another cell of this machine is still being placed after {} minutes, and                  this one is not placed beside it without knowing what that one takes: see                  what that cell is doing, or stop it, and start this one again",
+                limit.as_secs() / 60
+            ));
+        }
+        // Never past the limit: the last wait is what is left of it.
+        tokio::time::sleep(Duration::from_secs(2).min(left)).await;
+    }
+}
+
 /// Whether a process with this id is running and is this program.
 ///
 /// A process id is reused by the system: a record left by a cell that was killed must not be
@@ -2419,6 +2545,13 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
     // Nothing is known of what the model takes until it is loaded: the record is this
     // cell's, empty for now, and is taken away with the cell.
     let given = Given(given_record(std::process::id()));
+    // And its turn to be placed lasts until the model is held and that record written:
+    // nobody else counts while a model of a size not known is being put on a card.
+    let placing = turn_to_be_placed(load_limit).await?;
+    let given_to_others: f64 = given_to_the_other_cells()
+        .iter()
+        .map(|grant| grant.gib)
+        .sum();
     let sidecar_arguments = vec![
         "-m".to_owned(),
         "hecate.handlers.sidecar".to_owned(),
@@ -2441,6 +2574,11 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
         // cells started after it: the node did not count the cells served through another
         // runtime, and they went to the cards beside cells that had been counted.
         (GIVEN_RECORD.to_owned(), given.0.clone().into_os_string()),
+        // And is told what the cells before it were given, some of it not taken yet.
+        (
+            GIVEN_TO_OTHERS.to_owned(),
+            format!("{given_to_others:.3}").into(),
+        ),
     ];
     let _ = std::fs::remove_file(record.with_extension("log"));
     let child = Command::new(&python)
@@ -2553,6 +2691,7 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
         seconds = loading.elapsed().as_secs(),
         "the sidecar answers and holds its model"
     );
+    drop(placing);
     let lan = crate::lan_address().map(|address| address.to_string());
     let serve = serve_arguments_for(
         args,
@@ -3027,6 +3166,9 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     let cache_mib = engine_cache_mib(args)?;
     hardware.ram_available_gb =
         (hardware.ram_available_gb - f64::from(cache_mib) / 1024.0).max(0.0);
+    // One cell is placed at a time on this machine: this one's turn lasts from its count
+    // to its record ([`Placing`]).
+    let placing = turn_to_be_placed(model_load_limit(args)?).await?;
     let accelerator = accelerator_for(args)?;
     info!(
         cpu = %hardware.cpu_brand,
@@ -3192,6 +3334,8 @@ pub async fn up(args: &[String]) -> crate::CliResult {
                 crate::value(args, DEVICE_FLAG),
             )
         });
+
+    drop(placing);
 
     // What the cell learnt, or the tissue did: an adapter the engine applies over the model.
     let adapter: Option<PathBuf> = match crate::value(args, "--adapter") {
@@ -3972,6 +4116,88 @@ mod tests {
         assert_eq!(
             not_kept_twice(Placement::Gpu, Accelerator::None, new),
             nothing
+        );
+    }
+
+    /// One cell is placed at a time: while a turn is held a second ask is told to wait, with
+    /// the turn left as it was, and once it is given back the next ask has it. (A turn left
+    /// by a cell that died is the system's to give back, and is asked through the binary.)
+    #[test]
+    fn one_cell_is_placed_at_a_time() {
+        let record =
+            std::env::temp_dir().join(format!("hecate-placing-test-{}.lock", std::process::id()));
+        let Turn::Mine(first) = Placing::ask(&record) else {
+            panic!("the first cell did not get its turn");
+        };
+        assert!(
+            matches!(Placing::ask(&record), Turn::Another),
+            "a second cell was placed while the first was"
+        );
+        assert!(
+            matches!(Placing::ask(&record), Turn::Another),
+            "asking took the first cell's turn away"
+        );
+        drop(first);
+        let Turn::Mine(second) = Placing::ask(&record) else {
+            panic!("the turn given back could not be taken");
+        };
+        drop(second);
+        assert_eq!(
+            std::fs::read(&record).ok().as_deref(),
+            Some(&[][..]),
+            "something was written in the file of the turn"
+        );
+        let _ = std::fs::remove_file(&record);
+
+        // Where the file cannot be there is no turn, and the cell is told so.
+        let nowhere = Path::new("/no/such/folder/of/hecate/placing.lock");
+        assert!(matches!(Placing::ask(nowhere), Turn::Unknown));
+    }
+
+    /// A cell is not placed without its turn: when the cell before is still being placed at
+    /// the limit, and where the turn cannot be kept, it is stopped with the reason; and it
+    /// has its turn as soon as the turn is given back.
+    #[test]
+    fn a_cell_is_not_placed_without_its_turn() {
+        let record = std::env::temp_dir().join(format!(
+            "hecate-placing-limit-test-{}.lock",
+            std::process::id()
+        ));
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .expect("a runtime");
+        let Turn::Mine(held) = Placing::ask(&record) else {
+            panic!("the turn could not be taken");
+        };
+        let began = Instant::now();
+        let refused = runtime.block_on(turn_within(&record, Duration::from_secs(3)));
+        let took = began.elapsed();
+        assert!(
+            refused
+                .as_ref()
+                .is_err_and(|reason| reason.contains("still being placed")),
+            "a cell was placed while another had the turn"
+        );
+        assert!(
+            took >= Duration::from_secs(3) && took < Duration::from_secs(6),
+            "the limit was three seconds and the cell waited {took:?}"
+        );
+        drop(held);
+        assert!(
+            runtime
+                .block_on(turn_within(&record, Duration::from_secs(3)))
+                .is_ok(),
+            "the turn given back was not had"
+        );
+        let _ = std::fs::remove_file(&record);
+
+        let nowhere = Path::new("/no/such/folder/of/hecate/placing.lock");
+        assert!(
+            runtime
+                .block_on(turn_within(nowhere, Duration::from_secs(3)))
+                .is_err_and(|reason| reason.contains("cannot be kept")),
+            "a cell was placed where no turn can be kept"
         );
     }
 

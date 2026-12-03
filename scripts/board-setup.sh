@@ -16,6 +16,7 @@
 #   bash scripts/board-setup.sh <user@board> status     is the cell up, what its node says
 #   bash scripts/board-setup.sh <user@board> log        the last lines the cell and its engine wrote
 #   bash scripts/board-setup.sh <user@board> stop       stop the cell and its engine
+#   bash scripts/board-setup.sh <user@board> alone      the board back to its own cell: its service started again
 #   bash scripts/board-setup.sh <user@board> forget     remove what the board's node learnt of the cells
 #   bash scripts/board-setup.sh <user@board> all        look, binary, model, then says what is next
 #
@@ -32,6 +33,12 @@
 #                        where the guide's download put it)
 #   HECATE_BOARD_ENGINE_COMMIT  the commit of llama.cpp to build (default: the laptop's, 19cce69)
 #   HECATE_BOARD_UP      what else to give `up` (default: --draft none --engine-slots 1)
+#   HECATE_BOARD_HOME    the folder of HECATE on the board, when it is not ~/hecate: an absolute
+#                        path its user can write, e.g. /opt/hecate
+#   HECATE_BOARD_SERVICE the systemd unit that keeps the board's own cell (default: hecate-cell).
+#                        A board that has it runs its cell alone, by itself, from its start;
+#                        `up` and `stop` stop that unit first (sudo without a password is
+#                        needed for that and nothing else), `alone` starts it again
 #   HECATE_SSH           the ssh command (default: ssh). Options go here: "ssh -p 2222"
 #   HECATE_SCP           the scp command, if it cannot be told from HECATE_SSH ("scp -P 2222")
 #
@@ -48,8 +55,17 @@ MODEL="${HECATE_BOARD_MODEL:-C:/hecate-engines/models-board/Phi-3.5-mini-instruc
 ENGINE_COMMIT="${HECATE_BOARD_ENGINE_COMMIT:-19cce69}"
 UP_OPTIONS="${HECATE_BOARD_UP:---draft none --engine-slots 1}"
 SSH="${HECATE_SSH:-ssh}"
-# Where everything of HECATE lives on the board: one folder in the home of its user.
-HOME_ON_BOARD='$HOME/hecate'
+# Where everything of HECATE lives on the board: one folder in the home of its user, or the
+# one named. COPY_HOME is the same folder as scp names it (relative to the home, or whole).
+if [ -n "${HECATE_BOARD_HOME:-}" ]; then
+    HOME_ON_BOARD="$HECATE_BOARD_HOME"
+    COPY_HOME="$HECATE_BOARD_HOME"
+else
+    HOME_ON_BOARD='$HOME/hecate'
+    COPY_HOME='hecate'
+fi
+# The unit that keeps the board's own cell, when the board has one.
+SERVICE="${HECATE_BOARD_SERVICE:-hecate-cell}"
 # The newest C library the binary asks for (scripts/build-aarch64.sh reads it when it builds).
 GLIBC_NEEDED="2.30"
 
@@ -63,6 +79,14 @@ at_least() {
     [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" = "$2" ]
 }
 
+# The digest of a file of this machine, and nothing else. Read from its standard input: given
+# a name, sha256sum writes a backslash before the digest when the name has one (a Windows
+# path, as CARGO_TARGET_DIR often is), and the digest then never equals the board's: the
+# binary was copied every time and the copy called not the file that was sent.
+digest_of() {
+    sha256sum < "$1" | cut -c1-64
+}
+
 # The scp that goes with $SSH: the same options, with -P for the port.
 copy_command() {
     if [ -n "${HECATE_SCP:-}" ]; then
@@ -73,7 +97,7 @@ copy_command() {
     printf '%s' "${command/ -p / -P }"
 }
 
-# Copies a file to the board. The destination is relative to the home of its user.
+# Copies a file to the board. The destination is relative to the home of its user, or whole.
 copy_to_board() {
     # shellcheck disable=SC2046
     $(copy_command) -q -o BatchMode=yes -o ConnectTimeout=10 "$1" "$BOARD:$2"
@@ -108,12 +132,66 @@ checked_values() {
             exit 2
             ;;
     esac
+    case "${HECATE_BOARD_HOME:-/x}" in
+        / | */../* | */.. | *//*)
+            bad "HECATE_BOARD_HOME is the root or a path that climbs: name the folder itself"
+            exit 2
+            ;;
+    esac
+    case "${HECATE_BOARD_HOME:-/x}" in
+        /*) ;;
+        *)
+            bad "HECATE_BOARD_HOME is not an absolute path"
+            exit 2
+            ;;
+    esac
+    case "${HECATE_BOARD_HOME:-}" in
+        *[!A-Za-z0-9/._-]*)
+            bad "HECATE_BOARD_HOME has characters a folder of the board does not need"
+            exit 2
+            ;;
+    esac
+    case "$SERVICE" in
+        "" | *[!A-Za-z0-9._@-]*)
+            bad "HECATE_BOARD_SERVICE is not the name of a unit"
+            exit 2
+            ;;
+    esac
     case "$(basename "$MODEL")" in
         *[!A-Za-z0-9._-]*)
             bad "the name of the model file has characters other than letters, digits, dot, dash and underscore: rename it"
             exit 2
             ;;
     esac
+}
+
+# Whether the board keeps its own cell as a service: `active`, `inactive`, or `none` when it
+# has no such unit. Empty when the board did not answer.
+service_state() {
+    on_board "if systemctl cat $SERVICE >/dev/null 2>&1; then systemctl is-active $SERVICE 2>/dev/null || true; else echo none; fi" 2> /dev/null | tail -1
+}
+
+# Stops the board's own cell when a service keeps it. A node ended by a signal would be
+# started again by its unit a few seconds later, with the options of the board alone: the
+# tissue's cell would find the door taken, or the measurement would run beside a second cell.
+stop_the_service() {
+    case "$(service_state)" in
+        active | activating | reloading)
+            if on_board "sudo -n systemctl stop $SERVICE"; then
+                note "the board's own cell ($SERVICE) is stopped; \`alone\` starts it again"
+            else
+                bad "the board's own cell ($SERVICE) is running and could not be stopped (sudo without a password)"
+                return 1
+            fi
+            ;;
+        "")
+            # Not "it has no service": a board that did not say is not touched. Going on
+            # ended the node by a signal with its unit still there to start it again.
+            bad "the board did not say whether it keeps a cell of its own ($SERVICE): nothing is stopped"
+            return 1
+            ;;
+    esac
+    return 0
 }
 
 need_token_and_laptop() {
@@ -229,14 +307,14 @@ step_binary() {
         exit 2
     fi
     local here there
-    here="$(sha256sum "$BINARY" | cut -d' ' -f1)"
+    here="$(digest_of "$BINARY")"
     on_board "mkdir -p $HOME_ON_BOARD/models" || { bad "the board does not answer"; return 1; }
     there="$(on_board "sha256sum $HOME_ON_BOARD/hecate-node 2>/dev/null | cut -d' ' -f1" || true)"
     if [ "$here" = "$there" ]; then
         good "the board already has this binary"
     else
         say "copying the binary ($(du -h "$BINARY" | cut -f1))"
-        copy_to_board "$BINARY" "hecate/hecate-node.new" || { bad "the copy failed"; return 1; }
+        copy_to_board "$BINARY" "$COPY_HOME/hecate-node.new" || { bad "the copy failed"; return 1; }
         on_board "chmod +x $HOME_ON_BOARD/hecate-node.new && mv $HOME_ON_BOARD/hecate-node.new $HOME_ON_BOARD/hecate-node"
         there="$(on_board "sha256sum $HOME_ON_BOARD/hecate-node | cut -d' ' -f1")"
         if [ "$here" != "$there" ]; then bad "the copy on the board is not the file that was sent"; return 1; fi
@@ -268,7 +346,7 @@ step_model() {
     size="$(wc -c < "$MODEL" | tr -d ' ')"
     # The same bytes, not the same number of them: a copy cut and resumed, or a disk that
     # wrote badly, keeps the size (asked for by an outside reviewer on 2026-11-25).
-    sum="$(sha256sum "$MODEL" | cut -c1-64)"
+    sum="$(digest_of "$MODEL")"
     there="$(on_board "(wc -c < $HOME_ON_BOARD/models/$name) 2>/dev/null | tr -d ' '" || true)"
     if [ "$size" = "$there" ]; then
         sum_there="$(on_board "sha256sum $HOME_ON_BOARD/models/$name | cut -c1-64" || true)"
@@ -280,7 +358,7 @@ step_model() {
     fi
     say "copying $name ($(du -h "$MODEL" | cut -f1)): minutes on a wireless network"
     on_board "mkdir -p $HOME_ON_BOARD/models"
-    copy_to_board "$MODEL" "hecate/models/$name.part" || { bad "the copy failed"; return 1; }
+    copy_to_board "$MODEL" "$COPY_HOME/models/$name.part" || { bad "the copy failed"; return 1; }
     on_board "mv $HOME_ON_BOARD/models/$name.part $HOME_ON_BOARD/models/$name"
     there="$(on_board "wc -c < $HOME_ON_BOARD/models/$name | tr -d ' '")"
     if [ "$size" != "$there" ]; then bad "the file on the board has $there bytes and the one sent has $size"; return 1; fi
@@ -365,14 +443,42 @@ step_check() {
     on_board "cd $HOME_ON_BOARD && HECATE_TOKEN=\"\$(cat ~/.hecate/token)\" ./hecate-node check $(node_options)"
 }
 
+# A start that failed leaves the board as it was found: with its own cell, if it had one
+# running. `$1` is what its service said before this step stopped it.
+back_to_its_own_cell() {
+    case "$1" in
+        active | activating | reloading) ;;
+        *) return 0 ;;
+    esac
+    if on_board "pkill -x hecate-node 2>/dev/null; pkill -x llama-server 2>/dev/null; sudo -n systemctl start $SERVICE"; then
+        note "the tissue's cell did not start: the board's own cell ($SERVICE) is started again"
+    else
+        bad "the board's own cell ($SERVICE) was stopped for this and could not be started again: step \`alone\`"
+    fi
+}
+
 step_up() {
     need_token_and_laptop
     send_token || { bad "the token could not be put on the board"; return 1; }
+    local own_before
+    own_before="$(service_state)"
+    stop_the_service || return 1
     if on_board "pgrep -x hecate-node >/dev/null"; then
         note "a cell is already running on the board: stop it first (step: stop) to start it again"
+        case "$own_before" in
+            active | activating | reloading) note "the board's own cell ($SERVICE) was stopped and another cell holds its door: \`stop\`, then \`alone\`" ;;
+        esac
         step_status
         return $?
     fi
+    if start_the_cell; then
+        return 0
+    fi
+    back_to_its_own_cell "$own_before"
+    return 1
+}
+
+start_the_cell() {
     # Detached from this ssh session: its own session, nothing of ssh's on its input or output.
     # Only the node goes to the background: a whole list sent there would keep the session's
     # output. The log is emptied before the node starts, so a line of an earlier start is not
@@ -418,9 +524,17 @@ step_status() {
         bad "no cell is running on the board"
         return 1
     fi
-    on_board "curl -s -m 5 -H @\$HOME/.hecate/header http://127.0.0.1:8080/health \
-        | python3 -c 'import json,sys
-h=json.load(sys.stdin)
+    case "$(service_state)" in
+        active) note "it is the board's own cell, kept by $SERVICE" ;;
+    esac
+    on_board "python3 -c 'import json,os,urllib.request
+carried={}
+try:
+    name,_,value=open(os.path.expanduser(\"~/.hecate/header\")).read().strip().partition(\": \")
+    carried={name:value}
+except OSError:
+    pass
+h=json.load(urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:8080/health\",headers=carried),timeout=5))
 t=h.get(\"tissue\",{})
 print(\"  node\", h.get(\"node\"), \"· model\", h.get(\"model\"), \"· cells it reaches:\", t.get(\"reachable\"), \"of\", t.get(\"cells\"))
 print(\"  between nodes:\", h.get(\"between_nodes\"))' 2>/dev/null || echo '  its /health could not be read'"
@@ -435,6 +549,8 @@ step_log() {
 }
 
 step_stop() {
+    checked_values
+    stop_the_service || return 1
     # The node first, by a signal it handles: it stops its engine. Then an engine left behind.
     # Every hecate-node and llama-server of this user: the board is taken to carry one cell.
     on_board "pkill -INT -x hecate-node 2>/dev/null
@@ -454,6 +570,51 @@ step_stop() {
             return 1
             ;;
     esac
+}
+
+# The board back to what it is by itself: nothing of the tissue's cell left, its own cell
+# started again by its unit, with the options the board keeps for it.
+step_alone() {
+    checked_values
+    local own
+    own="$(service_state)"
+    if [ -z "$own" ]; then
+        bad "the board did not answer over ssh"
+        return 1
+    fi
+    # Whatever the board keeps, nothing of the tissue's cell is left on it.
+    step_stop || return 1
+    if [ "$own" = none ]; then
+        note "this board has no unit $SERVICE: it keeps no cell of its own to go back to"
+        return 0
+    fi
+    on_board "sudo -n systemctl start $SERVICE" || { bad "$SERVICE could not be started (sudo without a password)"; return 1; }
+    # The door itself is asked, and it was closed a moment ago: a line of the journal may be
+    # of the cell that ran before, and the journal is not every user's to read.
+    local waited=0
+    while [ "$waited" -lt 180 ]; do
+        if [ "$(service_state)" = active ] && door_answers; then
+            good "the board's own cell is up: $(on_board "$HOME_ON_BOARD/hecate-node --version" 2> /dev/null)"
+            return 0
+        fi
+        sleep 5
+        waited=$((waited + 5))
+    done
+    bad "$SERVICE was started and its door did not open in three minutes"
+    on_board "(sudo -n journalctl -u $SERVICE -n 12 --no-pager 2>/dev/null || journalctl -u $SERVICE -n 12 --no-pager 2>/dev/null) | sed 's/\x1b\[[0-9;]*m//g' | cut -c1-200"
+    return 1
+}
+
+# Whether the door of the board's cell answers on the board itself. An answer that refuses
+# (no token carried) is a door that is open.
+door_answers() {
+    on_board "python3 -c 'import sys,urllib.error,urllib.request
+try:
+    urllib.request.urlopen(\"http://127.0.0.1:8080/health\",timeout=3)
+except urllib.error.HTTPError:
+    pass
+except Exception:
+    sys.exit(1)'" > /dev/null 2>&1
 }
 
 step_forget() {
@@ -503,6 +664,68 @@ self_test() {
     if (MODEL='/x/a model$(reboot).gguf' checked_values) > /dev/null 2>&1; then
         echo "FAIL: a model name with a command in it was let through"; failed=1
     fi
+    # The digest of a file is the same however its path is written, and is the digest alone.
+    local scrap digest
+    scrap="$(mktemp)"
+    printf 'hecate' > "$scrap"
+    digest="$(digest_of "$scrap")"
+    case "$digest" in
+        *[!0-9a-f]* | "") echo "FAIL digest_of: $digest"; failed=1 ;;
+    esac
+    [ "${#digest}" -eq 64 ] || { echo "FAIL digest_of: ${#digest} characters"; failed=1; }
+    if command -v cygpath > /dev/null 2>&1; then
+        [ "$(digest_of "$(cygpath -w "$scrap")")" = "$digest" ]             || { echo "FAIL digest_of: a path with backslashes gives another digest"; failed=1; }
+    fi
+    rm -f "$scrap"
+    # A folder or a unit that carries a command is refused; ordinary ones pass.
+    if (HECATE_BOARD_HOME='/opt/hecate;reboot' checked_values) > /dev/null 2>&1; then
+        echo "FAIL: a folder with a command in it was let through"; failed=1
+    fi
+    if (HECATE_BOARD_HOME='opt/hecate' checked_values) > /dev/null 2>&1; then
+        echo "FAIL: a folder that is not absolute was let through"; failed=1
+    fi
+    if (SERVICE='hecate-cell;reboot' checked_values) > /dev/null 2>&1; then
+        echo "FAIL: a unit with a command in it was let through"; failed=1
+    fi
+    (HECATE_BOARD_HOME='/opt/hecate' SERVICE='hecate-cell' checked_values) > /dev/null 2>&1 \
+        || { echo "FAIL: an ordinary folder and unit were refused"; failed=1; }
+    # `stop` and `up` stop the board's own cell before anything else, and `alone` exists.
+    case "$(declare -f step_stop)" in
+        *stop_the_service*pkill*) ;;
+        *) echo "FAIL: stop does not stop the service before the node"; failed=1 ;;
+    esac
+    case "$(declare -f step_up)" in
+        *stop_the_service*start_the_cell*back_to_its_own_cell*) ;;
+        *) echo "FAIL: up does not stop the service before it starts the cell, or does not give the board back when the start fails"; failed=1 ;;
+    esac
+    # A board that does not say whether it keeps a service stops the step.
+    if (service_state() { echo ""; }; stop_the_service) > /dev/null 2>&1; then
+        echo "FAIL: a board that did not answer was taken to keep no service"; failed=1
+    fi
+    for said in none inactive failed; do
+        (service_state() { echo "$said"; }; stop_the_service) > /dev/null 2>&1 \
+            || { echo "FAIL: a board whose service is $said was not gone on with"; failed=1; }
+    done
+    case "$(declare -f start_the_cell)" in
+        *setsid*) ;;
+        *) echo "FAIL: the cell is not started in a session of its own"; failed=1 ;;
+    esac
+    # The tissue's cell is stopped by `alone` before it asks what the board keeps.
+    case "$(declare -f step_alone)" in
+        *step_stop*none*systemctl\ start*door_answers*) ;;
+        *) echo "FAIL: alone does not stop the tissue's cell first, or does not ask the door"; failed=1 ;;
+    esac
+    # The root and a path that climbs are not a folder of HECATE.
+    for folder in / /opt/../etc /opt/hecate/.. /opt//hecate; do
+        if (HECATE_BOARD_HOME="$folder" checked_values) > /dev/null 2>&1; then
+            echo "FAIL: $folder was let through as the folder of HECATE"; failed=1
+        fi
+    done
+    # The folder named is the one the node is started in and the one files are copied to.
+    case "$(HOME_ON_BOARD=/opt/hecate node_options)" in
+        *"--models-dir /opt/hecate/models"*) ;;
+        *) echo "FAIL: the node is not given the folder named"; failed=1 ;;
+    esac
     if [ "$failed" -eq 0 ]; then echo "self-test: ok"; else echo "self-test: FAILED"; fi
     return "$failed"
 }
@@ -512,10 +735,13 @@ if [ "${1:-}" = "--self-test" ]; then
     exit $?
 fi
 if [ $# -lt 2 ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
-    sed -n '3,36p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '3,43p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 2
 fi
 BOARD="$1"
+# Before any step: what is typed here is run on the board, and a step that did not check it
+# (the status, the log, the copy of the binary) sent it as it came.
+checked_values
 case "$2" in
     look) step_look ;;
     binary) step_binary ;;
@@ -527,6 +753,7 @@ case "$2" in
     status) step_status ;;
     log) step_log ;;
     stop) step_stop ;;
+    alone) step_alone ;;
     forget) step_forget ;;
     all)
         step_look && step_binary && step_model || exit 1

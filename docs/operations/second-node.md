@@ -191,12 +191,44 @@ export HECATE_TOKEN='…'                         # the secret of the tissue: se
 export HECATE_LAPTOP=http://<laptop-ip>:8080    # the laptop's cell has to be up (step 3 below)
 bash scripts/board-setup.sh user@board check    # hecate-node check on the board, the laptop as its seed
 bash scripts/board-setup.sh user@board up       # starts the cell and waits until it generates
-bash scripts/board-setup.sh user@board status   # · log · stop · forget
+bash scripts/board-setup.sh user@board status   # · log · stop · forget · alone
 ```
 
-Everything of HECATE on the board goes in `~/hecate`. **It has not been run against a board.**
-Its steps that look and copy were rehearsed on this machine against a stand-in for ssh; the
-ones that build the engine, start the cell and stop it have only been read.
+Everything of HECATE on the board goes in `~/hecate`, or in the folder named by
+`HECATE_BOARD_HOME`.
+
+**A board that already keeps a cell of its own.** A board set up to serve by itself runs its
+cell as a systemd unit (`scripts/board/hecate-cell.service`: started with the board, started
+again if it ends, the options of the board alone in its `cell.env`) in a folder of its own,
+for one `/opt/hecate`. For such a board:
+
+```bash
+export HECATE_BOARD_HOME=/opt/hecate          # where its unit runs the node
+bash scripts/board-setup.sh user@board stop   # stops the unit first, then anything left
+bash scripts/board-setup.sh user@board up     # stops the unit, then starts the tissue's cell
+bash scripts/board-setup.sh user@board alone  # the board back to its own cell: its unit again
+```
+
+`up` and `stop` stop the unit before anything else: a node ended by a signal is started again
+by its unit a few seconds later, with the options of the board alone, and the tissue's cell
+would find its door taken. That needs `sudo` without a password on the board, for
+`systemctl stop` and `start` of that unit and nothing else. An `up` whose cell does not start
+starts the unit again: a start that fails leaves the board as it was found.
+`scripts/board-day.sh` gives the board back (`alone`) when the day ends, and when it is cut
+short. `alone` stops whatever of the tissue's cell is left, starts the unit, and waits until
+the board's door answers. `status` reads the node with the board's `python3`: a board need
+not have `curl`.
+
+While the tissue's cell runs the board still answers whoever asks it at its own door: it is
+the same node, in a tissue. What is stopped is the unit that keeps it out of every tissue,
+not the board's AI.
+
+**What has been run against a board** (a Jetson Orin Nano, 2026-12-03, its cell a unit in
+`/opt/hecate`): `binary`, `status`, `stop` and `alone`. Run for the first time, `binary`
+copied a file the board already had and then called the copy wrong: the digest of a file
+named by a Windows path came with a backslash before it; mended, with its test. **Not run
+against a board:** `model`, `engine`, `check`, `up`, `forget`, and the day itself; `up`
+joins the board to a tissue, which waits for the holder to open that phase.
 
 ## What has to be true first
 
