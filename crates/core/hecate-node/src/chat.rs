@@ -30,12 +30,21 @@
 //!
 //! # What the streaming is, said plainly
 //!
-//! When **one cell of this node** generates the answer —the caller named its model, or the
-//! tissue has one cell— every piece is sent when the engine writes it, and `hecate.incremental`
-//! says `true`. When several cells propose, their answers are compared whole before one is
-//! returned, and when another cell serves the request its answer arrives whole: the caller then
-//! gets the same framing with the finished answer in one piece, and `hecate.incremental` says
-//! `false`, so that nobody measures a latency this endpoint did not have for that request.
+//! When **one cell of this node** generates the answer and nothing can take that answer's
+//! place —the caller named its model, the tissue has one cell, or a tissue of several put the
+//! question to one cell of this node with no cell waiting in reserve— every piece is sent when
+//! the engine writes it, and `hecate.incremental` says `true`. When several cells propose,
+//! their answers are compared whole before one is returned, and when another cell serves the
+//! request its answer arrives whole: the caller then gets the same framing with the finished
+//! answer in one piece, and `hecate.incremental` says `false`, so that nobody measures a
+//! latency this endpoint did not have for that request.
+//!
+//! When the tissue asks one cell of this node and its answer **may still be replaced** (a
+//! reserve waits for it to fail or to doubt), what it writes is sent as it is written in
+//! events with an empty `delta`, under `hecate.writing`: `cell`, `attempt`, `piece` (its
+//! number, from 0) and `text`. It is not the answer. A client of the standard API adds up
+//! deltas and cannot give one back, so it is sent none until the answer is taken, whole; a
+//! client that reads `hecate.writing` can show the text and put the answer in its place.
 
 use serde_json::{Value, json};
 

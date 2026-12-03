@@ -451,6 +451,10 @@ fn progress_line(step: &Value) -> String {
 /// What is printed as it is written is what the node sends as it is written: when one cell
 /// generates the answer, its pieces; when several cells are compared first, the whole answer at
 /// once. The line under the answer says which of the two it was.
+///
+/// What one cell writes while its answer may still be replaced (`hecate.writing`) is shown
+/// beside the answer, on the error output where the steps of the tissue go, and never as the
+/// answer: the answer is what is printed on the standard output, whole, when it is taken.
 async fn ask_streaming(args: &AskArgs, endpoint: &Endpoint, mut body: Value) -> crate::CliResult {
     use std::io::Write as _;
     if let Some(map) = body.as_object_mut() {
@@ -458,12 +462,43 @@ async fn ask_streaming(args: &AskArgs, endpoint: &Endpoint, mut body: Value) -> 
     }
     let mut last: Option<Value> = None;
     let mut failure: Option<String> = None;
+    // The cell and the attempt whose writing is being shown, if a line of it is open. The
+    // node numbers attempts apart from one another; the cell is kept beside it so that two
+    // writers are never one line, whoever numbers them.
+    let mut writing: Option<(String, u64)> = None;
     let mut on_event = |event: &str| {
         let Ok(chunk) = serde_json::from_str::<Value>(event) else {
             return;
         };
         if let Some(message) = chunk.pointer("/error/message").and_then(Value::as_str) {
             failure = Some(message.to_owned());
+        }
+        if let Some(piece) = chunk.pointer("/hecate/writing") {
+            // What a cell writes that may still be replaced: beside the answer, not in it.
+            let attempt = piece.get("attempt").and_then(Value::as_u64).unwrap_or(0);
+            let cell = piece
+                .get("cell")
+                .and_then(Value::as_str)
+                .unwrap_or("a cell");
+            if writing
+                .as_ref()
+                .is_none_or(|(of, number)| of != cell || *number != attempt)
+            {
+                if writing.is_some() {
+                    eprintln!();
+                }
+                eprint!("· {cell} writes (not yet the answer): ");
+                writing = Some((cell.to_owned(), attempt));
+            }
+            eprint!(
+                "{}",
+                piece.get("text").and_then(Value::as_str).unwrap_or("")
+            );
+            let _ = std::io::stderr().flush();
+            return;
+        }
+        if writing.take().is_some() {
+            eprintln!();
         }
         if let Some(piece) = chunk
             .pointer("/choices/0/delta/content")
@@ -481,7 +516,16 @@ async fn ask_streaming(args: &AskArgs, endpoint: &Endpoint, mut body: Value) -> 
     };
     let outcome =
         par::post_json_events(endpoint, &body.to_string(), args.timeout, &mut on_event).await;
+    // A stream that ended while a cell was writing leaves that line open.
+    if writing.is_some() {
+        eprintln!();
+    }
     println!();
+    // A node that fails while it answers says so in an event and ends the stream without
+    // its last event: what it said is the reason, and not that the stream was cut.
+    if let Some(message) = failure {
+        return Err(format!("{} failed while answering: {message}", args.node).into());
+    }
     let response = outcome.map_err(|error| format!("{} did not answer: {error}", args.node))?;
     if !(200..300).contains(&response.status) {
         let message = serde_json::from_str::<Value>(&response.body)
@@ -494,9 +538,6 @@ async fn ask_streaming(args: &AskArgs, endpoint: &Endpoint, mut body: Value) -> 
             })
             .unwrap_or_else(|| "no reason given".to_owned());
         return Err(format!("{} answered {}: {message}", args.node, response.status).into());
-    }
-    if let Some(message) = failure {
-        return Err(format!("{} failed while answering: {message}", args.node).into());
     }
     if let Some(last) = last {
         let written = if last.pointer("/hecate/incremental") == Some(&json!(true)) {

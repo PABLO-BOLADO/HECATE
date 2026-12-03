@@ -222,3 +222,86 @@ async fn a_stream_without_probabilities_counts_what_the_engine_says_it_wrote() {
         "the tokens are what the engine counted, not the three events of text"
     );
 }
+
+/// How a fake engine ends the stream it started.
+#[derive(Clone, Copy)]
+enum Ending {
+    /// In chunks, cut before the last chunk.
+    ChunksCut,
+    /// Not in chunks, the connection closed with no last event.
+    PlainCut,
+    /// Not in chunks, the last event of the dialect and then the close.
+    PlainSaidDone,
+}
+
+/// An engine that writes one piece and ends as it is told.
+async fn engine_that_ends(ending: Ending) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let address = listener.local_addr().expect("address").to_string();
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut socket, _)) = listener.accept().await else {
+                return;
+            };
+            tokio::spawn(async move {
+                let _ = read_request(&mut socket).await;
+                let piece = event("The answer", -0.1);
+                match ending {
+                    Ending::ChunksCut => {
+                        let _ = socket
+                            .write_all(
+                                b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\
+                                  Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n",
+                            )
+                            .await;
+                        write_chunked(&mut socket, &piece, 7).await;
+                    }
+                    Ending::PlainCut | Ending::PlainSaidDone => {
+                        let _ = socket
+                            .write_all(
+                                b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\
+                                  Connection: close\r\n\r\n",
+                            )
+                            .await;
+                        let _ = socket.write_all(piece.as_bytes()).await;
+                        if matches!(ending, Ending::PlainSaidDone) {
+                            let _ = socket.write_all(b"data: [DONE]\n\n").await;
+                        }
+                    }
+                }
+                let _ = socket.flush().await;
+                let _ = socket.shutdown().await;
+            });
+        }
+    });
+    format!("http://{address}")
+}
+
+/// An engine that is lost while it writes has not answered: what it had written is not its
+/// answer, whether its stream came in chunks or not. One that says it is over, has.
+#[tokio::test]
+async fn a_stream_that_is_cut_is_an_error_and_not_a_short_answer() {
+    for (ending, cut) in [
+        (Ending::ChunksCut, true),
+        (Ending::PlainCut, true),
+        (Ending::PlainSaidDone, false),
+    ] {
+        let backend = LlamaCpp::new(&engine_that_ends(ending).await, Duration::from_secs(10))
+            .expect("endpoint");
+        let (pieces, mut arriving) = tokio::sync::mpsc::unbounded_channel();
+        let outcome = backend.complete_streaming(question(), pieces).await;
+        let mut seen = String::new();
+        while let Ok(piece) = arriving.try_recv() {
+            seen.push_str(&piece);
+        }
+        assert_eq!(seen, "The answer", "the piece was read before the end");
+        if cut {
+            assert!(
+                matches!(outcome, Err(BackendError::Transport(_))),
+                "SILENT: an engine cut after its first piece was taken to have answered: {outcome:?}"
+            );
+        } else {
+            assert_eq!(outcome.expect("it said it was over").text, "The answer");
+        }
+    }
+}

@@ -309,6 +309,44 @@ struct Asking {
     alone_for: Option<std::time::Duration>,
     /// What is known of the cells, by their index.
     known: Known,
+    /// Where the pieces of the answer go as they are written, when one cell of this node is
+    /// asked alone and the caller reads a stream ([`IngressState::written_as_it_is`]).
+    /// `None`: the answers arrive whole.
+    written: Option<tokio::sync::mpsc::UnboundedSender<String>>,
+}
+
+/// What one cell writes that may still be replaced, on its way to the caller as steps.
+struct Shown {
+    /// The pieces, as the engine writes them.
+    written: tokio::sync::mpsc::UnboundedReceiver<String>,
+    /// Where the steps of the request go.
+    progress: tokio::sync::mpsc::UnboundedSender<Value>,
+    /// The cell that writes.
+    cell: String,
+    /// Which asking this is: no two have the same number on a node.
+    attempt: u64,
+}
+
+impl Shown {
+    /// Passes every piece on, in order, until nobody can write another.
+    async fn forward(shown: Option<Self>) {
+        let Some(mut shown) = shown else {
+            return;
+        };
+        let mut piece: u64 = 0;
+        while let Some(text) = shown.written.recv().await {
+            // A caller that stopped reading is not an error of the tissue.
+            let _ = shown.progress.send(json!({
+                "writing": {
+                    "cell": shown.cell,
+                    "attempt": shown.attempt,
+                    "piece": piece,
+                    "text": text,
+                },
+            }));
+            piece += 1;
+        }
+    }
 }
 
 /// What a wait knows of the cells it may be asked about.
@@ -2696,6 +2734,81 @@ impl IngressState {
         (self.with_what_was_seen(cells, niche), selections)
     }
 
+    /// Where the pieces of the one cell that is asked go while it writes, for a caller
+    /// that reads a stream. `None`: nothing is sent before the answer is whole.
+    ///
+    /// # Why it exists
+    ///
+    /// A caller that asked the tissue for a stream was told what the tissue was doing and
+    /// then given the answer in one piece, whatever the tissue did: also when it put the
+    /// question to one cell of this node and returned what that cell wrote, unchanged. It
+    /// waited for the whole of a generation it could have been reading.
+    ///
+    /// # What is sent, and as what
+    ///
+    /// A caller of the standard chat API adds up the pieces it is sent and cannot give one
+    /// back. So a piece goes out as a piece of the answer only when nothing can take the
+    /// answer's place once the cell starts: one cell is asked, it is of this node, and no
+    /// cell waits in reserve —a reserve is who is asked when the cell fails or says
+    /// nothing, and whom a doubt needs before the cells held are asked—. If the cell then
+    /// fails, the stream ends as an error.
+    ///
+    /// In every other case of one cell of this node asked alone, what it writes may still
+    /// be replaced. Its pieces go out as steps of the stream that carry no text of the
+    /// answer (`hecate.writing`: the cell, the attempt, the number of the piece, the piece):
+    /// a client of the standard API sees what it saw, silence and then the answer whole,
+    /// and a client that knows the step can show the writing and put the answer in its
+    /// place. Decided by four, each apart (report 23.108): a piece that may be taken back
+    /// is never sent as a piece of the answer.
+    ///
+    /// Not here: a cell of another node answers whole (nothing reads a stream from a peer),
+    /// and several cells asked at once are compared whole.
+    ///
+    /// Returns where the cell writes, and, when what it writes may be replaced, what is to
+    /// be run beside the asking ([`Shown::forward`]): it passes each piece on as a step, in
+    /// order, and ends when the asking does. It was a task of its own, and the answer could
+    /// be ready and sent before the task had passed on the last pieces (an outside reader).
+    fn written_as_it_is(
+        &self,
+        request: &PromptRequest,
+        recruitment: &tissue::Recruitment,
+        selections: &[ExpertSelection],
+    ) -> (
+        Option<tokio::sync::mpsc::UnboundedSender<String>>,
+        Option<Shown>,
+    ) {
+        let nothing = (None, None);
+        let Some(pieces) = request.pieces.as_ref() else {
+            return nothing;
+        };
+        let [only] = recruitment.proposers.as_slice() else {
+            return nothing;
+        };
+        let Some(selection) = selections.get(*only).filter(|selection| selection.is_local) else {
+            return nothing;
+        };
+        if recruitment.reserve.is_empty() {
+            return (Some(pieces.clone()), None);
+        }
+        let Some(progress) = request.progress.clone() else {
+            return nothing;
+        };
+        let cell = selection
+            .node
+            .as_ref()
+            .map_or_else(|| self.node_id.clone(), ToString::to_string);
+        let (writing, written) = tokio::sync::mpsc::unbounded_channel::<String>();
+        (
+            Some(writing),
+            Some(Shown {
+                written,
+                progress,
+                cell,
+                attempt: next_request_sequence(),
+            }),
+        )
+    }
+
     /// Asks one cell for its own answer to the request, under the id the tissue will name if
     /// it stops waiting for it.
     async fn ask_cell(
@@ -2705,6 +2818,7 @@ impl IngressState {
         max_tokens: u32,
         started: Instant,
         id: String,
+        written: Option<tokio::sync::mpsc::UnboundedSender<String>>,
     ) -> (u16, Value) {
         let model = selection.handle.model_id.clone();
         if selection.is_local {
@@ -2712,9 +2826,10 @@ impl IngressState {
             return self
                 .complete_locally(
                     // A proposal is compared whole with the others before anything is
-                    // answered: its pieces go nowhere.
+                    // answered: its pieces go nowhere. Those of a cell asked alone go where
+                    // the tissue says ([`Self::written_as_it_is`]).
                     super::Question {
-                        pieces: None,
+                        pieces: written.as_ref(),
                         ..super::Question::of(request)
                     },
                     max_tokens,
@@ -2808,6 +2923,7 @@ impl IngressState {
                 patience,
                 alone_for: None,
                 known,
+                written: None,
             },
             |_, _| false,
         )
@@ -2832,7 +2948,10 @@ impl IngressState {
             patience,
             alone_for,
             known,
+            written,
         } = asking;
+        // Pieces are of one cell asked alone: of several, the answers are compared whole.
+        let written = written.filter(|_| indices.len() == 1);
         let record = |index: usize| {
             known
                 .records
@@ -2855,7 +2974,14 @@ impl IngressState {
             asked.push((*index, id.clone()));
             pending.push((
                 *index,
-                Box::pin(self.ask_cell(request, selection, max_tokens, started, id)),
+                Box::pin(self.ask_cell(
+                    request,
+                    selection,
+                    max_tokens,
+                    started,
+                    id,
+                    written.clone(),
+                )),
             ));
         }
         let name = |index: usize| {
@@ -3547,7 +3673,9 @@ impl IngressState {
         };
         let id = format!("relay-{}", started.elapsed().as_nanos());
         let (status, value) = self
-            .ask_cell(&asked, &handing.selection, max_tokens, started, id)
+            // What the holder writes is never the answer: it goes to the cell that does
+            // the rest, and nowhere else.
+            .ask_cell(&asked, &handing.selection, max_tokens, started, id, None)
             .await;
         // A holder that says nothing: the question is answered whole after all.
         let held = text_of(status, &value)?.trim().to_owned();
@@ -3792,47 +3920,50 @@ impl IngressState {
         let mut timeline: Vec<(&str, std::time::Duration)> = vec![("recruited", started.elapsed())];
         // The rounds after the first wait as the first does, unless every cell is examined.
         let later_patience = (!examining).then_some(self.tissue_patience);
-        let mut replies = self
-            .ask_cells_until(
-                request,
-                &selections,
-                &recruitment.proposers,
-                Asking {
-                    max_tokens,
-                    started,
-                    // An examination waits for every cell; any other request waits for the
-                    // cells that have not answered as long as the first one took, a few times
-                    // over.
-                    patience: (!examining).then_some(self.tissue_patience),
-                    alone_for,
-                    known: known_of(&cells),
-                },
-                |so_far, waiting| {
-                    if examining
-                        || so_far
-                            .iter()
-                            .any(|(_, status, value)| text_of(*status, value).is_none())
-                    {
-                        return false;
-                    }
-                    let proposals = proposals_seen(so_far, &recruitment.proposers);
-                    // Not knowing is not a vote: two cells that both wrote "unknown" agreed,
-                    // and the wait ended on them with a cell that knew still to answer (found
-                    // by an outside reviewer in the code). A round with a shrug waits.
-                    if proposals
+        let (written, shown) = self.written_as_it_is(request, &recruitment, &selections);
+        let asking = self.ask_cells_until(
+            request,
+            &selections,
+            &recruitment.proposers,
+            Asking {
+                max_tokens,
+                started,
+                // An examination waits for every cell; any other request waits for the
+                // cells that have not answered as long as the first one took, a few times
+                // over.
+                patience: (!examining).then_some(self.tissue_patience),
+                alone_for,
+                known: known_of(&cells),
+                written,
+            },
+            |so_far, waiting| {
+                if examining
+                    || so_far
                         .iter()
-                        .any(|proposal| tissue::says_it_does_not_know(&proposal.text))
-                    {
-                        return false;
-                    }
-                    // Cells of one voice count once: what can still change the outcome is
-                    // the number of voices among the cells that have not answered. And in a
-                    // tissue told that a cell established weak is no voice beside an able
-                    // one, such cells do not end the wait for an able cell still to answer.
-                    tissue::decided_while(&cells, &proposals, waiting)
-                },
-            )
-            .await;
+                        .any(|(_, status, value)| text_of(*status, value).is_none())
+                {
+                    return false;
+                }
+                let proposals = proposals_seen(so_far, &recruitment.proposers);
+                // Not knowing is not a vote: two cells that both wrote "unknown" agreed,
+                // and the wait ended on them with a cell that knew still to answer (found
+                // by an outside reviewer in the code). A round with a shrug waits.
+                if proposals
+                    .iter()
+                    .any(|proposal| tissue::says_it_does_not_know(&proposal.text))
+                {
+                    return false;
+                }
+                // Cells of one voice count once: what can still change the outcome is
+                // the number of voices among the cells that have not answered. And in a
+                // tissue told that a cell established weak is no voice beside an able
+                // one, such cells do not end the wait for an able cell still to answer.
+                tissue::decided_while(&cells, &proposals, waiting)
+            },
+        );
+        // What the cell writes that may be replaced is passed on beside the asking, and all
+        // of it has been by the time the asking is over.
+        let (mut replies, ()) = tokio::join!(asking, Shown::forward(shown));
         // Every cell that was asked started generating: all of them are paid for, including
         // the ones the tissue did not wait for.
         let not_waited_for = asked - replies.len();

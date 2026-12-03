@@ -144,11 +144,24 @@ const STREAM_HEAD: &[u8] = b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream;
 /// # What is streamed, and what is not
 ///
 /// The pieces come from **one cell of this node generating for this request**. That is the case
-/// when the caller names the model of this cell, or when the tissue has one cell. When several
-/// cells propose, their answers are compared whole before one is returned, and nothing can be
-/// sent before that; when another cell serves the request, its answer arrives whole. In both
-/// cases the caller gets the same events as before —the answer in one piece— and
-/// `hecate.incremental` says `false`. It says `true` only when the pieces were sent as written.
+/// when the caller names the model of this cell, when the tissue has one cell, and when a
+/// tissue of several puts the question to one cell of this node and nothing can take that
+/// answer's place (no cell waits in reserve). When several cells propose, their answers are
+/// compared whole before one is returned, and nothing can be sent before that; when another
+/// cell serves the request, its answer arrives whole. In both cases the caller gets the answer
+/// in one piece and `hecate.incremental` says `false`. It says `true` only when the pieces
+/// were sent as written.
+///
+/// When the tissue asks one cell of this node and its answer may still be replaced —a
+/// reserve waits for it to fail or to doubt—, what the cell writes is sent as it is written
+/// under `hecate.writing` (the cell, the attempt, the number of the piece, its text), in
+/// events with an empty `delta`: **it is not the answer**, which still arrives whole. A
+/// client of the standard API sees none of it; one that knows it can show the writing and
+/// put the answer in its place.
+///
+/// Pieces that were sent as the answer and are not the start of what the node answers end
+/// the stream as an error: a caller cannot give a piece back, and is not told that all went
+/// well with a text in its hands that is not the answer.
 ///
 /// What a tissue of several cells does send while it works is **what it is doing**: an event
 /// when cells are asked, one when each answers, one when a cell composes. They are events of
@@ -186,14 +199,20 @@ where
         format!("data: {event}\n\n")
     };
 
-    let step = |what: serde_json::Value| {
+    let step = |mut what: serde_json::Value| {
+        // What a cell writes that may still be replaced is not a step of the tissue's work:
+        // it has a name of its own, so that a client that shows steps does not print it.
+        let hecate = match what.get_mut("writing").map(serde_json::Value::take) {
+            Some(writing) => serde_json::json!({ "writing": writing }),
+            None => serde_json::json!({ "progress": what }),
+        };
         let event = serde_json::json!({
             "id": id,
             "object": "chat.completion.chunk",
             "created": created,
             "model": asked,
             "choices": [{ "index": 0, "delta": {}, "finish_reason": null }],
-            "hecate": { "progress": what },
+            "hecate": hecate,
         });
         format!("data: {event}\n\n")
     };
@@ -306,18 +325,41 @@ where
             }
             return Ok(status);
         }
-        if !sent.is_empty() {
+        // Not when the two are the same text but for the blanks around it: an engine that
+        // trims what it wrote answered what it sent, and there is nothing more to send. Only
+        // then: pieces that were all blanks are the start of no answer in particular (an
+        // outside reader: with "starts with", blanks sent passed for any answer, and the
+        // answer was then never sent).
+        if !sent.is_empty() && whole.trim() != sent.trim() {
+            // The caller added up pieces that are not the start of the answer and cannot
+            // give them back. Closing the stream as if all went well left a wrong text in
+            // its hands with nothing said: it is an error, and says what the answer is not.
             warn!(
                 node = %state.node_id(),
-                "pieces of one cell were sent and the node answers something else: the stream is closed with what the node answers"
+                "pieces of one cell were sent and the node answers something else: the stream ends as an error"
             );
+            let error = crate::chat::error(
+                502,
+                &serde_json::json!({ "error": { "message":
+                    "the text sent so far is not the answer: another answer was taken after pieces of this one were sent",
+                } }),
+            );
+            // No last event: `[DONE]` says a stream ended as it should.
+            stream
+                .write_all(format!("data: {error}\n\n").as_bytes())
+                .await?;
+            stream.flush().await?;
+            return Ok(502);
         }
     }
     if status != 200 {
         // The head said 200 before the engine failed: the failure is an event, not a status.
+        // And the stream ends there, without the last event of one that ended well: a client
+        // that takes `[DONE]` for "all of it arrived" was told so after an error (two of
+        // three outside readers, each apart; report 23.108).
         let error = crate::chat::error(status, &answer);
         stream
-            .write_all(format!("data: {error}\n\ndata: [DONE]\n\n").as_bytes())
+            .write_all(format!("data: {error}\n\n").as_bytes())
             .await?;
         stream.flush().await?;
         return Ok(status);

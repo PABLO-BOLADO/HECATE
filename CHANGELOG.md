@@ -11,6 +11,20 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **An engine cut in the middle of its answer is an error, and no longer a short
+  answer.** The transport that reads an engine's stream took the close of the
+  connection for the end of the answer: what the engine had written so far was returned
+  as its whole answer, to a caller that read the pieces and to a tissue that compared
+  it with whole ones. A body in chunks that closes before its last chunk is now an
+  error, and so is one not in chunks that ends without the last event (`[DONE]`).
+  Found by a test of a cell that breaks off. Report 23.108.
+
+- **A stream that fails does not end with `[DONE]`.** The error is its last event; the
+  marker of a stream that ended well is not sent after it. `hecate-node ask --stream`
+  reports the reason the node gave. And pieces that were sent as the answer and are
+  not the answer the node gives end the stream as an error, where it was closed as if
+  all went well. Report 23.108.
+
 - **Whoever can read the task, somebody is asked.** Told a least number of cells of
   none (`--tissue-min-cells 0`), a tissue whose only cells able to read a task were
   reserves asked nobody; and with a specialist of another niche beside them it asked
@@ -138,6 +152,20 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   places it; requests that wait are not bounded.
 
 ### Added
+
+- **The answer of the tissue as it is written, when one cell of this node is asked.**
+  A caller that reads a stream (`stream: true`, `"model": "hecate"`) receives the
+  pieces as standard `delta`s, and `hecate.incremental: true`, when nothing can take
+  the answer's place once the cell starts: one cell is asked, it is of this node, and
+  no cell waits in reserve. When the answer may still be replaced (`--tissue-first
+  one`, a reserve behind the cell), what the cell writes is sent beside the answer, in
+  events with an empty `delta` under `hecate.writing` (`cell`, `attempt`, `piece`,
+  `text`): a client of the standard API sees what it saw, the answer whole, and
+  `hecate-node ask --stream` shows the writing marked as not yet the answer. A piece
+  that may be taken back is never sent as a piece of the answer. Not yet: a cell of
+  another node, and several cells asked at once. Decided by four, each apart, before
+  the code, and the code read by the three. Held with stand-in engines; no measure
+  with real ones. Report 23.108.
 
 - **The rule "no role stands before what was checked" is held by one test over pools made
   at random** (`no_role_stands_before_what_was_checked_in_any_pool`, 20 000 pools a run:

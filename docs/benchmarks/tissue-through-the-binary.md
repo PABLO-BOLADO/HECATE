@@ -9283,3 +9283,97 @@ in under 400. It came in 511 ms, the fast one's answer, late. The whole gate had
 minutes before on the same tree; alone it passed three of three in a quarter of a second
 each; the change pushed touches no code that serves. The push was made again. A limit of
 time read on a machine that is busy: said, and not mended here.
+
+### 23.108 The answer of the tissue as it is written, when one cell of this node is asked; an engine cut in the middle of its answer was taken to have answered
+
+Nothing here is a measure of the tissue with real engines. It is code, held by tests that
+start the node in front of stand-in engines and read its reply off the socket with a
+clock. No task of a bank was asked.
+
+**Why.** A caller that asked the tissue for a stream was told what the tissue was doing
+and then given the answer in one piece, whatever the tissue did (the plan's "streaming of
+the tissue's answer", milestone 8, the vision's point 15). Also when the tissue put the
+question to one cell of the node asked and returned what that cell wrote, unchanged: the
+caller waited for the whole of a generation it could have been reading.
+
+**Decided before any code**, put to three outside models apart, mine written first
+(20:33). Four of four:
+
+| | |
+|---|---|
+| a piece that may be taken back is never sent as a piece of the answer | a caller of the standard API adds up what it is sent and cannot give a piece back |
+| **as the answer** (`delta`, and `hecate.incremental: true`) | only when nothing can take the answer's place once the cell starts: one cell is asked, it is of this node, and no cell waits in reserve (a reserve is who is asked when the cell fails or says nothing, and whom a doubt needs before the cells held are asked). If the cell then fails, the stream ends as an error |
+| **beside the answer** (`hecate.writing`: the cell, the attempt, the number of the piece, its text; events with an empty `delta`) | in every other case of one cell of this node asked alone. A client of the standard API sees what it saw, silence and then the answer whole, `incremental: false`; a client that knows the event shows the writing and puts the answer in its place. `hecate-node ask --stream` shows it on the error output, where the steps go, marked "not yet the answer" |
+| not now | a cell of another node (nothing reads a stream from a peer); several cells asked at once (they are compared whole); the holder of a hand-on (what it writes is never the answer) |
+
+Asked also whether this was the piece of work to do while the runs wait for memory: yes,
+three of three, one of them only as that, and that it does not by itself close the
+milestone. It does not: with the options as they are and a tissue of several
+multipotential cells, every cell that qualifies is asked and nothing is sent before they
+are compared. What is sent as the answer is the case of a tissue whose other cells do not
+take the question; what is sent beside it is the case of `--tissue-first one`.
+
+**Held by tests** (the node in front of a stand-in engine that writes three pieces 350 ms
+apart; `tests/chat_stream.rs`):
+
+| the tissue | what the caller reads | held |
+|---|---|---|
+| two cells, the other a specialist of a niche the question is not of | three pieces as `delta`, the first more than 700 ms before the end; `incremental: true`; nothing under `hecate.writing` | `a_tissue_that_asks_one_cell_of_this_node_and_cannot_replace_it_answers_as_it_is_written` |
+| two cells, told to ask one first: the other waits in reserve | three pieces under `hecate.writing`, numbered 0 to 2, of one attempt of one cell, the first more than 700 ms before the end, each in an event with an empty `delta`; then the answer in one `delta`; `incremental: false` | `what_one_cell_writes_that_may_be_replaced_is_shown_apart_and_the_answer_arrives_whole` |
+| two cells, both asked | as before: steps, then the answer in one piece | the test that was there |
+| the cell breaks off after its first piece | an error event, no event that says "stop", no `[DONE]` | `a_cell_that_breaks_off_after_its_first_piece_ends_the_stream_as_an_error` |
+
+**What the last of those found, which is older than this work.** The first run of that
+test failed: the stand-in wrote one piece and dropped the connection, and the node ended
+the stream as a success, `incremental: true`, with "The answer" as the whole answer. The
+transport that reads an engine's stream took the close of the connection for the end of
+the answer. So for any request, stream or tissue: **an engine lost while it wrote was
+taken to have answered, with what it had written so far**; a caller that read the pieces
+was told all went well, and a tissue compared half an answer with whole ones. Mended in
+the transport: a body sent in chunks that closes before its last chunk is an error; and
+(two of the three readers, each apart: the first mend left this open) a body that is not
+in chunks, where nothing in the framing tells an end from a cut, is an error unless the
+writer said it was over with the last event of the dialect (`[DONE]`). Held by a test of
+the three endings (`a_stream_that_is_cut_is_an_error_and_not_a_short_answer`). How often
+it happened in the runs of this report is not known and is not worked out from stored
+answers; an engine that dies in the middle of an answer was, until now, a short answer.
+
+**The code read by the three, apart, mine written first (21:02).** My first prompt was
+again over what two of them answer (14 KB of diff: empty from two); cut in three, every
+part was read by two at least. Taken:
+
+- *Blanks.* I had let pieces that differ from the answer only by the blanks around it
+  pass with "starts with": pieces that were all blanks passed for any answer, which was
+  then never sent (two readers). It is the same text but for the blanks around it, or it
+  is an error.
+- *The writing went through a task of its own* and could be passed on after the answer,
+  or not at all (two readers, and my own second point). It is passed on beside the
+  asking, in order, and all of it before the asking is over.
+- *An error stream ended with `[DONE]`*, which a client takes for "all of it arrived"
+  (two readers; I had kept it because the door already did so when an engine failed).
+  Neither does now, and the project's client reports the reason the node gave.
+- *The line of the writing in the client* was closed after the answer was printed, and
+  not at all when the stream ended on it (three readers); and it was told apart by the
+  attempt alone (three; the node numbers attempts apart, the cell is kept beside it all
+  the same).
+- *Pieces that were sent as the answer and are not it.* The door closed such a stream as
+  if all went well. It is now an error that says so. Nothing in the tissue's path leads
+  there today; it is the net under the rule "nothing can take its place", which rests on
+  my reading of three later steps and on no test that ties them (my first point; no
+  reader contradicted it, one confirmed it). No test reaches the net itself: said.
+
+Not taken, with why: *a reserve asked after the first cell failed could itself write as
+the answer when nobody is left behind it* (two readers): true, and more than was decided;
+the cells asked after the first answer whole, as before. *The pieces a cell wrote are
+sent again whole* and *the writing of a reserve would carry the first cell's name* (one
+reader, of half the change): the door sends only what is missing, held by the first test
+above, and only the first asking is given where to write. *The status returned after the
+head is written* (one): it is what the node counts the request as, as it was. *A text the
+engine re-renders with other blanks inside would now be an error* (one): two readers
+asked for the opposite, the same text or an error; the backend's whole answer is the sum
+of its pieces by construction.
+
+**What this does not say.** No time to the first piece with a real engine: the stand-in
+writes when told. The measure through the binary with real cells is owed with the runs,
+which still wait for memory (23.103, 23.104). The binaries of those runs were built
+before this and do not carry it.

@@ -412,3 +412,270 @@ async fn a_stream_whose_caller_reads_no_confidence_does_not_ask_the_engine_for_i
     assert_eq!(status, 200);
     assert!(sent("mark-wanted").contains("\"logprobs\":true"));
 }
+
+/// Every piece a cell wrote that was sent apart from the answer (`hecate.writing`), with when
+/// it arrived.
+fn writing_of(events: &[(serde_json::Value, Duration)]) -> Vec<(&serde_json::Value, Duration)> {
+    events
+        .iter()
+        .filter(|(event, _)| !event["hecate"]["writing"].is_null())
+        .map(|(event, at)| (&event["hecate"]["writing"], *at))
+        .collect()
+}
+
+/// A tissue of two cells, the other a specialist of a niche the question is not of, puts the
+/// question to one: no cell waits in reserve, so nothing can take the answer's place once
+/// the cell starts. The caller reads the answer of the tissue while it is written.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_tissue_that_asks_one_cell_of_this_node_and_cannot_replace_it_answers_as_it_is_written() {
+    let endpoint = engine(false).await;
+    let other = servidor_falso_que_contesta("b", false, "something else".to_owned()).await;
+    let seed = format!(
+        "b=http://{},qwen2.5-3b,role:specialist:heraldry",
+        other.direccion
+    );
+    let cell = arrancar_sin_motor(
+        "cell",
+        "llama-3.2-3b",
+        &[
+            "--backend",
+            "llama_cpp",
+            "--backend-endpoint",
+            &endpoint,
+            "--tissue",
+            "choose",
+            "--ingress-seed",
+            &seed,
+        ],
+        &[],
+    )
+    .await;
+    let (status, events, total) = stream_of(cell.ingress, &question("hecate", true)).await;
+    assert_eq!(status, 200, "{events:?}");
+    assert_eq!(text_of(&events), PIECES.concat(), "{events:?}");
+    let (last, _) = events.last().expect("a last event");
+    assert!(
+        last["hecate"]["tissue"].is_object(),
+        "it is the tissue that answered: {last}"
+    );
+    assert_eq!(
+        last["hecate"]["tissue"]["generations"],
+        serde_json::json!(1),
+        "one cell was asked: {last}"
+    );
+    assert_eq!(
+        last["hecate"]["tissue"]["reserve_held"],
+        serde_json::json!(0),
+        "{last}"
+    );
+    let pieces: Vec<Duration> = events
+        .iter()
+        .filter(|(event, _)| event["choices"][0]["delta"]["content"].is_string())
+        .map(|(_, at)| *at)
+        .collect();
+    assert_eq!(pieces.len(), PIECES.len(), "{events:?}");
+    assert!(
+        pieces[0] + PAUSE * 2 <= total,
+        "LATE: the first piece of the tissue's answer reached the caller at {:?} of {total:?}",
+        pieces[0]
+    );
+    assert_eq!(
+        last["hecate"]["incremental"],
+        serde_json::json!(true),
+        "{last}"
+    );
+    assert!(
+        writing_of(&events).is_empty(),
+        "what is sent as the answer is not sent a second time beside it: {events:?}"
+    );
+}
+
+/// Told to ask one cell first, a tissue of two voices keeps the other in reserve: the answer
+/// of the first may still be replaced. What it writes reaches the caller as it is written,
+/// apart from the answer; the answer arrives whole, as it did.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn what_one_cell_writes_that_may_be_replaced_is_shown_apart_and_the_answer_arrives_whole() {
+    let endpoint = engine(false).await;
+    let other = servidor_falso_que_contesta("b", false, PIECES.concat()).await;
+    let seed = format!("b=http://{},qwen2.5-3b", other.direccion);
+    let cell = arrancar_sin_motor(
+        "cell",
+        "llama-3.2-3b",
+        &[
+            "--backend",
+            "llama_cpp",
+            "--backend-endpoint",
+            &endpoint,
+            "--tissue",
+            "choose",
+            "--tissue-first",
+            "one",
+            "--ingress-seed",
+            &seed,
+        ],
+        &[],
+    )
+    .await;
+    let (status, events, total) = stream_of(cell.ingress, &question("hecate", true)).await;
+    assert_eq!(status, 200, "{events:?}");
+    let (last, _) = events.last().expect("a last event");
+    assert_eq!(
+        last["hecate"]["tissue"]["generations"],
+        serde_json::json!(1),
+        "{last}"
+    );
+    assert_eq!(
+        last["hecate"]["tissue"]["reserve_held"],
+        serde_json::json!(1),
+        "{last}"
+    );
+
+    // The answer: one piece, at the end, and said to be so.
+    let answer: Vec<&(serde_json::Value, Duration)> = events
+        .iter()
+        .filter(|(event, _)| event["choices"][0]["delta"]["content"].is_string())
+        .collect();
+    assert_eq!(
+        answer.len(),
+        1,
+        "the answer is not sent in pieces: {events:?}"
+    );
+    assert_eq!(text_of(&events), PIECES.concat());
+    assert_eq!(
+        last["hecate"]["incremental"],
+        serde_json::json!(false),
+        "{last}"
+    );
+
+    // The writing: every piece, in order, of one attempt of one cell, long before the end,
+    // in events that carry no text of the answer.
+    let writing = writing_of(&events);
+    let text: String = writing
+        .iter()
+        .filter_map(|(piece, _)| piece["text"].as_str())
+        .collect();
+    assert_eq!(text, PIECES.concat(), "{events:?}");
+    let numbers: Vec<u64> = writing
+        .iter()
+        .filter_map(|(piece, _)| piece["piece"].as_u64())
+        .collect();
+    assert_eq!(numbers, [0, 1, 2], "{events:?}");
+    assert!(
+        writing.iter().all(
+            |(piece, _)| piece["cell"] == "cell" && piece["attempt"] == writing[0].0["attempt"]
+        ),
+        "{events:?}"
+    );
+    assert!(
+        writing[0].1 + PAUSE * 2 <= total,
+        "LATE: the first piece written reached the caller at {:?} of {total:?}",
+        writing[0].1
+    );
+    assert!(
+        writing[0].1 < answer[0].1,
+        "the writing comes before the answer"
+    );
+    for (event, _) in &events {
+        if !event["hecate"]["writing"].is_null() {
+            assert_eq!(
+                event["choices"][0]["delta"],
+                serde_json::json!({}),
+                "a piece that may be replaced is never a piece of the answer: {event}"
+            );
+            assert!(event["hecate"]["progress"].is_null(), "{event}");
+        }
+    }
+}
+
+/// An engine that writes the first piece of its answer and is gone.
+async fn engine_that_breaks_off() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let address = listener.local_addr().expect("address").to_string();
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut socket, _)) = listener.accept().await else {
+                return;
+            };
+            tokio::spawn(async move {
+                let request = read_request(&mut socket).await;
+                if request.starts_with("GET ") {
+                    reply(&mut socket, "200 OK", r#"{"status":"ok"}"#).await;
+                    return;
+                }
+                let _ = socket
+                    .write_all(
+                        b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\
+                          Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n",
+                    )
+                    .await;
+                let chunk =
+                    serde_json::json!({ "choices": [{ "delta": { "content": PIECES[0] } }] });
+                let event = format!("data: {chunk}\n\n");
+                let framed = format!("{:x}\r\n{event}\r\n", event.len());
+                let _ = socket.write_all(framed.as_bytes()).await;
+                let _ = socket.flush().await;
+                tokio::time::sleep(PAUSE).await;
+                // No last chunk and no end of the stream: the connection is dropped.
+            });
+        }
+    });
+    format!("http://{address}")
+}
+
+/// The cell whose pieces went out as the answer breaks off after the first: the caller is
+/// told it failed, and is not handed the piece it has as if it were the whole answer.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_that_breaks_off_after_its_first_piece_ends_the_stream_as_an_error() {
+    let endpoint = engine_that_breaks_off().await;
+    let other = servidor_falso_que_contesta("b", false, "something else".to_owned()).await;
+    let seed = format!(
+        "b=http://{},qwen2.5-3b,role:specialist:heraldry",
+        other.direccion
+    );
+    let cell = arrancar_sin_motor(
+        "cell",
+        "llama-3.2-3b",
+        &[
+            "--backend",
+            "llama_cpp",
+            "--backend-endpoint",
+            &endpoint,
+            "--tissue",
+            "choose",
+            "--ingress-seed",
+            &seed,
+        ],
+        &[],
+    )
+    .await;
+    let (status, events, _) = stream_of(cell.ingress, &question("hecate", true)).await;
+    assert_eq!(status, 200, "the head was written before the cell failed");
+    assert_eq!(text_of(&events), PIECES[0], "{events:?}");
+    let (last, _) = events.last().expect("a last event");
+    assert!(
+        last["error"]["message"].is_string(),
+        "SILENT: the stream of an answer that broke off ended as if it were whole: {events:?}"
+    );
+    assert!(
+        events
+            .iter()
+            .all(|(event, _)| event["choices"][0]["finish_reason"] != "stop"),
+        "{events:?}"
+    );
+
+    // And the stream of an error does not close with the last event of one that ended well.
+    let (_, raw) = pedir(
+        cell.ingress,
+        "POST",
+        "/v1/chat/completions",
+        Some(&question("hecate", true).to_string()),
+        Duration::from_secs(30),
+    )
+    .await
+    .expect("the node answers");
+    assert!(raw.contains("\"error\""), "{raw}");
+    assert!(
+        !raw.contains("[DONE]"),
+        "a stream that failed says it is done: {raw}"
+    );
+}

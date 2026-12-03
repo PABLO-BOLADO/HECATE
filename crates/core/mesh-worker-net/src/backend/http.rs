@@ -763,8 +763,9 @@ impl Dechunker {
 ///
 /// # Errors
 /// [`BackendError::Config`] for a TLS endpoint; [`BackendError::Transport`] if the connection,
-/// the write or a read fail or `timeout` expires; [`BackendError::Protocol`] if the reply is not
-/// HTTP.
+/// the write or a read fail, `timeout` expires, or the stream is cut: a body sent in chunks
+/// that stops before its last chunk, or one that is not in chunks and ends without the last
+/// event (`[DONE]`); [`BackendError::Protocol`] if the reply is not HTTP.
 pub async fn post_json_events(
     endpoint: &Endpoint,
     body: &str,
@@ -845,6 +846,8 @@ pub async fn post_json_events_with_headers(
         let mut dechunker = Dechunker::default();
         let mut payload: Vec<u8> = Vec::new();
         let mut pending: Vec<u8> = raw[head_end + 4..].to_vec();
+        // Whether the writer said its events were over (`[DONE]`, the last event of the dialect).
+        let mut said_done = false;
         loop {
             if !pending.is_empty() {
                 if chunked {
@@ -859,7 +862,9 @@ pub async fn post_json_events_with_headers(
                     let line = String::from_utf8_lossy(&line);
                     if let Some(event) = line.trim().strip_prefix("data:") {
                         let event = event.trim();
-                        if !event.is_empty() && event != "[DONE]" {
+                        if event == "[DONE]" {
+                            said_done = true;
+                        } else if !event.is_empty() {
                             on_event(event);
                         }
                     }
@@ -870,6 +875,26 @@ pub async fn post_json_events_with_headers(
             }
             let read = stream.read(&mut buffer).await.map_err(transport)?;
             if read == 0 {
+                // A body sent in chunks says when it is over: its last chunk. A connection
+                // that closes before it is a writer that was lost while it wrote. Taken for
+                // the end, what an engine had written so far was returned as its whole
+                // answer: a caller that read the pieces was told all went well with the
+                // start of an answer in its hands, and a tissue compared half an answer with
+                // whole ones (found by a test of a cell that breaks off; report 23.108).
+                // A body that is not in chunks ends when the connection does, and nothing
+                // in its framing tells an end from a cut: there the writer has to have said
+                // it was over, with the last event of the dialect (two of three outside
+                // readers, each apart: the mend of the chunks alone left this one open).
+                if chunked {
+                    return Err(BackendError::Transport(
+                        "the stream broke off before its end: the connection closed with the body unfinished".into(),
+                    ));
+                }
+                if !said_done {
+                    return Err(BackendError::Transport(
+                        "the stream broke off before its end: the connection closed and the last event never came".into(),
+                    ));
+                }
                 break;
             }
             pending.extend_from_slice(&buffer[..read]);
