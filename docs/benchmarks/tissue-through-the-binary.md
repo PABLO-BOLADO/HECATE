@@ -9957,3 +9957,63 @@ machine held sixteen. The file it left has every request after the stop failed; 
 and the run will be asked under another. The exam of bank 55 has not been begun. Before
 that, the driver had lost the card outside on 2026-12-03 at 17:08 with no run in flight;
 both cards came back when the machine was restarted on 2026-12-04.
+
+### 23.114 Each cell on one card: what the owner asked, what was already measured, and the trial written before any task of it is asked
+
+**What was pointed out (the owner, 2026-12-04).** During a run the card outside the machine
+worked at 52 to 68 % and half its power, with no limit of heat. Three causes named: every
+model is spread over both cards; the memory of the machine is the real limit; one slot an
+engine with four tasks at once. Asked for: the larger models on the card outside, the small
+ones on the card inside, more slots on the card outside.
+
+**What is so.** The first is true of every run of this report, the first exam included: no
+file of cells has ever named a device, so the engine spreads each model over both cards
+(the two runs looked at for this read about 15 GiB on the one card and 4.5 on the other). 23.93 measured
+one model alone at 108 tokens a second spread, 157 on the larger card, 64 on the smaller,
+built the option (`--accelerator-device`) and left it off "until the whole pool is measured
+on a bank, with what refutes it written before". That measure was never made; it is owed
+since 2026-12-02. The second is true: the run of 23.113 was stopped by it. The third was
+measured in 23.101, twice: two slots were not told apart from one (453 and 311 s against
+353 and 309), and what the cards wait for is the cell reached over a network, which every
+task is also asked alone.
+
+**Decided by four, each apart (my position written at 19:00, before the three were asked).**
+
+| question | taken | who |
+| --- | --- | --- |
+| pin the pool | a trial first on a spent bank; into an exam only if a rule written before passes | 4 of 4 |
+| which placement | the owner's, as the first arm: the three general models and the larger picture reader on the card outside (11.5 GiB of weights), the small picture reader, the code model and the cell of learnt facts on the card inside (3.4 GiB) | 3 of 4 (one: also an arm with the code model on the card outside; kept for a second trial if code loses tasks) |
+| slots | not now: measured twice and not told apart; a trial of its own after the placement is settled | 4 of 4 |
+| the rule I proposed | refused as written by three of three: seconds "not higher" in two pairs is weaker than the 142 s two like runs have differed by; limits of two and three tasks mean nothing in small kinds; memory needs a floor and not a difference; a run stopped or asked again has to fail the trial | 3 of 3, taken |
+| the exam of bank 55 | asked with the placement the trial leaves standing, the file of cells written in the report before any task and the same in both askings; judge, bank, seed and four tasks at once untouched | 4 of 4 (two: only if the trial passed; two: the operator's file, said before) |
+
+All three refused to sign an exam begun with the memory the machine had free today.
+
+**The trial, written before it is asked.** Bank 51 (spent), the tissue only, the pool of
+ten, the binary of the exam (`84f8063d…`), four tasks at once, one slot an engine. Four
+runs in the order spread, pinned, pinned, spread; the first two with the seed 20270613,
+the last two with 20270614 (neither used before). A run begins only with 16.5 GB of
+memory free, and the watch stops it under 3. Every five seconds the use, memory and power
+of each card are written down.
+
+- **VOID**, the trial as a whole: a run not begun for memory, stopped by the watch, left
+  without its file, with an engine on the processor, or not asked the same tasks as its
+  pair. Nothing is asked again under another name; a void trial is said and the trial is
+  written again.
+- **REFUSED**: over the two pairs together, the tasks the tissue had right spread and
+  wrong pinned against those wrong spread and right pinned, exact two-sided sign test,
+  p < 0.05 with more lost than won; or a pinned run with more than five failed requests of
+  the tissue over its pair.
+- **ADOPTED** for the file of cells of this machine: not refused, and the mean seconds of
+  the two pinned runs no higher than the mean of the two spread.
+- **Faster** is said only if both pinned runs took fewer seconds than both spread runs and
+  the means differ by more than the larger difference between two runs of one placement.
+  Otherwise the seconds are published and nothing is said of speed.
+- By kind the counts are published and decide nothing.
+
+What it cannot say: anything of another machine, or of a default. The option stays off
+unless a file of cells names a device; a placement is the operator's.
+
+**Not begun.** The machine had 10 to 11 GB free when this was written. Scripts and reader
+have their digests written (`p67.sh` `b2ef1c09…`, `pin51.sh` `edb0fb3e…`,
+`pin51_read.py` `71adf42b…`).
