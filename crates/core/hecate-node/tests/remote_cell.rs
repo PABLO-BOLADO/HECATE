@@ -253,6 +253,13 @@ async fn a_remote_model_answers_as_a_cell_over_tls_with_its_key() {
         }),
         "NOT SAID: a model that wrote nothing is not told from a cell not reached: {valor}"
     );
+    // And by its kind, which is what the node that asked this one reads: such a cell is not
+    // set aside as one that broke (`tests/wrote_nothing.rs`).
+    assert_eq!(
+        valor["error"]["kind"],
+        serde_json::json!("wrote_nothing"),
+        "NOT SAID: the failure has the words and not the kind: {valor}"
+    );
     seen.lock().expect("lock").truncate(1);
     drop(nodo);
 

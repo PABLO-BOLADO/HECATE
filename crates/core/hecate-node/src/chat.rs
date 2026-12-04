@@ -342,7 +342,16 @@ pub fn error(status: u16, answer: &Value) -> Value {
     } else {
         "server_error"
     };
-    json!({ "error": { "message": message, "type": kind, "code": status } })
+    let mut translated = json!({ "error": { "message": message, "type": kind, "code": status } });
+    // What the node said the failure was (`error.kind`) is kept beside the standard fields:
+    // a node that asked another reads it, a client of the standard does not look at it.
+    if let (Some(said), Some(error)) = (
+        answer.pointer("/error/kind").cloned(),
+        translated.get_mut("error").and_then(Value::as_object_mut),
+    ) {
+        error.insert("kind".to_owned(), said);
+    }
+    translated
 }
 
 /// Serializes a finished chat completion as server-sent events.
@@ -656,10 +665,17 @@ mod tests {
         assert_eq!(translated["error"]["message"], json!("ingress saturado"));
         assert_eq!(translated["error"]["type"], json!("server_error"));
         assert_eq!(translated["error"]["code"], json!(503));
+        assert!(translated["error"].get("kind").is_none());
         assert_eq!(
             error(400, &json!({}))["error"]["type"],
             json!("invalid_request_error")
         );
+        // What the node said the failure was travels beside the standard fields.
+        let node = json!({ "error": { "status": 502, "message": "x", "kind": "wrote_nothing" } });
+        let translated = error(502, &node);
+        assert_eq!(translated["error"]["kind"], json!("wrote_nothing"));
+        assert_eq!(translated["error"]["type"], json!("server_error"));
+        assert_eq!(translated["error"]["code"], json!(502));
     }
 
     #[test]

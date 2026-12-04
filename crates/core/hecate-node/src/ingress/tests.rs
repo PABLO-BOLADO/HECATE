@@ -1,6 +1,8 @@
 //! The tests of the ingress: what a node does with a request that reaches it.
 
-use super::peer_reliability::{MAX_PROMPTS_RECORDADOS, RANGO_CALIDAD_RELATIVA};
+use super::peer_reliability::{
+    EMPTY_ANSWERS_FOR_ONE_FAILURE, MAX_PROMPTS_RECORDADOS, RANGO_CALIDAD_RELATIVA,
+};
 use super::wire::find_header_end;
 use super::*;
 use mesh_orchestrator::{ModeAdmission, ModeConfig};
@@ -594,6 +596,72 @@ fn un_par_se_aparta_al_llegar_al_umbral_y_lo_declara() {
     assert_eq!(apartados.get("b").copied(), Some(3));
     // Otro par no arrastra el fallo del primero: el estado es por nodo.
     assert!(!fiabilidad.degradado("d"));
+}
+
+#[test]
+fn a_peer_that_only_writes_nothing_is_left_alone_after_twice_the_failures_and_an_answer_clears_it()
+{
+    let reliability = PeerReliability::con_espera(3, Duration::from_millis(60));
+    let enough = 3 * EMPTY_ANSWERS_FOR_ONE_FAILURE;
+    for given in 1..enough {
+        assert_eq!(reliability.registrar_vacio("b"), given);
+        assert!(
+            !reliability.degradado("b"),
+            "SET ASIDE: {given} answers of nothing are fewer than {enough}"
+        );
+    }
+    assert!(reliability.degradados().is_empty());
+    assert_eq!(reliability.registrar_vacio("b"), enough);
+    assert!(
+        reliability.degradado("b"),
+        "FIRST FOR EVER: a peer that only ever writes nothing is never left alone"
+    );
+    assert_eq!(reliability.degradados().get("b").copied(), Some(enough));
+    assert_eq!(
+        reliability.fallos_de("b"),
+        0,
+        "COUNTED: an answer of nothing is not a failure"
+    );
+    assert!(!reliability.degradado("d"), "the count is of each peer");
+    // Left alone for the wait of a peer that broke, then asked again; one more and it is
+    // left alone again.
+    std::thread::sleep(Duration::from_millis(80));
+    assert!(!reliability.degradado("b"));
+    reliability.registrar_vacio("b");
+    assert!(reliability.degradado("b"));
+    // An answer forgets them.
+    reliability.registrar_exito("b");
+    assert!(!reliability.degradado("b"));
+    for _ in 1..enough {
+        reliability.registrar_vacio("b");
+    }
+    assert!(!reliability.degradado("b"), "the count began again");
+    // The two counts do not add up: one failure short and one answer of nothing short.
+    let reliability = PeerReliability::new(3);
+    reliability.registrar_fallo("b");
+    reliability.registrar_fallo("b");
+    for _ in 1..enough {
+        reliability.registrar_vacio("b");
+    }
+    assert!(
+        !reliability.degradado("b"),
+        "ADDED UP: {:?}",
+        reliability.degradados()
+    );
+    assert_eq!(reliability.fallos_de("b"), 2, "FORGOTTEN");
+    assert_eq!(reliability.registrar_fallo("b"), 3);
+    assert!(reliability.degradado("b"));
+    assert_eq!(
+        reliability.degradados().get("b").copied(),
+        Some(3),
+        "a peer set aside for its failures is listed with those"
+    );
+    // With the mechanism off, nothing is left alone.
+    let off = PeerReliability::new(0);
+    for _ in 0..20 {
+        off.registrar_vacio("b");
+    }
+    assert!(!off.degradado("b") && off.degradados().is_empty());
 }
 
 #[test]

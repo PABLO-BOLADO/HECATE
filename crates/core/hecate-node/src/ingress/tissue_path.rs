@@ -29,7 +29,7 @@ use tracing::{info, warn};
 
 use super::{
     COMPLETIONS_PATH, Endpoint, ForwardFuture, IngressState, PromptRequest, error_body,
-    next_request_sequence, post_json, race_first, resolve_skill, version_que_exige,
+    next_request_sequence, post_json, race_first, resolve_skill, version_que_exige, wrote_nothing,
 };
 
 /// Upper bound of cells read from the registry for one request.
@@ -1453,11 +1453,17 @@ impl TissueLedger {
     /// its reserve, and comes back the first time it answers— and a cell that was waiting
     /// takes its place. With nobody to take its place the recruitment is left as it was: a
     /// tissue that asks a cell that may be down is better than one that asks nobody.
+    ///
+    /// The same is done, for as long as `left_alone` says so of its node, with a cell that
+    /// was reached and only wrote nothing, time after time
+    /// (`PeerReliability::left_alone_for_writing_nothing`): it is not down, and asked first it
+    /// costs every question the room its model spends before another cell is asked.
     #[must_use]
     pub fn set_aside_the_fallen(
         &self,
         cells: &[Cell],
         mut recruitment: tissue::Recruitment,
+        left_alone: &dyn Fn(&str) -> bool,
     ) -> tissue::Recruitment {
         let fallen = self
             .fallen
@@ -1466,7 +1472,7 @@ impl TissueLedger {
         let is_down = |index: &usize| {
             cells
                 .get(*index)
-                .is_some_and(|cell| fallen.caida(&cell.node))
+                .is_some_and(|cell| fallen.caida(&cell.node) || left_alone(&cell.node))
         };
         let down: Vec<usize> = recruitment
             .proposers
@@ -1587,7 +1593,9 @@ impl TissueLedger {
             };
             if text_of(*status, value).is_some() {
                 fallen.registrar_exito(&cell.node);
-            } else {
+            } else if !wrote_nothing(*status, value) {
+                // A cell whose model spent its room and wrote nothing was reached: it did
+                // not answer this task, and it is not on its way to being taken for fallen.
                 fallen.registrar_fallo(&cell.node);
             }
             if let Some(generated) = value.get("tokens").and_then(Value::as_f64) {
@@ -3202,7 +3210,13 @@ impl IngressState {
         };
         match post_json(&endpoint, &body, self.forward_timeout).await {
             Ok(response) => {
-                if response.status >= 500 {
+                let empty = serde_json::from_str::<Value>(&response.body)
+                    .is_ok_and(|reply| wrote_nothing(response.status, &reply));
+                if empty {
+                    // Reached, and its model wrote nothing: not a failure nor an answer, and
+                    // counted by itself.
+                    self.reliability.registrar_vacio(node.as_str());
+                } else if response.status >= 500 {
                     self.reliability.registrar_fallo(node.as_str());
                 } else {
                     self.reliability.registrar_exito(node.as_str());
@@ -3925,7 +3939,11 @@ impl IngressState {
         };
         let recruitment = tissue::recruit(&cells, niche.as_deref(), &policy);
         // A cell that has failed several times in a row is not asked first again.
-        let recruitment = self.tissue_ledger.set_aside_the_fallen(&cells, recruitment);
+        let recruitment =
+            self.tissue_ledger
+                .set_aside_the_fallen(&cells, recruitment, &|node: &str| {
+                    self.reliability.left_alone_for_writing_nothing(node)
+                });
         // A conversation goes back to the same cell of a family of equal cells.
         let recruitment = match request.session.as_deref() {
             Some(conversation) => tissue::keep_the_conversation(&cells, recruitment, conversation),
@@ -5563,5 +5581,100 @@ mod tests {
         assert_eq!(published[0]["checked"], json!(20));
         assert_eq!(published[1]["niche"], json!("math"));
         assert_eq!(published[1]["right"], json!(10));
+    }
+
+    #[test]
+    fn a_cell_whose_model_wrote_nothing_is_not_on_its_way_to_being_taken_for_fallen() {
+        let cell = |node: &str| Cell {
+            node: node.to_owned(),
+            model: "m".to_owned(),
+            role: CellRole::Multipotential,
+            is_local: false,
+            competence: None,
+            checked_answers: 0,
+            unable: None,
+            proven: false,
+            voice: node.to_owned(),
+            shadowed: false,
+            on_probation: false,
+            beyond: false,
+            voiceless: false,
+            able_voice: false,
+            checked_in_niche: false,
+        };
+        let cells = [cell("far"), cell("gone")];
+        // As the node of a cell says it: the failure of the client, through the node's own
+        // reply, which names its kind.
+        let nothing = mesh_worker_net::backend::BackendError::Engine {
+            status: 502,
+            body: format!(
+                "the model used its 256{}: ask with more room (max_tokens)",
+                mesh_worker_net::backend::openai::WROTE_NOTHING
+            ),
+        };
+        let (status, empty) = super::super::engine_failure(&nothing);
+        assert_eq!(status, 502);
+        assert_eq!(
+            empty["error"]["kind"],
+            json!(super::super::WROTE_NOTHING_KIND)
+        );
+        let said_in_words = empty["error"]["message"]
+            .as_str()
+            .expect("words")
+            .to_owned();
+        let broken = error_body(502, "the cell did not answer: transporte: refused").1;
+        assert!(wrote_nothing(502, &empty) && !wrote_nothing(502, &broken));
+        // Told by the kind and that status, and by nothing else.
+        let other = mesh_worker_net::backend::BackendError::Engine {
+            status: 502,
+            body: "out of memory".to_owned(),
+        };
+        assert!(
+            super::super::engine_failure(&other).1["error"]
+                .get("kind")
+                .is_none(),
+            "an engine that broke is not said to have written nothing"
+        );
+        for status in [200, 400, 429, 500, 503] {
+            assert!(
+                !wrote_nothing(status, &empty),
+                "NOT COUNTED: the kind under a {status} is not the answer of nothing of a cell"
+            );
+        }
+        assert!(
+            !wrote_nothing(502, &error_body(502, &said_in_words).1),
+            "NOT COUNTED: the words alone, in a reply some node rewrote, are not the kind"
+        );
+        assert!(!wrote_nothing(
+            502,
+            &json!({ "error": { "kind": 7, "message": said_in_words } })
+        ));
+        assert!(!wrote_nothing(502, &json!("wrote_nothing")));
+        let more_than_enough = mesh_orchestrator::cell_failover::FALLOS_PARA_CAIDA + 2;
+        let ledger = TissueLedger::default();
+        for _ in 0..more_than_enough {
+            ledger.note_who_answered(&cells, &[(0, 502, empty.clone()), (1, 502, broken.clone())]);
+        }
+        assert_eq!(
+            ledger.down(),
+            vec!["gone".to_owned()],
+            "SET ASIDE: a cell that was reached and wrote nothing was taken for one that fell"
+        );
+        // Neither a failure nor a success: what the cell had failed before is kept as it was.
+        let ledger = TissueLedger::default();
+        let far = &cells[..1];
+        for _ in 0..mesh_orchestrator::cell_failover::FALLOS_PARA_CAIDA - 1 {
+            ledger.note_who_answered(far, &[(0, 502, broken.clone())]);
+        }
+        for _ in 0..more_than_enough {
+            ledger.note_who_answered(far, &[(0, 502, empty.clone())]);
+        }
+        assert_eq!(ledger.down(), Vec::<String>::new());
+        ledger.note_who_answered(far, &[(0, 502, broken)]);
+        assert_eq!(
+            ledger.down(),
+            vec!["far".to_owned()],
+            "FORGOTTEN: an answer of nothing wiped the failures the cell had in a row"
+        );
     }
 }

@@ -52,6 +52,27 @@ waits its turn), and the timeout of the whole answer stays what it was. There is
 unless the option is given: nothing has measured yet how long a well engine can be silent on
 a machine short of memory, so choose the number with room.
 
+## A remote service that is busy
+
+A cell that is a model behind a service of another party can be told to wait: 429 when it
+is asked faster than its plan allows, 503 or 529 when the service cannot serve for a
+moment. The node's client sends the same request again by itself: after the seconds the
+service gives in `Retry-After`, or else after 1, 2 and 4 s, three times at most and never
+past the timeout of the cell. The requests sent at once wait for the same moment and are
+sent a little apart after it. If the service is still busy after that, the cell has failed
+that request as with any other error, and the tissue asks another cell. A service that asks
+to be left alone for longer than the timeout of the cell is left alone for what it says, a
+minute at most: the requests of that time fail at once, without being sent. There is
+nothing to set: it holds for any such service.
+
+A model that thinks before it answers can spend the whole room it is given (`max_tokens`)
+and write nothing. The cell says so ("the model used its N tokens and did not answer"); the
+task goes to another cell, and the cell is not set aside for it as a cell that cannot be
+reached is. A cell that gives nothing but such answers, six in a row with the default
+threshold (twice `--peer-failure-threshold`), is left alone for half a minute and then asked
+again; `/health` lists it under `peers_degraded`. If it happens often, the room is too small
+for that model.
+
 ## What the command adds
 
 | what | given when the file does not say |

@@ -52,6 +52,25 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **A remote service asked too fast is asked again, and a model that wrote nothing is not
+  a cell that broke.** The client of a remote model sent each request once: a 429 of a
+  service's plan was a failure of the cell, and so was an answer of nothing from a model
+  that spent its room thinking; at three in a row the tissue left the cell alone for half
+  a minute while it was up (in runs of 978 tasks, 113 to 183 of the 604 tasks of its
+  kinds went to another cell; report 23.115). Now the client sends the request again
+  itself on 429, 503 and 529, after the service's `Retry-After` or 1, 2, 4 s (up to a
+  quarter more, to set the requests apart), three times at most and never past the time
+  the cell is given; the requests that go at once wait together, and a wait that does
+  not fit that time fails at once with nothing sent. A service is believed for a minute at
+  most, whatever its `Retry-After` says. An answer of nothing is still a failure of its
+  task and another cell is asked; the node of the cell says what it was by a kind in its
+  error (`error.kind = "wrote_nothing"`), and it no longer counts towards setting the cell
+  aside, nor as a success. A cell that only ever writes nothing is left alone after twice
+  the failures in a row of a cell that broke, for the same wait. Decided by four apart,
+  and the code read by three apart before it was kept (six defects of the first writing
+  mended). **Not yet asked through real cells.** Not done: the time a cell is set aside
+  for following what the service said.
+
 - **The best cell, slow once, is no longer dropped for a poorer one.** A cell asked alone
   whose record is clearly better than that of every cell that would be asked in its place
   is waited for as a clearly better cell already was in a round of several: three times

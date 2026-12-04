@@ -5,7 +5,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use serde::Deserialize;
 
-use super::http::{Endpoint, get_with_headers, post_json_with_headers};
+use super::http::{Endpoint, HttpResponse, get_with_headers, post_json_with_headers};
 use super::{BackendError, BackendKind, CompletionRequest, CompletionResponse, InferenceBackend};
 
 /// Ruta de completions del dialecto OpenAI.
@@ -64,6 +64,105 @@ pub struct OpenAiCompatible {
     /// spent a whole answer thinking and said nothing ([`ROOM_FOR_A_MODEL_THAT_THINKS`] from
     /// then on). Zero stands for one. Shared by the clones of the client.
     room: std::sync::Arc<std::sync::atomic::AtomicU32>,
+    /// The moment before which the service is not asked: it answered that it is asked too
+    /// fast, or that it is overloaded. Shared by the clones of the client, so that the
+    /// requests that go at once wait together instead of each finding it out for itself.
+    not_before: std::sync::Arc<std::sync::Mutex<Option<tokio::time::Instant>>>,
+}
+
+/// What a service answers when it is asked too fast (429) or cannot serve for a moment (503,
+/// and 529 where a service says "overloaded" with it). None of them says anything of the
+/// request or of the model: the same request, a moment later, is answered.
+pub const ASKED_AGAIN_ON: [u16; 3] = [429, 503, 529];
+
+/// How many times a request that met one of [`ASKED_AGAIN_ON`] is sent again before the cell
+/// is said to have failed.
+pub const TIMES_ASKED_AGAIN: u32 = 3;
+
+/// The wait before the first time a request is sent again when the service did not say how
+/// long (`Retry-After`); doubled each time after.
+pub const FIRST_WAIT: Duration = Duration::from_secs(1);
+
+/// The longest a service is left alone on its own word by the requests that come after the
+/// one it told: a `Retry-After` of hours leaves the cell failing at once for a minute, after
+/// which one request finds out again.
+pub const LONGEST_HOLD: Duration = Duration::from_secs(60);
+
+/// The words by which a cell says its model spent the room it was given and wrote nothing
+/// (after the count of tokens). Words for whoever reads the failure; what tells such a
+/// failure from another is [`is_an_answer_of_nothing`], here beside what writes it.
+pub const WROTE_NOTHING: &str = " tokens and did not answer";
+
+/// How the failure of a model that wrote nothing begins.
+const USED_ITS: &str = "the model used its ";
+
+/// The failure of a model that spent `tokens` of room and wrote nothing.
+fn an_answer_of_nothing(tokens: u32) -> BackendError {
+    BackendError::Engine {
+        status: 502,
+        body: format!("{USED_ITS}{tokens}{WROTE_NOTHING}: ask with more room (max_tokens)"),
+    }
+}
+
+/// Whether `error` is the failure this client gives for a model that spent its room and
+/// wrote nothing: that status, and a body that is that sentence from its first word, with
+/// a count of tokens in it. A service that was reached and answered nothing to one request
+/// is up; whoever counts the failures of a cell asks here, and not the words of a reply.
+#[must_use]
+pub fn is_an_answer_of_nothing(error: &BackendError) -> bool {
+    let BackendError::Engine { status: 502, body } = error else {
+        return false;
+    };
+    body.strip_prefix(USED_ITS).is_some_and(|rest| {
+        let figures = rest.chars().take_while(char::is_ascii_digit).count();
+        figures > 0 && rest[figures..].starts_with(WROTE_NOTHING)
+    })
+}
+
+/// How long to wait before a request is sent again, or `None` when it is not to be.
+///
+/// `again` is how many times it was already sent again, `said` what the service asked for,
+/// `spent` the time gone since the request was first to be sent and `deadline` the whole
+/// time the cell is given for an answer.
+///
+/// It is not sent again when the status is not one of [`ASKED_AGAIN_ON`], when it was sent
+/// again [`TIMES_ASKED_AGAIN`] times, or when the wait would end at or after the deadline: a
+/// cell that cannot answer in its time has failed, and the tissue asks another.
+#[must_use]
+pub fn wait_before_asking_again(
+    status: u16,
+    again: u32,
+    said: Option<Duration>,
+    spent: Duration,
+    deadline: Duration,
+) -> Option<Duration> {
+    if !ASKED_AGAIN_ON.contains(&status) || again >= TIMES_ASKED_AGAIN {
+        return None;
+    }
+    let wait = said.unwrap_or_else(|| FIRST_WAIT.saturating_mul(2_u32.saturating_pow(again)));
+    (spent.saturating_add(wait) < deadline).then_some(wait)
+}
+
+/// The wait of one request among those that wait for the same moment: what is `left` to
+/// that moment and up to a quarter more, by `apart` in `[0, 1)`. The requests that were told
+/// to wait together are not sent together again.
+#[must_use]
+pub fn set_apart(left: Duration, apart: f64) -> Duration {
+    // The quarter is of a wait no longer than a service is believed for: nothing overflows.
+    let more = left.min(LONGEST_HOLD).mul_f64(0.25 * apart.clamp(0.0, 1.0));
+    left.saturating_add(more)
+}
+
+/// A number in `[0, 1)` that differs from one call to the next, without a generator of its
+/// own: the keys of a hasher of the standard library are drawn anew for each.
+fn spread() -> f64 {
+    use std::hash::{BuildHasher, Hasher};
+    let drawn = std::collections::hash_map::RandomState::new()
+        .build_hasher()
+        .finish();
+    #[allow(clippy::cast_precision_loss)]
+    let fraction = (drawn >> 11) as f64 / (1_u64 << 53) as f64;
+    fraction
 }
 
 /// The room a model that thinks before it answers is given, in times what was asked for.
@@ -157,6 +256,7 @@ impl OpenAiCompatible {
             credencial: Credencial::NoRequerida,
             temperature_refused: std::sync::Arc::default(),
             room: std::sync::Arc::default(),
+            not_before: std::sync::Arc::default(),
         })
     }
 
@@ -190,20 +290,67 @@ impl OpenAiCompatible {
         }
     }
 
-    /// Sends one request and reads the answer: the text, the thinking that came with it and
-    /// the tokens generated. `None` when the model spent its room and said nothing.
-    async fn exchange(
+    /// Leaves the service alone for `wait` from now: sets the moment before which it is not
+    /// asked, never earlier than it already was and never further than [`LONGEST_HOLD`]. A
+    /// service is believed, not obeyed for hours, and a wait no clock can hold is that
+    /// longest one.
+    fn hold_for(&self, wait: Duration) {
+        let until = tokio::time::Instant::now() + wait.min(LONGEST_HOLD);
+        let mut held = self
+            .not_before
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        *held = Some(held.map_or(until, |already| already.max(until)));
+    }
+
+    /// Waits until the service may be asked, when this request or another was told to leave
+    /// it alone, and looks again after each wait: another request may have been told longer
+    /// meanwhile. Each request that waits is sent a little after the moment, by a share of
+    /// its own ([`set_apart`]). A wait that does not end before the time the cell is given
+    /// does (counted from `began`) is a failure said at once, with the status of a service
+    /// asked too fast: nothing is sent.
+    async fn wait_for_the_service(&self, began: tokio::time::Instant) -> Result<(), BackendError> {
+        // A time no clock can hold has no end to be past.
+        let ends = began.checked_add(self.timeout);
+        let apart = spread();
+        loop {
+            let held = *self
+                .not_before
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let now = tokio::time::Instant::now();
+            let Some(until) = held.filter(|until| *until > now) else {
+                return Ok(());
+            };
+            let mine = now + set_apart(until.duration_since(now), apart);
+            if ends.is_some_and(|ends| mine >= ends) {
+                return Err(BackendError::Engine {
+                    status: 429,
+                    body: format!(
+                        "the service asked to be left alone for {} ms more, which is past the time this cell is given: the request was not sent",
+                        until.duration_since(now).as_millis()
+                    ),
+                });
+            }
+            tokio::time::sleep_until(mine).await;
+        }
+    }
+
+    /// Sends the request once, with what is left of the time the cell is given since `began`.
+    ///
+    /// Some services fix the temperature of a model and refuse any other. The tissue is
+    /// agnostic to the model: the refusal is learnt, and the request is sent once more
+    /// without it.
+    async fn send(
         &self,
         request: &CompletionRequest,
         cabeceras: &[(&str, &str)],
-    ) -> Result<Option<(String, Option<String>, Option<u32>)>, BackendError> {
+        began: tokio::time::Instant,
+    ) -> Result<HttpResponse, BackendError> {
+        let left = || self.timeout.saturating_sub(began.elapsed());
         let body = self.payload(request);
         let mut response =
-            post_json_with_headers(&self.endpoint, &body.to_string(), cabeceras, self.timeout)
-                .await?;
-        // Some services fix the temperature of a model and refuse any other. The tissue is
-        // agnostic to the model: the refusal is learnt, and the request is sent once more
-        // without it.
+            post_json_with_headers(&self.endpoint, &body.to_string(), cabeceras, left()).await?;
         if response.status == 400
             && response.body.to_ascii_lowercase().contains("temperature")
             && !self
@@ -211,11 +358,58 @@ impl OpenAiCompatible {
                 .swap(true, std::sync::atomic::Ordering::Relaxed)
         {
             let body = self.payload(request);
-            response =
-                post_json_with_headers(&self.endpoint, &body.to_string(), cabeceras, self.timeout)
-                    .await?;
+            response = post_json_with_headers(&self.endpoint, &body.to_string(), cabeceras, left())
+                .await?;
+        }
+        Ok(response)
+    }
+
+    /// Sends one request and reads the answer: the text, the thinking that came with it and
+    /// the tokens generated. `None` when the model spent its room and said nothing.
+    async fn exchange(
+        &self,
+        request: &CompletionRequest,
+        cabeceras: &[(&str, &str)],
+    ) -> Result<Option<(String, Option<String>, Option<u32>)>, BackendError> {
+        let began = tokio::time::Instant::now();
+        self.wait_for_the_service(began).await?;
+        let mut response = self.send(request, cabeceras, began).await?;
+        // A service asked too fast, or overloaded for a moment, is not a cell that failed: the
+        // request is sent again after the wait the service asked for, or a short one that
+        // doubles, a few times and never past the time the cell is given. Whatever is left
+        // after that is a failure like any other.
+        let mut again = 0;
+        while let Some(wait) = wait_before_asking_again(
+            response.status,
+            again,
+            response.retry_after,
+            began.elapsed(),
+            self.timeout,
+        ) {
+            self.hold_for(wait);
+            tracing::warn!(
+                service = %self.url,
+                status = response.status,
+                again = again + 1,
+                wait_ms = u64::try_from(wait.as_millis()).unwrap_or(u64::MAX),
+                "the service asked to be left alone: the request is sent again after the wait"
+            );
+            // The wait of this request, or a longer one another request was told meanwhile;
+            // and if that one does not fit the time of the cell, the failure is said here.
+            self.wait_for_the_service(began).await?;
+            again += 1;
+            response = self.send(request, cabeceras, began).await?;
         }
         if !response.is_success() {
+            // Left as it is after the last try, and told how long: the requests that come
+            // next wait for the service, or are said at once not to fit their time, instead
+            // of each being sent to find the same thing out.
+            if let Some(said) = response
+                .retry_after
+                .filter(|_| ASKED_AGAIN_ON.contains(&response.status))
+            {
+                self.hold_for(said);
+            }
             return Err(BackendError::Engine {
                 status: response.status,
                 body: response.body,
@@ -321,16 +515,11 @@ impl InferenceBackend for OpenAiCompatible {
             answered = self.exchange(&request, &cabeceras).await?;
         }
         let Some((text, thinking, tokens)) = answered else {
-            return Err(BackendError::Engine {
-                status: 502,
-                body: format!(
-                    "the model used its {} tokens and did not answer: ask with more \
-                     room (max_tokens)",
-                    request
-                        .max_tokens
-                        .saturating_mul(ROOM_FOR_A_MODEL_THAT_THINKS)
-                ),
-            });
+            return Err(an_answer_of_nothing(
+                request
+                    .max_tokens
+                    .saturating_mul(ROOM_FOR_A_MODEL_THAT_THINKS),
+            ));
         };
         Ok(CompletionResponse {
             // The thinking travels beside the answer, for whoever wants to read why.
@@ -466,6 +655,610 @@ mod tests {
             seen
         });
         (address.to_string(), handle)
+    }
+
+    /// A service that answers each request with the next line of a script: status line, a
+    /// header of its own (or none), body. Counts the requests it was sent.
+    async fn serve_script(
+        script: Vec<(&'static str, &'static str, &'static str)>,
+    ) -> (String, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let address = listener.local_addr().expect("addr");
+        let sent = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counted = std::sync::Arc::clone(&sent);
+        tokio::spawn(async move {
+            for (status, header, payload) in script {
+                let (mut socket, _) = listener.accept().await.expect("accept");
+                let mut buffer = vec![0_u8; 8192];
+                let _ = socket.read(&mut buffer).await;
+                counted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let response = format!(
+                    "HTTP/1.1 {status}\r\nContent-Type: application/json\r\n{header}\
+                     Content-Length: {}\r\nConnection: close\r\n\r\n{payload}",
+                    payload.len()
+                );
+                let _ = socket.write_all(response.as_bytes()).await;
+                let _ = socket.shutdown().await;
+            }
+        });
+        (address.to_string(), sent)
+    }
+
+    const THROTTLED: &str = r#"{"error":{"message":"rate limit of the plan reached"}}"#;
+    const ANSWERED: &str = r#"{"choices":[{"message":{"role":"assistant","content":"155"}}]}"#;
+    const AT_ONCE: &str = "Retry-After: 0\r\n";
+    /// As many seconds as a number of 64 bits can say.
+    const NO_CLOCK: &str = "Retry-After: 18446744073709551615\r\n";
+
+    fn remote(address: &str, timeout: Duration) -> OpenAiCompatible {
+        OpenAiCompatible::new(
+            BackendKind::Remote,
+            &format!("http://{address}"),
+            CHAT_PATH,
+            true,
+            "far",
+            timeout,
+        )
+        .expect("client")
+    }
+
+    #[test]
+    fn the_wait_before_asking_again_is_what_the_service_said_or_one_second_doubled() {
+        let none = Duration::ZERO;
+        let long = Duration::from_secs(60);
+        for status in ASKED_AGAIN_ON {
+            assert_eq!(
+                wait_before_asking_again(status, 0, None, none, long),
+                Some(Duration::from_secs(1)),
+                "{status}"
+            );
+        }
+        assert_eq!(
+            wait_before_asking_again(429, 1, None, none, long),
+            Some(Duration::from_secs(2))
+        );
+        assert_eq!(
+            wait_before_asking_again(429, 2, None, none, long),
+            Some(Duration::from_secs(4))
+        );
+        // What the service said is what is waited, whichever try it is.
+        assert_eq!(
+            wait_before_asking_again(429, 2, Some(Duration::from_secs(7)), none, long),
+            Some(Duration::from_secs(7))
+        );
+    }
+
+    #[test]
+    fn requests_that_wait_for_one_moment_are_set_apart_by_up_to_a_quarter_more() {
+        let second = Duration::from_secs(1);
+        assert_eq!(
+            set_apart(second, 0.0),
+            second,
+            "never less than what is left"
+        );
+        assert_eq!(set_apart(second, 0.5), Duration::from_millis(1125));
+        let most = set_apart(second, 0.999_999);
+        assert!(
+            most > Duration::from_millis(1249) && most < Duration::from_millis(1250),
+            "{most:?}"
+        );
+        assert_eq!(
+            set_apart(second, 7.0),
+            Duration::from_millis(1250),
+            "a share out of its range is held to it"
+        );
+        assert_eq!(set_apart(second, -1.0), second);
+        assert_eq!(set_apart(Duration::ZERO, 0.9), Duration::ZERO);
+        // A wait no clock can hold is not multiplied into a panic.
+        assert!(set_apart(Duration::MAX, 0.9) >= Duration::MAX.saturating_sub(second));
+        // Two requests are not given the same share, and a share is a share.
+        assert!((0..8).any(|_| (spread() - spread()).abs() > f64::EPSILON));
+        assert!(
+            (0..64)
+                .map(|_| spread())
+                .all(|share| (0.0..1.0).contains(&share))
+        );
+    }
+
+    #[test]
+    fn a_request_is_not_sent_again_for_another_status_a_fourth_time_or_past_the_deadline() {
+        let none = Duration::ZERO;
+        let long = Duration::from_secs(60);
+        for status in [200, 400, 401, 404, 422, 500, 502, 504] {
+            assert_eq!(
+                wait_before_asking_again(status, 0, Some(none), none, long),
+                None,
+                "ASKED AGAIN: {status} says nothing of a service that is busy"
+            );
+        }
+        assert!(wait_before_asking_again(429, TIMES_ASKED_AGAIN - 1, None, none, long).is_some());
+        assert_eq!(
+            wait_before_asking_again(429, TIMES_ASKED_AGAIN, Some(none), none, long),
+            None,
+            "ASKED WITHOUT END"
+        );
+        // The wait ends before the deadline, or the request is not sent again.
+        let deadline = Duration::from_secs(10);
+        assert!(
+            wait_before_asking_again(429, 0, None, Duration::from_millis(8999), deadline).is_some()
+        );
+        assert_eq!(
+            wait_before_asking_again(429, 0, None, Duration::from_secs(9), deadline),
+            None,
+            "PAST ITS TIME: a wait that ends at the deadline leaves no time to answer"
+        );
+        assert_eq!(
+            wait_before_asking_again(429, 0, Some(Duration::from_secs(30)), none, deadline),
+            None,
+            "PAST ITS TIME: the service asked for longer than the cell is given"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_service_asked_too_fast_is_asked_again_and_answers() {
+        for busy in [
+            "429 Too Many Requests",
+            "503 Service Unavailable",
+            "529 Overloaded",
+        ] {
+            let (address, sent) = serve_script(vec![
+                (busy, AT_ONCE, THROTTLED),
+                (busy, AT_ONCE, THROTTLED),
+                ("200 OK", "", ANSWERED),
+            ])
+            .await;
+            let answer = remote(&address, Duration::from_secs(5))
+                .complete(CompletionRequest::greedy("How long?", 64))
+                .await
+                .unwrap_or_else(|error| {
+                    panic!("LOST CELL: {busy} was taken for a cell that failed: {error}")
+                });
+            assert_eq!(answer.text, "155");
+            assert_eq!(sent.load(std::sync::atomic::Ordering::SeqCst), 3, "{busy}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_service_that_stays_busy_is_a_failure_after_three_more_tries() {
+        let (address, sent) =
+            serve_script(vec![("429 Too Many Requests", AT_ONCE, THROTTLED); 6]).await;
+        let error = remote(&address, Duration::from_secs(5))
+            .complete(CompletionRequest::greedy("How long?", 64))
+            .await
+            .expect_err("a service that never answers is a failure");
+        assert!(
+            matches!(&error, BackendError::Engine { status: 429, body } if body.contains("rate limit")),
+            "{error}"
+        );
+        assert_eq!(
+            sent.load(std::sync::atomic::Ordering::SeqCst),
+            1 + TIMES_ASKED_AGAIN as usize,
+            "ASKED WITHOUT END, or given up on too soon"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_refusal_that_is_not_of_a_busy_service_is_not_asked_again() {
+        let refused = r#"{"error":{"message":"the model does not exist"}}"#;
+        let (address, sent) = serve_script(vec![("404 Not Found", AT_ONCE, refused); 3]).await;
+        let error = remote(&address, Duration::from_secs(5))
+            .complete(CompletionRequest::greedy("How long?", 64))
+            .await
+            .expect_err("refused");
+        assert!(
+            matches!(error, BackendError::Engine { status: 404, .. }),
+            "{error}"
+        );
+        assert_eq!(sent.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test]
+    async fn a_service_that_asks_for_longer_than_the_cell_is_given_is_left_alone_by_the_next_request()
+     {
+        let (address, sent) = serve_script(vec![
+            ("429 Too Many Requests", "Retry-After: 30\r\n", THROTTLED),
+            ("200 OK", "", ANSWERED),
+        ])
+        .await;
+        let backend = remote(&address, Duration::from_secs(2));
+        let began = std::time::Instant::now();
+        let first = backend
+            .complete(CompletionRequest::greedy("How long?", 64))
+            .await
+            .expect_err("the wait does not fit the time of the cell");
+        assert!(
+            matches!(first, BackendError::Engine { status: 429, .. }),
+            "{first}"
+        );
+        // The clone shares what the first was told: its request does not leave.
+        let second = backend
+            .clone()
+            .complete(CompletionRequest::greedy("And now?", 64))
+            .await
+            .expect_err("the service asked to be left alone");
+        assert!(
+            matches!(&second, BackendError::Engine { status: 429, body } if body.contains("was not sent")),
+            "{second}"
+        );
+        assert_eq!(
+            sent.load(std::sync::atomic::Ordering::SeqCst),
+            1,
+            "HAMMERED: a service that said thirty seconds was asked again within them"
+        );
+        assert!(
+            began.elapsed() < Duration::from_secs(2),
+            "WAITED: neither request had the time to wait thirty seconds"
+        );
+    }
+
+    #[tokio::test]
+    async fn requests_that_go_at_once_wait_together_for_a_busy_service() {
+        // The first is told one second; the second, sent meanwhile, waits for the same moment
+        // instead of being sent into the same refusal.
+        let (address, sent) = serve_script(vec![
+            ("429 Too Many Requests", "Retry-After: 1\r\n", THROTTLED),
+            ("200 OK", "", ANSWERED),
+            ("200 OK", "", ANSWERED),
+        ])
+        .await;
+        let backend = remote(&address, Duration::from_secs(10));
+        let other = backend.clone();
+        let began = std::time::Instant::now();
+        let first = tokio::spawn(async move {
+            backend
+                .complete(CompletionRequest::greedy("How long?", 64))
+                .await
+        });
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        assert_eq!(sent.load(std::sync::atomic::Ordering::SeqCst), 1);
+        let second = other
+            .complete(CompletionRequest::greedy("And now?", 64))
+            .await
+            .expect("answered after the wait");
+        assert_eq!(second.text, "155");
+        assert!(
+            began.elapsed() >= Duration::from_secs(1),
+            "HAMMERED: the second request did not wait for the moment the first was told"
+        );
+        assert_eq!(first.await.expect("task").expect("answered").text, "155");
+        assert_eq!(sent.load(std::sync::atomic::Ordering::SeqCst), 3);
+    }
+
+    /// A service that tells the first request it receives to wait `first` seconds, at once,
+    /// and the second to wait `second` seconds, a little later; every request after those is
+    /// answered after `slow`. Returns when each request after the two arrived.
+    async fn serve_two_refusals(
+        first: u64,
+        second: u64,
+        slow: Duration,
+    ) -> (
+        String,
+        std::sync::Arc<std::sync::Mutex<Vec<std::time::Instant>>>,
+    ) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let address = listener.local_addr().expect("addr");
+        let arrived = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let noted = std::sync::Arc::clone(&arrived);
+        tokio::spawn(async move {
+            let mut index = 0_usize;
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let noted = std::sync::Arc::clone(&noted);
+                let turn = index;
+                index += 1;
+                tokio::spawn(async move {
+                    let mut buffer = vec![0_u8; 8192];
+                    let _ = socket.read(&mut buffer).await;
+                    let (status, header, payload) = match turn {
+                        0 => (
+                            "429 Too Many Requests",
+                            format!("Retry-After: {first}\r\n"),
+                            THROTTLED,
+                        ),
+                        1 => {
+                            tokio::time::sleep(Duration::from_millis(300)).await;
+                            (
+                                "429 Too Many Requests",
+                                format!("Retry-After: {second}\r\n"),
+                                THROTTLED,
+                            )
+                        }
+                        _ => {
+                            noted.lock().expect("lock").push(std::time::Instant::now());
+                            tokio::time::sleep(slow).await;
+                            ("200 OK", String::new(), ANSWERED)
+                        }
+                    };
+                    let response = format!(
+                        "HTTP/1.1 {status}\r\nContent-Type: application/json\r\n{header}\
+                         Content-Length: {}\r\nConnection: close\r\n\r\n{payload}",
+                        payload.len()
+                    );
+                    let _ = socket.write_all(response.as_bytes()).await;
+                    let _ = socket.shutdown().await;
+                });
+            }
+        });
+        (address.to_string(), arrived)
+    }
+
+    #[tokio::test]
+    async fn a_request_that_waits_looks_again_when_another_was_told_longer_meanwhile() {
+        // Two requests leave together. One is told one second at once; the other, 300 ms
+        // later, two. The first wakes after its second and finds the service is not to be
+        // asked yet: neither is sent again before the later moment.
+        let (address, arrived) = serve_two_refusals(1, 2, Duration::ZERO).await;
+        let backend = remote(&address, Duration::from_secs(10));
+        let other = backend.clone();
+        let began = std::time::Instant::now();
+        let (one, two) = tokio::join!(
+            backend.complete(CompletionRequest::greedy("How long?", 64)),
+            other.complete(CompletionRequest::greedy("And now?", 64)),
+        );
+        assert_eq!(one.expect("answered").text, "155");
+        assert_eq!(two.expect("answered").text, "155");
+        let arrived = arrived.lock().expect("lock").clone();
+        assert_eq!(arrived.len(), 2, "each was sent again once");
+        let soonest = arrived.iter().min().expect("two").duration_since(began);
+        assert!(
+            soonest >= Duration::from_millis(2200),
+            "HAMMERED: a request was sent {soonest:?} after the start, while the service had \
+             asked, 300 ms in, to be left alone for two seconds"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_wait_another_request_made_longer_than_the_cell_has_is_a_failure_and_nothing_is_sent()
+    {
+        let (address, arrived) = serve_two_refusals(1, 30, Duration::ZERO).await;
+        let backend = remote(&address, Duration::from_secs(3));
+        let other = backend.clone();
+        let began = std::time::Instant::now();
+        let (one, two) = tokio::join!(
+            backend.complete(CompletionRequest::greedy("How long?", 64)),
+            other.complete(CompletionRequest::greedy("And now?", 64)),
+        );
+        for outcome in [one, two] {
+            let error = outcome.expect_err("the service asked for longer than the cell has");
+            assert!(
+                matches!(error, BackendError::Engine { status: 429, .. }),
+                "{error}"
+            );
+        }
+        assert!(
+            arrived.lock().expect("lock").is_empty(),
+            "SENT PAST ITS TIME: a request slept to a moment its cell does not reach and was \
+             sent all the same"
+        );
+        assert!(
+            began.elapsed() < Duration::from_secs(3),
+            "WAITED: {:?} for a wait that was known not to fit",
+            began.elapsed()
+        );
+    }
+
+    #[tokio::test]
+    async fn the_wait_for_the_service_is_taken_from_the_time_the_cell_is_given() {
+        // The service tells the first request to wait one second, and answers every request
+        // after it in a second and a half. A cell of two seconds that waited one has one
+        // left: both requests fail, the one that was refused and the one that only waited at
+        // the door, where a request given its whole time again would have been answered.
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let address = listener.local_addr().expect("addr").to_string();
+        tokio::spawn(async move {
+            let mut first = true;
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let refused = std::mem::take(&mut first);
+                tokio::spawn(async move {
+                    let mut buffer = vec![0_u8; 8192];
+                    let _ = socket.read(&mut buffer).await;
+                    let (status, header, payload) = if refused {
+                        ("429 Too Many Requests", "Retry-After: 1\r\n", THROTTLED)
+                    } else {
+                        tokio::time::sleep(Duration::from_millis(1500)).await;
+                        ("200 OK", "", ANSWERED)
+                    };
+                    let response = format!(
+                        "HTTP/1.1 {status}\r\nContent-Type: application/json\r\n{header}\
+                         Content-Length: {}\r\nConnection: close\r\n\r\n{payload}",
+                        payload.len()
+                    );
+                    let _ = socket.write_all(response.as_bytes()).await;
+                    let _ = socket.shutdown().await;
+                });
+            }
+        });
+        let backend = remote(&address, Duration::from_secs(2));
+        let at_the_door = backend.clone();
+        let began = std::time::Instant::now();
+        let refused = tokio::spawn(async move {
+            backend
+                .complete(CompletionRequest::greedy("How long?", 64))
+                .await
+        });
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        let waited = at_the_door
+            .complete(CompletionRequest::greedy("And now?", 64))
+            .await;
+        assert!(
+            refused.await.expect("task").is_err(),
+            "PAST ITS TIME: the request sent again was given the whole time of the cell anew"
+        );
+        assert!(
+            waited.is_err(),
+            "PAST ITS TIME: the wait at the door was not taken from the time of the cell"
+        );
+        assert!(
+            began.elapsed() < Duration::from_millis(2450),
+            "{:?}: neither had more than its two seconds",
+            began.elapsed()
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn requests_that_waited_together_are_not_sent_together() {
+        // One request is told one second; eight more arrive meanwhile and wait at the door.
+        // When the second is over they are sent each at a moment of its own, within a
+        // quarter more: not nine requests in the same instant to a service that had just
+        // said it was asked too fast.
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let address = listener.local_addr().expect("addr").to_string();
+        let arrived = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let noted = std::sync::Arc::clone(&arrived);
+        tokio::spawn(async move {
+            let mut first = true;
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let refused = std::mem::take(&mut first);
+                let noted = std::sync::Arc::clone(&noted);
+                tokio::spawn(async move {
+                    let mut buffer = vec![0_u8; 8192];
+                    let _ = socket.read(&mut buffer).await;
+                    let (status, header, payload) = if refused {
+                        ("429 Too Many Requests", "Retry-After: 1\r\n", THROTTLED)
+                    } else {
+                        noted.lock().expect("lock").push(std::time::Instant::now());
+                        ("200 OK", "", ANSWERED)
+                    };
+                    let response = format!(
+                        "HTTP/1.1 {status}\r\nContent-Type: application/json\r\n{header}\
+                         Content-Length: {}\r\nConnection: close\r\n\r\n{payload}",
+                        payload.len()
+                    );
+                    let _ = socket.write_all(response.as_bytes()).await;
+                    let _ = socket.shutdown().await;
+                });
+            }
+        });
+        let backend = remote(&address, Duration::from_secs(10));
+        let began = std::time::Instant::now();
+        let mut asked = vec![tokio::spawn({
+            let backend = backend.clone();
+            async move {
+                backend
+                    .complete(CompletionRequest::greedy("How long?", 64))
+                    .await
+            }
+        })];
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        for _ in 0..8 {
+            let backend = backend.clone();
+            asked.push(tokio::spawn(async move {
+                backend
+                    .complete(CompletionRequest::greedy("And now?", 64))
+                    .await
+            }));
+        }
+        for one in asked {
+            assert_eq!(one.await.expect("task").expect("answered").text, "155");
+        }
+        let arrived = arrived.lock().expect("lock").clone();
+        assert_eq!(arrived.len(), 9);
+        let soonest = *arrived.iter().min().expect("nine");
+        let latest = *arrived.iter().max().expect("nine");
+        assert!(
+            soonest.duration_since(began) >= Duration::from_millis(990),
+            "HAMMERED: sent before the second the service asked for was over"
+        );
+        assert!(
+            latest.duration_since(began) <= Duration::from_millis(1250 + 400),
+            "more than a quarter more: {:?}",
+            latest.duration_since(began)
+        );
+        assert!(
+            latest.duration_since(soonest) >= Duration::from_millis(25),
+            "A HERD: nine requests that waited together were sent within {:?} of each other",
+            latest.duration_since(soonest)
+        );
+    }
+
+    #[tokio::test]
+    async fn a_wait_no_clock_can_hold_is_a_failure_like_any_other() {
+        // As many seconds as a number can say: the request fails as one that cannot wait, the
+        // task that sent it goes on, and the next request is not sent for a while.
+        let (address, sent) = serve_script(vec![
+            ("429 Too Many Requests", NO_CLOCK, THROTTLED),
+            ("200 OK", "", ANSWERED),
+        ])
+        .await;
+        let backend = remote(&address, Duration::from_secs(5));
+        let first = backend
+            .complete(CompletionRequest::greedy("How long?", 64))
+            .await
+            .expect_err("PANICKED OR WAITED: the wait does not fit any time");
+        assert!(
+            matches!(first, BackendError::Engine { status: 429, .. }),
+            "{first}"
+        );
+        let second = backend
+            .complete(CompletionRequest::greedy("And now?", 64))
+            .await
+            .expect_err("the service is left alone");
+        assert!(
+            matches!(&second, BackendError::Engine { status: 429, body } if body.contains("was not sent")),
+            "{second}"
+        );
+        assert_eq!(sent.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test]
+    async fn a_service_is_not_left_alone_on_its_word_for_longer_than_a_minute() {
+        let backend = remote("127.0.0.1:9", Duration::from_secs(5));
+        let now = tokio::time::Instant::now();
+        backend.hold_for(Duration::from_secs(86_400));
+        let held = backend.not_before.lock().expect("lock").expect("held");
+        assert!(
+            held <= tokio::time::Instant::now() + LONGEST_HOLD,
+            "OBEYED FOR HOURS: {:?}",
+            held.duration_since(now)
+        );
+        assert!(held >= now + LONGEST_HOLD.saturating_sub(Duration::from_secs(1)));
+        // And a shorter word after a longer one does not bring the moment nearer.
+        backend.hold_for(Duration::from_secs(1));
+        assert_eq!(
+            backend.not_before.lock().expect("lock").expect("held"),
+            held
+        );
+        // Nor does a wait no clock can hold end the task that was told it.
+        backend.hold_for(Duration::MAX);
+        let held = backend.not_before.lock().expect("lock").expect("held");
+        assert!(held <= tokio::time::Instant::now() + LONGEST_HOLD);
+    }
+
+    #[test]
+    fn an_answer_of_nothing_is_told_by_what_this_client_writes_and_by_nothing_like_it() {
+        let own = an_answer_of_nothing(256);
+        assert!(is_an_answer_of_nothing(&own));
+        let BackendError::Engine { status, body } = own else {
+            panic!("an engine failure");
+        };
+        assert_eq!(status, 502);
+        assert_eq!(
+            body,
+            "the model used its 256 tokens and did not answer: ask with more room (max_tokens)",
+            "the words a judge of an exam reads"
+        );
+        let engine = |status: u16, body: &str| BackendError::Engine {
+            status,
+            body: body.to_owned(),
+        };
+        // Another status, the words inside something else, no count, or another failure.
+        assert!(!is_an_answer_of_nothing(&engine(500, &body)));
+        assert!(!is_an_answer_of_nothing(&engine(429, &body)));
+        assert!(!is_an_answer_of_nothing(&engine(
+            502,
+            &format!("upstream said: {body}")
+        )));
+        assert!(!is_an_answer_of_nothing(&engine(
+            502,
+            "the model used its tokens and did not answer"
+        )));
+        assert!(!is_an_answer_of_nothing(&engine(
+            502,
+            "the model used its 256 tokens"
+        )));
+        assert!(!is_an_answer_of_nothing(&BackendError::Transport(
+            body.clone()
+        )));
+        assert!(!is_an_answer_of_nothing(&BackendError::Protocol(body)));
     }
 
     #[tokio::test]

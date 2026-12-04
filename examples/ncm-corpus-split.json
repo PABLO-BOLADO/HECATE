@@ -2520,7 +2520,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "88aff58cf4f656c7918d013f2375aa52c2a5d5a3c723d5c188c6d0699305e6a2",
+      "sha256": "48393aeb9147f5f29c0b6a27ade6e3a027ee42d8a8470e699ed3c4fb8bec52d6",
       "cubo": 76
     },
     {
@@ -2885,7 +2885,7 @@
     },
     {
       "ruta": "docs/operations/cells-file.md",
-      "sha256": "56af64a3f83375ffba57d51382db7ab314d94bc99a45eefb60ce54eb0ae7f2e9",
+      "sha256": "31eacf8448c0a3b6217e4047fd41324bc8f93ea25cf065f2f12f02ac6ab76a68",
       "cubo": 77
     },
     {

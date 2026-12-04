@@ -10017,3 +10017,225 @@ unless a file of cells names a device; a placement is the operator's.
 **Not begun.** The machine had 10 to 11 GB free when this was written. Scripts and reader
 have their digests written (`p67.sh` `b2ef1c09…`, `pin51.sh` `edb0fb3e…`,
 `pin51_read.py` `71adf42b…`).
+
+### 23.115 The trial of each cell on one card: not adopted. What the owner asked next (more at once, slots, the other devices) and what was decided. The runs before the exam: the far cell was being set aside by answers of nothing and by a service asked too fast; mended in the client and in the count of failures, not yet asked through real cells
+
+**The trial of 23.114, asked on 2026-12-04 once the machine had the memory (the owner
+closed a browser). NOT ADOPTED.** Four runs, none stopped, none with an engine on the
+processor, the same 978 tasks in each pair, no request of the tissue failed.
+
+| | seconds | right of 978 | card outside, mean use | card inside, mean use | lowest memory free |
+|---|---:|---:|---:|---:|---:|
+| spread, seed 20270613 | 912 | 864 | 27 % | 19 % | 8.3 GB |
+| pinned, seed 20270613 | 973 | 852 | 36 % | 11 % | 9.1 GB |
+| pinned, seed 20270614 | 992 | 842 | 38 % | 12 % | 8.5 GB |
+| spread, seed 20270614 | 927 | 839 | 32 % | 22 % | 6.2 GB |
+
+Over both pairs: 35 tasks right spread and wrong pinned, 26 the other way, exact two-sided
+sign test p = 0.31: not refused. Mean seconds 982.5 pinned against 919.5 spread: not
+adopted, by the rule written before. Nothing is said of speed beyond the seconds. By
+kind, which decides nothing: reasoning 404 and 390 of 420 (spread, pinned), code 60 and 57
+of 60, learnt 68 and 65 of 72, picture 167 and 167 of 204, action 86 and 100 of 200, two
+abilities 221 and 217 of 228, told 297 and 298 of 300, a fact and a sum 0 and 0 of 72,
+masks and vectors all right in both. The file of cells of this machine stays as it was:
+no cell names a device.
+
+**Where the seconds of such a run go.** Of about 920, 540 to 650 are the asking; the rest
+is starting ten cells one after another and teaching. The cards are idle most of a run
+because the pool waits, not because it computes: pictures, masks and vectors take 0.1 to
+0.3 s a task, reasoning 2.4 to 3.5 s, and the 36 tasks of a fact and a sum 13 to 25 s
+each, a third of all the task-seconds. Memory, sampled every half minute: the seven
+engines hold about 5 GB of the machine's memory and commit 20 to 22 GB; the two torch
+models 3.7 GB and 10.5 GB; the machine commits about 54 GB of its 31.5 GB and the paging
+file.
+
+**What the owner asked next, and what was decided (four apart, my position written at
+20:59 before the three were asked).** He asked for 8 to 16 tasks at once, four slots for
+the cells on the card outside, and a cell on the neural processor, raised step by step
+watching the memory.
+
+- *More tasks at once.* Not one step paired with one run (mine): a ladder on a spent bank
+  with each step asked more than once and the steps interleaved, a margin of
+  not-worse written before, a gain in tasks a second asked for and not only "not told
+  apart", no request left refused, 4 GB free at the lowest (two for repeats, one for a
+  margin of non-inferiority and a criterion of throughput; mine not taken). Not begun.
+- *Slots.* Not four: the card outside holds 14.8 of 16.3 GiB with one slot an engine, and
+  with two for every engine the node counted 17.4 GiB and put an engine on the processor
+  (23.93). More than one only for an engine whose requests are seen to queue, and only if
+  the card's memory holds it (four of four).
+- *The integrated graphics and the neural processor as cells.* Neither, while each would
+  serve the 3.8 B model the pool already has on a card at about 150 tokens a second
+  (28.5 and 11.6 measured alone, 2.8 and 4.1 GB of the machine's memory): that is an
+  expert twice (point 12) for the scarcest thing the machine has. First a model or a role
+  the pool lacks, then the rule for an added cell (three of three; mine, the integrated
+  graphics first, not taken).
+- *The exam of bank 55* stays as it was frozen: four at once, one slot, the pool of ten.
+- "The cards are idle two thirds of the time" is not a fault by itself: it is what asking
+  only the cells a question needs looks like under four callers. The measure that would
+  tell is the wait of a request for the cell it needs, not the use of a card. Not measured.
+
+**The runs written for before the exam (23.112), asked.** The first try (`wait51`) had
+been stopped by the memory watch (23.113); a name is not asked twice, so it ran as
+`wait51b`. The script is the one written, with that name and with the memory a run has to
+find free lowered from 16.5 to 15.5 GB after its first launch was not begun at 16 490 MiB
+(the pool lowers the free memory by 7.4 to 10.3 GB, and the watch stops a run under 3):
+`before55b.sh` `e9ca6e0d…`, the reader `before_read.py` `5dc38310…`. Lowest memory free
+8.7, 8.6 and 8.2 GB. They decide nothing of the exam.
+
+*The tissue of today on the seed of the first exam (20270607), beside the stored file of
+that exam.* Reasoning 197 of 210 (then 206), code 30 of 30 (28), learnt 33 of 36, picture
+84 of 102, action 50 of 100 (49), two abilities 110 of 114, told 150 of 150 (149), a fact
+and a sum 0 of 36 (1). Tasks of the kinds the far cell is first in, answered by another
+after ten seconds or more: 17 then (8 wrong), 13 now (3 wrong). Answered by the far cell
+after ten seconds or more: 6, all right, the longest 13.8 s. Right then and wrong now 14;
+wrong then and right now 8. No request of the tissue failed.
+
+*The same pool with and without the taught questions (`--taught-questions`, seed
+20270612), by the rule written before: a fact and a sum 29 or more of 36, at 2.5
+generations a task or fewer.*
+
+| | a fact and a sum | generations a task there | seconds a task there | generations a task, all 978 | the whole run |
+|---|---:|---:|---:|---:|---:|
+| off (as the product is) | 0 of 36 | 7.86 | 21.0 | 1.49 | 1010 s |
+| on | 31 of 36 | 2.25 | 2.7 | 1.37 | 762 s |
+
+**The option passes its rule.** And outside those 36 tasks the run with it on has 18
+tasks right off and wrong on against 5 the other way (exact two-sided sign test
+p = 0.011): action 7, reasoning 4, two abilities 4, told 3. All 18 were answered by the
+far cell off and by a local cell on. With the option on the far cell is asked about 30
+tasks more; its service answered 39 times that it was asked too fast against 16, and 183
+tasks of its kinds were not answered by it against 113. Read by four apart: passed by the
+rule that was written, which cannot be rewritten into a failure afterwards; the count
+outside is a sign against it that one pair of runs on one seed neither proves to be the
+service's doing nor clears. **It is not proposed to the owner as a default** until the
+same pair is asked again, with what follows mended, on seeds not used, with a rule of
+not-worse outside written before. The exam stays written with the option off (three of
+four: it is the owner's word that could change it; one: not even then for this exam).
+
+**What the runs found: the far cell was being set aside while it was up.** The node that
+asks counts the failures of a cell in a row and at three leaves it alone for 30 s. Two
+things were counted that are not a cell that broke:
+
+| run | answers of nothing (the model spent its 256 tokens thinking) | the service asked too fast (429) | times the cell reached three in a row | tasks of its kinds not answered by it |
+|---|---:|---:|---:|---:|
+| `wait51b` | 20 | 13 | 4 | 60 of 210 reasoning (47 by one 3.8 B model alone, 11 wrong) |
+| `fact51-off` | 49 | 16 | 5 | 113 of 604 |
+| `fact51-on` | 14 | 39 | 9 | 183 of 604 |
+
+The four runs of the trial of pinning had 6, 6, 8 and 8 answers 429 and 16 to 51 answers
+of nothing. The client of a remote model sent each request once, and any status outside
+2xx was a failure. The frozen judge, when the best cell is asked alone and its request
+fails, gives that task to the cell as right, so that a fault of a service never favours
+the tissue; the tissue has no such allowance, and should not need one.
+
+**Decided by four apart (my position written at 21:22 and 21:50, before the three were
+asked).**
+
+- A 429, a 503 or a 529 of a remote service: the client asks again itself, after what the
+  service says in `Retry-After` or else 1, 2, 4 s, set apart by up to a quarter more, three
+  times at most and never past the time the cell is given; the requests that go at once
+  wait together. Three of three; mine was 429 alone, not taken.
+- After that it is a failure like any other and counts towards setting the cell aside;
+  the time it is set aside for should be what the service says when it says it (three of
+  three; mine, the fixed 30 s, not taken). **The second half is not done:** what the
+  service said does not yet travel from the node of the cell to the node that counts.
+- An answer of nothing is a failure of that task, and another cell is asked; it does not
+  count towards setting the cell aside, nor as a success (four of four). The three, reading
+  the code afterwards, each asked for a bound of its own for a cell that gives nothing but
+  those (below). The room of the
+  far cell (256 tokens) is not raised on stored answers: it is the operator's setting, to
+  be tried forward, with what it costs in seconds (three of three; one of them would try
+  it and freeze it before the exam). Not tried: the exam stays at 256 unless that trial
+  is written first.
+- The exam: not asked with the client as it was (four of four). Mended, rehearsed on the
+  spent bank at the same four tasks at once (one of three would also put a limit on what is asked of a remote
+  service at once; two would not slow the caller, which would be fitting the exam to a
+  service: not done),
+  the binary of the exam built again and its digest written before any task; the bank
+  not read, the judge untouched.
+- While `wait51b` was in flight one of the three was asked a question through the same
+  plan as the far cell. Not void (three of four), said here: that request ended at
+  21:04:16 and the first answers 429 of the run came at 21:06:46; whether it moved the
+  plan's limit cannot be excluded, since the window of that limit is not known. The runs
+  of the trial of pinning, with no such request, had 6 to 8. No reviewer is asked through
+  that plan while a run is in flight from now on.
+
+**Mended (code, not yet asked through real cells).**
+
+- `mesh-worker-net`, the client of a remote model. `wait_before_asking_again` is the rule
+  as a pure function (status, tries, what the service said, time spent, the cell's time).
+  The requests of one client share the moment before which the service is not asked, look
+  at it again after each wait, and are each sent a little after it, by a share of its own
+  of up to a quarter more (`set_apart`). Every send has what is left of the cell's time,
+  and a wait that does not fit it is a failure said at once, with nothing sent.
+  `Retry-After` is read from the reply in whole seconds (a date is not read: it is against
+  a clock the client does not share), and a service is believed for a minute at most
+  (`LONGEST_HOLD`), whatever it says.
+- `hecate-node`. The node of a cell whose model wrote nothing says so by a kind in the
+  error of its reply (`error.kind = "wrote_nothing"`), decided where the failure is made
+  (`is_an_answer_of_nothing`, beside what writes it) and carried through the chat door and
+  the reading of a peer piece by piece. The node that asked reads that kind under a 502
+  and nothing else: not the words, not another status. The three places that count a
+  failure of a cell or a peer skip it, and none counts it as an answer.
+- A cell that only ever writes nothing is not first for ever: its answers of nothing in a
+  row are counted by themselves, and at twice the failures a cell that broke is set aside
+  for (six by default) it is left alone for the same wait, and asked again after it; one
+  answer forgets the count. The tissue then asks the next cell in its place, as for a cell
+  that fell.
+
+**The code read by three, each apart, before it was kept.** The first writing was sent to
+the three with the question "what is wrong with it". What they found, and all of it is
+mended above:
+
+- the first send after a wait was given the cell's whole time anew (three of three);
+- a request that waited looked at the shared moment once: another request told longer
+  meanwhile was not seen, and a later moment was slept to past the cell's own time and the
+  request sent all the same (three of three);
+- a `Retry-After` as large as a number can say overflowed a clock and ended the task
+  (two of three), and one of an hour left every request of the cell failing at once for an
+  hour (three of three);
+- taking the latest moment for all made the requests that waited be sent in the same
+  instant: the quarter that set them apart was lost (two of three);
+- the answer of nothing was told by an English sentence found anywhere in a message, under
+  any status from 500 up, and in one place under any status: a reply some node rewrote,
+  another client's wording or an error that quoted the words would be read wrong either
+  way (three of three);
+- a cell that always writes nothing was never left alone and stayed first (three of
+  three).
+
+One thing found and not taken: that a request sent again is serialized again (one of
+three). It is meant: what the client learnt meanwhile of the service, a temperature it
+refuses or the room its model needs, is in the request that goes.
+
+- Tests, 16 new of the client and 5 new of the node, and two more made longer. The policy (statuses, doubling, the service's
+  word, the deadline, the count) and the setting apart; 429, 503 and 529 twice and then an
+  answer, in three requests; a service busy for ever, a failure after exactly four; a 404
+  sent once; `Retry-After: 30` with a cell of two seconds fails at once and the next request
+  is not sent; two requests at once wait together; a request that waits looks again when
+  another is told longer, and fails with nothing sent when that is past its time; the wait
+  is taken from the cell's time; nine requests that waited together reach the service
+  apart; the largest `Retry-After` a number can say is a failure like any other and holds
+  the service for no more than a minute; the header read. In the node: the kind said by a
+  real node with a stand-in service; the ledger of fallen cells; the count of answers of
+  nothing; and a real node with stand-in cells after the same questions: one whose model
+  writes nothing (not set aside), one that breaks (set aside), one with the words and no
+  kind (set aside), one that breaks twice, writes nothing twice and breaks again (set
+  aside at its third failure and not before), and one that only writes nothing (left alone
+  at the sixth, and not asked by the three questions that follow).
+- Broken by hand 25 ways over the three writings (9, 5 and 11), among them: the answer of
+  nothing counted as a failure in each place, or as an answer; the kind read under any
+  status; the node not saying the kind; never left alone, or as soon as a failure; an
+  answer not forgetting the count; the tissue asking it all the same; 529 not asked again;
+  no shared wait; the wait not looked at again; a wait past the cell's time slept; the
+  whole time given anew; no longest hold; all sent in the same instant; the deadline
+  inclusive; a fourth try; no doubling. Each caught; one of them only after the test of
+  the nine requests was written for it.
+
+**Found beside it and not mended.** On the path of a request that names its model, the
+probe of the peer's `/health` before each forward forgets the failures the peer had in a
+row: a peer that is alive and fails every request is never set aside there. The path of
+the tissue does not probe each time and is not touched by it. Owed.
+
+**What this does not say.** That the tissue answers more tasks with the mend: nothing has
+been asked through real cells since. That the 18 against 5 was the service: not shown.
+What the next runs are read by is written before they are asked.

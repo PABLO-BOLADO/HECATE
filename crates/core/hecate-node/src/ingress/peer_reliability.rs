@@ -87,6 +87,9 @@ pub struct PeerReliability {
     pub(super) umbral: u32,
     pub(super) espera: Duration,
     pub(super) fallos: std::sync::Mutex<BTreeMap<String, FallosDelPar>>,
+    /// The answers of nothing each peer gave in a row ([`Self::registrar_vacio`]): a count
+    /// of its own, which the failures neither add to nor read.
+    pub(super) vacios: std::sync::Mutex<BTreeMap<String, FallosDelPar>>,
     /// Calidad media de las respuestas de cada par, suavizada por EWMA.
     ///
     /// Es lo que convierte el tap en algo que **cambia el enrutado** en vez de quedarse en un
@@ -129,6 +132,12 @@ pub struct PeerReliability {
     pub(super) heard: std::sync::Mutex<BTreeMap<String, Instant>>,
 }
 
+/// How many answers of nothing in a row count as one failure in a row, for leaving a peer
+/// alone ([`PeerReliability::registrar_vacio`]). More than one: a model that thinks writes
+/// nothing now and then while its service is well (one answer in ten, in the runs of report
+/// 23.115), and with several questions at once two or three of those fall together.
+pub const EMPTY_ANSWERS_FOR_ONE_FAILURE: u32 = 2;
+
 /// How long a peer that answered is taken to be alive without asking it again.
 ///
 /// # Why it exists
@@ -158,6 +167,7 @@ impl PeerReliability {
             umbral,
             espera,
             fallos: std::sync::Mutex::new(BTreeMap::new()),
+            vacios: std::sync::Mutex::new(BTreeMap::new()),
             calidad: std::sync::Mutex::new(BTreeMap::new()),
             calidad_relativa: std::sync::Mutex::new(BTreeMap::new()),
             bayes: std::sync::Mutex::new(BTreeMap::new()),
@@ -194,6 +204,49 @@ impl PeerReliability {
         seguidos
     }
 
+    /// Notes that the peer was reached and its model wrote nothing, and returns how many such
+    /// answers it has given in a row.
+    ///
+    /// It is not a failure: the count of failures is neither added to nor forgotten, and a
+    /// peer is not set aside for one or two of these as for a peer that broke. It is not
+    /// nothing either: a peer that only ever writes nothing would be asked first for ever,
+    /// each question paying its room before another cell is asked. After
+    /// [`EMPTY_ANSWERS_FOR_ONE_FAILURE`] times the threshold of failures in a row, with no
+    /// answer between, it is left alone for the same wait as a peer that broke, and asked
+    /// again after it. An answer forgets the count ([`Self::registrar_exito`]).
+    pub fn registrar_vacio(&self, peer: &str) -> u32 {
+        let mut vacios = self
+            .vacios
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let entrada = vacios.entry(peer.to_owned()).or_insert(FallosDelPar {
+            consecutivos: 0,
+            ultimo: Instant::now(),
+        });
+        entrada.consecutivos = entrada.consecutivos.saturating_add(1);
+        entrada.ultimo = Instant::now();
+        entrada.consecutivos
+    }
+
+    /// Whether `peer` is left alone now for the answers of nothing it gave in a row
+    /// ([`Self::registrar_vacio`]). Never with the mechanism off.
+    #[must_use]
+    pub fn left_alone_for_writing_nothing(&self, peer: &str) -> bool {
+        self.umbral != 0
+            && self
+                .vacios
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .get(peer)
+                .is_some_and(|entrada| self.apartado_por_vacios(entrada))
+    }
+
+    /// Whether an entry of the answers of nothing has reached what a peer is left alone for.
+    fn apartado_por_vacios(&self, entrada: &FallosDelPar) -> bool {
+        entrada.consecutivos >= self.umbral.saturating_mul(EMPTY_ANSWERS_FOR_ONE_FAILURE)
+            && entrada.ultimo.elapsed() < self.espera
+    }
+
     /// Anota un acierto: el par vuelve a estar sano.
     ///
     /// Se **borra** la entrada en vez de poner el contador a cero. Dejar ceros acumulados haría
@@ -205,6 +258,10 @@ impl PeerReliability {
     /// pérdida de calidad.
     pub fn registrar_exito(&self, peer: &str) {
         self.lock().remove(peer);
+        self.vacios
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(peer);
         self.heard
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -591,11 +648,16 @@ impl PeerReliability {
         if self.umbral == 0 {
             return false;
         }
-        let fallos = self.lock();
-        let Some(entrada) = fallos.get(peer) else {
-            return false;
-        };
-        entrada.consecutivos >= self.umbral && entrada.ultimo.elapsed() < self.espera
+        let por_fallos = self.lock().get(peer).is_some_and(|entrada| {
+            entrada.consecutivos >= self.umbral && entrada.ultimo.elapsed() < self.espera
+        });
+        por_fallos
+            || self
+                .vacios
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .get(peer)
+                .is_some_and(|entrada| self.apartado_por_vacios(entrada))
     }
 
     /// Los pares apartados **ahora**, con sus fallos. Para `/health`.
@@ -604,13 +666,29 @@ impl PeerReliability {
         if self.umbral == 0 {
             return BTreeMap::new();
         }
-        self.lock()
+        let mut apartados: BTreeMap<String, u32> = self
+            .lock()
             .iter()
             .filter(|(_, entrada)| {
                 entrada.consecutivos >= self.umbral && entrada.ultimo.elapsed() < self.espera
             })
             .map(|(peer, entrada)| (peer.clone(), entrada.consecutivos))
-            .collect()
+            .collect();
+        // And those left alone for writing nothing, with how many times in a row; a peer
+        // set aside for its failures is listed with those.
+        for (peer, entrada) in self
+            .vacios
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+        {
+            if self.apartado_por_vacios(entrada) {
+                apartados
+                    .entry(peer.clone())
+                    .or_insert(entrada.consecutivos);
+            }
+        }
+        apartados
     }
 
     /// Fallos consecutivos anotados para `peer`, sin mirar si está apartado.

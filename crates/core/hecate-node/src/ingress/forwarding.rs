@@ -12,7 +12,7 @@ use super::{
     ForwardFuture, HEALTH_PATH, INGRESS_PORT_KEY, IngressState, Instant, NodeId, PEER_FRESH_FOR,
     PEER_PROBE_TIMEOUT, PromptRequest, SkillAggregation, debug, error_body, esquema_de_par, get,
     hedge_id, info, next_request_sequence, normalizar_voto, post_json, post_json_with_headers,
-    process_salt, race_first, version_que_exige, warn,
+    process_salt, race_first, version_que_exige, warn, wrote_nothing,
 };
 
 impl IngressState {
@@ -128,9 +128,20 @@ impl IngressState {
                 .pointer("/error/message")
                 .and_then(serde_json::Value::as_str)
                 .unwrap_or("the peer failed while it answered");
+            let mut reply = error_body(status, message).1;
+            // What kind of failure the peer said it was travels with it.
+            if let (Some(kind), Some(said)) = (
+                failure.pointer("/error/kind").cloned(),
+                reply
+                    .get_mut("error")
+                    .and_then(serde_json::Value::as_object_mut),
+            ) {
+                said.insert("kind".to_owned(), kind);
+            }
             return Ok(HttpResponse {
                 status,
-                body: error_body(status, message).1.to_string(),
+                body: reply.to_string(),
+                retry_after: None,
             });
         }
         let response = outcome?;
@@ -159,6 +170,7 @@ impl IngressState {
         Ok(HttpResponse {
             status: response.status,
             body: details.to_string(),
+            retry_after: None,
         })
     }
 
@@ -238,7 +250,15 @@ impl IngressState {
                 // Un `5xx` es el par diciendo que no puede, y cuenta como fallo. Un `4xx` es el
                 // par diciendo que la petición está mal: eso no se arregla reintentando ni
                 // apartando al par, así que no toca el contador.
-                if response.status >= 500 {
+                let empty = serde_json::from_str::<serde_json::Value>(&response.body)
+                    .is_ok_and(|reply| wrote_nothing(response.status, &reply));
+                if empty {
+                    // The peer was reached and its model wrote nothing: a failure of this
+                    // request, said to the caller as it came, and nothing of whether the
+                    // peer is there. Neither counted against it nor for it.
+                    let vacios = self.reliability.registrar_vacio(node.as_str());
+                    warn!(peer = %node, vacios, "the peer's model spent its room and wrote nothing");
+                } else if response.status >= 500 {
                     let fallos = self.reliability.registrar_fallo(node.as_str());
                     warn!(peer = %node, fallos, "the peer answered a server error");
                 } else {

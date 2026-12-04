@@ -157,6 +157,10 @@ pub struct HttpResponse {
     pub status: u16,
     /// Cuerpo completo.
     pub body: String,
+    /// How long the other end asked to be left alone before it is asked again (`Retry-After`,
+    /// in whole seconds). `None` when it said nothing, or said it as a date: a date is read
+    /// against a clock this client does not share with the service.
+    pub retry_after: Option<Duration>,
 }
 
 impl HttpResponse {
@@ -1060,6 +1064,7 @@ where
         Ok(HttpResponse {
             status,
             body: String::new(),
+            retry_after: None,
         })
     }
 }
@@ -1121,6 +1126,7 @@ fn parse_response(raw: &[u8]) -> Result<HttpResponse, BackendError> {
         .map_err(|_| BackendError::Protocol(format!("estado ilegible: {status_line}")))?;
 
     let mut chunked = false;
+    let mut retry_after = None;
     for line in lines {
         let Some((name, value)) = line.split_once(':') else {
             continue;
@@ -1130,6 +1136,9 @@ fn parse_response(raw: &[u8]) -> Result<HttpResponse, BackendError> {
         {
             chunked = true;
         }
+        if name.trim().eq_ignore_ascii_case("retry-after") {
+            retry_after = value.trim().parse::<u64>().ok().map(Duration::from_secs);
+        }
     }
 
     let body = if chunked {
@@ -1137,7 +1146,11 @@ fn parse_response(raw: &[u8]) -> Result<HttpResponse, BackendError> {
     } else {
         String::from_utf8_lossy(body_bytes).into_owned()
     };
-    Ok(HttpResponse { status, body })
+    Ok(HttpResponse {
+        status,
+        body,
+        retry_after,
+    })
 }
 
 /// Recompone un cuerpo `Transfer-Encoding: chunked`.
@@ -1244,6 +1257,34 @@ mod tests {
     #[test]
     fn a_response_without_headers_is_a_protocol_error() {
         assert!(parse_response(b"no headers").is_err());
+    }
+
+    #[test]
+    fn what_a_service_asks_to_be_left_alone_for_is_read_in_seconds_and_not_as_a_date() {
+        let reply = |header: &str| {
+            parse_response(
+                format!("HTTP/1.1 429 Too Many Requests\r\n{header}Content-Length: 2\r\n\r\n{{}}")
+                    .as_bytes(),
+            )
+            .expect("a reply")
+        };
+        assert_eq!(reply("").retry_after, None);
+        assert_eq!(
+            reply("Retry-After: 7\r\n").retry_after,
+            Some(Duration::from_secs(7))
+        );
+        assert_eq!(
+            reply("retry-after:0\r\n").retry_after,
+            Some(Duration::ZERO),
+            "the name of a header is read in any case"
+        );
+        assert_eq!(
+            reply("Retry-After: Fri, 04 Dec 2026 22:00:00 GMT\r\n").retry_after,
+            None,
+            "a date is read against a clock the client does not share"
+        );
+        assert_eq!(reply("Retry-After: -3\r\n").retry_after, None);
+        assert_eq!(reply("Retry-After: 7\r\n").status, 429);
     }
 
     /// Servidor de un solo uso que responde con un cuerpo fijo.

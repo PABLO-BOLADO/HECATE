@@ -3461,7 +3461,7 @@ impl IngressState {
             }
             Err(error) => {
                 warn!(node = %self.node_id, %error, "the local engine failed");
-                error_body(502, &format!("the local engine failed: {error}"))
+                engine_failure(&error)
             }
         }
     }
@@ -3716,6 +3716,41 @@ fn mode_label(controller: &HecateModeController) -> String {
         NodeMode::Cluster { .. } => "Cluster".to_owned(),
         NodeMode::Degraded { .. } => "Degraded".to_owned(),
     }
+}
+
+/// The kind a node writes in the error of its reply (`error.kind`) when its own cell was
+/// reached and its model spent the room it was given and wrote nothing.
+pub const WROTE_NOTHING_KIND: &str = "wrote_nothing";
+
+/// The reply of a node whose own engine failed. A model that wrote nothing is said to have,
+/// by its kind and not only in words: the node that asked tells it from a cell that broke.
+fn engine_failure(error: &mesh_worker_net::backend::BackendError) -> (u16, serde_json::Value) {
+    let (status, mut reply) = error_body(502, &format!("the local engine failed: {error}"));
+    if mesh_worker_net::backend::openai::is_an_answer_of_nothing(error)
+        && let Some(said) = reply
+            .get_mut("error")
+            .and_then(serde_json::Value::as_object_mut)
+    {
+        said.insert("kind".to_owned(), serde_json::json!(WROTE_NOTHING_KIND));
+    }
+    (status, reply)
+}
+
+/// Whether the reply of a cell says that its model spent the room it was given and wrote
+/// nothing: the status of a cell that failed (502, the one [`engine_failure`] gives) and
+/// that kind in its error. Neither the words of the message nor another status count: a
+/// reply some other node rewrote is a failure like any other.
+///
+/// Such a cell was reached and its service answered: for that task it is a failure, and
+/// another cell is asked; it is not one of the failures in a row for which a cell is set
+/// aside, which are for a cell that cannot be reached or that breaks. It is not a success
+/// either: failures it had before are neither added to nor forgotten.
+fn wrote_nothing(status: u16, reply: &serde_json::Value) -> bool {
+    status == 502
+        && reply
+            .pointer("/error/kind")
+            .and_then(serde_json::Value::as_str)
+            == Some(WROTE_NOTHING_KIND)
 }
 
 /// Cuerpo JSON de error uniforme.
