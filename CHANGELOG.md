@@ -9,6 +9,10 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.21.0] - 2026-12-04
+
+Release decision: [ADR 0297](docs/adr/0297-release-decision-v104-a-minor-for-the-answer-as-it-is-written-and-the-rule-of-roles-held-by-one-test.md).
+
 ### Fixed
 
 - **A caller that goes away stops the cell that was writing for it, on whichever
