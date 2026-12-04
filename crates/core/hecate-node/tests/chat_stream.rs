@@ -938,11 +938,141 @@ async fn a_far_cell_that_breaks_off_is_replaced_when_what_it_wrote_was_only_show
         .filter_map(|(piece, _)| piece["text"].as_str())
         .collect();
     assert_eq!(shown, PIECES[0], "{events:?}");
+    // The reserve was the last cell that could be asked: it answers as it is written.
+    assert_eq!(
+        last["hecate"]["incremental"],
+        serde_json::json!(true),
+        "{last}"
+    );
+}
+
+/// The far cell breaks off and the reserve asked in its place breaks off too. The reserve
+/// was the last cell that could be asked, so what it wrote went out as pieces of the
+/// answer: the stream ends as an error, and nothing says the answer is whole.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_last_cell_that_breaks_off_too_ends_the_stream_as_an_error() {
+    let far_engine = engine_that_breaks_off().await;
+    let far = arrancar_sin_motor(
+        "far",
+        "qwen2.5-3b",
+        &["--backend", "llama_cpp", "--backend-endpoint", &far_engine],
+        &[],
+    )
+    .await;
+    let near_engine = engine_that_breaks_off().await;
+    let seed = format!("far=http://{},qwen2.5-3b", far.ingress);
+    let near = arrancar_sin_motor(
+        "near",
+        "llama-3.2-3b",
+        &[
+            "--backend",
+            "llama_cpp",
+            "--backend-endpoint",
+            &near_engine,
+            "--role",
+            "reserve",
+            "--tissue",
+            "choose",
+            "--tissue-min-cells",
+            "1",
+            "--ingress-seed",
+            &seed,
+        ],
+        &[],
+    )
+    .await;
+    let (_, events, _) = stream_of(near.ingress, &question("hecate", true)).await;
+    let (last, _) = events.last().expect("a last event");
+    assert!(
+        last["error"]["message"].is_string(),
+        "SILENT: the last cell broke off and the stream ended as if the answer were whole: {events:?}"
+    );
+    assert!(
+        events
+            .iter()
+            .all(|(event, _)| event["choices"][0]["finish_reason"] != "stop"),
+        "{events:?}"
+    );
+}
+
+/// The far cell breaks off and TWO reserves wait: the one asked in its place is not the
+/// last that can be asked, so what it writes is not sent as pieces of the answer. The
+/// answer arrives whole, in one piece.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_reserve_with_another_behind_it_does_not_answer_as_it_is_written() {
+    let far_engine = engine_that_breaks_off().await;
+    let far = arrancar_sin_motor(
+        "far",
+        "qwen2.5-3b",
+        &["--backend", "llama_cpp", "--backend-endpoint", &far_engine],
+        &[],
+    )
+    .await;
+    let third_engine = engine(false).await;
+    let third = arrancar_sin_motor(
+        "third",
+        "phi-3.5-mini",
+        &[
+            "--backend",
+            "llama_cpp",
+            "--backend-endpoint",
+            &third_engine,
+            "--role",
+            "reserve",
+        ],
+        &[],
+    )
+    .await;
+    let near_engine = engine(false).await;
+    let seed = format!("far=http://{},qwen2.5-3b", far.ingress);
+    let second = format!("third=http://{},phi-3.5-mini,role:reserve", third.ingress);
+    let near = arrancar_sin_motor(
+        "near",
+        "llama-3.2-3b",
+        &[
+            "--backend",
+            "llama_cpp",
+            "--backend-endpoint",
+            &near_engine,
+            "--role",
+            "reserve",
+            "--tissue",
+            "choose",
+            "--tissue-min-cells",
+            "1",
+            "--ingress-seed",
+            &seed,
+            "--ingress-seed",
+            &second,
+        ],
+        &[],
+    )
+    .await;
+    let (status, events, _) = stream_of(near.ingress, &question("hecate", true)).await;
+    assert_eq!(status, 200, "{events:?}");
+    let (last, _) = events.last().expect("a last event");
+    assert_eq!(last["choices"][0]["finish_reason"], "stop", "{events:?}");
+    assert_eq!(text_of(&events), PIECES.concat(), "{events:?}");
+    assert_eq!(
+        last["hecate"]["tissue"]["reserve_held"],
+        serde_json::json!(1),
+        "one reserve was not asked: {last}"
+    );
     assert_eq!(
         last["hecate"]["incremental"],
         serde_json::json!(false),
         "{last}"
     );
+    let answer: Vec<&serde_json::Value> = events
+        .iter()
+        .map(|(event, _)| event)
+        .filter(|event| {
+            event["choices"][0]["delta"]["content"]
+                .as_str()
+                .is_some_and(|text| !text.is_empty())
+        })
+        .collect();
+    assert_eq!(answer.len(), 1, "the answer in one piece: {events:?}");
 }
 
 /// A far cell whose node does not stream answers whole, as it always did: the caller gets

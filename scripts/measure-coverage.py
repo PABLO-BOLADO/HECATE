@@ -95,6 +95,18 @@ def refused_for_being_full(status: int, reply: dict[str, Any]) -> bool:
     return status == 503 and isinstance(error, dict) and error.get("message") == DOOR_FULL
 
 
+def why_it_failed(reply: dict[str, Any]) -> str:
+    """What the node said of a request that did not end in an answer, in short.
+
+    Kept in the row so that whoever judges the run can tell a cell that was not reached from
+    a cell whose model spent the room it was given and wrote nothing (report, 23.112): until
+    2026-12-04 a failed request kept its number and nothing else.
+    """
+    error = reply.get("error")
+    said = error.get("message") if isinstance(error, dict) else error
+    return " ".join(str(said or "").split())[:200]
+
+
 def post(
     node: str,
     path: str,
@@ -449,15 +461,19 @@ def ask_task(node: str, model: str, task: dict[str, Any]) -> dict[str, Any]:
         status, reply = post(node, "/v1/chat/completions", {"model": model} | task["body"])
         right = status == OK and bool(task["right"](reply))
         text = said(reply)
-    return {
-        "kind": task["kind"],
-        "task": task["id"],
-        "arm": model,
-        "status": status,
-        "right": bool(right),
-        "answer": " ".join(text.split())[:300],
-        "seconds": round(time.monotonic() - started, 2),
-    } | (how(reply) | in_hand(task, reply) if model == TISSUE else {})
+    return (
+        {
+            "kind": task["kind"],
+            "task": task["id"],
+            "arm": model,
+            "status": status,
+            "right": bool(right),
+            "answer": " ".join(text.split())[:300],
+            "seconds": round(time.monotonic() - started, 2),
+        }
+        | ({} if status == OK else {"error": why_it_failed(reply)})
+        | (how(reply) | in_hand(task, reply) if model == TISSUE else {})
+    )
 
 
 def taught_tasks(bank: list[dict[str, Any]], args: argparse.Namespace) -> list[dict[str, Any]]:
@@ -762,9 +778,36 @@ def self_test_of_the_asking() -> None:
     assert flying["most_slow"] <= 2, flying
 
 
+def self_test_of_what_failed() -> None:
+    """A request that did not end in an answer keeps what the node said of it."""
+    # What a node said of a request that failed is kept short, whatever shape it has.
+    assert (
+        why_it_failed({"error": {"status": 503, "message": "this node has no inference engine"}})
+        == "this node has no inference engine"
+    )
+    assert why_it_failed({"error": "cut  off\nhere"}) == "cut off here"
+    assert why_it_failed({}) == "" == why_it_failed({"error": None})
+    assert len(why_it_failed({"error": {"message": "x" * 900}})) == 200
+    asked = {"kind": "k", "id": "t", "body": {}, "right": lambda _: True}
+    sending = globals()["post"]
+    try:
+        for status, reply, kept in (
+            (502, {"error": {"status": 502, "message": "the model wrote nothing"}}, True),
+            (200, {"choices": [{"message": {"content": "an answer"}}]}, False),
+        ):
+            globals()["post"] = lambda *_, said=(status, reply), **__: said
+            row = ask_task("n", "a-cell", asked)
+            assert ("error" in row) is kept, row
+            assert row.get("error", "the model wrote nothing") == "the model wrote nothing", row
+            assert row["right"] is (status == OK), row
+    finally:
+        globals()["post"] = sending
+
+
 def self_test() -> int:
     """The counting, on rows written by hand."""
     self_test_of_the_asking()
+    self_test_of_what_failed()
     rows = []
     for task, (a, b, t) in {
         "r1": (1, 0, 1),

@@ -26,6 +26,8 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 const PLAZO: Duration = Duration::from_secs(60);
 const KEY: &str = "sk-test-of-the-remote-cell";
 const ANSWER: &str = "An answer from far away.";
+/// Asked this, the fake service answers as a model that spent its room thinking: no text.
+const SAY_NOTHING: &str = "Think for as long as you are given and write nothing.";
 
 /// What the fake service saw: the request line and headers, and the JSON body, of each request.
 type Seen = Arc<Mutex<Vec<(String, serde_json::Value)>>>;
@@ -99,7 +101,13 @@ async fn service() -> (SocketAddr, String, Seen) {
                         }
                         body.extend_from_slice(&chunk[..read]);
                     }
-                    let parsed = serde_json::from_slice(&body).unwrap_or_default();
+                    let parsed: serde_json::Value =
+                        serde_json::from_slice(&body).unwrap_or_default();
+                    let nothing = parsed["messages"]
+                        .as_array()
+                        .and_then(|messages| messages.last())
+                        .and_then(|message| message["content"].as_str())
+                        == Some(SAY_NOTHING);
                     log.lock().expect("lock").push((head.clone(), parsed));
                     let authorised = head.lines().any(|line| {
                         line.eq_ignore_ascii_case(&format!("authorization: Bearer {KEY}"))
@@ -108,7 +116,10 @@ async fn service() -> (SocketAddr, String, Seen) {
                         (
                             "200 OK",
                             serde_json::json!({
-                                "choices": [{ "message": { "role": "assistant", "content": ANSWER } }],
+                                "choices": [{ "message": {
+                                    "role": "assistant",
+                                    "content": if nothing { "" } else { ANSWER },
+                                } }],
                                 "usage": { "completion_tokens": 6 },
                             }),
                         )
@@ -219,6 +230,30 @@ async fn a_remote_model_answers_as_a_cell_over_tls_with_its_key() {
             "{cabeza}"
         );
     }
+    // A model that spends the room it is given and writes nothing: the cell says so, in the
+    // words the judge of an exam asked twice reads (`scripts/judge-asked-twice.py`,
+    // `WROTE_NOTHING`), so that an answer of nothing is told from a cell that was not reached.
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": SAY_NOTHING }),
+        PLAZO,
+    )
+    .await
+    .expect("the node answers");
+    assert_eq!(estado, 502, "{valor}");
+    assert!(
+        valor["error"]["message"].as_str().is_some_and(|mensaje| {
+            let (before, after) = mensaje
+                .split_once("the model used its ")
+                .unwrap_or_default();
+            let figures = after.chars().take_while(char::is_ascii_digit).count();
+            !before.is_empty()
+                && figures > 0
+                && after[figures..].starts_with(" tokens and did not answer")
+        }),
+        "NOT SAID: a model that wrote nothing is not told from a cell not reached: {valor}"
+    );
+    seen.lock().expect("lock").truncate(1);
     drop(nodo);
 
     // 2 · the variable is not set: nothing leaves, and the caller is told which variable.

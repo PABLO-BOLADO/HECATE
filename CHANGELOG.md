@@ -11,6 +11,19 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Added
 
+- **`scripts/judge-asked-twice.py`: an exam asked twice, and both askings have to pass.**
+  Each asking is judged by itself by `judge-three-gates.py`, loaded and not touched; void
+  if either is, or if the two are not the same bank, seed, arms and tasks. Decided by
+  four apart before any task of the next exam is asked (report 23.112). `--empty-is-wrong`
+  reads a model that spent its room and wrote no answer as answered and wrong, where the
+  judge gives it as right: proposed, the owner's to sign, off unless given.
+- **Bank 55** (240 tasks, none in any bank before it) for that exam. Not read, not asked.
+- The harness keeps what a node said of a request that did not end in an answer (`error`
+  in the row of `measure-coverage.py`).
+- **The last cell that can be asked answers as it is written**: after one cell asked and
+  failed, a reserve of one cell writes its answer piece by piece to the caller; with
+  another cell behind it, whole as before.
+
 - **`--taught-questions <file>`: the holder of a taught fact is asked the question it was
   taught with, by its own node.** The tissue that hands a question on sends the holder's
   node the whole question (`held_for`); that node finds the one taught question in it,

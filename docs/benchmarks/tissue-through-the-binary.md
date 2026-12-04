@@ -9746,3 +9746,163 @@ floor of recall fixed before: made, and failed, above.
 started with the file of its questions; the harness of 23.99 does not do it yet. The
 criterion is the owner's, written before: of the 36 tasks of a taught fact and a sum, at
 least 29, in 2.5 generations or fewer, on a bank not looked at.
+
+### 23.112 The exam after the first, written before it is asked: bank 55, asked twice, both askings to pass; where the far cell was left behind, counted again; the last cell that can be asked answers as it is written
+
+**Nothing here was asked of a real cell.** Since the release the driver does not see the
+card outside the machine, and 6 to 8 GB of memory are free where the pool of ten needs 11:
+no pool was started. What follows is read from stored files, or is written and tested
+with stand-ins. The owner's order of the day puts first writing the exam before it is
+run, and the reading that 23.110 left open.
+
+**Where the far cell was left behind, counted again from the file of the exam.** 23.110
+said it was dropped at ten seconds 17 times of 430 with the hand-on (4.0 %) and 6 of 418
+without (1.4 %), "which the file does not explain". **Mine to say: that 17 put the drops of
+two groups of kinds over the tasks of one.** Counted again, a drop read as there (a task
+of a kind the far cell is first in, ten seconds or more, answered by another):
+
+| | hand-on on | hand-on off |
+|---|---:|---:|
+| kinds both arms send to the far cell (words, code, action, controls) | 12 of 436, 2.8 % | 6 of 419, 1.4 % |
+| a picture and a sum (the router never sends it these) | 5 of 114, 4.4 % | - |
+| a learnt fact and a sum (not among the 17) | 9 of 36, 25 % | - |
+
+- **Like with like, 12 of 436 against 6 of 419: an exact two-sided test gives 0.24.** One
+  run a side; the two are not told apart. Asked alone in the same run, the far cell took
+  ten seconds or more in 6 of its 440 answers of those kinds.
+- **The rest is what it was handed.** The five of a picture and a sum are all tasks of a
+  colour (5 of 57) and none of a count (0 of 57). When the far cell answers such a task
+  it takes 2.0 s at the median, 5.0 s at the 99th hundredth, and never between seven and
+  ten: the five are not the end of its usual time. In three of them what the reader had
+  handed on was `1`, `1` and `wall, black, 0`.
+- **With a learnt fact, every task whose hand-on was the question given back with no
+  figure was dropped: 5 of 5** ("How many stops does route … have?"); they are 5 of the 9.
+  Asked alone about those facts the far cell wrote no answer in 71 of 72 requests, at a
+  median of 15 s and up to 60.
+- So the far cell is slow where what it is given does not hold what the task needs: it
+  thinks until its room or its time ends. That is seen in one file and is no test. For
+  the wait of 23.110 it says where it will cost: on a poor hand-on the tissue would wait
+  thirty seconds where it waited ten, and nothing here says an answer comes. The node's
+  log counts 27 drops in all; 26 are the rows above.
+
+**How the next exam is asked and judged, decided by four apart** (my position written at
+17:15 before any answer was asked for; the three answered one text, with none of it):
+
+| | decided | by |
+|---|---|---|
+| how two askings count | **each asking judged by itself by the judge of the three gates, untouched; the exam passes only if both pass** | two of four, and the stricter. **Mine was to join the two askings and judge them as one file; it is not taken.** One was for a task right only if right both times |
+| the tasks | the same bank and seed both times | four of four |
+| what the tissue knows at the second asking | nothing: records wiped and taught again, as the first began | four of four |
+| the option of 23.111 (the holder asked its taught question) | **off in the exam, which is of the product as it is by default**; the option has its own trial first | three of four; mine was on, and is not taken |
+| a cell's failed request given as right | **one narrow change, proposed to the owner: a model that spent its room and wrote nothing answered, and wrong**; a request lost on the way stays given as right | three of four; the fourth would count every failed request wrong |
+| the wait of 23.110 on the spent bank before the exam | yes; it decides nothing of the exam | four of four |
+
+What they named that could pass or fail the exam for a reason not the tissue's, and what
+is done with each:
+
+- *A cell that answers one task and fails 35 on the way is still given 35.* True with the
+  narrow change too. It stays the judge's rule, and the verdict lists every such request.
+- *The tissue waits thirty seconds for the far cell and the cell alone ten.* It is the
+  other way: asked alone the far cell is waited for by the harness for as long as the
+  node gives it (its answers of up to 60 s are in the file); inside the tissue it is
+  dropped at ten, or at thirty where the rule of 23.110 fires.
+- *Generations count nothing of time.* The gate of resources is generations, as written
+  in 23.90; the seconds of every kind are in the verdict beside it and decide nothing.
+- *The router has to differ from the tissue by the hand-on and nothing else.* It does:
+  one binary, one pool, one line of options, `--tissue-relay on` against `off`.
+- *Level with its best cell is not above it.* The judge asks the height kind by kind and
+  two hundredths above over all; that is 23.90 and is not changed between exams.
+
+**The exam, as it will be asked** (`exam55.sh`, digest `c3987de7…`; it refuses to start
+with another binary, judge, harness, bank or run script than those written):
+
+- **Bank 55**: 240 tasks, 30 a family, seed of the bank `20270330`, none of them among
+  the 15 166 tasks of the 55 banks before it; digest of its tasks `1ae83a45…`. Built and
+  not read. Seed of the run **`20270611`**, used nowhere. With the made tasks of the
+  first exam (150 of two abilities and their controls, 100 actions, 102 pictures, 100
+  masks, 100 vectors): 978 tasks an asking.
+- The pool of ten of the first exam, the binary of the head by its digest, four tasks at
+  once (23.100), `--draft none --tissue choose --tissue-first one`.
+- Two askings. Each: the exam (every cell alone and the tissue), then the router; each of
+  the four runs from a pool started from nothing. No run is asked again.
+- `scripts/judge-asked-twice.py` reads the four files. `judge-three-gates.py` is the one
+  of the first exam, digest `d631d3f7…`, loaded and not touched.
+- **The rule on a cell that wrote nothing is the judge's own unless the owner signs the
+  change before the first task is asked.** The script takes which (`RULE=judge` or
+  `RULE=signed`) before it runs, writes it beside the verdict, and prints the other
+  reading apart, named as a reading.
+
+**Said before it is run.** With the product as it is by default, nothing has changed for
+a learnt fact and a sum since it had 1 of 36: **that kind is expected to fail, and the
+exam with it**, unless the owner turns the option on after its trial. What the exam can
+say that is new is whether the sum holds in the kinds of one cell and a picture and a sum
+stays at 92 of 114 or more, twice. And both askings have to pass: a tissue level with its
+best cell passes one asking by chance more easily than two. How much an arm differs from
+itself is known from one stored pair only (bank 44, one seed, four at once, 23.100): no
+local cell answered one task differently in 106 to 174; the far cell 1 of 59; the tissue
+4 of 254.
+
+**Before the exam, on the bank already spent** (`before55.sh`, digest `bed4b75d…`; the
+tissue only, the binary of the exam, bank 51):
+
+1. The seed of the first exam, the product by default: the same tasks as the stored
+   file. Read: where the far cell is left behind and who answers; whether a task whose
+   first cell answers within thirty seconds is served by a clearly poorer one (23.110);
+   the seconds.
+2. A seed of its own (`20270612`), by default and with the node of the cell of learnt
+   facts given its taught questions (`p66.sh`, digest `973a2546…`, writes them from the
+   two files of facts): **the trial of the option, by the owner's criterion written in
+   23.111: of 36 tasks of a fact and a sum, 29 or more, at 2.5 generations a task or
+   fewer.** The 48 facts are the same on any bank; what is new is the seed. It passes or
+   fails as it comes out and is published; a pass does not turn the option on.
+
+**Built for it.**
+
+- `scripts/judge-asked-twice.py`: each asking judged by itself, both to pass; void if
+  either is, if the two are not of one bank, seed, set of arms and set of tasks, or if
+  one asking is handed in twice. Beside the verdict and deciding nothing: how often each
+  arm differs from itself, and what the judge would say of the two read as one file.
+  `--empty-is-wrong` is the change proposed above and nothing else. Its self-test is run
+  by the gate, and each thing decided is then broken in the source, twenty-two ways: the
+  first writing of the self-test let two of them pass (a seed nobody wrote; a seed that
+  differs between askings whose own two files agree) and was tightened until none does.
+  **Read by the three, apart** (the three answered on the judge, and two on the rest when
+  this was kept; what the third says of the rest is taken up in the next block). Found,
+  the first three by more than one, and mended: with the option, the judge put its own copies of the runs into the
+  list its caller handed in; the words of a model that wrote nothing were looked for by
+  their ending alone, so any error ending like them was read as an answer; one asking
+  handed in twice was told by how its rows are spelt, so a time written `1` and `1.0`
+  passed for two askings; and one copy as written beside one already read as answers of
+  nothing passed for two. Each has its case in the self-test and its break in the list.
+  Not taken, two of two who named it: that two routers with the same answers and two
+  different exams should not be void. Each of the four files is a run of its own and
+  two runs never agree in every time; the same router twice is one run handed in twice.
+  On the last cell: one reader said its pieces would go out and then the whole answer
+  again; the test that reads the stream holds one answer, piece by piece, and the other
+  reader found no fault. One said the harness's test calls itself without end; it is
+  called from the test of the whole and ends.
+- The harness keeps what the node said of a request that did not end in an answer
+  (`error` in the row): until now a failed request kept its number and nothing else, and
+  a model that wrote nothing could not be told from a cell not reached. A test of the
+  node holds the words the judge reads for it.
+- **The last cell that can be asked answers as it is written** (decided in 23.108's
+  reading by two outside readers, taken in 23.110, not yet code). One cell was asked
+  and failed, and the reserve had one cell: nobody is left to take the place of what
+  that cell answers, so its pieces go out as the answer; with another cell still in
+  reserve it answers whole, as before. Three tests with stand-in engines: the reserve
+  after a far cell that broke off answers piece by piece; if it breaks off too the
+  stream ends as an error and nothing says the answer is whole; with a second reserve
+  behind it, whole.
+
+**The readers of 23.111 that had not answered.** Both came. One found no fault and named
+as the weakest point a taught question with no words: such an entry is refused when the
+file is read, and the rule passes over it. The other two faults named are the two
+already answered there, each with its test (the taught questions are in no node's
+health; a question answered whole is not looked at for a holder again). **The asking
+side stands read by three.**
+
+**What waits for the owner.** His word on "both askings have to pass" (the four did not
+agree, and it is his rule); on a cell that wrote nothing; on the option after its trial.
+And the machine: the card outside seen by its driver and eleven GB free, for about three
+hours in all (three runs before, four of the exam).
+

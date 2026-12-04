@@ -2753,8 +2753,9 @@ impl IngressState {
     /// needs before the cells held are asked—. If the cell then fails, the stream ends as
     /// an error.
     ///
-    /// In every other case of one cell asked alone, what it writes may still be replaced. Its pieces go out as steps of the stream that carry no text of the
-    /// answer (`hecate.writing`: the cell, the attempt, the number of the piece, the piece):
+    /// In every other case of one cell asked alone, what it writes may still be replaced.
+    /// Its pieces go out as steps of the stream that carry no text of the answer
+    /// (`hecate.writing`: the cell, the attempt, the number of the piece, the piece):
     /// a client of the standard API sees what it saw, silence and then the answer whole,
     /// and a client that knows the step can show the writing and put the answer in its
     /// place. Decided by four, each apart (report 23.108): a piece that may be taken back
@@ -2927,6 +2928,32 @@ impl IngressState {
         started: Instant,
         (patience, known): (Option<std::time::Duration>, Known),
     ) -> Vec<(usize, u16, Value)> {
+        self.ask_cells_written(
+            request,
+            selections,
+            indices,
+            max_tokens,
+            started,
+            (patience, known, None),
+        )
+        .await
+    }
+
+    /// [`Self::ask_cells_with_patience`], and with `written` the one cell asked writes there
+    /// as it answers (of several cells nothing is written: they are compared whole).
+    async fn ask_cells_written(
+        &self,
+        request: &PromptRequest,
+        selections: &[ExpertSelection],
+        indices: &[usize],
+        max_tokens: u32,
+        started: Instant,
+        (patience, known, written): (
+            Option<std::time::Duration>,
+            Known,
+            Option<tokio::sync::mpsc::UnboundedSender<String>>,
+        ),
+    ) -> Vec<(usize, u16, Value)> {
         self.ask_cells_until(
             request,
             selections,
@@ -2937,7 +2964,7 @@ impl IngressState {
                 patience,
                 alone_for: None,
                 known,
-                written: None,
+                written,
             },
             |_, _| false,
         )
@@ -4112,14 +4139,27 @@ impl IngressState {
             called_up = recruitment.reserve.iter().copied().take(failures).collect();
             if !called_up.is_empty() {
                 TissueLedger::add(&self.tissue_ledger.reserve_called, called_up.len() as u64);
+                // The last cell that can be asked answers as it is written. One cell was
+                // asked and failed, and the reserve had one cell: nobody is left to take
+                // the place of what that cell answers, as nobody is behind a cell asked
+                // alone with no reserve ([`Self::written_as_it_is`]). What the first cell
+                // wrote was only shown, so no piece of the answer has gone out yet; if this
+                // one fails too, the stream ends as an error. With another cell still in
+                // reserve it answers whole, as before (two outside readers, report 23.108;
+                // taken in 23.110).
+                let last_one = (recruitment.proposers.len() == 1
+                    && recruitment.reserve.len() == 1
+                    && called_up.len() == 1)
+                    .then(|| request.pieces.clone())
+                    .flatten();
                 let extra = self
-                    .ask_cells_with_patience(
+                    .ask_cells_written(
                         request,
                         &selections,
                         &called_up,
                         max_tokens,
                         started,
-                        (later_patience, known_of(&cells)),
+                        (later_patience, known_of(&cells), last_one),
                     )
                     .await;
                 generations += called_up.len();
