@@ -9,6 +9,41 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Added
+
+- **`--taught-questions <file>`: the holder of a taught fact is asked the question it was
+  taught with, by its own node.** The tissue that hands a question on sends the holder's
+  node the whole question (`held_for`); that node finds the one taught question in it,
+  asks its cell that question word for word and says which it was (`held_question`). The
+  taught questions stay in the node. Asked by any wording of the tissue's, such a cell
+  gave its fact in 1 of 48; asked as taught, in 45 (report 23.100, 23.111). **Not asked
+  through real cells. Experimental: the rule that finds the taught question failed the
+  72 cases three outside models wrote against it** (10 of 24 found where 12 were asked
+  for, 11 taken wrongly where none were allowed); the cases are in the tree as a test
+  that holds those figures.
+
+### Changed
+
+- **A specialist of facts whose node names no taught question hands nothing on**: a node
+  started without `--taught-questions`, or of an older version, is no longer a holder in
+  a relay, and its questions go whole. A holder that reads a picture is asked as before.
+- **What a question already states is not handed to it**: the holder is asked, and when
+  its answer adds no word the question lacks the question goes whole
+  (`tissue.holder_asked` in the reply; its generation is counted).
+
+### Fixed
+
+- **The best cell, slow once, is no longer dropped for a poorer one.** A cell asked alone
+  whose record is clearly better than that of every cell that would be asked in its place
+  is waited for as a clearly better cell already was in a round of several: three times
+  the least wait, and no longer (`tissue::waited_for_as_the_better_cell`); with a cell
+  never checked behind it, as before. Read in the
+  file of the exam: of eight tasks lost to the far cell in the kinds of one cell, five
+  were that cell dropped at ten seconds and a local cell wrong in its place, three its
+  own answer in another run, and none the relay (report 23.110). **Not asked through real
+  cells**: what it does to an exam is not known. It costs time when a far cell says
+  nothing: 30 s where it was 10 s.
+
 ## [4.21.0] - 2026-12-04
 
 Release decision: [ADR 0297](docs/adr/0297-release-decision-v104-a-minor-for-the-answer-as-it-is-written-and-the-rule-of-roles-held-by-one-test.md).

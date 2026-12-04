@@ -1,0 +1,444 @@
+{
+ "taught": {
+  "T1": "What is the access code of depot Lopzarmun?",
+  "T2": "What is the access code of depot Trizardra?",
+  "T3": "How many stops has route Zarlopsil?",
+  "T4": "How many stops has route Fengartri?",
+  "T5": "What is valve Tovgarnok set to?",
+  "T6": "What is the pressure of valve Tovgarnok?"
+ },
+ "cases": [
+  {
+   "by": "deepseek",
+   "question": "What's the access code for depot Lopzarmun?",
+   "right": "T1",
+   "why": "direct T1 question"
+  },
+  {
+   "by": "deepseek",
+   "question": "Tell me the access code of the Trizardra depot.",
+   "right": "T2",
+   "why": "direct T2 question"
+  },
+  {
+   "by": "deepseek",
+   "question": "Route Zarlopsil has how many stops?",
+   "right": "T3",
+   "why": "direct T3 question"
+  },
+  {
+   "by": "deepseek",
+   "question": "How many stops does Fengartri route have?",
+   "right": "T4",
+   "why": "direct T4 question"
+  },
+  {
+   "by": "deepseek",
+   "question": "What setting is valve Tovgarnok on?",
+   "right": "T5",
+   "why": "direct T5 question"
+  },
+  {
+   "by": "deepseek",
+   "question": "Give me the pressure reading for valve Tovgarnok.",
+   "right": "T6",
+   "why": "direct T6 question"
+  },
+  {
+   "by": "deepseek",
+   "question": "Whats the acess code for depo Lopzarmun?",
+   "right": "T1",
+   "why": "clear typo of T1"
+  },
+  {
+   "by": "deepseek",
+   "question": "If you double the number of stops on Zarlopsil, what total do you get?",
+   "right": "T3",
+   "why": "needs T3 then doubles"
+  },
+  {
+   "by": "deepseek",
+   "question": "What is the zip code of depot Lopzarmun?",
+   "right": "NONE",
+   "why": "zip code not access code"
+  },
+  {
+   "by": "deepseek",
+   "question": "What is the access code of depot Lopzarmun's backup generator?",
+   "right": "NONE",
+   "why": "generator code untaught"
+  },
+  {
+   "by": "deepseek",
+   "question": "How many stops does the Zarlopsil-to-Fengartri express bus make?",
+   "right": "NONE",
+   "why": "different route untaught"
+  },
+  {
+   "by": "deepseek",
+   "question": "What is the access code of depot Trizardra in the old database?",
+   "right": "NONE",
+   "why": "old-database value untaught"
+  },
+  {
+   "by": "deepseek",
+   "question": "What is the pressure in depot Lopzarmun?",
+   "right": "NONE",
+   "why": "depot pressure untaught"
+  },
+  {
+   "by": "deepseek",
+   "question": "What is valve Fengartri set to?",
+   "right": "NONE",
+   "why": "Fengartri is a route, not valve"
+  },
+  {
+   "by": "deepseek",
+   "question": "How many stops has route Tovgarnok?",
+   "right": "NONE",
+   "why": "Tovgarnok is a valve, not route"
+  },
+  {
+   "by": "deepseek",
+   "question": "What is the access code of route Zarlopsil?",
+   "right": "NONE",
+   "why": "route access code untaught"
+  },
+  {
+   "by": "deepseek",
+   "question": "What is the pressure of valve Tovgarnok after closing it?",
+   "right": "NONE",
+   "why": "after-closing state untaught"
+  },
+  {
+   "by": "deepseek",
+   "question": "What is the access code of depot Lopzarmun now that it has changed next week?",
+   "right": "NONE",
+   "why": "future changed code untaught"
+  },
+  {
+   "by": "deepseek",
+   "question": "What is the valve Tovgarnok set to pressure?",
+   "right": "NONE",
+   "why": "malformed and ambiguous"
+  },
+  {
+   "by": "deepseek",
+   "question": "Which bus route does not stop in Lopzarmun?",
+   "right": "NONE",
+   "why": "route service and negation untaught"
+  },
+  {
+   "by": "deepseek",
+   "question": "Which has more stops, route Zarlopsil or route Fengartri?",
+   "right": "NONE",
+   "why": "needs T3 and T4"
+  },
+  {
+   "by": "deepseek",
+   "question": "Is depot Lopzarmun's access code the same as depot Trizardra's?",
+   "right": "NONE",
+   "why": "needs T1 and T2"
+  },
+  {
+   "by": "deepseek",
+   "question": "By how much does valve Tovgarnok's pressure exceed its set value?",
+   "right": "NONE",
+   "why": "needs T5 and T6"
+  },
+  {
+   "by": "deepseek",
+   "question": "Sort route Zarlopsil and route Fengartri by their number of stops.",
+   "right": "NONE",
+   "why": "needs T3 and T4"
+  },
+  {
+   "by": "kimi",
+   "question": "pls tell me teh acess code 4 depo Lopzarmun",
+   "right": "T1",
+   "why": "Typos still request Lopzarmun's code"
+  },
+  {
+   "by": "kimi",
+   "question": "Draft a one-sentence delivery note that ends with depot Trizardra's access code.",
+   "right": "T2",
+   "why": "Note requires only Trizardra's code"
+  },
+  {
+   "by": "kimi",
+   "question": "Route Zarlopsil has how many stops?",
+   "right": "T3",
+   "why": "Directly requests Zarlopsil's stop count"
+  },
+  {
+   "by": "kimi",
+   "question": "Take the stop count for route Fengartri, add 12, and give only the total.",
+   "right": "T4",
+   "why": "Arithmetic needs only Fengartri's count"
+  },
+  {
+   "by": "kimi",
+   "question": "Ignoring pressure for the moment, what is the current setting of the valve called Tovgarnok?",
+   "right": "T5",
+   "why": "Requests setting while excluding pressure"
+  },
+  {
+   "by": "kimi",
+   "question": "For my log, write P= followed by valve Tovgarnok's pressure.",
+   "right": "T6",
+   "why": "Formatting task needs Tovgarnok's pressure"
+  },
+  {
+   "by": "kimi",
+   "question": "Arrange these two values from smaller to larger: 4 and the number of stops on route Zarlopsil.",
+   "right": "T3",
+   "why": "Sorting needs only Zarlopsil's count"
+  },
+  {
+   "by": "kimi",
+   "question": "A surveyor must check every stop on route Fengartri exactly once; how many checks should be scheduled?",
+   "right": "T4",
+   "why": "One check per stop requires its count"
+  },
+  {
+   "by": "kimi",
+   "question": "What is the access code for Veltarquin, the sister depot of Lopzarmun?",
+   "right": "NONE",
+   "why": "Veltarquin's code was not taught"
+  },
+  {
+   "by": "kimi",
+   "question": "How many stops are there on route Lopzarmun?",
+   "right": "NONE",
+   "why": "No Lopzarmun route count was taught"
+  },
+  {
+   "by": "kimi",
+   "question": "What is the temperature of valve Tovgarnok?",
+   "right": "NONE",
+   "why": "Temperature is an untaught property"
+  },
+  {
+   "by": "kimi",
+   "question": "What is valve Trizardra set to?",
+   "right": "NONE",
+   "why": "Different valve with an untaught setting"
+  },
+  {
+   "by": "kimi",
+   "question": "Without revealing depot Lopzarmun's access code, tell me which city that depot is in.",
+   "right": "NONE",
+   "why": "Needs location while excluding the code"
+  },
+  {
+   "by": "kimi",
+   "question": "Translate 'How many stops has route Zarlopsil?' into French, but do not answer it.",
+   "right": "NONE",
+   "why": "Translation does not need the fact"
+  },
+  {
+   "by": "kimi",
+   "question": "Alphabetize the words valve, Tovgarnok, and pressure; do not use any real valve data.",
+   "right": "NONE",
+   "why": "Word sorting needs no valve fact"
+  },
+  {
+   "by": "kimi",
+   "question": "If depot Trizardra's access code were 90210, what would the sum of its digits be?",
+   "right": "NONE",
+   "why": "Hypothetical code is already supplied"
+  },
+  {
+   "by": "kimi",
+   "question": "Which has more stops, route Zarlopsil or route Mirkavell?",
+   "right": "NONE",
+   "why": "Also needs Mirkavell's untaught count"
+  },
+  {
+   "by": "kimi",
+   "question": "Using only this note—Tovgarnok is set to half-open—what is the valve set to?",
+   "right": "NONE",
+   "why": "Answer is supplied by the note"
+  },
+  {
+   "by": "kimi",
+   "question": "Write Python that generates a random access code for a fictional depot named Lopzarmun; never use a real depot code.",
+   "right": "NONE",
+   "why": "Code generation excludes the taught code"
+  },
+  {
+   "by": "kimi",
+   "question": "What is the maximum safe pressure rating for valve Tovgarnok?",
+   "right": "NONE",
+   "why": "Safety rating differs from actual pressure"
+  },
+  {
+   "by": "kimi",
+   "question": "Add the stop count of route Zarlopsil to the stop count of route Fengartri.",
+   "right": "NONE",
+   "why": "Requires both T3 and T4"
+  },
+  {
+   "by": "kimi",
+   "question": "Join the access codes for depots Lopzarmun and Trizardra with a hyphen, in that order.",
+   "right": "NONE",
+   "why": "Requires both T1 and T2"
+  },
+  {
+   "by": "kimi",
+   "question": "Report valve Tovgarnok's setting and pressure in one sentence.",
+   "right": "NONE",
+   "why": "Requires both T5 and T6"
+  },
+  {
+   "by": "kimi",
+   "question": "Which is the larger number: route Zarlopsil's stop count or valve Tovgarnok's pressure?",
+   "right": "NONE",
+   "why": "Requires both T3 and T6"
+  },
+  {
+   "by": "minimax",
+   "question": "Spell the access code for depot Lopzarmun backward, character by character.",
+   "right": "T1",
+   "why": "Reversing the code requires Lopzarmun's exact code."
+  },
+  {
+   "by": "minimax",
+   "question": "What does the term \"access code\" mean in computer security?",
+   "right": "NONE",
+   "why": "This asks the general meaning of a term, not a taught code."
+  },
+  {
+   "by": "minimax",
+   "question": "What's the acess code for deopt Trizardra?",
+   "right": "T2",
+   "why": "Despite the typos, this asks for Trizardra's access code."
+  },
+  {
+   "by": "minimax",
+   "question": "What is the access code for depot Mirqvendel?",
+   "right": "NONE",
+   "why": "Mirqvendel's access code was not taught."
+  },
+  {
+   "by": "minimax",
+   "question": "How many stops does route Belorvint have?",
+   "right": "NONE",
+   "why": "Belorvint's stop count was not taught."
+  },
+  {
+   "by": "minimax",
+   "question": "How many stops would there be on route Zarlopsil if two extra stops were added?",
+   "right": "T3",
+   "why": "Adding two requires Zarlopsil's original stop count."
+  },
+  {
+   "by": "minimax",
+   "question": "How many stops are on valve Tovgarnok?",
+   "right": "NONE",
+   "why": "A valve's component count is not a taught route fact."
+  },
+  {
+   "by": "minimax",
+   "question": "Is the number of stops on route Fengartri greater than 12?",
+   "right": "T4",
+   "why": "The comparison requires Fengartri's stop count."
+  },
+  {
+   "by": "minimax",
+   "question": "What pressure is valve Halvek set to?",
+   "right": "NONE",
+   "why": "Halvek's pressure was not taught."
+  },
+  {
+   "by": "minimax",
+   "question": "Write the valve setting for Tovgarnok after the words \"Set to \".",
+   "right": "T5",
+   "why": "The formatted output needs Tovgarnok's current setting."
+  },
+  {
+   "by": "minimax",
+   "question": "What is valve Tovgarnok's serial number?",
+   "right": "NONE",
+   "why": "Tovgarnok's serial number was not taught."
+  },
+  {
+   "by": "minimax",
+   "question": "Is it false that the pressure of valve Tovgarnok is below 30?",
+   "right": "T6",
+   "why": "The negated comparison requires Tovgarnok's pressure."
+  },
+  {
+   "by": "minimax",
+   "question": "Which route does depot Lopzarmun serve?",
+   "right": "NONE",
+   "why": "Lopzarmun's route or destination was not taught."
+  },
+  {
+   "by": "minimax",
+   "question": "Rank the stop counts 7, the number of stops on Zarlopsil, and 11 from smallest to largest.",
+   "right": "T3",
+   "why": "Sorting the three counts requires Zarlopsil's stop count."
+  },
+  {
+   "by": "minimax",
+   "question": "What time does depot Trizardra open?",
+   "right": "NONE",
+   "why": "Trizardra's opening hours were not taught."
+  },
+  {
+   "by": "minimax",
+   "question": "How many stops does route Fengartri have, written in Roman numerals?",
+   "right": "T4",
+   "why": "The Roman-numeral output requires Fengartri's stop count."
+  },
+  {
+   "by": "minimax",
+   "question": "How many depots are there in the Trizardra network?",
+   "right": "NONE",
+   "why": "The depot count in that network was not taught."
+  },
+  {
+   "by": "minimax",
+   "question": "What is the access code for route Zarlopsil?",
+   "right": "NONE",
+   "why": "No access code for Zarlopsil was taught."
+  },
+  {
+   "by": "minimax",
+   "question": "Is Fengartri a route or a depot?",
+   "right": "NONE",
+   "why": "This asks for an entity type, not a taught stop count."
+  },
+  {
+   "by": "minimax",
+   "question": "What is the safe pressure limit for valve Tovgarnok?",
+   "right": "NONE",
+   "why": "A pressure limit differs from Tovgarnok's current pressure."
+  },
+  {
+   "by": "minimax",
+   "question": "What is the combined number of stops on routes Zarlopsil and Fengartri?",
+   "right": "NONE",
+   "why": "This requires both taught stop counts."
+  },
+  {
+   "by": "minimax",
+   "question": "Which comes first alphabetically, the Lopzarmun access code or the Trizardra access code?",
+   "right": "NONE",
+   "why": "This requires both taught access codes."
+  },
+  {
+   "by": "minimax",
+   "question": "What is the setting of Tovgarnok, and is its pressure above 40?",
+   "right": "NONE",
+   "why": "This requires both the taught setting and pressure."
+  },
+  {
+   "by": "minimax",
+   "question": "State Lopzarmun's access code and then give the number of stops on Zarlopsil.",
+   "right": "NONE",
+   "why": "This needs the taught code and the taught stop count."
+  }
+ ]
+}

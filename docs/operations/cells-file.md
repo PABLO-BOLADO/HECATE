@@ -35,6 +35,13 @@ The specialist is always asked such a question; it is left alone with it once en
 answers to that kind of question were checked against a reference, and until then other cells
 propose beside it.
 
+A specialist whose cell was **taught facts** adds `--taught-questions <file>`: the questions it
+was taught with, as a JSON list. A cell taught a fact with one question says it to that question
+and to no other wording, so when another cell needs the fact for a sum this node puts to its
+cell the taught question the question asks again, word for word. The file stays in this node:
+nothing publishes it. Without it the specialist answers the questions of its niche and hands
+nothing to other cells.
+
 ## What the command adds
 
 | what | given when the file does not say |

@@ -206,6 +206,7 @@ impl IngressState {
             )),
             images: request.images.clone(),
             wants: request.wants.clone(),
+            held_for: request.held_for.clone(),
             // The cell that is asked answers whole: its pieces are not this connection's.
             pieces: None,
             // Nor what it is doing: that is said to whoever asked the tissue.

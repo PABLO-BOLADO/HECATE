@@ -1491,6 +1491,39 @@ pub fn starts_the_wait(own: Option<f32>, waiting: &[Option<f32>]) -> bool {
         .any(|other| *other > own + CLEARLY_BETTER)
 }
 
+/// Whether a cell asked alone is waited for as long as a clearly better cell is held on for
+/// in a round of several ([`HELD_FOR_A_BETTER_CELL`] times the least wait). It is, when its
+/// record is clearly better ([`CLEARLY_BETTER`]) than the record of every cell that would be
+/// asked in its place, and every one of them has a record.
+///
+/// # Why it exists
+///
+/// A cell asked alone was waited for a few times its own usual pace, and at least the least
+/// wait; then it was dropped and another cell asked in its place. Read in the file of the
+/// exam of the three gates (report §23.99, read task by task in §23.110): the cell reached
+/// over a network, the best by its record, answers in two seconds as a rule and in more
+/// than ten once in seventy times, alone as in the tissue. In the tissue it was dropped at
+/// ten seconds seventeen times; the cells asked in its place, far poorer by their records,
+/// were wrong in five of the twelve tasks of one cell where it happened, and those five are
+/// more than half of what the tissue lost to that cell in those kinds. In a round of several
+/// the tissue already held on for a clearly better cell; asked alone, the same cell was
+/// given a third of that.
+///
+/// With no record of its own, with nobody behind it, or with a cell behind it that nothing
+/// is known of, nothing says it is the better one, and it is waited for as before: a cell
+/// never checked may be as good, and three times the wait for nothing is worse than what
+/// there was (two outside readers, §23.110).
+#[must_use]
+pub fn waited_for_as_the_better_cell(own: Option<f32>, in_its_place: &[Option<f32>]) -> bool {
+    let Some(own) = own else {
+        return false;
+    };
+    !in_its_place.is_empty()
+        && in_its_place
+            .iter()
+            .all(|other| other.is_some_and(|other| own > other + CLEARLY_BETTER))
+}
+
 /// How many independent voices there are among some cells: their families, counted once.
 ///
 /// It is what the cells still to answer can add to a group at most: two cells of one family
@@ -2272,6 +2305,108 @@ pub fn relayed_prompt(question: &str, held: &str, by_reading: bool) -> String {
     )
 }
 
+/// Words that say nothing of what a question is about: the ones a question is built with.
+///
+/// A closed list, of the language the taught questions of the report are in. A word of
+/// another language, or one that is missing here, is taken for a word that matters, and
+/// then it has to be in the question too: the list can make [`taught_question_for`] find
+/// less, and never more. The words that tie two things ("of", "to", "for", "by"…) are not
+/// in it: "what is the valve set to" and "what is the valve set for" are two questions
+/// (an outside reader, report §23.111).
+const WORDS_A_QUESTION_IS_BUILT_WITH: &[&str] = &[
+    "a", "an", "the", "is", "are", "was", "were", "be", "been", "do", "does", "did", "has", "have",
+    "had", "what", "which", "who", "whom", "whose", "when", "where", "how", "many", "much", "it",
+    "its", "this", "that", "these", "those", "and", "please", "tell", "me",
+];
+
+/// The words of a text as they are compared: letters and digits, lower case, in order; a
+/// name or a figure is kept whole and exact.
+fn words_of(text: &str) -> Vec<String> {
+    text.split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_lowercase)
+        .collect()
+}
+
+/// The words of a text that say what it is about ([`WORDS_A_QUESTION_IS_BUILT_WITH`]).
+fn words_that_matter(text: &str) -> Vec<String> {
+    words_of(text)
+        .into_iter()
+        .filter(|word| !WORDS_A_QUESTION_IS_BUILT_WITH.contains(&word.as_str()))
+        .collect()
+}
+
+/// The question a cell was taught with that a question asks again inside itself, if there is
+/// exactly one.
+///
+/// # Why it exists
+///
+/// A cell taught a fact as one question and one statement says the fact to that question and
+/// to nothing else: asked the fact inside another sentence, by whatever wording, it gives a
+/// figure of the right kind that is not the one (1 of 48 against 45 of 48, report §23.100),
+/// and the tissue got 1 of 36 questions that need such a fact and a sum (§23.99). The node
+/// that serves the cell knows what it was taught with; this picks which of those questions
+/// to put to it, word for word.
+///
+/// A taught question is in a question when every word of it that matters is there, whole.
+/// Exactly one has to be: with none the cell holds nothing for the question, and with two
+/// the question asks for more than one fact, which nothing here hands on. Two taught
+/// questions made of the same words in another order are two, and neither is taken; the
+/// same question written twice is one.
+///
+/// It is a rule on words and has the limits of one. The same thing asked in other words is
+/// not found, and then nothing is handed on, which is where the tissue was before. And a
+/// question that uses every word of a taught one to ask something else ("what is the valve
+/// that X is set to", of a cell taught "what is valve X set to") **is taken for it**: no
+/// rule on words tells them apart, and what the holder then says goes on marked as what a
+/// cell reported, to a cell that reads the question itself.
+#[must_use]
+pub fn taught_question_for<'a>(question: &str, taught: &'a [String]) -> Option<&'a str> {
+    let asked: std::collections::BTreeSet<String> =
+        words_that_matter(question).into_iter().collect();
+    let mut found: Option<&'a str> = None;
+    for one in taught {
+        let its: std::collections::BTreeSet<String> = words_that_matter(one).into_iter().collect();
+        if its.is_empty() || !its.is_subset(&asked) {
+            continue;
+        }
+        match found {
+            // The same question written twice in the file is one question.
+            Some(already) if words_of(already) == words_of(one) => {}
+            Some(_) => return None,
+            None => found = Some(one.as_str()),
+        }
+    }
+    found
+}
+
+/// Whether what a holder answered to its taught question adds nothing to the question that
+/// was asked: the question says it already, in the same words and in the same order.
+///
+/// A question that states the fact itself ("The access code of depot X is 4839. Take it…")
+/// needs nothing from the cell that holds the fact, and is answered whole. It is so only
+/// when the words of the answer that matter stand in the question one after another, as the
+/// answer has them: a figure that is in the question in another place ("…and add 4839") is
+/// not the question stating the fact, and an answer that is the bare value, with no word of
+/// its own question, is tied to nothing and is always handed on. In doubt the fact is
+/// handed on: a fact given twice costs nothing, and one withheld loses the question (two
+/// outside readers, report §23.111). An answer that adds no word at all to its question
+/// says nothing, and is not handed on either.
+#[must_use]
+pub fn adds_nothing(question: &str, taught: &str, answer: &str) -> bool {
+    let said = words_that_matter(answer);
+    let known: std::collections::BTreeSet<String> = words_that_matter(taught).into_iter().collect();
+    if said.iter().all(|word| known.contains(word)) {
+        return true;
+    }
+    if !said.iter().any(|word| known.contains(word)) {
+        return false;
+    }
+    words_that_matter(question)
+        .windows(said.len())
+        .any(|run| run == said.as_slice())
+}
+
 /// What a cell is asked to tell the kind of a question: one word among the niches the
 /// tissue's specialists declare, or `general`.
 ///
@@ -2968,6 +3103,260 @@ mod tests {
         assert!(starts_the_wait(None, &[Some(0.9)]));
         assert!(starts_the_wait(Some(0.2), &[None, None]));
         assert!(starts_the_wait(Some(0.2), &[]));
+    }
+
+    #[test]
+    fn a_cell_asked_alone_is_waited_for_longer_only_when_its_record_is_clearly_the_best() {
+        // The cell reached over a network beside the local ones, as in the exam.
+        assert!(waited_for_as_the_better_cell(
+            Some(0.97),
+            &[Some(0.79), Some(0.19)]
+        ));
+        // A cell nothing is known of stands behind it: it may be as good, and nothing says
+        // the wait is worth three times as much.
+        assert!(!waited_for_as_the_better_cell(
+            Some(0.97),
+            &[None, Some(0.5)]
+        ));
+        // One of the cells behind it is as good, or nearly: there is no reason to wait.
+        assert!(!waited_for_as_the_better_cell(
+            Some(0.97),
+            &[Some(0.9), Some(0.19)]
+        ));
+        assert!(!waited_for_as_the_better_cell(Some(0.6), &[Some(0.5)]));
+        assert!(!waited_for_as_the_better_cell(Some(0.6), &[Some(0.9)]));
+        // Nothing known of it, or of anybody behind it, or nobody behind it: as before.
+        assert!(!waited_for_as_the_better_cell(None, &[Some(0.2)]));
+        assert!(!waited_for_as_the_better_cell(Some(0.97), &[None, None]));
+        assert!(!waited_for_as_the_better_cell(Some(0.97), &[]));
+    }
+
+    fn taught() -> Vec<String> {
+        [
+            "What is the access code of depot LopzarmunB?",
+            "What is the access code of depot LopzarmunA?",
+            "How many stops has route ZarlopsilB?",
+            "What is valve TovgarnokA set to?",
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    }
+
+    #[test]
+    fn the_taught_question_a_question_asks_again_is_found_word_for_word() {
+        let taught = taught();
+        assert_eq!(
+            taught_question_for(
+                "Take the access code of depot LopzarmunB, multiply it by 23 and add 435. \
+                 Calculate the result.",
+                &taught
+            ),
+            Some("What is the access code of depot LopzarmunB?")
+        );
+        // Asked in another order, and with other letters' case.
+        assert_eq!(
+            taught_question_for(
+                "Route zarlopsilb: double the number of its stops. How many is that?",
+                &taught
+            ),
+            Some("How many stops has route ZarlopsilB?")
+        );
+        // The taught question itself.
+        assert_eq!(
+            taught_question_for("What is valve TovgarnokA set to?", &taught),
+            Some("What is valve TovgarnokA set to?")
+        );
+    }
+
+    #[test]
+    fn a_question_that_only_looks_like_a_taught_one_is_handed_nothing() {
+        let taught = taught();
+        let none =
+            |question: &str| assert_eq!(taught_question_for(question, &taught), None, "{question}");
+        // Another thing of the same kind: one letter of the name differs, or the name is cut.
+        none("Take the access code of depot LopzarmunC, multiply it by 23.");
+        none("Take the access code of depot Lopzarmun, multiply it by 23.");
+        // The same name, and another fact about it.
+        none("How many doors has depot LopzarmunB? Multiply that by two.");
+        none("Take the pressure of valve TovgarnokA and add four.");
+        // The words of the niche and no name.
+        none("What is an access code of a depot for? Count its letters.");
+        // Two taught facts in one question: more than one, and nothing here hands two on.
+        none(
+            "Add the access code of depot LopzarmunB to the access code of depot LopzarmunA. \
+             Calculate the result.",
+        );
+        // In other words: not found, and the question goes whole as it did.
+        none("Depot LopzarmunB opens with a number. Multiply that number by 23.");
+        // Nothing taught, or nothing but words a question is built with.
+        assert_eq!(
+            taught_question_for("What is the access code of depot LopzarmunB?", &[]),
+            None
+        );
+        assert_eq!(
+            taught_question_for("What is it?", &["What is it?".to_owned()]),
+            None
+        );
+    }
+
+    #[test]
+    fn two_taught_questions_of_the_same_words_are_two_and_a_word_that_ties_matters() {
+        // The same words in another order are another question: neither is taken.
+        let two = vec![
+            "What is the owner of project Falcon?".to_owned(),
+            "What is the project of owner Falcon?".to_owned(),
+        ];
+        assert_eq!(
+            taught_question_for(
+                "What is the project of owner Falcon? Spell it backwards.",
+                &two
+            ),
+            None
+        );
+        // "set to" is not "set for".
+        let taught = vec!["What is valve TovgarnokA set to?".to_owned()];
+        assert_eq!(
+            taught_question_for(
+                "What is valve TovgarnokA set for? Answer in one word.",
+                &taught
+            ),
+            None
+        );
+        // What no rule on words tells apart, and is said where the rule is written.
+        assert_eq!(
+            taught_question_for("What is the valve that TovgarnokA is set to?", &taught),
+            Some("What is valve TovgarnokA set to?")
+        );
+    }
+
+    /// A case of the suite: who wrote it, the question, and what it is to be taken for.
+    type Case = (String, String, String);
+
+    /// The cases three outside models wrote for the rule without seeing it, each apart: 24
+    /// questions each over six taught questions, with what a careful reader would take them
+    /// for. Kept as they were written.
+    fn outside_suite() -> (Vec<(String, String)>, Vec<Case>) {
+        let suite: serde_json::Value = serde_json::from_str(include_str!(
+            "../tests/data/taught-questions-outside-suite.json"
+        ))
+        .expect("the suite is JSON");
+        let taught = suite["taught"]
+            .as_object()
+            .expect("taught")
+            .iter()
+            .map(|(name, question)| (name.clone(), question.as_str().expect("text").to_owned()))
+            .collect();
+        let cases = suite["cases"]
+            .as_array()
+            .expect("cases")
+            .iter()
+            .map(|case| {
+                let text = |key: &str| case[key].as_str().expect("text").to_owned();
+                (text("by"), text("question"), text("right"))
+            })
+            .collect();
+        (taught, cases)
+    }
+
+    #[test]
+    fn the_rule_on_the_cases_three_outside_models_wrote_against_it() {
+        let (taught, cases) = outside_suite();
+        let questions: Vec<String> = taught
+            .iter()
+            .map(|(_, question)| question.clone())
+            .collect();
+        let name_of = |question: &str| {
+            taught
+                .iter()
+                .find(|(_, of)| of == question)
+                .map_or("?", |(name, _)| name.as_str())
+        };
+        let mut wrong = Vec::new();
+        let mut found = 0;
+        let mut positives = 0;
+        for (by, question, right) in &cases {
+            let said = taught_question_for(question, &questions).map_or("NONE", name_of);
+            positives += usize::from(right != "NONE");
+            if said == right {
+                found += usize::from(right != "NONE");
+            } else if said != "NONE" {
+                wrong.push(format!("{by}: {question:?} taken for {said}, is {right}"));
+            }
+        }
+        // What passes was written before the cases were run through the rule: no false
+        // hand-on, and half of the 24 found. **It failed both**: 11 false, 10 found (report
+        // §23.111). The figures are held here as they came out, so that a change to the rule
+        // shows on cases its writer did not choose; they are not a floor to be proud of.
+        assert_eq!((cases.len(), positives), (72, 24));
+        assert_eq!(
+            (wrong.len(), found),
+            (11, 10),
+            "the rule changed on the cases written against it: {wrong:#?}"
+        );
+    }
+
+    #[test]
+    fn the_same_taught_question_written_twice_is_one() {
+        let twice = vec![
+            "What is the access code of depot LopzarmunB?".to_owned(),
+            "what is the access code of depot lopzarmunb".to_owned(),
+        ];
+        assert_eq!(
+            taught_question_for(
+                "Take the access code of depot LopzarmunB and add 1.",
+                &twice
+            ),
+            Some("What is the access code of depot LopzarmunB?")
+        );
+    }
+
+    #[test]
+    fn what_a_question_already_states_is_not_handed_to_it() {
+        let taught = "What is the access code of depot LopzarmunB?";
+        let answer = "The access code of depot LopzarmunB is 4839.";
+        // The control: the fact is written in the question.
+        assert!(adds_nothing(
+            "The access code of depot LopzarmunB is 4839. Take it, multiply it by 23 and add 435.",
+            taught,
+            answer
+        ));
+        // The task: it is not.
+        assert!(!adds_nothing(
+            "Take the access code of depot LopzarmunB, multiply it by 23 and add 435.",
+            taught,
+            answer
+        ));
+        // A figure that only starts or ends alike is another figure.
+        assert!(!adds_nothing(
+            "Take the access code of depot LopzarmunB, multiply it by 48390.",
+            taught,
+            answer
+        ));
+        // The figure is in the question, in another place: the question does not state
+        // the fact, and the fact is handed on.
+        assert!(!adds_nothing(
+            "Take the access code of depot LopzarmunB, multiply it by 23 and add 4839.",
+            taught,
+            answer
+        ));
+        // A bare value is tied to nothing: always handed on.
+        assert!(!adds_nothing(
+            "The access code of depot LopzarmunB is 4839. Take it and add 1.",
+            taught,
+            "4839"
+        ));
+        // A value that is a small word is a value.
+        assert!(!adds_nothing(
+            "Take what valve TovgarnokA is set to and say it twice.",
+            "What is valve TovgarnokA set to?",
+            "Valve TovgarnokA is set to on."
+        ));
+        // An answer that repeats its question says nothing.
+        assert!(adds_nothing(
+            "Take the access code of depot LopzarmunB and add 1.",
+            taught,
+            "The access code of depot LopzarmunB."
+        ));
     }
 
     /// The vision's point 10: a cell nobody has checked, added to a tissue that has a record

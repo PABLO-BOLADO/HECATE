@@ -96,6 +96,38 @@ fn require_release(command: &str, args: &[String]) -> CliResult {
     Ok(())
 }
 
+/// The questions of `--taught-questions`: a JSON list of strings, or of objects that carry
+/// the question under `question` or `prompt`. A file that cannot be read, is not such a
+/// list or holds an entry that is no question is refused: a cell started as if it had been
+/// told its taught questions, and holding none, would be asked what it holds and say
+/// nothing, silently.
+fn taught_questions(path: &str) -> Result<Vec<String>, String> {
+    let text = std::fs::read_to_string(path)
+        .map_err(|error| format!("--taught-questions {path}: {error}"))?;
+    let list: Vec<serde_json::Value> = serde_json::from_str(&text)
+        .map_err(|error| format!("--taught-questions {path}: not a JSON list ({error})"))?;
+    let questions: Vec<String> = list
+        .iter()
+        .filter_map(|entry| {
+            entry
+                .as_str()
+                .or_else(|| entry.get("question").and_then(serde_json::Value::as_str))
+                .or_else(|| entry.get("prompt").and_then(serde_json::Value::as_str))
+        })
+        .map(str::trim)
+        .filter(|question| !question.is_empty())
+        .map(str::to_owned)
+        .collect();
+    if questions.len() != list.len() || questions.is_empty() {
+        return Err(format!(
+            "--taught-questions {path}: {} of {} entries are a question",
+            questions.len(),
+            list.len()
+        ));
+    }
+    Ok(questions)
+}
+
 #[tokio::main]
 async fn main() -> ExitCode {
     let filter = EnvFilter::try_from_default_env()
@@ -444,6 +476,12 @@ OPTIONS OF `serve`:
                           (words; auto, the default, is the same)
   --niche-covers <words>  What the niche of this specialist covers, in words: a question that
                           uses two of them is of that niche, whoever classifies
+  --taught-questions <file>  The questions this cell was taught its facts with: a JSON list
+                          of strings, or of objects with `question`. Asked what it holds
+                          for a question, the cell is put the taught question that question
+                          asks again, word for word. They stay in this node.
+                          EXPERIMENTAL: the rule that finds the taught question failed
+                          the cases written against it (report 23.111)
   --tissue-patience-ms <ms>  The least the tissue waits for the cells that have not answered
                           once a cell has (10000). It waits up to three times what that cell
                           took and never less than this; the answer of a cell with a clearly
@@ -1407,6 +1445,9 @@ async fn serve(args: &[String]) -> CliResult {
             }
             ingress_config.role = cell_role.clone();
             ingress_config.niche_covers = value(args, "--niche-covers").map(str::to_owned);
+            if let Some(path) = value(args, "--taught-questions") {
+                ingress_config.taught_questions = taught_questions(path)?;
+            }
             ingress_config.adapter_dir = value(args, "--adapter-dir").map(PathBuf::from);
             if let Some(path) = value(args, "--tissue-calibration") {
                 let text = std::fs::read_to_string(path)

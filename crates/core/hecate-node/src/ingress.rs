@@ -1029,7 +1029,9 @@ pub const fn version_que_exige(con_imagenes: bool, wants: bool) -> u32 {
 /// Every field of [`PromptRequest`]. A key of a request that is not here is an unknown field.
 ///
 /// A unit test serializes a full request and fails if a field of the struct is missing here.
-pub const CAMPOS_DE_LA_PETICION: [&str; 16] = [
+pub const CAMPOS_DE_LA_PETICION: [&str; 17] = [
+    // The question a holder is asked what it holds for (`PromptRequest::held_for`).
+    "held_for",
     // The cell that asks reads the answer piece by piece (`chat_door::completions_stream`).
     "stream",
     "confidence",
@@ -1160,6 +1162,20 @@ pub struct PromptRequest {
     /// the tissue for it and say so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wants: Option<String>,
+    /// The question this cell is asked what it holds for: said by a tissue that hands what
+    /// one cell holds to the cell that does the rest. Absent, the request is byte for byte
+    /// what it was.
+    ///
+    /// A node started with the questions its cell was taught with (`--taught-questions`)
+    /// does not answer `prompt`: it looks for the one taught question this question asks
+    /// again ([`mesh_router::tissue::taught_question_for`]), asks its cell that question
+    /// word for word, and says which it was in `held_question` beside the answer; when
+    /// there is none it answers at once, with no text and `held_question` null, and no
+    /// generation is spent. A node without taught questions, or of an older version (which
+    /// names the field among those it did not understand), answers `prompt` as it always
+    /// did and says no `held_question`: the tissue that asked hands nothing on from it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub held_for: Option<String>,
     /// The conversation this request belongs to, as the caller names it (the `user` of the chat
     /// door). Absent, the request is byte for byte what it was. With it, a family of several
     /// equal cells answers a conversation with the same cell
@@ -1399,6 +1415,8 @@ pub struct IngressState {
     /// What each niche covers, in the words of the cell that declared it: this cell's own
     /// ([`IngressConfig::niche_covers`]) and what its peers publish. Keyed by niche.
     niche_covers: RwLock<BTreeMap<String, String>>,
+    /// See [`IngressConfig::taught_questions`].
+    taught_questions: Vec<String>,
     /// See [`IngressConfig::adapter_dir`].
     adapter_dir: Option<std::path::PathBuf>,
     /// See [`IngressConfig::tissue_calibration`].
@@ -1784,6 +1802,10 @@ pub struct IngressConfig {
     /// cannot know a niche somebody made up; the cell that is asked what kind a question is
     /// reads this. Published in `/health` and learnt by the peers.
     pub niche_covers: Option<String>,
+    /// The questions this cell was taught its facts with (`--taught-questions`), as they
+    /// were asked. They stay in this node: nothing publishes them and no peer learns them
+    /// (the vision's point 13). See [`PromptRequest::held_for`].
+    pub taught_questions: Vec<String>,
     /// Where this cell keeps what it learns (`--adapter-dir`): the adapter of its last round is
     /// in `published/` and is what [`ADAPTER_PATH`] hands to a peer. The data it learnt from is
     /// not there and is never served.
@@ -2023,6 +2045,7 @@ impl IngressConfig {
             tissue_slots: None,
             tissue_classify_by_cell: None,
             niche_covers: None,
+            taught_questions: Vec::new(),
             adapter_dir: None,
             tissue_calibration: None,
             tissue_ledger: None,
@@ -2113,6 +2136,7 @@ impl IngressState {
             host_in_use_ms: std::sync::atomic::AtomicU64::new(u64::MAX),
             host_others_cpu: std::sync::atomic::AtomicU64::new(0),
             tissue_classify_by_cell: config.tissue_classify_by_cell,
+            taught_questions: config.taught_questions.clone(),
             adapter_dir: config.adapter_dir.clone(),
             tissue_calibration: config.tissue_calibration.clone(),
             niche_covers: RwLock::new(
@@ -2836,7 +2860,44 @@ impl IngressState {
     }
 
     /// [`Self::complete`] inside the scope that remembers the scores of the request.
-    async fn complete_con_notas(&self, request: PromptRequest) -> (u16, serde_json::Value) {
+    async fn complete_con_notas(&self, mut request: PromptRequest) -> (u16, serde_json::Value) {
+        // Asked what it holds for a question: this node knows what its cell was taught with,
+        // and puts to it the taught question the question asks again, word for word
+        // ([`PromptRequest::held_for`]). With no taught question in it, nothing is held, and
+        // no generation is spent finding that out.
+        let held_question = match request.held_for.take() {
+            Some(question) if !self.taught_questions.is_empty() => {
+                let Some(taught) =
+                    mesh_router::tissue::taught_question_for(&question, &self.taught_questions)
+                else {
+                    return (
+                        200,
+                        serde_json::json!({
+                            "text": "",
+                            "held_question": null,
+                            "served_by": self.node_id,
+                            "model_id": self.model,
+                            "tokens": 0,
+                        }),
+                    );
+                };
+                request.prompt = taught.to_owned();
+                Some(taught.to_owned())
+            }
+            _ => None,
+        };
+        let (status, mut value) = Box::pin(self.complete_con_notas_as_asked(request)).await;
+        if let (Some(taught), Some(reply)) = (held_question, value.as_object_mut()) {
+            reply.insert("held_question".to_owned(), serde_json::json!(taught));
+        }
+        (status, value)
+    }
+
+    /// [`Self::complete_con_notas`], with the prompt as it is to be put to the cell.
+    async fn complete_con_notas_as_asked(
+        &self,
+        request: PromptRequest,
+    ) -> (u16, serde_json::Value) {
         let prompt = request.prompt.clone();
         let es_revision = request.es_revision;
         // What identifies this request when a tie between reviewers has to be broken: the id the

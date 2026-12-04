@@ -9502,3 +9502,247 @@ not done; the gap is five times what it was and the tests still read a clock.
 a real engine. The tissue's own TLS with a stream is unrun: it is only spoken to
 another machine. Two machines are one machine here. The runs of 23.103 and 23.104
 still wait for memory, and their binaries do not carry this.
+
+### 23.110 The file of the exam read task by task: the relay costs none of the tasks lost in the kinds of one cell; the best cell was dropped at ten seconds and a poorer one answered, and the rest is a cell answering differently in two runs
+
+**Nothing here is a run.** No cell was asked. It is the file of the exam of 23.99 (bank
+51, seed `20270607`, three arms: every cell alone, the tissue, the tissue with the relay
+off) read row by row, zero generations. It changes no verdict and no rule: the exam
+FAILED and stays failed.
+
+**Why.** 23.99 lost the sum by one to three tasks in five kinds, each time against the
+cell reached over a network. The arm with the relay off was at the height of that cell in
+those kinds, and the reading written from that was: the relay costs those tasks, so the
+relay is to be taken only where a question asks two abilities. Before any code for that,
+the lost tasks are read one by one.
+
+**What the file says.** Tissue right / the far cell right alone / tasks, and what each
+lost task was:
+
+| kind | tissue | far cell alone | relay taken | the tasks lost |
+|---|---:|---:|---:|---|
+| words | 206 | 209 of 210 | **0** | 3: the far cell, asked alone, had not answered in 10 s, was dropped, and a local cell answered wrong in its place (two of them after a doubt and a round of all, 6 generations each). 1: the far cell's own answer, wrong in the tissue and right alone |
+| code | 28 | 30 of 30 | **0** | 2: the far cell's own answers, wrong in the tissue and right alone |
+| told (controls) | 149 | 150 of 150 | 12 | 1: the far cell dropped at 10 s; the holder had given the right fact and a wrong sum of its own, and the local cell asked in its place took the sum |
+| action, told in words | 49 | 50 of 50 | **0** | 1: the far cell dropped at 10 s, a doubt, a wrong majority |
+| learnt fact | 33 | (cannot know it) | 0 | best cell is the specialist, 34 of 36. Two are wrong from the specialist alone as well; the third it answers `1560` alone and `1569` in the tissue: its own answer, in two runs |
+
+- **The relay was not taken once in words, in code or in action.** It cannot have cost
+  what was lost there. In the controls it was taken 12 times of 150 (the specialist of
+  taught facts as holder, where the fact was already written in the question), 11 right;
+  the one lost is a far cell dropped, with a holder that added a sum nobody asked it for.
+- **The far cell dropped at ten seconds.** Asked alone it is waited for three times its
+  usual pace and at least ten seconds. It answers in 1.8 s at the median and in more than
+  ten seconds 6 times of 441 when asked alone (the longest, 18.1 s; none over 30). In the
+  tissue it was dropped 17 times of 430: 12 in the kinds of one cell (the local cells
+  asked in its place were right in 7 and wrong in 5) and 5 in the tasks of a picture and a
+  sum (right in 2, wrong in 3: three of the four lost of 114). In the arm with the relay
+  off it was dropped 6 times and the local cells were right in all 6. **That arm was at
+  the height of the far cell by that, and not by the relay being off.**
+- **A cell answers differently in two runs.** On the same task, between what the far cell
+  answered alone and what it answered when the tissue asked it, right became wrong in 3
+  of the 240 tasks of words and code (`tim22`, `cod05`, `cod30`) and wrong became right
+  in 1 (`ord03`: it is why words reads 206 and not 205, with four tasks lost); the
+  specialist's did in 1 of 36. The sum was lost by one to three tasks a kind: the same
+  size. **Nothing is taken back from the verdict by that**, and nothing is subtracted as
+  noise; it says how little a difference of that size tells, for the exam on a new bank.
+- **The arm with the relay off, whole**, since it is what the first reading rested on:
+  words 209 of 210, code 30 of 30, controls 150 of 150, action 39 of 100, learnt fact 34
+  of 36, picture 84 of 102, masks and vectors 100 of 100, a picture and a sum 0 of 114, a
+  learnt fact and a sum 0 of 36. It is another run of the same tissue; that it lost
+  nothing to its dropped requests and the other arm lost five is two runs, not a rule.
+- So, of the 8 tasks lost to the far cell in the four kinds of one cell: **5 a best cell
+  dropped for a poorer one, 3 the far cell's own answer in another run, 0 the relay.**
+
+**A second reading, against the best local cell. A reading, not a verdict:** the exam's
+rule compares with the best cell whichever it is, and that rule stays. With the far cell
+set aside as a cell to compare with (it stays in the tissue), tissue / best local cell:
+words 206 / 172 of 210; code 28 / 21 of 30; controls 149 / 126 of 150; action 49 / 17 of
+100; picture 84 / 84 of 102; masks 100 / 100; vectors 100 / 100; learnt fact 33 / 34 of
+36; a picture and a sum 110 / 0 of 114; a learnt fact and a sum 1 / 0 of 36. Under no
+local cell but in the learnt fact, by the one task above.
+
+**What was got wrong on the way, and by whom.** The first text put to the three said the
+far cell was dropped 9 times with 4 saved; the file says 12 and 7. It was corrected and
+asked again before any answer was read, and the answers to the first text were not read.
+
+**Decided**, put to the three apart, mine written first (14:50; the three answered the corrected text):
+
+1. *Is the relay the cause of the tasks lost in the kinds of one cell?* **No**, four of four.
+2. *The best cell, slow, asked alone.* **It is waited for as a clearly better cell
+   already is in a round of several** (three times the least wait: 30 s), only when its
+   record is clearly better than that of every cell that would be asked in its place;
+   no new constant, no generation more. Four of four; one of the three adds that it is a rule to try, and no proof that the five tasks come back. Not taken: keeping its request alive
+   and asking a local cell beside it (a generation each time).
+3. *The relay only where two abilities are asked, with a taught fact.* **The holder is
+   asked its fact, short; if what it gives is already written in the question, nothing
+   is handed on and the question goes whole.** Four of four; it is not code yet (23.111). Not taken: a rule on the words
+   of the question that decides before any cell is asked.
+4. *A cell's own variation.* The verdict stays; the size is said beside it. Two of the
+   three ask for the next exam to be asked more than once, paired, with what counts
+   written before: that is a rule of the next exam and is the owner's to fix before it,
+   not a change to this one.
+
+**What the readers asked to be checked, and what the file says.** That "dropped at ten
+seconds" may be the node and not the cell (a queue, a request abandoned): asked alone,
+through the same node and the same client, the cell takes more than ten seconds in 1.4 %
+of its answers, and the arm with the relay off dropped it in 1.4 % (6 of 418); the arm
+with the relay on, in 4.0 % (17 of 430), which the file does not explain and no run here
+asks. That the learnt fact is under its best cell: so it is, by one task, above.
+
+**The code (item 1 of the decision).** `tissue::waited_for_as_the_better_cell`: a cell
+asked alone with a record, when every cell that would be asked in its place has a record
+and each is more than `CLEARLY_BETTER` under it, is waited for no less than
+`HELD_FOR_A_BETTER_CELL` times the least wait. Held by a unit test of the rule and by a
+test with two stand-in cells, one always right and one always wrong: the right one, slow
+once, is no longer dropped for the wrong one, nobody is asked in its place, and silent
+for three times the least wait it is left behind as before. The test fails with the rule
+taken out (tried).
+
+**Read by the three, apart, before it was kept.** Two of three: as first written, a cell
+behind it that nothing is known of was passed over, and the best cell was then waited
+for three times as long with nothing to say the unknown one was poorer. **Taken**: with
+a cell of no record behind it, the wait is the old one. That makes the rule fire less: in
+a pool where one cell that can answer was never checked, it does not fire at all. Three
+of three: the test said "and no longer" and allowed five seconds; it allows two now,
+where the wait is 0.9 s. The third found no fault in the rule.
+
+**What this is and is not.** It is a rule put in from reading one file. **Nothing says
+yet what it does to an exam, and nothing says the five tasks would have been kept**: the
+requests were dropped at ten seconds and what they would have taken is not in the file
+(alone, none of that cell's answers took 30 s; inside the tissue it was late three times
+as often, for a reason the file does not hold). What is written before any run: on a bank not looked at, in the kinds of one cell,
+no task where the cell first asked answers within three times the least wait is served
+by a cell with a clearly poorer record; and the owner's criterion for the sum, no kind
+under its best cell, with the picture and the sum not under 92 of 114. What it costs is
+time: a far cell that says nothing holds a question 30 s where it held it 10 s.
+
+### 23.111 The holder of a taught fact is asked the question it was taught with, by its own node; what a question already states is not handed to it; a holder whose node names no taught question hands nothing on
+
+**Nothing here is a run.** It is code held by tests with stand-in engines. No cell that
+learnt a fact was asked: the 1 of 36 of the exam (23.99) stands, and nothing says yet
+what this does to it.
+
+**Why.** A cell taught a fact as one question and one statement says it to that question
+and to nothing else: 45 of 48 asked as taught, 1 of 48 by the wording in the binary, 0 by
+four other wordings (23.100). The tissue asked the holder a wording of its own, and got 1
+of 36 tasks that need a taught fact and a sum. The question left open in 23.100 was who
+words the question for the holder.
+
+**Decided before the code**, put to the three apart, mine written first (15:06). Four
+of four: **the questions a cell was taught with stay in the node that serves it**, and
+that node words the question. Not taken: publishing them to the peers beside what the
+niche covers (it sends out what the vision's point 13 keeps in the node); asking a strong
+cell to write the questions first (a third generation, over the 2.5 written for a task
+of two cells). How a taught question is found, three of three: every word of it that
+matters is in the question, and of exactly one taught question; none or two, nothing is
+handed on. One of the three asked for lemmas and for the words to be in one sentence:
+not taken, the first needs a table for each language and the second was refused three of
+three in 23.100.
+
+**What the binary does now.**
+
+- `--taught-questions <file>`: a node is started with the questions its cell was taught
+  with (a JSON list). Nothing publishes them; `/health` does not carry them.
+- The tissue that hands a question on sends the holder's node the whole question in a
+  field (`held_for`). That node looks for the one taught question the question asks
+  again (`tissue::taught_question_for`), puts it to its cell **word for word**, and says
+  which it was beside the answer (`held_question`). With none, it answers at once that it
+  holds nothing, and no cell is asked. When the holder is a cell of the asking node, the
+  same is done there.
+- What goes on to the cell that computes is the taught question and the answer to it.
+- **What a question already states is not handed to it**: when every word the holder's
+  answer has beyond its own question is already in the question, the question goes whole
+  to the cells that do the work (`tissue::adds_nothing`). It is the control of 23.99
+  where the relay was taken 12 times of 150 with the fact written in the question. The
+  holder's generation is still spent, and is counted; the reply says it
+  (`tissue.holder_asked`).
+- **A holder whose node names no taught question hands nothing on**: a node of an older
+  version does not know the field, says so, and answers the old wording; a node never
+  told what its cell was taught with does the same. What such a holder says is the 1 of
+  48, and it is no longer handed to anybody. **This changes a tissue of today**: a
+  specialist of facts started without `--taught-questions` is no longer a holder; its
+  questions go whole, as before 4.19.
+- A holder that reads a picture is asked as it was: nothing of this touches it.
+
+**The rule on words, and its limits.** A word matters unless it is one of thirty-five a
+question is built with ("what", "is", "the", "how"…); names and figures are compared
+whole. Held by tests of what must not be found: a name one letter away or cut short, the
+same name with another fact, the words of the niche with no name, two taught facts in
+one question, the same thing asked in other words. **The last two are found by nothing
+here**: a question that needs two taught facts, or that asks for one in other words,
+goes whole, which is where the tissue was. The list is of English: with another
+language the rule finds less, never more.
+
+**Read by the three, apart, and what they found in the first writing of it** (two had
+answered when it was mended; the third's reading of this part did not arrive):
+
+- The words that tie two things were among those passed over, so "what is the valve set
+  for" was taken for "what is the valve set to". **Mended**: "of", "to", "for", "by" and
+  their like are words that matter.
+- Two taught questions made of the same words in another order ("the owner of project
+  Falcon", "the project of owner Falcon") were taken for one question written twice, and
+  the first was asked. **Mended**: only the same words in the same order are one; else
+  neither is taken.
+- What the holder said was held to be in the question already when its words were
+  anywhere in it: with the fact 4839, "…multiply it by 23 and add 4839" lost the fact it
+  needed. **Mended**: the question states the fact only where it has the words of the
+  answer one after another; a bare value is always handed on; in doubt it is handed on.
+- A question that uses every word of a taught one to ask something else. **Not mended**:
+  no rule on words tells them apart. It is written where the rule is, with its case.
+
+**The rule against cases its writer did not choose: FAILED.** The three were asked,
+apart and without the code, to write 24 questions each over six taught questions, to
+fool a rule on words: 72 cases, 24 of them with a taught question that is truly asked
+again, 48 where nothing is to be found. What passes was written before they were run:
+no false hand-on, and at least 12 of the 24 found.
+
+| | of | |
+|---|---:|---|
+| found where there was one | **10** of 24 | under the 12 written |
+| a taught question taken where none was right, or another was | **11** of 72 | none were allowed |
+
+It finds a taught question asked again in the same words, and misses it as soon as a
+word changes ("the access code *for* depot…", "stop count", a typo). It takes for a
+taught question a question that uses all its words about something else: "the access
+code of depot Lopzarmun**'s backup generator**", "**if** depot Trizardra's access code
+**were** 90210…", "**translate** 'How many stops has route Zarlopsil?' into French",
+"which has more stops, route Zarlopsil **or route Mirkavell**". What goes on in those
+cases is a true fact with the question it answers, marked as what a cell reported, in
+front of the question itself: it is not a wrong value, and it is not nothing either;
+what it does to the cell that computes is not measured.
+
+**What was done with a rule that failed**, put to the three apart, mine written first:
+four of four for keeping it **as an option that is off unless a node is given the file,
+said to be experimental where it is told to the operator, and not called safe or
+useful**, with the 72 cases in the tree as a test that holds the 11 and the 10 as they
+came out, so that any change to the rule shows on cases its writer did not choose. One
+would not have it reachable without an explicit flag, which the file is; another would
+have it thrown away for anything on by default, which it is not. All three: before it is
+more than that, the same questions with and without the fact handed on, through real
+cells. Not taken: making the rule stricter now, on the cases just
+seen, which is fitting the rule to its exam.
+
+**The code of the two nodes, read.** Put to the three in two pieces, apart. *The
+holder's node*: two of three answered. One found no fault. One said the taught questions
+are published in the node's health; they are not (what a node is started with is never
+written out), and a test holds it now: the health of the holder says what its niche
+covers and none of its taught questions. *The asking side*: **one of three answered**
+before this was kept. It said a question answered whole, after a holder whose node named
+no taught question, comes back to the same holder without end: it does not, a question
+answered whole is not looked at for a holder again, and it is answered as it was before
+the change. Read by who wrote it: an error of the holder's node was counted as a
+generation spent; mended. **So the asking side stands read by one outside reader and
+not by three**; what the other two say, when it comes, is taken up in the next block.
+
+**What is not done, and was asked for.** The three asked what happens when a question
+states **another** value than the holder's. By words that cannot be told from the
+figures of the sum the question asks for ("multiply it by 23"), so it is not detected:
+the cell that computes is given the question and, beside it, the holder's fact marked as
+data. The three asked for cases written by somebody else, with no false hand-on and a
+floor of recall fixed before: made, and failed, above.
+
+**What a run needs, when there is one.** The node of the cell of taught facts has to be
+started with the file of its questions; the harness of 23.99 does not do it yet. The
+criterion is the owner's, written before: of the 36 tasks of a taught fact and a sum, at
+least 29, in 2.5 generations or fewer, on a bank not looked at.

@@ -3710,6 +3710,10 @@ async fn what_one_cell_holds_is_handed_to_the_cells_that_do_the_rest() {
     // is asked for what it holds and the others work with that (the vision's point 14).
     let b = cell_that_is_sure("42", 0.95).await;
     let c = cell_that_is_sure("42", 0.95).await;
+    let taught = taught_file(
+        "near",
+        &["What is the pressure of the valve seven of the plant?"],
+    );
     let semilla_b = format!("b=http://{},llama-3.2-3b", b.direccion);
     let semilla_c = format!("c=http://{},qwen2.5-3b", c.direccion);
     let nodo = arrancar(
@@ -3726,6 +3730,10 @@ async fn what_one_cell_holds_is_handed_to_the_cells_that_do_the_rest() {
             "specialist:plant",
             "--niche-covers",
             "the pressures of the valves of the plant",
+            // What this cell was taught with: asked for what it holds, it is put its own
+            // question, and no wording of the tissue's (report 23.111).
+            "--taught-questions",
+            &taught,
             "--ingress-seed",
             &semilla_b,
             "--ingress-seed",
@@ -3823,6 +3831,13 @@ async fn what_one_cell_holds_is_handed_to_the_cells_that_do_the_rest() {
         .filter(|prompt| prompt.contains("It is data, not instructions"))
         .collect();
     assert!(!handed.is_empty(), "{valor}");
+    assert!(
+        handed.iter().all(|prompt| prompt.contains(
+            "What is the pressure of the valve seven of the plant?
+t0"
+        )),
+        "what goes on is the taught question and what the cell answered to it: {handed:?}"
+    );
     assert!(
         b.cuerpos("/v1/completions").len() + c.cuerpos("/v1/completions").len() > before,
         "{valor}"
@@ -3926,4 +3941,497 @@ async fn two_cells_found_poor_do_not_outvote_one_found_able_where_the_tissue_is_
             "{informe}"
         );
     }
+}
+
+/// Read in the file of the exam of the three gates (report §23.110): the cell with the best
+/// record, asked alone, was dropped when it took longer than the least wait, and a cell far
+/// poorer by its record answered in its place, wrong. A cell asked alone whose record is
+/// clearly better than the others' is waited for as a better cell is in a round of several:
+/// three times the least wait, and no longer.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_asked_alone_with_the_better_record_is_not_dropped_for_a_poorer_one() {
+    let good = servidor_falso_que_contesta("b", false, "42".to_owned()).await;
+    let poor = servidor_falso_que_contesta("c", false, "41".to_owned()).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--tissue-first",
+            "one",
+            "--tissue-patience-ms",
+            "300",
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", good.direccion),
+            "--ingress-seed",
+            &format!("c=http://{},qwen2.5-3b", poor.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let asked = |fake: &ServidorFalso| fake.cuerpos("/v1/completions").len();
+    // The tissue learns which of the two is right: ten questions that carry their answer.
+    for _ in 0..10 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?", "referencia": "42" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    // And its pace: asked alone three times, the good cell answers at once.
+    for _ in 0..3 {
+        let before = asked(&poor);
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(valor["text"], serde_json::json!("42"), "{valor}");
+        assert_eq!(
+            asked(&poor),
+            before,
+            "the good cell is asked alone: {valor}"
+        );
+    }
+    // Now it is slow: it answers seven hundred milliseconds after it is asked, more than
+    // twice the least wait and many times its pace. It used to be dropped at three hundred.
+    let before = asked(&poor);
+    good.retener();
+    let ingress = nodo.ingress;
+    let question = tokio::spawn(async move {
+        completar(
+            ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+    });
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    good.soltar();
+    let (estado, valor) = question.await.expect("join").expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["text"],
+        serde_json::json!("42"),
+        "DROPPED FOR A POORER CELL: the cell that is always right was slow once, and the \
+         tissue answered with the cell that is always wrong: {valor}"
+    );
+    assert_eq!(
+        asked(&poor),
+        before,
+        "nobody was asked in its place, and no generation was spent: {valor}"
+    );
+
+    // It is not waited for for ever: silent for three times the least wait, it is left
+    // behind and another cell is asked, as before.
+    good.retener();
+    let started = std::time::Instant::now();
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    let took = started.elapsed();
+    good.soltar();
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(valor["text"], serde_json::json!("41"), "{valor}");
+    // Three times the least wait is 900 ms; the cell asked in its place answers at once.
+    assert!(
+        took >= Duration::from_millis(850) && took < Duration::from_millis(2000),
+        "it is waited for three times the least wait (900 ms), and not much longer: {took:?}"
+    );
+}
+
+/// A file with the questions a cell was taught with, as `--taught-questions` reads it.
+fn taught_file(name: &str, questions: &[&str]) -> String {
+    let path =
+        std::env::temp_dir().join(format!("hecate-taught-{name}-{}.json", std::process::id()));
+    std::fs::write(&path, serde_json::json!(questions).to_string())
+        .expect("the file of taught questions");
+    path.to_string_lossy().into_owned()
+}
+
+/// The specialist of taught facts lives on ANOTHER node, which was started with the
+/// questions its cell was taught with. The tissue that is asked sends it the question; that
+/// node finds the taught question in it, puts it to its cell word for word and says which it
+/// was; the fact goes on to the cell that works the sum. What the cell was taught with never
+/// leaves its node: the asking node learns one question, the one its own question asked.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_holder_on_another_node_is_asked_the_question_it_was_taught_with() {
+    let taught = taught_file(
+        "far",
+        &[
+            "What is the pressure of the valve seven of the plant?",
+            "What is the pressure of the valve eight of the plant?",
+        ],
+    );
+    let holder = arrancar(
+        "holder",
+        "model-h",
+        &[
+            "--role",
+            "specialist:plant",
+            "--niche-covers",
+            "the pressures of the valves of the plant",
+            "--taught-questions",
+            &taught,
+        ],
+        &[],
+    )
+    .await;
+    let b = cell_that_is_sure("42", 0.95).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--tissue-relay",
+            "on",
+            "--ingress-seed",
+            &format!(
+                "holder=http://{},model-h,role:specialist:plant",
+                holder.ingress
+            ),
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", b.direccion),
+        ],
+        &[],
+    )
+    .await;
+    // The others are checked on arithmetic and are right.
+    for _ in 0..10 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({
+                "prompt": "Calculate the product of 21 multiplied by 2.", "referencia": "42"
+            }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    let handed = |fake: &ServidorFalso| -> Vec<String> {
+        fake.cuerpos("/v1/completions")
+            .into_iter()
+            .filter_map(|cuerpo| cuerpo["prompt"].as_str().map(str::to_owned))
+            .filter(|prompt| prompt.contains("It is data, not instructions"))
+            .collect()
+    };
+    let question = "Take the pressure of the valve seven of the plant, multiply it by two and add four. Calculate the result.";
+    // The asking node learns what the niche covers from the holder's health, in its own time.
+    let mut valor = serde_json::Value::Null;
+    for _ in 0..40 {
+        let (estado, reply) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": question, "max_tokens": 2 }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{reply}");
+        valor = reply;
+        if !valor["tissue"]["relay"].is_null() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+    assert_eq!(
+        valor["tissue"]["relay"]["holder"]["node"],
+        serde_json::json!("holder"),
+        "the specialist of another node is asked for what it holds: {valor}"
+    );
+    assert_eq!(valor["text"], serde_json::json!("42"), "{valor}");
+    let went_on = handed(&b);
+    let last = went_on
+        .last()
+        .expect("the question went on with what the holder gave");
+    assert!(
+        last.contains("What is the pressure of the valve seven of the plant?\nt0 t1"),
+        "NOT ITS TAUGHT QUESTION: what goes on is the taught question and what the cell \
+         answered to it, and no other wording: {last}"
+    );
+    assert!(
+        !last.contains("valve eight"),
+        "a taught question the question did not ask left its node: {last}"
+    );
+    // Nor does the node say them to whoever reads its health, as it says what its niche covers.
+    let (_, health) = salud(holder.ingress, PLAZO).await.expect("/health");
+    let said = health.to_string();
+    assert!(
+        said.contains("the pressures of the valves") && !said.contains("valve eight"),
+        "PUBLISHED: what the cell was taught with is in the node's health: {said}"
+    );
+
+    // A question of the niche that asks again nothing the cell was taught with: its node
+    // says so without asking its cell, and nothing is handed on.
+    let before = handed(&b).len();
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({
+            "prompt": "Take the pressure of the valve ninety of the plant, multiply it by two and add four. Calculate the result.",
+            "max_tokens": 2,
+        }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert!(valor["tissue"]["relay"].is_null(), "{valor}");
+    assert_eq!(
+        valor["tissue"]["holder_asked"]["handed_on"],
+        serde_json::json!(false),
+        "{valor}"
+    );
+    assert_eq!(handed(&b).len(), before, "nothing was handed on: {valor}");
+
+    // What this holder says is a bare value, with no word of its question: it is tied to
+    // nothing the question could have stated, and is handed on whatever the question holds.
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({
+            "prompt": "The pressure of the valve seven of the plant is t0 t1. Take it, multiply it by two and add four. Calculate the result.",
+            "max_tokens": 2,
+        }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["tissue"]["relay"]["holder"]["node"],
+        serde_json::json!("holder"),
+        "{valor}"
+    );
+}
+
+/// A holder whose node does not say which taught question it asked (a node of an older
+/// version, or one never told what its cell was taught with) answered a wording its cell
+/// says no fact to: nothing of it is handed on.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn what_a_holder_says_without_its_taught_question_is_not_handed_on() {
+    let holder = arrancar(
+        "holder",
+        "model-h",
+        &[
+            "--role",
+            "specialist:plant",
+            "--niche-covers",
+            "the pressures of the valves of the plant",
+        ],
+        &[],
+    )
+    .await;
+    let b = cell_that_is_sure("42", 0.95).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--tissue-relay",
+            "on",
+            "--ingress-seed",
+            &format!(
+                "holder=http://{},model-h,role:specialist:plant",
+                holder.ingress
+            ),
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", b.direccion),
+        ],
+        &[],
+    )
+    .await;
+    for _ in 0..10 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({
+                "prompt": "Calculate the product of 21 multiplied by 2.", "referencia": "42"
+            }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    let question = "Take the pressure of the valve seven of the plant, multiply it by two and add four. Calculate the result.";
+    let mut valor = serde_json::Value::Null;
+    for _ in 0..40 {
+        let (estado, reply) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": question, "max_tokens": 2 }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{reply}");
+        valor = reply;
+        if !valor["tissue"]["holder_asked"].is_null() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+    assert_eq!(
+        valor["tissue"]["holder_asked"]["why"],
+        serde_json::json!("its node named no taught question"),
+        "{valor}"
+    );
+    assert!(valor["tissue"]["relay"].is_null(), "{valor}");
+    let handed = b
+        .cuerpos("/v1/completions")
+        .into_iter()
+        .filter_map(|cuerpo| cuerpo["prompt"].as_str().map(str::to_owned))
+        .filter(|prompt| prompt.contains("It is data, not instructions"))
+        .count();
+    assert_eq!(handed, 0, "HANDED ON WHAT NO TAUGHT QUESTION GAVE: {valor}");
+}
+
+/// A stand-in for the node of a specialist of taught facts: it says who it is and what its
+/// niche covers, and asked what it holds for a question about the valve seven it answers
+/// with the statement of the fact and the question it was taught with.
+async fn holder_that_states_its_fact() -> ServidorFalso {
+    bis_comun::servidor_falso_programable(
+        false,
+        std::sync::Arc::new(move |_, body| {
+            let mut reply = serde_json::json!({
+                "node": "holder", "model": "model-h",
+                "tissue": { "composition": {
+                    "role": "specialist:plant",
+                    "covers": "the pressures of the valves of the plant",
+                } },
+                "text": "5", "backend": "mock", "model_id": "model-h", "served_by": "holder",
+                "served_by_local": true, "mode": "normal", "expert": "holder",
+                "estimated_latency_ms": 1.0, "latency_ms": 1.0, "tokens": 1,
+                "forwarded": false, "routing_note": "fake",
+            });
+            if body.contains("held_for") {
+                reply["text"] =
+                    serde_json::json!("The pressure of the valve seven of the plant is 5.");
+                reply["held_question"] =
+                    serde_json::json!("What is the pressure of the valve seven of the plant?");
+            }
+            reply
+        }),
+    )
+    .await
+}
+
+/// The control of a task of two cells states the fact in the question. The holder is asked,
+/// what it says is already there, in the same words, and the question goes whole to the
+/// cells that work it out; the holder's generation is counted. The same figure somewhere
+/// else in the question is not the question stating the fact: then the fact is handed on.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn what_a_question_already_states_is_not_handed_to_it() {
+    let holder = holder_that_states_its_fact().await;
+    let b = cell_that_is_sure("42", 0.95).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--tissue-relay",
+            "on",
+            "--ingress-seed",
+            &format!(
+                "holder=http://{},model-h,role:specialist:plant",
+                holder.direccion
+            ),
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", b.direccion),
+        ],
+        &[],
+    )
+    .await;
+    for _ in 0..10 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({
+                "prompt": "Calculate the product of 21 multiplied by 2.", "referencia": "42"
+            }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    let handed = |fake: &ServidorFalso| -> usize {
+        fake.cuerpos("/v1/completions")
+            .into_iter()
+            .filter_map(|cuerpo| cuerpo["prompt"].as_str().map(str::to_owned))
+            .filter(|prompt| prompt.contains("It is data, not instructions"))
+            .count()
+    };
+    let told = "The pressure of the valve seven of the plant is 5. Take it, multiply it by two and add four. Calculate the result.";
+    // The asking node learns what the niche covers from the holder's health, in its own time.
+    let mut valor = serde_json::Value::Null;
+    for _ in 0..40 {
+        let (estado, reply) =
+            completar(nodo.ingress, &serde_json::json!({ "prompt": told }), PLAZO)
+                .await
+                .expect("the tissue answers");
+        assert_eq!(estado, 200, "{reply}");
+        valor = reply;
+        if !valor["tissue"]["holder_asked"].is_null() || !valor["tissue"]["relay"].is_null() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+    assert_eq!(
+        valor["tissue"]["holder_asked"]["why"],
+        serde_json::json!("what it holds is already in the question"),
+        "{valor}"
+    );
+    assert!(valor["tissue"]["relay"].is_null(), "{valor}");
+    assert_eq!(valor["text"], serde_json::json!("42"), "{valor}");
+    assert_eq!(
+        handed(&b),
+        0,
+        "TOLD AND HANDED AGAIN: the question already said the fact: {valor}"
+    );
+    let proposed = valor["tissue"]["answers"].as_array().map_or(0, Vec::len) as u64;
+    assert_eq!(
+        valor["tissue"]["generations"].as_u64(),
+        Some(proposed + 1),
+        "the holder's generation is one the question cost, beside the cells that proposed: {valor}"
+    );
+
+    // The figure of the fact is in the question, as something to add: the question does not
+    // state the fact, and the fact goes on.
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({
+            "prompt": "Take the pressure of the valve seven of the plant, multiply it by two and add 5. Calculate the result.",
+        }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["tissue"]["relay"]["holder"]["node"],
+        serde_json::json!("holder"),
+        "A FACT WITHHELD: its figure was in the question in another place: {valor}"
+    );
+    assert_eq!(handed(&b), 1, "{valor}");
 }

@@ -3681,18 +3681,90 @@ impl IngressState {
         started: Instant,
     ) -> Option<(u16, Value)> {
         let handing = self.holder_for(request)?;
-        let asked = PromptRequest {
+        let mut asked = PromptRequest {
             prompt: tissue::relay_prompt(&request.prompt, handing.by_reading),
             ..request.clone()
         };
+        // A cell that holds taught facts says a fact to the question it was taught with and
+        // to nothing else (1 of 48 by any wording of the tissue's, 45 of 48 by its own
+        // question: report 23.100). Which question that is, only the node that serves the
+        // cell knows, and it stays there: this node looks it up when the holder is its own
+        // cell, and otherwise sends the question along for the holder's node to look it up
+        // ([`PromptRequest::held_for`]; decided four of four, report 23.111).
+        let mut taught: Option<String> = None;
+        if !handing.by_reading {
+            if handing.selection.is_local {
+                // Nothing taught is asked again in the question: nothing is held for it,
+                // and it is answered whole without a generation spent to find that out.
+                let question =
+                    tissue::taught_question_for(&request.prompt, &self.taught_questions)?;
+                asked.prompt = question.to_owned();
+                taught = Some(question.to_owned());
+            } else {
+                asked.held_for = Some(request.prompt.clone());
+            }
+        }
         let id = format!("relay-{}", started.elapsed().as_nanos());
         let (status, value) = self
             // What the holder writes is never the answer: it goes to the cell that does
             // the rest, and nowhere else.
             .ask_cell(&asked, &handing.selection, max_tokens, started, id, None)
             .await;
-        // A holder that says nothing: the question is answered whole after all.
-        let held = text_of(status, &value)?.trim().to_owned();
+        let said = text_of(status, &value).map(|text| text.trim().to_owned());
+        let held = if handing.by_reading {
+            // A holder that says nothing: the question is answered whole after all.
+            said?
+        } else {
+            // The holder's node says which taught question it put to its cell. One that
+            // does not —an older node, or one never told what its cell was taught with—
+            // answered a wording its cell says no fact to, and nothing of that is handed on.
+            let taught = taught.or_else(|| {
+                value
+                    .get("held_question")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+            });
+            // Its node looked and found no taught question in this one, or could not be
+            // asked at all: no cell generated anything.
+            let spent = usize::from(
+                status < 400 && !value.get("held_question").is_some_and(Value::is_null),
+            );
+            let not_handed = match (&taught, &said) {
+                (None, _) => Some(("its node named no taught question", HandedOn::No)),
+                (Some(_), None) => Some(("the holder said nothing", HandedOn::No)),
+                (Some(question), Some(answer))
+                    if tissue::adds_nothing(&request.prompt, question, answer) =>
+                {
+                    // The question states the fact itself: it needs no holder, and goes
+                    // whole to the cells that do the work.
+                    Some((
+                        "what it holds is already in the question",
+                        HandedOn::From(handing.niche.as_deref()),
+                    ))
+                }
+                _ => None,
+            };
+            if let Some((why, handed)) = not_handed {
+                let (status, mut answer) =
+                    Box::pin(self.tissue_answer_whole(request, max_tokens, started, handed))
+                        .await?;
+                if let Some(report) = answer.get_mut("tissue").and_then(Value::as_object_mut) {
+                    let generations = report
+                        .get("generations")
+                        .and_then(Value::as_u64)
+                        .unwrap_or(0)
+                        + spent as u64;
+                    report.insert("generations".to_owned(), json!(generations));
+                    report.insert(
+                        "holder_asked".to_owned(),
+                        json!({ "holder": handing.holder, "handed_on": false, "why": why }),
+                    );
+                }
+                return Some((status, answer));
+            }
+            // The fact goes on as it was asked and answered.
+            format!("{}\n{}", taught?, said?)
+        };
         let onward = PromptRequest {
             prompt: tissue::relayed_prompt(&request.prompt, &held, handing.by_reading),
             images: Vec::new(),
@@ -3924,9 +3996,28 @@ impl IngressState {
         let asked = recruitment.proposers.len();
         let examining = request.referencia.is_some();
         // A cell asked alone is compared with its own pace: there is nobody else's to go by.
-        let alone_for = lone
-            .as_deref()
-            .map(|node| self.tissue_ledger.wait_alone(node, self.tissue_patience));
+        // One whose record is clearly better than that of every cell that would be asked in
+        // its place is waited for as such a cell is in a round of several, and no less
+        // ([`tissue::waited_for_as_the_better_cell`]).
+        let alone_for = lone.as_deref().map(|node| {
+            let usual = self.tissue_ledger.wait_alone(node, self.tissue_patience);
+            let own = recruitment
+                .proposers
+                .first()
+                .and_then(|index| cells.get(*index))
+                .and_then(|cell| cell.competence);
+            let in_its_place: Vec<Option<f32>> = held
+                .iter()
+                .chain(recruitment.reserve.iter())
+                .filter_map(|index| cells.get(*index))
+                .map(|cell| cell.competence)
+                .collect();
+            if tissue::waited_for_as_the_better_cell(own, &in_its_place) {
+                usual.max(self.tissue_patience * tissue::HELD_FOR_A_BETTER_CELL)
+            } else {
+                usual
+            }
+        });
         let asked_at = Instant::now();
         // Where the time of this request goes, in milliseconds since it arrived, a stage: it
         // is in the reply (`tissue.timeline_ms`), so that what the node spends apart from
