@@ -985,6 +985,7 @@ fn todo_campo_de_la_peticion_esta_en_la_lista_de_conocidos() {
         temperature: Some(0.7),
         seed: Some(3),
         confidence: Some(false),
+        stream: true,
     };
     let valor = serde_json::to_value(&completa).expect("serializar");
     let claves: Vec<&String> = valor.as_object().expect("objeto").keys().collect();

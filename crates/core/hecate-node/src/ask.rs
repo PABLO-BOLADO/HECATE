@@ -539,6 +539,19 @@ async fn ask_streaming(args: &AskArgs, endpoint: &Endpoint, mut body: Value) -> 
             .unwrap_or_else(|| "no reason given".to_owned());
         return Err(format!("{} answered {}: {message}", args.node, response.status).into());
     }
+    if !response.body.is_empty() {
+        // Asked for a stream, the node answered whole: no event was read, and the body is
+        // the answer. Printed as one, or said to be unreadable; never passed over in silence.
+        let whole: Value = serde_json::from_str(&response.body)
+            .map_err(|error| format!("{} answered what is not JSON: {error}", args.node))?;
+        let text = whole
+            .pointer("/choices/0/message/content")
+            .and_then(Value::as_str)
+            .ok_or_else(|| format!("{} answered without a message", args.node))?;
+        println!("{text}");
+        eprintln!("{} · in one piece", provenance(&whole));
+        return Ok(());
+    }
     if let Some(last) = last {
         let written = if last.pointer("/hecate/incremental") == Some(&json!(true)) {
             "as it was written"

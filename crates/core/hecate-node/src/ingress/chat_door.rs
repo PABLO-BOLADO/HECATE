@@ -393,6 +393,45 @@ where
     Ok(200)
 }
 
+/// A request to the door between cells that asks for its answer piece by piece
+/// (`"stream": true`), as the node serves a stream. `None`: it does not ask for one, or the
+/// contract refuses it, and the door answers it whole as it always did, refusal included.
+///
+/// # Why it exists
+///
+/// A cell of another node answered whole, always: nothing read a stream from a peer. A
+/// tissue asked on one node whose cell for the question lives on another sent its caller
+/// nothing until that cell had finished. The node asked now reads the cell's stream and
+/// passes it on by the rule it follows for a cell of its own
+/// ([`IngressState::written_as_it_is`]). What travels is the stream the chat door writes,
+/// its last event carrying everything the whole answer carries but the text.
+pub(super) fn completions_stream(request: &HttpRequest) -> Option<ChatAsked> {
+    let raw: serde_json::Value = serde_json::from_slice(&request.body).ok()?;
+    if raw.get("stream").and_then(serde_json::Value::as_bool) != Some(true) {
+        return None;
+    }
+    // A field this node does not understand is said to whoever sent it (`ignored_fields`, D4),
+    // and a stream has nowhere to say it: such a request is answered whole, where it is said.
+    match examinar_peticion(&raw) {
+        ExamenDeLaPeticion::Servible(ignored) if ignored.is_empty() => {}
+        _ => return None,
+    }
+    let parsed: PromptRequest = serde_json::from_value(raw).ok()?;
+    if !parsed.stream {
+        return None;
+    }
+    let asked = parsed
+        .model_id
+        .clone()
+        .unwrap_or_else(|| crate::chat::TISSUE_MODEL.to_owned());
+    Some(ChatAsked {
+        parsed,
+        asked,
+        work: false,
+        stream: true,
+    })
+}
+
 /// Atiende `POST /v1/completions`, ya comprobados el método y la ruta.
 pub(super) async fn completions(
     request: &HttpRequest,

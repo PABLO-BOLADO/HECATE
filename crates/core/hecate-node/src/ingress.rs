@@ -258,7 +258,9 @@ pub use leaving::LEAVE_PATH;
 mod peer_reliability;
 mod review;
 mod tissue_path;
-use chat_door::{chat_answer, chat_request, chat_stream, completions, unix_seconds};
+use chat_door::{
+    chat_answer, chat_request, chat_stream, completions, completions_stream, unix_seconds,
+};
 use peer_reliability::{PEER_FRESH_FOR, PeerReliability};
 mod wire;
 use wire::{HttpRequest, parametro, read_request, ruta_y_query, write_body, write_json};
@@ -1027,7 +1029,9 @@ pub const fn version_que_exige(con_imagenes: bool, wants: bool) -> u32 {
 /// Every field of [`PromptRequest`]. A key of a request that is not here is an unknown field.
 ///
 /// A unit test serializes a full request and fails if a field of the struct is missing here.
-pub const CAMPOS_DE_LA_PETICION: [&str; 15] = [
+pub const CAMPOS_DE_LA_PETICION: [&str; 16] = [
+    // The cell that asks reads the answer piece by piece (`chat_door::completions_stream`).
+    "stream",
     "confidence",
     "stop",
     "session",
@@ -1183,9 +1187,17 @@ pub struct PromptRequest {
     /// (`IngressState::complete_sin_puntuar`). The tissue never sends `false`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confidence: Option<bool>,
+    /// Whether the cell that asks reads the answer piece by piece, as a stream of events
+    /// (`chat_door::completions_stream`). Absent means it does not, and the request is byte
+    /// for byte what it was. A node of an older version does not know the field, says so
+    /// among the fields it did not understand and answers whole, which the node that asked
+    /// reads as the whole answer it is (`forwarding::post_for_pieces`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stream: bool,
     /// Where the pieces of the answer go as the engine writes them, when the caller reads a
-    /// stream. It belongs to this node and this connection: it is never serialized, so a
-    /// forwarded request does not carry it and a cell that is asked by another answers whole.
+    /// stream. It belongs to this node and this connection and is never serialized: a
+    /// forwarded request does not carry it. Whether the cell of another node is asked for its
+    /// answer piece by piece is said apart, by `stream`.
     #[serde(skip)]
     pub pieces: Option<tokio::sync::mpsc::UnboundedSender<String>>,
     /// Where the tissue says what it is doing while it does it —which cells it asks, which
@@ -2697,9 +2709,27 @@ impl IngressState {
     ///
     /// Returns the ticket of this registration: [`Self::forget_in_flight`] needs it to remove
     /// **this** request and not another one that happens to share its id.
+    #[cfg(test)]
     fn register_in_flight(&self, request_id: &str, handle: tokio::task::AbortHandle) -> u64 {
+        let resguardo = Self::ticket_in_flight();
+        self.register_in_flight_as(request_id, resguardo, handle);
+        resguardo
+    }
+
+    /// A ticket for a registration that is made later ([`Self::register_in_flight_as`]): the
+    /// task of a request has to know its ticket before it exists as a task.
+    fn ticket_in_flight() -> u64 {
         static SIGUIENTE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
-        let resguardo = SIGUIENTE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        SIGUIENTE.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// [`Self::register_in_flight`] under a ticket taken before.
+    fn register_in_flight_as(
+        &self,
+        request_id: &str,
+        resguardo: u64,
+        handle: tokio::task::AbortHandle,
+    ) {
         // Si el candado está envenenado se pierde la capacidad de cancelar esa petición, no la
         // petición: se sigue sirviendo y sólo se pierde la limpieza. Tirar el ingress por esto
         // sería peor que el problema.
@@ -2709,7 +2739,6 @@ impl IngressState {
                 .or_default()
                 .push((resguardo, handle));
         }
-        resguardo
     }
 
     /// Quita **esta** petición del registro (terminó o la cancelaron), y sólo ésta.
@@ -4128,6 +4157,21 @@ where
         }
     }
 
+    // The door between cells, asked for the answer piece by piece: served before `dispatch`
+    // as the chat door is, and by the same function. A request that does not ask for a
+    // stream, or that the contract refuses, goes on to `dispatch` as it always did.
+    if request.method == "POST"
+        && ruta_y_query(&request.path).0 == COMPLETIONS_PATH
+        && let Some(asked) = completions_stream(&request)
+    {
+        let inicio = Instant::now();
+        // A stream ends when the connection does: it cannot be kept.
+        keep_open(false);
+        let status = chat_stream(stream, asked, state).await?;
+        state.metricas.registrar(inicio.elapsed(), status);
+        return Ok(());
+    }
+
     // The chat door is served before `dispatch` for the same reason as the tap: with
     // `stream: true` its body is not a JSON value, it is a sequence of server-sent events.
     if request.method == "POST" && ruta_y_query(&request.path).0 == crate::chat::CHAT_PATH {
@@ -4681,11 +4725,55 @@ async fn completar_y_registrar(
     let Some(request_id) = parsed.request_id.clone() else {
         return state.complete(parsed).await;
     };
+    /// Asks the task of a request to end when whoever waited for it stops waiting, whichever
+    /// way: it finished, or the connection it answered was dropped.
+    ///
+    /// # Why it exists
+    ///
+    /// The task was spawned so that a peer could abort it, and whoever spawned it only waited.
+    /// A caller that reads a stream and goes away drops that wait in the middle: the task went
+    /// on, its engine wrote an answer nobody read, and its entry stayed on the register for
+    /// good —where a node that is leaving counts it as work still in flight—. Found by a test
+    /// that counts what the engine of a far cell writes after its caller has left.
+    struct Waited(tokio::task::AbortHandle);
+    impl Drop for Waited {
+        fn drop(&mut self) {
+            // A task that finished is not touched by this.
+            self.0.abort();
+        }
+    }
+    /// Takes the request off the register when its task has ended, and not before: an abort
+    /// is a request to end, heeded where the task next waits, and until then the work is in
+    /// flight (three outside readers, each apart: a guard that forgot at once would have let a
+    /// leaving node count as ended a work that had only been asked to end).
+    struct Ended {
+        state: Arc<IngressState>,
+        request_id: String,
+        ticket: u64,
+    }
+    impl Drop for Ended {
+        fn drop(&mut self) {
+            self.state.forget_in_flight(&self.request_id, self.ticket);
+        }
+    }
+    let ticket = IngressState::ticket_in_flight();
+    let ended = Ended {
+        state: Arc::clone(state),
+        request_id: request_id.clone(),
+        ticket,
+    };
     let task_state = Arc::clone(state);
-    let handle = tokio::spawn(async move { task_state.complete(parsed).await });
-    let resguardo = state.register_in_flight(&request_id, handle.abort_handle());
+    let handle = tokio::spawn(async move {
+        // Dropped with this future: when it finishes, and when it is cancelled.
+        let _ended = ended;
+        task_state.complete(parsed).await
+    });
+    state.register_in_flight_as(&request_id, ticket, handle.abort_handle());
+    let waited = Waited(handle.abort_handle());
     let outcome = handle.await;
-    state.forget_in_flight(&request_id, resguardo);
+    drop(waited);
+    // A task that ended before it was registered left its entry behind.
+    state.forget_in_flight(&request_id, ticket);
     match outcome {
         Ok(pair) => pair,
         Err(error) if error.is_cancelled() => (

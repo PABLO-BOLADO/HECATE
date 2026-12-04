@@ -108,31 +108,35 @@ impl LlamaCpp {
                 body: response.body,
             });
         }
-        let parsed: ChatResponse = serde_json::from_str(&response.body).map_err(|error| {
-            BackendError::Protocol(format!("respuesta de chat de llama.cpp: {error}"))
-        })?;
-        let eleccion = parsed.choices.first();
-        let text = eleccion
-            .map(|eleccion| eleccion.message.content.clone())
-            .unwrap_or_default();
-        let confianza = eleccion
-            .and_then(|eleccion| eleccion.logprobs.as_ref())
-            .and_then(|logprobs| {
-                let valores: Vec<f64> =
-                    logprobs.content.iter().map(|token| token.logprob).collect();
-                confianza_de_logprobs(&valores)
-            });
-        let tokens = parsed.usage.as_ref().and_then(|uso| uso.completion_tokens);
-        // `llama-server` no publica `timings` en el dialecto de chat; el reloj lo pone quien llama.
-        Ok(CompletionResponse {
-            text,
-            tokens,
-            latency_ms: None,
-            backend: BackendKind::LlamaCpp,
-            confianza,
-            output: None,
-        })
+        whole_chat_answer(&response.body)
     }
+}
+
+/// A whole answer in the chat dialect, as the engine wrote its body.
+fn whole_chat_answer(body: &str) -> Result<CompletionResponse, BackendError> {
+    let parsed: ChatResponse = serde_json::from_str(body).map_err(|error| {
+        BackendError::Protocol(format!("respuesta de chat de llama.cpp: {error}"))
+    })?;
+    let eleccion = parsed.choices.first();
+    let text = eleccion
+        .map(|eleccion| eleccion.message.content.clone())
+        .unwrap_or_default();
+    let confianza = eleccion
+        .and_then(|eleccion| eleccion.logprobs.as_ref())
+        .and_then(|logprobs| {
+            let valores: Vec<f64> = logprobs.content.iter().map(|token| token.logprob).collect();
+            confianza_de_logprobs(&valores)
+        });
+    let tokens = parsed.usage.as_ref().and_then(|uso| uso.completion_tokens);
+    // `llama-server` no publica `timings` en el dialecto de chat; el reloj lo pone quien llama.
+    Ok(CompletionResponse {
+        text,
+        tokens,
+        latency_ms: None,
+        backend: BackendKind::LlamaCpp,
+        confianza,
+        output: None,
+    })
 }
 
 #[derive(Debug, Deserialize)]
@@ -349,6 +353,15 @@ impl InferenceBackend for LlamaCpp {
                 status: response.status,
                 body: response.body,
             });
+        }
+        if !response.body.is_empty() {
+            // Asked for a stream, the engine answered whole (the transport returns such a
+            // reply with its body and calls nothing): it is the answer, in one piece.
+            let whole = whole_chat_answer(&response.body)?;
+            if !whole.text.is_empty() {
+                let _ = pieces.send(whole.text.clone());
+            }
+            return Ok(whole);
         }
         let tokens = counted.or_else(|| u32::try_from(logprobs.len()).ok().filter(|n| *n > 0));
         Ok(CompletionResponse {

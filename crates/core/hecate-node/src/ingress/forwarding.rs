@@ -29,6 +29,150 @@ impl IngressState {
         model_id: &str,
         request_id: Option<String>,
     ) -> (u16, serde_json::Value) {
+        self.forward_once_written(request, selection, max_tokens, model_id, request_id, None)
+            .await
+    }
+
+    /// Asks a peer for its answer piece by piece and returns the reply a whole answer would
+    /// have been: every piece goes to `pieces` as it arrives, and the body is put together
+    /// from the last event of the stream and the text of the pieces.
+    ///
+    /// A peer that does not stream answers whole and is read as it always was. A peer that
+    /// says it failed while it answered is a reply with its status and its reason. A stream
+    /// that is cut, or that ends without its last event, is an error of the transport, and
+    /// one with an event that cannot be read is an error of the protocol: what was read of
+    /// either is not an answer.
+    async fn post_for_pieces(
+        &self,
+        endpoint: &Endpoint,
+        body: &str,
+        pieces: &tokio::sync::mpsc::UnboundedSender<String>,
+    ) -> Result<mesh_worker_net::backend::http::HttpResponse, mesh_worker_net::backend::BackendError>
+    {
+        use mesh_worker_net::backend::BackendError;
+        use mesh_worker_net::backend::http::HttpResponse;
+        let mut asked: serde_json::Value = serde_json::from_str(body)
+            .map_err(|error| BackendError::Protocol(error.to_string()))?;
+        asked["stream"] = serde_json::json!(true);
+        let mut text = String::new();
+        let mut last: Option<serde_json::Value> = None;
+        let mut failure: Option<serde_json::Value> = None;
+        // An event that could not be read. It may have carried a piece: the text put together
+        // without it is not known to be the answer, and is not returned as one.
+        let mut unread = false;
+        // The event that closes the answer was read: nothing of the answer comes after it.
+        let mut closed = false;
+        let mut on_event = |event: &str| {
+            let Ok(chunk) = serde_json::from_str::<serde_json::Value>(event) else {
+                unread = true;
+                return;
+            };
+            if chunk.get("error").is_some() {
+                failure = Some(chunk);
+                return;
+            }
+            // An event of the stream is an object with its choices; anything else is not one
+            // this node can say it read.
+            if !chunk
+                .get("choices")
+                .is_some_and(serde_json::Value::is_array)
+            {
+                unread = true;
+                return;
+            }
+            match chunk.pointer("/choices/0/delta/content") {
+                Some(serde_json::Value::String(piece)) => {
+                    if closed {
+                        // A piece after the answer was closed: not passed on, and the
+                        // stream is not an answer.
+                        unread = true;
+                    } else if !piece.is_empty() {
+                        text.push_str(piece);
+                        // Whoever read the pieces stopped reading: the answer is still put
+                        // together.
+                        let _ = pieces.send(piece.clone());
+                    }
+                }
+                None | Some(serde_json::Value::Null) => {}
+                Some(_) => unread = true,
+            }
+            if chunk
+                .pointer("/choices/0/finish_reason")
+                .is_some_and(|reason| !reason.is_null())
+            {
+                closed = true;
+                match chunk.get("hecate") {
+                    Some(details) if details.is_object() => last = Some(details.clone()),
+                    // It closes the answer and does not say how it was made.
+                    _ => unread = true,
+                }
+            }
+        };
+        let outcome = crate::par::post_json_events(
+            endpoint,
+            &asked.to_string(),
+            self.forward_timeout,
+            &mut on_event,
+        )
+        .await;
+        if let Some(failure) = failure {
+            // The peer ends such a stream without its last event, which the transport reads
+            // as a cut: what the peer said is the reply, whatever the transport made of it.
+            let status = failure
+                .pointer("/error/code")
+                .and_then(serde_json::Value::as_u64)
+                .and_then(|code| u16::try_from(code).ok())
+                .filter(|code| (400..=599).contains(code))
+                .unwrap_or(502);
+            let message = failure
+                .pointer("/error/message")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("the peer failed while it answered");
+            return Ok(HttpResponse {
+                status,
+                body: error_body(status, message).1.to_string(),
+            });
+        }
+        let response = outcome?;
+        if !response.is_success() || !response.body.is_empty() {
+            // Refused, or a peer that does not stream: the reply is whole, as it always was.
+            return Ok(response);
+        }
+        if unread {
+            return Err(BackendError::Protocol(
+                "the stream of the peer carried an event that could not be read: what was put \
+                 together of it may lack a piece"
+                    .to_owned(),
+            ));
+        }
+        let Some(mut details) = last.filter(serde_json::Value::is_object) else {
+            return Err(BackendError::Transport(
+                "the stream of the peer ended without the event that closes an answer".to_owned(),
+            ));
+        };
+        if let Some(map) = details.as_object_mut() {
+            // What the door adds for a caller of the chat API, and is not of the answer.
+            map.remove("asked_for");
+            map.remove("incremental");
+            map.insert("text".to_owned(), serde_json::json!(text));
+        }
+        Ok(HttpResponse {
+            status: response.status,
+            body: details.to_string(),
+        })
+    }
+
+    /// [`Self::forward_once`], and with `written` the peer is asked for its answer piece by
+    /// piece: each goes there as it arrives ([`Self::post_for_pieces`]).
+    pub(super) async fn forward_once_written(
+        &self,
+        request: &PromptRequest,
+        selection: &mesh_router::ExpertSelection,
+        max_tokens: u32,
+        model_id: &str,
+        request_id: Option<String>,
+        written: Option<&tokio::sync::mpsc::UnboundedSender<String>>,
+    ) -> (u16, serde_json::Value) {
         let Some(node) = selection.node.as_ref() else {
             return error_body(500, "the router returned a remote expert without a node");
         };
@@ -71,6 +215,9 @@ impl IngressState {
             // Carried as the caller said it: absent unless it asked one model by name and
             // said it does not read the confidence.
             confidence: request.confidence,
+            // Said by `post_for_pieces` when the answer is read piece by piece, and by
+            // nothing else: what the caller of this node asked is not what is asked of a peer.
+            stream: false,
         };
         let Ok(body) = serde_json::to_string(&payload) else {
             return error_body(500, "the answer could not be serialized el reenvío");
@@ -81,7 +228,11 @@ impl IngressState {
                 &format!("the address to forward to is not valid: {peer}"),
             );
         };
-        match post_json(&endpoint, &body, self.forward_timeout).await {
+        let outcome = match written {
+            Some(pieces) => self.post_for_pieces(&endpoint, &body, pieces).await,
+            None => post_json(&endpoint, &body, self.forward_timeout).await,
+        };
+        match outcome {
             Ok(response) => {
                 // Un `5xx` es el par diciendo que no puede, y cuenta como fallo. Un `4xx` es el
                 // par diciendo que la petición está mal: eso no se arregla reintentando ni

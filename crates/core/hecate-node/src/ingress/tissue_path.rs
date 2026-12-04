@@ -2741,28 +2741,33 @@ impl IngressState {
     ///
     /// A caller that asked the tissue for a stream was told what the tissue was doing and
     /// then given the answer in one piece, whatever the tissue did: also when it put the
-    /// question to one cell of this node and returned what that cell wrote, unchanged. It
-    /// waited for the whole of a generation it could have been reading.
+    /// question to one cell and returned what that cell wrote, unchanged. It waited for the
+    /// whole of a generation it could have been reading.
     ///
     /// # What is sent, and as what
     ///
     /// A caller of the standard chat API adds up the pieces it is sent and cannot give one
     /// back. So a piece goes out as a piece of the answer only when nothing can take the
-    /// answer's place once the cell starts: one cell is asked, it is of this node, and no
-    /// cell waits in reserve —a reserve is who is asked when the cell fails or says
-    /// nothing, and whom a doubt needs before the cells held are asked—. If the cell then
-    /// fails, the stream ends as an error.
+    /// answer's place once the cell starts: one cell is asked and no cell waits in reserve
+    /// —a reserve is who is asked when the cell fails or says nothing, and whom a doubt
+    /// needs before the cells held are asked—. If the cell then fails, the stream ends as
+    /// an error.
     ///
-    /// In every other case of one cell of this node asked alone, what it writes may still
-    /// be replaced. Its pieces go out as steps of the stream that carry no text of the
+    /// In every other case of one cell asked alone, what it writes may still be replaced. Its pieces go out as steps of the stream that carry no text of the
     /// answer (`hecate.writing`: the cell, the attempt, the number of the piece, the piece):
     /// a client of the standard API sees what it saw, silence and then the answer whole,
     /// and a client that knows the step can show the writing and put the answer in its
     /// place. Decided by four, each apart (report 23.108): a piece that may be taken back
     /// is never sent as a piece of the answer.
     ///
-    /// Not here: a cell of another node answers whole (nothing reads a stream from a peer),
-    /// and several cells asked at once are compared whole.
+    /// The cell may be of this node or of another: a cell of another node is asked for its
+    /// answer piece by piece through the door between cells
+    /// ([`Self::forward_once_written`]), and one whose node does not stream answers whole,
+    /// as before (report 23.109). It was only a cell of this node: with two machines the
+    /// cell for a question is often not on the node that was asked, and its caller got
+    /// nothing until the end.
+    ///
+    /// Not here: several cells asked at once are compared whole.
     ///
     /// Returns where the cell writes, and, when what it writes may be replaced, what is to
     /// be run beside the asking ([`Shown::forward`]): it passes each piece on as a step, in
@@ -2784,7 +2789,7 @@ impl IngressState {
         let [only] = recruitment.proposers.as_slice() else {
             return nothing;
         };
-        let Some(selection) = selections.get(*only).filter(|selection| selection.is_local) else {
+        let Some(selection) = selections.get(*only) else {
             return nothing;
         };
         if recruitment.reserve.is_empty() {
@@ -2840,8 +2845,17 @@ impl IngressState {
                 )
                 .await;
         }
-        self.forward_once(request, selection, max_tokens, &model, Some(id))
-            .await
+        // A cell of another node asked alone writes where the tissue says as well: its
+        // node is asked for the answer piece by piece.
+        self.forward_once_written(
+            request,
+            selection,
+            max_tokens,
+            &model,
+            Some(id),
+            written.as_ref(),
+        )
+        .await
     }
 
     /// Tells the cells the tissue stopped waiting for that their answer is no longer wanted.

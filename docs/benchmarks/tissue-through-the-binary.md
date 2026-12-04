@@ -9338,7 +9338,7 @@ the three endings (`a_stream_that_is_cut_is_an_error_and_not_a_short_answer`). H
 it happened in the runs of this report is not known and is not worked out from stored
 answers; an engine that dies in the middle of an answer was, until now, a short answer.
 
-**The code read by the three, apart, mine written first (21:02).** My first prompt was
+**The code read by the three, apart, mine written first (21:03).** My first prompt was
 again over what two of them answer (14 KB of diff: empty from two); cut in three, every
 part was read by two at least. Taken:
 
@@ -9377,3 +9377,128 @@ of its pieces by construction.
 writes when told. The measure through the binary with real cells is owed with the runs,
 which still wait for memory (23.103, 23.104). The binaries of those runs were built
 before this and do not carry it.
+
+### 23.109 A cell of another node answers piece by piece; a caller that left kept a far cell writing; four ways half an answer could have passed for one
+
+Nothing here is a measure of the tissue with real engines. It is code, held by tests that
+start two nodes on one machine in front of stand-in engines and read the reply off the
+socket with a clock. No task of a bank was asked.
+
+**Why.** 23.108 left out the cell of another node: nothing read a stream from a peer, so
+a tissue asked on one node whose cell for the question lives on another sent its caller
+nothing until that cell had finished. On one machine that is a detail; with a second
+machine it is the common case (the vision's points 5 and 15, milestones 1 and 8).
+
+**Decided before the code**, put to the three apart, mine written first (21:50): what
+to build while the runs wait for memory. Three of four (mine, and two of the three) for
+this; one for mending first the tests of the node that fail by their own clock on a busy
+machine, which is done beside it (below). How the pieces travel was mine to design and
+was not put to them before the code: the door between cells itself serves the stream it
+already knows how to write, asked with one new field of the request (`stream`), over the
+same ways a whole request travels. The rule of 23.108 is not touched: a piece that may be
+taken back is never sent as a piece of the answer, whichever node the cell is on.
+
+**What the code does.** The node asked posts the usual request to the peer with
+`"stream": true`. The peer serves it with the function that serves a chat stream: one
+event per piece, a last event that carries what the whole answer carries but the text,
+and an error event with no `[DONE]` when it fails. The node that asked passes each piece
+on by the rule it follows for a cell of its own (as the answer when no cell waits in
+reserve, beside it otherwise) and puts together the body a whole answer would have been,
+so everything the tissue decides on an answer is decided on the same fields. A peer of
+an older version does not know the field, names it among those it did not understand
+and answers whole, and is read whole. The stream goes in the clear, over the operator's
+TLS (declared, or found when the peer says it speaks it) or over the tissue's own, as a
+whole request does; it opens a connection of its own, and under TLS a handshake of its
+own, per asking.
+
+**Held by tests** (`tests/chat_stream.rs`, seventeen of seventeen; the stand-in writes
+three pieces 350 ms apart):
+
+| what | held by |
+|---|---|
+| the pieces of a far cell reach the caller spread in time, once each, `incremental: true` | `the_answer_of_a_cell_of_another_node_reaches_the_caller_as_it_is_written` |
+| with a reserve behind it they are shown beside the answer, and the answer arrives whole | `what_a_cell_of_another_node_writes_that_may_be_replaced_is_shown_apart` |
+| a far cell that breaks off ends the stream as an error; or is replaced, when what it wrote was only shown | `a_far_cell_that_breaks_off_ends_the_stream_as_an_error`, `..._is_replaced_when_what_it_wrote_was_only_shown` |
+| a far node that does not stream answers whole | `a_far_cell_whose_node_does_not_stream_answers_whole` |
+| the same over the operator's TLS, declared `https://` and declared `http://` and found | `the_answer_of_a_far_cell_behind_tls_reaches_the_caller_as_it_is_written` |
+| the last event of the door carries every field of the whole answer, as it is | `the_last_event_of_the_door_between_cells_carries_what_the_whole_answer_carries` |
+| a request with a field the node does not know, or one the contract refuses, is answered whole, where that is said | `the_door_between_cells_streams_only_a_request_it_understands_whole` |
+| a stream that ends well with an event that cannot be read is not an answer | `a_far_stream_with_an_event_that_cannot_be_read_is_not_an_answer` (fails without the mend: checked) |
+| the caller leaves after the first piece: the engine of the far cell stops | `a_caller_that_goes_away_stops_the_far_cell_that_was_writing_for_it` |
+
+**What the last of those found.** Its first run failed: of forty pieces, the engine of
+the far cell had written nineteen three seconds after the caller left and twenty-three
+a little later. It was never stopped. A request that carries an id runs in a task of
+its own, so that a peer can abort it, and whoever started the task only waited for it;
+when that wait was dropped the task went on, and its entry stayed on the register of
+requests in flight for good, where a node that is leaving counts it as work not yet
+done. Before the door served a stream nothing dropped that wait in the middle; this
+change would have brought both. Mended: the wait asks the task to end when it is
+dropped, and the task takes itself off the register when it has ended and not before
+(three readers of three, each apart, of my first mend: it forgot the request when it
+had only been asked to end). The cancel door still forgets when it aborts, as it did.
+What an abort does not stop is said: work the task handed to a blocking thread goes on
+to its end; the engine is not asked that way.
+
+**Four ways half an answer, or none, could have passed for an answer.** One was older
+than this work, three were mine and never committed:
+
+- *An event that cannot be read was passed over* (one reader): the text put together
+  lacked its piece and was returned as the answer. Now an error of the protocol; and
+  (the same reader, of the mend) an event is held to its shape, a piece after the event
+  that closes the answer is not passed on, and a closing event that does not say how the
+  answer was made is not one.
+- *A whole reply cut short of the length it said* was returned as it was, and a read
+  that failed was ignored (three readers of three). Now errors of the transport; a TLS
+  writer that closes without saying so is a close, as it already was for a whole
+  exchange.
+- *By returning a `2xx` that is not a stream of events whole*, which is how an older
+  peer is read, I had made the engine backend take an engine that answers a stream
+  whole for an empty answer that went well: it ignored the body of a `2xx`. Found by
+  me after one reader asked for a test of a writer that keeps the connection open. The
+  body is the answer, in one piece; a `2xx` with neither events nor a body is an error
+  (one reader); `hecate-node ask --stream` had the same hole and prints the answer.
+- *The type of a reply was told by how it starts* (three of three):
+  `text/event-streaming` was taken for a stream. Compared whole now.
+
+Also taken: a length no body can have is refused and not added up (two readers); the
+status a peer puts in an error event is kept only if it is one (one); two docs that
+said the opposite of the code (two readers; one was mine to find).
+
+**Not taken, with why.** *The token goes out over the tissue's own TLS* (one reader, of
+half the file): it is taken off there, as for a whole request, in the part not shown to
+that reader. *The request is built with `stream: false`* (two readers, of half the
+file): the post for pieces sets it; the tests above read the pieces. *The reader of
+events lost its deadline* (two, of a hunk): the callers hold it, as before. *A whole
+reply in chunks whose writer keeps the connection open is waited for* (one): the
+request asks for the close and a node of this project gives it; said, not handled.
+*One deadline over the whole stream, where an idle one would fit better* (two): it is
+the deadline a whole answer has; a change of that is a decision of its own. *An event
+of an engine's stream that cannot be read is passed over, as the peer's was*: mine, not
+taken now, because what real engines write between events is not something a stand-in
+tells me and no real engine can be started while the runs wait for memory.
+
+**How it was read.** Mine first (22:25), then the three apart. My prompts were again
+too long for one of them (empty at ten thousand characters and above), so the change
+was cut by hunks into eleven pieces for that reader. Every file was read by two at
+least; two pieces came back empty from that reader and one from another. The last
+mends (the shape and order of events, the stricter whole reply, the task that takes
+itself off the register) were read by nobody outside: they are the readers' own mends
+as I wrote them, held by the tests above where a test reaches them. No test reaches a
+piece after the closing event, a cut whole reply, or a `2xx` with nothing.
+
+**Mended beside this.** Two tests of the node that failed under load by their own
+clock (`la_lectura_replicada_devuelve_la_del_par_rapido`,
+`por_omision_gana_el_primero_que_acierta_y_no_se_espera_al_lento`): the slow stand-in
+answered in 600 ms and the test allowed 400; it answers in three seconds now and the
+claim is the same, the fast one wins before the slow one could have answered. The reader
+who asked for this asked for the tests to wait on what happens and not on a wider clock:
+not done; the gap is five times what it was and the tests still read a clock.
+
+**Corrected.** 23.108 said my reading of that code was written at 21:02; the file says
+21:03:25. The line is corrected there.
+
+**What this does not say.** No time to the first piece between two machines, nor with
+a real engine. The tissue's own TLS with a stream is unrun: it is only spoken to
+another machine. Two machines are one machine here. The runs of 23.103 and 23.104
+still wait for memory, and their binaries do not carry this.

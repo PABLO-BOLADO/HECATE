@@ -305,3 +305,56 @@ async fn a_stream_that_is_cut_is_an_error_and_not_a_short_answer() {
         }
     }
 }
+
+/// An engine that does not stream: asked for a stream, it answers whole, says how long its
+/// body is and keeps the connection open. The answer is that body, in one piece, read to the
+/// length that was said and not waited for until the deadline.
+///
+/// Before this the reply was read as a stream of events with none in it: an empty answer
+/// taken for a good one, once the reader was taught to return a whole reply as it is.
+#[tokio::test]
+async fn an_engine_that_answers_a_stream_whole_is_read_whole_and_at_once() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let address = listener.local_addr().expect("address").to_string();
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut socket, _)) = listener.accept().await else {
+                return;
+            };
+            tokio::spawn(async move {
+                let _ = read_request(&mut socket).await;
+                let body = serde_json::json!({
+                    "choices": [{ "message": { "role": "assistant", "content": "The answer is 42." } }],
+                    "usage": { "completion_tokens": 7 },
+                })
+                .to_string();
+                let reply = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\n\
+                     Content-Length: {}\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = socket.write_all(reply.as_bytes()).await;
+                let _ = socket.flush().await;
+                // The connection is kept: nothing tells the reader the body is over but its length.
+                tokio::time::sleep(Duration::from_secs(8)).await;
+            });
+        }
+    });
+    let backend =
+        LlamaCpp::new(&format!("http://{address}"), Duration::from_secs(6)).expect("endpoint");
+    let (pieces, mut arriving) = tokio::sync::mpsc::unbounded_channel();
+    let started = Instant::now();
+    let response = backend
+        .complete_streaming(question(), pieces)
+        .await
+        .expect("the engine answered");
+    assert!(
+        started.elapsed() < Duration::from_secs(3),
+        "the reader waited {:?} for a connection the engine keeps open",
+        started.elapsed()
+    );
+    assert_eq!(response.text, "The answer is 42.");
+    assert_eq!(response.tokens, Some(7));
+    assert_eq!(arriving.recv().await.as_deref(), Some("The answer is 42."));
+    assert!(arriving.recv().await.is_none());
+}

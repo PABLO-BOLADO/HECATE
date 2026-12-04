@@ -757,7 +757,8 @@ impl Dechunker {
 ///
 /// `on_event` receives the text after `data:` of each event, without the terminator `[DONE]`.
 /// A reply that is not a `2xx` is read whole and returned with its body, and `on_event` is not
-/// called. A `2xx` returns with an empty body: what it carried went through `on_event`.
+/// called; nor is it for a `2xx` that is not a stream of events, which is returned whole. A
+/// `2xx` stream returns with an empty body: what it carried went through `on_event`.
 ///
 /// Plain TCP only: an engine behind TLS is asked without streaming.
 ///
@@ -806,6 +807,41 @@ pub async fn post_json_events_with_headers(
                 ))
             })?;
         stream.set_nodelay(true).map_err(transport)?;
+        events_over(&mut stream, &request, on_event).await
+    };
+    tokio::time::timeout(timeout, exchange).await.map_err(|_| {
+        BackendError::Transport(format!(
+            "el motor no respondió en {} ms",
+            timeout.as_millis()
+        ))
+    })?
+}
+
+/// Writes an already serialized request on an **open** stream and hands every event of the
+/// reply to `on_event` as it arrives.
+///
+/// The stream is whatever the caller connected: a `TcpStream` here, a TLS stream in the peer
+/// client of `hecate-node`, which is how one node reads what a cell of another writes. The
+/// caller owns the deadline, and the request has to ask for the connection to be closed:
+/// nothing here keeps it.
+///
+/// A reply that is not a `2xx`, or that is not a stream of events (`Content-Type` other than
+/// `text/event-stream`: a writer that does not stream answers whole), is read whole and
+/// returned with its body, and `on_event` is not called.
+///
+/// # Errors
+/// [`BackendError::Transport`] if the write or a read fail or the stream is cut (see
+/// [`post_json_events`]); [`BackendError::Protocol`] if the reply is not HTTP.
+pub async fn events_over<S>(
+    stream: &mut S,
+    request: &str,
+    on_event: &mut (dyn FnMut(&str) + Send),
+) -> Result<HttpResponse, BackendError>
+where
+    S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin,
+{
+    {
+        let transport = |source: std::io::Error| BackendError::Transport(source.to_string());
         stream
             .write_all(request.as_bytes())
             .await
@@ -833,9 +869,64 @@ pub async fn post_json_events_with_headers(
             .nth(1)
             .and_then(|code| code.parse::<u16>().ok())
             .ok_or_else(|| BackendError::Protocol("estado ilegible".into()))?;
-        if !(200..300).contains(&status) {
-            let _ = stream.read_to_end(&mut raw).await;
-            return parse_response(&raw);
+        let events = head.lines().any(|line| {
+            line.split_once(':').is_some_and(|(name, value)| {
+                // The type itself, without its parameters: `text/event-streaming` is not it.
+                name.eq_ignore_ascii_case("content-type")
+                    && value
+                        .split(';')
+                        .next()
+                        .unwrap_or_default()
+                        .trim()
+                        .eq_ignore_ascii_case("text/event-stream")
+            })
+        });
+        if !(200..300).contains(&status) || !events {
+            // A body whose length was said is read to that length: a writer that keeps the
+            // connection open after it would otherwise be waited for until the deadline.
+            let said = head.lines().find_map(|line| {
+                let (name, value) = line.split_once(':')?;
+                name.eq_ignore_ascii_case("content-length")
+                    .then(|| value.trim().parse::<usize>().ok())
+                    .flatten()
+            });
+            match said {
+                Some(length) => {
+                    let whole = (head_end + 4).checked_add(length).ok_or_else(|| {
+                        BackendError::Protocol("the length said of the body is not one".into())
+                    })?;
+                    while raw.len() < whole {
+                        let read = stream.read(&mut buffer).await.map_err(transport)?;
+                        if read == 0 {
+                            // Less than was said: part of a reply is not the reply.
+                            return Err(BackendError::Transport(format!(
+                                "the reply was cut: {} of the {length} bytes of its body arrived",
+                                raw.len().saturating_sub(head_end + 4)
+                            )));
+                        }
+                        raw.extend_from_slice(&buffer[..read]);
+                    }
+                }
+                None => {
+                    // Nothing says where the body ends but the close. A read that fails is a
+                    // cut; a TLS writer that closes without saying so is a close, as it is
+                    // for a whole exchange (`intercambiar_sobre`).
+                    if let Err(source) = stream.read_to_end(&mut raw).await
+                        && source.kind() != std::io::ErrorKind::UnexpectedEof
+                    {
+                        return Err(transport(source));
+                    }
+                }
+            }
+            let reply = parse_response(&raw)?;
+            if reply.is_success() && reply.body.is_empty() {
+                // Asked for a stream, a `2xx` that is neither events nor a body says
+                // nothing: read as a stream it would be an empty answer that went well.
+                return Err(BackendError::Protocol(
+                    "a reply that went well carried neither events nor a body".into(),
+                ));
+            }
+            return Ok(reply);
         }
         let chunked = head.lines().any(|line| {
             line.split_once(':').is_some_and(|(name, value)| {
@@ -903,13 +994,7 @@ pub async fn post_json_events_with_headers(
             status,
             body: String::new(),
         })
-    };
-    tokio::time::timeout(timeout, exchange).await.map_err(|_| {
-        BackendError::Transport(format!(
-            "el motor no respondió en {} ms",
-            timeout.as_millis()
-        ))
-    })?
+    }
 }
 
 /// Writes an already serialized request on an **open** stream and reads the whole reply.

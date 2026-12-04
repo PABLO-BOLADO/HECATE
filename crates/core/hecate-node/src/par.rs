@@ -296,12 +296,104 @@ impl ClienteDePares {
         Ok(respuesta)
     }
 
-    async fn enviar_por_tls(
+    /// Sends one serialized request to `destino` and hands every event of its reply to
+    /// `on_event` as it arrives: how a node reads what a cell of another node writes.
+    ///
+    /// By the same ways as [`Self::enviar`] and in the same order —over the tissue's own TLS
+    /// to another machine, and there without the token; over the operator's TLS to a peer
+    /// that serves it; in the clear otherwise—, so that a stream never travels by a way a
+    /// whole answer would not. Without the kept connections and without the preferred link:
+    /// a stream is of one request, and its connection ends with it.
+    async fn eventos(
         &self,
         destino: &Endpoint,
         peticion: &str,
         plazo: Duration,
+        on_event: &mut (dyn FnMut(&str) + Send),
     ) -> Result<HttpResponse, BackendError> {
+        if let Some(config) = self.tissue_towards(destino) {
+            let nombre = ServerName::try_from(crate::tissue_tls::NAME)
+                .map_err(|error| BackendError::Config(error.to_string()))?;
+            return Self::eventos_por_tls(
+                destino,
+                config,
+                nombre,
+                &self.without_the_token(peticion),
+                plazo,
+                on_event,
+            )
+            .await;
+        }
+        if destino.tls || self.se_sabe_que_habla_tls(destino) {
+            let (config, nombre) = self.tls_del_operador(destino)?;
+            return Self::eventos_por_tls(destino, config, nombre, peticion, plazo, on_event).await;
+        }
+        let en_claro = async {
+            let mut socket = TcpStream::connect((destino.host(), destino.port()))
+                .await
+                .map_err(|error| {
+                    BackendError::Transport(format!(
+                        "could not connect to {}:{}: {error}",
+                        destino.host(),
+                        destino.port()
+                    ))
+                })?;
+            let _ = socket.set_nodelay(true);
+            http::events_over(&mut socket, peticion, on_event).await
+        };
+        let respuesta = tokio::time::timeout(plazo, en_claro)
+            .await
+            .map_err(|_| no_respondio(plazo))??;
+        if respuesta.status == 400 && respuesta.body.contains(AVISO_DE_TLS) {
+            // The peer is healthy and speaks TLS; this node was told `http://`, or nothing.
+            self.recordar_que_habla_tls(destino);
+            let (config, nombre) = self.tls_del_operador(destino)?;
+            return Self::eventos_por_tls(destino, config, nombre, peticion, plazo, on_event).await;
+        }
+        Ok(respuesta)
+    }
+
+    /// One stream of events over TLS with `config`, the peer verified under `nombre`.
+    async fn eventos_por_tls(
+        destino: &Endpoint,
+        config: &Arc<ClientConfig>,
+        nombre: ServerName<'static>,
+        peticion: &str,
+        plazo: Duration,
+        on_event: &mut (dyn FnMut(&str) + Send),
+    ) -> Result<HttpResponse, BackendError> {
+        let conector = TlsConnector::from(Arc::clone(config));
+        let intercambio = async {
+            let socket = TcpStream::connect((destino.host(), destino.port()))
+                .await
+                .map_err(|error| {
+                    BackendError::Transport(format!(
+                        "could not connect to {}:{}: {error}",
+                        destino.host(),
+                        destino.port()
+                    ))
+                })?;
+            let _ = socket.set_nodelay(true);
+            let mut flujo = conector.connect(nombre, socket).await.map_err(|error| {
+                BackendError::Transport(format!(
+                    "TLS handshake with {}:{} failed: {error}",
+                    destino.host(),
+                    destino.port()
+                ))
+            })?;
+            HANDSHAKES.fetch_add(1, Ordering::Relaxed);
+            http::events_over(&mut flujo, peticion, on_event).await
+        };
+        tokio::time::timeout(plazo, intercambio)
+            .await
+            .map_err(|_| no_respondio(plazo))?
+    }
+
+    /// The operator's TLS towards `destino`: what verifies the peer, and under which name.
+    fn tls_del_operador(
+        &self,
+        destino: &Endpoint,
+    ) -> Result<(&Arc<ClientConfig>, ServerName<'static>), BackendError> {
         let Some(config) = self.tls.as_ref() else {
             // `Config`, not `Transport`: the peer did nothing wrong. The caller must not count
             // this against it.
@@ -318,6 +410,16 @@ impl ClienteDePares {
                 destino.host()
             ))
         })?;
+        Ok((config, nombre))
+    }
+
+    async fn enviar_por_tls(
+        &self,
+        destino: &Endpoint,
+        peticion: &str,
+        plazo: Duration,
+    ) -> Result<HttpResponse, BackendError> {
+        let (config, nombre) = self.tls_del_operador(destino)?;
         self.enviar_por_tls_con(destino, config, nombre, peticion, plazo)
             .await
     }
@@ -379,6 +481,11 @@ impl ClienteDePares {
                 BackendError::Transport(format!("el par no respondió en {} ms", plazo.as_millis()))
             })?
     }
+}
+
+/// What is said of a peer that did not answer in the time it was given.
+fn no_respondio(plazo: Duration) -> BackendError {
+    BackendError::Transport(format!("el par no respondió en {} ms", plazo.as_millis()))
 }
 
 /// A connection to a peer under TLS.
@@ -548,28 +655,28 @@ pub async fn get(destino: &Endpoint, plazo: Duration) -> Result<HttpResponse, Ba
 }
 
 /// Posts JSON to a node and hands every event of its stream to `on_event` as it arrives, with
-/// the token of the tissue. Plain HTTP only: a node that serves TLS is asked without a stream.
+/// the token of the tissue, by the same ways a request without a stream goes
+/// ([`post_json`]): in the clear, over the operator's TLS, or over the tissue's own. The body
+/// is not packed: what a stream saves is the wait, and its request is a question.
+///
+/// A node that does not stream answers whole: the reply then carries its body and `on_event`
+/// is never called.
 ///
 /// # Errors
-/// [`BackendError::Config`] for a TLS destination; otherwise as [`post_json`].
+/// The same as [`post_json`]; and [`BackendError::Transport`] for a stream that is cut.
 pub async fn post_json_events(
     destino: &Endpoint,
     cuerpo: &str,
     plazo: Duration,
     on_event: &mut (dyn FnMut(&str) + Send),
 ) -> Result<HttpResponse, BackendError> {
-    if destino.tls || cliente().tissue_towards(destino).is_some() {
-        return Err(BackendError::Config(
-            "a stream is read over plain HTTP only".to_owned(),
-        ));
-    }
     let credencial = cliente().credencial(&[]);
-    let cabeceras: Vec<(&str, &str)> = credencial
-        .as_deref()
-        .map(|valor| ("Authorization", valor))
-        .into_iter()
-        .collect();
-    http::post_json_events_with_headers(&destino.destino, cuerpo, &cabeceras, plazo, on_event).await
+    let mut cabeceras: Vec<(&str, &str)> = vec![("Accept", "text/event-stream")];
+    if let Some(valor) = credencial.as_deref() {
+        cabeceras.push(("Authorization", valor));
+    }
+    let peticion = http::peticion_post(&destino.destino, cuerpo, &cabeceras);
+    cliente().eventos(destino, &peticion, plazo, on_event).await
 }
 
 #[cfg(test)]

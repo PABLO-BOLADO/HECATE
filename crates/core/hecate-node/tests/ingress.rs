@@ -643,8 +643,15 @@ impl ParFalso {
 
 #[test]
 fn la_lectura_replicada_devuelve_la_del_par_rapido() {
+    // The slow peer answers after this long. It was 600 ms with a limit of 400 for the
+    // answer: on a busy machine the answer of the fast one came in 511 ms and the test
+    // failed with nothing wrong (report 23.107). What the test says is that the node does
+    // not wait for the slow peer, and that is said exactly: the answer is back before the
+    // slow peer could have answered at all. The wait is long so that a busy machine does
+    // not reach it; the test does not wait for it.
+    let lo_que_tarda_el_lento = Duration::from_secs(3);
     let rapido = ParFalso::arrancar("rapido", Duration::from_millis(10));
-    let lento = ParFalso::arrancar("lento", Duration::from_millis(600));
+    let lento = ParFalso::arrancar("lento", lo_que_tarda_el_lento);
     let nodo = arrancar_nodo_con(&["--gossip-ingest", "--replicated-read-fanout", "2"]);
     esperar_ingress(nodo.ingress_port);
 
@@ -683,10 +690,10 @@ fn la_lectura_replicada_devuelve_la_del_par_rapido() {
     assert_eq!(parsed["replicated_read"], 2, "se pagó fan-out de 2");
     assert_eq!(parsed["forwarded"], serde_json::Value::Bool(true));
 
-    // El lento tarda 600 ms. Si la respuesta llegara en ~600 ms, la lectura replicada no estaría
+    // Si la respuesta llegara cuando el lento contesta, la lectura replicada no estaría
     // funcionando y el test lo diría en vez de pasar por casualidad.
     assert!(
-        transcurrido < Duration::from_millis(400),
+        transcurrido < lo_que_tarda_el_lento,
         "la respuesta tardó {transcurrido:?}: no se está quedando con la primera réplica que acierta"
     );
 }
@@ -2508,11 +2515,12 @@ fn con_respuestas_identicas_el_agregador_lo_declara_unanime() {
 fn por_omision_gana_el_primero_que_acierta_y_no_se_espera_al_lento() {
     // El valor por omisión importa: encender la agregación sin querer cambiaría la latencia de
     // todo el que use `--skill-top-k`. Con `first`, la respuesta llega antes que el lento.
+    // As in `la_lectura_replicada_devuelve_la_del_par_rapido`: the claim is that the answer
+    // is back before the slow peer could have answered, and its wait is long so that a busy
+    // machine does not reach it (it was 900 ms with a limit of 600).
+    let lo_que_tarda_el_lento = Duration::from_secs(3);
     let rapido = ParDeTexto::arrancar("rapido", Duration::from_millis(5));
-    let lento = ParDeTexto::arrancar(
-        "lento con mas texto que el rapido",
-        Duration::from_millis(900),
-    );
+    let lento = ParDeTexto::arrancar("lento con mas texto que el rapido", lo_que_tarda_el_lento);
     let nodo = arrancar_nodo_con(&[
         "--gossip-ingest",
         "--skill-top-k",
@@ -2558,10 +2566,10 @@ fn por_omision_gana_el_primero_que_acierta_y_no_se_espera_al_lento() {
         parsed.get("skill_moe_agreement").is_none(),
         "sin agregación no hay acuerdo que declarar: {parsed}"
     );
-    // El lento tarda 900 ms. Si la respuesta llegara cerca de eso, la agregación estaría encendida
-    // por omisión, que es justo lo que este test impide.
+    // Si la respuesta llegara cuando el lento contesta, la agregación estaría encendida por
+    // omisión, que es justo lo que este test impide.
     assert!(
-        transcurrido < Duration::from_millis(600),
+        transcurrido < lo_que_tarda_el_lento,
         "se esperó al lento ({transcurrido:?}): `first` no está esperando al primero que acierta"
     );
 }

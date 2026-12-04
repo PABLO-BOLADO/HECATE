@@ -11,6 +11,21 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **A caller that goes away stops the cell that was writing for it, on whichever
+  node.** A request that carries an id runs in a task of its own; when the wait for it
+  was dropped the task went on, its engine wrote an answer nobody read, and its entry
+  stayed on the register of requests in flight, where a leaving node counts it. The
+  wait now asks the task to end, and the task leaves the register when it has ended.
+  Found by a test that counts what the engine of a far cell writes after its caller
+  left. Report 23.109.
+
+- **A reply that is cut, or that cannot be read, is not an answer.** A whole reply
+  shorter than the length it said, or whose read failed, is an error of the transport;
+  a `2xx` with neither events nor a body, and a length no body can have, are errors of
+  the protocol; `text/event-streaming` is not `text/event-stream`. An engine that
+  answers a request for a stream whole is read as the whole answer it is, in one
+  piece, by the node and by `hecate-node ask --stream`. Report 23.109.
+
 - **An engine cut in the middle of its answer is an error, and no longer a short
   answer.** The transport that reads an engine's stream took the close of the
   connection for the end of the answer: what the engine had written so far was returned
@@ -152,6 +167,18 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   places it; requests that wait are not bounded.
 
 ### Added
+
+- **A cell of another node answers piece by piece.** The door between cells
+  (`POST /v1/completions`) takes `"stream": true` and serves the stream the chat door
+  writes; the node that asked passes each piece on by the rule of 23.108 (as the
+  answer when no cell waits in reserve, beside it under `hecate.writing` otherwise)
+  and puts together the body a whole answer would have been. Over the same ways a
+  whole request travels: in the clear, the operator's TLS, the tissue's own. A peer of
+  an older version answers whole and is read whole; absent, the field leaves the
+  request byte for byte what it was. That it was the piece to build was decided by
+  three of four before the code; the code was read by the three. Held with two nodes on one machine and stand-in engines; no
+  measure with real ones, and the tissue's own TLS with a stream is unrun. Report
+  23.109.
 
 - **The answer of the tissue as it is written, when one cell of this node is asked.**
   A caller that reads a stream (`stream: true`, `"model": "hecate"`) receives the
