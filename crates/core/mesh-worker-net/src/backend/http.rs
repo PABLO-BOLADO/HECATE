@@ -22,6 +22,7 @@
 //! - **Reintentos.** Quien llama decide; reintentar por dentro esconde el fallo y multiplica
 //!   el trabajo del motor.
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -840,6 +841,56 @@ pub async fn events_over<S>(
 where
     S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin,
 {
+    events_over_within(stream, request, stream_idle(), on_event).await
+}
+
+/// How long a stream may say nothing in the middle of an answer, in milliseconds; `0`, nothing
+/// set: only the deadline of the caller ends it.
+static STREAM_IDLE_MS: AtomicU64 = AtomicU64::new(0);
+
+/// Sets, for this process, how long a stream may be silent **after its first event** before it
+/// is ended as a cut one ([`events_over_within`]); `None`, the default, sets no such limit.
+///
+/// Off unless the operator says a number: nothing has measured the longest silence of a well
+/// engine in the middle of an answer, and a machine short of memory has held one for tens of
+/// seconds (decided by four apart, three for "built, off by default"; report 23.113).
+pub fn set_stream_idle(limit: Option<Duration>) {
+    let ms = limit.map_or(0, |limit| {
+        u64::try_from(limit.as_millis()).unwrap_or(u64::MAX).max(1)
+    });
+    STREAM_IDLE_MS.store(ms, Ordering::Relaxed);
+}
+
+/// What [`set_stream_idle`] set.
+#[must_use]
+pub fn stream_idle() -> Option<Duration> {
+    match STREAM_IDLE_MS.load(Ordering::Relaxed) {
+        0 => None,
+        ms => Some(Duration::from_millis(ms)),
+    }
+}
+
+/// [`events_over`], with the silence a stream is allowed said by the caller.
+///
+/// With `idle`, a stream whose answer has begun (one event was handed to `on_event`) and that
+/// then hands on no event for that long is ended as an error, like a stream that is cut: the
+/// pieces already went out, and what was put together of them is not an answer. Only an event
+/// counts: bytes that are not yet a whole event, or lines that are not one, do not. The silence
+/// **before** the first event is not limited here — an engine that reads a long prompt, or
+/// waits its turn, is silent and well — and the deadline of the caller over the whole exchange
+/// stays what it was: a stream that never falls silent still ends there.
+///
+/// # Errors
+/// The same as [`events_over`]; and [`BackendError::Transport`] for the silence.
+pub async fn events_over_within<S>(
+    stream: &mut S,
+    request: &str,
+    idle: Option<Duration>,
+    on_event: &mut (dyn FnMut(&str) + Send),
+) -> Result<HttpResponse, BackendError>
+where
+    S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin,
+{
     {
         let transport = |source: std::io::Error| BackendError::Transport(source.to_string());
         stream
@@ -939,6 +990,8 @@ where
         let mut pending: Vec<u8> = raw[head_end + 4..].to_vec();
         // Whether the writer said its events were over (`[DONE]`, the last event of the dialect).
         let mut said_done = false;
+        // When the last event was handed on: `None` until the answer has begun.
+        let mut last_event: Option<tokio::time::Instant> = None;
         loop {
             if !pending.is_empty() {
                 if chunked {
@@ -957,6 +1010,7 @@ where
                             said_done = true;
                         } else if !event.is_empty() {
                             on_event(event);
+                            last_event = Some(tokio::time::Instant::now());
                         }
                     }
                 }
@@ -964,7 +1018,20 @@ where
             if dechunker.finished {
                 break;
             }
-            let read = stream.read(&mut buffer).await.map_err(transport)?;
+            let read = match (idle, last_event) {
+                (Some(idle), Some(since)) => {
+                    match tokio::time::timeout_at(since + idle, stream.read(&mut buffer)).await {
+                        Ok(read) => read.map_err(transport)?,
+                        Err(_) => {
+                            return Err(BackendError::Transport(format!(
+                                "the stream fell silent before its end: no event for {} ms after the answer had begun",
+                                idle.as_millis()
+                            )));
+                        }
+                    }
+                }
+                _ => stream.read(&mut buffer).await.map_err(transport)?,
+            };
             if read == 0 {
                 // A body sent in chunks says when it is over: its last chunk. A connection
                 // that closes before it is a writer that was lost while it wrote. Taken for

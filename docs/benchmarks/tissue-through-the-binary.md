@@ -9906,3 +9906,54 @@ agree, and it is his rule); on a cell that wrote nothing; on the option after it
 And the machine: the card outside seen by its driver and eleven GB free, for about three
 hours in all (three runs before, four of the exam).
 
+### 23.113 A stream that falls silent in the middle of an answer can be ended before the whole deadline, when the operator says how long a silence may be; off unless said, and nothing has measured the silences yet
+
+**What the binary does now that it did not.** A node that reads an answer as it is written
+(from a cell of its own, or from a node of another machine) waited for a writer that had
+stopped in the middle until the deadline of the whole answer ran out. With
+`--stream-idle-seconds <s>` it ends such a stream as an error once no event has arrived for
+that long **after the first one**. Without the option nothing changes: that is the default.
+No measure is claimed: this is code with its tests.
+
+**Decided by four, each apart (2026-12-04; my position written at 18:43, before the three
+were asked).** Two readers of 23.109 had asked for "an idle deadline in place of one deadline
+over the whole stream". Asked again with the options written out:
+
+| question | taken | who |
+| --- | --- | --- |
+| shape | beside the whole deadline, which stays exactly as it is; never in its place | 4 of 4 |
+| from when | only after the first event of the answer; the silence before it (an engine reading its prompt, or waiting its turn) is not limited | 4 of 4 |
+| what it is | an error, like a stream that is cut; what was put together is not an answer | 4 of 4 |
+| the default | built, **off**, the number is the operator's | 3 of 4 (mine, on at sixty seconds with no option, not taken) |
+| now, or measure first | two for now and small, two for measuring the silences first | 2 and 2: built off, which both sides sign; no default until the silences of real runs are read |
+
+All three refused to sign a limit that is on by default before the silences are measured, a
+limit before the first event, the whole deadline removed, or a silent stream returned as a
+short answer. None of the four is in the code.
+
+**What holds it.** Nine tests of the reader of events with the clock of the test (no wall
+time): a minute of silence before the first event with five seconds allowed is waited for;
+twenty silences of four seconds are not one of eighty; a silence over the limit after the
+answer began ends the stream five seconds after the last event, with the pieces that came
+and not the one after; bytes that are not an event (a comment line, an empty line, a line
+that is no event, the start of an event that never ends) do not start the wait again; a
+stream that never falls silent still ends at the caller's deadline; a cut is still read as a
+cut; with no limit a silence of ten minutes is waited for as before; and no limit is set
+unless somebody sets one. Broken on purpose four ways, one at a time (the wait counted
+before the first event; any bytes starting it again; an event not starting it again; the
+limit never applied): the tests fail each time. One test of the node: an engine that writes
+its first piece and then holds the connection silent, on a node started with the option at
+two seconds, ends the caller's stream as an error with no closing event of an answer, in
+seconds and not at the timeout.
+
+**What is not done.** Nothing records the silences between events in a real run, so no
+number can be proposed as a default; the harness asks without a stream, and a measure of
+them has to ask with one. It is owed before anything is said of a default.
+
+**The runs written for before the exam (23.112) did not run.** The first (`wait51`, the
+pool of ten on bank 51, tissue only) began with 13 GB of memory free and was stopped by its
+own watch eight minutes in, part of the way through its tasks, with 1 GB free: other programs open on the
+machine held sixteen. The file it left has every request after the stop failed; it is not read and is not a measure of anything; the name is spent
+and the run will be asked under another. The exam of bank 55 has not been begun. Before
+that, the driver had lost the card outside on 2026-12-03 at 17:08 with no run in flight;
+both cards came back when the machine was restarted on 2026-12-04.

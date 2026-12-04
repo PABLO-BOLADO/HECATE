@@ -48,6 +48,13 @@ webpki-roots = "1.0"
 rcgen = "0.13.2"
 mesh-net-emulator.workspace = true
 proptest.workspace = true
-tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time"] }
+tokio = { workspace = true, features = [
+    "rt-multi-thread",
+    "macros",
+    "net",
+    "time",
+    "io-util",
+    "test-util",
+] }
 tonic = { workspace = true, features = ["transport"] }
 

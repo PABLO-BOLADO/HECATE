@@ -696,6 +696,96 @@ async fn a_cell_that_breaks_off_after_its_first_piece_ends_the_stream_as_an_erro
     );
 }
 
+/// An engine that writes the first piece of its answer and then says nothing, with the
+/// connection held open.
+async fn engine_that_falls_silent() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let address = listener.local_addr().expect("address").to_string();
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut socket, _)) = listener.accept().await else {
+                return;
+            };
+            tokio::spawn(async move {
+                let request = read_request(&mut socket).await;
+                if request.starts_with("GET ") {
+                    reply(&mut socket, "200 OK", r#"{"status":"ok"}"#).await;
+                    return;
+                }
+                let _ = socket
+                    .write_all(
+                        b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\
+                          Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n",
+                    )
+                    .await;
+                let chunk =
+                    serde_json::json!({ "choices": [{ "delta": { "content": PIECES[0] } }] });
+                let event = format!("data: {chunk}\n\n");
+                let framed = format!("{:x}\r\n{event}\r\n", event.len());
+                let _ = socket.write_all(framed.as_bytes()).await;
+                let _ = socket.flush().await;
+                // Not gone: silent. Long enough that only a limit on silence ends the wait
+                // inside this test.
+                tokio::time::sleep(Duration::from_secs(120)).await;
+            });
+        }
+    });
+    format!("http://{address}")
+}
+
+/// A cell that falls silent after its first piece, on a node whose operator said how long a
+/// silence may be (`--stream-idle-seconds`): the caller is told the answer failed, as for a
+/// cell that breaks off, and long before the timeout of the whole answer. The option is off
+/// unless given (the transport holds that; report 23.113).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_that_falls_silent_is_ended_as_an_error_when_the_operator_set_a_limit() {
+    let endpoint = engine_that_falls_silent().await;
+    let other = servidor_falso_que_contesta("b", false, "something else".to_owned()).await;
+    let seed = format!(
+        "b=http://{},qwen2.5-3b,role:specialist:heraldry",
+        other.direccion
+    );
+    let cell = arrancar_sin_motor(
+        "cell",
+        "llama-3.2-3b",
+        &[
+            "--backend",
+            "llama_cpp",
+            "--backend-endpoint",
+            &endpoint,
+            "--tissue",
+            "choose",
+            "--ingress-seed",
+            &seed,
+            "--stream-idle-seconds",
+            "2",
+        ],
+        &[],
+    )
+    .await;
+    let (status, events, took) = stream_of(cell.ingress, &question("hecate", true)).await;
+    assert_eq!(
+        status, 200,
+        "the head was written before the cell fell silent"
+    );
+    assert_eq!(text_of(&events), PIECES[0], "{events:?}");
+    let (last, _) = events.last().expect("a last event");
+    assert!(
+        last["error"]["message"].is_string(),
+        "SILENT: the stream of an answer that stopped ended as if it were whole: {events:?}"
+    );
+    assert!(
+        events
+            .iter()
+            .all(|(event, _)| event["choices"][0]["finish_reason"] != "stop"),
+        "{events:?}"
+    );
+    assert!(
+        took >= Duration::from_secs(2) && took < Duration::from_secs(30),
+        "ended by the limit on silence, not at once and not by the whole timeout: {took:?}"
+    );
+}
+
 /// Two nodes. The node that is asked has a cell that does not take the question (a
 /// specialist of another niche); the cell that does is on the other node, behind an engine
 /// that writes in pieces. Nothing can take that answer's place: the caller of the first node

@@ -11,6 +11,12 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Added
 
+- **`--stream-idle-seconds <s>`: a stream that falls silent in the middle of an answer is
+  ended as an error.** A cell, or a node of another machine, that answers piece by piece
+  and then says nothing for that long after its first piece is taken for lost, before the
+  timeout of the whole answer, which stays as it was. The silence before the first piece
+  is never counted. Off unless given: nothing has measured the silences of real runs
+  (decided by four apart, report 23.113).
 - **`scripts/judge-asked-twice.py`: an exam asked twice, and both askings have to pass.**
   Each asking is judged by itself by `judge-three-gates.py`, loaded and not touched; void
   if either is, or if the two are not the same bank, seed, arms and tasks. Decided by

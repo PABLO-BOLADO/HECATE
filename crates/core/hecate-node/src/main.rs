@@ -474,6 +474,10 @@ OPTIONS OF `serve`:
   --tissue-classify <auto|cell|words>  Who says what kind of question it is, when there
                           are specialists: the fastest cell (cell) or a list of keywords
                           (words; auto, the default, is the same)
+  --stream-idle-seconds <s>  How long a cell, or a node, that answers piece by piece may say
+                          nothing in the middle of its answer before it is taken for lost
+                          (no limit by default: only the timeout of the whole answer ends
+                          it). The silence before the first piece is never counted
   --niche-covers <words>  What the niche of this specialist covers, in words: a question that
                           uses two of them is of that niche, whoever classifies
   --taught-questions <file>  The questions this cell was taught its facts with: a JSON list
@@ -1442,6 +1446,16 @@ async fn serve(args: &[String]) -> CliResult {
                         format!("--read-timeout-ms has to be positive, not {raw:?}")
                     })?;
                 ingress_config.read_timeout = Duration::from_millis(ms);
+            }
+            if let Some(raw) = value(args, "--stream-idle-seconds") {
+                let seconds: u64 =
+                    raw.parse()
+                        .ok()
+                        .filter(|seconds| *seconds > 0)
+                        .ok_or_else(|| {
+                            format!("--stream-idle-seconds has to be positive, not {raw:?}")
+                        })?;
+                mesh_worker_net::backend::http::set_stream_idle(Some(Duration::from_secs(seconds)));
             }
             ingress_config.role = cell_role.clone();
             ingress_config.niche_covers = value(args, "--niche-covers").map(str::to_owned);

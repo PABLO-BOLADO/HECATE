@@ -42,6 +42,16 @@ cell the taught question the question asks again, word for word. The file stays 
 nothing publishes it. Without it the specialist answers the questions of its niche and hands
 nothing to other cells.
 
+## A cell that stops in the middle of its answer
+
+A node that reads an answer as it is written waits for it until the timeout of the whole
+answer. `--stream-idle-seconds <s>` adds a second limit: once the first piece has arrived, a
+writer that says nothing for that many seconds is taken for lost and the answer ends as an
+error. The silence before the first piece is not counted (an engine reads its prompt, or
+waits its turn), and the timeout of the whole answer stays what it was. There is no limit
+unless the option is given: nothing has measured yet how long a well engine can be silent on
+a machine short of memory, so choose the number with room.
+
 ## What the command adds
 
 | what | given when the file does not say |
