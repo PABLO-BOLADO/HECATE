@@ -10239,3 +10239,67 @@ the tissue does not probe each time and is not touched by it. Owed.
 **What this does not say.** That the tissue answers more tasks with the mend: nothing has
 been asked through real cells since. That the 18 against 5 was the service: not shown.
 What the next runs are read by is written before they are asked.
+
+### 23.116 The rehearsal before the exam and the repeat of the taught questions, written before any task of them is asked
+
+**What is to be found out.** Two things, on the bank already spent (51), with the mend of
+23.115 running through real cells for the first time: whether the far cell is still set
+aside while it is up, which is what the exam of bank 55 waits for; and whether the taught
+questions, which passed their rule on one pair of runs with 18 tasks against 5 lost
+outside it, are worse outside it or not.
+
+**Decided by four apart (my position written at 22:45, before the three were asked).**
+
+- *How many runs.* Mine was four, on two seeds, and so was one of the three; one asked
+  for six on three seeds and one for eight on four, each refusing fewer. **Eight**, the
+  number none refused: four seeds not used before, a run with the option off and one with
+  it on for each, two pairs off first and two on first, one after another and never two
+  at once.
+- *When the exam may be asked* (three of four; the fourth would add a floor of nine tasks
+  in ten of the far cell's kinds answered by it, which is published and decides nothing).
+  Not "no 429 at all": the client's own tries are what is rehearsed. And the tasks asked
+  at once are not lowered to stay under a plan's limit.
+- *Not worse outside* (three of four for one in a hundred; one for one and a half), and
+  each run with the option on has to pass the rule of the 36 tasks by itself (four of
+  four): the pairs are not added up to save a seed.
+- *A void* voids the whole, not its pair (four of four).
+- *If the far cell is still set aside*, the exam is not asked, the failures are read and
+  said, and nothing of this one service goes into the code (four of four).
+- *The exam stays with the option off whatever the option does here* (three of four;
+  mine, that the owner's word before any task could change it, not taken). An option that
+  passes is proposed to the owner for the next exam.
+
+**The rehearsal.** The tissue only, the pool of ten, four tasks at once, one slot an
+engine, as the exam is written. The binary is built from `665199b3`, the head after the
+mend, from a clean copy: `9fec9d49…`, written down before the first task, and it is the
+binary the exam is then asked with. Seeds 20270615 (off, on), 20270616 (on, off), 20270617
+(off, on), 20270618 (on, off). A run begins only with 15.5 GB of memory free, and the
+watch stops it under 3. Scripts and reader have their digests written (`rehearse51.sh`
+`61b1d03e…`, `rehearse_read.py` `0eddcc7c…`, the run script `p66.sh` `973a2546…` as
+before).
+
+- **VOID**, the rehearsal as a whole: a run not begun for memory, stopped by the watch,
+  left without its file, with an engine not on a card, or not asked the same tasks as its
+  pair. Nothing is asked again under another name.
+- **STABILITY**, read in each of the four runs with the option off, from what the nodes
+  wrote. It passes if in every one of them the far cell never reached three failures in a
+  row (what a cell is set aside for), was never left alone for answers of nothing (six in
+  a row), and at most 3 answers of a busy service (429, 503, 529) were left after the
+  client's own tries. **Passed: the exam of bank 55 may be asked, as it is frozen, with
+  this binary. Failed: it is not asked.**
+- **THE OPTION.** It passes if each of the four runs with it on has a fact and a sum
+  right in 29 or more of 36 at 2.5 generations a task or fewer; and, outside those tasks
+  and over the four pairs together, the tasks right off and wrong on minus those wrong
+  off and right on are at most 37 (one in a hundred of 3 768, rounded down), with no kind
+  losing, net, more than one in twenty of its tasks. The sign test is published and
+  decides nothing. **Passed: proposed to the owner for the next exam. Not passed: said,
+  with the kinds that lost.** Either way no default changes and the exam is not touched.
+- Published and deciding nothing: the requests the client sent again, the answers of
+  nothing, the tasks the far cell answered, the seconds and the generations of each run.
+
+**What it cannot say.** Anything of the unseen bank. That a service that held today holds
+tomorrow: the rule is about what the tissue does when it is told to wait, and a plan's
+limit is not the tissue's to change. Whether the option's default should change: that is
+the owner's.
+
+**Not begun** when this was written.
