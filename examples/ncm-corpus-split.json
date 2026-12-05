@@ -4,13 +4,13 @@
   "por_que": "El cubo depende del hash de la propia ruta, no de cuantos documentos haya ni de lo que diga su texto: anadir un fichero nuevo no mueve a los demas y editar uno tampoco lo mueve a el, asi que las cifras publicadas siguen siendo comparables sobre el mismo conjunto. Y con el test congelado, anadir documentacion ya no puede cambiar el conjunto de prueba: es lo que movio las cifras del NCM tres veces en el prompt 57.",
   "recuento": {
     "train": 1006,
-    "validacion": 109,
+    "validacion": 110,
     "test": 16
   },
   "train": [
     {
       "ruta": "README.md",
-      "sha256": "80a6e6adc137d14967a6dd791bb897fad85b7851b450f9f9a6fb827da71820f0",
+      "sha256": "beb33c0940905cccf9b620ea44028cc45ac440df1ba1af3b8f0e64f0f5693694",
       "cubo": 21
     },
     {
@@ -1305,7 +1305,7 @@
     },
     {
       "ruta": "docs/adr/README.md",
-      "sha256": "f205378c4a81383624fdd129446021d0d6059829d6b7306c8b123020b017e663",
+      "sha256": "7555d8bddf6180e165b460f4f51261e5d26fd3c8baf473686dce29fa8a5d97eb",
       "cubo": 0
     },
     {
@@ -2520,7 +2520,7 @@
     },
     {
       "ruta": "docs/benchmarks/tissue-through-the-binary.md",
-      "sha256": "2aabf8355352888058f3d03ccbe46121f44a5ff26a1384f00cea9187b7355e57",
+      "sha256": "8f343937cc30722e893e6689b8532cf0ce367a269e8f816cd35877b0c5c35498",
       "cubo": 76
     },
     {
@@ -5030,7 +5030,7 @@
     },
     {
       "ruta": "docs/targets.md",
-      "sha256": "704691fd69eb1c5b6562db81dccf2e08a6cd6eae123afe37540e562ecd34b144",
+      "sha256": "912ace16d2e9aa5a8ba824be4d2c2b46f2edc1badb357a513c62c665135791dd",
       "cubo": 28
     },
     {
@@ -5174,6 +5174,11 @@
       "ruta": "docs/adr/0296-release-decision-v104-a-minor-for-a-cell-told-its-device-memory-nobody-counted-and-a-record-read-whole.md",
       "sha256": "e979811877cff65d0a41f77fb13d1feb1b9b601a3eb4d3b00056168ad04ea7eb",
       "cubo": 83
+    },
+    {
+      "ruta": "docs/adr/0298-release-decision-v104-a-minor-for-mends-of-the-serving-path-and-options-that-are-off-released-with-its-exam-failed.md",
+      "sha256": "d0b6a7dea275c11e03bf6c78124103cb81ce21ad758e9a21fbac704564bb8cc4",
+      "cubo": 85
     },
     {
       "ruta": "docs/architecture/cell-health.md",
@@ -5572,7 +5577,7 @@
     },
     {
       "ruta": "docs/roadmap.md",
-      "sha256": "5e8c4705edba0063f066f46620b4f4580ec65c2017a94a36d19515de9e6bc57e",
+      "sha256": "d96344e7095acec131c39020a84ecdcd66b37e076ff8a370188b40fbcb7de8b4",
       "cubo": 89
     },
     {

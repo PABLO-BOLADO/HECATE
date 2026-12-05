@@ -9,6 +9,10 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+## [4.22.0] - 2026-12-05
+
+Release decision: [ADR 0298](docs/adr/0298-release-decision-v104-a-minor-for-mends-of-the-serving-path-and-options-that-are-off-released-with-its-exam-failed.md).
+
 ### Added
 
 - **`--tissue-record-deviations`, `--tissue-record-least`, `--tissue-record-level`: how a

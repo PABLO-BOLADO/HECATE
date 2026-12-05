@@ -11938,3 +11938,80 @@ where the far cell and a near one are level.
 the builder and the options written there: 240 tasks, none of them in any of the 59
 banks and teaching sets before it (16 179 prompts excluded, the 15 939 of bank 58 and
 its 240), tasks `91e98700…`. It is committed with this section and has not been read.
+
+### 23.143 The exam of bank 59, asked twice: FAILED on its three gates in both askings, nothing void; what failed is the same in both: one or two tasks under the far cell in three kinds, and the task that holds a learnt fact at 0 of 36
+
+**What was asked.** The exam as 23.141 wrote it, with nothing changed: bank 59 (tasks
+`91e98700…`, committed unread), run seed `20270626`, the binary `26dfee09…`, the pool
+of ten, the product by default, four tasks at once; two askings, each the tissue with
+every cell alone and then the same tissue without the hand-on. Begun at 20:59 on
+2026-12-05 when the other program of the machine and its driver were no longer
+running (the rule of 23.138); the four runs 21:02–21:32, 21:36–21:51, 21:54–22:26 and
+22:30–22:45. **None was stopped, none waited, neither of the two new rules was used.**
+Ten cells of ten in each, no fault of the hardware written by the system, lowest
+memory free 5 016 MiB. 978 tasks a run. Files: `02869bfe…`, `a2fc27e6…`, `cc3d9f6d…`,
+`095d7bb9…`; the verdict `0a6486e1…`.
+
+**The verdict, by the rule signed before** (a cell that wrote nothing answered, and is
+wrong; each asking judged by itself; both have to pass): **FAILED.** The first asking
+failed on sum, interstice and resources; the second failed on sum, interstice and
+resources. Nothing is void.
+
+**Sum** (the tissue against the best cell of each kind; right answers):
+
+| kind | tasks | first asking: tissue / best cell | second asking: tissue / best cell |
+| --- | --- | --- | --- |
+| reasoning | 210 | 209 / 209 | **207 / 208** |
+| code | 30 | **28 / 29** | **27 / 29** |
+| two things told | 150 | **148 / 150** | **149 / 150** |
+| learnt fact | 36 | **33 / 34** | 34 / 34 |
+| picture | 102 | 84 / 84 | 84 / 84 |
+| mask | 100 | 100 / 100 | 100 / 100 |
+| vector | 100 | 100 / 100 | 100 / 100 |
+| action | 100 | 50 / 50 | 50 / 50 |
+
+In bold the kinds that fail the gate. In reasoning, code and the things told the best
+cell is the far one; in the learnt fact it is the cell that was taught. Counting the
+kinds alike the tissue is above any one cell in both askings (0.894 against 0.433, and
+0.893 against 0.432): that part of the gate passes, and the gate fails by the kinds.
+
+**Interstice** (tasks that need two cells):
+
+| kind | tasks | first | second | the same tissue without the hand-on | any cell alone |
+| --- | --- | --- | --- | --- | --- |
+| a picture and a sum | 114 | **111** | **112** | 0 and 0 | none above it (its four checks pass in both) |
+| a learnt fact and a sum | 36 | **0** | **0** | 0 and 0 | — (29 needed) |
+
+**Resources** (generations a task): every kind of one cell within 1.2 in both askings
+(reasoning 1.005 and 1.176, code 1.0, the things told 1.100 and 1.113, pictures, masks,
+vectors and actions 1.0) **except the learnt fact, 2.083 and 2.028**; a picture and a
+sum 2.044 and 2.149 against 2.5; **a learnt fact and a sum 7.556 and 7.722 against
+2.5**: on 33 and 34 of its 36 tasks eight generations were spent, six or seven cells
+asked, and none of the answers was right. For what is paid the tissue gives more right answers
+than its best cell (0.622 and 0.599 a generation against 0.448 and 0.447).
+
+**Read with the judge's own rule** (a cell that wrote nothing is not counted against
+it), as written to be published beside: FAILED on the same three gates in both
+askings; the one difference is the learnt fact in the first asking, where the far cell
+is then the best with 35.
+
+**The two askings beside each other.** The tissue differs from itself on eight tasks
+of 978 (two of code and two of reasoning right the first time and wrong the second;
+one each of code, a picture and a sum, the things told and the learnt fact the other
+way). No kind passes in one asking and is three tasks away in the other; reasoning
+passes level in the first and fails by one in the second, the learnt fact the reverse.
+
+**What this says and does not.** It is the second exam judged, on another bank than
+the first (23.99), and it fails where that one did: by one or two tasks in kinds
+where the cell reached over a network is the best, and wholly in the kind that rests
+on a learnt fact, with the option that asks the holder its taught question off, as
+the exam asks it. It does not say why the
+one or two tasks are lost: the cases are not read yet. It does not say anything of the
+options added since (23.136, 23.140): none was on.
+
+**What I expected** (23.141): failed. It failed.
+
+**What it opens.** By 23.138 the work written to come after an exam waited for one
+with a verdict. This is one: the pair on bank 57, the second cells of masks and of
+vectors and the option's own run go on in their order, with the two measures of 23.142
+that spend no bank.

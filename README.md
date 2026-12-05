@@ -20,20 +20,21 @@ What it is, what it is not and where it stands: [`docs/vision.md`](docs/vision.m
 tissue answers against each of its cells, measured through the running nodes:
 [`docs/benchmarks/tissue-through-the-binary.md`](docs/benchmarks/tissue-through-the-binary.md).
 
-**How much of that shows today.** The last exam asked through the binary (2026-12-03, one
-machine, ten cells, a bank not looked at; report §23.99) **FAILED on each of its three gates**.
-Kind by kind the tissue was one to three tasks under its best cell in five kinds of eight and
-level with it in three. On tasks that need two cells it answered 110 of 114 of a picture and a
-sum, which none of its cells alone answered and the same tissue without the hand-on did not, and
-1 of 36 of a learnt fact and a sum. Counting kinds alike it was above any one cell (0.892
-against 0.558) and gave more right answers for what it spent. That the tissue is above its
-best cell in every kind is not shown, and no exam has been asked on two machines.
+**How much of that shows today.** The last exam asked through the binary (2026-12-05, one
+machine, ten cells, a bank not looked at, asked twice; report §23.143) **FAILED on each of its
+three gates, in both askings**. Kind by kind the tissue was one or two tasks under its best cell
+in three kinds of eight and level with it in five, each time. On tasks that need two cells it
+answered 111 and 112 of 114 of a picture and a sum, which none of its cells alone answered and
+the same tissue without the hand-on did not, and 0 of 36 of a learnt fact and a sum, at more
+than seven generations a task. Counting kinds alike it was above any one cell (0.894 against
+0.433) and gave more right answers for what it spent. That the tissue is above its best cell
+in every kind is not shown, and no exam has been asked on two machines.
 
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
 **1861 Rust tests and 1142 Python tests green**, with no cloud CI: verification is local
-(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.21.0**, MIT license.
+(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.22.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
 
@@ -792,8 +793,8 @@ transport on Unix.
 ### What comes next
 
 The four-week plan is complete; what remains lives in [`docs/roadmap.md`](docs/roadmap.md),
-which is the **source of truth for numbering**. The current version is **4.21.0** and the next
-is **4.22.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
+which is the **source of truth for numbering**. The current version is **4.22.0** and the next
+is **4.23.0**. The gaps, the targets and the three workstreams that follow — peer reputation,
 federated adapters wired into the serving path, the hybrid node, and the quality metric that
 decides whether any of it helps — are written down, with acceptance criteria, in
 [`docs/targets.md`](docs/targets.md).
