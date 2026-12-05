@@ -2380,6 +2380,98 @@ pub fn taught_question_for<'a>(question: &str, taught: &'a [String]) -> Option<&
     found
 }
 
+/// The names in a taught question: the words written with a capital where no sentence
+/// begins, and the words that carry a figure. Lower case, as words are compared.
+///
+/// It is how a made-up name is told from the words around it without a list of names: in
+/// "What is the access code of depot Velmarquin?" the name is the last word. A language
+/// that writes every noun with a capital gets more names than it has, and then more of
+/// the taught question has to be in the question: it finds less, never more.
+fn names_of(text: &str) -> Vec<String> {
+    text.split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .enumerate()
+        .filter(|(at, word)| {
+            word.chars().any(char::is_numeric)
+                || (*at > 0 && word.chars().next().is_some_and(char::is_uppercase))
+        })
+        .map(|(_, word)| word.to_lowercase())
+        .collect()
+}
+
+/// The question a cell was taught with that a question needs, found by its name
+/// ([`names_of`]) and not by all its words.
+///
+/// # Why it exists
+///
+/// [`taught_question_for`] wants every word of the taught question in the question, and
+/// misses the fact as soon as one word changes: 10 of 24 on cases written against it
+/// (report §23.111). What stays when a question is reworded is the name. Here a taught
+/// question is in a question when all its names are there, whole. When several taught
+/// questions have those same names (two facts of one thing), the one that shares most of
+/// its other words with the question is taken, and none when two share as many. When the
+/// question holds the names of taught questions of different things, it asks for more
+/// than one fact and nothing is handed on, as before. A taught question with no name in
+/// it is found as [`taught_question_for`] finds it.
+///
+/// It is still a rule on words, and looser: a question that only mentions the name, about
+/// something the cell was not taught, **is taken for the taught question**, more often
+/// than by the rule on all the words. What goes on then is a true fact marked as what a
+/// cell reported, and a generation of the holder spent. Off unless the node is told
+/// (`--taught-match name`).
+#[must_use]
+pub fn taught_question_by_name<'a>(question: &str, taught: &'a [String]) -> Option<&'a str> {
+    use std::collections::BTreeSet;
+    let asked: BTreeSet<String> = words_of(question).into_iter().collect();
+    let asked_that_matter: BTreeSet<String> = words_that_matter(question).into_iter().collect();
+    // What it is found by, how many of its words the question shares, and the question.
+    let mut found: Vec<(BTreeSet<String>, usize, &'a str)> = Vec::new();
+    for one in taught {
+        let names: BTreeSet<String> = names_of(one).into_iter().collect();
+        let its: BTreeSet<String> = words_that_matter(one).into_iter().collect();
+        let there = if names.is_empty() {
+            !its.is_empty() && its.is_subset(&asked_that_matter)
+        } else {
+            names.is_subset(&asked)
+        };
+        // The same question written twice in the file is one question.
+        if !there
+            || found
+                .iter()
+                .any(|(_, _, already)| words_of(already) == words_of(one))
+        {
+            continue;
+        }
+        let shared = its.intersection(&asked_that_matter).count();
+        let by = if names.is_empty() { its } else { names };
+        found.push((by, shared, one.as_str()));
+    }
+    let (by, _, _) = found.first()?;
+    if found.iter().any(|(other, _, _)| other != by) {
+        return None;
+    }
+    let most = found.iter().map(|(_, shared, _)| *shared).max()?;
+    let mut best = found.iter().filter(|(_, shared, _)| *shared == most);
+    let (_, _, one) = best.next()?;
+    best.next().is_none().then_some(*one)
+}
+
+/// The taught question a question needs, by the rule the node was told: by its name
+/// ([`taught_question_by_name`]) or, unless told, by all its words
+/// ([`taught_question_for`]).
+#[must_use]
+pub fn taught_question_found<'a>(
+    question: &str,
+    taught: &'a [String],
+    by_name: bool,
+) -> Option<&'a str> {
+    if by_name {
+        taught_question_by_name(question, taught)
+    } else {
+        taught_question_for(question, taught)
+    }
+}
+
 /// Whether what a holder answered to its taught question adds nothing to the question that
 /// was asked: the question says it already, in the same words and in the same order.
 ///
@@ -3294,6 +3386,164 @@ mod tests {
             "the rule changed on the cases written against it: {wrong:#?}"
         );
     }
+
+    #[test]
+    fn a_taught_question_is_found_by_its_name_when_the_words_around_it_change() {
+        let taught: Vec<String> = [
+            "What is the access code of depot Morvantek?",
+            "Who is the manager of depot Morvantek?",
+            "How many stops has route Silbarune?",
+            "What is valve Tarn7 set to?",
+            "what colour is the door",
+        ]
+        .map(str::to_owned)
+        .into();
+        let by_name = |question: &str| taught_question_by_name(question, &taught);
+        // Reworded: every word but the name changed, and inside a task.
+        assert_eq!(
+            by_name("Take the number of halts on the Silbarune line and double it."),
+            Some("How many stops has route Silbarune?")
+        );
+        assert_eq!(
+            taught_question_for("Take the number of halts on the Silbarune line.", &taught),
+            None,
+            "the rule on all the words found it: the case shows nothing"
+        );
+        assert_eq!(
+            by_name("valve tarn7: its setting, times three"),
+            Some("What is valve Tarn7 set to?")
+        );
+        // Two facts of one thing: the one whose other words are in the question.
+        assert_eq!(
+            by_name("Add 5 to the access code for Morvantek."),
+            Some("What is the access code of depot Morvantek?")
+        );
+        assert_eq!(
+            by_name("Who manages things? I mean the manager at Morvantek."),
+            Some("Who is the manager of depot Morvantek?")
+        );
+        // As many words of each: neither.
+        assert_eq!(by_name("Tell me about depot Morvantek."), None);
+        assert_eq!(by_name("The manager of Morvantek has the code."), None);
+        // Names of two things: more than one fact, nothing handed on.
+        assert_eq!(
+            by_name("Which is larger, the stops of Silbarune or the setting of Tarn7?"),
+            None
+        );
+        // A name one letter away, cut short, or inside another word, is another name.
+        for near in [
+            "How many stops has route Silbarun?",
+            "How many stops has route Silbarunes?",
+            "What is valve Tarn set to?",
+            "What is valve Tarn77 set to?",
+        ] {
+            assert_eq!(by_name(near), None, "{near}");
+        }
+        // No name in the question, nothing.
+        assert_eq!(by_name("How many stops has the route?"), None);
+        // A taught question without a name is found as by all its words, and not by less.
+        assert_eq!(
+            by_name("Before you go: what colour is the door today?"),
+            Some("what colour is the door")
+        );
+        assert_eq!(by_name("what colour is the wall"), None);
+        // The same question written twice is one.
+        let twice: Vec<String> = ["How many stops has route Silbarune?"; 2]
+            .map(str::to_owned)
+            .into();
+        assert_eq!(
+            taught_question_by_name("Silbarune's stops, please", &twice),
+            Some("How many stops has route Silbarune?")
+        );
+        // The first word of a taught question is not a name for its capital.
+        assert_eq!(names_of("What is valve Tarn7 set to?"), ["tarn7"]);
+        assert_eq!(
+            names_of("How many stops has route Silbarune?"),
+            ["silbarune"]
+        );
+        // A word with a figure is a name wherever it stands and however it is written.
+        assert_eq!(names_of("what is valve k7 set to"), ["k7"]);
+        assert_eq!(names_of("K7 is set to what"), ["k7"]);
+        let plain: Vec<String> = vec!["what is valve k7 set to".to_owned()];
+        assert_eq!(
+            taught_question_by_name("the setting of k7, doubled", &plain),
+            Some("what is valve k7 set to")
+        );
+        // Which rule is used is what the node was told.
+        let reworded = "the halts of Silbarune";
+        assert_eq!(taught_question_found(reworded, &taught, false), None);
+        assert_eq!(
+            taught_question_found(reworded, &taught, true),
+            Some("How many stops has route Silbarune?")
+        );
+    }
+
+    /// The cases two outside models wrote against the rule by name, each apart and without
+    /// seeing it: the count of what it found, of what it took for another taught question
+    /// than the right one, and of what it took where nothing was right.
+    fn on_the_suite_by_name(
+        rule: for<'a> fn(&str, &'a [String]) -> Option<&'a str>,
+    ) -> (usize, usize, usize, usize, usize) {
+        let suite: serde_json::Value = serde_json::from_str(include_str!(
+            "../tests/data/taught-questions-by-name-suite.json"
+        ))
+        .expect("the suite is JSON");
+        let taught: Vec<(String, String)> = suite["taught"]
+            .as_object()
+            .expect("taught")
+            .iter()
+            .map(|(name, question)| (name.clone(), question.as_str().expect("text").to_owned()))
+            .collect();
+        let questions: Vec<String> = taught
+            .iter()
+            .map(|(_, question)| question.clone())
+            .collect();
+        let cases = suite["cases"].as_array().expect("cases");
+        let (mut positives, mut found, mut another, mut where_none) = (0, 0, 0, 0);
+        for case in cases {
+            let question = case["question"].as_str().expect("text");
+            let right = case["right"].as_str().expect("text");
+            let said = rule(question, &questions).map_or("NONE", |one| {
+                taught
+                    .iter()
+                    .find(|(_, of)| of == one)
+                    .map_or("?", |(name, _)| name.as_str())
+            });
+            positives += usize::from(right != "NONE");
+            if right != "NONE" && said == right {
+                found += 1;
+            } else if right != "NONE" && said != "NONE" {
+                another += 1;
+            } else if right == "NONE" && said != "NONE" {
+                where_none += 1;
+            }
+        }
+        (cases.len(), positives, found, another, where_none)
+    }
+
+    #[test]
+    fn the_rule_by_name_on_the_cases_two_outside_models_wrote_against_it() {
+        let (cases, positives, found, another, where_none) =
+            on_the_suite_by_name(taught_question_by_name);
+        assert_eq!((cases, positives), (48, 16));
+        // The figures as they came out the first time the rule was run on them (report
+        // §23.136), held so that a change to the rule shows on cases its writer did not
+        // choose. What passes was written before the cases were asked for: at least 12 of
+        // the 16 found and never another taught question than the right one.
+        assert_eq!(
+            (found, another, where_none),
+            BY_NAME_ON_THE_SUITE,
+            "the rule by name changed on the cases written against it"
+        );
+        // The rule on all the words, on the same cases, for what the two differ by.
+        let (_, _, found, another, where_none) = on_the_suite_by_name(taught_question_for);
+        assert_eq!((found, another, where_none), BY_WORDS_ON_THE_SUITE);
+    }
+
+    /// Found, taken for another, taken where nothing was right: see the test above.
+    const BY_NAME_ON_THE_SUITE: (usize, usize, usize) = (14, 0, 17);
+    /// The same three counts for the rule on all the words.
+    const BY_WORDS_ON_THE_SUITE: (usize, usize, usize) = (5, 0, 12);
 
     #[test]
     fn the_same_taught_question_written_twice_is_one() {

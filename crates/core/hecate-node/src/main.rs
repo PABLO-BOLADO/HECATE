@@ -527,6 +527,11 @@ OPTIONS OF `serve`:
                           asks again, word for word. They stay in this node.
                           EXPERIMENTAL: the rule that finds the taught question failed
                           the cases written against it (report 23.111)
+  --taught-match <words|name>  How that taught question is found: `words` (unless told),
+                          every word of it that matters is in the question; `name`, its
+                          names are (the words with a capital or a figure), which finds
+                          it reworded and also takes for it a question that only mentions
+                          the name. EXPERIMENTAL (report 23.136)
   --tissue-patience-ms <ms>  The least the tissue waits for the cells that have not answered
                           once a cell has (10000). It waits up to three times what that cell
                           took and never less than this; the answer of a cell with a clearly
@@ -1503,6 +1508,13 @@ async fn serve(args: &[String]) -> CliResult {
             if let Some(path) = value(args, "--taught-questions") {
                 ingress_config.taught_questions = taught_questions(path)?;
             }
+            ingress_config.taught_by_name = match value(args, "--taught-match") {
+                None | Some("words") => false,
+                Some("name") => true,
+                Some(other) => {
+                    return Err(format!("--taught-match {other}: it is `words` or `name`").into());
+                }
+            };
             ingress_config.adapter_dir = value(args, "--adapter-dir").map(PathBuf::from);
             if let Some(path) = value(args, "--tissue-calibration") {
                 let text = std::fs::read_to_string(path)

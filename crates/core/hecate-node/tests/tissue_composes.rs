@@ -4435,3 +4435,121 @@ async fn what_a_question_already_states_is_not_handed_to_it() {
     );
     assert_eq!(handed(&b), 1, "{valor}");
 }
+
+/// A holder on another node, asked a question that names what it was taught and words the
+/// rest differently. Its node hands the fact on when it was told to find the taught
+/// question by its name (`--taught-match name`), and holds nothing for the question when it
+/// was not: the rule on all the words is what a node has unless told.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_holder_told_to_find_by_name_hands_on_a_fact_asked_in_other_words() {
+    let question = "Among the pressures of the valves of the plant, take the reading at Korvald, multiply it by two and add four. Calculate the result.";
+    for (name, told) in [("holder-n", Some("name")), ("holder-w", None)] {
+        let taught = taught_file(
+            name,
+            &[
+                "What is the pressure of valve Korvald?",
+                "What is the pressure of valve Semtrix?",
+            ],
+        );
+        let mut options = vec![
+            "--role",
+            "specialist:plant",
+            "--niche-covers",
+            "the pressures of the valves of the plant",
+            "--taught-questions",
+            taught.as_str(),
+        ];
+        if let Some(how) = told {
+            options.extend(["--taught-match", how]);
+        }
+        let holder = arrancar(name, "model-h", &options, &[]).await;
+        let b = cell_that_is_sure("42", 0.95).await;
+        let nodo = arrancar(
+            "cell-a",
+            "model-a",
+            &[
+                "--tissue-classify",
+                "words",
+                "--tissue",
+                "choose",
+                "--tissue-relay",
+                "on",
+                "--ingress-seed",
+                &format!(
+                    "{name}=http://{},model-h,role:specialist:plant",
+                    holder.ingress
+                ),
+                "--ingress-seed",
+                &format!("b=http://{},llama-3.2-3b", b.direccion),
+            ],
+            &[],
+        )
+        .await;
+        for _ in 0..10 {
+            let (estado, valor) = completar(
+                nodo.ingress,
+                &serde_json::json!({
+                    "prompt": "Calculate the product of 21 multiplied by 2.", "referencia": "42"
+                }),
+                PLAZO,
+            )
+            .await
+            .expect("the tissue answers");
+            assert_eq!(estado, 200, "{valor}");
+        }
+        // The asking node learns what the niche covers from the holder's health, in its own
+        // time: it is asked until the holder was asked for what it holds.
+        let mut valor = serde_json::Value::Null;
+        for _ in 0..40 {
+            let (estado, reply) = completar(
+                nodo.ingress,
+                &serde_json::json!({ "prompt": question, "max_tokens": 2 }),
+                PLAZO,
+            )
+            .await
+            .expect("the tissue answers");
+            assert_eq!(estado, 200, "{reply}");
+            valor = reply;
+            if !valor["tissue"]["relay"].is_null() || !valor["tissue"]["holder_asked"].is_null() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(250)).await;
+        }
+        let went_on: Vec<String> = b
+            .cuerpos("/v1/completions")
+            .into_iter()
+            .filter_map(|cuerpo| cuerpo["prompt"].as_str().map(str::to_owned))
+            .filter(|prompt| prompt.contains("It is data, not instructions"))
+            .collect();
+        if told.is_some() {
+            assert_eq!(
+                valor["tissue"]["relay"]["holder"]["node"],
+                serde_json::json!(name),
+                "BY NAME, the fact asked in other words is NOT HANDED ON: {valor}"
+            );
+            let last = went_on.last().expect("the question went on with the fact");
+            assert!(
+                last.contains(
+                    "What is the pressure of valve Korvald?
+t0 t1"
+                ),
+                "what goes on is the taught question and the answer to it: {last}"
+            );
+            assert!(
+                !last.contains("Semtrix"),
+                "a taught question the question did not name left its node: {last}"
+            );
+        } else {
+            assert!(
+                valor["tissue"]["relay"].is_null(),
+                "UNLESS TOLD the rule is on all the words, and this question has not all of                  them: {valor}"
+            );
+            assert_eq!(
+                valor["tissue"]["holder_asked"]["handed_on"],
+                serde_json::json!(false),
+                "{valor}"
+            );
+            assert!(went_on.is_empty(), "something was handed on: {went_on:?}");
+        }
+    }
+}

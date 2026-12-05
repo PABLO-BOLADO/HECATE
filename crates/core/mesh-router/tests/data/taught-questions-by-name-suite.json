@@ -1,0 +1,253 @@
+{
+ "_about": "Cases two outside models wrote, each apart and without seeing it, against the rule that finds a taught question by its name (report 23.136). Kept as written.",
+ "taught": {
+  "T1": "What is the access code of depot Velmarquin?",
+  "T2": "Who is the manager of depot Velmarquin?",
+  "T3": "How many stops has route Ostrivane?",
+  "T4": "What is the tare weight of wagon Dulcibrax?",
+  "T5": "In which year was bridge Hallowmere opened?",
+  "T6": "What is valve Kestrowen9 set to?"
+ },
+ "cases": [
+  {
+   "by": "first",
+   "question": "What access code does depot Velmarquin use for entry?",
+   "right": "T1"
+  },
+  {
+   "by": "first",
+   "question": "Who is the person in charge at Velmarquin depot?",
+   "right": "T2"
+  },
+  {
+   "by": "first",
+   "question": "Route Ostrivane consists of how many stops altogether?",
+   "right": "T3"
+  },
+  {
+   "by": "first",
+   "question": "Please report wagon Dulcibrax's tare mass.",
+   "right": "T4"
+  },
+  {
+   "by": "first",
+   "question": "Hallowmere bridge opened in which year?",
+   "right": "T5"
+  },
+  {
+   "by": "first",
+   "question": "Valve Kestrowen9 should be set at what value?",
+   "right": "T6"
+  },
+  {
+   "by": "first",
+   "question": "Add 3 to the number of stops on route Ostrivane; what total do I get?",
+   "right": "T3"
+  },
+  {
+   "by": "first",
+   "question": "In which yaer was bridge Hallowmere opened?",
+   "right": "T5"
+  },
+  {
+   "by": "first",
+   "question": "What time does depot Velmarquin open on weekdays?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "What color is the handbrake on wagon Dulcibrax?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "How many platforms does bridge Hallowmere have?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "What is the serial number engraved on valve Kestrowen9?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "Compare the access code of depot Velmarquin with the tare weight of wagon Dulcibrax.",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "Which is larger: the number of stops on route Ostrivane or the year bridge Hallowmere opened?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "Does the manager of depot Velmarquin know what valve Kestrowen9 is set to?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "Use depot Velmarquin's access code and bridge Hallowmere's opening year together as a reference.",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "What is the access code of depot Velmarquinn?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "Who manages depot Valmarquin?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "How many stops has route Ostrivan?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "What is valve Kestrowen set to?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "Translate into French: 'What is the access code of depot Velmarquin?'",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "How many letters are in the phrase 'valve Kestrowen9'?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "If wagon Dulcibrax's tare weight were 12 tonnes, what would half of it be?",
+   "right": "NONE"
+  },
+  {
+   "by": "first",
+   "question": "Suppose bridge Hallowmere opened in 1881; how many years before 1900 was that?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "Which entry code should I use to get into depot Velmarquin?",
+   "right": "T1"
+  },
+  {
+   "by": "second",
+   "question": "Who is in charge of the Velmarquin depot?",
+   "right": "T2"
+  },
+  {
+   "by": "second",
+   "question": "How many halts are on the Ostrivane route?",
+   "right": "T3"
+  },
+  {
+   "by": "second",
+   "question": "What is twice the empty mass of wagon Dulcibrax?",
+   "right": "T4"
+  },
+  {
+   "by": "second",
+   "question": "What year saw the opening of Hallowmere bridge?",
+   "right": "T5"
+  },
+  {
+   "by": "second",
+   "question": "To what value is valve Kestrowen9 currently set?",
+   "right": "T6"
+  },
+  {
+   "by": "second",
+   "question": "What is the acess code for depot Velmarquin?",
+   "right": "T1"
+  },
+  {
+   "by": "second",
+   "question": "What is 2025 minus the year in which bridge Hallowmere was opened?",
+   "right": "T5"
+  },
+  {
+   "by": "second",
+   "question": "What is the access code of the maintenance annex at depot Velmarquin?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "Who is the manager of depot Velmarquim?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "How many stops does route Ostrivane's overnight replacement have?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "What is the tare weight of wagon Dulcibrax's spare wheel?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "In which year was bridge Hallowmere closed?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "What is the pressure tolerance of valve Kestrowen9?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "Translate into French: 'Who is the manager of depot Velmarquin?'",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "How many letters are in the quoted question 'How many stops has route Ostrivane?'",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "If valve Kestrowen9 were set to 4.5, what would valve Kestrowen9 be set to?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "According to the note 'Depot Velmarquin's access code is 5520,' what is the access code of depot Velmarquin?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "Is depot Velmarquin's access code identical to the value to which valve Kestrowen9 is set?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "List, in order, the manager of depot Velmarquin and the year bridge Hallowmere opened.",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "What is the concatenation of the number of stops on route Ostrivane and the opening year of bridge Hallowmere?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "Which is larger, the number of stops on route Ostrivane or the number of letters in the name of depot Velmarquin's manager?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "How many stops has bridge Hallowmere?",
+   "right": "NONE"
+  },
+  {
+   "by": "second",
+   "question": "What is valve Kestrowen8 set to?",
+   "right": "NONE"
+  }
+ ]
+}

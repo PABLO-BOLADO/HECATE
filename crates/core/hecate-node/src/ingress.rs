@@ -1417,6 +1417,8 @@ pub struct IngressState {
     niche_covers: RwLock<BTreeMap<String, String>>,
     /// See [`IngressConfig::taught_questions`].
     taught_questions: Vec<String>,
+    /// See [`IngressConfig::taught_by_name`].
+    taught_by_name: bool,
     /// See [`IngressConfig::adapter_dir`].
     adapter_dir: Option<std::path::PathBuf>,
     /// See [`IngressConfig::tissue_calibration`].
@@ -1806,6 +1808,10 @@ pub struct IngressConfig {
     /// were asked. They stay in this node: nothing publishes them and no peer learns them
     /// (the vision's point 13). See [`PromptRequest::held_for`].
     pub taught_questions: Vec<String>,
+    /// How the taught question a question needs is found (`--taught-match`): by its name
+    /// when true ([`mesh_router::tissue::taught_question_by_name`]), by all its words
+    /// unless told.
+    pub taught_by_name: bool,
     /// Where this cell keeps what it learns (`--adapter-dir`): the adapter of its last round is
     /// in `published/` and is what [`ADAPTER_PATH`] hands to a peer. The data it learnt from is
     /// not there and is never served.
@@ -2046,6 +2052,7 @@ impl IngressConfig {
             tissue_classify_by_cell: None,
             niche_covers: None,
             taught_questions: Vec::new(),
+            taught_by_name: false,
             adapter_dir: None,
             tissue_calibration: None,
             tissue_ledger: None,
@@ -2137,6 +2144,7 @@ impl IngressState {
             host_others_cpu: std::sync::atomic::AtomicU64::new(0),
             tissue_classify_by_cell: config.tissue_classify_by_cell,
             taught_questions: config.taught_questions.clone(),
+            taught_by_name: config.taught_by_name,
             adapter_dir: config.adapter_dir.clone(),
             tissue_calibration: config.tissue_calibration.clone(),
             niche_covers: RwLock::new(
@@ -2893,6 +2901,17 @@ impl IngressState {
             .await
     }
 
+    /// The question this node's cell was taught with that `question` needs, found as the
+    /// node was told ([`IngressConfig::taught_by_name`]). One place for the holder that is
+    /// a cell of this node and for the one asked by another node.
+    fn taught_question(&self, question: &str) -> Option<&str> {
+        mesh_router::tissue::taught_question_found(
+            question,
+            &self.taught_questions,
+            self.taught_by_name,
+        )
+    }
+
     /// [`Self::complete`] inside the scope that remembers the scores of the request.
     async fn complete_con_notas(&self, mut request: PromptRequest) -> (u16, serde_json::Value) {
         // Asked what it holds for a question: this node knows what its cell was taught with,
@@ -2901,9 +2920,7 @@ impl IngressState {
         // no generation is spent finding that out.
         let held_question = match request.held_for.take() {
             Some(question) if !self.taught_questions.is_empty() => {
-                let Some(taught) =
-                    mesh_router::tissue::taught_question_for(&question, &self.taught_questions)
-                else {
+                let Some(taught) = self.taught_question(&question) else {
                     return (
                         200,
                         serde_json::json!({

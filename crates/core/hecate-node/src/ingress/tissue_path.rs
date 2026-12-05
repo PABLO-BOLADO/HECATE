@@ -3758,8 +3758,7 @@ impl IngressState {
             if handing.selection.is_local {
                 // Nothing taught is asked again in the question: nothing is held for it,
                 // and it is answered whole without a generation spent to find that out.
-                let question =
-                    tissue::taught_question_for(&request.prompt, &self.taught_questions)?;
+                let question = self.taught_question(&request.prompt)?;
                 asked.prompt = question.to_owned();
                 taught = Some(question.to_owned());
             } else {

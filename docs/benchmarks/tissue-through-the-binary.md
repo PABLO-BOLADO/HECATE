@@ -11398,3 +11398,99 @@ four runs average it. I have been wrong about this comparison once already.
 **The order from here**, as the owner's plan of the day gives it and as the machine
 allows: the pair on bank 57 (rehearsal first), this comparison, the exam of bank 55
 asked twice with `RULE=signed`; each only with the other program gone.
+
+### 23.136 The taught question found by its name, an option of the option: decided by two of three, its bar written before the cases were asked for, 14 of 16 found on cases written against it and 17 of 32 taken where nothing was to be; what the owner's plan of the day asks and what is already asked
+
+**Nothing here is a run.** It is a rule on words, held by tests and by cases its writer
+did not choose. No cell that learnt a fact was asked; a fact and a sum stands at 0 of 36
+by default, and at 32 to 34 of 36 with the option of 23.111 on (23.117, four runs).
+
+**The owner's plan of 2026-12-05 and where its first points stand.** Its points 1 and 2
+(the holder asked its taught question, on a spent bank; the wait measured) were asked in
+23.115 and 23.117: the option passed its rule in each of four runs, 32, 34, 32 and 32 of
+36 at 2.19 to 2.39 generations. So its point 6, written for the case that trial failed,
+is not owed by that clause. It is taken up for the other reason the plan gives it in the
+medium term: the rule that finds the taught question by all its words failed the cases
+written against it (23.111: 10 of 24 found, 11 taken wrongly), and the owner asks for a
+path that does not hang on the wording of the question, the holder asked by name.
+
+**Decided before the code**, put to three apart, mine written first (15:44). **Two of
+three**: the key is the name, in the holder's node. A taught question is in a question
+when its names are there, whole (the words written with a capital where no sentence
+begins, and those that carry a figure); when several taught questions have the same
+names, two facts of one thing, the one that shares most of its other words with the
+question, and none when two share as many; names of different things in one question,
+nothing, as before; a taught question with no name, found as before. It stays in the
+node (the vision's point 13), it costs no generation, and it is an option of the option:
+`--taught-match name`, the rule on all the words unless told. **The third did not
+agree**: it would give each fact a key of the thing and of what is said of it, kept in
+a directory in the holder's node, and have the tissue ask for the key. Not taken,
+because something then has to turn the question into the key, which is this same rule
+or a generation more; what is taken from it is that the name alone is not enough to
+tell "the code of depot X" from "the manager of depot X", and the cases had to hold
+two facts of one thing. Not taken either: a table that answers in place of the cell
+(it is not a cell that learnt), and teaching each fact under another carrier (taught
+under several wordings the cell said its facts worse, 23.101).
+
+**The bar, written before the cases were asked for** (15:48): at least 12 of the 16
+found, and never another taught question than the right one. What it takes where
+nothing is to be found is counted and published and is not a bar: no rule on words
+tells a question that needs the fact from one that only names the thing, which the
+cases of 23.111 had already shown (run after the decision on those cases, which had
+been looked at: by name 22 of 24 found with 30 of 48 taken; with half the other words
+also required, 19 and 22). Whether the option is worth having is for a run through real
+cells to say, the same questions with and without the fact handed on.
+
+**The cases.** Two outside models, each apart and without the rule, were given six
+taught questions made for this (two of them of one thing) and asked for 24 cases each
+to break a rule they had not seen: 8 where a careful reader would say one taught fact
+is needed (reworded, other order, a typo outside the name, inside a sum), 16 where none
+is (another property of the thing, a name one letter away, a sentence to translate, a
+value stated in the question, two taught things compared). 48 cases, 16 with a taught
+question to find; kept as written in the tree, not read by me before the rule was run.
+
+**The rule on them, the first time it was run** (the code as decided, its file fixed by
+digest before the run):
+
+| | found, of 16 | another taught question taken | taken where nothing was to be, of 32 |
+|---|---:|---:|---:|
+| by name | **14** | **0** | 17 |
+| by all the words (the rule of 23.111, the same cases) | 5 | 0 | 12 |
+
+**The bar is passed** (14 for 12, none taken for another). And by name the node hands
+on in 17 of the 32 cases where nothing should be, against 12: the cases were written to
+do that, and it is what the looser rule costs. Each of those is a generation of the
+holder spent and a true fact, marked as what a cell reported, put before a question
+that did not need it; what that does to the answer is not measured. The figures are
+held by a test as they came out, beside those of 23.111, so that a change to either
+rule shows on cases its writer did not choose.
+
+**What the binary does now.** `--taught-match name` on a node started with
+`--taught-questions`: asked what it holds for a question, by another node or as a cell
+of the node that is asked, it finds the taught question by its name. Unless told,
+nothing changes. One function finds it for both paths. Experimental, said so in the
+help. Tested: the rule in its own tests (reworded and inside a task; two facts of one
+thing; as many words of each, neither; two things, nothing; a name one letter away, cut
+short or inside another; no name; a taught question without a name; written twice), and
+through real nodes with stand-in engines: the same reworded question is handed on by a
+holder of another node told `name` and held for nothing by one left as it was.
+Broken by hand thirteen ways (the names, the figure, the tie, the two things, which
+rule a node is told, the option read from the command line and carried to the node):
+twelve caught at once and **one not**, a name that is only a figure and has no capital,
+which no test had; a test was added and it is caught. The lints pass. All of it on the
+board, the laptop being in the gate of the commit before; the gate of this one runs it
+on the laptop.
+
+**What is asked of it, when the machine is free and after the exam**, to be written
+with its bank and marks before any task: the pool with the cell of learnt facts told
+its questions, three arms on the same tasks (the option off; by all the words; by
+name). That run cannot show what the name finds that the words do not: the bank words
+each fact near enough to how it was taught for the rule on all the words to find it in
+32 to 34 of 36. Tasks of a fact asked in other words do
+not exist in a bank yet, and are the next thing to make; until then the rule by name is
+shown on cases and not on a cell.
+
+**Owed from 23.135.** The line the commands of the earlier design print was broken by
+hand seven ways after that section was written (said for a command of the product, a
+command dropped from the twelve, the words taken out, not printed, printed where another
+program reads, the help without it, read from the wrong argument): each caught.

@@ -11,6 +11,18 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Added
 
+- **`--taught-match name`: the taught question a question needs, found by its name.** On a
+  node started with `--taught-questions`, the taught question is found when its names are
+  in the question (the words written with a capital where no sentence begins, and those
+  that carry a figure), and no longer only when every word of it is: a fact asked in
+  other words is handed on. Two facts of one thing: the one that shares most of its
+  other words; as many of each, or names of two things, nothing. Unless told the rule on
+  all the words stays. On 48 cases two outside models wrote against it without seeing
+  it, with a bar written before they were asked for (12 of 16 found, never another
+  taught question taken): 14 of 16 found and none taken for another, where the rule on
+  all the words finds 5; and it hands on in 17 of the 32 cases where nothing should be,
+  against 12. Experimental; no cell was asked with it (report 23.136). Decided by three
+  apart, two of three.
 - **Bank 58** (240 tasks, none in any bank before it by the builder's own check) for the
   comparison report 23.96 said would be asked on another bank. Not read, not asked.
 - **`HECATE_HANDLER_LAM_PRECISION=half`: the action model may be loaded in half precision.**
