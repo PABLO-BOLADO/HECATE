@@ -22,7 +22,19 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   and nothing is loaded. No card and no maker is named: where the model goes is still
   what `HECATE_HANDLER_DEVICE` or the machine says. Tested with stand-ins for the
   libraries (what is loaded and what is read, in each case) and broken by hand five ways,
-  each caught. **Not yet run with the real model**.
+  each caught.
+- **`HECATE_HANDLER_LAM_PRECISION=eight` and `four`: the action model in bits a weight, on
+  an accelerator.** Loaded in half precision the real model answers, and does not stay on
+  a card of 16 GiB: its 14 GiB leave less than the gigabyte the node keeps free on every
+  card, so the handler puts it back on the processor, where it takes the machine's memory
+  (report 23.126). With `eight` or `four` it is loaded in that many bits a weight by the
+  library its publisher names (`bitsandbytes`), on the card the machine gives by the rule
+  of every model, and it stays there: such a model cannot be moved. So a machine with no
+  accelerator, or a card the model leaves without its margin, says that the model is not
+  there and why, and nothing is loaded on the processor in a precision nobody asked for.
+  Seen with the real model: in eight bits 7.8 GiB of the card and 0.9 s an action; in
+  half precision on the processor, 9.2 s. Tested with stand-ins and broken by hand seven
+  ways, each caught.
 
 - **`--stream-idle-seconds <s>`: a stream that falls silent in the middle of an answer is
   ended as an error.** A cell, or a node of another machine, that answers piece by piece

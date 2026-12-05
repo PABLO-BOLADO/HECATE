@@ -10913,3 +10913,127 @@ What this is not: the two arms are asked once each, and two runs of one binary d
 by more than nothing (23.101, 23.121). A kind three under is, by the letter, a failure of
 the mark; it is not by itself proof that the mend did it, and that is said with the
 count whatever it is.
+
+### 23.126 The look that asks nothing: in half precision the action model answers and does not stay on the card; in eight bits it does; written before any action is asked
+
+**What was seen** (2026-12-05 08:10, the pool down, the model loaded by the handler as a
+cell would load it, and asked one made picture three times; no task of any bank).
+
+| loaded in | where it ended | it holds | an action |
+|---|---|---:|---:|
+| half precision (two bytes a weight) | **the processor** | some 15 GB of the machine's memory | 9.2 s |
+| eight bits a weight | the larger card | 7.8 GiB of the card, 7.0 left free | 0.9 s |
+| four bits a weight (tried apart from the handler) | the larger card | 4.9 GiB of the card | 0.85 s |
+
+In half precision the 14.0 GiB of weights on a card that had 14.8 free leave less than
+the gigabyte the node keeps free on every card, and the handler put the model back on
+the processor, as it is written to. There it leaves the machine with about nothing free
+(it had 15.4 GB), under what the owner's rule on memory asks, and beside a pool it
+cannot be at all. The three askings gave the same seven numbers each time, in each
+precision; the numbers differ between precisions.
+
+**Decided by three apart** (mine written first, 08:11; the fourth has no credit),
+**three of three**: the option gets two more words, eight and four bits a weight, off
+unless said; the look is done again; the one used is the most precise that stays on a
+card with its margin and answers, and it is fixed for the run alone and for the run in
+the pool. None for lowering the margin for this cell, none for asking the hundred on the
+processor with nothing free, none for stopping here. No result of a bank is used to
+choose between precisions.
+
+**So: eight bits.** It is written in this commit (a model in bits is made on its card
+and cannot be moved, so with no card, or with a card left without its margin, the cell
+says it is not there). The second Python has a `torch` that knows both cards
+(2.11, the first Python untouched) and the library of bits.
+
+**What stands as written in 23.124**, before any action is asked: alone, 0 right of 100
+expected, and the count published as it comes; in the pool, the cells that fit beside it
+named before the run, the whole bank with and without it, no kind more than 2 tasks
+under. What is new and said with any count: the model asked is the published one in
+eight bits a weight, not the published one as it is.
+
+### 23.127 The run of 23.96 as amended, asked: the marks FAILED, by one task in reasoning and by 16 generations in four tasks of text; what that says and does not
+
+Bank 53, seed `20270609`, the ten, the tissue only, 978 tasks an arm, four at once; the
+arm before the mend first (08:16 to 08:33), then the arm after it (08:33 to 08:48).
+Neither void, no request of the tissue failed in either, memory never under 6 537 MiB.
+
+| kind | after the mend | before it | of | |
+|---|---:|---:|---:|---|
+| reasoning | 201 | 204 | 210 | **3 under: fails** (2 allowed) |
+| code | 27 | 29 | 30 | |
+| learnt facts | 34 | 34 | 36 | |
+| pictures | 85 | 85 | 102 | |
+| masks | 100 | 100 | 100 | |
+| vectors | 100 | 100 | 100 | |
+| action | 33 | 32 | 100 | |
+| a picture and a sum | 110 | 111 | 114 | |
+| a fact and a sum | 0 | 0 | 36 | |
+| told tasks | 150 | 150 | 150 | |
+| text, generations a task | 1.3083 | 1.2417 | 240 | **0.067 over: fails** (0.05 allowed) |
+
+**By the marks written, FAILED**, and as 23.96 said it would be published: on this bank
+the tissue is worse in reasoning with each record read whole than with the share of one
+record over the count of another. The share is not put back over the wrong count; what
+is examined next, as written there, is the rule that reads a record (a deviation of
+one, the least count), on another bank.
+
+**How large it is, counted after.** On the same 978 tasks the arms differ in the answer
+of seven: six right only before the mend (three of reasoning, two of them of one family
+of strings; two of code; one of a picture and a sum) and one right only after it (an
+action). In the 240 tasks of text they spent the same generations in 236; in three the
+arm after spent more and in one fewer, and those four carry the 16 generations of the
+difference (code 1.40 against 1.03 a task, reasoning 1.30 against 1.27): a few tasks
+doubted and put to every cell. Seven of 978 is of the size two runs of one binary
+differ by (23.101, 23.121), which 23.125 said before the run; **the mark is failed by
+its letter and this run does not show that the mend did it, nor that it did not.** One
+run of each arm cannot say more, and the marks did not ask for more.
+
+**What is done with it.** Nothing is changed on these answers: the mend stays (the
+count it replaced was wrong), no default moves, and the rule that reads a record is
+put to the three apart as the next thing to examine, with its bank and its marks
+written before.
+
+### 23.128 The pool beside the action cell, started and not asked: the larger card filled to 0.4 GiB, because a model served by the handlers does not say which card it is on; the pair waits for the mend, the cell alone does not
+
+**What was started** (2026-12-05 08:51 to 08:58, the binary of `ed763f20`, digest
+`f1824aa7…`, with the Python side of this commit; no task of any bank). The action cell
+alone: it comes up as a cell under the name `openvla-7b`, 8.1 GiB of the larger card,
+the machine never under 9.7 GB free. Then the pool with the cell second after the door,
+twice: with eight other cells and with seven (one reader of pictures left out).
+
+| the pool | cells up | engines on a card | larger card | smaller card | memory, lowest |
+|---|---:|---:|---:|---:|---:|
+| the action cell and eight | 9 of 9 | every one | **15.9 of 16.3 GiB** | 2.8 of 6.1 | 6.0 GB |
+| the action cell and seven | 8 of 8 | every one | **15.9 of 16.3 GiB** | 2.5 of 6.1 | 3.6 GB |
+| the ten of the runs, without it (23.127) | 10 of 10 | every one | 15.2 of 16.3 | 4.5 of 6.1 | 6.5 GB |
+
+Everything started, and the larger card was left with 0.4 GiB both times, whichever cell
+was left out: under the gigabyte each card is meant to keep, and the figure at which
+engines stopped answering in 23.74. **Why.** A model served by the handlers writes for
+the node how much it took (7.5 GiB when loaded, 7.8 after its first run: the figures
+are right) and not on which card. The node counts the cards together, what is free on
+all of them less what was given, and so saw room; the engines of the cells that write
+choose their card themselves and filled the larger one. With the small models served so
+until now the error was a few hundred megabytes; with one of 7.8 GiB it is the margin.
+Naming the device of the other cells by hand does not mend it: a model that names no
+card is counted against every card.
+
+**Decided by three apart** (mine written first, 08:59; the fourth has no credit),
+**three of three**: it is mended before the pair is asked. The handler says, beside its
+figure, which card its model is on, by what the runtime says of the card and with no
+maker named in the code; the node matches that to the engine's own list and counts the
+model there; the rehearsal is done again, and the pair is asked only if every card
+keeps its gigabyte. None for asking the pair with a card at 0.4 GiB (if engines stall,
+the verdict about the added cell means nothing), none for thinning the pool by hand
+until it fits. Both reviewers named the same risk: a card matched wrongly; so a match
+that is not the only one is no match, and the model is then counted as it is today.
+
+**The cell alone does not depend on this** and is asked after this commit: the 100
+actions of seed `20270623`, one at a time, of the cell and of nothing else, in eight
+bits a weight, with what 23.124 wrote before: 0 right of 100 expected. For the pair,
+written now and fixed: bank 56 (built by the builder of banks 51, 53 and 55, bank seed
+`20270332`, 240 tasks, digest of the file `0f02adf2…`, not read), run seed `20270623`,
+the tissue only, four at once; the pool without the cell first (the seed's digest
+begins with 5); read by a script whose digest is written (`5145dc46…`); no kind more
+than 2 tasks under. Which cells are beside it is written after the mend and its
+rehearsal, before any task.

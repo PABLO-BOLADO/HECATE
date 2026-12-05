@@ -870,8 +870,11 @@ class _Action:
     def __init__(self) -> None:
         self.loaded_with: dict[str, object] = {}
         self.read: _Inputs | None = None
+        self.loads = 0
+        self.moved: list[str] = []
 
     def to(self, where: str) -> _Action:
+        self.moved.append(where)
         return self
 
     def eval(self) -> None:
@@ -882,8 +885,11 @@ class _Action:
         return [0.25] * 7
 
 
-def _an_action_model(monkeypatch: pytest.MonkeyPatch) -> _Action:
-    """Stand-ins for `torch` and `transformers`, with no card: what is loaded is what is seen."""
+def _an_action_model(monkeypatch: pytest.MonkeyPatch, cards: list[int] | None = None) -> _Action:
+    """Stand-ins for `torch` and `transformers`: what is loaded is what is seen.
+
+    `cards` is what each card of the machine has free, in bytes; none, a machine with no card.
+    """
     model = _Action()
 
     class _Auto:
@@ -891,6 +897,7 @@ def _an_action_model(monkeypatch: pytest.MonkeyPatch) -> _Action:
         def from_pretrained(_identifier: str, **options: object) -> object:
             if "trust_remote_code" in options and "low_cpu_mem_usage" in options:
                 model.loaded_with = options
+                model.loads += 1
                 return model
             return lambda question, _image: _Inputs(question=question)
 
@@ -901,9 +908,19 @@ def _an_action_model(monkeypatch: pytest.MonkeyPatch) -> _Action:
         def __exit__(self, *_: object) -> None:
             return None
 
-    torch = _Torch([])
+    torch = _Torch(cards or [])
     torch.bfloat16, torch.float32, torch.no_grad = "two bytes", "four bytes", _NoGrad  # type: ignore[attr-defined]
-    transformers = type("T", (), {"AutoProcessor": _Auto, "AutoModelForVision2Seq": _Auto})
+    torch.float16 = "sixteen bits"  # type: ignore[attr-defined]
+    torch.cuda.empty_cache = lambda: None  # type: ignore[attr-defined]
+    transformers = type(
+        "T",
+        (),
+        {
+            "AutoProcessor": _Auto,
+            "AutoModelForVision2Seq": _Auto,
+            "BitsAndBytesConfig": lambda **said: ("in bits", said),
+        },
+    )
     modules = {"torch": torch, "transformers": transformers, "PIL.Image": object()}
     monkeypatch.setattr(modelos, "_modulo", lambda name, _for: modules[name])
     monkeypatch.setattr(modelos, "_imagen", lambda image, _for: image)
@@ -942,3 +959,43 @@ def test_the_action_model_is_loaded_in_half_precision_only_when_the_operator_say
     with pytest.raises(ModeloNoDisponibleError, match="is not a precision"):
         modelos._runner_lam()  # noqa: SLF001
     assert model.loaded_with == {}, "LOADED: a model in a precision that was not the one asked"
+
+
+def test_the_action_model_in_bits_is_made_on_a_card_and_is_not_there_without_one_or_its_margin(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asked: dict[str, object] = {"pregunta": "pick it up", "imagen": "an image"}
+    gib = 1 << 30
+
+    # Said in bits: the library is told so and told the card with the most room; the model
+    # is never moved, and reads its inputs there in the numbers it computes in.
+    for said, flag in (("eight", "load_in_8bit"), ("four", "load_in_4bit")):
+        monkeypatch.setenv(modelos.PRECISION_LAM, said)
+        model = _an_action_model(monkeypatch, [3 * gib, 9 * gib])
+        assert modelos._runner_lam()(asked) == {"accion": [0.25] * 7}  # noqa: SLF001
+        assert model.loaded_with.get("quantization_config") == ("in bits", {flag: True}), said
+        assert model.loaded_with.get("device_map") == {"": "cuda:1"}, "NOT THE CARD WITH ROOM"
+        assert model.loaded_with.get("torch_dtype") == "sixteen bits"
+        assert model.moved == [], "MOVED: a model in bits cannot be"
+        assert model.read is not None
+        assert (model.read["where"], model.read["dtype"]) == ("cuda:1", "sixteen bits")
+
+    # A machine with no card: the model is not there, and nothing is loaded in its place.
+    model = _an_action_model(monkeypatch, [])
+    with pytest.raises(ModeloNoDisponibleError, match="on an accelerator"):
+        modelos._runner_lam()  # noqa: SLF001
+    assert model.loads == 0, "LOADED: on the processor, in a precision nobody asked for"
+
+    # A card it leaves without its margin: it is not there either, and says what to say.
+    model = _an_action_model(monkeypatch, [gib // 2])
+    with pytest.raises(ModeloNoDisponibleError, match="say a smaller one"):
+        modelos._runner_lam()  # noqa: SLF001
+    assert model.loads == 1
+
+    # Half and full are still loaded as before and placed by the rule of every model.
+    monkeypatch.setenv(modelos.PRECISION_LAM, "half")
+    model = _an_action_model(monkeypatch, [3 * gib, 9 * gib])
+    modelos._runner_lam()(asked)  # noqa: SLF001
+    assert "quantization_config" not in model.loaded_with
+    assert "device_map" not in model.loaded_with
+    assert model.moved == ["cuda:1"]

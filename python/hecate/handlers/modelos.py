@@ -20,8 +20,9 @@ The identifiers can be changed without touching code, through ``HECATE_HANDLER_S
 holder accepted it: downloading and executing code is a decision, not a default.
 
 The action model is loaded in the precision the library takes on its own unless
-``HECATE_HANDLER_LAM_PRECISION`` says ``half`` (two bytes a weight) or ``full``: half is what
-lets it be held by a card, or a machine, that the full one does not fit in.
+``HECATE_HANDLER_LAM_PRECISION`` says ``full``, ``half`` (two bytes a weight), ``eight`` or
+``four`` (bits a weight, on an accelerator only; needs ``bitsandbytes``): each halves what the
+model takes, for a card or a machine the one before does not fit in.
 """
 
 from __future__ import annotations
@@ -281,11 +282,16 @@ def _runner_sam() -> Runner:
     return runner
 
 
-#: The precision the action model is loaded in, when the operator says it: `half` (two bytes
-#: a weight, in the format the model was published in) or `full`. Unset, the library's own,
-#: as it always was. Half is what lets a model of seven thousand million weights be held by
-#: a card of sixteen GiB, or by a machine whose memory the full one does not fit in.
+#: The precision the action model is loaded in, when the operator says it: `full` (four
+#: bytes a weight), `half` (two, in the format the model was published in), `eight` or
+#: `four` (bits a weight, by the library its publisher names for it). Unset, the library's
+#: own, as it always was. The model has seven thousand million weights: each word halves
+#: what it takes, and a machine says the first that it can hold.
 PRECISION_LAM: Final = "HECATE_HANDLER_LAM_PRECISION"
+
+#: The words of [`PRECISION_LAM`] that load the model in whole bits a weight. Such a model
+#: is made on an accelerator and cannot be moved from it afterwards.
+_EN_BITS: Final[dict[str, str]] = {"eight": "load_in_8bit", "four": "load_in_4bit"}
 
 
 def _precision_lam(torch: Any, para: str) -> Any:
@@ -301,9 +307,34 @@ def _precision_lam(torch: Any, para: str) -> Any:
         return _atributo(torch, "bfloat16", para)
     if dicho == "full":
         return _atributo(torch, "float32", para)
+    if dicho in _EN_BITS:
+        # What the model computes in, and so what it reads, once its weights are in bits.
+        return _atributo(torch, "float16", para)
     raise ModeloNoDisponibleError(
-        f"{PRECISION_LAM}={dicho!r} is not a precision {para} is loaded in (`half`, `full`)"
+        f"{PRECISION_LAM}={dicho!r} is not a precision {para} is loaded in "
+        "(`full`, `half`, `eight`, `four`)"
     )
+
+
+def _en_bits_lam(torch: Any, transformers: Any, para: str) -> dict[str, object]:
+    """What the library is told to load the action model in bits a weight, if that was said.
+
+    Such a model is put on its accelerator as it is read and stays there: so the place is
+    said now, by the same rule as for every model ([`dispositivo`]), and a machine that
+    gives none says that the model is not there. It is not loaded on the processor in
+    another precision instead: that would be a model nobody asked for.
+    """
+    dicho = os.environ.get(PRECISION_LAM, "").strip().lower()
+    if dicho not in _EN_BITS:
+        return {}
+    donde = dispositivo(torch)
+    if donde == "cpu":
+        raise ModeloNoDisponibleError(
+            f"{PRECISION_LAM}={dicho} holds {para} on an accelerator, and this machine gives "
+            "none with room for it"
+        )
+    config = _atributo(transformers, "BitsAndBytesConfig", para)(**{_EN_BITS[dicho]: True})
+    return {"quantization_config": config, "device_map": {"": donde}}
 
 
 def _runner_lam() -> Runner:
@@ -323,15 +354,30 @@ def _runner_lam() -> Runner:
     )
     # The precision is only named when the operator said one: a library is not handed an
     # option nobody asked it for.
-    en = {} if precision is None else {"torch_dtype": precision}
+    en: dict[str, object] = {} if precision is None else {"torch_dtype": precision}
+    en_bits = _en_bits_lam(torch, transformers, para)
     modelo = _carga(
         _atributo(transformers, "AutoModelForVision2Seq", para),
         identificador,
         trust_remote_code=True,
         low_cpu_mem_usage=True,
         **en,
+        **en_bits,
     )
-    donde = coloca(modelo, torch)
+    if en_bits:
+        # Read onto its card, where it stays. A card it leaves without its margin is not
+        # one it can be on, and it cannot be moved: the model is let go and that is said.
+        donde = str(en_bits["device_map"][""])  # type: ignore[index]
+        if _sin_margen(donde, torch):
+            del modelo
+            torch.cuda.empty_cache()
+            raise ModeloNoDisponibleError(
+                f"`{identificador}` in this precision leaves its card with less than "
+                f"{MARGEN_GIB:g} GiB free: say a smaller one in {PRECISION_LAM}"
+            )
+        _anota_lo_tomado(torch)
+    else:
+        donde = coloca(modelo, torch)
     modelo.eval()
     clave = os.environ.get("HECATE_HANDLER_LAM_UNNORM_KEY", "bridge_orig")
 
