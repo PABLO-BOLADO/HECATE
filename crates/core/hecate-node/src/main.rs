@@ -234,7 +234,48 @@ fn version_line() -> String {
     )
 }
 
+/// The commands of the design of earlier phases, in which one model was split in layers
+/// across machines. No request to the tissue reaches them (ADR 0282).
+const OF_THE_EARLIER_DESIGN: [&str; 12] = [
+    "orchestrate",
+    "plan",
+    "swarm",
+    "swarm-sim",
+    "swarm-live",
+    "fine",
+    "halda",
+    "speculative",
+    "moe",
+    "zoo",
+    "probe",
+    "bench",
+];
+
+/// What a command of the earlier design says before it does anything, and nothing for any
+/// other command.
+///
+/// # Why it exists
+///
+/// Those commands are in the help under a heading that says the tissue does not use them,
+/// which only somebody who reads the help sees. Taking a command away breaks whoever calls
+/// it, so it is said one major version before: here, each time one is run. It goes to the
+/// error stream, because some of them print JSON that another program reads.
+fn deprecated_of_the_earlier_design(command: &str) -> Option<String> {
+    OF_THE_EARLIER_DESIGN.contains(&command).then(|| {
+        format!(
+            "hecate-node: `{command}` is of the design of earlier phases, which the tissue \
+             does not use. It is deprecated and will be removed in version 5.0."
+        )
+    })
+}
+
 async fn run(args: &[String]) -> CliResult {
+    if let Some(said) = args
+        .first()
+        .and_then(|command| deprecated_of_the_earlier_design(command))
+    {
+        eprintln!("{said}");
+    }
     match args.first().map(String::as_str) {
         Some("--version" | "-V" | "version") => {
             println!("{}", version_line());
@@ -329,7 +370,7 @@ COMMANDS:
                of the host
 
   Of the design of earlier phases, in which one model was split in layers across machines
-  (the tissue does not use them):
+  (the tissue does not use them; deprecated, to be removed in version 5.0):
   orchestrate  Start a whole cluster from a JSON file of its topology
   plan         Print how a topology divides the layers
   swarm        Plan N pipelines at once and decide the growth
@@ -4794,6 +4835,63 @@ mod tests {
     )]
 
     use super::*;
+
+    #[test]
+    fn the_commands_of_the_earlier_design_say_they_are_deprecated_and_no_other_does() {
+        // The twelve the help lists under the heading of the earlier design, by name: one
+        // dropped from the list would otherwise say nothing and no test would see it.
+        assert_eq!(
+            super::OF_THE_EARLIER_DESIGN,
+            [
+                "orchestrate",
+                "plan",
+                "swarm",
+                "swarm-sim",
+                "swarm-live",
+                "fine",
+                "halda",
+                "speculative",
+                "moe",
+                "zoo",
+                "probe",
+                "bench"
+            ]
+        );
+        for command in super::OF_THE_EARLIER_DESIGN {
+            let said = super::deprecated_of_the_earlier_design(command)
+                .unwrap_or_else(|| panic!("`{command}` SAYS NOTHING"));
+            assert!(said.contains(&format!("`{command}`")), "{said}");
+            assert!(
+                said.contains("deprecated") && said.contains("5.0"),
+                "{said}"
+            );
+        }
+        for command in [
+            "up",
+            "check",
+            "token",
+            "serve",
+            "ask",
+            "tissue",
+            "leave",
+            "teach",
+            "profile",
+            "goose",
+            "guard",
+            "bench-engine",
+            "--version",
+            "--help",
+            "swarm-",
+            "plans",
+            "",
+        ] {
+            assert_eq!(
+                super::deprecated_of_the_earlier_design(command),
+                None,
+                "`{command}` is of the product and is CALLED DEPRECATED"
+            );
+        }
+    }
 
     #[test]
     fn a_handler_cell_declares_what_it_reads_and_answers_by_its_type() {

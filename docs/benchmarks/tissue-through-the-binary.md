@@ -11311,3 +11311,90 @@ over the watch; if not, the cards are named as 23.133 wrote and that is said. Wh
 the arms then differ in is the cell and where the others are put because of it: the
 whole of what adding it does, not the cell apart. Its seed, its binary and what is
 beside the cell are written after the rehearsal, before any task.
+
+### 23.135 What the owner handed back, decided by three apart: the comparison of 23.96 is asked on another bank after all, the two rules of the exam fixed before its first task, the commands of the earlier design say they are deprecated, the front page says how much shows; and the comparison on bank 58 written before any task
+
+**What changed.** The owner read the list of matters left for his word and answered, on
+2026-12-05: decide them correctly, following the vision, with the two outside reviewers
+that have credit. So they were put to three apart (mine written first each time, by the
+machine's clock: 15:23, 15:27, 15:33, 15:35; each reviewer without sight of the others or
+of mine). No run was in flight and none could be: another program of the machine has
+held the larger card and some 10 to 16 GB of memory, on and off since 11:00 and
+without a break since 12:09.
+
+| | the matter | decided | how |
+|---|---|---|---|
+| 1 | the rule that reads a record: 23.96 wrote "on another bank", 23.132 closed it by a reading | **the letter is met: the two binaries are asked on a new bank**, interleaved, the same marks, written before | three of three |
+| 2 | the exam of bank 55 asked twice, both askings to pass (23.112) | **stands as written**: one bank, two askings paired by task, each judged, both to pass | three of three, at the second asking (below) |
+| 3 | a cell that spent its room and wrote nothing | **answered, and wrong** (`RULE=signed`, fixed before the first task; a request lost on the way stays given as right; the judge's own reading printed apart) | three of three |
+| 4 | the option that asks the holder its taught question, in the exam | **off, as frozen**: the exam is of the product by default; the option gets its own written run on another bank after | three of three |
+| 5 | a second cell that draws masks and a second that makes vectors | **after the exam, one at a time**, each as a written pair (the pool without and with it, no kind more than 2 under) | three of three |
+| 6 | `--tissue-compute` | **stays off by default** | two of three; the third would take the option out altogether until the program it runs is held by the operating system, not by a list of what it may write. Kept as said |
+| 7 | the commands of the earlier design | **say they are deprecated each time one is run, removed at 5.0** | three of three |
+| 8 | the sentence of the front page | **written now, from the last exam**: failed on its three gates, what was shown and what was not; written again after the next | two of three; mine was to write it after the exam of bank 55, and is outvoted: a negative result does not wait |
+| 9 | the board in one tissue with the laptop | **not ours**: the vision, section 3, "hardware is connected when the holder decides" | three of three |
+
+**A vote of mine that was wrong (1).** In 23.132 I voted to close the examination of the
+rule by reading seven tasks, and with one reviewer made the majority. Asked again with
+the vision's own words beside it (a rule is reported on a bank that was not looked at;
+what is written before a run is not changed after it), the three say the same, and the
+reviewer who voted with me then says it too: a reading of answers kept explains a
+failure and does not cancel what was written before it. The reading of 23.132 stays as
+what it is, where to look; the comparison is asked.
+
+**A question of mine put badly (2).** As first put, two reviewers answered that the exam
+should be two different banks asked once each, because "a bank is never asked twice for
+the same purpose". The question had left out that the two askings of the same tasks are
+the owner's order for this exam (two runs paired by task; 23.112 wrote it as two
+askings) and that the
+rule on banks is against choosing on a bank and reporting on it, which two askings with
+nothing changed between them do not do. Asked again with those two facts, both chose the
+exam as written. Said because the first answers were to a question that misled.
+
+**What was done for 7 and 8.** The twelve commands the help lists under "the design of
+earlier phases" (ADR 0282 counts twelve of the binary's twenty; this report has called
+them nine since 23.78, which was wrong) print one line on the error stream before they
+do anything: the command, that the tissue does not use that design, deprecated, removed
+in 5.0. Nothing is removed and what some of them print for another program is not
+touched. Tested in the node's own tests (each of the twelve says it; seventeen names of
+the product and near-names say nothing) and through the binary (three of them say it on
+the error stream and not in what they print; `token` and `--version` say nothing; the
+help carries the words above the twelve and under the commands of the product), on the
+board, with the lints. The front page has a paragraph, "How much of that shows today",
+with the figures of 23.99 and no others.
+
+**The comparison on bank 58, written before any task.** Bank 58: the same builder, bank
+seed `20270334`, 30 tasks a family, 240 tasks, none in a bank before by the builder's
+check, digest of the file `2c83ee6d…`, not read. Run seed `20270625`, one for the four
+runs. The two binaries of 23.127 and nothing else: one source (`cea3499f`), before the
+mend of 23.96 (`c7630448…`) and after it (`26dfee09…`, the exam's). The pool of ten of
+23.127, `--draft none --tissue choose --tissue-first one --tissue-relay on`, the tissue
+only, four tasks at once, each run from a pool started from nothing and an empty ledger
+taught the same. **Four runs, interleaved: before, after, after, before.** The script
+(`d4c9ca17…`) and the reader (`b4aad01a…`) are fixed by digest; the reader was tried on
+the two files of bank 53, where it gives the figures of 23.127 and fails as 23.127 did,
+and passes when each arm is given one file of each binary.
+
+**How four runs are read** (three of three, mine first): the two runs of each arm taken
+together. In each kind, the two runs after the mend not more than 4 tasks under the two
+before it (2 a run, the mark of 23.96); text, generations a task, the mean of the two
+runs not more than 0.05 over. Published beside it, deciding nothing: how many tasks the
+two runs of one binary differ in, kind by kind. Not each pair apart with both to pass (a
+pair of runs is within what one binary differs from itself by, 23.101 and 23.121), and
+not a failure excused when an arm is unsteady (two said why: it would forgive a fall
+because the arm that fell was noisy). **Void, with no verdict and the bank spent, if any
+of the four is stopped** by the memory watch or does not write its file; no run is
+begun while the other program of the machine is running, and the script looks before
+each.
+
+**What follows from each outcome, written now.** Passed: the examination 23.96 owed is
+closed by its letter, the mend stays, and it is said that bank 53 failed and bank 58
+did not. Failed: it is published that on two banks the tissue is worse with each record
+read whole, the share is still not put back over a wrong count, and the rule that reads
+a record (a deviation of one, the least count) gets variants written and a bank of
+their own. **What I expect:** passed; the seven tasks of bank 53 were the far cell, and
+four runs average it. I have been wrong about this comparison once already.
+
+**The order from here**, as the owner's plan of the day gives it and as the machine
+allows: the pair on bank 57 (rehearsal first), this comparison, the exam of bank 55
+asked twice with `RULE=signed`; each only with the other program gone.

@@ -11,6 +11,8 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Added
 
+- **Bank 58** (240 tasks, none in any bank before it by the builder's own check) for the
+  comparison report 23.96 said would be asked on another bank. Not read, not asked.
 - **`HECATE_HANDLER_LAM_PRECISION=half`: the action model may be loaded in half precision.**
   The action model of the data plane (seven thousand million weights) was loaded in the
   precision its library takes on its own, four bytes a weight: some thirty GiB, which no
@@ -68,6 +70,11 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Changed
 
+- **The front page says how much of the claimed superiority shows today**, from the last
+  exam asked (report 23.99): failed on each of its three gates, what was shown and what
+  was not, and that no exam has been asked on two machines. Decided by three apart, two
+  of three (the third would have written it after the next exam); it is written again
+  after each exam, pass or fail (report 23.135).
 - **The client says whether a busy service named a time**: the line it writes when a
   request is sent again, and a new one when the service is still busy after its tries,
   carry what the service asked for (`said_s`, its `Retry-After` in seconds, or nothing).
@@ -81,6 +88,17 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 - **What a question already states is not handed to it**: the holder is asked, and when
   its answer adds no word the question lacks the question goes whole
   (`tissue.holder_asked` in the reply; its generation is counted).
+
+### Deprecated
+
+- **The twelve commands of the design of earlier phases** (`orchestrate`, `plan`, `swarm`,
+  `swarm-sim`, `swarm-live`, `fine`, `halda`, `speculative`, `moe`, `zoo`, `probe`,
+  `bench`: one model split in layers across machines, which no request to the tissue
+  reaches, ADR 0282) say so on the error stream each time one is run, and the help says
+  it under their heading: deprecated, to be removed in version 5.0. Nothing is removed
+  and what they print for another program is untouched. Decided by three apart, three of
+  three (report 23.135); earlier sections called them nine, the help and the ADR count
+  twelve.
 
 ### Fixed
 
