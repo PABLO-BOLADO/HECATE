@@ -10303,3 +10303,141 @@ limit is not the tissue's to change. Whether the option's default should change:
 the owner's.
 
 **Not begun** when this was written.
+
+### 23.117 The rehearsal, asked: the far cell is still passed over, the exam of bank 55 is not asked; the taught questions pass their rule. What was read after, and what four decided apart
+
+**Asked** on the night of 2026-12-04 to 05, the eight runs one after another as they were
+written in 23.116, with the scripts, the reader and the binary of the digests written
+there. No run is void: each began with its memory, none was stopped by the watch (lowest
+free memory of a run, 6 728 MiB), each left its file and had its seven engines on a card,
+and each pair was asked the same tasks.
+
+**STABILITY: FAILED. The exam of bank 55 is not asked.** In each of the four runs with
+the option off at least one of the three clauses fails; the second fails in all four.
+
+| run, option off | three failures in a row, times | left alone for answers of nothing, lines at six or more | busy answers left after the client's tries (3 allowed) | passes |
+| --- | ---: | ---: | ---: | --- |
+| a (seed 20270615) | 0 | 12 | 1 | no |
+| b (20270616) | 1 | 13 | 3 | no |
+| c (20270617) | 2 | 12 | 8 | no |
+| d (20270618) | 2 | 7 | 4 | no |
+
+The first clause holds in run a alone and the third in a and b; no run holds the three.
+The same counts in the runs with the option on, published and deciding nothing: 1, 0, 2
+and 1 times at three failures in a row; 12, 11, 12 and 11 lines; 4, 0, 8 and 4 busy
+answers left.
+
+**THE OPTION: PASSED, and narrowly outside its tasks. It is proposed to the owner for the
+next exam; the exam of bank 55 stays with it off, and no default changes.**
+
+| pair | a fact and a sum, off | on | generations a task, off | on | outside: right off and wrong on | wrong off and right on | right of 978, off | on |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| a | 0 of 36 | 32 | 7.31 | 2.19 | 24 | 15 | 843 | 866 |
+| b | 0 | 34 | 7.58 | 2.19 | 13 | 3 | 858 | 882 |
+| c | 0 | 32 | 7.83 | 2.33 | 9 | 4 | 856 | 883 |
+| d | 0 | 32 | 7.72 | 2.39 | 9 | 10 | 843 | 876 |
+
+Each run with the option on passes the rule of the 36 tasks by itself (29 or more at 2.5
+generations or fewer). Outside them, over the four pairs: 55 tasks right off and wrong
+on, 32 the other way, a net loss of 23 of 3 768 where 37 were allowed. By kind: action 22
+lost and 3 won of 400 (net 19, 20 allowed: one task under its bound), reasoning 19 and 23
+of 840, joint-told 6 and 0 of 600, code 5 and 4 of 120, joint 3 and 2 of 456, and none
+either way in learnt, picture, mask and vector. The sign test, which the rule publishes
+and does not read, is p = 0.018 two-sided against the option outside its tasks. So what
+is said of it is two things and not one: on the 144 tasks it is for, 130 right where
+none was; outside them it loses, net, six tasks in a thousand, and that loss is not
+noise by the test. Of the 22 actions lost, 20 are in pair a, in whose run with the option
+on the service was busy while the actions told in words were asked (the far cell
+answered 17 of those 50, against 41 in the run with it off): what there is of the option
+and what of that minute of the service is not told apart by these runs.
+
+**Published, deciding nothing.** No request of the tissue failed in any of the eight
+runs: where the far cell did not answer, another cell did. Outside a fact and a sum (942
+tasks a run) the far cell answered 496, 520, 512 and 497 with the option off and 484,
+482, 491 and 494 with it on. The client sent again 12, 29, 41 and 17 requests (off) and
+63, 70, 85 and 61 (on); the far cell's model wrote nothing 24, 56, 54 and 51 times (off)
+and 24, 24, 23 and 26 (on). The asking took 520, 588, 605 and 572 s with the option off
+and 417, 487, 443 and 455 s with it on; a whole run, with its cells brought up and
+taught, 800 to 1 010 s.
+
+**What the failures are, read after and changing nothing of the verdict.**
+
+- *The answers of nothing are in the same two places in all eight runs,* and they are not
+  the service wavering. Before the asking the harness teaches the tissue its facts, one
+  question after another (12 of them; 64 tokens asked, and the client gives a model that
+  thinks four times that, 256). The far cell is asked first, cannot know a fact that was
+  made up, and thinks its room away: ten counted in a row. Then, in the asking, the learnt
+  tasks whose fact was not among the taught ones: the same, seven to thirteen in a row. After
+  six the cell is left alone for half a minute, which is what the code of 23.115 was
+  written to do, and what the second clause counted as a failure. The effect seen: the
+  first 16 tasks of every asking went to a local cell, all right.
+- *The busy answers are a limit of the plan of the service.* It sends no `Retry-After`;
+  it says the rate of the plan was reached, and an episode lasts 10 to 65 s, with four
+  tasks asked at once. The client's three tries cover 7 s. What is left after them is
+  counted as failures, three in a row are reached, and the cell is set aside for 30 s.
+- *One family of thirty reasoning tasks (the sequences) went to a local cell first in
+  three runs* (a off, b on, d off: 21, 20 and 20 right of 30, where the far cell first
+  gave 30 of 30 in the other five). It is not the option, and it is explained
+  by what the nodes said after
+  each run: in the teaching each cell is checked on ten sequences. The local cell had 9
+  of 10 in every run; the far cell had 10 of 10 in the runs where it went first and 9, 9
+  and 8 in these three. One answer missed in ten by a model that does not answer the same
+  twice, and a family of thirty goes to the cell that is worse at it, while the wider
+  record of the same two cells (75 to 80 of 80 against 68 of 92 on words) says which is
+  better. That is a defect of how the tissue orders its cells on little evidence, found
+  here and not mended.
+
+**Said wrong to the three and corrected here:** they were told the sequences went to a
+local cell in two runs; it is three. And the clauses: the second and the third, which I
+proposed in 23.116, measured limits of one cell (its room on questions it cannot know,
+the rate of its plan) as much as a defect of the tissue. The verdict is not re-read for
+that: the rule was written, and the first clause, which is about the tissue setting a
+cell aside, fails too in three of the four runs.
+
+**Decided by four apart (my position written at 01:24, before the three were asked).**
+
+- *The verdicts stand as the reader gives them* (four of four): the exam is not asked
+  now; the option goes to the owner as a proposal, with its loss outside said, and not as
+  harmless. Each of the three refuses to sign an exam asked now or a pass given after.
+- *Code first, general for any service* (three of four for it as written; the fourth for
+  the same with the wait going on to 8, 16 and 30 s at the client and one request at a
+  time when it opens again): an answer of a busy service left after the client's tries is
+  said by its node with its kind, as an answer of nothing is; it is not a failure in a
+  row; the cell is left alone for a time that starts short and doubles, up to the half
+  minute of a cell that broke, and is forgotten when it answers; the task goes to another
+  cell at once, as now. Not the client trying until the deadline of the cell (none for
+  it): the caller would wait with local cells idle, and more tries feed a limit of rate.
+  This is what was owed since 23.115.
+- *A new rehearsal, on seeds not used, with a rule about the tissue written before it*
+  (four of four against asking the exam without one, which three call waiving a written
+  gate; none for keeping the three clauses as they were). In each run with the option
+  off: no request of the tissue fails (four of four); the far cell never at three
+  failures in a row that are not busy answers (three of four; one would drop it as still
+  about one cell, one would read it for every cell, which is published); the cell never
+  left alone longer than 30 s at a time (three of four; one would drop it for a service
+  that says to wait longer). Asked for by one each and so published and deciding
+  nothing: the seconds of a task at the ninety-fifth percentile and the longest, the
+  share of the run the far cell was passed over, the longest busy episode. It is a rule
+  amended after a result, and it is said so here: the eight runs stay failed under the
+  rule they were asked with, and the new one is fixed before any task on new seeds. One
+  of the three asks for the owner's word on it; it is put to him below and the rehearsal
+  is not held for it.
+- *The room of the far cell* is left as it is (two for leaving it, one for a trial
+  forward, one for a trial only if questions it can answer still spend it): the questions
+  it wrote nothing on are ones it cannot know.
+- *Being left alone after six answers of nothing is right* (four of four). The three
+  each name a mend before it and not the same one: not asking a cell a question that
+  hangs on a fact without the fact or its holder (two), one more asking that leaves room
+  for "unknown" (one). None has a majority and none is made now; the taught questions are
+  the first of them, and are the owner's to turn on.
+
+**For the owner.** The taught questions, proposed for the next exam with what is above.
+The amended rule of the next rehearsal, which one of the three would have him approve.
+And what stands from before: "both askings have to pass", and a cell that wrote nothing
+counted as answered and wrong.
+
+**Owed.** The code decided here and its rehearsal. The order of two cells on little
+evidence (the sequences). The length of a set-aside following what a service says when it
+says it. The probe of `/health` that forgets the failures of a peer on the path of one
+model (23.115). The ladder of more at once, the four written runs, the action model on
+the bank of 100, and the exam.
