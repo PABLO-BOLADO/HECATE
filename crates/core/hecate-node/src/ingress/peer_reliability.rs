@@ -6,8 +6,21 @@
 
 use super::{
     BTreeMap, BayesianPeerEstimator, DECAIMIENTO_LENTO, Duration, Instant, LAMBDA_INCERTIDUMBRE,
-    PEER_DEMOTION_COOLDOWN, SEMILLA_MUESTREO,
+    PEER_DEMOTION_COOLDOWN, SEMILLA_MUESTREO, said_busy, said_of_another, wrote_nothing,
 };
+
+/// What the reply of a peer to a request said of the peer ([`PeerReliability::note_reply`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Noted {
+    /// Its service is busy: how many times it has said so, each after the wait of the last.
+    Busy(u32),
+    /// Its model spent its room and wrote nothing: how many times in a row.
+    Nothing(u32),
+    /// It failed: how many failures in a row.
+    Failed(u32),
+    /// It answered: the failures in a row it had, now forgotten.
+    Answered(u32),
+}
 
 /// Lo que se sabe de un par: cuántos fallos lleva seguidos y cuándo fue el último.
 #[derive(Debug, Clone, Copy)]
@@ -90,6 +103,9 @@ pub struct PeerReliability {
     /// The answers of nothing each peer gave in a row ([`Self::registrar_vacio`]): a count
     /// of its own, which the failures neither add to nor read.
     pub(super) vacios: std::sync::Mutex<BTreeMap<String, FallosDelPar>>,
+    /// The answers "busy" each peer gave in a row ([`Self::registrar_ocupado`]): a count of
+    /// its own too, which neither the failures nor the answers of nothing add to or read.
+    pub(super) ocupados: std::sync::Mutex<BTreeMap<String, FallosDelPar>>,
     /// Calidad media de las respuestas de cada par, suavizada por EWMA.
     ///
     /// Es lo que convierte el tap en algo que **cambia el enrutado** en vez de quedarse en un
@@ -138,7 +154,12 @@ pub struct PeerReliability {
 /// 23.115), and with several questions at once two or three of those fall together.
 pub const EMPTY_ANSWERS_FOR_ONE_FAILURE: u32 = 2;
 
-/// How long a peer that answered is taken to be alive without asking it again.
+/// How long a peer is left alone after the first time it said it is busy
+/// ([`PeerReliability::registrar_ocupado`]); doubled each time it says so again with no
+/// answer between, up to the wait of a peer that broke.
+pub const FIRST_WAIT_OF_A_BUSY_PEER: Duration = Duration::from_secs(1);
+
+/// How long a peer is taken to be alive without asking it again, once it answered.
 ///
 /// # Why it exists
 ///
@@ -168,6 +189,7 @@ impl PeerReliability {
             espera,
             fallos: std::sync::Mutex::new(BTreeMap::new()),
             vacios: std::sync::Mutex::new(BTreeMap::new()),
+            ocupados: std::sync::Mutex::new(BTreeMap::new()),
             calidad: std::sync::Mutex::new(BTreeMap::new()),
             calidad_relativa: std::sync::Mutex::new(BTreeMap::new()),
             bayes: std::sync::Mutex::new(BTreeMap::new()),
@@ -247,6 +269,112 @@ impl PeerReliability {
             && entrada.ultimo.elapsed() < self.espera
     }
 
+    /// Notes what the reply of `peer` to a request sent at `sent` says of the peer, and
+    /// returns it: the one place where a reply is read for that, whichever path asked.
+    ///
+    /// A service that is busy and a model that wrote nothing are told by the kind their node
+    /// gives them (`said_busy`, `wrote_nothing`) and each has its own count; a kind that a
+    /// node passes on from another (`said_of_another`) is not of this peer, and is the
+    /// failure it always was. Any other `5xx` is the peer saying it cannot, and is a failure
+    /// in a row. Anything else is an answer, a `4xx` too: the peer saying the request is
+    /// wrong is the peer being there, and is not mended by asking again nor by setting it
+    /// aside.
+    pub fn note_reply(&self, peer: &str, status: u16, body: &str, sent: Instant) -> Noted {
+        let own = serde_json::from_str::<serde_json::Value>(body)
+            .ok()
+            .filter(|reply| !said_of_another(reply, peer));
+        if own.as_ref().is_some_and(|reply| said_busy(status, reply)) {
+            Noted::Busy(self.registrar_ocupado(peer, sent))
+        } else if own
+            .as_ref()
+            .is_some_and(|reply| wrote_nothing(status, reply))
+        {
+            Noted::Nothing(self.registrar_vacio(peer))
+        } else if status >= 500 {
+            Noted::Failed(self.registrar_fallo(peer))
+        } else {
+            // Read before it is forgotten: whether the peer came back or never left.
+            let before = self.fallos_de(peer);
+            self.registrar_exito(peer);
+            Noted::Answered(before)
+        }
+    }
+
+    /// Notes that the peer, asked at `sent`, was reached and said its service is busy (asked
+    /// too fast, or overloaded) after the tries of its own client, and returns how many
+    /// times it has said so, each to a request sent after the wait of the one before.
+    ///
+    /// It is not a failure: a service that says "later" is there, and the count of failures
+    /// is neither added to nor forgotten. The peer is left alone for a short time, so that
+    /// the questions of that time go to another cell at once instead of each waiting for the
+    /// same "later": [`FIRST_WAIT_OF_A_BUSY_PEER`] the first time, doubled each time it says
+    /// so again with no answer between, and never longer than the wait of a peer that broke.
+    /// After that time it is asked again; an answer forgets the count
+    /// ([`Self::registrar_exito`]).
+    ///
+    /// A "busy" to a request that was sent before the end of that wait says nothing new,
+    /// whenever it arrives: it is of the requests that were on their way when the peer
+    /// first said so, the same word heard again. It neither adds to the count nor begins
+    /// the wait anew, or four requests sent at once would make four times of one and the
+    /// first wait would be eight seconds.
+    pub fn registrar_ocupado(&self, peer: &str, sent: Instant) -> u32 {
+        let mut ocupados = self
+            .ocupados
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let entrada = ocupados.entry(peer.to_owned()).or_insert(FallosDelPar {
+            consecutivos: 0,
+            ultimo: Instant::now(),
+        });
+        let asked_again_from = entrada
+            .ultimo
+            .checked_add(Self::wait_of_a_busy_peer(entrada.consecutivos, self.espera));
+        if entrada.consecutivos > 0 && asked_again_from.is_none_or(|from| sent < from) {
+            return entrada.consecutivos;
+        }
+        entrada.consecutivos = entrada.consecutivos.saturating_add(1);
+        entrada.ultimo = Instant::now();
+        entrada.consecutivos
+    }
+
+    /// How long a peer that said it is busy `times` in a row is left alone: the first wait
+    /// doubled each time after the first, and at most `longest`.
+    #[must_use]
+    pub fn wait_of_a_busy_peer(times: u32, longest: Duration) -> Duration {
+        FIRST_WAIT_OF_A_BUSY_PEER
+            .saturating_mul(2_u32.saturating_pow(times.saturating_sub(1)))
+            .min(longest)
+    }
+
+    /// Whether `peer` is left alone now because it said it is busy
+    /// ([`Self::registrar_ocupado`]). Never with the mechanism off.
+    #[must_use]
+    pub fn left_alone_for_being_busy(&self, peer: &str) -> bool {
+        self.umbral != 0
+            && self
+                .ocupados
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .get(peer)
+                .is_some_and(|entrada| self.apartado_por_ocupado(entrada))
+    }
+
+    /// Whether an entry of the answers "busy" is still within the time its peer is left
+    /// alone for.
+    fn apartado_por_ocupado(&self, entrada: &FallosDelPar) -> bool {
+        entrada.consecutivos > 0
+            && entrada.ultimo.elapsed()
+                < Self::wait_of_a_busy_peer(entrada.consecutivos, self.espera)
+    }
+
+    /// Whether `peer` is left alone now without having failed: for the answers of nothing
+    /// it gave in a row or because it said it is busy. It is not down; asked first, it would
+    /// cost each question what it cost the last.
+    #[must_use]
+    pub fn left_alone(&self, peer: &str) -> bool {
+        self.left_alone_for_writing_nothing(peer) || self.left_alone_for_being_busy(peer)
+    }
+
     /// Anota un acierto: el par vuelve a estar sano.
     ///
     /// Se **borra** la entrada en vez de poner el contador a cero. Dejar ceros acumulados haría
@@ -262,6 +390,25 @@ impl PeerReliability {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .remove(peer);
+        self.ocupados
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(peer);
+        self.heard
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(peer.to_owned(), Instant::now());
+    }
+
+    /// Notes that the peer answered a probe of whether it is there.
+    ///
+    /// Its failures in a row are forgotten, as they always were by a probe, and it is heard
+    /// from. The answers of nothing and the answers "busy" it gave in a row are kept: neither
+    /// said the peer was not there, so that it is there forgets neither. Before this, on the
+    /// path of one model asked by name, the probe before each request wiped those counts and
+    /// a peer that only wrote nothing was never left alone there.
+    pub fn registrar_sondeo(&self, peer: &str) {
+        self.lock().remove(peer);
         self.heard
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -651,13 +798,7 @@ impl PeerReliability {
         let por_fallos = self.lock().get(peer).is_some_and(|entrada| {
             entrada.consecutivos >= self.umbral && entrada.ultimo.elapsed() < self.espera
         });
-        por_fallos
-            || self
-                .vacios
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .get(peer)
-                .is_some_and(|entrada| self.apartado_por_vacios(entrada))
+        por_fallos || self.left_alone(peer)
     }
 
     /// Los pares apartados **ahora**, con sus fallos. Para `/health`.
@@ -683,6 +824,19 @@ impl PeerReliability {
             .iter()
         {
             if self.apartado_por_vacios(entrada) {
+                apartados
+                    .entry(peer.clone())
+                    .or_insert(entrada.consecutivos);
+            }
+        }
+        // And those left alone because they said they are busy, with how many times in a row.
+        for (peer, entrada) in self
+            .ocupados
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+        {
+            if self.apartado_por_ocupado(entrada) {
                 apartados
                     .entry(peer.clone())
                     .or_insert(entrada.consecutivos);

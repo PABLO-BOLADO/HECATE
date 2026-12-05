@@ -261,7 +261,7 @@ mod tissue_path;
 use chat_door::{
     chat_answer, chat_request, chat_stream, completions, completions_stream, unix_seconds,
 };
-use peer_reliability::{PEER_FRESH_FOR, PeerReliability};
+use peer_reliability::{Noted, PEER_FRESH_FOR, PeerReliability};
 mod wire;
 use wire::{HttpRequest, parametro, read_request, ruta_y_query, write_body, write_json};
 mod vitals;
@@ -3722,18 +3722,47 @@ fn mode_label(controller: &HecateModeController) -> String {
 /// reached and its model spent the room it was given and wrote nothing.
 pub const WROTE_NOTHING_KIND: &str = "wrote_nothing";
 
+/// The kind a node writes in the error of its reply (`error.kind`) when the service of its
+/// own cell said it is asked too fast or cannot serve for a moment, and still said so after
+/// the tries of the cell's client.
+pub const BUSY_KIND: &str = "busy";
+
 /// The reply of a node whose own engine failed. A model that wrote nothing is said to have,
-/// by its kind and not only in words: the node that asked tells it from a cell that broke.
+/// and so is a service that is busy, by its kind and not only in words: the node that asked
+/// tells either from a cell that broke.
 fn engine_failure(error: &mesh_worker_net::backend::BackendError) -> (u16, serde_json::Value) {
     let (status, mut reply) = error_body(502, &format!("the local engine failed: {error}"));
-    if mesh_worker_net::backend::openai::is_an_answer_of_nothing(error)
+    let kind = if mesh_worker_net::backend::openai::is_an_answer_of_nothing(error) {
+        Some(WROTE_NOTHING_KIND)
+    } else if mesh_worker_net::backend::openai::is_a_busy_answer(error) {
+        Some(BUSY_KIND)
+    } else {
+        None
+    };
+    if let Some(kind) = kind
         && let Some(said) = reply
             .get_mut("error")
             .and_then(serde_json::Value::as_object_mut)
     {
-        said.insert("kind".to_owned(), serde_json::json!(WROTE_NOTHING_KIND));
+        said.insert("kind".to_owned(), serde_json::json!(kind));
     }
     (status, reply)
+}
+
+/// Whether the reply of a cell says that its service is busy: the status of a cell that
+/// failed (502, the one [`engine_failure`] gives) and that kind in its error, as with
+/// [`wrote_nothing`] and for the same reasons.
+///
+/// Such a cell is there and its service said "later": for that task it is a failure, and
+/// another cell is asked at once; it is not one of the failures in a row for which a cell
+/// is set aside, and it is not a success. It is left alone for a short time that grows while
+/// it goes on saying so (`PeerReliability::registrar_ocupado`).
+fn said_busy(status: u16, reply: &serde_json::Value) -> bool {
+    status == 502
+        && reply
+            .pointer("/error/kind")
+            .and_then(serde_json::Value::as_str)
+            == Some(BUSY_KIND)
 }
 
 /// Whether the reply of a cell says that its model spent the room it was given and wrote
@@ -3751,6 +3780,32 @@ fn wrote_nothing(status: u16, reply: &serde_json::Value) -> bool {
             .pointer("/error/kind")
             .and_then(serde_json::Value::as_str)
             == Some(WROTE_NOTHING_KIND)
+}
+
+/// Whether the failure in `reply` is said to come from a node that is not `peer`
+/// (`error.from`): a node that passes on the failure of another names it ([`said_by`]), and
+/// what kind of failure that was is of the other and not of the one that passed it on.
+fn said_of_another(reply: &serde_json::Value, peer: &str) -> bool {
+    reply
+        .pointer("/error/from")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|from| from != peer)
+}
+
+/// The failure `reply` of `peer`, which says its kind, with the name of who said it
+/// (`error.from`), unless it already names one: this node passes it on to whoever asked,
+/// who is not to take this node for the one whose service was busy or whose model wrote
+/// nothing.
+fn said_by(mut reply: serde_json::Value, peer: &str) -> serde_json::Value {
+    if let Some(said) = reply
+        .get_mut("error")
+        .and_then(serde_json::Value::as_object_mut)
+        && said.contains_key("kind")
+        && !said.contains_key("from")
+    {
+        said.insert("from".to_owned(), serde_json::json!(peer));
+    }
+    reply
 }
 
 /// Cuerpo JSON de error uniforme.

@@ -10377,9 +10377,8 @@ taught, 800 to 1 010 s.
   counted as failures, three in a row are reached, and the cell is set aside for 30 s.
 - *One family of thirty reasoning tasks (the sequences) went to a local cell first in
   three runs* (a off, b on, d off: 21, 20 and 20 right of 30, where the far cell first
-  gave 30 of 30 in the other five). It is not the option, and it is explained
-  by what the nodes said after
-  each run: in the teaching each cell is checked on ten sequences. The local cell had 9
+  gave 30 of 30 in the other five). It is not the option, and it is explained by what
+  the nodes said after each run: in the teaching each cell is checked on ten sequences. The local cell had 9
   of 10 in every run; the far cell had 10 of 10 in the runs where it went first and 9, 9
   and 8 in these three. One answer missed in ten by a model that does not answer the same
   twice, and a family of thirty goes to the cell that is worse at it, while the wider
@@ -10441,3 +10440,72 @@ evidence (the sequences). The length of a set-aside following what a service say
 says it. The probe of `/health` that forgets the failures of a peer on the path of one
 model (23.115). The ladder of more at once, the four written runs, the action model on
 the bank of 100, and the exam.
+
+### 23.118 A cell whose service is busy: said with its kind, left alone for a moment, and not a cell that broke. The code decided in 23.117 and its reading
+
+**What was written,** as four decided apart in 23.117 and for any service or engine. A
+429, 503 or 529 that is still there after the three tries of the client of a cell is
+said by the node of that cell with a kind (`error.kind = "busy"`, under the 502 of a cell
+that did not answer its task), as an answer of nothing has been since 23.115. The node
+that asked sends the task to another cell at once, as before; it does not count a failure
+in a row, in the count of the peers or in that of the tissue; and it leaves the cell
+alone for 1 s, doubled each time the cell says so again after that wait (2, 4, 8, 16),
+up to the half minute of a cell that broke, and forgotten at its first answer. `/health`
+lists it under `peers_degraded` while it is left alone.
+
+**My own reading, written before the three's** (02:06), found two things. Four requests
+on their way at once to a cell that is busy each came back busy and each added one: four
+times of one, and a first wait of eight seconds. And the reply of a cell was read in two
+places with the same three branches, one of them reached by no test (the fifteenth of the
+first fifteen ways of breaking it by hand was caught by nothing). Mended: a busy answer
+that arrives while the cell is already left alone for it adds nothing; and one function
+(`note_reply`) reads what a reply says of a peer for every path.
+
+**The reading of the three, and what it was.** Asked to read the whole change, each of
+the three spent its whole room thinking and wrote nothing, four times in a row for two of
+them: the very thing 23.115 was about. One of the three, Kimi, then answered that its
+account has no credit left, and has read nothing of this block; that is the owner's to
+mend, and until then the readings are of two. Asked again with a bound on length, MiniMax
+read the whole and DeepSeek the callers; DeepSeek's reading of the count itself came back
+empty a second time, so the count was read by one of the three and by me.
+
+- *Found by both, each refusing to sign without it: a busy answer that arrives after the
+  wait is over, to a request sent before it.* My mend looked at when the answer came, and
+  such an answer began a second wait, of two seconds, and so on up to thirty. Mended: the
+  moment a request was sent goes with its reply, and a busy answer to a request sent
+  before the end of the wait says nothing new, whenever it arrives.
+- *Found by one, refusing to sign without it: a node that passes on the busy answer of
+  another node takes the blame.* Asked for a model that another node holds, a node hands
+  back that node's failure as it came, with its kind, and whoever asked the first node
+  would leave it alone as busy. Mended: a node that passes on a failure that has a kind
+  names who said it (`error.from`), and a kind that is said of another is, for the node
+  that passed it on, the failure it always was. The same held for an answer of nothing
+  since 23.115, and is mended with it.
+- *Not taken, and why.* That the tissue's count of the cells that fell reads a refused
+  request (a 4xx) as a failure where the count of the peers reads it as an answer: true,
+  older than this change, and not touched by it; it is owed. That `/health` would list a
+  busy cell with the mechanism off: it does not, and a test holds it. That the kind could
+  be lost if the error were not an object: it is built there and is one. That a request
+  not sent because the service asked to be left alone would not be told as busy: it is,
+  being the 429 the client gives for it.
+- *Found by the test of the relay, and not mended:* on the path of one model asked by
+  name, a peer that is set aside or left alone is still the one the request is sent to.
+  Only the tissue and the search for peers pass such a peer over. It is older than this
+  block, it is not the path of the exam, and it is owed with what 23.115 said of the
+  probe on that path; the probe itself no longer forgets the answers of nothing or the
+  busy answers a peer gave.
+
+**Tests.** Nine new and one longer: the client (which failures are a busy answer); the
+count (the waits 1, 2, 4, 8, 16, 30, 30; the longest; a request on its way; one that
+arrives late; a probe; an answer; the mechanism off); what a reply says of a peer, in one
+place; who said a failure passed on; the tissue's count of the fallen; and through a real
+node with stand-in cells: a busy cell beside one that broke and one with the words and no
+kind, the waits between its askings (1, 2 and 4 s, measured), a late busy answer, and a
+failure passed on with its name. A real node whose service answers 429 every time says
+"busy" after one sending and three more. Broken by hand twenty-one ways: nineteen caught
+at once, and two (a name written over, and the moment of the answer taken for that of
+the request) only after a test was added for each.
+
+**What it does not say.** Nothing of real cells yet: no task has been asked with this
+code. Nor that a cell left alone is the best that can be done with a service whose plan
+is short: it is what the tissue does when it is told "later".

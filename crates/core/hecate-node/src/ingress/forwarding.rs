@@ -9,10 +9,10 @@
 
 use super::{
     Arc, CANCEL_PATH, COMPLETIONS_PATH, CancelRequest, Duration, Endpoint, ExpertRouter,
-    ForwardFuture, HEALTH_PATH, INGRESS_PORT_KEY, IngressState, Instant, NodeId, PEER_FRESH_FOR,
-    PEER_PROBE_TIMEOUT, PromptRequest, SkillAggregation, debug, error_body, esquema_de_par, get,
-    hedge_id, info, next_request_sequence, normalizar_voto, post_json, post_json_with_headers,
-    process_salt, race_first, version_que_exige, warn, wrote_nothing,
+    ForwardFuture, HEALTH_PATH, INGRESS_PORT_KEY, IngressState, Instant, NodeId, Noted,
+    PEER_FRESH_FOR, PEER_PROBE_TIMEOUT, PromptRequest, SkillAggregation, debug, error_body,
+    esquema_de_par, get, hedge_id, info, next_request_sequence, normalizar_voto, post_json,
+    post_json_with_headers, process_salt, race_first, said_by, version_que_exige, warn,
 };
 
 impl IngressState {
@@ -241,6 +241,7 @@ impl IngressState {
                 &format!("the address to forward to is not valid: {peer}"),
             );
         };
+        let sent = Instant::now();
         let outcome = match written {
             Some(pieces) => self.post_for_pieces(&endpoint, &body, pieces).await,
             None => post_json(&endpoint, &body, self.forward_timeout).await,
@@ -250,32 +251,48 @@ impl IngressState {
                 // Un `5xx` es el par diciendo que no puede, y cuenta como fallo. Un `4xx` es el
                 // par diciendo que la petición está mal: eso no se arregla reintentando ni
                 // apartando al par, así que no toca el contador.
-                let empty = serde_json::from_str::<serde_json::Value>(&response.body)
-                    .is_ok_and(|reply| wrote_nothing(response.status, &reply));
-                if empty {
+                let noted = self.reliability.note_reply(
+                    node.as_str(),
+                    response.status,
+                    &response.body,
+                    sent,
+                );
+                match noted {
+                    // The peer is there and its service said "later", after its own tries:
+                    // a failure of this request, said to the caller as it came, and the peer
+                    // is left alone for a short time. Neither counted against it nor for it.
+                    Noted::Busy(ocupado) => {
+                        warn!(peer = %node, ocupado, "the peer's service is busy: it is left alone for a moment");
+                    }
                     // The peer was reached and its model wrote nothing: a failure of this
                     // request, said to the caller as it came, and nothing of whether the
                     // peer is there. Neither counted against it nor for it.
-                    let vacios = self.reliability.registrar_vacio(node.as_str());
-                    warn!(peer = %node, vacios, "the peer's model spent its room and wrote nothing");
-                } else if response.status >= 500 {
-                    let fallos = self.reliability.registrar_fallo(node.as_str());
-                    warn!(peer = %node, fallos, "the peer answered a server error");
-                } else {
-                    // Se lee **antes** de borrar: `registrar_exito` elimina la entrada, y sin esta
-                    // lectura no habría forma de saber si el par volvió o si nunca se fue. La
-                    // línea de «volvió» es la que cierra el cortacircuitos en el log.
-                    let previos = self.reliability.fallos_de(node.as_str());
-                    self.reliability.registrar_exito(node.as_str());
-                    if previos > 0 {
+                    Noted::Nothing(vacios) => {
+                        warn!(peer = %node, vacios, "the peer's model spent its room and wrote nothing");
+                    }
+                    Noted::Failed(fallos) => {
+                        warn!(peer = %node, fallos, "the peer answered a server error");
+                    }
+                    // La línea de «volvió» es la que cierra el cortacircuitos en el log.
+                    Noted::Answered(previos) if previos > 0 => {
                         info!(
                             peer = %node,
                             previos,
                             "the peer answers again: its failures in a row are forgotten"
                         );
                     }
+                    Noted::Answered(_) => {}
                 }
-                match serde_json::from_str::<serde_json::Value>(&response.body) {
+                // A failure with a kind goes on to whoever asked this node with the name of
+                // the peer that said it: it is of that peer, and not of this node.
+                let passed_on =
+                    serde_json::from_str::<serde_json::Value>(&response.body).map(|value| {
+                        match noted {
+                            Noted::Busy(_) | Noted::Nothing(_) => said_by(value, node.as_str()),
+                            Noted::Failed(_) | Noted::Answered(_) => value,
+                        }
+                    });
+                match passed_on {
                     Ok(value) if unscored => (response.status, value),
                     Ok(value) => {
                         // R159 · una sola puntuación por petición, calculada fuera del runtime async
@@ -1123,7 +1140,7 @@ impl IngressState {
         };
         match get(&endpoint, self.forward_timeout.min(PEER_PROBE_TIMEOUT)).await {
             Ok(response) if response.status < 400 => {
-                self.reliability.registrar_exito(node.as_str());
+                self.reliability.registrar_sondeo(node.as_str());
                 Ok(())
             }
             Ok(response) => Err(format!("el par {node} respondió {}", response.status)),

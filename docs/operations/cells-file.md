@@ -60,7 +60,11 @@ moment. The node's client sends the same request again by itself: after the seco
 service gives in `Retry-After`, or else after 1, 2 and 4 s, three times at most and never
 past the timeout of the cell. The requests sent at once wait for the same moment and are
 sent a little apart after it. If the service is still busy after that, the cell has failed
-that request as with any other error, and the tissue asks another cell. A service that asks
+that request and the tissue asks another cell at once; the cell says it was busy
+(`error.kind = "busy"`), which is not counted as a failure of a cell that broke: it is left
+alone for a second, then two, four and so on up to half a minute while it goes on saying
+so, and asked as before from its first answer; `/health` lists it under `peers_degraded`
+while it is left alone. A service that asks
 to be left alone for longer than the timeout of the cell is left alone for what it says, a
 minute at most: the requests of that time fail at once, without being sent. There is
 nothing to set: it holds for any such service.

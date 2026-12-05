@@ -52,6 +52,32 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **A cell whose service is still busy after its client's tries is left alone for a
+  moment, and is not a cell that broke.** A limit of rate of a service can last longer
+  than the three tries of the client (10 to 65 s, in the runs of report 23.117, against 7
+  s of tries). What was left came back as failures of the cell, three in a row were
+  reached in three runs of four, and the cell was set aside for half a minute as one that
+  broke; until then every task was sent to it first and paid those tries. Now the node of
+  the cell says what it was by a kind in its error (`error.kind = "busy"`, for a 429, 503
+  or 529 left after the tries, from any service or engine); the task goes to another cell
+  at once, as before; it is not a failure in a row, in the count of the peers or in that
+  of the tissue; and the cell is left alone for 1 s, doubled each time it says so again
+  after that wait, up to the half minute of a cell that broke, and forgotten when it
+  answers. A busy answer to a request that was sent before that wait was over, whenever
+  it arrives, neither adds to the count nor begins the wait anew: four requests sent at
+  once do not make four times of one. `/health` lists the cell under `peers_degraded`
+  while it is left alone. A node that passes on such a failure of another node, or an
+  answer of nothing, names who said it (`error.from`), and whoever asked that node does
+  not take it for the one that was busy: for it the failure is what it always was. One
+  function reads what a reply says of a peer for every path. And a probe of whether a
+  peer is there no longer forgets the answers of nothing or the busy answers it gave.
+  Decided by four apart (report 23.117); the code read by two of the three apart, the
+  third having no credit left (two defects of the first writing mended, and two found by
+  my own reading). **Not yet asked through real cells. Not mended, and older than this:**
+  on the path of one model asked by name, a peer that is set aside or left alone is still
+  the one a request for its model is sent to; only the tissue and the search for peers
+  pass it over.
+
 - **A remote service asked too fast is asked again, and a model that wrote nothing is not
   a cell that broke.** The client of a remote model sent each request once: a 429 of a
   service's plan was a failure of the cell, and so was an answer of nothing from a model
@@ -68,8 +94,9 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   aside, nor as a success. A cell that only ever writes nothing is left alone after twice
   the failures in a row of a cell that broke, for the same wait. Decided by four apart,
   and the code read by three apart before it was kept (six defects of the first writing
-  mended). **Not yet asked through real cells.** Not done: the time a cell is set aside
-  for following what the service said.
+  mended). Asked through real cells in report 23.117: no request of the tissue failed in
+  eight runs, and the cell was still passed over (see the entry above). Not done: the
+  time a cell is set aside for following what the service said when it says it.
 
 - **The best cell, slow once, is no longer dropped for a poorer one.** A cell asked alone
   whose record is clearly better than that of every cell that would be asked in its place

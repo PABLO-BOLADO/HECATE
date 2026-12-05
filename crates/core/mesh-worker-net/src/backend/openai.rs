@@ -119,6 +119,15 @@ pub fn is_an_answer_of_nothing(error: &BackendError) -> bool {
     })
 }
 
+/// Whether `error` is a service saying it is asked too fast or cannot serve for a moment
+/// (one of [`ASKED_AGAIN_ON`]), left after the tries of this client or not sent because the
+/// service had asked to be left alone. Such a service is there and says so: whoever counts
+/// the failures of a cell asks here, and tells it from a cell that broke.
+#[must_use]
+pub fn is_a_busy_answer(error: &BackendError) -> bool {
+    matches!(error, BackendError::Engine { status, .. } if ASKED_AGAIN_ON.contains(status))
+}
+
 /// How long to wait before a request is sent again, or `None` when it is not to be.
 ///
 /// `again` is how many times it was already sent again, `said` what the service asked for,
@@ -1259,6 +1268,26 @@ mod tests {
             body.clone()
         )));
         assert!(!is_an_answer_of_nothing(&BackendError::Protocol(body)));
+    }
+
+    #[test]
+    fn a_busy_answer_is_one_of_those_a_request_is_sent_again_for_and_nothing_else() {
+        let engine = |status: u16| BackendError::Engine {
+            status,
+            body: "rate limit reached".to_owned(),
+        };
+        for status in ASKED_AGAIN_ON {
+            assert!(is_a_busy_answer(&engine(status)), "{status}");
+        }
+        for status in [400, 401, 404, 408, 500, 502, 504] {
+            assert!(!is_a_busy_answer(&engine(status)), "SAID BUSY: {status}");
+        }
+        // The number in the words of another failure is not the status of a service.
+        assert!(!is_a_busy_answer(&BackendError::Transport(
+            "429".to_owned()
+        )));
+        assert!(!is_a_busy_answer(&BackendError::Protocol("503".to_owned())));
+        assert!(!is_a_busy_answer(&an_answer_of_nothing(429)));
     }
 
     #[tokio::test]

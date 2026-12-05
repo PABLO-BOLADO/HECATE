@@ -28,6 +28,8 @@ const KEY: &str = "sk-test-of-the-remote-cell";
 const ANSWER: &str = "An answer from far away.";
 /// Asked this, the fake service answers as a model that spent its room thinking: no text.
 const SAY_NOTHING: &str = "Think for as long as you are given and write nothing.";
+/// A question the fake service answers, every time, that it is asked too fast.
+const SAY_BUSY: &str = "Say that you are asked too fast.";
 
 /// What the fake service saw: the request line and headers, and the JSON body, of each request.
 type Seen = Arc<Mutex<Vec<(String, serde_json::Value)>>>;
@@ -108,11 +110,23 @@ async fn service() -> (SocketAddr, String, Seen) {
                         .and_then(|messages| messages.last())
                         .and_then(|message| message["content"].as_str())
                         == Some(SAY_NOTHING);
+                    let busy = parsed["messages"]
+                        .as_array()
+                        .and_then(|messages| messages.last())
+                        .and_then(|message| message["content"].as_str())
+                        == Some(SAY_BUSY);
                     log.lock().expect("lock").push((head.clone(), parsed));
                     let authorised = head.lines().any(|line| {
                         line.eq_ignore_ascii_case(&format!("authorization: Bearer {KEY}"))
                     });
-                    let (status, reply) = if authorised {
+                    let (status, reply) = if authorised && busy {
+                        // Asked again at once, so that the tries of the client take no time.
+                        (
+                            "429 Too Many Requests
+Retry-After: 0",
+                            serde_json::json!({ "error": { "message": "rate limit reached" } }),
+                        )
+                    } else if authorised {
                         (
                             "200 OK",
                             serde_json::json!({
@@ -259,6 +273,35 @@ async fn a_remote_model_answers_as_a_cell_over_tls_with_its_key() {
         valor["error"]["kind"],
         serde_json::json!("wrote_nothing"),
         "NOT SAID: the failure has the words and not the kind: {valor}"
+    );
+    // A service that says it is asked too fast, and says so again each time the client of
+    // the cell tries: the cell says that it is busy, by its kind, which is what the node
+    // that asked reads to leave it alone for a moment instead of counting a failure
+    // (`tests/busy.rs`).
+    let before = seen.lock().expect("lock").len();
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": SAY_BUSY }),
+        PLAZO,
+    )
+    .await
+    .expect("the node answers");
+    assert_eq!(estado, 502, "{valor}");
+    assert_eq!(
+        valor["error"]["kind"],
+        serde_json::json!("busy"),
+        "NOT SAID: a service that is busy is not told from a cell that broke: {valor}"
+    );
+    assert!(
+        valor["error"]["message"]
+            .as_str()
+            .is_some_and(|mensaje| mensaje.contains("429") && mensaje.contains("rate limit")),
+        "the words of the service reach whoever reads the failure: {valor}"
+    );
+    assert_eq!(
+        seen.lock().expect("lock").len() - before,
+        1 + 3,
+        "the client of the cell sent it again three times before the cell said so"
     );
     seen.lock().expect("lock").truncate(1);
     drop(nodo);

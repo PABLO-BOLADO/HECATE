@@ -29,7 +29,8 @@ use tracing::{info, warn};
 
 use super::{
     COMPLETIONS_PATH, Endpoint, ForwardFuture, IngressState, PromptRequest, error_body,
-    next_request_sequence, post_json, race_first, resolve_skill, version_que_exige, wrote_nothing,
+    next_request_sequence, post_json, race_first, resolve_skill, said_busy, version_que_exige,
+    wrote_nothing,
 };
 
 /// Upper bound of cells read from the registry for one request.
@@ -1455,9 +1456,10 @@ impl TissueLedger {
     /// tissue that asks a cell that may be down is better than one that asks nobody.
     ///
     /// The same is done, for as long as `left_alone` says so of its node, with a cell that
-    /// was reached and only wrote nothing, time after time
-    /// (`PeerReliability::left_alone_for_writing_nothing`): it is not down, and asked first it
-    /// costs every question the room its model spends before another cell is asked.
+    /// was reached and only wrote nothing, time after time, or whose service said it is busy
+    /// (`PeerReliability::left_alone`): it is not down, and asked first it costs every
+    /// question the room its model spends, or the tries of its client, before another cell
+    /// is asked.
     #[must_use]
     pub fn set_aside_the_fallen(
         &self,
@@ -1593,9 +1595,10 @@ impl TissueLedger {
             };
             if text_of(*status, value).is_some() {
                 fallen.registrar_exito(&cell.node);
-            } else if !wrote_nothing(*status, value) {
-                // A cell whose model spent its room and wrote nothing was reached: it did
-                // not answer this task, and it is not on its way to being taken for fallen.
+            } else if !wrote_nothing(*status, value) && !said_busy(*status, value) {
+                // A cell whose model spent its room and wrote nothing was reached, and so
+                // was one whose service said it is busy: neither answered this task, and
+                // neither is on its way to being taken for fallen.
                 fallen.registrar_fallo(&cell.node);
             }
             if let Some(generated) = value.get("tokens").and_then(Value::as_f64) {
@@ -3208,18 +3211,27 @@ impl IngressState {
                 &format!("the synthesis task could not be sent to {node}"),
             );
         };
+        let sent = Instant::now();
         match post_json(&endpoint, &body, self.forward_timeout).await {
             Ok(response) => {
-                let empty = serde_json::from_str::<Value>(&response.body)
-                    .is_ok_and(|reply| wrote_nothing(response.status, &reply));
-                if empty {
-                    // Reached, and its model wrote nothing: not a failure nor an answer, and
-                    // counted by itself.
-                    self.reliability.registrar_vacio(node.as_str());
-                } else if response.status >= 500 {
-                    self.reliability.registrar_fallo(node.as_str());
-                } else {
-                    self.reliability.registrar_exito(node.as_str());
+                // A busy service and a model that wrote nothing are neither a failure nor an
+                // answer of the cell: read in the one place that reads a reply for that.
+                match self.reliability.note_reply(
+                    node.as_str(),
+                    response.status,
+                    &response.body,
+                    sent,
+                ) {
+                    super::Noted::Busy(ocupado) => {
+                        warn!(peer = %node, ocupado, "the peer's service is busy: it is left alone for a moment");
+                    }
+                    super::Noted::Nothing(vacios) => {
+                        warn!(peer = %node, vacios, "the peer's model spent its room and wrote nothing");
+                    }
+                    super::Noted::Failed(fallos) => {
+                        warn!(peer = %node, fallos, "the peer answered a server error");
+                    }
+                    super::Noted::Answered(_) => {}
                 }
                 serde_json::from_str::<Value>(&response.body).map_or_else(
                     |_| {
@@ -3942,7 +3954,7 @@ impl IngressState {
         let recruitment =
             self.tissue_ledger
                 .set_aside_the_fallen(&cells, recruitment, &|node: &str| {
-                    self.reliability.left_alone_for_writing_nothing(node)
+                    self.reliability.left_alone(node)
                 });
         // A conversation goes back to the same cell of a family of equal cells.
         let recruitment = match request.session.as_deref() {
@@ -5675,6 +5687,92 @@ mod tests {
             ledger.down(),
             vec!["far".to_owned()],
             "FORGOTTEN: an answer of nothing wiped the failures the cell had in a row"
+        );
+    }
+
+    #[test]
+    fn a_cell_whose_service_is_busy_is_said_so_by_its_kind_and_is_not_taken_for_fallen() {
+        let cell = |node: &str| Cell {
+            node: node.to_owned(),
+            model: "m".to_owned(),
+            role: CellRole::Multipotential,
+            is_local: false,
+            competence: None,
+            checked_answers: 0,
+            unable: None,
+            proven: false,
+            voice: node.to_owned(),
+            shadowed: false,
+            on_probation: false,
+            beyond: false,
+            voiceless: false,
+            able_voice: false,
+            checked_in_niche: false,
+        };
+        let cells = [cell("far"), cell("gone")];
+        let engine = |status: u16, body: &str| mesh_worker_net::backend::BackendError::Engine {
+            status,
+            body: body.to_owned(),
+        };
+        // Each of the three a client asks again for, as the node of the cell says it.
+        for status in mesh_worker_net::backend::openai::ASKED_AGAIN_ON {
+            let (said, reply) = super::super::engine_failure(&engine(status, "rate limit"));
+            assert_eq!(said, 502, "a cell that did not answer the task");
+            assert_eq!(reply["error"]["kind"], json!(super::super::BUSY_KIND));
+            assert!(said_busy(said, &reply) && !wrote_nothing(said, &reply));
+        }
+        let busy = super::super::engine_failure(&engine(429, "rate limit")).1;
+        // An engine that broke, a request it refused or a failure that is not of an engine
+        // is not a busy service.
+        for other in [
+            engine(500, "out of memory"),
+            engine(502, "bad gateway"),
+            engine(400, "bad request"),
+            engine(504, "timeout"),
+            mesh_worker_net::backend::BackendError::Transport("429".to_owned()),
+            mesh_worker_net::backend::BackendError::Protocol("503".to_owned()),
+        ] {
+            assert!(
+                super::super::engine_failure(&other).1["error"]
+                    .get("kind")
+                    .is_none(),
+                "SAID BUSY: {other}"
+            );
+        }
+        // Told by the kind under that status, and by nothing else.
+        for status in [200, 400, 429, 500, 503] {
+            assert!(!said_busy(status, &busy), "the kind under a {status}");
+        }
+        let words = busy["error"]["message"].as_str().expect("words").to_owned();
+        assert!(!said_busy(502, &error_body(502, &words).1));
+        assert!(!said_busy(502, &json!({ "error": { "kind": 7 } })));
+        assert!(!said_busy(502, &json!("busy")));
+        // Not on its way to being taken for fallen, and what it had failed is kept.
+        let broken = error_body(502, "the cell did not answer: transporte: refused").1;
+        let more_than_enough = mesh_orchestrator::cell_failover::FALLOS_PARA_CAIDA + 2;
+        let ledger = TissueLedger::default();
+        for _ in 0..more_than_enough {
+            ledger.note_who_answered(&cells, &[(0, 502, busy.clone()), (1, 502, broken.clone())]);
+        }
+        assert_eq!(
+            ledger.down(),
+            vec!["gone".to_owned()],
+            "SET ASIDE: a cell whose service said it is busy was taken for one that fell"
+        );
+        let ledger = TissueLedger::default();
+        let far = &cells[..1];
+        for _ in 0..mesh_orchestrator::cell_failover::FALLOS_PARA_CAIDA - 1 {
+            ledger.note_who_answered(far, &[(0, 502, broken.clone())]);
+        }
+        for _ in 0..more_than_enough {
+            ledger.note_who_answered(far, &[(0, 502, busy.clone())]);
+        }
+        assert_eq!(ledger.down(), Vec::<String>::new());
+        ledger.note_who_answered(far, &[(0, 502, broken)]);
+        assert_eq!(
+            ledger.down(),
+            vec!["far".to_owned()],
+            "FORGOTTEN: a busy answer wiped the failures the cell had in a row"
         );
     }
 }

@@ -665,6 +665,210 @@ fn a_peer_that_only_writes_nothing_is_left_alone_after_twice_the_failures_and_an
 }
 
 #[test]
+fn what_a_reply_says_of_a_peer_is_read_in_one_place_for_every_path() {
+    let reliability = PeerReliability::con_espera(3, Duration::from_millis(60));
+    let busy = r#"{"error":{"status":502,"kind":"busy","message":"rate limit"}}"#;
+    let nothing = r#"{"error":{"status":502,"kind":"wrote_nothing","message":"no words"}}"#;
+    assert_eq!(
+        reliability.note_reply("b", 502, busy, Instant::now()),
+        Noted::Busy(1)
+    );
+    assert_eq!(
+        reliability.note_reply("b", 502, busy, Instant::now()),
+        Noted::Busy(1),
+        "a request that was on its way"
+    );
+    assert_eq!(
+        reliability.note_reply("b", 502, nothing, Instant::now()),
+        Noted::Nothing(1)
+    );
+    // What a node passes on from another is of the other: for this peer it is the failure
+    // it always was. What it says of itself by name is its own.
+    let of_another = r#"{"error":{"status":502,"kind":"busy","from":"c","message":"rate limit"}}"#;
+    let of_itself = r#"{"error":{"status":502,"kind":"wrote_nothing","from":"e","message":"x"}}"#;
+    assert_eq!(
+        reliability.note_reply("e", 502, of_another, Instant::now()),
+        Noted::Failed(1),
+        "BLAMED: a node that passed on the busy answer of another was left alone as busy"
+    );
+    assert!(!reliability.left_alone("e"));
+    assert_eq!(
+        reliability.note_reply("e", 502, of_itself, Instant::now()),
+        Noted::Nothing(1)
+    );
+    assert_eq!(reliability.fallos_de("b"), 0, "COUNTED as failures");
+    // A failure: what is not JSON, a 5xx without a kind, and a kind under another status.
+    assert_eq!(
+        reliability.note_reply("b", 502, "not JSON", Instant::now()),
+        Noted::Failed(1)
+    );
+    assert_eq!(
+        reliability.note_reply("b", 503, busy, Instant::now()),
+        Noted::Failed(2)
+    );
+    assert_eq!(
+        reliability.note_reply(
+            "b",
+            500,
+            r#"{"error":{"message":"out of memory"}}"#,
+            Instant::now()
+        ),
+        Noted::Failed(3)
+    );
+    assert!(reliability.degradado("b"));
+    // An answer, and a request the peer refused: it is there, and every count is forgotten.
+    assert_eq!(
+        reliability.note_reply("b", 404, "{}", Instant::now()),
+        Noted::Answered(3)
+    );
+    assert!(
+        !reliability.degradado("b"),
+        "KEPT: an answer did not forget that the peer was busy: {:?}",
+        reliability.degradados()
+    );
+    assert_eq!(
+        reliability.note_reply("b", 200, r#"{"text":"an answer"}"#, Instant::now()),
+        Noted::Answered(0)
+    );
+    assert_eq!(
+        reliability.note_reply("b", 502, busy, Instant::now()),
+        Noted::Busy(1)
+    );
+}
+
+#[test]
+fn a_failure_passed_on_names_who_said_it_once_and_only_if_it_has_a_kind() {
+    let busy = serde_json::json!({ "error": { "status": 502, "kind": "busy", "message": "m" } });
+    let named = said_by(busy.clone(), "p");
+    assert_eq!(named["error"]["from"], serde_json::json!("p"));
+    assert_eq!(named["error"]["kind"], serde_json::json!("busy"));
+    assert_eq!(named["error"]["message"], serde_json::json!("m"));
+    // Passed on a second time, by another node: who said it first stays.
+    assert_eq!(
+        said_by(named.clone(), "n")["error"]["from"],
+        serde_json::json!("p"),
+        "WRITTEN OVER: the node that passed it on took the place of the one that said it"
+    );
+    assert!(said_of_another(&named, "n") && !said_of_another(&named, "p"));
+    assert!(
+        !said_of_another(&busy, "n"),
+        "nobody is named: it is of whoever said it"
+    );
+    // A failure without a kind, an answer and what is not an object are left as they are.
+    for other in [
+        serde_json::json!({ "error": { "status": 502, "message": "m" } }),
+        serde_json::json!({ "text": "an answer" }),
+        serde_json::json!("busy"),
+    ] {
+        assert_eq!(said_by(other.clone(), "p"), other);
+    }
+}
+
+#[test]
+fn a_peer_that_says_it_is_busy_is_left_alone_for_a_time_that_doubles_and_is_not_a_failure() {
+    // 1, 2, 4, 8 and 16 s, and never longer than a peer that broke is set aside for.
+    let longest = Duration::from_secs(30);
+    let waits: Vec<u64> = (1..=7)
+        .map(|times| PeerReliability::wait_of_a_busy_peer(times, longest).as_secs())
+        .collect();
+    assert_eq!(waits, [1, 2, 4, 8, 16, 30, 30]);
+    assert_eq!(
+        PeerReliability::wait_of_a_busy_peer(u32::MAX, longest),
+        longest,
+        "OVERFLOW: a peer busy for ever"
+    );
+    assert_eq!(
+        PeerReliability::wait_of_a_busy_peer(3, Duration::from_millis(1500)),
+        Duration::from_millis(1500),
+        "LONGER than the wait of a peer that broke"
+    );
+    // With a wait of 60 ms for a peer that broke, a busy one is left alone no longer.
+    let reliability = PeerReliability::con_espera(3, Duration::from_millis(60));
+    assert!(!reliability.degradado("b"));
+    let sent_at_first = Instant::now();
+    assert_eq!(reliability.registrar_ocupado("b", sent_at_first), 1);
+    assert!(
+        reliability.degradado("b") && reliability.left_alone_for_being_busy("b"),
+        "ASKED AT ONCE: a peer that just said it is busy is asked the next question"
+    );
+    assert!(reliability.left_alone("b") && !reliability.left_alone_for_writing_nothing("b"));
+    assert_eq!(
+        reliability.fallos_de("b"),
+        0,
+        "COUNTED: busy is not a failure"
+    );
+    assert_eq!(reliability.degradados().get("b").copied(), Some(1));
+    assert!(!reliability.degradado("d"), "the count is of each peer");
+    // The requests that were on their way when it said so come back busy too: the same
+    // word heard again, which neither adds to the count nor begins the wait anew.
+    std::thread::sleep(Duration::from_millis(40));
+    assert_eq!(
+        reliability.registrar_ocupado("b", Instant::now()),
+        1,
+        "ADDED UP: requests sent at once made several times of one"
+    );
+    std::thread::sleep(Duration::from_millis(40));
+    assert!(
+        !reliability.degradado("b") && reliability.degradados().is_empty(),
+        "FOR EVER: a peer that said it is busy is never asked again, or the wait began anew with each request that was on its way"
+    );
+    // Nor does one of them that arrives after the wait is over: it was sent before the
+    // peer said so, and says nothing of the peer now.
+    assert_eq!(
+        reliability.registrar_ocupado("b", sent_at_first),
+        1,
+        "ADDED UP: a busy answer to a request sent before the wait, arriving after it"
+    );
+    assert!(
+        !reliability.degradado("b"),
+        "LEFT ALONE AGAIN by a request that was sent before the wait"
+    );
+    // That the peer is there (a probe) does not forget it; an answer does.
+    assert_eq!(reliability.registrar_ocupado("b", Instant::now()), 2);
+    reliability.registrar_sondeo("b");
+    assert!(
+        reliability.degradado("b"),
+        "FORGOTTEN by a probe: the peer never said it was not there"
+    );
+    reliability.registrar_exito("b");
+    assert!(!reliability.degradado("b"));
+    assert_eq!(
+        reliability.registrar_ocupado("b", Instant::now()),
+        1,
+        "the count began again"
+    );
+    // The counts do not add up and none forgets another.
+    let reliability = PeerReliability::new(3);
+    reliability.registrar_fallo("b");
+    reliability.registrar_fallo("b");
+    reliability.registrar_ocupado("b", Instant::now());
+    assert!(reliability.left_alone_for_being_busy("b"));
+    assert_eq!(reliability.fallos_de("b"), 2, "ADDED UP or FORGOTTEN");
+    assert_eq!(reliability.registrar_fallo("b"), 3);
+    assert_eq!(
+        reliability.degradados().get("b").copied(),
+        Some(3),
+        "a peer set aside for its failures is listed with those"
+    );
+    // A probe forgets the failures in a row, as it did, and not the answers of nothing.
+    let reliability = PeerReliability::new(3);
+    for _ in 0..3 * EMPTY_ANSWERS_FOR_ONE_FAILURE {
+        reliability.registrar_vacio("b");
+    }
+    reliability.registrar_fallo("b");
+    reliability.registrar_sondeo("b");
+    assert_eq!(reliability.fallos_de("b"), 0);
+    assert!(
+        reliability.left_alone_for_writing_nothing("b"),
+        "FORGOTTEN by a probe: the answers of nothing a peer gave in a row"
+    );
+    // With the mechanism off, nothing is left alone.
+    let off = PeerReliability::new(0);
+    off.registrar_ocupado("b", Instant::now());
+    assert!(!off.degradado("b") && !off.left_alone("b") && off.degradados().is_empty());
+}
+
+#[test]
 fn un_acierto_borra_los_fallos_y_rehabilita() {
     let fiabilidad = PeerReliability::new(2);
     fiabilidad.registrar_fallo("b");
