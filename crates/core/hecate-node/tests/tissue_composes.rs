@@ -1019,6 +1019,240 @@ async fn cell_that_is_sure(text: &'static str, confidence: f64) -> ServidorFalso
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn how_a_record_is_read_can_be_told_and_changes_who_is_asked_first() {
+    let few = servidor_falso_que_contesta("b", false, "few".to_owned()).await;
+    let many = servidor_falso_que_contesta("c", false, "many".to_owned()).await;
+    let dir = bis_comun::directorio("tissue-reading");
+    let archivo = dir.join("competence.json");
+    let memoria = archivo.display().to_string();
+    let semilla_b = format!("b=http://{},llama-3.2-3b", few.direccion);
+    let semilla_c = format!("c=http://{},qwen2.5-3b", many.direccion);
+    // `b` was right ten times of ten, `c` thirty-six of forty: one deviation under its
+    // share `b` shows more (0.84 and 0.83); two under, `c` does; and where a record is
+    // twenty answers `b` has none.
+    let record = |node: &str, model: &str, checked: u32, right: u32| {
+        ["", "input:words"].map(|niche| {
+            serde_json::json!({
+                "node": node, "model": model, "niche": niche, "checked": checked, "right": right,
+            })
+        })
+    };
+    let cells = [
+        record("b", "llama-3.2-3b", 10, 10),
+        record("c", "qwen2.5-3b", 40, 36),
+    ]
+    .concat();
+    let kept = serde_json::json!({ "version": 1, "cells": cells }).to_string();
+    let base = [
+        "--tissue",
+        "choose",
+        "--tissue-first",
+        "one",
+        "--tissue-memory",
+        memoria.as_str(),
+        "--role",
+        "specialist:creative",
+        "--ingress-seed",
+        semilla_b.as_str(),
+        "--ingress-seed",
+        semilla_c.as_str(),
+    ];
+    let asked_first = |extra: &'static [&'static str]| {
+        let kept = kept.clone();
+        let archivo = archivo.clone();
+        let banderas: Vec<&str> = base.iter().copied().chain(extra.iter().copied()).collect();
+        async move {
+            std::fs::write(&archivo, kept).expect("the record");
+            let nodo = arrancar("cell-a", "model-a", &banderas, &[]).await;
+            let (estado, valor) = completar(
+                nodo.ingress,
+                &serde_json::json!({ "prompt": "How many?" }),
+                PLAZO,
+            )
+            .await
+            .expect("the tissue answers");
+            assert_eq!(estado, 200, "{valor}");
+            assert_eq!(
+                valor["tissue"]["generations"],
+                serde_json::json!(1),
+                "{valor}"
+            );
+            let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+            (
+                valor["text"].as_str().unwrap_or_default().to_owned(),
+                informe["tissue"]["composition"]["record_reading"].clone(),
+            )
+        }
+    };
+    assert_eq!(
+        asked_first(&[]).await,
+        (
+            "few".to_owned(),
+            serde_json::json!({ "deviations": 1.0, "least": 10, "level": "near" })
+        ),
+        "unless told, a record is read as always: one deviation, ten answers"
+    );
+    assert_eq!(
+        asked_first(&["--tissue-record-deviations", "2"]).await,
+        (
+            "many".to_owned(),
+            serde_json::json!({ "deviations": 2.0, "least": 10, "level": "near" })
+        ),
+        "NOT READ: told two deviations, the cell with the longer record goes first"
+    );
+    assert_eq!(
+        asked_first(&["--tissue-record-least", "20"]).await,
+        (
+            "many".to_owned(),
+            serde_json::json!({ "deviations": 1.0, "least": 20, "level": "near" })
+        ),
+        "NOT READ: told a record is twenty answers, ten are none"
+    );
+    assert_eq!(
+        asked_first(&["--tissue-record-deviations", "0"]).await.0,
+        "few",
+        "with no deviation taken off, the share alone orders"
+    );
+    // Told the far one of two level cells first: published, and these two are not level
+    // and both of this network, so the record still decides.
+    assert_eq!(
+        asked_first(&["--tissue-record-level", "far"]).await,
+        (
+            "few".to_owned(),
+            serde_json::json!({ "deviations": 1.0, "least": 10, "level": "far" })
+        ),
+        "NOT READ, or a level that orders cells that are not level"
+    );
+    for (bad, said) in [
+        (
+            ["--tissue-record-deviations", "3.5"],
+            "--tissue-record-deviations",
+        ),
+        (
+            ["--tissue-record-deviations", "many"],
+            "--tissue-record-deviations",
+        ),
+        (["--tissue-record-least", "0"], "--tissue-record-least"),
+        (["--tissue-record-least", "2.5"], "--tissue-record-least"),
+        (
+            ["--tissue-record-level", "nearest"],
+            "--tissue-record-level",
+        ),
+    ] {
+        let banderas: Vec<&str> = ["--mock-backend"]
+            .into_iter()
+            .chain(base)
+            .chain(bad)
+            .collect();
+        let motivo = bis_comun::intentar_arrancar("cell-a", "model-a", &banderas, &[])
+            .await
+            .err()
+            .unwrap_or_default();
+        assert!(motivo.contains(said), "STARTED with {bad:?}: {motivo}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_node_that_restarts_still_knows_what_is_unsure_for_each_cell() {
+    let timid = cell_that_is_sure("15", 0.80).await;
+    let bold = cell_that_is_sure("15", 0.90).await;
+    let dir = bis_comun::directorio("tissue-sureness");
+    let memoria = dir.join("competence.json").display().to_string();
+    let semilla_b = format!("b=http://{},llama-3.2-3b", timid.direccion);
+    let semilla_c = format!("c=http://{},qwen2.5-3b", bold.direccion);
+    let banderas = |b: &str, c: &str| {
+        [
+            "--tissue",
+            "choose",
+            "--tissue-memory",
+            &memoria,
+            "--role",
+            "specialist:creative",
+            "--ingress-seed",
+            b,
+            "--ingress-seed",
+            c,
+        ]
+        .map(str::to_owned)
+    };
+    let sureness =
+        |informe: &serde_json::Value| informe["tissue"]["composition"]["sureness"].clone();
+
+    // The first life: six checked answers, each cell says how sure it was of each.
+    let de_antes = banderas(&semilla_b, &semilla_c);
+    let de_antes: Vec<&str> = de_antes.iter().map(String::as_str).collect();
+    let nodo = arrancar("cell-a", "model-a", &de_antes, &[]).await;
+    for _ in 0..6 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({ "prompt": "How many?", "referencia": "15" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+    }
+    tokio::time::sleep(Duration::from_millis(900)).await;
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    let said = sureness(&informe);
+    assert_eq!(said["b"]["answers"], serde_json::json!(6), "{informe}");
+    assert_eq!(said["c"]["answers"], serde_json::json!(6), "{informe}");
+    drop(nodo);
+    let guardado: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(dir.join("competence.json")).expect("the memory file"),
+    )
+    .expect("json");
+    let of = |node: &str, model: &str| {
+        guardado["sureness"].as_array().is_some_and(|rows| {
+            rows.iter().any(|row| {
+                row["node"] == serde_json::json!(node)
+                    && row["model"] == serde_json::json!(model)
+                    && row["confidences"]
+                        .as_array()
+                        .is_some_and(|all| all.len() == 6)
+            })
+        })
+    };
+    assert!(
+        of("b", "llama-3.2-3b") && of("c", "qwen2.5-3b"),
+        "NOT KEPT: the file has not what each cell said of its answers, by its model: {guardado}"
+    );
+
+    // The second life: nobody has asked it anything, and it knows.
+    let nodo = arrancar("cell-a", "model-a", &de_antes, &[]).await;
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        sureness(&informe),
+        said,
+        "FORGOTTEN: the node restarted and does not know what is unsure for its cells"
+    );
+    drop(nodo);
+
+    // The third life: the same names serve other models. What was low for the models of
+    // before says nothing of these: one answer each, the one just given.
+    let otra_b = format!("b=http://{},phi-3.5-mini", timid.direccion);
+    let otra_c = format!("c=http://{},granite-3.0-3b", bold.direccion);
+    let de_ahora = banderas(&otra_b, &otra_c);
+    let de_ahora: Vec<&str> = de_ahora.iter().map(String::as_str).collect();
+    let nodo = arrancar("cell-a", "model-a", &de_ahora, &[]).await;
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({ "prompt": "How many?" }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    let (_, informe) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    let now = sureness(&informe);
+    assert_eq!(
+        (now["b"]["answers"].clone(), now["c"]["answers"].clone()),
+        (serde_json::json!(1), serde_json::json!(1)),
+        "INHERITED: a cell that came back with another model kept what the other said: {informe}"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_cell_asked_alone_that_doubts_is_not_left_alone_where_the_tissue_is_told_so() {
     let unsure = cell_that_is_sure("41", 0.30).await;
     let sure = cell_that_is_sure("42", 0.95).await;

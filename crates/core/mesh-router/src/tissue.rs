@@ -269,6 +269,130 @@ pub fn reads_all(reads: &[String], needs: &[&str]) -> bool {
 /// has not been shown to be better than one that was right six times out of ten.
 pub const MIN_CHECKED_ANSWERS: u32 = 10;
 
+/// How a record of checked answers is read: how many deviations under its share of right
+/// answers a cell is shown to be, and the fewest answers that make a record.
+///
+/// # Why it can be told
+///
+/// One deviation and ten answers are the rule ([`bounds`], [`MIN_CHECKED_ANSWERS`]), and
+/// nothing was ever measured with other figures. Two comparisons of the tissue before and
+/// after a mend to which count a share is read with failed their written marks, and what
+/// was written for that is that the rule that reads a record gets variants, each asked
+/// through the running cells (report 23.96, 23.137). A variant has to be something a node
+/// can be started with. Unless told, a record is read as it always was.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Reading {
+    /// Deviations under (and over) the share: one.
+    pub deviations: f32,
+    /// Fewest checked answers that make a record: [`MIN_CHECKED_ANSWERS`].
+    pub least: u32,
+    /// Which of two cells shown the same goes first: the near one.
+    pub level: Level,
+}
+
+impl Default for Reading {
+    fn default() -> Self {
+        Self {
+            deviations: 1.0,
+            least: MIN_CHECKED_ANSWERS,
+            level: Level::Near,
+        }
+    }
+}
+
+/// Which of two cells that their records show the same goes first, after the specialist of
+/// the niche ([`standing`]).
+///
+/// # Why it can be told
+///
+/// The rule is the near one: asking a cell of this network costs less than one beyond it,
+/// and a far cell can be late. On one bank two cells stood level on a kind in three runs
+/// of four; the near one went first, was doubted on about half of thirty tasks and five
+/// fewer ended right than in the run where the far one, one checked answer ahead, went
+/// first (report 23.137). On an earlier bank what lost tasks was the far cell not
+/// answering within its wait (23.132). One bank each way decides nothing; the other order
+/// is a variant to be asked through the running cells, and has to be something a node can
+/// be started with (23.138).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Level {
+    /// The cell of this network before one beyond it: the rule.
+    #[default]
+    Near,
+    /// The cell beyond this network before one of it. Experimental; nothing measured.
+    Far,
+}
+
+impl Level {
+    /// The word a node is told it with and publishes it by.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Near => "near",
+            Self::Far => "far",
+        }
+    }
+
+    /// The order a word names, if it names one.
+    #[must_use]
+    pub fn named(word: &str) -> Option<Self> {
+        [Self::Near, Self::Far]
+            .into_iter()
+            .find(|level| level.name() == word)
+    }
+}
+
+impl Reading {
+    /// Most deviations a reading may take off: beyond it every record shows nothing.
+    pub const MOST_DEVIATIONS: f32 = 3.0;
+    /// Most answers a reading may ask of a record.
+    pub const MOST_LEAST: u32 = 1000;
+
+    /// Whether these are figures a record can be read with.
+    #[must_use]
+    pub fn is_sound(self) -> bool {
+        self.deviations.is_finite()
+            && (0.0..=Self::MOST_DEVIATIONS).contains(&self.deviations)
+            && (1..=Self::MOST_LEAST).contains(&self.least)
+    }
+}
+
+/// How this process reads records. Told once, before any is read; never changed after.
+static READING: std::sync::OnceLock<Reading> = std::sync::OnceLock::new();
+
+/// Tells this process how records are read ([`Reading`]).
+///
+/// It is for the whole process and for good: every place that reads a record reads it the
+/// same way, from the first to the last, and no request can be answered by two rules.
+///
+/// # Errors
+/// A sentence when the figures are not ones a record can be read with, or when the
+/// process was already told others.
+pub fn read_records_by(reading: Reading) -> Result<(), String> {
+    if !reading.is_sound() {
+        return Err(format!(
+            "a record cannot be read with {} deviations and {} answers",
+            reading.deviations, reading.least
+        ));
+    }
+    let told = *READING.get_or_init(|| reading);
+    if told == reading {
+        Ok(())
+    } else {
+        Err(format!(
+            "this process already reads records with {} deviations and {} answers, the {} of two level cells first",
+            told.deviations,
+            told.least,
+            told.level.name()
+        ))
+    }
+}
+
+/// How this process reads records: as it was told, or as always.
+#[must_use]
+pub fn reading() -> Reading {
+    READING.get().copied().unwrap_or_default()
+}
+
 /// What is known of a cell from answers that were **checked** against a reference.
 ///
 /// This is the only source of [`Cell::competence`]. A caller that knows the right answer sends
@@ -292,13 +416,20 @@ impl Checked {
         }
     }
 
-    /// The competence these counts support, or `None` below [`MIN_CHECKED_ANSWERS`].
+    /// The competence these counts support, or `None` below [`MIN_CHECKED_ANSWERS`] (or what
+    /// this process was told is the least, [`reading`]).
     ///
     /// One right and one wrong answer are added before dividing (Laplace's rule), so that a cell
     /// with ten right out of ten is not held to be infallible.
     #[must_use]
     pub fn competence(self) -> Option<f32> {
-        if self.asked < MIN_CHECKED_ANSWERS {
+        self.competence_by(reading())
+    }
+
+    /// [`Self::competence`], by a reading that is said.
+    #[must_use]
+    pub fn competence_by(self, reading: Reading) -> Option<f32> {
+        if self.asked < reading.least {
             return None;
         }
         #[allow(clippy::cast_precision_loss)]
@@ -434,17 +565,23 @@ pub fn spread(mut recruitment: Recruitment, turn: usize) -> Recruitment {
 /// answers it rests on.
 #[must_use]
 pub fn bounds(competence: Option<f32>, checked_answers: u32) -> (f32, f32) {
+    bounds_by(reading(), competence, checked_answers)
+}
+
+/// [`bounds`], by a reading that is said: so many deviations under and over, and a share
+/// given without its count read as resting on the fewest answers that make a record.
+#[must_use]
+pub fn bounds_by(reading: Reading, competence: Option<f32>, checked_answers: u32) -> (f32, f32) {
     let (mean, answers) = match competence {
         // A share that is no number says nothing of the cell: it is a cell nobody checked.
-        Some(mean) if mean.is_finite() => (
-            mean.clamp(0.0, 1.0),
-            checked_answers.max(MIN_CHECKED_ANSWERS),
-        ),
+        Some(mean) if mean.is_finite() => {
+            (mean.clamp(0.0, 1.0), checked_answers.max(reading.least))
+        }
         _ => (0.5, 0),
     };
     #[allow(clippy::cast_precision_loss)]
     let counted = answers as f32 + 2.0;
-    let deviation = (mean * (1.0 - mean) / (counted + 1.0)).sqrt();
+    let deviation = reading.deviations * (mean * (1.0 - mean) / (counted + 1.0)).sqrt();
     ((mean - deviation).max(0.0), (mean + deviation).min(1.0))
 }
 
@@ -581,6 +718,16 @@ pub fn not_counted(cells: &[Cell], proposals: &[Proposal]) -> Vec<usize> {
 /// voice chose between a margin and none: the record decides, and how many answers it rests
 /// on is in what it shows (report 23.83). The key reads the cell and nothing else.
 fn standing(cell: &Cell, niche: Option<&str>) -> (u8, ByRecord, u8, u8, u8, String) {
+    standing_by(reading(), cell, niche)
+}
+
+/// [`standing`], by a reading that is said: what a record shows by its figures, and which
+/// of two cells shown the same goes first.
+fn standing_by(
+    reading: Reading,
+    cell: &Cell,
+    niche: Option<&str>,
+) -> (u8, ByRecord, u8, u8, u8, String) {
     let in_niche = match (&cell.role, niche) {
         (CellRole::Specialist(own), Some(wanted)) if own == wanted => 0,
         _ => 1,
@@ -592,13 +739,14 @@ fn standing(cell: &Cell, niche: Option<&str>) -> (u8, ByRecord, u8, u8, u8, Stri
         // eight right answers were lost (report 23.85; the vision's point 10).
         // A share that is no number is a cell nobody checked, as [`bounds`] reads it.
         u8::from(cell.on_probation && !cell.competence.is_some_and(f32::is_finite)),
-        ByRecord(cell.shown()),
+        ByRecord(bounds_by(reading, cell.competence, cell.checked_answers).0),
         in_niche,
         // Shown the same, the cell of this network goes before one beyond it (point 7), and
         // only then. It went first whenever the far one was not clearly the better, and on
         // a record of eleven answers that put a cell right on 10 of 11 before one right on
         // 11 of 11 on every question of code: four of twenty lost (report 23.85, 23.86).
-        u8::from(cell.beyond),
+        // Told `far` ([`Level`]), it is the one beyond that goes first, and only then too.
+        u8::from(cell.beyond != (reading.level == Level::Far)),
         u8::from(!cell.is_local),
         cell.node.clone(),
     )
@@ -2678,6 +2826,129 @@ mod tests {
         assert!(bounds(Some(0.8), 80).0 > bounds(Some(0.8), 10).0);
         // A competence given without its count rests on the fewest answers that make one.
         assert!((bounds(Some(0.8), 0).0 - bounds(Some(0.8), MIN_CHECKED_ANSWERS).0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_record_read_with_other_figures_shows_what_those_figures_say() {
+        let as_always = Reading::default();
+        assert!(as_always.is_sound());
+        assert!((as_always.deviations - 1.0).abs() < f32::EPSILON);
+        assert_eq!(as_always.least, MIN_CHECKED_ANSWERS);
+        // Unless told, a record is read as it always was, to the last figure.
+        let bits = |pair: (f32, f32)| (pair.0.to_bits(), pair.1.to_bits());
+        for (share, answers) in [
+            (None, 0),
+            (Some(0.5), 3),
+            (Some(11.0 / 12.0), 10),
+            (Some(0.88), 40),
+        ] {
+            assert_eq!(
+                bits(bounds(share, answers)),
+                bits(bounds_by(as_always, share, answers))
+            );
+        }
+        let by = |deviations: f32, least: u32| Reading {
+            deviations,
+            least,
+            ..Reading::default()
+        };
+        // Ten right of ten, and thirty-six right of forty: one deviation under, the first
+        // shows more; two under, the second does; none, the share alone.
+        let few = Some(11.0_f32 / 12.0);
+        let many = Some(37.0_f32 / 42.0);
+        assert!(bounds_by(by(1.0, 10), few, 10).0 > bounds_by(by(1.0, 10), many, 40).0);
+        assert!(bounds_by(by(2.0, 10), few, 10).0 < bounds_by(by(2.0, 10), many, 40).0);
+        let none = bounds_by(by(0.0, 10), few, 10);
+        assert!((none.0 - 11.0 / 12.0).abs() < 1e-6 && (none.1 - 11.0 / 12.0).abs() < 1e-6);
+        // Twice the deviations, twice as far from the share.
+        let (one, two) = (
+            bounds_by(by(1.0, 10), many, 40).0,
+            bounds_by(by(2.0, 10), many, 40).0,
+        );
+        assert!(((37.0 / 42.0 - two) - 2.0 * (37.0 / 42.0 - one)).abs() < 1e-6);
+        // The fewest answers that make a record: a count under it is read as that many.
+        assert!(
+            (bounds_by(by(1.0, 20), few, 10).0 - bounds_by(by(1.0, 20), few, 20).0).abs() < 1e-6
+        );
+        assert!(bounds_by(by(1.0, 5), few, 5).0 < bounds_by(by(1.0, 5), few, 10).0);
+        // And what counts as checked enough to have a competence at all.
+        let ten = Checked {
+            asked: 10,
+            right: 10,
+        };
+        assert!(ten.competence_by(by(1.0, 10)).is_some());
+        assert!(ten.competence_by(by(1.0, 11)).is_none());
+        let five = Checked { asked: 5, right: 5 };
+        assert!(five.competence_by(by(1.0, 10)).is_none());
+        assert!(five.competence_by(by(1.0, 5)).is_some());
+        assert_eq!(
+            ten.competence().map(f32::to_bits),
+            ten.competence_by(as_always).map(f32::to_bits)
+        );
+        // Figures a record cannot be read with.
+        for unsound in [
+            by(-0.1, 10),
+            by(3.1, 10),
+            by(f32::NAN, 10),
+            by(f32::INFINITY, 10),
+            by(1.0, 0),
+            by(1.0, 1001),
+        ] {
+            assert!(!unsound.is_sound(), "{unsound:?}");
+            assert!(read_records_by(unsound).is_err(), "{unsound:?}");
+        }
+        assert!(by(0.0, 1).is_sound() && by(3.0, 1000).is_sound());
+    }
+
+    #[test]
+    fn of_two_cells_shown_the_same_the_near_one_goes_first_unless_told_the_far() {
+        let record = |node: &str, beyond: bool, right: u32, asked: u32| Cell {
+            competence: Checked { asked, right }.competence_by(Reading::default()),
+            checked_answers: asked,
+            beyond,
+            ..cell(node, CellRole::Multipotential, None)
+        };
+        let near = record("near", false, 9, 10);
+        let far = record("far", true, 9, 10);
+        let better_far = record("far", true, 10, 10);
+        let better_near = record("near", false, 10, 10);
+        let as_always = Reading::default();
+        let told_far = Reading {
+            level: Level::Far,
+            ..Reading::default()
+        };
+        assert_eq!(as_always.level, Level::Near);
+        // Level: the near one by the rule, the far one when told so.
+        assert!(standing_by(as_always, &near, None) < standing_by(as_always, &far, None));
+        assert!(standing_by(told_far, &far, None) < standing_by(told_far, &near, None));
+        // Whatever their names: the far one first only because it was told.
+        let (first_by_name, last_by_name) = (record("a", false, 9, 10), record("b", true, 9, 10));
+        assert!(
+            standing_by(told_far, &last_by_name, None)
+                < standing_by(told_far, &first_by_name, None)
+        );
+        // And unless told, a cell stands where it always stood.
+        assert_eq!(standing(&near, None), standing_by(as_always, &near, None));
+        assert_eq!(standing(&far, None), standing_by(as_always, &far, None));
+        // Not level: the record decides, whatever was told.
+        for reading in [as_always, told_far] {
+            assert!(standing_by(reading, &better_far, None) < standing_by(reading, &near, None));
+            assert!(standing_by(reading, &better_near, None) < standing_by(reading, &far, None));
+        }
+        // The specialist of the niche still goes before either when all show the same.
+        let own = Cell {
+            role: CellRole::Specialist("code".to_owned()),
+            ..record("own", false, 9, 10)
+        };
+        assert!(
+            standing_by(told_far, &own, Some("code")) < standing_by(told_far, &far, Some("code"))
+        );
+        // The words a node is told it with.
+        assert_eq!(Level::named("near"), Some(Level::Near));
+        assert_eq!(Level::named("far"), Some(Level::Far));
+        assert_eq!(Level::named("Far"), None);
+        assert_eq!(Level::named(""), None);
+        assert_eq!((Level::Near.name(), Level::Far.name()), ("near", "far"));
         // Checked and found bad is shown weak; not checked is not.
         assert!(cell("a", CellRole::Multipotential, Some(0.3)).shown_weak());
         assert!(!cell("a", CellRole::Multipotential, None).shown_weak());

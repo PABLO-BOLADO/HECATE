@@ -584,8 +584,18 @@ OPTIONS OF `serve`:
   --tissue-share-ms <ms>  How often this cell reads from the others what they learnt of the
                           cells of the tissue (30000; 0 turns it off)
   --tissue-memory <file>  Where the tissue keeps what it learns of its cells (the checked
-                          answers of each). Without it a node that restarts knows nothing of
+                          answers of each, and how sure each said it was, as of the last
+                          checked answer). Without it a node that restarts knows nothing of
                           them again
+  --tissue-record-deviations <f>  How many deviations under its share of right answers a
+                          record shows a cell to be (1; from 0 to 3). Experimental: it is
+                          there to compare ways of reading a record, and nothing was measured
+                          with another figure
+  --tissue-record-least <n>  Fewest checked answers that make a record (10; from 1 to 1000).
+                          Experimental, as the one above
+  --tissue-record-level <near|far>  Which of two cells their records show the same goes
+                          first: the one of this network (near, the rule) or the one beyond
+                          it (far). Experimental, as the two above
   --tissue-floor <f>      Do not ask a cell that, by what was checked of it, shows under this
                           fraction of the cell that shows most (0 = ask every cell; the default)
   --link <wifi|bluetooth|mobile|lora>  Open the door of this cell over that kind of link too
@@ -4117,6 +4127,33 @@ fn tissue_flags(args: &[String], config: &mut IngressConfig) -> CliResult {
             .filter(|width| *width >= 2)
             .ok_or_else(|| format!("--tissue-width has to be 2 or more, not {raw:?}"))?;
         config.tissue_policy.width = Some(width);
+    }
+    // How a record of checked answers is read, told before any record is.
+    {
+        let mut reading = mesh_router::tissue::Reading::default();
+        if let Some(raw) = value(args, "--tissue-record-deviations") {
+            reading.deviations = raw.parse::<f32>().unwrap_or(f32::NAN);
+            if !reading.is_sound() {
+                return Err(format!(
+                    "--tissue-record-deviations has to be a number in [0, 3], not {raw:?}"
+                )
+                .into());
+            }
+        }
+        if let Some(raw) = value(args, "--tissue-record-least") {
+            reading.least = raw.parse::<u32>().unwrap_or(0);
+            if !reading.is_sound() {
+                return Err(format!(
+                    "--tissue-record-least has to be a whole number from 1 to 1000, not {raw:?}"
+                )
+                .into());
+            }
+        }
+        if let Some(raw) = value(args, "--tissue-record-level") {
+            reading.level = mesh_router::tissue::Level::named(raw)
+                .ok_or_else(|| format!("--tissue-record-level is near or far, not {raw:?}"))?;
+        }
+        mesh_router::tissue::read_records_by(reading)?;
     }
     // What the tissue learnt of its cells, kept between runs.
     if let Some(path) = value(args, "--tissue-memory") {

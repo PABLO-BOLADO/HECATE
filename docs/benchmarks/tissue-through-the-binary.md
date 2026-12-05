@@ -11494,3 +11494,368 @@ shown on cases and not on a cell.
 hand seven ways after that section was written (said for a command of the product, a
 command dropped from the twelve, the words taken out, not printed, printed where another
 program reads, the help without it, read from the wrong argument): each caught.
+
+### 23.137 The comparison of 23.96 on bank 58: FAILED by its marks, as bank 53 did; my expectation was wrong; read afterwards, the whole difference is one answer of the far cell in teaching, which put it first on a family of thirty tasks in one run of four; what follows, by two of three so far; three faults of mine
+
+**The result, by what 23.135 wrote before any task.** Four runs on bank 58, 16:50 to
+17:59 on 2026-12-05, interleaved before, after, after, before; none stopped, each wrote
+its file, no request of the tissue failed (978 tasks a run with the teaching). The other
+program of the machine was not running.
+
+| kind | after the mend (run, run) | before it (run, run) | of, a run | |
+|---|---:|---:|---:|---|
+| action | 43, 39 | 39, 40 | 100 | |
+| code | 30, 28 | 30, 30 | 30 | |
+| a picture and a sum | 110, 109 | 110, 110 | 114 | |
+| a learnt fact and a sum | 0, 0 | 0, 0 | 36 | |
+| the same, told | 149, 150 | 150, 150 | 150 | |
+| learnt | 34, 34 | 34, 34 | 36 | |
+| mask | 100, 100 | 100, 100 | 100 | |
+| picture | 84, 84 | 84, 84 | 102 | |
+| reasoning | 203, 203 | **208**, 203 | 210 | 406 against 411, 4 allowed: **fails** |
+| vector | 100, 100 | 100, 100 | 100 | |
+| text, generations a task | 1.2333, 1.2375 | **1.0083**, 1.3000 | | 1.2354 against 1.1542, 0.05 allowed: **fails** |
+
+**FAILED**, on reasoning by one task and on generations. Tasks answered differently: the
+two runs after the mend 8, the two before 6; first pair 10, second pair 4.
+
+**What I expected was wrong.** 23.135: "passed". It is the second time I am wrong about
+this comparison.
+
+**What was written for this outcome, and stands.** On two banks the marks of 23.96 fail
+with each record read whole; the share is not put back over a wrong count; the rule that
+reads a record gets variants, written, on a bank of their own.
+
+**The reading, made after the verdict and deciding nothing** (counts and names of cells;
+no task read). The run that differs is the first of the four, not a binary. The second
+run before the mend, the same file as the first, gives 203 and 1.3000, beside 203, 203
+and 1.2333, 1.2375 after it. What differs is in the teaching, which each run does again
+from nothing:
+
+| what the node kept after teaching, sequence questions | first (before) | second (after) | third (after) | fourth (before) |
+|---|---:|---:|---:|---:|
+| the far cell | **10 of 10** | 9 of 10 | 9 of 10 | 9 of 10 |
+| the local cell that reasons best | 9 of 10 | 9 of 10 | 9 of 10 | 9 of 10 |
+| which is asked first, the 30 sequence tasks of the bank | the far cell, all 30 | the local, all 30 | the local, all 30 | the local, all 30 |
+| questions doubted in the run (the node's count) | 51 | 64 | 69 | 71 |
+
+The far cell is served by a service that does not answer the same question the same way
+each time. In one run it had one teaching answer more; that put it ahead of the local
+cell on the whole family; asked first it answers in one generation and is right; the
+local cell, asked first when the two are level, is doubted on about half of the thirty,
+those go to every cell, and five fewer end right. Every other record of every cell is
+the same in the four runs, and in every other family the same cell is asked first in
+the same number of tasks (141 and 37; 142 and 36 in the fourth).
+
+**So the four runs measured one answer in ten of a far cell, and not the mend.** With
+the same teaching, three runs of two binaries give 203, 203, 203. That does not turn
+the verdict: the marks were written, the runs were asked, they failed. It says the
+comparison as I designed it (each run taught apart) could not separate what it was
+asked to separate, and I did not see that when I wrote it, though 23.132 had already
+found the far cell answering differently between runs. **Bank 53 is not this**: there
+both runs kept the same records after teaching (9 of 10 each), and what differed was
+the far cell not answering within its wait.
+
+**And it is a finding about the product, apart from the mend.** Who is asked first for
+a whole kind of task hangs on one checked answer in ten; two cells level are ordered
+with the local one first, which here costs more generations and five tasks. Nothing is
+changed for it on these answers.
+
+**What follows, put to three apart** (mine written 18:08, before asking). The third
+reviewer is a cell of the pool in the exam that is running and is not asked while it
+runs; its answer is added when it is. **Two of three so far, the same:**
+
+1. The verdict stands and is published as failed, with what was written for it; the
+   reading beside it decides nothing. **The next comparison of binaries is taught once,
+   and every arm starts from the same kept record**, written before its bank is built.
+   The reviewer's risk, kept: one teaching shared hides how each binary bears a
+   different teaching; so the teaching used is said, and it is one draw.
+2. The order hanging on one answer is a finding; no rule is changed on stored answers;
+   a variant (more teaching questions a kind, or how two level cells are ordered) is
+   written and asked on its own bank with the variants of the rule that reads a record.
+
+**Three faults of mine in this block.**
+
+1. **A digest published wrong.** 23.135 gives bank 58's digest as `2c83ee6d…`. That is
+   the file as it lay on this machine with its line ends; the file committed is
+   `923bf7ea…`. My check after building had not printed its "ok" and I did not notice.
+   The run's script refused to start on it, and the digest was corrected before any
+   task: the bank asked is the bank committed.
+2. **A gate that failed once with its output lost.** The push of the commit before the
+   last ran the product gate, which failed once in the workspace's tests; the second
+   push overwrote the log, the tests passed alone and the push went through. Which test
+   failed is not known. The scripts now keep the log of a failed push. 23.131 had seen
+   one test of another matter fail once and not again; it may be the same and I cannot
+   say.
+3. **The design above**: four runs each taught apart, with a far cell in the pool.
+
+**In flight as this is written:** the exam of bank 55, asked twice, `RULE=signed`, the
+option off, begun 18:02. Its result is the next section, whatever it is.
+
+### 23.138 The exam of bank 55: VOID, no verdict. One run of its four was asked whole; the second was stopped by the memory watch two minutes in, when another program of the machine began; a fault of mine; the one run published with no gate applied; what follows, decided by three apart
+
+**What happened.** The exam as 23.112 and 23.135 wrote it: bank 55, asked twice, each
+asking two runs (the tissue and every cell alone; the same tissue as a router), four
+runs in a chain, the binary `26dfee09…`, a cell that wrote nothing counted as answered
+and wrong, the option of taught questions off. Begun 18:02 on 2026-12-05.
+
+- **The first run, asked whole**: 18:02 to 18:37, 978 tasks, no request of the tissue
+  failed, 6.0 GB of memory free at the lowest.
+- **The second run, stopped**: begun 18:37; at 18:39 the memory watch found no memory
+  free and stopped it, while the pool was being taught and before any task of the
+  bank. Another program of the machine, not ours, had started and holds some 18 GB.
+- **The chain ended there, as written** ("a run that the watch stops ends the chain,
+  and nothing is asked again"). The second asking was not begun.
+
+**No verdict.** Each asking is judged by itself by a judge that needs both of its
+runs, and the exam passes only if both askings pass: no asking can be judged. Not
+passed and not failed: **void**. Bank 55 is spent and is not asked again.
+
+**A fault of mine.** Bank 56 was lost this morning the same way (23.134). At 15:45 I
+wrote myself the rule not to begin a run that spends a bank while the driver of that
+other program was alive, since it can begin at any moment; I set it aside for bank
+58, whose four runs ended without it; and at 18:02 I began this chain of two and a
+half hours on the same ground, that the program had not started in two hours and a
+half. Looking at the memory free at the start, and at the minutes before, says nothing
+of a program that starts when it will. Two banks spent for no verdict, and the second
+is the exam.
+
+**The one run, published whole with no gate applied to it.** It is half of one asking
+and says nothing of the exam. Right answers, the tissue and the best single cell of
+each kind in this run:
+
+| kind | the tissue | the best cell alone | of |
+|---|---:|---:|---:|
+| action | 50 | 50 (the far cell) | 100 |
+| code | 30 | 29 (the far cell) | 30 |
+| a picture and a sum | 111 | 0 | 114 |
+| a learnt fact and a sum | 0 | 0 | 36 |
+| the same, told | 148 | 150 (the far cell) | 150 |
+| learnt | 33 | 34 (the cell that learnt) | 36 |
+| mask | 100 | 100 | 100 |
+| picture | 84 | 84 | 102 |
+| reasoning | 203 | 206 (the far cell) | 210 |
+| vector | 100 | 100 | 100 |
+
+Generations a task: text 1.150 (reasoning 1.138, code 1.233); a picture and a sum
+2.096; the same told 1.147; learnt 2.000; a learnt fact and a sum 7.722, with none
+right; the other kinds 1.000.
+
+**Decided by three apart, mine written first (18:54):**
+
+| | the matter | decided | how |
+|---|---|---|---|
+| 1 | the exam of bank 55 | **void, no verdict**; the one run published whole and said to be no evidence of the exam; the bank never asked again | three of three |
+| 2 | the next exam | **the same exam on a new bank**, with two rules written before that bank is built: a run stopped before its first task of the bank asked nothing and may be begun again, one stopped after it voids the exam; between runs the chain waits for memory and does not end. Begun only when the other program's driver is not running | two of three. The third: no exam is written until the owner of the machine gives a window without that program, since that it is idle now foretells nothing; the rules above may be added to that and do not replace it. Kept as said: the window is the owner's to give, and nothing I can read makes a begun exam safe |
+| 3 | what was written to come after the exam (the pair on bank 57 in the owner's order, the second cells of masks and vectors, the option's own run) | **waits for an exam that ends with a verdict** | two of three, against mine. Mine was that they go on in their order when the machine is free; the two say that "after the exam" does not become "after a void attempt", and that what those change could reach the exam that replaces this one |
+
+**The third answers owed from 23.137**, asked when the run had ended. What follows
+from bank 58 (the verdict stands; the next comparison taught once, every arm from one
+kept record; the order hanging on one answer a finding, with a variant on its own
+bank): **three of three**. Two more matters were put with them:
+
+- **The variants of the rule that reads a record** (the deviation counted half, twice,
+  not at all; a record of 5 or of 20 answers): first asked through the binary from a
+  kept teaching, on questions of the teaching set that no teaching uses, to see which
+  cell each puts first in each kind; only a variant that changes one is asked on a
+  bank, the rest published as changing nothing on those records and not as changing
+  nothing ever. And how steady a teaching is, measured without a bank: the pool taught
+  several times apart with 10 questions a kind and with 30, counting the kinds whose
+  first cell differs between teachings, marks written before. **Three of three.**
+- **Two cells shown the same, the one of this machine first.** I put it to the
+  reviewers saying it was a stated principle of the vision. It is not: the vision's
+  point reads "No cloud: it uses the infrastructure that already exists in homes and
+  companies, over any network", and it is the notes of the code that draw the order of
+  two level cells from it. One reviewer had answered on my wording (leave it); asked
+  again with the point quoted whole, **two of three: a variant is written** (the far
+  one first when level, or the one doubted less often first), asked on a bank of its
+  own with the present order as the other arm. **Mine, to leave it until two banks
+  show the same way, is outvoted.** Said because the first answer was to a fact I had
+  overstated.
+
+**The front page** was to be written again after each exam, pass or fail. This one has
+no verdict; the paragraph stays as it is, from the last exam that was judged.
+
+**What can be done meanwhile** is what needs no memory of this machine: code, compiled
+and tested on the board. The two sections that follow are that.
+
+### 23.139 What is unsure for each cell is kept in the node's file with what was checked of it, by the model the cell serves: a node started again no longer goes back to the fixed threshold; decided by three of three, for the comparisons taught once
+
+**Nothing here is a run.** A fault of the product found while preparing what 23.137
+decided, mended, held by tests; no cell was asked.
+
+**What was found.** A node keeps in a file (`--tissue-memory`) what was checked of its
+cells, and a node started again knows which cell to ask first. An answer is doubted
+when its confidence is in the cell's own least sure share, because each model uses its
+own stretch of the range, and until a cell has given twenty answers a fixed threshold
+decides, which the notes of the rule say fires on most answers of one model and never
+on another's. That history, the last 256 confidences of each cell, lived in the
+process and was not in the file: a node started again knew who to defer to and had
+forgotten what unsure means for each of them. And a comparison taught once (23.137)
+would have started every arm with the records of teaching and without the confidences
+teaching gave.
+
+**Decided by three apart, mine written first** (18:12): the file also keeps them.
+**Three of three**, the third asked when the run in which it is a cell had ended. Two
+risks the reviewers named, kept as said: a model is known to the file by its name and
+no more, so changed weights under one name inherit; and what is kept is as of the last
+checked answer. Not taken: writing the file on answers nobody
+checked (a write a request, and what a run adds mixed into what was taught).
+
+**What the binary does now.** The file has, for each cell, the confidences it gave its
+last answers, the oldest first, and the model they were of. It is written when it was
+already written, after a checked answer, so what it holds is as of the last checked
+answer and not of the last answer; the help says so. Read back: at most the 256 that
+are kept in memory, the last ones; what is not a number is not read; a row with no
+model or with nothing in it is of no cell; a file written before this reads as it did.
+**By the model**: a cell that comes back under the same name serving another model is
+one that has said nothing yet, in the file and in one life of the node, as a record of
+checked answers already was. The rule that doubts now takes the model of the cell.
+Nothing changes for a node without the file, and in a run that starts from nothing.
+
+**Tested.** The ledger: kept and read back, the same published figures; an answer low
+for the cell and over the fixed threshold is doubted by the node started again;
+another model under the same name, nothing inherited, in the file and in one life;
+what is written then is of the model that answers now; a file of before; more than
+are kept; no model; nothing; a figure that is no confidence. Through real nodes with
+stand-in engines that say how sure they were: six checked answers, the file has each
+cell's six by its model, the node started again publishes the same without being
+asked anything, and with the same names serving other models each cell has the one
+answer just given.
+**Broken by hand eleven ways** (not read back; nothing written; written with no model;
+the model not looked at once known; the history not let go for another model; every
+figure of the file read; the first kept and not the last; a row with no model taken; a
+row with nothing taken; what is no number kept; the caller giving the node's name for
+the model): ten caught at once by the tests of the ledger and **one not**, the caller,
+which no test of the ledger can see; the test through real nodes was written for it
+and catches it, and two of the others again. The lints pass and the node's whole
+tests on the board; the gate of the commit runs them on the laptop.
+
+**What it is for next.** A pool taught once without asking a bank, its file kept, and
+every arm of a comparison started from that file and teaching nothing: the script of
+the pool takes a record to keep, a record to start from, how many questions a kind it
+is taught with and a file of tasks in place of a bank (`p71.sh`; told none of them it
+is the script of the last runs). The two binaries of 23.96 are of before this
+and cannot read the confidences; the comparisons that follow are of binaries from
+this one on.
+
+### 23.140 How a record is read can be told to a node (the deviations taken off, the answers that make a record, which of two level cells goes first): three experimental options, nothing changed unless told, so that the variants written for a failure can be asked through the binary
+
+**Nothing here is a run, and no default changes.** 23.96 wrote that if its comparison
+failed, the rule that reads a record (one deviation under the share; ten answers the
+least that make a record) would get variants, each asked on a bank of its own; 23.138
+adds, by two of three, a variant of which of two cells shown the same goes first. A
+variant has to be something a node can be started with. Until now those three were
+figures in the source.
+
+**What the binary takes now**, each experimental and said so in the help:
+
+| option | unless told | what it changes |
+|---|---|---|
+| `--tissue-record-deviations <f>` | 1 | how many deviations under its share of right answers a record shows a cell to be; from 0 (the share alone) to 3 |
+| `--tissue-record-least <n>` | 10 | the fewest checked answers that make a record: under it a cell has none on that kind, and a share given without its count is read as resting on that many; from 1 to 1000 |
+| `--tissue-record-level <near\|far>` | near | which of two cells their records show the same goes first, after the specialist of the niche: the one of this network, or the one beyond it |
+
+They are read once, when the node starts, for the whole process: every place that
+reads a record reads it the same way from the first request to the last, and a
+process told one reading cannot be told another. The node publishes the reading it
+was started with (`record_reading` in `/health`), so a run's file says by which rule
+it was asked. A figure out of its range, or a word that is not one of the two, stops
+the node at start with the option named. **Told nothing, a record is read to the last
+figure as it was**: the tests hold that the functions of always and the functions by
+a reading that is said give the same bits.
+
+**What "the one doubted less often first" came to.** The reviewers named two orders
+for level cells: the far one first, or the one doubted less often. An answer is
+doubted when its confidence is in the cell's own least sure share, so every cell that
+says how sure it is is doubted about as often as every other, by construction; the
+only cells doubted less are those that say nothing of how sure they are, and in the
+pool of the runs that is the far cell. On this pool the two orders are one, and one
+was written. Said so that it is not read as two variants tried.
+
+**Tested.** The rule: one deviation, two, none, twice as far for twice the deviations;
+a count under the least read as the least; what counts as a record at 5, 10, 11, 20;
+figures a record cannot be read with; of two level cells the near one, the far one
+when told, the record deciding between cells that are not level whatever was told,
+the specialist of the niche before either; the words. Through real nodes with a
+record written for them (ten right of ten beside thirty-six of forty): unless told
+the first is asked first; told two deviations, or that a record is twenty answers,
+the second; told none, the first; told `far`, published, and these two (not level,
+both of this network) stay as they were; each reading published; five wrong values
+refused at start with the option named. And through three real nodes, a near cell
+and one that says it is beyond the network, level by a record written for them (nine
+of ten each), the far one named so that nothing but what was told puts it first:
+unless told, and told `near`, the near one is asked first; told `far`, the far one;
+one generation each time.
+**Broken by hand twenty-two ways**: thirteen for the two figures (told and not used,
+in what a record shows and in what counts as one; read as always whatever was told;
+the process never told; figures out of range taken; the command line not read; the
+node publishing the figures of always) and nine for the order of level cells (told
+and not used; the far one always; the two words crossed; a cell standing as always
+whatever the process was told; the far one put before a better record; the word
+read whatever its capitals; any word read as one; the command line not read; the
+node publishing `near` whatever it was told): each caught, by the tests of the rule
+or through the nodes. The lints pass and the whole tests of the two crates, on the
+board; the gate of the commit runs them on the laptop.
+
+**What it does not say.** Nothing of what the tissue answers with any of them.
+
+**What is asked with them, when the machine is free and after an exam with a verdict**
+(23.138): from one kept teaching, each variant asked the questions of the teaching set
+that no teaching uses (80, ten a kind of text; built, digest `7115ee7b…`, no test bank
+touched), to see which cell each puts first in each kind; only a variant that changes
+one is asked on a bank. The marks of each are written before it is asked.
+
+### 23.141 The exam again, written before its bank is built: bank 59, the exam of bank 55 as it was, with two rules for a machine that is not ours alone
+
+**What is the same.** Everything of the exam 23.112 and 23.135 wrote: the binary
+`26dfee09…`, the pool of ten, thirty tasks a family, four tasks at once, the product
+by default (the option of taught questions off), two askings, each two runs (the
+tissue and every cell alone; the same tissue as a router), each asking judged by
+itself by the committed judge, the exam passed only if both pass, a cell that wrote
+nothing counted as answered and wrong. The judge, the harness and the script of the
+pool are those of the exam of bank 55, by their digests.
+
+**What is new, decided in 23.138 by two of three and written here before bank 59
+exists.** As this is written the bank is not built: it is built from the commit after
+this one, with the builder and the options of bank 58 (`--per-family 30 --more-words
+--wider`, none of its tasks in any bank before), bank seed `20270335`; run seed
+`20270626`.
+
+1. **A run stopped before its first task of the bank asked nothing, and is begun
+   again; a run stopped after it voids the exam.** "Before its first task" is read from
+   the run's own log and from nothing else: the harness writes a line that begins
+   `taught` when teaching ends and before it asks anything of the bank; a stopped run
+   whose log has no such line is put aside under another name, kept, and the run is
+   begun again from nothing. At most three times a run. A stopped run whose log has
+   the line ends the chain: void, the bank spent. (Tried on the logs kept: the run of
+   bank 55 that was asked whole has the line, the one stopped while teaching has not.)
+2. **Between runs the chain waits and does not end.** Before each run it waits until
+   there is the memory to begin and no process of the other program of the machine,
+   and until that holds three minutes running; after twelve hours of waiting it ends,
+   and that is said.
+
+Every stop and every wait is written in the log and published with the result. The
+script is the one the exam of bank 55 was asked with and those two rules (`exam59.sh`,
+`3a7fa7e3…`). The two rules were tried dry, the script's own functions with a stand-in
+for the pool and nothing asked: a run asked whole; stopped while teaching once, three
+times (begun again each time) and four (the chain ends); stopped after its first task
+(void); stopped while teaching and then after its first task (void); the other program
+running at first (it waits, then asks); running for twelve hours (it ends). Eight
+cases, each as written.
+
+**What these rules do not do.** They do not make a run that has begun safe: the other
+program starts when it will, a run is some thirty-five minutes, and one stopped after
+its first task still voids the exam. The third reviewer's objection stands as said:
+only a time when the owner keeps that program from the machine makes the exam safe.
+**The exam needs about two and a half hours of the machine without it**, and that is
+asked of the owner.
+
+**What waits for it** (23.138): the pair on bank 57, the second cells of masks and of
+vectors, the option's own run. **What does not**: code, compiled and tested on the
+board.
+
+**What I expect**, so that it can be held against me: failed. In the one run of bank
+55 the tissue was three tasks under the far cell alone in reasoning and two in the
+tasks told, and a learnt fact and a sum stands at 0 of 36 with the option off, which
+is how the exam asks it.

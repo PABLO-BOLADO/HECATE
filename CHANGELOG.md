@@ -11,6 +11,18 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Added
 
+- **`--tissue-record-deviations`, `--tissue-record-least`, `--tissue-record-level`: how a
+  record of checked answers is read can be told to a node.** How many deviations under
+  its share of right answers a record shows a cell to be (1; 0 to 3), the fewest
+  checked answers that make a record (10; 1 to 1000), and which of two cells their
+  records show the same goes first, the one of this network or the one beyond it
+  (`near`; `far`). They were figures in the source; the variants a failed comparison
+  was written to get (report 23.96, 23.137, 23.138) have to be something a node can be
+  started with. Read once at start for the whole process, published in `/health`
+  (`record_reading`), refused at start when out of range. **Told nothing, a record is
+  read exactly as it was**, held by tests to the last bit. Experimental: nothing was
+  measured with any other value (report 23.140). Broken by hand twenty-two ways, each
+  caught.
 - **`--taught-match name`: the taught question a question needs, found by its name.** On a
   node started with `--taught-questions`, the taught question is found when its names are
   in the question (the words written with a capital where no sentence begins, and those
@@ -114,6 +126,17 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **A node started again had forgotten what unsure means for each of its cells.** An
+  answer is doubted when its confidence is low for the cell that gave it, by the last
+  confidences of that cell, and those lived in the process: the file of
+  `--tissue-memory` kept which cell to ask first and not them, so a node that restarted
+  went back to the fixed threshold for the first twenty answers of each cell. The file
+  now keeps them, at most 256 a cell and the model they were of, written when it was
+  already written (after a checked answer: what it holds is as of the last checked
+  answer); read back for a cell that serves the same model and for no other, in the
+  file and in one life of the node; a file of before reads as it did. Nothing changes
+  for a node without the file. Decided by three apart (report 23.139); broken by hand
+  eleven ways, one caught only by the test through real nodes.
 - **A cell that names no card is placed by the node where another cell is on a known
   card, and no longer sent to the processor with a card unused.** Once a cell was on a
   named card, a cell that named none counted on the card with least left: a rule written

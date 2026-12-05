@@ -18,7 +18,7 @@ mod bis_comun;
 
 use std::time::Duration;
 
-use bis_comun::{arrancar, pedir, salud};
+use bis_comun::{arrancar, completar, pedir, salud};
 
 const PLAZO: Duration = Duration::from_secs(30);
 
@@ -208,6 +208,79 @@ async fn a_cell_that_says_it_is_beyond_the_network_is_known_as_such_by_the_cell_
         Some(serde_json::json!(false)),
         "{catalogue}"
     );
+}
+
+/// Two cells their records show the same, one of them beyond the network: the near one is
+/// asked first, and the far one where the node was told so (`--tissue-record-level far`).
+/// The far cell is the one whose name sorts last, so nothing but what was told puts it first.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn of_two_level_cells_the_one_beyond_the_network_goes_first_only_where_told() {
+    let near = arrancar("a-near", "near-model", &[], &[]).await;
+    let far = arrancar("b-far", "far-model", &["--modality", "vision,beyond"], &[]).await;
+    let dir = bis_comun::directorio("tissue-level");
+    let archivo = dir.join("competence.json");
+    let memoria = archivo.display().to_string();
+    // Nine right of ten, each, on every question and on questions in words.
+    let record = |node: &str, model: &str| {
+        ["", "input:words"].map(|niche| {
+            serde_json::json!({
+                "node": node, "model": model, "niche": niche, "checked": 10, "right": 9,
+            })
+        })
+    };
+    let cells = [record("a-near", "near-model"), record("b-far", "far-model")].concat();
+    let kept = serde_json::json!({ "version": 1, "cells": cells }).to_string();
+    let to_near = format!("http://{}", near.ingress);
+    let to_far = format!("http://{}", far.ingress);
+    let base = [
+        "--tissue",
+        "choose",
+        "--tissue-first",
+        "one",
+        "--tissue-memory",
+        memoria.as_str(),
+        "--role",
+        "specialist:creative",
+        "--ingress-seed",
+        to_near.as_str(),
+        "--ingress-seed",
+        to_far.as_str(),
+    ];
+    for (extra, first, level) in [
+        (&[][..], "a-near", "near"),
+        (&["--tissue-record-level", "far"][..], "b-far", "far"),
+        (&["--tissue-record-level", "near"][..], "a-near", "near"),
+    ] {
+        std::fs::write(&archivo, &kept).expect("the record");
+        let banderas: Vec<&str> = base.iter().chain(extra).copied().collect();
+        let door = arrancar("door", "door-model", &banderas, &[]).await;
+        let informe = health_when(door.ingress, |informe| {
+            let composition = &informe["tissue"]["composition"];
+            composition["peer_beyond"] == serde_json::json!(["b-far"])
+                && composition["peer_roles"]["a-near"].is_string()
+        })
+        .await;
+        let composition = &informe["tissue"]["composition"];
+        assert_eq!(
+            composition["peer_beyond"],
+            serde_json::json!(["b-far"]),
+            "{informe}"
+        );
+        assert_eq!(composition["record_reading"]["level"], level, "{informe}");
+        let (estado, valor) = completar(
+            door.ingress,
+            &serde_json::json!({ "prompt": "How many?" }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert_eq!(
+            valor["tissue"]["proposers"][0]["node"], first,
+            "told {extra:?}, of two cells shown the same the first asked is not `{first}`: {valor}"
+        );
+        assert_eq!(valor["tissue"]["generations"], 1, "{valor}");
+    }
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

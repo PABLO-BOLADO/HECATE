@@ -253,6 +253,10 @@ pub struct TissueLedger {
     /// for that cell. Bounded to [`SURENESS_KEPT`] answers a cell.
     pub sureness:
         std::sync::Mutex<std::collections::BTreeMap<String, std::collections::VecDeque<f32>>>,
+    /// The model each cell's confidences in [`Self::sureness`] were of, by cell. What is low
+    /// for one model says nothing of another: a cell that comes back serving another model
+    /// starts with none. Locked before `sureness` wherever both are.
+    pub sureness_model: std::sync::Mutex<std::collections::BTreeMap<String, String>>,
     /// What is known of each cell from answers that were checked against a reference, by
     /// `(node, model, niche)`. The niche `""` is every task, whatever its niche.
     ///
@@ -547,6 +551,20 @@ struct Memory {
     /// The programs each cell wrote. A file written before this existed has none.
     #[serde(default)]
     programs: Vec<RememberedPrograms>,
+    /// The confidences each cell gave. A file written before this existed has none.
+    #[serde(default)]
+    sureness: Vec<RememberedSureness>,
+}
+
+/// One row of the confidences a cell gave its last answers ([`TissueLedger::doubts`]).
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+struct RememberedSureness {
+    node: String,
+    /// The model they were of. A row without one matches no cell.
+    #[serde(default)]
+    model: String,
+    /// The last of them, the oldest first; at most [`SURENESS_KEPT`] are read back.
+    confidences: Vec<f32>,
 }
 
 /// One row of the programs a cell wrote ([`TissueLedger::record_program`]).
@@ -623,6 +641,8 @@ impl TissueLedger {
         let mut seen = tissue::SeenOfPairs::new();
         let mut yields = std::collections::BTreeMap::new();
         let mut programs = std::collections::BTreeMap::new();
+        let mut sureness = std::collections::BTreeMap::new();
+        let mut sureness_model = std::collections::BTreeMap::new();
         match std::fs::read_to_string(&memory) {
             Ok(text) => {
                 let stored: Memory = serde_json::from_str(&text)
@@ -662,6 +682,23 @@ impl TissueLedger {
                         (row.written, row.pointed.min(row.written)),
                     );
                 }
+                for row in stored.sureness {
+                    // What is not a number is not a confidence; no more than are kept in
+                    // memory are read, the last ones.
+                    let given: Vec<f32> = row
+                        .confidences
+                        .into_iter()
+                        .filter(|confidence| confidence.is_finite())
+                        .collect();
+                    let from = given.len().saturating_sub(SURENESS_KEPT);
+                    let kept: std::collections::VecDeque<f32> =
+                        given.into_iter().skip(from).collect();
+                    if row.model.is_empty() || kept.is_empty() {
+                        continue;
+                    }
+                    sureness_model.insert(row.node.clone(), row.model);
+                    sureness.insert(row.node, kept);
+                }
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
             Err(error) => return Err(format!("--tissue-memory {}: {error}", memory.display())),
@@ -671,6 +708,8 @@ impl TissueLedger {
             seen: std::sync::Mutex::new(seen),
             yields: std::sync::Mutex::new(yields),
             programs: std::sync::Mutex::new(programs),
+            sureness: std::sync::Mutex::new(sureness),
+            sureness_model: std::sync::Mutex::new(sureness_model),
             memory: Some(memory),
             ..Self::default()
         })
@@ -762,6 +801,26 @@ impl TissueLedger {
                     pointed: *pointed,
                 })
                 .collect(),
+            sureness: {
+                let models = self
+                    .sureness_model
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                let sureness = self
+                    .sureness
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                sureness
+                    .iter()
+                    .filter_map(|(node, history)| {
+                        Some(RememberedSureness {
+                            node: node.clone(),
+                            model: models.get(node)?.clone(),
+                            confidences: history.iter().copied().collect(),
+                        })
+                    })
+                    .collect()
+            },
         };
         let written = serde_json::to_string_pretty(&stored)
             .map_err(|error| error.to_string())
@@ -792,11 +851,33 @@ impl TissueLedger {
     /// So an answer is doubtful when its confidence falls in the cell's own least sure `share`.
     /// Until the cell has given [`SURENESS_NEEDED`] answers there is nothing to rank against
     /// and the fixed threshold `absolute` is used.
-    pub fn doubts(&self, node: &str, confidence: f32, share: f64, absolute: f64) -> bool {
+    ///
+    /// # Why it takes the model
+    ///
+    /// The confidences are of a model. They are kept in the tissue's file with the checked
+    /// answers (a node that restarted knew which cell to ask and had forgotten what unsure
+    /// means for each, back to the fixed threshold), and a cell that comes back under the
+    /// same name with another model is one that has said nothing yet.
+    pub fn doubts(
+        &self,
+        node: &str,
+        model: &str,
+        confidence: f32,
+        share: f64,
+        absolute: f64,
+    ) -> bool {
+        let mut models = self
+            .sureness_model
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut sureness = self
             .sureness
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if models.get(node).map(String::as_str) != Some(model) {
+            sureness.remove(node);
+            models.insert(node.to_owned(), model.to_owned());
+        }
         let history = sureness.entry(node.to_owned()).or_default();
         let doubtful = match low_for(history, share) {
             Some(low) => {
@@ -2505,6 +2586,11 @@ impl IngressState {
             "width": self.tissue_policy.width,
             "min_cells": self.tissue_policy.min_cells,
             "relative_floor": self.tissue_policy.relative_floor,
+            "record_reading": {
+                "deviations": tissue::reading().deviations,
+                "least": tissue::reading().least,
+                "level": tissue::reading().level.name(),
+            },
             "spread_after": self.tissue_spread_after,
             "first_one": self.tissue_first_one,
             "relay": self.tissue_relay,
@@ -4231,6 +4317,7 @@ impl IngressState {
                     (Some(confidence), Some(cell)) if self.tissue_doubt > 0.0 => {
                         let low_for_the_cell = self.tissue_ledger.doubts(
                             &cell.node,
+                            &cell.model,
                             confidence,
                             self.tissue_doubt_share,
                             self.tissue_doubt,
@@ -5047,22 +5134,22 @@ mod tests {
     fn what_is_doubtful_is_what_is_low_for_the_cell_that_said_it() {
         let ledger = TissueLedger::default();
         // Before there is anything to rank against, the fixed threshold decides.
-        assert!(ledger.doubts("timid", 0.60, 0.3, 0.718));
-        assert!(!ledger.doubts("timid", 0.80, 0.3, 0.718));
+        assert!(ledger.doubts("timid", "m", 0.60, 0.3, 0.718));
+        assert!(!ledger.doubts("timid", "m", 0.80, 0.3, 0.718));
         // One cell whose answers run from 0,80 to 0,90, another from 0,90 to 0,99.
         for step in 0..100_u8 {
-            let _ = ledger.doubts("timid", 0.80 + f32::from(step) * 0.001, 0.3, 0.718);
-            let _ = ledger.doubts("bold", 0.90 + f32::from(step) * 0.0009, 0.3, 0.718);
+            let _ = ledger.doubts("timid", "m", 0.80 + f32::from(step) * 0.001, 0.3, 0.718);
+            let _ = ledger.doubts("bold", "m", 0.90 + f32::from(step) * 0.0009, 0.3, 0.718);
         }
         // 0,82 is among the least sure third of the first cell, and so is 0,91 for the second,
         // although 0,91 is higher than anything the first ever gave.
-        assert!(ledger.doubts("timid", 0.82, 0.3, 0.718));
-        assert!(!ledger.doubts("timid", 0.88, 0.3, 0.718));
+        assert!(ledger.doubts("timid", "m", 0.82, 0.3, 0.718));
+        assert!(!ledger.doubts("timid", "m", 0.88, 0.3, 0.718));
         assert!(
-            ledger.doubts("bold", 0.91, 0.3, 0.718),
+            ledger.doubts("bold", "m", 0.91, 0.3, 0.718),
             "FIXED: a threshold that suits one model never fires for a surer one"
         );
-        assert!(!ledger.doubts("bold", 0.97, 0.3, 0.718));
+        assert!(!ledger.doubts("bold", "m", 0.97, 0.3, 0.718));
         // What is low for each cell is published.
         let published = ledger.sureness_to_json(0.3);
         assert!(
@@ -5080,10 +5167,10 @@ mod tests {
             Value::Null
         );
         // A share of zero keeps the fixed threshold, whatever the history.
-        assert!(!ledger.doubts("timid", 0.80, 0.0, 0.718));
+        assert!(!ledger.doubts("timid", "m", 0.80, 0.0, 0.718));
         // The history does not grow without bound.
         for _ in 0..1000 {
-            let _ = ledger.doubts("timid", 0.85, 0.3, 0.718);
+            let _ = ledger.doubts("timid", "m", 0.85, 0.3, 0.718);
         }
         let kept = ledger
             .sureness
@@ -5092,6 +5179,96 @@ mod tests {
             .get("timid")
             .map_or(0, std::collections::VecDeque::len);
         assert_eq!(kept, SURENESS_KEPT);
+    }
+
+    #[test]
+    fn what_is_unsure_for_a_cell_survives_in_the_file_for_the_same_model_only() {
+        let dir = std::env::temp_dir().join(format!("hecate-sureness-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let file = dir.join("competence.json");
+
+        let first = TissueLedger::remembering(file.clone()).expect("no file yet");
+        for step in 0..40_u8 {
+            let _ = first.doubts("timid", "m", 0.80 + f32::from(step) * 0.001, 0.3, 0.718);
+        }
+        // Too few of this one to say what is low for it: kept all the same.
+        let _ = first.doubts("new", "m", 0.5, 0.3, 0.718);
+        first.remember();
+
+        // The node started again: 0.805 is low for this cell and over the fixed threshold,
+        // so only what was kept can say it is doubtful.
+        let second = TissueLedger::remembering(file.clone()).expect("the file just written");
+        assert_eq!(
+            second.sureness_to_json(0.3),
+            first.sureness_to_json(0.3),
+            "FORGOTTEN: what is unsure for each cell did not survive in the file"
+        );
+        assert_eq!(second.sureness_to_json(0.3)["timid"]["answers"], json!(40));
+        assert_eq!(second.sureness_to_json(0.3)["new"]["answers"], json!(1));
+        assert!(
+            second.doubts("timid", "m", 0.805, 0.3, 0.718),
+            "FORGOTTEN: the node started again is back to the fixed threshold"
+        );
+
+        // The same name with another model: a cell that has said nothing yet.
+        let third = TissueLedger::remembering(file.clone()).expect("the file just written");
+        assert!(
+            !third.doubts("timid", "another-model", 0.805, 0.3, 0.718),
+            "INHERITED: what was low for one model was used for another"
+        );
+        assert_eq!(third.sureness_to_json(0.3)["timid"]["answers"], json!(1));
+        // And in one life of the node as well.
+        assert!(!second.doubts("timid", "another-model", 0.805, 0.3, 0.718));
+        assert_eq!(second.sureness_to_json(0.3)["timid"]["answers"], json!(1));
+        // What is written then is of the model that answers now.
+        third.remember();
+        let fourth = TissueLedger::remembering(file.clone()).expect("the file just written");
+        assert_eq!(fourth.sureness_to_json(0.3)["timid"]["answers"], json!(1));
+        assert_eq!(fourth.sureness_to_json(0.3)["new"]["answers"], json!(1));
+
+        // A file written before this was kept reads as it did, and knows none.
+        std::fs::write(&file, r#"{"version":1,"cells":[]}"#).expect("write");
+        let before = TissueLedger::remembering(file.clone()).expect("a file of before");
+        assert_eq!(before.sureness_to_json(0.3), json!({}));
+
+        // No more are read than are kept, the last ones; a row with no model or with
+        // nothing in it is of no cell.
+        let many: Vec<f32> = (0..300_u16)
+            .map(|step| 0.5 + f32::from(step) * 0.001)
+            .collect();
+        let stored = json!({
+            "version": 1,
+            "cells": [],
+            "sureness": [
+                { "node": "many", "model": "m", "confidences": many },
+                { "node": "nameless", "confidences": [0.5, 0.6] },
+                { "node": "empty", "model": "m", "confidences": [] },
+                { "node": "wild", "model": "m", "confidences": [1e39, 0.5] },
+            ],
+        });
+        std::fs::write(&file, stored.to_string()).expect("write");
+        let bounded = TissueLedger::remembering(file).expect("a file with too many");
+        let published = bounded.sureness_to_json(0.3);
+        assert_eq!(published["many"]["answers"], json!(SURENESS_KEPT));
+        assert_eq!(published.get("nameless"), None);
+        assert_eq!(published.get("empty"), None);
+        assert_eq!(
+            published["wild"]["answers"],
+            json!(1),
+            "a figure too large to be a confidence was read as one"
+        );
+        let oldest = bounded
+            .sureness
+            .lock()
+            .unwrap()
+            .get("many")
+            .and_then(|history| history.front().copied())
+            .expect("kept");
+        assert!(
+            (oldest - 0.544).abs() < 0.0005,
+            "the first forty-four are the ones let go: {oldest}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
