@@ -11130,3 +11130,108 @@ test of another matter failed once (two cells found poor beside one found able: 
 three cells were counted as asked); it passed in the six whole runs of its file and the
 three alone that followed, and nothing of this commit is on its path. It is a test that
 depends on the clock under load; it is not mended here.
+
+### 23.132 The examination owed after bank 53: the seven tasks read, what parted the arms was the far cell and not the order of the cells; closed by two of three, with the letter of 23.96 not met and said
+
+**How it was to be done, decided by three apart** (mine written first, 09:45; the
+fourth has no credit), **three of three**: first read the seven tasks of bank 53 on
+which the two arms differ (the bank is spent; no run), and only then write arms for a
+new bank from what the reading shows. None for variants of the rule asked now, one run
+each: seven of 978 is what two runs of one binary differ by.
+
+**The reading** (the rows of the two runs of 23.127; counts and names of cells, no
+task).
+
+| of the seven | how many | what the rows say |
+|---|---:|---|
+| asked of one cell, the far one, in both arms, one generation each | 3 (two of reasoning lost, one action won) | the same cell answered the same question differently |
+| in the arm after the mend the far cell did not answer within its wait of 10 s; the local cells were asked, doubted, all asked, and the tissue settled wrong | 4 (one of reasoning, two of code, one of a picture and a sum) | in the arm before, the far cell alone answered and was right; in 3 of the 4 one local cell had the right answer and was not the one taken |
+
+The far cell was not answered for within its wait 46 times in the arm after the mend
+(34 of them in three minutes, 08:45 to 08:47) and 11 times in the arm before. The
+first cell asked is the same in both arms in 208 of the 210 tasks of reasoning and 27
+of the 30 of code. **Nothing in the seven shows the order of the cells by their records
+changing.** What parted the arms is the far service: what it answers from one asking
+to the next, and three minutes in which it was slow. The 16 generations over in text
+are the three of those four tasks that are text (5, 6 and 6 more) and one task of
+code that cost one fewer.
+
+**What follows, decided by three apart** (mine first, 10:11): **two of three** (mine
+and one reviewer) to close the examination of the rule with this reading, write no
+variant and spend no bank on arms nothing read gives a reason for, and to look next at
+what the reading does show. **The third did not agree**: what was written before the
+run ("examined on another bank") cannot be cancelled by a reading, and the comparison
+should still be asked, repeated and interleaved. **It is closed by the majority, and
+the letter of 23.96 is not met: no other bank was asked.** That is a departure from
+what was written before a run, by two of three and not by all; it is the owner's to
+overrule, and it is in the list for him. The limit is said too: seven tasks of one run
+do not show the rule right; they show that this run does not speak of it.
+
+**What the reading does show, read in the stored answers before any run** (the 53 runs
+kept that say which voices were right; banks already asked; counts only). Of 17 088
+tasks of the tissue, 1 114 were doubted. Of those 281 ended right, 801 ended wrong with
+no voice right (nothing to choose), and **32 ended wrong while a voice was right** (19
+settled by majority, 13 by choice; 17 of reasoning, 4 of code, 9 of a picture and a
+sum, 2 of the told tasks). It is 3 of every hundred doubted tasks and 2 of every thousand asked. A rule
+that took the right voice in every one of them, which no rule can know to do, would
+add 32 tasks to 15 039. **Nothing is changed for it**: the four lost tasks of bank 53
+are of that rare kind, and what made them was the far cell not answering in time.
+
+### 23.133 The pool beside the action cell, rehearsed with the mend, and the pair written before any task: the cards named in both arms (two of three), who is beside the cell, and what I expect
+
+**The rehearsals** (2026-12-05 10:15 to 10:27, the binary of `0060b342`, digest
+`3f7057b5…`; nothing asked, no task of any bank). The door, the action cell and six
+others (a reader of pictures, the cell of code, the cell of learnt facts, masks,
+vectors, the far cell).
+
+| started | engines on a card | larger card used | smaller card used | memory, lowest |
+|---|---:|---:|---:|---:|
+| with the cell, no card named (as 23.128, with the mend) | 2 of 4, two on the processor | 14.3 of 16.3 GiB | 1.4 of 6.1 | **3.5 GB** |
+| with the cell; the door and the learnt cell named on the larger card, the other two on the smaller | 4 of 4 | **15.2 of 16.3** | 3.5 of 6.1 | 8.8 GB |
+| without the cell, the same names | 4 of 4 | 7.1 | 3.4 | 10.6 GB |
+| with the cell; the door on the larger card, the other three named on the smaller | 3 of 4, the learnt cell on the processor | 14.5 of 16.3 | 3.5 of 6.1 | 7.4 GB |
+| without the cell, the same names | 3 of 4, the learnt cell on the processor | 6.4 | 3.4 | 8.4 GB |
+
+**The mend does what it was for**: the action model is counted on its card, and with no
+card named the larger card keeps 2.0 GiB where it kept 0.4. And it shows what the
+node's written rule then does: once one cell is known to be on a card, a cell that
+names none counts on the card with least left; two cells that write went to the
+processor with 4.6 GiB unused on the other card, and memory fell to 3.5 GB, half a
+gigabyte over the watch that stops a run.
+
+**Decided by three apart** (mine written first, 10:18; the fourth has no credit),
+**two of three**: the harness names the card of each cell that runs an engine, the
+same in both arms, rehearsed and written before any task. **The third did not agree**:
+the cells sent to the processor are themselves an effect of adding the cell, naming
+the cards hides it, and the node should first be changed to put a cell that names no
+card on the card with most room. What that says is true and is kept: **the pair, as it
+will be asked, says what the added cell does in a pool whose operator names the cards;
+in a pool where nobody names them, adding this cell sends two cells to the processor
+and leaves memory at the edge**, which is the first row above and is not asked
+further. Whether the node should place a cell that names no card itself is a question
+about the product's rule, for after this run.
+
+**The placement that is asked**, the last two rows: the door on the larger card beside
+the action model; the reader of pictures and the cell of code on the smaller card; the
+cell of learnt facts (half a thousand million weights) named on the smaller card too,
+where the node finds no room for it with the gigabyte kept, so it runs on the
+processor, in both arms. The row before it left the larger card with 1.05 GiB with
+nothing working, and the action model grows by 0.3 GiB at its first action: not asked.
+
+**The pair, written now and fixed.** Bank 56 (file digest `0f02adf2…`, not read), run
+seed `20270623`, the tissue only, four tasks at once, the 150 of two abilities and the
+100 actions with the rest; the pool without the cell first; the binary `3f7057b5…`
+with the Python side of `0060b342`; the script that starts the pool `88a85c01…`, the
+reader `5145dc46…`. The rule, as written in 23.124 and 23.128: **no kind more than 2
+tasks under the pool without the cell.** Generations are reported and decide nothing.
+A run stopped by the memory watch, or with a card under its gigabyte when it ends, is
+void and said, and is not asked again on this bank.
+
+**What I expect, written before**: I do not know that it passes. Alone the cell was
+right in none of 100 actions of this kind of bank, and it is the only cell that
+declares the kind; if the tissue puts the shown actions to it first, having no record
+of it, the kind "action" falls by more than two (the far cell answered about a third
+of them in 23.127) and the rule fails: a cell added that takes questions from a better
+one, which is point 10 of the vision not met, and would be said so. The told actions
+it refuses, and with the kind of 23.131 that is no longer a failure of the cell. The
+other kinds I expect within two.
