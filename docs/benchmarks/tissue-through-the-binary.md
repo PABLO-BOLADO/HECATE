@@ -11859,3 +11859,82 @@ board.
 55 the tissue was three tasks under the far cell alone in reasoning and two in the
 tasks told, and a learnt fact and a sum stands at 0 of 36 with the option off, which
 is how the exam asks it.
+
+### 23.142 The two measures that spend no bank, written before either is asked: how steady a teaching is, and the screen of the variants of the rule that reads a record; decided by three apart
+
+23.138 decided that both are asked without a test bank and with marks written before.
+This is the writing. Nothing of it has been asked: as this is written the machine is
+taken by another program of its owner, and the exam of 23.141 goes before both.
+
+**Decided by three apart** (my position written at 19:33 by the machine's clock,
+before either reviewer was asked; neither saw the other):
+
+| # | matter | decided | votes |
+|---|---|---|---|
+| 1 | teachings in the measure | **five with 10 questions a family and five with 30** | three of three |
+| 2 | the mark, written before | **a teaching of N a family is not steady if one family or more has a first cell that is not the same in every teaching of that N**; the counts are published whatever the mark says | three of three (one reviewer: the mark may fail 10 almost by construction; kept) |
+| 3 | if 30 leaves fewer families differing than 10 | **nothing changes by itself**: teaching with 30 becomes a proposal for later comparisons, asked on a bank against 10; the exam written keeps 10 | three of three |
+| 4 | the screen of the variants is read on | **every kept teaching of 10; a variant changes a first cell if it does in at least one of them** | two of three, **against mine** (mine: only if it does in most of them, a change in one teaching of five being the teaching and not the variant; the two say that teaching can come again where the node is used) |
+| 5 | who answers in the screen | **stand-in cells, after one check against the real pool**; one difference and they are dropped | three of three |
+
+**The measure of a teaching.** The pool of ten of the exam, the node of the commit with
+the three options (`039e01d7…`), started as the exam starts it (the product by
+default, four tasks at once), taught from nothing ten times one after another: with
+10 questions a family, with 30, with 10, and so on, five of each. After each teaching
+the record is kept, and the tissue alone is asked, once: the eighty questions of the
+teaching set that no teaching of 10 or of 30 uses (`probe-teach.json`, `7115ee7b…`,
+ten a family, eight families), the learnt facts, and ten pictures a family, twenty
+actions and thirty tasks of two abilities made from a seed no bank was asked with
+(`20270701`). Masks and vectors are not asked: one cell each, no other can be first.
+No test bank is touched.
+
+**What is read** (`read_steady.py`, `af11005c…`; `steady.sh`, `a240f94b…`;
+`p72.sh`, `cca49fde…`): for each teaching and each family, the cell the tissue asked
+first on most of the family's questions, and on how many (a tie is said as a tie);
+then, for each size, the families whose first cell is not the same in the five
+teachings. The reader was tried on the four stored runs of bank 58: it finds the
+family of 23.137 (the far cell first on all thirty in one run, another cell in the
+other three) and names two more that differ between those four runs, which were of two
+builds and are no measure of this.
+
+**What may stop it.** A run stopped by the memory watch, or that does not come up,
+spent nothing: it is put aside, kept, and begun again, at most three times a run. The
+chain waits for memory and for the other program to be gone, as the exam's does.
+
+**The screen.** Six variants, each a node started with one option and nothing else
+changed: the deviations taken off a record 0, 0.5 and 2 where the rule takes 1; a
+record made by 5 answers and by 20 where the rule asks 10; of two level cells the far
+one first. Each is asked the same questions from each of the five kept teachings of
+10, with nothing taught, one task at a time, and beside them the rule as it is, from
+the same record. A variant whose first cell in a family is not the rule's, in at
+least one teaching, is asked on a bank of its own; one that changes none is published
+as changing nothing on those five records, and not as changing nothing ever.
+
+**The stand-ins.** Only which cell is asked first is read, and that is decided by the
+node from the record and the question. So the cells of the screen are the nodes of the
+real pool, started with the very commands the real pool's were (written down by the
+first real run, `commands.txt`), with one thing changed: the address of each engine,
+which is one process that answers a fixed line to anything (`standin_engine.py`) and
+takes no memory. **Before they are used**: on one kept teaching the real pool and the
+stand-ins are asked the same questions with the rule as it is, and the first cell of
+every question must be the same; one that differs and the screen is asked with the
+real pool. What I do not know and the check is for: whether any path of the node
+chooses by what a cell answered before (a doubt, a refusal, a cell that is busy), and
+what a cell of masks or of vectors does with an engine that is not one.
+
+**What neither says.** Nothing of what the tissue answers: no answer is judged in the
+screen, and in the measure the answers are kept and not marked against anything. A
+teaching found steady on five is not shown steady on the sixth.
+
+**What I expect**, so that it can be held against me: with 10 a family not steady
+(one family or more of the text differs, as on bank 58); with 30 fewer families than
+with 10, and not none. Of the variants: the deviations at 0 and at 2 change a first
+cell in some teaching; a record of 5 answers changes none (after a teaching of 10
+every cell of the text has 10 checked answers a family, a record by either figure); a
+record of 20 changes many (no cell has one); the far one first changes the families
+where the far cell and a near one are level.
+
+**Bank 59** was built after the commit that holds 23.141 was pushed (`f4570d9e`), with
+the builder and the options written there: 240 tasks, none of them in any of the 59
+banks and teaching sets before it (16 179 prompts excluded, the 15 939 of bank 58 and
+its 240), tasks `91e98700…`. It is committed with this section and has not been read.
