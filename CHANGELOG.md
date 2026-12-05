@@ -11,6 +11,19 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Added
 
+- **`HECATE_HANDLER_LAM_PRECISION=half`: the action model may be loaded in half precision.**
+  The action model of the data plane (seven thousand million weights) was loaded in the
+  precision its library takes on its own, four bytes a weight: some thirty GiB, which no
+  card of this machine holds and its memory does not either, so the cell could be
+  declared and never asked. With `half` it is loaded in two bytes a weight, in the format
+  the model was published in, and what it reads is sent to it in the same numbers;
+  `full` names the four. Unset, nothing changes: the library is handed no precision at
+  all. A word that is not one of the two is said as the reason the model is not there,
+  and nothing is loaded. No card and no maker is named: where the model goes is still
+  what `HECATE_HANDLER_DEVICE` or the machine says. Tested with stand-ins for the
+  libraries (what is loaded and what is read, in each case) and broken by hand five ways,
+  each caught. **Not yet run with the real model**.
+
 - **`--stream-idle-seconds <s>`: a stream that falls silent in the middle of an answer is
   ended as an error.** A cell, or a node of another machine, that answers piece by piece
   and then says nothing for that long after its first piece is taken for lost, before the
@@ -43,6 +56,13 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Changed
 
+- **The client says whether a busy service named a time**: the line it writes when a
+  request is sent again, and a new one when the service is still busy after its tries,
+  carry what the service asked for (`said_s`, its `Retry-After` in seconds, or nothing).
+  Nothing else changes: the node that asked still leaves a busy cell alone for 1 s
+  doubled, half a minute at most. Decided by three apart that this wait does not follow the
+  service's figure until runs show busy answers in a row with a longer one; until now
+  no log could show it.
 - **A specialist of facts whose node names no taught question hands nothing on**: a node
   started without `--taught-questions`, or of an older version, is no longer a holder in
   a relay, and its questions go whole. A holder that reads a picture is asked as before.
@@ -51,6 +71,21 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   (`tissue.holder_asked` in the reply; its generation is counted).
 
 ### Fixed
+
+- **A request a cell cannot take is not a failure of the cell, and no longer forgets the
+  failures it had; a cell that refuses this node is a failure.** The node keeps two
+  counts of the cells it asks, and they read a refusal (a 4xx) in opposite ways. In the
+  count of peers a refusal was an answer: it forgot the failures in a row, so a peer that
+  was failing was back in its place after one request that was wrong, and a peer that
+  refused every request (a token that is not its own, a model it does not serve) was
+  asked first for ever. In the tissue's ledger of the fallen a refusal was a failure:
+  three requests no cell can take (too large, of a kind it does not read), from one
+  caller, took the far cells for fallen for everybody. Now both read it one way. A
+  refusal about the request (400, 413, 415, 422 and any other 4xx) says nothing of the
+  cell: nothing is counted and nothing forgotten. A refusal of this node (401, 403, 404)
+  is a failure in a row in both, as a 5xx is. Decided by three apart, the fourth without
+  credit, my position written first (report 23.122). **Not in the binary of the
+  rehearsal and of the exam of bank 55.**
 
 - **On the path of one model asked by name, a peer set aside or left alone is asked after
   the others, and a probe no longer forgets its failures.** Two defects older than this

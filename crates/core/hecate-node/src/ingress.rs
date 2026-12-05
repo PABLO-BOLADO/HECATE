@@ -3787,6 +3787,26 @@ fn engine_failure(error: &mesh_worker_net::backend::BackendError) -> (u16, serde
     (status, reply)
 }
 
+/// Whether a refusal (a `4xx`) says that this node cannot use the cell at all: its token is
+/// not the one the cell asks for (401, 403), or the cell does not serve what it is asked for
+/// (404). The next request will be refused too, whatever it carries: for the counts it is a
+/// failure in a row of the cell, as a `5xx` is, and a cell that goes on refusing is set aside
+/// instead of being asked first for ever.
+fn refuses_this_node(status: u16) -> bool {
+    matches!(status, 401 | 403 | 404)
+}
+
+/// Whether a refusal is about the request and not about the cell: any other `4xx` (the
+/// request is wrong, too large, of a kind the cell does not take).
+///
+/// It says nothing of the cell either way. It is not a failure in a row: three requests no
+/// cell can take, from one caller, would otherwise set every cell aside for everybody. And it
+/// is not an answer: it used to forget the failures the cell had, so a cell that was failing
+/// was back in its place for a request that was wrong.
+fn refused_the_request(status: u16) -> bool {
+    (400..500).contains(&status) && !refuses_this_node(status)
+}
+
 /// Whether the reply of a cell says that its service is busy: the status of a cell that
 /// failed (502, the one [`engine_failure`] gives) and that kind in its error, as with
 /// [`wrote_nothing`] and for the same reasons.

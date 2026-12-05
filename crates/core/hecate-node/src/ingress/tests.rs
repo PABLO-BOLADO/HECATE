@@ -716,10 +716,32 @@ fn what_a_reply_says_of_a_peer_is_read_in_one_place_for_every_path() {
         Noted::Failed(3)
     );
     assert!(reliability.degradado("b"));
-    // An answer, and a request the peer refused: it is there, and every count is forgotten.
+    // A request the peer refused as one it cannot take: nothing counted, nothing forgotten.
+    for status in [400, 413, 415, 422, 409] {
+        assert_eq!(
+            reliability.note_reply("b", status, "{}", Instant::now()),
+            Noted::Refused,
+            "a {status}"
+        );
+    }
     assert_eq!(
-        reliability.note_reply("b", 404, "{}", Instant::now()),
-        Noted::Answered(3)
+        reliability.fallos_de("b"),
+        3,
+        "FORGOTTEN or COUNTED: a request that was wrong changed what is known of the peer"
+    );
+    assert!(reliability.degradado("b"));
+    // A refusal of this node (its token, or a model the peer does not serve) is a failure.
+    for (status, in_a_row) in [(404, 4), (401, 5), (403, 6)] {
+        assert_eq!(
+            reliability.note_reply("b", status, "{}", Instant::now()),
+            Noted::Failed(in_a_row),
+            "a {status}"
+        );
+    }
+    // An answer: it is there, and every count is forgotten.
+    assert_eq!(
+        reliability.note_reply("b", 200, r#"{"text":"an answer"}"#, Instant::now()),
+        Noted::Answered(6)
     );
     assert!(
         !reliability.degradado("b"),

@@ -856,3 +856,89 @@ def test_what_the_node_said_of_the_others_is_for_the_model_loaded_at_the_start_a
         modulo.carga_del_arranque(Sidecar(fabrica), tipo)
         assert modelos.dado_a_otras() == 0.0, tipo
     assert seen == [7.5, 7.5]
+
+
+class _Inputs(dict[str, object]):
+    """What a processor gives: it remembers where it was sent and in what numbers."""
+
+    def to(self, where: str, dtype: object = None) -> _Inputs:
+        self["where"], self["dtype"] = where, dtype
+        return self
+
+
+class _Action:
+    def __init__(self) -> None:
+        self.loaded_with: dict[str, object] = {}
+        self.read: _Inputs | None = None
+
+    def to(self, where: str) -> _Action:
+        return self
+
+    def eval(self) -> None:
+        return None
+
+    def predict_action(self, **inputs: object) -> list[float]:
+        self.read = _Inputs(inputs)
+        return [0.25] * 7
+
+
+def _an_action_model(monkeypatch: pytest.MonkeyPatch) -> _Action:
+    """Stand-ins for `torch` and `transformers`, with no card: what is loaded is what is seen."""
+    model = _Action()
+
+    class _Auto:
+        @staticmethod
+        def from_pretrained(_identifier: str, **options: object) -> object:
+            if "trust_remote_code" in options and "low_cpu_mem_usage" in options:
+                model.loaded_with = options
+                return model
+            return lambda question, _image: _Inputs(question=question)
+
+    class _NoGrad:
+        def __enter__(self) -> None:
+            return None
+
+        def __exit__(self, *_: object) -> None:
+            return None
+
+    torch = _Torch([])
+    torch.bfloat16, torch.float32, torch.no_grad = "two bytes", "four bytes", _NoGrad  # type: ignore[attr-defined]
+    transformers = type("T", (), {"AutoProcessor": _Auto, "AutoModelForVision2Seq": _Auto})
+    modules = {"torch": torch, "transformers": transformers, "PIL.Image": object()}
+    monkeypatch.setattr(modelos, "_modulo", lambda name, _for: modules[name])
+    monkeypatch.setattr(modelos, "_imagen", lambda image, _for: image)
+    monkeypatch.setenv(modelos.CONFIANZA_EN_CODIGO_AJENO, "1")
+    monkeypatch.delenv(modelos.DISPOSITIVO, raising=False)
+    return model
+
+
+def test_the_action_model_is_loaded_in_half_precision_only_when_the_operator_says_so(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asked: dict[str, object] = {"pregunta": "pick it up", "imagen": "an image"}
+
+    # Unset: the library is handed no precision, and what the model reads is sent with none.
+    monkeypatch.delenv(modelos.PRECISION_LAM, raising=False)
+    model = _an_action_model(monkeypatch)
+    assert modelos._runner_lam()(asked) == {"accion": [0.25] * 7}  # noqa: SLF001
+    assert "torch_dtype" not in model.loaded_with, "CHANGED: a precision nobody asked for"
+    assert model.read is not None
+    assert model.read["dtype"] is None
+
+    # Said: the model is loaded in it and reads its inputs in it, where the model is.
+    for said, numbers in (("half", "two bytes"), (" HALF ", "two bytes"), ("full", "four bytes")):
+        monkeypatch.setenv(modelos.PRECISION_LAM, said)
+        model = _an_action_model(monkeypatch)
+        assert modelos._runner_lam()(asked) == {"accion": [0.25] * 7}  # noqa: SLF001
+        assert model.loaded_with.get("torch_dtype") == numbers, f"NOT LOADED IN IT: {said!r}"
+        assert model.read is not None
+        assert (model.read["where"], model.read["dtype"]) == ("cpu", numbers), (
+            f"READ IN OTHER NUMBERS: {said!r}"
+        )
+
+    # A word that is not a precision is said, and nothing is loaded in another.
+    monkeypatch.setenv(modelos.PRECISION_LAM, "quarter")
+    model = _an_action_model(monkeypatch)
+    with pytest.raises(ModeloNoDisponibleError, match="is not a precision"):
+        modelos._runner_lam()  # noqa: SLF001
+    assert model.loaded_with == {}, "LOADED: a model in a precision that was not the one asked"

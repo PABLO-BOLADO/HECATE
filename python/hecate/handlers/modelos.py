@@ -18,6 +18,10 @@ The identifiers can be changed without touching code, through ``HECATE_HANDLER_S
 ``HECATE_HANDLER_LAM`` and ``HECATE_HANDLER_LCM``. A model that runs somebody else's code
 (``trust_remote_code``) is only loaded when ``HECATE_HANDLER_TRUST_REMOTE_CODE=1`` says the
 holder accepted it: downloading and executing code is a decision, not a default.
+
+The action model is loaded in the precision the library takes on its own unless
+``HECATE_HANDLER_LAM_PRECISION`` says ``half`` (two bytes a weight) or ``full``: half is what
+lets it be held by a card, or a machine, that the full one does not fit in.
 """
 
 from __future__ import annotations
@@ -277,6 +281,31 @@ def _runner_sam() -> Runner:
     return runner
 
 
+#: The precision the action model is loaded in, when the operator says it: `half` (two bytes
+#: a weight, in the format the model was published in) or `full`. Unset, the library's own,
+#: as it always was. Half is what lets a model of seven thousand million weights be held by
+#: a card of sixteen GiB, or by a machine whose memory the full one does not fit in.
+PRECISION_LAM: Final = "HECATE_HANDLER_LAM_PRECISION"
+
+
+def _precision_lam(torch: Any, para: str) -> Any:
+    """The type of number the action model is loaded in, or `None` for the library's own.
+
+    A word that is not known is said and nothing is loaded: a model loaded in a precision
+    the operator did not ask for would be taken for the one asked.
+    """
+    dicho = os.environ.get(PRECISION_LAM, "").strip().lower()
+    if not dicho:
+        return None
+    if dicho == "half":
+        return _atributo(torch, "bfloat16", para)
+    if dicho == "full":
+        return _atributo(torch, "float32", para)
+    raise ModeloNoDisponibleError(
+        f"{PRECISION_LAM}={dicho!r} is not a precision {para} is loaded in (`half`, `full`)"
+    )
+
+
 def _runner_lam() -> Runner:
     para = "the action model"
     if os.environ.get(CONFIANZA_EN_CODIGO_AJENO, "").strip() != "1":
@@ -288,14 +317,19 @@ def _runner_lam() -> Runner:
     transformers = _modulo("transformers", para)
     _modulo("PIL.Image", para)
     identificador = modelo_de("LAM")
+    precision = _precision_lam(torch, para)
     procesador = _carga(
         _atributo(transformers, "AutoProcessor", para), identificador, trust_remote_code=True
     )
+    # The precision is only named when the operator said one: a library is not handed an
+    # option nobody asked it for.
+    en = {} if precision is None else {"torch_dtype": precision}
     modelo = _carga(
         _atributo(transformers, "AutoModelForVision2Seq", para),
         identificador,
         trust_remote_code=True,
         low_cpu_mem_usage=True,
+        **en,
     )
     donde = coloca(modelo, torch)
     modelo.eval()
@@ -303,7 +337,9 @@ def _runner_lam() -> Runner:
 
     def runner(preparado: dict[str, object]) -> dict[str, object]:
         imagen = _imagen(preparado.get("imagen"), para)
-        entradas = procesador(str(preparado.get("pregunta", "")), imagen).to(donde)
+        entradas = procesador(str(preparado.get("pregunta", "")), imagen)
+        # What the model reads goes where the model is, and in the numbers it was loaded in.
+        entradas = entradas.to(donde) if precision is None else entradas.to(donde, dtype=precision)
         with torch.no_grad():
             accion = modelo.predict_action(**entradas, unnorm_key=clave, do_sample=False)
         return {"accion": [float(valor) for valor in accion]}

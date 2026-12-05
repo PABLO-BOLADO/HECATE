@@ -29,8 +29,8 @@ use tracing::{info, warn};
 
 use super::{
     COMPLETIONS_PATH, Endpoint, ForwardFuture, IngressState, PromptRequest, error_body,
-    next_request_sequence, post_json, race_first, resolve_skill, said_busy, version_que_exige,
-    wrote_nothing,
+    next_request_sequence, post_json, race_first, refused_the_request, resolve_skill, said_busy,
+    version_que_exige, wrote_nothing,
 };
 
 /// Upper bound of cells read from the registry for one request.
@@ -1595,10 +1595,15 @@ impl TissueLedger {
             };
             if text_of(*status, value).is_some() {
                 fallen.registrar_exito(&cell.node);
-            } else if !wrote_nothing(*status, value) && !said_busy(*status, value) {
+            } else if !wrote_nothing(*status, value)
+                && !said_busy(*status, value)
+                && !refused_the_request(*status)
+            {
                 // A cell whose model spent its room and wrote nothing was reached, and so
-                // was one whose service said it is busy: neither answered this task, and
-                // neither is on its way to being taken for fallen.
+                // was one whose service said it is busy, and one that refused a request it
+                // cannot take: none answered this task, and none is on its way to being
+                // taken for fallen. A cell that refuses this node (its token, a model it
+                // does not serve) is: it will refuse the next task too.
                 fallen.registrar_fallo(&cell.node);
             }
             if let Some(generated) = value.get("tokens").and_then(Value::as_f64) {
@@ -3228,10 +3233,13 @@ impl IngressState {
                     super::Noted::Nothing(vacios) => {
                         warn!(peer = %node, vacios, "the peer's model spent its room and wrote nothing");
                     }
-                    super::Noted::Failed(fallos) => {
+                    super::Noted::Failed(fallos) if response.status >= 500 => {
                         warn!(peer = %node, fallos, "the peer answered a server error");
                     }
-                    super::Noted::Answered(_) => {}
+                    super::Noted::Failed(fallos) => {
+                        warn!(peer = %node, fallos, status = response.status, "the peer refused this node");
+                    }
+                    super::Noted::Answered(_) | super::Noted::Refused => {}
                 }
                 serde_json::from_str::<Value>(&response.body).map_or_else(
                     |_| {
@@ -5773,6 +5781,46 @@ mod tests {
             ledger.down(),
             vec!["far".to_owned()],
             "FORGOTTEN: a busy answer wiped the failures the cell had in a row"
+        );
+
+        // A request a cell cannot take is not on its way to being taken for fallen either,
+        // and forgets nothing; a cell that refuses this node is.
+        let refused = |status: u16| error_body(status, "refused").1;
+        let ledger = TissueLedger::default();
+        for _ in 0..more_than_enough {
+            for status in [400, 413, 422] {
+                ledger.note_who_answered(far, &[(0, status, refused(status))]);
+            }
+        }
+        assert_eq!(
+            ledger.down(),
+            Vec::<String>::new(),
+            "SET ASIDE: a cell that refused requests it cannot take was taken for one that fell"
+        );
+        let broken = error_body(502, "the cell did not answer: transporte: refused").1;
+        for _ in 0..mesh_orchestrator::cell_failover::FALLOS_PARA_CAIDA - 1 {
+            ledger.note_who_answered(far, &[(0, 502, broken.clone())]);
+        }
+        ledger.note_who_answered(far, &[(0, 400, refused(400))]);
+        assert_eq!(ledger.down(), Vec::<String>::new());
+        ledger.note_who_answered(far, &[(0, 502, broken)]);
+        assert_eq!(
+            ledger.down(),
+            vec!["far".to_owned()],
+            "FORGOTTEN: a request that was wrong wiped the failures the cell had in a row"
+        );
+        let ledger = TissueLedger::default();
+        for status in [401, 403, 404]
+            .into_iter()
+            .cycle()
+            .take(more_than_enough as usize)
+        {
+            ledger.note_who_answered(far, &[(0, status, refused(status))]);
+        }
+        assert_eq!(
+            ledger.down(),
+            vec!["far".to_owned()],
+            "ASKED FOR EVER: a cell that refuses this node was not taken for fallen"
         );
     }
 }

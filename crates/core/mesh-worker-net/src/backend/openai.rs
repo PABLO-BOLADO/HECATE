@@ -401,6 +401,7 @@ impl OpenAiCompatible {
                 status = response.status,
                 again = again + 1,
                 wait_ms = u64::try_from(wait.as_millis()).unwrap_or(u64::MAX),
+                said_s = ?response.retry_after.map(|said| said.as_secs()),
                 "the service asked to be left alone: the request is sent again after the wait"
             );
             // The wait of this request, or a longer one another request was told meanwhile;
@@ -410,6 +411,17 @@ impl OpenAiCompatible {
             response = self.send(request, cabeceras, began).await?;
         }
         if !response.is_success() {
+            if ASKED_AGAIN_ON.contains(&response.status) {
+                // Whether the service named a time, and which: what tells, from the runs,
+                // if the node that asked should leave this cell alone for that long too.
+                tracing::warn!(
+                    service = %self.url,
+                    status = response.status,
+                    again,
+                    said_s = ?response.retry_after.map(|said| said.as_secs()),
+                    "the service is still busy after the tries of this client"
+                );
+            }
             // Left as it is after the last try, and told how long: the requests that come
             // next wait for the service, or are said at once not to fit their time, instead
             // of each being sent to find the same thing out.

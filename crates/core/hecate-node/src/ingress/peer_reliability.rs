@@ -6,7 +6,8 @@
 
 use super::{
     BTreeMap, BayesianPeerEstimator, DECAIMIENTO_LENTO, Duration, Instant, LAMBDA_INCERTIDUMBRE,
-    PEER_DEMOTION_COOLDOWN, SEMILLA_MUESTREO, said_busy, said_of_another, wrote_nothing,
+    PEER_DEMOTION_COOLDOWN, SEMILLA_MUESTREO, refused_the_request, refuses_this_node, said_busy,
+    said_of_another, wrote_nothing,
 };
 
 /// What the reply of a peer to a request said of the peer ([`PeerReliability::note_reply`]).
@@ -16,8 +17,11 @@ pub enum Noted {
     Busy(u32),
     /// Its model spent its room and wrote nothing: how many times in a row.
     Nothing(u32),
-    /// It failed: how many failures in a row.
+    /// It failed, or refused this node: how many failures in a row.
     Failed(u32),
+    /// It refused the request as one it cannot take: nothing of the peer is counted and
+    /// nothing is forgotten.
+    Refused,
     /// It answered: the failures in a row it had, now forgotten.
     Answered(u32),
 }
@@ -276,9 +280,10 @@ impl PeerReliability {
     /// gives them (`said_busy`, `wrote_nothing`) and each has its own count; a kind that a
     /// node passes on from another (`said_of_another`) is not of this peer, and is the
     /// failure it always was. Any other `5xx` is the peer saying it cannot, and is a failure
-    /// in a row. Anything else is an answer, a `4xx` too: the peer saying the request is
-    /// wrong is the peer being there, and is not mended by asking again nor by setting it
-    /// aside.
+    /// in a row; so is a refusal of this node (`refuses_this_node`: its token, or a model
+    /// the peer does not serve), which the next request will get too. A refusal of the
+    /// request (`refused_the_request`) says nothing of the peer: nothing is counted and
+    /// nothing forgotten. Anything else is an answer.
     pub fn note_reply(&self, peer: &str, status: u16, body: &str, sent: Instant) -> Noted {
         let own = serde_json::from_str::<serde_json::Value>(body)
             .ok()
@@ -290,8 +295,10 @@ impl PeerReliability {
             .is_some_and(|reply| wrote_nothing(status, reply))
         {
             Noted::Nothing(self.registrar_vacio(peer))
-        } else if status >= 500 {
+        } else if status >= 500 || refuses_this_node(status) {
             Noted::Failed(self.registrar_fallo(peer))
+        } else if refused_the_request(status) {
+            Noted::Refused
         } else {
             // Read before it is forgotten: whether the peer came back or never left.
             let before = self.fallos_de(peer);

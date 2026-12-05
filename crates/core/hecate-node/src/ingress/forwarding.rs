@@ -270,8 +270,15 @@ impl IngressState {
                     Noted::Nothing(vacios) => {
                         warn!(peer = %node, vacios, "the peer's model spent its room and wrote nothing");
                     }
-                    Noted::Failed(fallos) => {
+                    Noted::Failed(fallos) if response.status >= 500 => {
                         warn!(peer = %node, fallos, "the peer answered a server error");
+                    }
+                    Noted::Failed(fallos) => {
+                        warn!(peer = %node, fallos, status = response.status, "the peer refused this node");
+                    }
+                    // The request is one the peer cannot take: nothing of the peer.
+                    Noted::Refused => {
+                        debug!(peer = %node, status = response.status, "the peer refused the request");
                     }
                     // La línea de «volvió» es la que cierra el cortacircuitos en el log.
                     Noted::Answered(previos) if previos > 0 => {
@@ -289,7 +296,7 @@ impl IngressState {
                     serde_json::from_str::<serde_json::Value>(&response.body).map(|value| {
                         match noted {
                             Noted::Busy(_) | Noted::Nothing(_) => said_by(value, node.as_str()),
-                            Noted::Failed(_) | Noted::Answered(_) => value,
+                            Noted::Failed(_) | Noted::Answered(_) | Noted::Refused => value,
                         }
                     });
                 match passed_on {

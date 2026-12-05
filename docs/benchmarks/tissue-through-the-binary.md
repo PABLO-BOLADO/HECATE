@@ -10616,3 +10616,300 @@ otherwise, both nodes that serve a model are asked every time and the first to a
 wins: the order between two decides nothing there, and whether a busy answer in that
 race is noted as on the other paths was not looked at. A refusal (4xx) counted as a
 failure in the tissue's ledger of the fallen is still owed.
+
+### 23.121 The second rehearsal, asked: STABILITY PASSED in the four runs; the exam of bank 55 may be asked, and is not asked yet
+
+**Asked** on 2026-12-05 between 04:06 and 05:10, as 23.119 wrote it: four runs with the
+option off, one after another, bank 51, seeds 20270619 to 20270622, the binary of
+`cea3499f` (`26dfee09…`), the script and the reader with the digests written. **None
+void:** each began with 15.5 GB free or more, none was stopped by the watch (lowest
+memory free 7 401, 7 371, 5 438 and 5 384 MiB), each left its file and had its seven
+engines on a card. 978 tasks of the tissue a run.
+
+| run | (a) requests of the tissue that failed | (b) most failures in a row of the far cell that are not busy | (c) longest it is left alone by one line | passes |
+|---|---:|---:|---:|---|
+| a, seed 20270619 | 0 | 0 | 30 s | yes |
+| b, seed 20270620 | 0 | 0 | 30 s | yes |
+| c, seed 20270621 | 0 | 0 | 30 s | yes |
+| d, seed 20270622 | 0 | 0 | 30 s | yes |
+
+**STABILITY: PASSED.** By the rule of 23.117 and 23.119 the exam of bank 55 may be asked,
+as it is frozen, with this binary.
+
+**Published, and deciding nothing.**
+
+| run | busy answers noted | sent again by the client | answers of nothing | stretches left alone | longest | sum | share of the asking | tasks the far cell answered | right of 978 | generations a task | s a task, 95th | longest |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| a | 2 | 28 | 21 | 3 | 48.8 s | 96.6 s | 17.7 % | 500 | 851 | 1.49 | 11.4 | 29.3 |
+| b | 3 | 26 | 57 | 4 | 48.6 s | 93.7 s | 15.7 % | 506 | 846 | 1.45 | 11.2 | 35.6 |
+| c | 1 | 12 | 53 | 3 | 47.6 s | 87.4 s | 13.8 % | 499 | 850 | 1.48 | 12.1 | 36.3 |
+| d | 5 | 25 | 52 | 4 | 52.9 s | 99.8 s | 16.3 % | 517 | 862 | 1.45 | 11.2 | 38.3 |
+
+No other cell had a failure in a row in any run.
+
+**What it shows and what it does not.** The clause that failed in three of the four runs
+of the first rehearsal, three failures in a row of the far cell (0, 1, 2 and 2 times
+then), did not happen once: a busy answer is no longer a failure, and nothing else of the
+far service failed. The other two things the first rule counted are still there, and by
+that rule these four runs would have failed as the first eight did: the far cell is
+still left alone for answers of nothing (three or four stretches a run), and the busy
+answers left after the client's tries were 2, 3, 1 and 5, where the first rule allowed 3.
+The rule was amended in 23.117 because those two are not the tissue's to change (facts
+the far cell cannot know, a plan's limit of rate); it is the amended rule that passed,
+and it is said again that it is an amended one. Clause (c) reads 30 s in every run, its
+bound, as 23.119 said it would by what the code is. A stretch joined from lines less
+than 5 s apart is longer than one line (48 to 53 s): one half minute for answers of
+nothing followed at once by another. The far cell was passed over for a seventh to a
+sixth of each asking, and answered half the tasks outside a fact and a sum.
+
+Nothing here is of the unseen bank or of capacity: the tasks right are of a bank already
+spent and decide nothing.
+
+**The exam is not asked yet, and why.** The owner's order puts before it the runs that
+were written and never asked for want of memory (the trial of the holder's wording on
+bank 54, the cell added and the cell told to leave on bank 46, the four fresh runs of
+23.101, the record given whole on bank 53) and the model of action on its bank of 100.
+The machine is free tonight and they are asked first, in that order, one pool at a
+time; the trial of bank 54 began at 05:12. The exam follows with the binary above. One
+thing of it is still the owner's to sign: that both askings have to pass (23.112). It is
+asked with the judge's own rule, as written, and the other reading is printed beside it.
+
+### 23.122 A refusal read one way by the two counts: a request a cell cannot take is nothing of the cell; a cell that refuses this node is a failure
+
+Owed since the reading of 23.118, where one of the three pointed at it. Not in the binary
+of the exam (`cea3499f`).
+
+**What was wrong.** A node keeps two counts of the cells it asks: failures in a row of
+each peer (three, and it is set aside for half a minute), and, on the path of the
+tissue, a ledger of the cells taken for fallen. A reply that refuses (a 4xx) was read by
+the first as an answer, forgetting the failures the peer had, and by the second as a
+failure. Each was wrong somewhere. A peer failing every question was put back in its
+place by one request that was wrong; a peer that refused every request, for a token that
+is not its own or a model it does not serve, was never set aside. And in the tissue
+three requests that no cell can take, from one caller, took cells that were well for
+fallen, for everybody.
+
+**Decided by three apart** (the fourth has no credit; my position written at 04:07,
+before any answer): a refusal about the request (400, 413, 415, 422, and any other 4xx)
+is not a failure and forgets nothing, in both counts; a refusal of this node (401, 403,
+404) is a failure in both. Three of three for this; none for leaving the two as they
+were, for never counting a refusal, or for always counting it.
+
+**The code.** Two functions say which refusal is which, and the one place that reads a
+reply for the count of peers and the one that writes the ledger both ask them. A refusal
+of the request is a fourth thing a reply can say of a peer, beside an answer, a failure,
+nothing written and a busy service: nothing is noted. The node writes "the peer refused
+this node" with the status where it wrote "a server error" for those.
+
+**Tests.** In the count of peers: after three failures, five refusals of the request
+(400, 413, 415, 422, 409) leave the three as they were and the peer set aside; a 404, a
+401 and a 403 are the fourth, fifth and sixth failure; an answer forgets them. In the
+ledger: many refusals of the request leave the cell standing; one between failures does
+not forget those before it; a cell that only refuses this node is taken for fallen.
+Broken by hand seven ways, each caught. The tests, the mutants and the lint were run on
+the board while the machine of the runs was asking a bank; the whole gate of this
+machine is run before the commit.
+
+**What it does not do.** It does not tell a 404 for a model the cell does not serve from
+a 404 for a path that does not exist: both are a failure. A cell set aside for refusing
+is tried again when its half minute is over, and refuses again: it is asked once every
+half minute instead of every time, not never.
+
+### 23.123 The written runs, asked in one window: the holder's wording and the cell added and removed both FAILED on cost alone, with every mark of capacity held; `--flow` meets its rule
+
+Three of the four runs written and waiting (23.97 as amended in 23.103, 23.86 as amended
+in 23.104, and the fresh runs of 23.101) were asked on 2026-12-05 between 05:38 and
+07:33, one after another, with nothing else on the machine. The fourth, the run of
+23.96, is amended in 23.125 and is asked after this commit.
+
+**Before the first task, two things of mine, said.** The first start of the trial of bank
+54 (05:12) came up with eight cells of ten: the cells of masks and of vectors did not
+start. The two arms had been built in a folder deleted on 2026-12-03 to keep the disk
+clean, and a binary looks for the Python side of the product where it was compiled. The
+script stopped by itself (nothing asked, the folder kept under another name). The Python
+side of the same commits was put back from the repository and named to the binaries
+(`HECATE_TREE`); binaries, scripts, bank, seed and judge are the ones written, by their
+digests. And the run script of 23.104 had been overwritten by me on 2026-12-04 with the
+one of 23.112 under the same name: it was made again by its generator, byte for byte the
+digest written.
+
+**The holder's wording on a bank not seen (23.97 as amended in 23.103): FAILED, on the
+generations alone.** Bank 54, seed `20270610`, the pool of ten, 898 tasks an arm, four at
+once; the new arm first (by the seed's digest), 05:38 to 06:33, neither arm void, no
+answer of the tissue failed.
+
+| of 114 tasks with a picture and a sum | the wording kept (decides) | the wording before (decides nothing) |
+|---|---:|---:|
+| the holder read the figure | **113** | 45 |
+| the tissue right | **113** | 57 |
+| the best cell alone right | 0 | 0 |
+| the relay taken | 114 | 114 |
+| generations a task (2.0 or fewer written) | **2.0614** | 3.1667 |
+| controls of 150 (tissue / best cell) | 148 / 150 | 149 / 150 |
+
+On the same tasks the wording kept read 68 figures the other did not and lost none
+(p = 3·10⁻²¹), and was right in 56 the other was not and in none the other way
+(p = 1·10⁻¹⁷). Every mark of capacity holds; **the mark of cost does not, by seven
+generations in 114 tasks**, and the verdict written is FAILED. It is published as it is:
+the bound was 2.0 and the count is 2.0614. The bound is not moved after the run.
+
+**A cell added and a cell told to leave (23.86 as amended in 23.104): FAILED, on the
+generations alone.** Bank 46, seed `20270603`, the nine and then ten; first the rehearsal
+that asks nothing (06:35: the pool and the added cell came up whole), then the run, 06:40
+to 06:49, 48 tasks a phase. Seven of the eight points hold and one does not; any missed
+and it fails.
+
+| point | written | counted | |
+|---|---|---|---|
+| 1 | no request fails | 0 failed | holds |
+| 2 | nothing right before is wrong after the addition | 0 | holds |
+| 3 | after the removal at most one task under | 47 of 48 against 46: one more | holds |
+| 4 | generations no more than 1.2 times before | before 1.146, added 1.375, **removed 1.479** | **fails** |
+| 5 | the added cell counted within 10 s | 0.02 s (its engine up in 1.55 s); asked 3 times | holds |
+| 6 | the removed cell not asked after 15 s | gone in 0.27 s, never asked after | holds |
+| 7 | each card ends with a gigabyte or more free | 2 335 and 2 905 MiB | holds |
+| 8 | a picture goes first to the cell that answered them before | 18 after the addition, none put first to the cell not checked | holds |
+
+The local output answered its 17 probes through all of it (median 0.26 s, slowest
+1.87 s). What the tissue could do did not fall when a cell came or went; what it cost
+rose, and all of the rise is in one kind: the questions about a learnt fact, 1.12
+generations a task before, 3.25 after the addition and 3.88 after the removal (code went
+from 1.75 to 1.00; the other four kinds stayed at 1.00). The same eight questions are
+asked in each phase. From the second asking on, three of them were doubted and put to
+every cell that writes (six or seven generations each), and most of the rest were put
+first to the far cell and then to the cell that knows, two generations where there was
+one. It is
+the binary the run was written for (the head of 2026-12-03), which has not the later
+mends; whether today's does the same is not said by this run. The verdict is the written
+one.
+
+**No task waits for a slow cell (`--flow`), the fresh runs of 23.101: the rule is met.**
+The spent bank 44, seed `20270781`, the eight cells and the binary of those runs, four
+tasks at once, `--flow` and the present way in turn, twice, 06:53 to 07:33. The four ran
+whole: nothing left unanswered, no door asked again, no cell lost, memory never under
+10 270 MiB.
+
+| | `--flow` | present | `--flow` | present |
+|---|---:|---:|---:|---:|
+| seconds | **214** | 236 | **216** | 245 |
+| external card | 53 % | 57 % | 58 % | 50 % |
+| internal card | 38 % | 41 % | 42 % | 37 % |
+| both cards at 0 % (seconds of) | 121 of 510 | 75 of 473 | 72 of 457 | 128 of 530 |
+| reasoning (14) | 12 | 12 | 13 | 12 |
+| code (2) | 2 | 2 | 2 | 2 |
+| pictures (36) | 30 | 30 | 30 | 30 |
+| learnt facts (36) | 34 | 33 | 34 | 33 |
+| action (6) | 0 | 0 | 3 | 0 |
+| a picture and a sum (27) | 27 | 26 | 26 | 26 |
+| a fact and a sum (13) | 0 | 0 | 0 | 0 |
+| told tasks (40) | 40 | 39 | 39 | 39 |
+| vectors (6) | 0 | 0 | 0 | 0 |
+
+Neither `--flow` run is under the lowest run asked the present way in any kind, and both
+took fewer seconds than both of the others (some 10 % fewer). **By the rule written
+before them `--flow` may be the way the harness asks.** What that is and is not: an
+option of the script that measures, not of the product; some 25 s in four minutes on
+this pool, and the cards no busier for it (the far cell is still what they wait for,
+23.101); the exams and runs already written and frozen ask the present way and are not
+touched; a run written from now may ask with `--flow` and says so. The three actions
+right in one `--flow` run are the flip already seen in 23.101 (which cell is put first on
+the actions told in words), upward, and not counted by the rule.
+
+**A fault of mine in the chain, said.** The script that chained these runs after the
+others wrote the lock that the runs' own script reads as "a run is in flight": at 06:51
+the four refused to begin, twice over. Nothing was asked; the empty folders are kept
+under another name; the four were started again at 06:53 with the lock moved aside and
+the scripts of the runs untouched. And after the run of bank 46 my summary of its output
+printed one of its tasks with its answer: the bank was already asked and is spent.
+
+**Decided meanwhile by three apart** (mine written first, 05:55; the fourth has no
+credit): the time a busy cell is left alone does **not** follow its service's
+`Retry-After` now, three of three. The client already obeys it inside its own tries; in
+the four runs of 23.121 no busy answer was the second in a row; and no log said whether
+the service ever named a time. The client's lines now say it (`said_s`), and it is
+decided again if runs show busy answers in a row with a longer figure.
+
+### 23.124 The action model, the real one: what it takes to run it here, and what is expected of it, written before it is asked
+
+**The order.** The action model with the real model on the bank of 100 actions, alone and
+in the pool. Until now every run asked the 100 actions of cells that write; the model the
+data plane names for an action cell (seven thousand million weights, some 15 GB on the
+disk) was never loaded.
+
+**Why it never was.** Three things, found before anything was run. Loaded as the handler
+loaded it, four bytes a weight, it takes some 30 GiB of the machine's memory: the machine
+has 32, and half are in use. The Python it was given has a `torch` that knows no card. And
+the pool of ten fills both cards.
+
+**What was written for it** (decided by three apart, three of three; the fourth has no
+credit; my position written at 05:47 before any answer):
+
+1. The handler takes the precision to load the model in, off unless said
+   (`HECATE_HANDLER_LAM_PRECISION=half`): two bytes a weight, some 14 GiB, which the card of
+   16 holds with its margin when nothing else is on it. No card and no maker is named in
+   the code. Unset, nothing changes.
+2. A second Python beside the first, with a `torch` that knows the cards of this machine;
+   the first is left as it was.
+3. First a look that asks nothing of a bank: the model loaded where the handler puts it,
+   run once on a made picture. If it does not load or does not answer, that is said and
+   nothing more is run.
+
+**What is expected, written before any action is asked of it.** The bank of 100 asks for
+the move that puts a block on its target as two whole numbers of squares; half the
+questions are told in words and carry no picture, half are shown. The model answers seven
+real numbers, the change of a robot's hand, and takes nothing without a picture. So:
+
+- **Alone: 0 right of 100 is expected.** The 50 told in words it cannot take (a refusal of
+  the request, which since 23.122 is nothing of the cell). In the 50 shown, a right answer
+  needs its first two numbers to be exactly whole and equal to the move: an accident. Any
+  count is published as it comes. **This bank does not measure this model**, and that is
+  said with the count; the bank is not rewritten after the fact so that the model can pass.
+- **In the pool.** It does not fit beside the ten. The pool is the cells that fit beside
+  it, named one by one before the run, asked the whole bank (every kind, the 100 actions
+  among them) twice: with the action cell and without it, same seed. What is measured is
+  the vision's point 10, with the rule already written for an added cell: **no kind more
+  than 2 tasks under with the cell than without it**. A void run voids the pair.
+
+**What this cannot show.** Whether the model is good at what it was made for: nothing
+here has a robot's hand. Only whether a cell of this kind can be held and asked by the
+node, and whether its presence makes the tissue worse.
+
+One of the three asked that this be written before even the look that asks nothing: it
+is. The option of the handler is in this commit, tested with stand-ins for the libraries
+and broken by hand five ways, each caught; **nothing of the real model has been loaded
+yet.**
+
+### 23.125 The run of 23.96 (each record read whole), amended before any task of it is asked
+
+**It cannot be asked as written.** 23.96 names the pool of 23.76, twelve cells that do
+not fit the cards (23.98), and two binaries, the commit before the mend and the commit of
+the mend, that lack the later mends of how a pool starts.
+
+Put to the three apart, mine written first (05:44): **three of three** on each point.
+
+1. **The pool** is the ten of 23.98, as every run since.
+2. **The two arms are one source**, the exam's (`cea3499f`): after the mend, the exam's
+   own binary (`26dfee09…`); before it, the same source with the mend of `6796b532` taken
+   back and nothing else (`c7630448…`). The lines that differ between the two are the 158
+   of the mend, in one file; the file of the arm before has the line ends of this system,
+   which the compiler does not read. Built in the same folder by the same recipe.
+3. **Bank 53**, built by the builder of banks 51 and 55 (the six kinds, 30 a family, 240
+   tasks), bank seed `20270331`, none of its tasks in a bank before; digest of the file
+   `811afa29…`. A first build (seed `20270328`) is discarded and its tasks excluded: a
+   check of mine printed its first nine. The bank kept has not been read. Run seed
+   `20270609`, as written.
+4. **The tissue only** is asked (the marks compare the tissue with itself), every kind of
+   task, four at once, the present way, each arm from an empty ledger taught the same.
+5. **The marks, as written**: no kind more than 2 tasks under the arm before; text no
+   more than 0.05 generations a task over it. "Text" is fixed now as the bank's own tasks,
+   reasoning and code; the learnt facts are reported beside. If nothing parts the arms,
+   that is said. They are read by a script whose digest is written (`59c43455…`), which
+   prints counts and no task.
+6. **The order** is by the seed's digest (first hex digit 5, odd: the arm before first).
+   A void (the memory watch, a pool not whole) ends it, and the bank is spent only if a
+   task was asked.
+
+What this is not: the two arms are asked once each, and two runs of one binary differ
+by more than nothing (23.101, 23.121). A kind three under is, by the letter, a failure of
+the mark; it is not by itself proof that the mend did it, and that is said with the
+count whatever it is.
