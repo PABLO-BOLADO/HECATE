@@ -11235,3 +11235,79 @@ of them in 23.127) and the rule fails: a cell added that takes questions from a 
 one, which is point 10 of the vision not met, and would be said so. The told actions
 it refuses, and with the kind of 23.131 that is no longer a failure of the cell. The
 other kinds I expect within two.
+
+### 23.134 The pair on bank 56: VOID, the arm with the cell stopped by the memory watch before any task; bank 57 built for it; and the node now places a cell that names no card (two of three)
+
+**What was asked.** The pool without the cell, whole: 10:43 to 10:59, 978 tasks, no
+request of the tissue failed, memory never under 9 023 MiB, the cards at 3.6 of 6.1
+and 6.6 of 16.3 GiB at the end.
+
+| kind | right | of |
+|---|---:|---:|
+| reasoning | 208 | 210 |
+| code | 29 | 30 |
+| learnt facts | 34 | 36 |
+| pictures | 85 | 102 |
+| masks | 100 | 100 |
+| vectors | 100 | 100 |
+| action | 17 | 100 |
+| a picture and a sum | 109 | 114 |
+| a fact and a sum | 0 | 36 |
+| told tasks | 150 | 150 |
+
+Text cost 1.067 generations a task. **The pool with the cell asked nothing.** It began
+at 10:59 with 14 GB of memory free; at 11:00:41, while its cells were starting, the
+machine's memory was at 190 MiB and the watch stopped the pool. The memory was not
+taken by the pool: another program on the machine, not of this work (a render in
+batches, started from another session, 17 to 20 GB each pass, one every three minutes),
+began in that minute. The watch did what it is for and the machine did not fall.
+
+**By what 23.133 wrote, the pair is void, and is not asked again on bank 56**: one arm
+alone says nothing of a cell added, and the table above is published as what it is, a
+pool of seven on a bank, with no verdict. Bank 56 is spent. **Bank 57 is built for the
+pair** (the same builder, bank seed `20270333`, 240 tasks, none of them in a bank
+before by the builder's own check, digest of the file `1f9333e8…`, not read), to be
+asked with everything else as 23.133 wrote it, when the machine has its memory: no
+pool is started while that program runs, because a run stopped by the watch spends its
+bank, and the exam of bank 55 is held for the same reason.
+
+**A fault of mine in this**: I started the second arm on the free memory read at its
+start, as every run does; nothing I could read then said a program of 20 GB was about
+to begin. What I change: before a run that spends a bank I look at what else runs on
+the machine and at what it took in the minutes before, not only at the figure of that
+second.
+
+**The node places a cell that names no card, where another cell is on a known one.**
+Decided by three apart (mine written first, 11:05; the fourth has no credit), **two of
+three**: where the rule "a cell that names no card counts on the card with least left"
+would apply, the node puts the cell on the card with most left, tells its engine by the
+engine's own option, and counts it there, as if the operator had named it; if its
+model does not fit there it fits on no card and goes to the processor, as before; with
+no cell on a known card nothing changes and the engine spreads the model, as in every
+run reported. **The third did not agree**: it would keep the old rule only for cards an
+operator named and let the engine spread beside a card known from a sidecar; its risk,
+said by itself, is the one 23.128 found (the engine filling the card the sidecar's
+model is on). The reason for the change: the rule was written for an operator who
+names cards, and since 23.130 a card is known with nobody having named any. It is a
+count of room, not a guess of which card is faster; no card and no maker is named.
+
+**Tested**: the choice of the card in the node's own tests (none while no cell is on a
+known card; each card filled in turn and the cell on the other; a device that shares
+the machine's memory and an engine that lists none place nobody), and through the
+binary with a stand-in engine and the record of another cell of the machine: the
+engine is told the card with most room and the cell's record names it, it is told
+none beside a cell on no known card, and `check --cells` says where the cell would
+be put. **A fault of mine caught by running them where they count**: on the board,
+whose accelerator shares its memory, the two tests through the binary end at once and
+passed without testing anything; on the laptop they failed as first written, because
+the record of the other cell was under a process that is not this program and the
+node rightly did not count it. They now use a real idle process of the node. **Broken by hand nine ways** (the choice made with no cell on a known card, the least room taken for the most, what the other cells were given not counted, the choice not used, the card fixed, the plan not placing or not saying): each caught, three in the node's own tests and six through the binary.
+
+**The pair on bank 57, in principle** (three of three, mine first, 11:19): nobody
+names a card, in either arm: the product as it is, without the cell the engines
+spread, with it the node places the cells after it; rehearsed first with the binary
+of this commit and asked only if every card keeps its gigabyte and memory has room
+over the watch; if not, the cards are named as 23.133 wrote and that is said. What
+the arms then differ in is the cell and where the others are put because of it: the
+whole of what adding it does, not the cell apart. Its seed, its binary and what is
+beside the cell are written after the rehearsal, before any task.

@@ -503,6 +503,22 @@ pub fn cells_report(args: &[String], path: &str) -> Vec<Line> {
     let mut on_the_accelerator = 0_usize;
     for (index, cell) in file.cells.iter().enumerate() {
         let arguments = up::cell_arguments(index, cell, &common);
+        // A cell that names no device beside a cell known to be on one: as `up` places it.
+        let named = crate::value(&arguments, up::DEVICE_FLAG).is_some();
+        let arguments = if crate::value(&arguments, "--cell").is_some() {
+            arguments
+        } else {
+            up::with_the_device_chosen(&arguments, &given_there)
+        };
+        if let (false, Some(device)) = (named, crate::value(&arguments, up::DEVICE_FLAG)) {
+            lines.push(Line::note(
+                &cell.name,
+                format!(
+                    "names no device and another cell is on one: put on {device}, the \
+                     device with most room"
+                ),
+            ));
+        }
         if let Some(kind) = crate::value(&arguments, "--cell") {
             lines.push(Line::note(
                 &cell.name,

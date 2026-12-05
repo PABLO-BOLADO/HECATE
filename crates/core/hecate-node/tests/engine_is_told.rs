@@ -12,6 +12,9 @@
 //! * a cell that names its device has its engine told that device, by the option the engine
 //!   lists, and its record says the device beside a figure that is a figure alone;
 //! * a cell that names none has its engine told no device, and leaves no name beside its record;
+//! * a cell that names none, beside a cell of the machine known to be on a device, has its
+//!   engine told the device with most room left, and its record names it; beside a cell
+//!   that is on no known device it is told none, as before;
 //! * a device the engine does not list, and an engine that lists no option to be told one, are
 //!   refused before any engine is started to serve;
 //! * a grant an engine cannot be told is refused;
@@ -421,5 +424,162 @@ fn a_cell_served_by_an_engine_waits_for_its_turn_to_be_placed() {
     assert!(
         started,
         "the engine was never started once the turn was given back"
+    );
+}
+
+/// A process of this program that is alive and does nothing: a cell that waits for a turn
+/// to be placed which this test holds, in a directory of its own. A record counts only
+/// under the number of a running process of this program.
+struct Idle {
+    cell: std::process::Child,
+    _turn: std::fs::File,
+}
+
+impl Idle {
+    fn new(bench: &Bench) -> Self {
+        let dir = bench.dir.join("idle");
+        std::fs::create_dir_all(&dir).expect("a directory of its own");
+        let turn = std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(dir.join("hecate-placing.lock"))
+            .expect("the file of the turn");
+        turn.try_lock().expect("nobody else has the turn");
+        let cell = Command::new(env!("CARGO_BIN_EXE_hecate-node"))
+            .arg("up")
+            .args(["--model", bench.model.to_str().expect("a path in words")])
+            .args(["--engine", bench.engine.to_str().expect("a path in words")])
+            .args(["--draft", "none", "--no-discovery"])
+            .args(["--ingress", "127.0.0.1:0", "--listen", "127.0.0.1:0"])
+            .env("TMP", &dir)
+            .env("TEMP", &dir)
+            .env("TMPDIR", &dir)
+            .env_remove("HECATE_TOKEN")
+            .env_remove("HECATE_ENGINE")
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .expect("the binary runs");
+        Self { cell, _turn: turn }
+    }
+}
+
+impl Drop for Idle {
+    fn drop(&mut self) {
+        let _ = self.cell.kill();
+        let _ = self.cell.wait();
+    }
+}
+
+/// A record, as a cell of this machine leaves it, of `gib` given on `device` (or on no known
+/// device), under the number of `cell`.
+fn another_cell(bench: &Bench, cell: &Idle, gib: &str, device: Option<&str>) {
+    let record = bench
+        .records()
+        .join(format!("hecate-accelerator-{}.gib", cell.cell.id()));
+    match device {
+        Some(name) => std::fs::write(record.with_extension("device"), name).expect("the name"),
+        None => {
+            let _ = std::fs::remove_file(record.with_extension("device"));
+        }
+    }
+    std::fs::write(&record, gib).expect("the figure");
+}
+
+#[test]
+fn a_cell_that_names_no_device_beside_a_cell_on_a_known_one_is_put_where_most_is_left() {
+    if shares_the_memory() {
+        return;
+    }
+    let bench = Bench::new("placed", HELP_KNOWS);
+    let other = Idle::new(&bench);
+    let run = |gib: &str, device: Option<&str>| {
+        let mut command = bench.command(&[]);
+        another_cell(&bench, &other, gib, device);
+        let output = command.output().expect("the binary runs");
+        let said = format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let told = bench
+            .told()
+            .unwrap_or_else(|| panic!("THE ENGINE WAS NEVER STARTED TO SERVE: {said}"));
+        (told, bench.wrote("named.txt").unwrap_or_default(), said)
+    };
+
+    // The larger device nearly full of another cell: 2.6 GiB left there, 4.9 on the other.
+    let (told, named, said) = run("12.000", Some("STAND0"));
+    assert!(
+        says(&told, "--device", "STAND1"),
+        "SENT TO THE PROCESSOR OR SPREAD: a device had room and the engine was not told it: \
+         {told:?} {said}"
+    );
+    assert!(
+        named.contains("STAND1"),
+        "THE RECORD DOES NOT SAY WHERE THE NODE PUT THE CELL: {named:?}"
+    );
+    // The smaller device nearly full: 0.9 GiB left there, 14.6 on the other.
+    let (told, _, said) = run("4.000", Some("STAND1"));
+    assert!(says(&told, "--device", "STAND0"), "{told:?} {said}");
+    // The same cell on no known device: nobody is placed, the engine spreads as it did.
+    let (told, named, _) = run("12.000", None);
+    assert!(
+        !told.iter().any(|word| word == "--device"),
+        "PLACED with no cell on a known device: {told:?}"
+    );
+    assert_eq!(
+        named, "",
+        "a name beside the record of a cell nobody placed"
+    );
+}
+
+#[test]
+fn the_plan_of_a_file_of_cells_says_where_the_node_would_put_a_cell_that_names_no_device() {
+    if shares_the_memory() {
+        return;
+    }
+    let bench = Bench::new("plan", HELP_KNOWS);
+    let file = bench.dir.join("cells.json");
+    let cells = serde_json::json!({ "cells": [
+        { "name": "one", "up": ["--model", bench.model.to_str().expect("a path in words")] }
+    ] });
+    std::fs::write(&file, cells.to_string()).expect("the file of cells");
+    let other = Idle::new(&bench);
+    let plan = |gib: &str, device: Option<&str>| {
+        let records = bench.records();
+        let _ = std::fs::remove_dir_all(&records);
+        std::fs::create_dir_all(&records).expect("a directory for the records");
+        another_cell(&bench, &other, gib, device);
+        let output = Command::new(env!("CARGO_BIN_EXE_hecate-node"))
+            .arg("check")
+            .args(["--cells", file.to_str().expect("a path in words")])
+            .args(["--engine", bench.engine.to_str().expect("a path in words")])
+            .env("TMP", &records)
+            .env("TEMP", &records)
+            .env("TMPDIR", &records)
+            .env_remove("HECATE_TOKEN")
+            .env_remove("HECATE_ENGINE")
+            .output()
+            .expect("the binary runs");
+        format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    };
+    let said = plan("12.000", Some("STAND0"));
+    assert!(
+        said.contains("put on STAND1"),
+        "THE PLAN DOES NOT SAY WHERE `up` WOULD PUT THE CELL: {said}"
+    );
+    let said = plan("4.000", Some("STAND1"));
+    assert!(said.contains("put on STAND0"), "{said}");
+    let said = plan("12.000", None);
+    assert!(
+        !said.contains("put on"),
+        "PLACED in the plan with no cell on a known device: {said}"
     );
 }

@@ -84,6 +84,19 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **A cell that names no card is placed by the node where another cell is on a known
+  card, and no longer sent to the processor with a card unused.** Once a cell was on a
+  named card, a cell that named none counted on the card with least left: a rule written
+  for an operator who names cards. Since a model served by the handlers says its own
+  card, a card is known with nobody having named any, and beside one such model two
+  cells that write went to the processor with 4.6 GiB unused on the other card (report
+  23.133). In that case the node now puts the cell on the card with most left, tells its
+  engine by the engine's own option and counts it there, as if the operator had named
+  it; a model that does not fit there fits on no card and goes to the processor as
+  before. With no cell on a known card nothing changes: the engine spreads the model.
+  `check --cells` says where each such cell would be put. A count of room, not a guess
+  of which card is faster; no card and no maker named. Decided by three apart, two of
+  three, the fourth without credit (report 23.134).
 - **A model served by the handlers says which card it is on, and the node counts it
   there.** Such a model wrote for the node how much of the accelerator it took and not on
   which card; the node counted the cards together and saw room that was not on any one

@@ -1154,6 +1154,11 @@ fn shares_the_memory(name: &str) -> bool {
 /// device with **least** left ([`left_on`]): it goes to the processor sooner than it might
 /// have had to, the side to be wrong on. An operator who names the device of one cell names
 /// it for the others.
+///
+/// A cell served by an engine that can be told a device no longer gets here in that case:
+/// the node gives it the device with most left ([`device_with_most_left`]) and it is
+/// counted there. This count is what is left for the rest: an engine that cannot be told
+/// a device, and what `check` says is left after the cells of a file.
 #[must_use]
 pub fn accelerator_left_among(listing: &str, grants: &[Grant]) -> Option<Accelerator> {
     let whole = accelerator_left(listing, all_of(grants))?;
@@ -1171,6 +1176,70 @@ pub fn accelerator_left_among(listing: &str, grants: &[Grant]) -> Option<Acceler
         })
         .fold(f64::INFINITY, f64::min);
     Some(Accelerator::Dedicated(left.min(least)))
+}
+
+/// The device a cell that names none is put on, when some cell of this machine is known to
+/// be on one: the device with most left ([`left_on`]), the first listed among equals.
+/// `None` while no cell is on a known device, and where no device has memory of its own.
+///
+/// # Why it exists
+///
+/// A cell that names no device counted on the device with least left once another cell had
+/// named one ([`accelerator_left_among`]): written for an operator who names devices, and
+/// then names them for every cell. Since a model served by the handlers says which card it
+/// is on ([`cards_record`]), a device is known with nobody having named any: beside one
+/// such model two cells that write were sent to the processor with 4.6 GiB unused on the
+/// other card, and the machine's memory fell to half a gigabyte over its floor (report
+/// 23.133). So in that case the node places the cell: on the device with most room, said
+/// to the engine by the engine's own option and counted there, as if the operator had
+/// named it. If its model does not fit there it fits on no device, and goes to the
+/// processor as before. It is a count of room and not a guess of which device is faster;
+/// with no cell on a known device nothing changes, and the engine spreads the model.
+#[must_use]
+pub fn device_with_most_left(listing: &str, grants: &[Grant]) -> Option<String> {
+    if grants.iter().all(|grant| grant.device.is_none()) {
+        return None;
+    }
+    let mut most: Option<(String, f64)> = None;
+    for device in devices_said(listing)? {
+        let Ok(Accelerator::Dedicated(left)) = left_on(listing, &device.name, grants) else {
+            continue;
+        };
+        if most.as_ref().is_none_or(|(_, best)| left > *best) {
+            most = Some((device.name, left));
+        }
+    }
+    most.map(|(name, _)| name)
+}
+
+/// The arguments of a cell with the device the node chose for it ([`device_with_most_left`])
+/// said as the operator would have said it ([`DEVICE_FLAG`]), once `given` is counted beside
+/// what the running cells of this machine were given; the arguments as they came when the
+/// cell names its device, when the operator said what the accelerator is, on a machine
+/// whose accelerator shares its memory, and with an engine that cannot be told a device.
+#[must_use]
+pub fn with_the_device_chosen(args: &[String], given: &[Grant]) -> Vec<String> {
+    let mut chosen = args.to_vec();
+    if crate::value(args, DEVICE_FLAG).is_some()
+        || !matches!(crate::value(args, ACCELERATOR_FLAG), None | Some("auto"))
+        || Path::new("/etc/nv_tegra_release").exists()
+    {
+        return chosen;
+    }
+    let engine = engine_binary(args);
+    if !lists_option(&engine_help(&engine), "--device") {
+        return chosen;
+    }
+    let device = devices_of(&engine).and_then(|listing| {
+        let mut grants = given_to_the_other_cells(Some(&listing));
+        grants.extend_from_slice(given);
+        device_with_most_left(&listing, &grants)
+    });
+    if let Some(device) = device {
+        chosen.push(DEVICE_FLAG.to_owned());
+        chosen.push(device);
+    }
+    chosen
 }
 
 /// What the engine is told so that a cell's model lives on the one device the cell named:
@@ -3259,6 +3328,18 @@ pub async fn up(args: &[String]) -> crate::CliResult {
     // One cell is placed at a time on this machine: this one's turn lasts from its count
     // to its record ([`Placing`]).
     let placing = turn_to_be_placed(model_load_limit(args)?).await?;
+    // A cell that names no device, beside a cell known to be on one, is given the device
+    // with most room, inside its turn: from here on it is a cell that named it.
+    let placed_by_the_node = with_the_device_chosen(args, &[]);
+    let chose = placed_by_the_node.len() > args.len();
+    let args: &[String] = &placed_by_the_node;
+    if chose {
+        info!(
+            device = crate::value(args, DEVICE_FLAG).unwrap_or_default(),
+            "this cell named no device and another cell is on one: it is put on the device \
+             with most room"
+        );
+    }
     let accelerator = accelerator_for(args)?;
     info!(
         cpu = %hardware.cpu_brand,
@@ -4464,6 +4545,40 @@ mod tests {
             Some(Accelerator::Shared)
         );
         assert_eq!(accelerator_left_among("usage:", &[on("CUDA0", 1.0)]), None);
+        // A cell that names no device, beside a cell known to be on one, is put on the
+        // device with most left; while no cell is on a known device, on none.
+        assert_eq!(device_with_most_left(vulkan, &[]), None);
+        assert_eq!(
+            device_with_most_left(vulkan, &[anywhere(1.5)]),
+            None,
+            "PLACED with no cell on a known device: the engine spreads, as it always did"
+        );
+        let most = |grants: &[Grant]| {
+            let name = device_with_most_left(vulkan, grants).expect("a device");
+            let Ok(Accelerator::Dedicated(left)) = left_on(vulkan, &name, grants) else {
+                panic!("no figure for {name}");
+            };
+            for other in ["Vulkan0", "Vulkan1"] {
+                let Ok(Accelerator::Dedicated(there)) = left_on(vulkan, other, grants) else {
+                    panic!("no figure for {other}");
+                };
+                assert!(
+                    left >= there,
+                    "NOT THE MOST: {name} has {left}, {other} {there}"
+                );
+            }
+            name
+        };
+        // Each device filled in turn: the cell goes to the other one.
+        assert_ne!(most(&[on("Vulkan0", 7.75)]), "Vulkan0");
+        assert_ne!(most(&[on("Vulkan1", 7.75)]), "Vulkan1");
+        // What a cell that named none was given is taken from both: it changes nothing here.
+        assert_eq!(
+            most(&[on("Vulkan1", 7.75), anywhere(1.0)]),
+            most(&[on("Vulkan1", 7.75)])
+        );
+        assert_eq!(device_with_most_left(metal, &[on("Metal", 1.0)]), None);
+        assert_eq!(device_with_most_left("usage:", &[on("CUDA0", 1.0)]), None);
         assert_eq!(
             left_on(vulkan, "Vulkan0", &[anywhere(30.0)]),
             Ok(Accelerator::Dedicated(0.0))
