@@ -8,11 +8,11 @@
 //! the cancellation of the ones that lost, and the check that a peer is who the registry says.
 
 use super::{
-    Arc, CANCEL_PATH, COMPLETIONS_PATH, CancelRequest, Duration, Endpoint, ExpertRouter,
-    ForwardFuture, HEALTH_PATH, INGRESS_PORT_KEY, IngressState, Instant, NodeId, Noted,
-    PEER_FRESH_FOR, PEER_PROBE_TIMEOUT, PromptRequest, SkillAggregation, debug, error_body,
-    esquema_de_par, get, hedge_id, info, next_request_sequence, normalizar_voto, post_json,
-    post_json_with_headers, process_salt, race_first, said_by, version_que_exige, warn,
+    Arc, CANCEL_PATH, COMPLETIONS_PATH, CancelRequest, Duration, Endpoint, ForwardFuture,
+    HEALTH_PATH, INGRESS_PORT_KEY, IngressState, Instant, NodeId, Noted, PEER_FRESH_FOR,
+    PEER_PROBE_TIMEOUT, PromptRequest, SkillAggregation, debug, error_body, esquema_de_par, get,
+    hedge_id, info, next_request_sequence, normalizar_voto, post_json, post_json_with_headers,
+    process_salt, race_first, said_by, version_que_exige, warn,
 };
 
 impl IngressState {
@@ -1169,9 +1169,11 @@ impl IngressState {
         query: &mesh_router::Query,
         ya_probados: &[mesh_router::ExpertSelection],
     ) -> Option<mesh_router::ExpertSelection> {
-        let candidatos =
-            self.router
-                .route(query, &self.build_registry(), self.replicated_read_fanout);
+        let candidatos = self.route_past_the_set_aside(
+            query,
+            &self.build_registry(),
+            self.replicated_read_fanout,
+        );
         for candidato in candidatos {
             // Se salta el que acaba de fallar y los locales: el local no necesita sondeo.
             if ya_probados.first().is_some_and(|first| {

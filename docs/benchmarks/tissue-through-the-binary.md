@@ -10509,3 +10509,110 @@ the request) only after a test was added for each.
 **What it does not say.** Nothing of real cells yet: no task has been asked with this
 code. Nor that a cell left alone is the best that can be done with a service whose plan
 is short: it is what the tissue does when it is told "later".
+
+### 23.119 The second rehearsal before the exam, written before any task of it is asked
+
+**What is to be found out.** Whether, with the code of 23.118 running through real cells
+for the first time, the tissue stands a far cell whose service says "later": no request
+of the tissue fails, the far cell is not taken for a cell that broke, and it is never
+left alone for longer than the half minute. It is what the exam of bank 55 waits for
+since 23.117.
+
+**The rule is an amended one, and it is said so.** The first rehearsal (23.116) failed
+its rule of stability in all four runs and stays failed. What it was read for (three
+failures in a row, left alone for answers of nothing, busy answers left after the
+client's tries) counted a busy service against the tissue; four decided apart in 23.117
+that a rule about the tissue is the right one, and its three clauses with their votes are
+there. Nothing of it was changed after that: it is copied here, with its reader, before
+the binary was asked a task. One of the three would have the owner approve it; it is put
+to him and the rehearsal is not held for it. If he refuses it, this rehearsal decides
+nothing and the exam waits.
+
+**The rehearsal.** Four runs with the taught questions off, one after another, on the
+bank already spent (51), seeds 20270619, 20270620, 20270621 and 20270622, none used
+before. The tissue only, the pool of ten, four tasks at once, one slot an engine, as the
+exam is written and as the first rehearsal was. No run with the option on: it passed its
+rule in 23.117, it is the owner's, and the exam is asked with it off. The binary is
+built from `cea3499f`, the head with the code of 23.118, from a clean copy: `26dfee09…`,
+written down before the first task, and it is the binary the exam is then asked with. A
+run begins only with 15.5 GB of memory free, and the watch stops it under 3. Digests
+written before the first task: `rehearse52.sh` `c59112db…`, `rehearse2_read.py` `784e1543…`, the
+run script `p66.sh` `973a2546…` as before.
+
+- **VOID**, the rehearsal as a whole: a run not begun for memory, stopped by the watch,
+  left without its file, or with an engine not on a card. Nothing is asked again under
+  another name.
+- **STABILITY.** It passes if in every one of the four runs: (a) no request of the tissue
+  failed, every task of the tissue answered with 200; (b) the far cell never reached
+  three failures in a row that are not busy answers, read from what the node that asked
+  wrote; (c) no line of that node leaves the far cell alone for longer than 30 s at a
+  time. **Passed: the exam of bank 55 may be asked, as it is frozen, with this binary.
+  Failed: it is not asked, and what failed is read and said.**
+- Published and deciding nothing: (b) and (c) for every other cell; the stretches the far
+  cell was left alone, the longest and their sum, and the share of the run they are; the
+  busy answers, the requests the client sent again, the answers of nothing; the tasks the
+  far cell answered and the tasks right; the seconds of a task at the ninety-fifth
+  percentile and the longest; the generations of each run.
+
+**What the rule can and cannot catch.** Clause (c) holds by what the code is: no wait in
+it is longer than 30 s, so only a defect could fail it, and it is kept because three of
+four asked for it and a clause that cannot fail by design still catches a defect. Clause
+(b) can still fail for the cause read in 23.117 that this code does not touch: a failure
+of the far service that is neither a busy answer nor an answer of nothing. Clause (a) is
+the one about the tissue as a whole. And the far cell can be left alone, half a minute
+at a time, for much of a run and the rule still pass: answers of nothing to facts it
+cannot know (six in a row) and a plan's limit of rate are not the tissue's to change,
+and the share of the run it was passed over is published for that.
+
+**What it cannot say.** Anything of the unseen bank, or of capacity: it is a rehearsal of
+standing, and the tasks right are published and decide nothing. That a service that held
+today holds tomorrow.
+
+**Not begun** when this was written.
+
+### 23.120 One model asked by name: a peer set aside goes after the others, and a probe forgets nothing
+
+Not the path of the exam, and not in its binary (`cea3499f`, built before this was
+written). It is what 23.115 and 23.118 left owed, mended while the rehearsal waited for
+its gate.
+
+**What was wrong.** A request that names a model is sent to the node the router puts
+first among those that serve it. The router orders by what a peer declares and by what
+was measured of its answers; it was not told that the node had set a peer aside (three
+failures in a row) or was leaving it alone (answers of nothing, a busy service). Such a
+peer was still the first asked. And before a request the node asks a peer it has not
+heard from for 5 s whether it is there, and an answer to that forgot the peer's failures
+in a row: a node whose process was up and failed every question never reached three on
+this path.
+
+**Decided by three apart, my position written first each time** (the fourth has no credit
+left and did not answer). *Where a peer set aside goes:* after the others, not out (three
+of three; none for taking it out, which would answer "nobody serves this model" for the
+only node that does, nor for leaving it). *What a probe forgets:* nothing; only an answer
+to a request forgets failures, and the half minute ends by itself as on the path of the
+tissue, which has no probe (three of three; none for two counts, of the connection and of
+the answer).
+
+**The code.** One function gives the path what the router proposes with those peers
+after the rest, the router's order kept inside each group, asked of the router for every
+candidate and cut afterwards so that a second that is well is not lost behind a first
+that is not. The expert of the node itself is never moved, and with the mechanism off
+nothing is. The probe only notes that the peer was heard from.
+
+**Tests.** The order, in the node's own tests: two failures move nothing, three move the
+peer after the other two, one asked for is the one that is well, a busy peer goes after
+too and the two that are not well keep the router's order between them, an answer puts a
+peer back, the only one is still proposed, the mechanism off. A probe between failures
+and the peer is set aside at three. Through real nodes, with one asked at a time: a node
+whose service is busy and a real node that serves the same model, four requests in the
+second (the first comes back as the busy one's failure with its name, the other three are
+answered, the busy one asked once); and a node that is there and fails every question,
+probed before the second and the third request (three failures, then three answers from
+the other, the first asked three times and listed as set aside). Broken by hand: the
+order five ways and the probe one, each caught; the last showed six failures of six.
+
+**What it does not do.** With the reading of two at once that a node has unless told
+otherwise, both nodes that serve a model are asked every time and the first to answer
+wins: the order between two decides nothing there, and whether a busy answer in that
+race is noted as on the other paths was not looked at. A refusal (4xx) counted as a
+failure in the tissue's ledger of the fallen is still owed.

@@ -52,6 +52,25 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **On the path of one model asked by name, a peer set aside or left alone is asked after
+  the others, and a probe no longer forgets its failures.** Two defects older than this
+  block, on a path the tissue does not take. The candidates for a request that names a
+  model came from the router alone, which does not know that a peer failed three times a
+  moment ago or that its service said "later": such a peer was still the first asked, and
+  with one replica asked at a time (`--replicated-read-fanout 1`) the request came back
+  as its failure with a node that would have answered beside it. Now those peers go after
+  the ones that are not set aside, in the router's order inside each group; they are not
+  taken out, so the only node that serves a model is still asked and the caller has what
+  it said, not a 404. And the probe of whether a peer is there, sent before a request to
+  a peer not heard from for a moment, forgot its failures in a row each time it was
+  answered: a node that was up and failed every question never reached three on this
+  path. A probe now forgets nothing; only an answer to a request does, and a peer set
+  aside is tried again when its half minute is over, as on the path of the tissue. With
+  the reading of two at once that a node has by default both replicas are asked every
+  time, and the order between two decides nothing there. Each decided by three apart (the
+  fourth has no credit left), my position written first (report 23.120). **Not in the
+  binary of the rehearsal and of the exam of bank 55, and not on their path.**
+
 - **A cell whose service is still busy after its client's tries is left alone for a
   moment, and is not a cell that broke.** A limit of rate of a service can last longer
   than the three tries of the client (10 to 65 s, in the runs of report 23.117, against 7
@@ -73,10 +92,8 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   peer is there no longer forgets the answers of nothing or the busy answers it gave.
   Decided by four apart (report 23.117); the code read by two of the three apart, the
   third having no credit left (two defects of the first writing mended, and two found by
-  my own reading). **Not yet asked through real cells. Not mended, and older than this:**
-  on the path of one model asked by name, a peer that is set aside or left alone is still
-  the one a request for its model is sent to; only the tissue and the search for peers
-  pass it over.
+  my own reading). **Not yet asked through real cells.** What was said here as not mended
+  (the path of one model asked by name) is the entry above.
 
 - **A remote service asked too fast is asked again, and a model that wrote nothing is not
   a cell that broke.** The client of a remote model sent each request once: a 429 of a

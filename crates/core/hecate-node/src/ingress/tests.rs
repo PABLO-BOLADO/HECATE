@@ -850,14 +850,28 @@ fn a_peer_that_says_it_is_busy_is_left_alone_for_a_time_that_doubles_and_is_not_
         Some(3),
         "a peer set aside for its failures is listed with those"
     );
-    // A probe forgets the failures in a row, as it did, and not the answers of nothing.
+    // A probe forgets nothing: not the failures in a row, nor the answers of nothing. That a
+    // peer is there does not say it answers what it is asked.
     let reliability = PeerReliability::new(3);
     for _ in 0..3 * EMPTY_ANSWERS_FOR_ONE_FAILURE {
         reliability.registrar_vacio("b");
     }
     reliability.registrar_fallo("b");
     reliability.registrar_sondeo("b");
-    assert_eq!(reliability.fallos_de("b"), 0);
+    assert_eq!(
+        reliability.fallos_de("b"),
+        1,
+        "FORGOTTEN by a probe: the failures a peer had in a row"
+    );
+    reliability.registrar_fallo("b");
+    reliability.registrar_sondeo("b");
+    reliability.registrar_fallo("b");
+    reliability.registrar_sondeo("b");
+    assert!(
+        reliability.degradado("b") && reliability.degradados().get("b").copied() == Some(3),
+        "NEVER SET ASIDE: a peer that is there and fails every question, probed between them"
+    );
+    assert!(reliability.heard_within("b", Duration::from_secs(5)));
     assert!(
         reliability.left_alone_for_writing_nothing("b"),
         "FORGOTTEN by a probe: the answers of nothing a peer gave in a row"
@@ -2989,4 +3003,89 @@ fn a_farewell_belongs_to_the_process_that_said_it() {
         1,
         "a replayed farewell took the cell out"
     );
+}
+
+/// On the path of one model asked by name, a peer set aside (or left alone) is proposed
+/// after the ones that are not, in the router's order inside each group; it is still the one
+/// proposed when no other serves the model; and with the mechanism off nothing moves.
+#[test]
+fn a_peer_set_aside_is_proposed_after_the_others_and_still_when_it_is_the_only_one() {
+    let with = |threshold: u32, cells: &[&str]| {
+        let controller = HecateModeController::new(ModeConfig::default());
+        let admission: Arc<dyn ForwardAdmission> = Arc::new(ModeAdmission::new(controller.clone()));
+        let mut config = IngressConfig::new("nodo-a", "ncm-chat");
+        config.peer_failure_threshold = threshold;
+        let state = IngressState::new(config, None, NodeRegistry::default(), controller, admission);
+        for (index, cell) in cells.iter().enumerate() {
+            let host = format!("10.0.0.{}", index + 2);
+            let _ = state.absorb_gossip(&GossipPayload::announce(
+                *cell,
+                host.as_str(),
+                8100,
+                9100,
+                vec!["m".to_owned()],
+            ));
+        }
+        state
+    };
+    let names = |state: &IngressState, wanted: usize| -> Vec<String> {
+        state
+            .route_past_the_set_aside(&Query::new("m".to_owned()), &state.build_registry(), wanted)
+            .into_iter()
+            .map(|selection| {
+                selection
+                    .node
+                    .map(|node| node.as_str().to_owned())
+                    .unwrap_or_default()
+            })
+            .collect()
+    };
+
+    let state = with(3, &["cell-a", "cell-b", "cell-c"]);
+    let as_the_router_says = names(&state, 3);
+    assert_eq!(as_the_router_says.len(), 3);
+    let (first, second, third) = (
+        as_the_router_says[0].clone(),
+        as_the_router_says[1].clone(),
+        as_the_router_says[2].clone(),
+    );
+
+    // Two failures are not three: nothing moves yet.
+    state.reliability.registrar_fallo(&first);
+    state.reliability.registrar_fallo(&first);
+    assert_eq!(names(&state, 3), as_the_router_says);
+    // At three the first goes after the other two, which keep their order.
+    state.reliability.registrar_fallo(&first);
+    assert_eq!(
+        names(&state, 3),
+        [second.clone(), third.clone(), first.clone()]
+    );
+    // Asked for one, the one that is well is given, not the first of the router.
+    assert_eq!(names(&state, 1), std::slice::from_ref(&second));
+    // A peer whose service said "later" goes after too, and the two that are not well keep
+    // between them the order the router gave them.
+    state.reliability.registrar_ocupado(&second, Instant::now());
+    assert_eq!(
+        names(&state, 3),
+        [third.clone(), first.clone(), second.clone()]
+    );
+    // When it answers it is back in its place.
+    state.reliability.registrar_exito(&second);
+    assert_eq!(names(&state, 3), [second, third, first]);
+
+    // The only one that serves the model is still proposed when it is set aside.
+    let alone = with(3, &["cell-a"]);
+    for _ in 0..3 {
+        alone.reliability.registrar_fallo("cell-a");
+    }
+    assert!(alone.reliability.degradado("cell-a"));
+    assert_eq!(names(&alone, 1), ["cell-a"]);
+
+    // With the mechanism off nothing is set aside and nothing moves.
+    let off = with(0, &["cell-a", "cell-b"]);
+    let before = names(&off, 2);
+    for _ in 0..5 {
+        off.reliability.registrar_fallo(&before[0]);
+    }
+    assert_eq!(names(&off, 2), before);
 }

@@ -402,13 +402,17 @@ impl PeerReliability {
 
     /// Notes that the peer answered a probe of whether it is there.
     ///
-    /// Its failures in a row are forgotten, as they always were by a probe, and it is heard
-    /// from. The answers of nothing and the answers "busy" it gave in a row are kept: neither
-    /// said the peer was not there, so that it is there forgets neither. Before this, on the
-    /// path of one model asked by name, the probe before each request wiped those counts and
-    /// a peer that only wrote nothing was never left alone there.
+    /// It is heard from, and nothing it did is forgotten: not its failures in a row, nor the
+    /// answers of nothing or the answers "busy" it gave. That a peer is there says nothing of
+    /// whether it answers what it is asked; only an answer to a request does
+    /// ([`Self::registrar_exito`]), and a peer set aside is tried again when its time is over,
+    /// as on the path of the tissue, which has no probe.
+    ///
+    /// A probe used to forget the failures in a row. On the path of one model asked by name
+    /// the node probes a peer it has not heard from for a moment before each request, so a
+    /// peer whose process was up and failed every question never reached three, was never set
+    /// aside there, and another node that served the same model was never asked before it.
     pub fn registrar_sondeo(&self, peer: &str) {
-        self.lock().remove(peer);
         self.heard
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)

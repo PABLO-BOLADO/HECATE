@@ -2456,6 +2456,40 @@ impl IngressState {
         ExpertRegistry { local, remote }
     }
 
+    /// What the router proposes for a request, with the peers this node has set aside or is
+    /// leaving alone **after** the ones it has not.
+    ///
+    /// The router orders by what a peer declares and by what was measured of its answers; it
+    /// does not know that a peer failed three times a moment ago, or that its service said
+    /// "later". Without this a request for one model by name was sent first to such a peer,
+    /// paid a forward that failed, and only then looked for another replica.
+    ///
+    /// They go after and are not taken out: when every candidate is set aside the first is
+    /// still asked, and the caller gets what it said and not a "nobody serves this model"
+    /// that would be false. The order of the router is kept inside each group. The expert of
+    /// this node is never moved: the count is of peers. With the mechanism off nothing moves.
+    ///
+    /// The router is asked for every candidate and the list is cut here, so that a peer that
+    /// is well and was second is not lost behind a first that is set aside.
+    pub(super) fn route_past_the_set_aside(
+        &self,
+        query: &Query,
+        registry: &ExpertRegistry,
+        wanted: usize,
+    ) -> Vec<mesh_router::ExpertSelection> {
+        let every = registry.local.len() + registry.remote.len();
+        let mut proposed = self.router.route(query, registry, every.max(wanted));
+        // A stable sort on a yes or no: those not set aside first, each group as it came.
+        proposed.sort_by_key(|selection| {
+            selection
+                .node
+                .as_ref()
+                .is_some_and(|node| self.reliability.degradado(node.as_str()))
+        });
+        proposed.truncate(wanted);
+        proposed
+    }
+
     /// Lectura de las skills declaradas, tolerando un candado envenenado.
     ///
     /// Recuperar el valor en vez de entrar en pánico es deliberado: el mapa de skills no
@@ -3042,9 +3076,11 @@ impl IngressState {
         } else {
             1
         };
-        let selections =
-            self.router
-                .route(&query, &registry, self.replicated_read_fanout.max(top_k));
+        let selections = self.route_past_the_set_aside(
+            &query,
+            &registry,
+            self.replicated_read_fanout.max(top_k),
+        );
 
         // Si nadie sirve la consulta, no se responde 404 de inmediato. Hay **dos** mecanismos, y
         // el orden importa:
@@ -3084,9 +3120,11 @@ impl IngressState {
                 // contador de versión porque el registro es la fuente de verdad y un contador
                 // paralelo sería una segunda verdad que puede desincronizarse.
                 tokio::time::sleep(DISCOVERY_POLL).await;
-                let candidatos =
-                    self.router
-                        .route(&query, &self.build_registry(), self.replicated_read_fanout);
+                let candidatos = self.route_past_the_set_aside(
+                    &query,
+                    &self.build_registry(),
+                    self.replicated_read_fanout,
+                );
                 if let Some(elegido) = candidatos.first().cloned() {
                     destinatario = Some(elegido);
                     self.discovery_rescued

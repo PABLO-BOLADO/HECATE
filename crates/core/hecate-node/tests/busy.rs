@@ -295,9 +295,9 @@ async fn a_node_that_passes_on_the_busy_answer_of_another_names_who_said_it() {
     // On this path the node asks a peer whether it is there before each request. That it
     // is there does not forget that it said it is busy: the node goes on saying so.
     //
-    // NOT MENDED, and older than this: on this path a peer that is set aside or left alone
-    // is still the one a request for its model is sent to. What is asserted here is what
-    // the node says, not that it asks nobody.
+    // It is the only one that serves the model, so it is still the one asked: a peer left
+    // alone goes after the others on this path, and is not taken out (the test below has
+    // another to go to). What is asserted here is what the node says.
     let _ = completar(nodo.ingress, &question, Duration::from_secs(30)).await;
     let (peers, _) = set_aside(nodo.ingress).await;
     assert_eq!(peers["later"].as_u64(), Some(1), "{peers}");
@@ -343,4 +343,116 @@ async fn a_busy_answer_to_a_request_sent_before_the_wait_does_not_begin_another(
         peers.get("slow").is_none(),
         "LEFT ALONE AGAIN: a busy answer to a request sent before the wait began another,          of two seconds: {peers}"
     );
+}
+
+/// One model asked by name that two nodes serve, by a node that asks one of them at a time:
+/// the one whose service said "later" is left alone for its second, and the requests of that
+/// second go to the other, which answers. Before this the path of one model did not look at
+/// what the node knew of its peers: every request was sent to the busy one and came back as
+/// its failure, with a node that would have answered beside it.
+///
+/// With the reading of two at once that a node has unless told otherwise, both are asked
+/// every time and the order between them is not what decides: the node is told to ask one.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn one_model_asked_by_name_goes_to_the_node_that_is_not_left_alone() {
+    let (later, asked, _) = peer(IN_WORDS, true).await;
+    let well = arrancar("well", "model-x", &[], &[]).await;
+    let seed_later = format!("later=http://{later},model-x");
+    let seed_well = format!("well=http://{},model-x", well.ingress);
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--replicated-read-fanout",
+            "1",
+            "--ingress-seed",
+            &seed_later,
+            "--ingress-seed",
+            &seed_well,
+        ],
+        &[],
+    )
+    .await;
+
+    let question = serde_json::json!({ "prompt": "Question?", "model_id": "model-x" });
+    let mut statuses = Vec::new();
+    let mut since_busy = None;
+    for _ in 0..4 {
+        let (status, reply) = completar(nodo.ingress, &question, Duration::from_secs(30))
+            .await
+            .expect("the node answers");
+        if status == 502 && since_busy.is_none() {
+            assert_eq!(
+                reply["error"]["from"],
+                serde_json::json!("later"),
+                "{reply}"
+            );
+            since_busy = Some(Instant::now());
+        }
+        statuses.push(status);
+    }
+    // The router puts the busy one first, by its name (the test says nothing otherwise).
+    assert_eq!(
+        statuses[0], 502,
+        "NOTHING SHOWN: the busy node was not the first asked: {statuses:?}"
+    );
+    let times = asked.load(Ordering::SeqCst);
+    if since_busy.is_some_and(|at| at.elapsed() < Duration::from_millis(900)) {
+        assert_eq!(
+            (times, &statuses[1..]),
+            (1, &[200_u16, 200, 200][..]),
+            "STILL SENT TO THE BUSY ONE: {statuses:?}"
+        );
+    } else {
+        // A machine too slow for four requests in the second the busy one is left alone
+        // for: it may have had its second asking, and no more than that.
+        assert!(times <= 2, "STILL SENT TO THE BUSY ONE: {statuses:?}");
+    }
+}
+
+/// A node that is there and fails every question is set aside at three on the path of one
+/// model too, and the node that serves the same model is asked from then on. The probe of
+/// whether a peer is there used to forget its failures before each request, so on this path
+/// three in a row were never reached.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_node_that_is_there_and_fails_every_question_is_set_aside_on_the_path_of_one_model() {
+    let (broke, asked, _) = peer(BROKE, false).await;
+    let well = arrancar("well", "model-x", &[], &[]).await;
+    let seed_broke = format!("broke=http://{broke},model-x");
+    let seed_well = format!("well=http://{},model-x", well.ingress);
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--replicated-read-fanout",
+            "1",
+            "--ingress-seed",
+            &seed_broke,
+            "--ingress-seed",
+            &seed_well,
+        ],
+        &[],
+    )
+    .await;
+
+    let question = serde_json::json!({ "prompt": "Question?", "model_id": "model-x" });
+    let mut statuses = Vec::new();
+    for request in 0..6 {
+        if request == 1 || request == 2 {
+            // Longer than a peer counts as just heard from (5 s), so that the second and the
+            // third request have their probe, which the stand-in answers.
+            tokio::time::sleep(Duration::from_millis(5300)).await;
+        }
+        let (status, _) = completar(nodo.ingress, &question, Duration::from_secs(30))
+            .await
+            .expect("the node answers");
+        statuses.push(status);
+    }
+    assert_eq!(
+        (asked.load(Ordering::SeqCst), statuses.as_slice()),
+        (3, &[502_u16, 502, 502, 200, 200, 200][..]),
+        "NEVER SET ASIDE, or asked while it was"
+    );
+    let (peers, _) = set_aside(nodo.ingress).await;
+    assert_eq!(peers["broke"].as_u64(), Some(3), "{peers}");
 }
