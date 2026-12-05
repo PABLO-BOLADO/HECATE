@@ -30,7 +30,7 @@ use tracing::{info, warn};
 use super::{
     COMPLETIONS_PATH, Endpoint, ForwardFuture, IngressState, PromptRequest, error_body,
     next_request_sequence, post_json, race_first, refused_the_request, resolve_skill, said_busy,
-    version_que_exige, wrote_nothing,
+    said_refused, version_que_exige, wrote_nothing,
 };
 
 /// Upper bound of cells read from the registry for one request.
@@ -1598,6 +1598,7 @@ impl TissueLedger {
             } else if !wrote_nothing(*status, value)
                 && !said_busy(*status, value)
                 && !refused_the_request(*status)
+                && !said_refused(*status, value)
             {
                 // A cell whose model spent its room and wrote nothing was reached, and so
                 // was one whose service said it is busy, and one that refused a request it
@@ -5730,12 +5731,15 @@ mod tests {
             assert!(said_busy(said, &reply) && !wrote_nothing(said, &reply));
         }
         let busy = super::super::engine_failure(&engine(429, "rate limit")).1;
-        // An engine that broke, a request it refused or a failure that is not of an engine
-        // is not a busy service.
+        // A request the engine refused is said with a kind of its own, and not as busy.
+        assert_eq!(
+            super::super::engine_failure(&engine(400, "bad request")).1["error"]["kind"],
+            json!(super::super::REFUSED_KIND)
+        );
+        // An engine that broke or a failure that is not of an engine is not a busy service.
         for other in [
             engine(500, "out of memory"),
             engine(502, "bad gateway"),
-            engine(400, "bad request"),
             engine(504, "timeout"),
             mesh_worker_net::backend::BackendError::Transport("429".to_owned()),
             mesh_worker_net::backend::BackendError::Protocol("503".to_owned()),
@@ -5808,6 +5812,53 @@ mod tests {
             ledger.down(),
             vec!["far".to_owned()],
             "FORGOTTEN: a request that was wrong wiped the failures the cell had in a row"
+        );
+        // The same when it is the node of the cell that says its own engine refused the
+        // request: a 502 with that kind, and not under any other status.
+        let engine = |status: u16| mesh_worker_net::backend::BackendError::Engine {
+            status,
+            body: "no".to_owned(),
+        };
+        for status in [400, 413, 415, 422] {
+            let (said, reply) = super::super::engine_failure(&engine(status));
+            assert_eq!(said, 502, "a cell that did not answer the task");
+            assert_eq!(reply["error"]["kind"], json!(super::super::REFUSED_KIND));
+            assert!(said_refused(said, &reply) && !said_busy(said, &reply));
+            assert!(!wrote_nothing(said, &reply));
+        }
+        // An engine that refuses this node, one that is busy and one that broke are not
+        // said to have refused the request.
+        for status in [401, 403, 404, 429, 500, 503] {
+            assert_ne!(
+                super::super::engine_failure(&engine(status)).1["error"]["kind"],
+                json!(super::super::REFUSED_KIND),
+                "SAID REFUSED: a {status}"
+            );
+        }
+        let by_kind = super::super::engine_failure(&engine(400)).1;
+        for status in [200, 400, 500, 503] {
+            assert!(!said_refused(status, &by_kind), "the kind under a {status}");
+        }
+        let ledger = TissueLedger::default();
+        for _ in 0..more_than_enough {
+            ledger.note_who_answered(far, &[(0, 502, by_kind.clone())]);
+        }
+        assert_eq!(
+            ledger.down(),
+            Vec::<String>::new(),
+            "SET ASIDE: a cell whose engine refused requests it cannot take was taken for fallen"
+        );
+        let broken = error_body(502, "the cell did not answer: transporte: refused").1;
+        for _ in 0..mesh_orchestrator::cell_failover::FALLOS_PARA_CAIDA - 1 {
+            ledger.note_who_answered(far, &[(0, 502, broken.clone())]);
+        }
+        ledger.note_who_answered(far, &[(0, 502, by_kind)]);
+        assert_eq!(ledger.down(), Vec::<String>::new());
+        ledger.note_who_answered(far, &[(0, 502, broken)]);
+        assert_eq!(
+            ledger.down(),
+            vec!["far".to_owned()],
+            "FORGOTTEN: a refusal said by its kind wiped the failures the cell had in a row"
         );
         let ledger = TissueLedger::default();
         for status in [401, 403, 404]

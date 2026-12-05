@@ -7,7 +7,7 @@
 use super::{
     BTreeMap, BayesianPeerEstimator, DECAIMIENTO_LENTO, Duration, Instant, LAMBDA_INCERTIDUMBRE,
     PEER_DEMOTION_COOLDOWN, SEMILLA_MUESTREO, refused_the_request, refuses_this_node, said_busy,
-    said_of_another, wrote_nothing,
+    said_of_another, said_refused, wrote_nothing,
 };
 
 /// What the reply of a peer to a request said of the peer ([`PeerReliability::note_reply`]).
@@ -282,12 +282,19 @@ impl PeerReliability {
     /// failure it always was. Any other `5xx` is the peer saying it cannot, and is a failure
     /// in a row; so is a refusal of this node (`refuses_this_node`: its token, or a model
     /// the peer does not serve), which the next request will get too. A refusal of the
-    /// request (`refused_the_request`) says nothing of the peer: nothing is counted and
-    /// nothing forgotten. Anything else is an answer.
+    /// request (`refused_the_request`, or the kind a node gives the refusal of its own
+    /// engine, `said_refused`) says nothing of the peer: nothing is counted and nothing
+    /// forgotten. Anything else is an answer.
     pub fn note_reply(&self, peer: &str, status: u16, body: &str, sent: Instant) -> Noted {
-        let own = serde_json::from_str::<serde_json::Value>(body)
-            .ok()
-            .filter(|reply| !said_of_another(reply, peer));
+        let reply = serde_json::from_str::<serde_json::Value>(body).ok();
+        // A refusal of the request is about the request, whoever is named as having said it.
+        if reply
+            .as_ref()
+            .is_some_and(|reply| said_refused(status, reply))
+        {
+            return Noted::Refused;
+        }
+        let own = reply.filter(|reply| !said_of_another(reply, peer));
         if own.as_ref().is_some_and(|reply| said_busy(status, reply)) {
             Noted::Busy(self.registrar_ocupado(peer, sent))
         } else if own

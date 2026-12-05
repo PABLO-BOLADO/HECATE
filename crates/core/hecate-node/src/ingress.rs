@@ -3765,15 +3765,32 @@ pub const WROTE_NOTHING_KIND: &str = "wrote_nothing";
 /// the tries of the cell's client.
 pub const BUSY_KIND: &str = "busy";
 
+/// The kind a node writes in the error of its reply (`error.kind`) when its own engine
+/// refused the request as one it cannot take (a `4xx` about the request,
+/// [`refused_the_request`]): the engine is there and answered, and what it said is about
+/// what it was asked.
+pub const REFUSED_KIND: &str = "refused";
+
 /// The reply of a node whose own engine failed. A model that wrote nothing is said to have,
-/// and so is a service that is busy, by its kind and not only in words: the node that asked
-/// tells either from a cell that broke.
+/// and so is a service that is busy, and an engine that refused the request, by its kind
+/// and not only in words: the node that asked tells each from a cell that broke.
+///
+/// The status stays the one of a cell that did not answer the task (502): a caller that
+/// reads nothing but the status sees what it saw. An engine that refuses this node (its
+/// token, a model it does not serve) is given no kind: the next request will be refused
+/// too, and that is a failure of the cell.
 fn engine_failure(error: &mesh_worker_net::backend::BackendError) -> (u16, serde_json::Value) {
     let (status, mut reply) = error_body(502, &format!("the local engine failed: {error}"));
     let kind = if mesh_worker_net::backend::openai::is_an_answer_of_nothing(error) {
         Some(WROTE_NOTHING_KIND)
     } else if mesh_worker_net::backend::openai::is_a_busy_answer(error) {
         Some(BUSY_KIND)
+    } else if matches!(
+        error,
+        mesh_worker_net::backend::BackendError::Engine { status, .. }
+            if refused_the_request(*status)
+    ) {
+        Some(REFUSED_KIND)
     } else {
         None
     };
@@ -3823,6 +3840,22 @@ fn said_busy(status: u16, reply: &serde_json::Value) -> bool {
             == Some(BUSY_KIND)
 }
 
+/// Whether the reply of a cell says that its own engine refused the request as one it
+/// cannot take: the status of a cell that failed (502, the one [`engine_failure`] gives)
+/// and that kind in its error, as with [`said_busy`].
+///
+/// It is read as a refusal of the request that came with its own status
+/// ([`refused_the_request`]): nothing of the cell is counted and nothing is forgotten, and
+/// another cell is asked. Unlike the other kinds it is read whoever is named as having
+/// said it (`error.from`): it is about the request, and of no cell at all.
+fn said_refused(status: u16, reply: &serde_json::Value) -> bool {
+    status == 502
+        && reply
+            .pointer("/error/kind")
+            .and_then(serde_json::Value::as_str)
+            == Some(REFUSED_KIND)
+}
+
 /// Whether the reply of a cell says that its model spent the room it was given and wrote
 /// nothing: the status of a cell that failed (502, the one [`engine_failure`] gives) and
 /// that kind in its error. Neither the words of the message nor another status count: a
@@ -3852,8 +3885,8 @@ fn said_of_another(reply: &serde_json::Value, peer: &str) -> bool {
 
 /// The failure `reply` of `peer`, which says its kind, with the name of who said it
 /// (`error.from`), unless it already names one: this node passes it on to whoever asked,
-/// who is not to take this node for the one whose service was busy or whose model wrote
-/// nothing.
+/// who is not to take this node for the one whose service was busy, whose model wrote
+/// nothing or whose engine refused the request.
 fn said_by(mut reply: serde_json::Value, peer: &str) -> serde_json::Value {
     if let Some(said) = reply
         .get_mut("error")

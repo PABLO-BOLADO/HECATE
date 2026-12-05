@@ -84,6 +84,29 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ### Fixed
 
+- **A model served by the handlers says which card it is on, and the node counts it
+  there.** Such a model wrote for the node how much of the accelerator it took and not on
+  which card; the node counted the cards together and saw room that was not on any one
+  of them: beside an action model of 7.8 GiB the engines of the other cells filled the
+  larger card to 0.4 GiB of its 16.3, twice (report 23.128). The handler now writes
+  beside its figure one line a card that holds any of the model, how much and what the
+  runtime calls the card; the node matches those words to the engine's own list of
+  devices, exactly and only when one device is described so, and counts the model on
+  that device. A name that is not in the list, two cards described alike or a line that
+  cannot be read place nothing, and the model is counted as before. No maker and no card
+  is named in the code. Decided by three apart, the fourth without credit (23.128);
+  broken by hand ten ways, one not caught at first and a test added for it (23.130).
+- **A node whose own engine refuses a request says so with a kind, and its cell is not
+  set aside for it.** A request an engine cannot take (a 400: an action model asked
+  without its picture) was answered by its node with 502 like an engine that broke; the
+  node that asked counted a failure in a row, and three such requests set the cell aside
+  for half a minute for everybody. The mend of 23.122 did not reach it: it reads a 4xx a
+  peer answers, and I had written that it would (my fault, said in 23.129). The node now
+  keeps the 502 and adds `error.kind = "refused"` for a 4xx of its engine about the
+  request (not 401, 403 or 404, not the busy ones); the node that asked reads it as a
+  refusal of the request, in the count of peers and in the tissue's ledger: nothing
+  counted, nothing forgotten, another cell asked; passed on, it names who said it.
+  Decided by three apart, the fourth without credit, my position written first (23.131).
 - **A request a cell cannot take is not a failure of the cell, and no longer forgets the
   failures it had; a cell that refuses this node is a failure.** The node keeps two
   counts of the cells it asks, and they read a refusal (a 4xx) in opposite ways. In the

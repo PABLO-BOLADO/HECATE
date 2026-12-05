@@ -205,12 +205,36 @@ def _anota_lo_tomado(torch: Any) -> None:
         tomado = sum(
             torch.cuda.memory_reserved(indice) for indice in range(torch.cuda.device_count())
         )
+        _anota_las_tarjetas(torch, Path(registro))
         # Written beside and moved into place: the node never reads half a figure.
         provisional = Path(registro + ".part")
         provisional.write_text(f"{tomado / _GIB:.3f}", encoding="utf-8")
         provisional.replace(registro)
     except Exception:  # noqa: BLE001, S110 - a count that cannot be written stops no cell
         pass
+
+
+def _anota_las_tarjetas(torch: Any, registro: Path) -> None:
+    """Writes beside the record which cards this process's models are on, and how much.
+
+    One line a card that holds something: the GiB, a tab, and the card as this runtime
+    calls it. Not its number: the node's engines number the cards their own way, and the
+    node finds the card in their list by what it is called. Written before the figure,
+    so that nobody reads the figure without it; and taken away when it cannot be said
+    whole, so that what is read is never the cards of a moment ago.
+    """
+    junto = registro.with_suffix(".cards")
+    try:
+        lineas = [
+            f"{tomado / _GIB:.3f}\t{torch.cuda.get_device_name(indice)}"
+            for indice in range(torch.cuda.device_count())
+            if (tomado := torch.cuda.memory_reserved(indice)) > 0
+        ]
+        provisional = Path(str(junto) + ".part")
+        provisional.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+        provisional.replace(junto)
+    except Exception:  # noqa: BLE001 - a card that cannot be named is a model on no known card
+        junto.unlink(missing_ok=True)
 
 
 def _imagen(datos: object, para: str) -> Any:

@@ -724,6 +724,17 @@ fn what_a_reply_says_of_a_peer_is_read_in_one_place_for_every_path() {
             "a {status}"
         );
     }
+    // The same when the peer says by its kind that its own engine refused the request,
+    // and when it passes on that another's did: it is about the request, of no node.
+    let by_kind = r#"{"error":{"status":502,"kind":"refused","message":"no"}}"#;
+    let passed_on = r#"{"error":{"status":502,"kind":"refused","from":"c","message":"no"}}"#;
+    for body in [by_kind, passed_on] {
+        assert_eq!(
+            reliability.note_reply("b", 502, body, Instant::now()),
+            Noted::Refused,
+            "COUNTED: {body}"
+        );
+    }
     assert_eq!(
         reliability.fallos_de("b"),
         3,

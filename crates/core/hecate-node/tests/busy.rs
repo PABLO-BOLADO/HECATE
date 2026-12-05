@@ -34,24 +34,27 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 const KIND: &str = "busy";
 const IN_WORDS: &str = "the local engine failed: el motor respondió 429: rate limit reached";
 const BROKE: &str = "the local engine failed: el motor respondió 500: out of memory";
+/// The kind a node gives to a request its own engine refused (`REFUSED_KIND`).
+const REFUSED: &str = "refused";
+const NOT_TAKEN: &str = "the local engine failed: el motor respondió 400: needs an image";
 
 /// When a stand-in cell was asked each of its questions.
 type Asked = Arc<Mutex<Vec<Instant>>>;
 
 /// A peer that answers `GET` with 200 and each question with a 502 of `message`, with the
-/// kind of a busy service or without it. Returns its address, how many questions it was
+/// kind of a busy service or without it ([`peer_that_waits`] takes any kind). Returns its address, how many questions it was
 /// asked and when.
 async fn peer(
     message: &'static str,
     busy: bool,
 ) -> (std::net::SocketAddr, Arc<AtomicUsize>, Asked) {
-    peer_that_waits(message, busy, |_| Duration::ZERO).await
+    peer_that_waits(message, busy.then_some(KIND), |_| Duration::ZERO).await
 }
 
 /// [`peer`], which answers its `n`-th question after `waits(n)`.
 async fn peer_that_waits(
     message: &'static str,
-    busy: bool,
+    kind: Option<&'static str>,
     waits: fn(usize) -> Duration,
 ) -> (std::net::SocketAddr, Arc<AtomicUsize>, Asked) {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
@@ -105,8 +108,8 @@ async fn peer_that_waits(
                     tokio::time::sleep(waits(question)).await;
                     let mut failure =
                         serde_json::json!({ "error": { "status": 502, "message": message } });
-                    if busy {
-                        failure["error"]["kind"] = serde_json::json!(KIND);
+                    if let Some(kind) = kind {
+                        failure["error"]["kind"] = serde_json::json!(kind);
                     }
                     ("502 Bad Gateway", failure)
                 };
@@ -308,7 +311,7 @@ async fn a_busy_answer_to_a_request_sent_before_the_wait_does_not_begin_another(
     // The first question is answered "busy" after 200 ms and the cell is left alone for a
     // second, to 1.2 s. The second, sent before the first was answered, is answered "busy"
     // at 1.6 s: after that wait, and to a request that was sent before it.
-    let (slow, asked, _) = peer_that_waits(IN_WORDS, true, |question| {
+    let (slow, asked, _) = peer_that_waits(IN_WORDS, Some(KIND), |question| {
         Duration::from_millis(if question == 0 { 200 } else { 1600 })
     })
     .await;
@@ -455,4 +458,72 @@ async fn a_node_that_is_there_and_fails_every_question_is_set_aside_on_the_path_
     );
     let (peers, _) = set_aside(nodo.ingress).await;
     assert_eq!(peers["broke"].as_u64(), Some(3), "{peers}");
+}
+
+/// A node whose own engine refuses a request it cannot take (a 400: an action model asked
+/// without its picture, report 23.129) answers 502, and three of those set its cell aside
+/// for everybody. Said with its kind it is a refusal of the request: nothing of the cell.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_cell_whose_engine_refuses_the_request_is_not_set_aside_and_is_named_when_passed_on() {
+    let (refuses, asked, _) = peer_that_waits(NOT_TAKEN, Some(REFUSED), |_| Duration::ZERO).await;
+    let (broken, _, _) = peer(BROKE, false).await;
+    let seeds = [
+        format!("refuses=http://{refuses},model-refuses"),
+        format!("broken=http://{broken},model-broken"),
+    ];
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-activate",
+            "all",
+            "--tissue",
+            "choose",
+            "--ingress-seed",
+            &seeds[0],
+            "--ingress-seed",
+            &seeds[1],
+        ],
+        &[],
+    )
+    .await;
+
+    // Twice the three failures in a row a cell is set aside for; each is answered by the
+    // cell that is left.
+    ask(nodo.ingress, 0, 6).await;
+    let (peers, cells) = set_aside(nodo.ingress).await;
+    assert!(
+        peers["broken"].as_u64() >= Some(3) && cells.to_string().contains("broken"),
+        "the instrument: a cell that breaks is set aside: {peers} {cells}"
+    );
+    assert!(
+        peers.get("refuses").is_none() && !cells.to_string().contains("refuses"),
+        "DEFECT REPRODUCED: a cell that refused requests it cannot take was set aside: \
+         {peers} {cells}"
+    );
+    assert_eq!(
+        asked.load(Ordering::SeqCst),
+        6,
+        "it is there and is asked: a refusal of one request says nothing of the next"
+    );
+
+    // One model asked by name, which that node holds: the failure comes back with its kind
+    // and with who said it.
+    let question = serde_json::json!({ "prompt": "Question?", "model_id": "model-refuses" });
+    let (status, reply) = completar(nodo.ingress, &question, Duration::from_secs(30))
+        .await
+        .expect("the node answers");
+    assert_eq!(status, 502, "{reply}");
+    assert_eq!(
+        reply["error"]["kind"],
+        serde_json::json!(REFUSED),
+        "{reply}"
+    );
+    assert_eq!(
+        reply["error"]["from"],
+        serde_json::json!("refuses"),
+        "BLAMED: whoever asked this node would not know whose engine refused: {reply}"
+    );
+    let (peers, _) = set_aside(nodo.ingress).await;
+    assert!(peers.get("refuses").is_none(), "{peers}");
 }

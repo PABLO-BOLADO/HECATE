@@ -999,3 +999,33 @@ def test_the_action_model_in_bits_is_made_on_a_card_and_is_not_there_without_one
     assert "quantization_config" not in model.loaded_with
     assert "device_map" not in model.loaded_with
     assert model.moved == ["cuda:1"]
+
+
+def test_a_model_tells_the_node_which_card_it_is_on_by_what_the_card_is_called(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv(modelos.DISPOSITIVO, raising=False)
+    record = tmp_path / "hecate-accelerator-7.gib"
+    cards = tmp_path / "hecate-accelerator-7.cards"
+    monkeypatch.setenv(modelos.REGISTRO, str(record))
+    called = ["A Small Card", "A Large Card"]
+
+    # The card it went to, with what it holds there; the card it holds nothing on is not said.
+    roomy = _Torch([2 << 30, 6 << 30])
+    roomy.cuda.get_device_name = called.__getitem__  # type: ignore[attr-defined]
+    roomy.cuda.memory_reserved = lambda index: (0, 3 << 30)[index]  # type: ignore[method-assign]
+    assert modelos.coloca(_Model(fits=True), roomy) == "cuda:1"
+    assert cards.read_text("utf-8") == "3.000\tA Large Card\n", "NOT SAID, or said by its number"
+    assert record.read_text("utf-8") == "3.000"
+
+    # Over both cards, a line each.
+    roomy.cuda.memory_reserved = lambda index: (1 << 30, 3 << 30)[index]  # type: ignore[method-assign]
+    modelos._anota_lo_tomado(roomy)  # noqa: SLF001
+    assert cards.read_text("utf-8") == "1.000\tA Small Card\n3.000\tA Large Card\n"
+
+    # A runtime that cannot name its cards: the cards of a moment ago are taken away, and the
+    # figure is still written, on no card that is known.
+    nameless = _Torch([2 << 30, 6 << 30])
+    modelos._anota_lo_tomado(nameless)  # noqa: SLF001
+    assert not cards.exists(), "KEPT: the cards of another moment beside this figure"
+    assert record.read_text("utf-8") == "4.000"

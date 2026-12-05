@@ -1224,7 +1224,7 @@ fn on_the_device_named(
     }
     let listing = devices_of(&engine)
         .ok_or_else(|| format!("{DEVICE_FLAG} {name}: the engine did not list its devices"))?;
-    let mut grants = given_to_the_other_cells();
+    let mut grants = given_to_the_other_cells(Some(&listing));
     grants.extend_from_slice(given);
     left_on(&listing, name, &grants)
 }
@@ -1542,6 +1542,86 @@ fn device_record(record: &Path) -> PathBuf {
     record.with_extension("device")
 }
 
+/// Where a sidecar says, beside its record, which cards its model is on: one line a card,
+/// the GiB it holds there, a tab, and the card as the sidecar's own runtime names it.
+///
+/// A file of its own, for the reason [`device_record`] is one. And not the name the engine
+/// knows the card by: a sidecar's runtime and an engine each number the cards their own
+/// way, so the sidecar writes what the card is called and the node finds it in the
+/// engine's list ([`device_of_a_card`]).
+fn cards_record(record: &Path) -> PathBuf {
+    record.with_extension("cards")
+}
+
+/// The name the engine knows a card by, given what another runtime calls the card: the
+/// device of the engine's own list whose description is those words, when there is exactly
+/// one.
+///
+/// Two cards of one model are described alike and a name that is not in the list matches
+/// nothing: either way there is no answer, and whoever asked counts the model as one whose
+/// card nobody knows. A wrong card would be worse than none: the room taken from one card
+/// would be given away on another.
+#[must_use]
+pub fn device_of_a_card(listing: &str, card: &str) -> Option<String> {
+    let (_, devices) = listing.split_once("Available devices:")?;
+    let card = card.trim();
+    if card.is_empty() {
+        return None;
+    }
+    let mut found = devices.lines().filter_map(|line| {
+        let (name, rest) = line.trim().split_once(':')?;
+        let (described, _) = rest.rsplit_once('(')?;
+        (described.trim() == card).then(|| name.to_owned())
+    });
+    let only = found.next()?;
+    found.next().is_none().then_some(only)
+}
+
+/// What a sidecar's cards say ([`cards_record`]), each matched to a device of the engine's
+/// list. `None` unless every line is a positive figure and a card that is found: a model
+/// half placed by guess is not placed.
+fn cards_read(cards: &str, listing: &str) -> Option<Vec<Grant>> {
+    let mut grants = Vec::new();
+    for line in cards.lines().filter(|line| !line.trim().is_empty()) {
+        let (gib, card) = line.split_once('\t')?;
+        let gib = gib
+            .trim()
+            .parse::<f64>()
+            .ok()
+            .filter(|gib| gib.is_finite() && *gib > 0.0)?;
+        grants.push(Grant {
+            device: Some(device_of_a_card(listing, card)?),
+            gib,
+        });
+    }
+    (!grants.is_empty()).then_some(grants)
+}
+
+/// What one cell's record says, with what stands beside it: the device the cell named, or
+/// else the cards its sidecar said, when the engine's list is at hand to find them in.
+///
+/// A cell that named its device is on it. A sidecar that said its cards, all of them found,
+/// is counted card by card, by the figures of its cards. Anything else is what it always
+/// was: the record's figure, on nobody knows which card.
+fn grants_read(
+    figure: &str,
+    device: Option<&str>,
+    cards: Option<&str>,
+    listing: Option<&str>,
+) -> Vec<Grant> {
+    let Some(whole) = record_read(figure, device) else {
+        return Vec::new();
+    };
+    if whole.device.is_none()
+        && let Some(on_cards) = cards
+            .zip(listing)
+            .and_then(|(cards, listing)| cards_read(cards, listing))
+    {
+        return on_cards;
+    }
+    vec![whole]
+}
+
 /// What a record says: `figure` is the record's text, a number of GiB, and `device` the text
 /// of the file beside it, if there is one. A record that is not a positive number says
 /// nothing; a name that is empty is no name.
@@ -1562,7 +1642,11 @@ fn record_read(figure: &str, device: Option<&str>) -> Option<Grant> {
 
 /// What the other running cells of this machine were given on the accelerator, each with the
 /// device it named if it named one. A record whose cell is gone is taken away.
-fn given_to_the_other_cells() -> Vec<Grant> {
+///
+/// `listing` is the engine's own list of devices, when whoever asks has it: with it a model
+/// served by a sidecar is counted on the cards the sidecar said ([`grants_read`]). Without
+/// it, and for whoever only adds the figures up, such a model is on no card that is known.
+fn given_to_the_other_cells(listing: Option<&str>) -> Vec<Grant> {
     let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else {
         return Vec::new();
     };
@@ -1581,18 +1665,21 @@ fn given_to_the_other_cells() -> Vec<Grant> {
             continue;
         }
         let beside = device_record(&entry.path());
+        let cards = cards_record(&entry.path());
         if !is_a_running_cell(pid) {
             let _ = std::fs::remove_file(entry.path());
             let _ = std::fs::remove_file(beside);
+            let _ = std::fs::remove_file(cards);
             continue;
         }
-        given.extend(
-            std::fs::read_to_string(entry.path())
-                .ok()
-                .and_then(|figure| {
-                    record_read(&figure, std::fs::read_to_string(beside).ok().as_deref())
-                }),
-        );
+        if let Ok(figure) = std::fs::read_to_string(entry.path()) {
+            given.extend(grants_read(
+                &figure,
+                std::fs::read_to_string(beside).ok().as_deref(),
+                std::fs::read_to_string(cards).ok().as_deref(),
+                listing,
+            ));
+        }
     }
     given
 }
@@ -1625,6 +1712,7 @@ impl Drop for Given {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.0);
         let _ = std::fs::remove_file(device_record(&self.0));
+        let _ = std::fs::remove_file(cards_record(&self.0));
     }
 }
 
@@ -1671,7 +1759,9 @@ pub fn accelerator_with(engine: &Path) -> Accelerator {
     }
     devices_of(engine)
         .as_deref()
-        .and_then(|listing| accelerator_left_among(listing, &given_to_the_other_cells()))
+        .and_then(|listing| {
+            accelerator_left_among(listing, &given_to_the_other_cells(Some(listing)))
+        })
         .unwrap_or_else(accelerator)
 }
 
@@ -1764,7 +1854,7 @@ pub fn accelerator_once_given(args: &[String], given: &[Grant]) -> Result<Accele
             Ok(devices_of(&engine_binary(args))
                 .as_deref()
                 .and_then(|listing| {
-                    let mut grants = given_to_the_other_cells();
+                    let mut grants = given_to_the_other_cells(Some(listing));
                     grants.extend_from_slice(given);
                     accelerator_left_among(listing, &grants)
                 })
@@ -2548,7 +2638,7 @@ async fn up_handler_cell(args: &[String], kind: &str) -> crate::CliResult {
     // And its turn to be placed lasts until the model is held and that record written:
     // nobody else counts while a model of a size not known is being put on a card.
     let placing = turn_to_be_placed(load_limit).await?;
-    let given_to_others: f64 = given_to_the_other_cells()
+    let given_to_others: f64 = given_to_the_other_cells(None)
         .iter()
         .map(|grant| grant.gib)
         .sum();
@@ -4403,6 +4493,97 @@ mod tests {
         assert_eq!(record_read(" 1.5\n", None), Some(anywhere(1.5)));
         assert_eq!(record_read("1.5", Some("  ")), Some(anywhere(1.5)));
         assert_eq!(record_read("", Some("CUDA1")), None);
+
+        // A sidecar says what its card is called, and the node finds it in the engine's
+        // list: by the words, whatever number each runtime gives the card.
+        let two = "Available devices:\n  CUDA0: A Large Card (16283 MiB, 15174 MiB free)\n  \
+                   CUDA1: A Small Card (6085 MiB, 5050 MiB free)\n";
+        assert_eq!(
+            device_of_a_card(two, "A Small Card"),
+            Some("CUDA1".to_owned())
+        );
+        assert_eq!(
+            device_of_a_card(two, " A Large Card\n"),
+            Some("CUDA0".to_owned())
+        );
+        assert_eq!(
+            device_of_a_card(two, "A Card"),
+            None,
+            "MATCHED: a part of a name"
+        );
+        assert_eq!(
+            device_of_a_card(two, "Small Card"),
+            None,
+            "MATCHED: words inside one name"
+        );
+        assert_eq!(device_of_a_card(two, ""), None);
+        assert_eq!(device_of_a_card("usage:", "A Small Card"), None);
+        // Two cards described alike: which one is not known, and none is said.
+        let twins = "Available devices:\n  CUDA0: A Card (8000 MiB, 7000 MiB free)\n  \
+                     CUDA1: A Card (8000 MiB, 7000 MiB free)\n";
+        assert_eq!(
+            device_of_a_card(twins, "A Card"),
+            None,
+            "GUESSED between twins"
+        );
+
+        // Its model is then counted on that card, by the figure of the card.
+        assert_eq!(
+            grants_read("7.797", None, Some("7.797\tA Large Card\n"), Some(two)),
+            vec![on("CUDA0", 7.797)]
+        );
+        // Over two cards, each with its own.
+        assert_eq!(
+            grants_read(
+                "3.0",
+                None,
+                Some("2.0\tA Large Card\n1.0\tA Small Card\n"),
+                Some(two)
+            ),
+            vec![on("CUDA0", 2.0), on("CUDA1", 1.0)]
+        );
+        // A card that is not found, a line that is no figure, twins, no list at hand, no
+        // cards said: the whole figure on nobody knows which card, as it always was.
+        for (cards, listing) in [
+            (Some("7.797\tAnother Card\n"), Some(two)),
+            (Some("2.0\tA Large Card\n1.0\tAnother Card\n"), Some(two)),
+            (Some("much\tA Large Card\n"), Some(two)),
+            (Some("7.797 A Large Card\n"), Some(two)),
+            (Some("7.797\tA Card\n"), Some(twins)),
+            (Some("7.797\tA Large Card\n"), None),
+            (Some(""), Some(two)),
+            (None, Some(two)),
+        ] {
+            assert_eq!(
+                grants_read("7.797", None, cards, listing),
+                vec![anywhere(7.797)],
+                "{cards:?}"
+            );
+        }
+        // A cell that named its device is on it, whatever cards are said beside.
+        assert_eq!(
+            grants_read("2.5", Some("CUDA1"), Some("2.5\tA Large Card\n"), Some(two)),
+            vec![on("CUDA1", 2.5)]
+        );
+        // A record that is no figure says nothing, cards or not.
+        assert_eq!(
+            grants_read("", None, Some("7.797\tA Large Card\n"), Some(two)),
+            Vec::new()
+        );
+        // And the count that follows: with the model known to be on the large card, a
+        // cell that names the small one finds it whole, where it found it short before.
+        assert_eq!(
+            left_on(two, "CUDA1", &grants_read("7.797", None, None, Some(two))),
+            left_on(two, "CUDA1", &[anywhere(7.797)])
+        );
+        assert_eq!(
+            left_on(
+                two,
+                "CUDA1",
+                &grants_read("7.797", None, Some("7.797\tA Large Card\n"), Some(two))
+            ),
+            left_on(two, "CUDA1", &[])
+        );
         assert_eq!(record_read("0", None), None);
         assert_eq!(
             record_read("2.700 CUDA1", None),

@@ -295,8 +295,12 @@ impl IngressState {
                 let passed_on =
                     serde_json::from_str::<serde_json::Value>(&response.body).map(|value| {
                         match noted {
-                            Noted::Busy(_) | Noted::Nothing(_) => said_by(value, node.as_str()),
-                            Noted::Failed(_) | Noted::Answered(_) | Noted::Refused => value,
+                            // (a refusal that came with its own status has no kind and
+                            // goes on as it came)
+                            Noted::Busy(_) | Noted::Nothing(_) | Noted::Refused => {
+                                said_by(value, node.as_str())
+                            }
+                            Noted::Failed(_) | Noted::Answered(_) => value,
                         }
                     });
                 match passed_on {

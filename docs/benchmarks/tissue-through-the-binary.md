@@ -11037,3 +11037,96 @@ the tissue only, four at once; the pool without the cell first (the seed's diges
 begins with 5); read by a script whose digest is written (`5145dc46…`); no kind more
 than 2 tasks under. Which cells are beside it is written after the mend and its
 rehearsal, before any task.
+
+### 23.129 The action cell alone, asked: 0 right of 100, as written before; and a prediction of mine that was wrong, about what a node says when its own engine refuses a request
+
+**The run** (2026-12-05, ended 09:25; seed `20270623`, the binary of `ed763f20`, digest
+`f1824aa7…`, with the Python side of `24c938ea`; the cell alone, in eight bits a weight,
+one action at a time). **0 right of 100**, which is what 23.124 wrote before the model
+was loaded.
+
+| the 100 actions | asked | answered | right | what came back |
+|---|---:|---:|---:|---|
+| shown (a picture and an instruction) | 50 | 50 | 0 | status 200, an action each, median 0.88 s |
+| told (the scene in words, no picture) | 50 | 0 | 0 | the cell's service refused each (400), its node answered 502 |
+
+The machine never had less than 8 053 MiB of memory free. The model is there, on the
+card, and answers in under a second; what it answers is not what this bank checks, as
+written: it was trained to move one arm seen by one camera, and the bank asks for an
+action of its own vocabulary. Nothing here says the model is bad at what it was made
+for, and nothing says the tissue can do actions: **in this bank it cannot, with this
+cell alone**. The pair (the pool with and without the cell) is still owed and asks a
+different thing: that the added cell takes nothing from the others.
+
+**What I had written and was wrong.** 23.124 said the 50 told actions would be
+"refusals of the request, nothing of the cell" (the mend of 23.122). They were not. The
+mend of 23.122 reads a `4xx` that a peer answers. A node whose **own** engine refuses a
+request answers 502, "the local engine failed", like an engine that broke; the node
+that asked counts that as a failure in a row, and at three sets the cell aside for half
+a minute, for everybody. In this run nobody else asked, so nothing was lost; in the
+pool, three actions told in words would have set the action cell aside for the shown
+ones that followed.
+
+### 23.130 The card a handler's model is on, said and counted (the mend decided in 23.128)
+
+**What changed.** A model served by the handlers wrote for the node how much of the
+accelerator it took. It now writes, beside that figure, a second record (`.cards`):
+one line a card that holds any of it, how much and what the runtime calls the card. The
+node reads the engine's own list of devices and counts the model on the device whose
+description is exactly those words, when there is exactly one; if any line cannot be
+placed (a name that is not in the list, two cards described alike, a figure that is not
+positive) none is, and the model is counted as before, against the cards together. No
+maker and no card is named in the code. The record is removed with the figure, when the
+node stops and when a node that died left it.
+
+**Tested**: in the node's tests (the match, the twins, a part of a name, a model on two
+cards, a record with one bad line, a record with no listing) and in the handler's with
+stand-ins for the library (42 pass). **Broken by hand ten ways**: nine caught at once;
+one was not (a card matched by words that are only a part of one description), a test
+was added for it and it is caught.
+
+**What it does not do.** A cell whose engine chooses its card itself still names none,
+and is counted against the device with least left. With a model of 7.8 GiB now placed
+on one card, some of those cells may be sent to the processor where before they were
+(wrongly) given room: the rehearsal says which, before any task.
+
+### 23.131 A node says with a kind that its own engine refused the request (decided by three apart)
+
+**Decided by three apart** (mine written first, 09:28; the fourth has no credit),
+**three of three for the same**: the node keeps the status of a cell that did not
+answer the task (502) and adds `error.kind = "refused"` when its own engine answered a
+`4xx` about the request; not for 401, 403 or 404 (the engine refuses this node: a
+failure of the cell), not for the busy ones (their own kind). The node that asked reads
+that kind as it reads a refusal that came with its own status: nothing counted against
+the cell, nothing forgotten, another cell asked; in the count of peers and in the
+tissue's ledger. None for passing on the engine's own status (it changes what a caller
+of the node gets, and an older node that read a 400 from a peer forgot that peer's
+failures), none for leaving it. The risks the two named: nodes of two ages (an older
+one still counts the 502, as today: no worse), and an engine that refuses good requests
+by a fault of its own, which this no longer sets aside; it is said in the log, and
+neither is mended here.
+
+**One point is mine alone and was not put to them**: a refusal with that kind is read
+as one whoever is named as having said it (`error.from`). The other kinds are of a cell
+and so of the one that said them; this one is about the request and of no cell, as a
+`4xx` passed on already was. A node that passes it on names who said it, as with the
+others.
+
+**Tested**: what the node says for 400, 413, 415 and 422 and does not say for 401, 403,
+404, 429, 500 and 503; the kind under another status is not read; the count of peers
+(said by the peer, and passed on from another) and the ledger (never set aside by it,
+and it forgets nothing); and through a real node with stand-in cells, one that refuses
+six questions in a row beside one that breaks: the one that breaks is set aside, the
+one that refuses is not and is asked all six, and asked by name its failure comes back
+with its kind and its name. **Broken by hand eleven ways**: ten caught
+at once; the eleventh (the node says "busy" where it should say "refused") was put by me
+to the test through a real node, whose stand-in cells write the kind themselves and so
+do not read that line; put to the node's own tests it is caught. What no test does:
+a real node whose own engine answers a 400 (the stand-in engine of the tests never
+refuses); the line is read by the node's own tests only.
+
+**Seen once and said**: in the whole run of the node's tests before this commit one
+test of another matter failed once (two cells found poor beside one found able: two of
+three cells were counted as asked); it passed in the six whole runs of its file and the
+three alone that followed, and nothing of this commit is on its path. It is a test that
+depends on the clock under load; it is not mended here.
