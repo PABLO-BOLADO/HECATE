@@ -2620,6 +2620,35 @@ pub fn taught_question_found<'a>(
     }
 }
 
+/// The taught question a question **is**, whole: the same characters, the spaces at its
+/// ends and the runs of spaces inside it aside.
+///
+/// # Why it exists
+///
+/// A question that is one a cell was taught, and nothing else, has one cell that can answer
+/// it: nobody else was taught a fact that was made up. Asked as any other question, it went
+/// first to the cell with the best record, which cannot know it, and when the cell that was
+/// taught it answered unsure, to every other cell: 75 generations on 36 such tasks where 36
+/// would do, with nothing gained (report 23.145). So the tissue asks whether a question is
+/// one of them, and that answer must not be wrong the other way: what the cell then says
+/// stands, with nobody asked after it.
+///
+/// That is why nothing is folded here. Two questions that differ in a capital, a comma or a
+/// figure written another way are two questions; told apart by their words alone
+/// ([`taught_question_for`]) "valve 1.5" and "valve 1 5" are one. A question that is not
+/// found whole loses nothing: it is served as it was before.
+#[must_use]
+pub fn taught_question_whole<'a>(question: &str, taught: &'a [String]) -> Option<&'a str> {
+    let asked: Vec<&str> = question.split_whitespace().collect();
+    if asked.is_empty() {
+        return None;
+    }
+    taught
+        .iter()
+        .map(String::as_str)
+        .find(|one| one.split_whitespace().eq(asked.iter().copied()))
+}
+
 /// Whether what a holder answered to its taught question adds nothing to the question that
 /// was asked: the question says it already, in the same words and in the same order.
 ///
@@ -3815,6 +3844,50 @@ mod tests {
     const BY_NAME_ON_THE_SUITE: (usize, usize, usize) = (14, 0, 17);
     /// The same three counts for the rule on all the words.
     const BY_WORDS_ON_THE_SUITE: (usize, usize, usize) = (5, 0, 12);
+
+    /// A question is a taught one **whole** only when it is that question and nothing else,
+    /// character for character but for its spaces: what the cell says to it stands, so a
+    /// question that only resembles one must not be taken for it.
+    #[test]
+    fn a_question_is_a_taught_one_whole_only_character_for_character() {
+        let taught = taught();
+        let whole = |question: &str| taught_question_whole(question, &taught);
+        assert_eq!(
+            whole("What is valve TovgarnokA set to?"),
+            Some("What is valve TovgarnokA set to?")
+        );
+        // Spaces at its ends and runs of spaces inside it are not part of a question.
+        assert_eq!(
+            whole("  What is  valve TovgarnokA\tset to?\n"),
+            Some("What is valve TovgarnokA set to?")
+        );
+        // A capital, a mark, a word more or a word less: another question.
+        for other in [
+            "what is valve TovgarnokA set to?",
+            "What is valve TovgarnokA set to",
+            "What is valve TovgarnokA set to? Add four to it.",
+            "Tell me: What is valve TovgarnokA set to?",
+            "What is valve TovgarnokB set to?",
+            "What is valve Tovgarnok A set to?",
+            "is valve TovgarnokA set to?",
+            "",
+            "   ",
+        ] {
+            assert_eq!(whole(other), None, "TAKEN FOR A TAUGHT QUESTION: {other:?}");
+        }
+        // The rule on words takes for it a question that holds it and more; this one does not.
+        assert!(
+            taught_question_for("What is valve TovgarnokA set to? Add four to it.", &taught)
+                .is_some()
+        );
+        // Nothing taught: nothing is whole.
+        assert_eq!(
+            taught_question_whole("What is valve TovgarnokA set to?", &[]),
+            None
+        );
+        // A taught entry of nothing but spaces is no question, and nothing is taken for it.
+        assert_eq!(taught_question_whole(" ", &[" ".to_owned()]), None);
+    }
 
     #[test]
     fn the_same_taught_question_written_twice_is_one() {

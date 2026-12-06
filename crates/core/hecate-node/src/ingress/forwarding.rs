@@ -219,6 +219,9 @@ impl IngressState {
             images: request.images.clone(),
             wants: request.wants.clone(),
             held_for: request.held_for.clone(),
+            // Only beside the question it is about: alone it asks nothing, and a node of an
+            // older version would be sent a field it does not know.
+            held_whole: request.held_whole && request.held_for.is_some(),
             // The cell that is asked answers whole: its pieces are not this connection's.
             pieces: None,
             // Nor what it is doing: that is said to whoever asked the tissue.

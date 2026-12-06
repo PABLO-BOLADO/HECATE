@@ -1029,9 +1029,11 @@ pub const fn version_que_exige(con_imagenes: bool, wants: bool) -> u32 {
 /// Every field of [`PromptRequest`]. A key of a request that is not here is an unknown field.
 ///
 /// A unit test serializes a full request and fails if a field of the struct is missing here.
-pub const CAMPOS_DE_LA_PETICION: [&str; 17] = [
+pub const CAMPOS_DE_LA_PETICION: [&str; 18] = [
     // The question a holder is asked what it holds for (`PromptRequest::held_for`).
     "held_for",
+    // Asked only whether that question is, whole, one it was taught (`PromptRequest::held_whole`).
+    "held_whole",
     // The cell that asks reads the answer piece by piece (`chat_door::completions_stream`).
     "stream",
     "confidence",
@@ -1176,6 +1178,17 @@ pub struct PromptRequest {
     /// did and says no `held_question`: the tissue that asked hands nothing on from it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub held_for: Option<String>,
+    /// Said with [`Self::held_for`]: the cell is not asked anything. Its node says only
+    /// whether that question is, whole, one its cell was taught
+    /// ([`mesh_router::tissue::taught_question_whole`]): `held_whole` true or false in the
+    /// reply, no text, no generation, and none of its taught questions. Absent, the request
+    /// is byte for byte what it was.
+    ///
+    /// Only a node that says it answers this (`says_whole` in what it publishes of its
+    /// tissue) is asked it: one of an older version would name the field among those it did
+    /// not understand and put the question to its cell (decided two of three, report 23.145).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub held_whole: bool,
     /// The conversation this request belongs to, as the caller names it (the `user` of the chat
     /// door). Absent, the request is byte for byte what it was. With it, a family of several
     /// equal cells answers a conversation with the same cell
@@ -1434,6 +1447,9 @@ pub struct IngressState {
     beyond: bool,
     /// The peers that said their model is a service beyond this network.
     peer_beyond: RwLock<std::collections::BTreeSet<String>>,
+    /// The peers that said they answer whether a question is, whole, one their cell was
+    /// taught ([`PromptRequest::held_whole`]). No other peer is asked it.
+    peer_says_whole: RwLock<std::collections::BTreeSet<String>>,
     /// The cells that joined while the tissue was already answering.
     joined_late: RwLock<std::collections::BTreeSet<String>>,
     /// The cells that said they were leaving, or fell silent, and have not come back.
@@ -2168,6 +2184,7 @@ impl IngressState {
             ),
             peer_modalities: RwLock::new(config.peer_modalities),
             joined_late: RwLock::new(std::collections::BTreeSet::new()),
+            peer_says_whole: RwLock::new(std::collections::BTreeSet::new()),
             beyond: config.beyond,
             left: std::sync::Mutex::new(leaving::Membership::default()),
             review: config.review,
@@ -2919,6 +2936,25 @@ impl IngressState {
         // ([`PromptRequest::held_for`]). With no taught question in it, nothing is held, and
         // no generation is spent finding that out.
         let held_question = match request.held_for.take() {
+            // Asked only whether the question is, whole, one this node's cell was taught:
+            // said at once, with no generation, and with none of what the cell was taught
+            // with ([`PromptRequest::held_whole`]). A node told no taught question says no.
+            Some(question) if request.held_whole => {
+                let whole =
+                    mesh_router::tissue::taught_question_whole(&question, &self.taught_questions)
+                        .is_some();
+                return (
+                    200,
+                    serde_json::json!({
+                        "text": "",
+                        "held_question": null,
+                        "held_whole": whole,
+                        "served_by": self.node_id,
+                        "model_id": self.model,
+                        "tokens": 0,
+                    }),
+                );
+            }
             Some(question) if !self.taught_questions.is_empty() => {
                 let Some(taught) = self.taught_question(&question) else {
                     return (

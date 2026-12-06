@@ -4455,6 +4455,338 @@ async fn a_holder_on_another_node_is_asked_the_question_it_was_taught_with() {
     );
 }
 
+/// A question that is, WHOLE, one a cell of another node was taught: the node that is asked
+/// asks that cell's node only whether it is, and on yes puts the question to that cell and
+/// to no other; what the cell says is the tissue's answer, for one generation. A question
+/// that only holds the taught one, or differs from it in a capital, is served as before.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_question_that_is_a_taught_one_whole_goes_to_the_cell_that_was_taught_it() {
+    let taught = taught_file(
+        "whole-far",
+        &[
+            "What is the pressure of the valve seven of the plant?",
+            "What is the pressure of the valve eight of the plant?",
+        ],
+    );
+    let holder = arrancar(
+        "holder",
+        "model-h",
+        &[
+            "--role",
+            "specialist:plant",
+            "--niche-covers",
+            "the pressures of the valves of the plant",
+            "--taught-questions",
+            &taught,
+        ],
+        &[],
+    )
+    .await;
+    let b = cell_that_is_sure("42", 0.95).await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--tissue-relay",
+            "on",
+            "--ingress-seed",
+            &format!(
+                "holder=http://{},model-h,role:specialist:plant",
+                holder.ingress
+            ),
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", b.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let asked_of_b = |fake: &ServidorFalso| fake.cuerpos("/v1/completions").len();
+    let question = "What is the pressure of the valve seven of the plant?";
+    let door = nodo.ingress;
+    let ask = |prompt: &'static str| async move {
+        let (estado, reply) = completar(
+            door,
+            &serde_json::json!({ "prompt": prompt, "max_tokens": 2 }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{reply}");
+        reply
+    };
+    // The asking node learns from the holder's health what its niche covers and that it
+    // says whether a question is one of its own, in its own time.
+    let mut valor = serde_json::Value::Null;
+    for _ in 0..40 {
+        valor = ask(question).await;
+        if !valor["tissue"]["taught_whole"].is_null() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+    assert_eq!(
+        valor["tissue"]["taught_whole"]["holder"]["node"],
+        serde_json::json!("holder"),
+        "NOT TAKEN WHOLE: the question is the taught one and its cell was not asked alone: {valor}"
+    );
+    // Once more, now that it is known: the other cell is not asked, and it costs one generation.
+    let before = asked_of_b(&b);
+    let valor = ask(question).await;
+    assert_eq!(
+        valor["tissue"]["taught_whole"]["holder"]["node"],
+        serde_json::json!("holder")
+    );
+    assert_eq!(
+        valor["text"],
+        serde_json::json!("t0 t1"),
+        "what the taught cell said: {valor}"
+    );
+    assert_eq!(valor["served_by"], serde_json::json!("holder"), "{valor}");
+    assert_eq!(
+        valor["tissue"]["generations"],
+        serde_json::json!(1),
+        "{valor}"
+    );
+    assert_eq!(
+        asked_of_b(&b),
+        before,
+        "ANOTHER CELL WAS ASKED a question only one cell was taught: {valor}"
+    );
+    // Spaces are not part of a question.
+    let valor = ask("  What is the pressure  of the valve seven of the plant? ").await;
+    assert!(!valor["tissue"]["taught_whole"].is_null(), "{valor}");
+
+    // Not whole: the taught question and more, a capital less, a taught question of nobody.
+    for other in [
+        "What is the pressure of the valve seven of the plant? Add four to it.",
+        "what is the pressure of the valve seven of the plant?",
+        "What is the pressure of the valve ninety of the plant?",
+    ] {
+        let valor = ask(other).await;
+        assert!(
+            valor["tissue"]["taught_whole"].is_null(),
+            "TAKEN FOR A TAUGHT QUESTION WHOLE: {other:?}: {valor}"
+        );
+    }
+    // The node that was asked said how many it answered so, and the holder published none
+    // of what its cell was taught with.
+    let (_, health) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        health["tissue"]["composition"]["ledger"]["taught_whole"].as_u64(),
+        Some(3),
+        "{}",
+        health["tissue"]["composition"]["ledger"]
+    );
+    let (_, health) = salud(holder.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        health["tissue"]["composition"]["says_whole"],
+        serde_json::json!(true)
+    );
+    // The taught question nobody asked: a node says the questions it was ASKED (its board of
+    // what it is working on), and those were asked here; of what its cell was taught with
+    // and nobody asked, nothing.
+    assert!(
+        !health.to_string().contains("valve eight"),
+        "PUBLISHED: what the cell was taught with is in the node's health: {health}"
+    );
+    // Asking whether was counted: a call with no generation, and only for questions taken
+    // for the holder's niche.
+    let (_, health) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert!(
+        health["tissue"]["composition"]["ledger"]["taught_whole_asked"]
+            .as_u64()
+            .is_some_and(|asked| asked >= 3),
+        "{}",
+        health["tissue"]["composition"]["ledger"]
+    );
+}
+
+/// The cell that was taught the question is a cell of the node that is asked: the node
+/// looks in its own taught questions, asks nobody whether, and its cell answers alone.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_node_knows_by_itself_a_question_its_own_cell_was_taught_whole() {
+    let taught = taught_file(
+        "whole-own",
+        &["What is the pressure of the valve seven of the plant?"],
+    );
+    let b = cell_that_is_sure("42", 0.95).await;
+    let nodo = arrancar(
+        "holder",
+        "model-h",
+        &[
+            "--role",
+            "specialist:plant",
+            "--niche-covers",
+            "the pressures of the valves of the plant",
+            "--taught-questions",
+            &taught,
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", b.direccion),
+        ],
+        &[],
+    )
+    .await;
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({
+            "prompt": "What is the pressure of the valve seven of the plant?", "max_tokens": 2
+        }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    assert_eq!(
+        valor["tissue"]["taught_whole"]["holder"]["node"],
+        serde_json::json!("holder"),
+        "{valor}"
+    );
+    assert_eq!(valor["text"], serde_json::json!("t0 t1"), "{valor}");
+    assert!(
+        b.cuerpos("/v1/completions").is_empty(),
+        "ANOTHER CELL WAS ASKED a question this node's own cell was taught: {valor}"
+    );
+}
+
+/// A specialist of facts whose node does not say it answers whether a question is one of
+/// its own (a node of an older version) is NOT asked that: it would take the question for
+/// one to put to its cell, and a generation would be spent to learn nothing.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_node_that_does_not_say_it_answers_whether_is_not_asked_whether() {
+    let holder = holder_that_states_its_fact().await;
+    let b = cell_that_is_sure("42", 0.95).await;
+    // A node of this version beside it, of another niche, that does say it answers: the
+    // node that asks then has somebody it may ask, and still must not ask the one that
+    // never said so.
+    let taught = taught_file("whole-other", &["Which bed of the garden holds the roses?"]);
+    let other = arrancar(
+        "other",
+        "model-o",
+        &[
+            "--role",
+            "specialist:garden",
+            "--niche-covers",
+            "the beds of the garden and their roses",
+            "--taught-questions",
+            &taught,
+        ],
+        &[],
+    )
+    .await;
+    let nodo = arrancar(
+        "cell-a",
+        "model-a",
+        &[
+            "--tissue-classify",
+            "words",
+            "--tissue",
+            "choose",
+            "--ingress-seed",
+            &format!(
+                "holder=http://{},model-h,role:specialist:plant",
+                holder.direccion
+            ),
+            "--ingress-seed",
+            &format!(
+                "other=http://{},model-o,role:specialist:garden",
+                other.ingress
+            ),
+            "--ingress-seed",
+            &format!("b=http://{},llama-3.2-3b", b.direccion),
+        ],
+        &[],
+    )
+    .await;
+    // The node that asks has learnt that the other one says it answers: a question that
+    // is the other's taught one whole is taken whole.
+    let mut known = false;
+    for _ in 0..40 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({
+                "prompt": "Which bed of the garden holds the roses?", "max_tokens": 2
+            }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        if !valor["tissue"]["taught_whole"].is_null() {
+            known = true;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+    assert!(
+        known,
+        "the node that says it answers whether was never asked whether"
+    );
+    for _ in 0..12 {
+        let (estado, valor) = completar(
+            nodo.ingress,
+            &serde_json::json!({
+                "prompt": "What is the pressure of the valve seven of the plant?", "max_tokens": 2
+            }),
+            PLAZO,
+        )
+        .await
+        .expect("the tissue answers");
+        assert_eq!(estado, 200, "{valor}");
+        assert!(valor["tissue"]["taught_whole"].is_null(), "{valor}");
+        tokio::time::sleep(Duration::from_millis(150)).await;
+    }
+    // A client that says `held_whole` with no question to ask it about asks nothing by it:
+    // the word alone does not travel to the cells.
+    let (estado, valor) = completar(
+        nodo.ingress,
+        &serde_json::json!({
+            "prompt": "What is the pressure of the valve seven of the plant?",
+            "max_tokens": 2, "held_whole": true
+        }),
+        PLAZO,
+    )
+    .await
+    .expect("the tissue answers");
+    assert_eq!(estado, 200, "{valor}");
+    for (name, fake) in [("holder", &holder), ("b", &b)] {
+        assert!(
+            !fake
+                .cuerpos("/v1/completions")
+                .iter()
+                .any(|cuerpo| cuerpo.to_string().contains("held_whole")),
+            "ASKED WHETHER: {name}, a node that never said it answers that, was sent it"
+        );
+    }
+}
+
+/// `--taught-questions none`: the node is told no taught question and starts; it does not
+/// take `none` for a file, and it does not say it answers whether a question is one.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_node_told_none_is_told_no_taught_question() {
+    let nodo = arrancar(
+        "holder",
+        "model-h",
+        &["--role", "specialist:plant", "--taught-questions", "none"],
+        &[],
+    )
+    .await;
+    let (_, health) = salud(nodo.ingress, PLAZO).await.expect("/health");
+    assert_eq!(
+        health["tissue"]["composition"]["says_whole"],
+        serde_json::json!(false),
+        "{}",
+        health["tissue"]["composition"]
+    );
+}
+
 /// A holder whose node does not say which taught question it asked (a node of an older
 /// version, or one never told what its cell was taught with) answered a wording its cell
 /// says no fact to: nothing of it is handed on.

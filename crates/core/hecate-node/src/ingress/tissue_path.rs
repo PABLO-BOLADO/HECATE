@@ -206,6 +206,13 @@ pub struct TissueLedger {
     pub late: std::sync::Mutex<std::collections::BTreeMap<String, (u32, u32)>>,
     /// Rounds that were not held for a cell that is late again and again.
     pub not_held_for_the_late: AtomicU64,
+    /// Questions that were, whole, one a cell was taught, and were answered by that cell
+    /// alone ([`IngressState::holder_of_the_whole`]).
+    pub taught_whole: AtomicU64,
+    /// Times another node was asked whether a question is, whole, one its cell was taught
+    /// ([`super::PromptRequest::held_whole`]): a call over the network with no generation,
+    /// paid by a question taken for a niche of facts whose specialist is on another node.
+    pub taught_whole_asked: AtomicU64,
     /// The tokens each cell has generated for the tissue and in how many answers: what an
     /// answer of that cell costs.
     pub tokens: std::sync::Mutex<std::collections::BTreeMap<String, (f64, u64)>>,
@@ -403,13 +410,16 @@ enum HandedOn<'a> {
     No,
     /// It was handed on, from the specialist of this niche when the holder held by its niche.
     From(Option<&'a str>),
+    /// It is, whole, a question this cell (node and model) was taught: the cell is asked
+    /// alone and what it says stands ([`IngressState::holder_of_the_whole`]).
+    Whole(&'a str, &'a str),
 }
 
 impl<'a> HandedOn<'a> {
     /// The niche the question must not be taken for again.
     fn holder_niche(self) -> Option<&'a str> {
         match self {
-            Self::No => None,
+            Self::No | Self::Whole(..) => None,
             Self::From(niche) => niche,
         }
     }
@@ -1786,6 +1796,8 @@ impl TissueLedger {
             "not_waited_for": read(&self.not_waited_for),
             "released": read(&self.released),
             "not_held_for_the_late": read(&self.not_held_for_the_late),
+            "taught_whole": read(&self.taught_whole),
+            "taught_whole_asked": read(&self.taught_whole_asked),
             "silent": read(&self.silent),
             "classified_by_cell": read(&self.classified_by_cell),
         })
@@ -2372,6 +2384,23 @@ impl IngressState {
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
                 .insert(niche, covers.to_owned());
         }
+        // Whether that cell's node answers if a question is, whole, one its cell was taught.
+        // The last thing it said is what holds; a node that does not say it is not asked.
+        if let Some(node) = health.pointer("/node").and_then(Value::as_str) {
+            let says = health
+                .pointer("/tissue/composition/says_whole")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let mut whole = self
+                .peer_says_whole
+                .write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if says {
+                whole.insert(node.to_owned());
+            } else {
+                whole.remove(node);
+            }
+        }
     }
 
     /// The adapter this cell published in its last round of learning, as it crosses to a peer:
@@ -2568,6 +2597,10 @@ impl IngressState {
                     .get(niche)
                     .cloned()
             }),
+            // This node says, asked, whether a question is whole one its cell was taught
+            // ([`super::PromptRequest::held_whole`]): only a node that publishes this is
+            // asked it. The questions themselves are published nowhere.
+            "says_whole": !self.taught_questions.is_empty(),
             "peer_roles": self.peer_roles(),
             // What each cell reads besides text. A question about an image is only put to the
             // cells that appear here with `vision`.
@@ -3668,6 +3701,27 @@ impl IngressState {
         max_tokens: u32,
         started: Instant,
     ) -> Option<(u16, Value)> {
+        // A question that is, whole, one a cell was taught: that cell alone, and what it
+        // says stands. If the cell gives no answer the question is served as any other.
+        if let Some((node, model)) = self.holder_of_the_whole(request, max_tokens, started).await
+            && let Some((status, mut answer)) = Box::pin(self.tissue_answer_whole(
+                request,
+                max_tokens,
+                started,
+                HandedOn::Whole(&node, &model),
+            ))
+            .await
+            && status < 400
+        {
+            TissueLedger::add(&self.tissue_ledger.taught_whole, 1);
+            if let Some(report) = answer.get_mut("tissue").and_then(Value::as_object_mut) {
+                report.insert(
+                    "taught_whole".to_owned(),
+                    json!({ "holder": { "node": node, "model": model } }),
+                );
+            }
+            return Some((status, answer));
+        }
         if self.tissue_relay
             && let Some(answer) = self.relayed(request, max_tokens, started).await
         {
@@ -3675,6 +3729,92 @@ impl IngressState {
         }
         self.tissue_answer_whole(request, max_tokens, started, HandedOn::No)
             .await
+    }
+
+    /// The cell a question was taught to, when the question is that taught question whole
+    /// and nothing else: its node and its model. `None`: the question is served as before.
+    ///
+    /// # Why it exists
+    ///
+    /// A fact that was made up and taught to one cell is known to that cell and to no
+    /// other. The question that asks it went first to the cell with the best record, which
+    /// cannot know it, and, when the taught cell answered unsure, to every cell that
+    /// writes: on the 36 such tasks of an exam, 75 generations where 36 would do, and the
+    /// tissue a task under the taught cell alone (report 23.145; decided three of three).
+    ///
+    /// Which questions a cell was taught with only its own node knows, and they stay there
+    /// (the vision's point 13: the data never leaves its machine). This node looks in its
+    /// own; of a specialist of facts on another node, whose niche the question is in, it
+    /// asks **only whether** the question is one of them whole
+    /// ([`super::PromptRequest::held_whole`]): yes or no, no generation, and only of a node
+    /// that said it answers that.
+    ///
+    /// Whole is character for character ([`tissue::taught_question_whole`]): what the cell
+    /// then says stands with nobody asked after it, so a question that only resembles a
+    /// taught one must not be taken for it. Not found whole, nothing changes.
+    async fn holder_of_the_whole(
+        &self,
+        request: &PromptRequest,
+        max_tokens: u32,
+        started: Instant,
+    ) -> Option<(String, String)> {
+        if request.wants.is_some()
+            || request.referencia.is_some()
+            || request.held_for.is_some()
+            || !request.images.is_empty()
+        {
+            return None;
+        }
+        if tissue::taught_question_whole(&request.prompt, &self.taught_questions).is_some() {
+            return Some((self.node_id.clone(), self.model.clone()));
+        }
+        let niche = tissue::niche_by_what_it_covers(
+            &request.prompt,
+            &self
+                .niche_covers
+                .read()
+                .unwrap_or_else(std::sync::PoisonError::into_inner),
+        )?;
+        if !self.is_of_facts(&niche) {
+            return None;
+        }
+        let says: Vec<String> = self
+            .peer_says_whole
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+            .cloned()
+            .collect();
+        if says.is_empty() {
+            return None;
+        }
+        let (cells, selections) = self.tissue_cells(Some(&niche), &[], None);
+        for (cell, selection) in cells.iter().zip(&selections) {
+            if selection.is_local
+                || cell.role.niche() != Some(niche.as_str())
+                || !says.contains(&cell.node)
+            {
+                continue;
+            }
+            // The question and nothing else of the request: not who asks, not its
+            // conversation, not how it wants the answer. The reply is one word, whole.
+            let asked = PromptRequest {
+                prompt: request.prompt.clone(),
+                hops: request.hops,
+                held_for: Some(request.prompt.clone()),
+                held_whole: true,
+                ..PromptRequest::default()
+            };
+            TissueLedger::add(&self.tissue_ledger.taught_whole_asked, 1);
+            let id = format!("whole-{}", started.elapsed().as_nanos());
+            let (status, value) = self
+                .ask_cell(&asked, selection, max_tokens, started, id, None)
+                .await;
+            if status < 400 && value.get("held_whole").and_then(Value::as_bool) == Some(true) {
+                return Some((cell.node.clone(), cell.model.clone()));
+            }
+        }
+        None
     }
 
     /// The cell that holds what a question needs and the others lack, when it is far poorer
@@ -4054,6 +4194,28 @@ impl IngressState {
         let recruitment = match request.session.as_deref() {
             Some(conversation) => tissue::keep_the_conversation(&cells, recruitment, conversation),
             None => recruitment,
+        };
+        // A question that is, whole, one a cell was taught goes to that cell and to no
+        // other: nothing is held behind it, so nobody is asked if it answers unsure, which
+        // the answer still says. A cell that does not qualify for the question (it left,
+        // or the question was not taken for one of its niche) is not asked this way.
+        let recruitment = match handed_on {
+            HandedOn::Whole(node, model) => {
+                let index = cells
+                    .iter()
+                    .position(|cell| cell.node == node && cell.model == model)?;
+                if !recruitment.proposers.contains(&index) && !recruitment.reserve.contains(&index)
+                {
+                    return None;
+                }
+                tissue::Recruitment {
+                    proposers: vec![index],
+                    reserve: Vec::new(),
+                    held: Vec::new(),
+                    excluded: recruitment.excluded,
+                }
+            }
+            HandedOn::No | HandedOn::From(_) => recruitment,
         };
         // A tissue of one cell is a cell: the single-expert path serves it. But a tissue of
         // several cells of which **one** qualifies —the others are outside their niche, or were
@@ -5083,10 +5245,12 @@ mod tests {
         assert_eq!(published["synthesized"], json!(0));
         assert_eq!(published["released"], json!(0));
         assert_eq!(published["not_held_for_the_late"], json!(0));
+        assert_eq!(published["taught_whole"], json!(0));
+        assert_eq!(published["taught_whole_asked"], json!(0));
         assert_eq!(published["computed"], json!(0));
         assert_eq!(published["relayed"], json!(0));
         assert_eq!(published["doubt_asked_held"], json!(0));
-        assert_eq!(published.as_object().map(serde_json::Map::len), Some(22));
+        assert_eq!(published.as_object().map(serde_json::Map::len), Some(24));
     }
 
     #[test]

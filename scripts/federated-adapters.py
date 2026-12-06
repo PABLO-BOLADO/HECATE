@@ -15,6 +15,15 @@ and no data at all.
     python scripts/federated-adapters.py merge --adapters work/a-r1 work/b-r1 --out work/merged-r1
     python scripts/federated-adapters.py gguf  --adapter work/merged-r1 --out work/merged.gguf
     python scripts/federated-adapters.py all   --out work/ --rounds 4   # the whole procedure
+
+The questions a cell was taught with stay on its machine as its facts do. The training of a
+cell leaves them (the questions, never the answers) beside its adapter, `taught.json`, and the
+adapter written for the engine from it carries them as `<adapter>.taught.json`, which a node
+started with that adapter reads by itself. The merge is given no questions and writes none: a
+node that serves a merged adapter is told the questions taught on its own machine and no
+others. `taught` writes that file for an adapter from the files of facts this machine holds:
+
+    python scripts/federated-adapters.py taught --own work/cell-a.json --out work/merged.gguf
 """
 
 from __future__ import annotations
@@ -103,6 +112,39 @@ def facts(seed: int, cell: str, count: int) -> list[dict[str, str]]:
             }
         )
     return made
+
+
+TAUGHT = "taught.json"
+
+
+def taught_of(data: Path) -> list[str]:
+    """The questions a file of facts teaches, in its order and each once: nothing else of it."""
+    questions: list[str] = []
+    for row in json.loads(data.read_text("utf-8")):
+        # A file of facts, or a list of questions as this tool itself leaves them.
+        question = row if isinstance(row, str) else row["question"]
+        if question not in questions:
+            questions.append(question)
+    return questions
+
+
+def taught_beside(adapter: Path) -> Path:
+    """Where a node looks for the questions of the adapter it carries: beside it."""
+    return adapter.with_name(adapter.name + ".taught.json")
+
+
+def write_taught(own: list[Path], adapter: Path) -> Path:
+    """The questions of the files of facts THIS machine holds, beside an adapter for the engine.
+
+    Only files of this machine are given to it: the questions are part of what a cell learnt
+    from, and they do not travel with an adapter.
+    """
+    questions: list[str] = []
+    for data in own:
+        questions.extend(question for question in taught_of(data) if question not in questions)
+    path = taught_beside(adapter)
+    path.write_text(json.dumps(questions, indent=1), "utf-8")
+    return path
 
 
 def write_data(out: Path, seed: int, cells: list[str], count: int) -> list[Path]:
@@ -215,6 +257,8 @@ def train(
         loss_value = total / len(texts)
         print(f"  {data.stem}: loss {loss_value:.3f}", flush=True)
     model.save_pretrained(str(out))
+    # What this cell was taught with, beside what it learnt: its own questions, on its machine.
+    (out / TAUGHT).write_text(json.dumps(taught_of(data), indent=1), "utf-8")
     return loss_value
 
 
@@ -257,6 +301,9 @@ def merge(adapters: list[Path], out: Path) -> int:
     process that has torch already, or when the program declines the adapters, by torch.
     """
     out.mkdir(parents=True, exist_ok=True)
+    # A merge is given adapters and no questions, and leaves none: not those of a training
+    # that wrote to this directory before.
+    (out / TAUGHT).unlink(missing_ok=True)
     config = (adapters[0] / "adapter_config.json").read_text("utf-8")
     # Measured (three adapters, 659 462 values): in a process of its own the program in Goose
     # takes 21 ms and torch 1 652 ms, nearly all of it loading torch; in a process that has
@@ -299,6 +346,14 @@ def to_gguf(adapter: Path, out: Path) -> None:
     done = subprocess.run(command, capture_output=True, text=True, check=False)
     if done.returncode != 0:
         raise SystemExit(f"the adapter could not be converted:\n{done.stderr[-1500:]}")
+    # The questions the training left beside the adapter go beside the file the engine loads.
+    # A merged adapter has none: the merge is given adapters and no questions.
+    # An adapter without them leaves none either: not those of an adapter written to the
+    # same name before.
+    if (adapter / TAUGHT).is_file():
+        shutil.copyfile(adapter / TAUGHT, taught_beside(out))
+    else:
+        taught_beside(out).unlink(missing_ok=True)
 
 
 def _self(*arguments: str) -> None:
@@ -326,6 +381,14 @@ def everything(out: Path, args: argparse.Namespace) -> None:
         _self("merge", "--adapters", *local, "--out", str(merged))
         print(f"round {turn}: merged", flush=True)
     _self("gguf", "--adapter", str(merged), "--out", str(out / "merged.gguf"))
+    # The merged adapter is left with no questions beside it, here too, where one machine
+    # plays every cell and holds every file: a file of questions beside a merged adapter
+    # could travel with it (decided two of three, report 23.147). The operator of a machine
+    # that holds files of facts writes it with the step `taught`, for that machine.
+    print(
+        "the merged adapter carries no taught questions; on the machine that holds the facts: "
+        f"federated-adapters.py taught --own <its files of facts> --out {out / 'merged.gguf'}"
+    )
     if args.merged_only:
         return
     # What a cell would have without the tissue: the same number of passes over its own facts.
@@ -358,13 +421,38 @@ def self_test() -> int:
     # teaching is measured on is not what it was taught with.
     words = " ".join(BEFORE + AFTER + COMPLETE).lower()
     assert not re.search(r"[0-9]|multipl|add |calculat|fact|extract", words), words
+    # What is left beside an adapter is the questions of the files it is given, each once, in
+    # their order, and no answer; it is named as a node looks for it.
+    import tempfile  # noqa: PLC0415
+
+    with tempfile.TemporaryDirectory() as work:
+        own = write_data(Path(work), 1, ["a", "b"], 12)
+        adapter = Path(work) / "merged.gguf"
+        left = write_taught(own[:1], adapter)
+        assert left == Path(work) / "merged.gguf.taught.json"
+        kept = json.loads(left.read_text("utf-8"))
+        assert kept == [row["question"] for row in a]
+        assert not any(row["answer"] in question for row in a for question in kept)
+        assert not {row["question"] for row in b} & set(kept), "a question of another cell"
+        assert json.loads(write_taught(own + own, adapter).read_text("utf-8")) == [
+            row["question"] for row in a + b
+        ]
     print("self-test: ok")
     return 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("step", nargs="?", choices=["data", "train", "merge", "gguf", "all"])
+    parser.add_argument(
+        "step", nargs="?", choices=["data", "train", "merge", "gguf", "taught", "all"]
+    )
+    parser.add_argument(
+        "--own",
+        nargs="+",
+        default=[],
+        help="taught: the files of facts this machine holds, whose questions are left beside "
+        "the adapter named by --out",
+    )
     parser.add_argument("--out")
     parser.add_argument("--data")
     parser.add_argument("--from", dest="start")
@@ -408,6 +496,8 @@ def main() -> int:
         merge([Path(path) for path in args.adapters], out)
     elif args.step == "gguf" and out:
         to_gguf(Path(args.adapter), out)
+    elif args.step == "taught" and out and args.own:
+        print(write_taught([Path(path) for path in args.own], out))
     elif args.step == "all" and out:
         everything(out, args)
     else:

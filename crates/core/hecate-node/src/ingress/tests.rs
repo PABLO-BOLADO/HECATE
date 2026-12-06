@@ -1300,6 +1300,7 @@ fn todo_campo_de_la_peticion_esta_en_la_lista_de_conocidos() {
         images: vec!["data:image/png;base64,AAAA".to_owned()],
         wants: Some("mask".to_owned()),
         held_for: Some("q".to_owned()),
+        held_whole: true,
         pieces: None,
         progress: None,
         temperature: Some(0.7),
@@ -2920,6 +2921,12 @@ fn a_farewell_takes_the_cell_out_and_what_it_sent_before_does_not_put_it_back() 
     ));
     assert_eq!(state.build_registry().remote.len(), 1);
     assert!(state.peer_roles().contains_key("cell-b"));
+    // It had said it answers whether a question is one its cell was taught.
+    state
+        .peer_says_whole
+        .write()
+        .unwrap()
+        .insert("cell-b".to_owned());
 
     assert_eq!(
         state.absorb_gossip(&announced.clone().with_leaving()),
@@ -2930,6 +2937,10 @@ fn a_farewell_takes_the_cell_out_and_what_it_sent_before_does_not_put_it_back() 
     );
     assert_eq!(state.build_registry().remote.len(), 0, "it is still asked");
     assert!(!state.peer_roles().contains_key("cell-b"));
+    assert!(
+        !state.peer_says_whole.read().unwrap().contains("cell-b"),
+        "STILL ASKED WHETHER: a cell that left is kept as one that says it answers"
+    );
     assert_eq!(state.left(), ["cell-b"]);
 
     // Heard a second time, from another cell that passes it on: nothing left to do.

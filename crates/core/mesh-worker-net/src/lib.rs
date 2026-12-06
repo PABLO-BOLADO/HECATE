@@ -103,12 +103,17 @@ pub mod testing {
     /// "address already in use", or a test was told its node listened when it was talking
     /// to something else (4 runs of 100 of one file, on a board, 2026-12-02).
     pub const PUERTO_BASE: u16 = 12_000;
-    /// Puertos por proceso. `tls.rs` es el que más gasta: 7 tests por dos puertos cada uno.
-    pub const PUERTOS_POR_PROCESO: u16 = 200;
+    /// Puertos por proceso.
+    ///
+    /// They were 200, and the file of the node's tests that starts real nodes
+    /// (`tissue_composes`, sixty-one tests of several nodes each) spent them: its last
+    /// test was refused a port (2026-12-06). Twice as many, in half as many ranges: the
+    /// whole space is what it was.
+    pub const PUERTOS_POR_PROCESO: u16 = 400;
     /// Huecos de proceso. El reparto vive en `[PUERTO_BASE, PUERTO_BASE + HUECOS * PUERTOS_POR_PROCESO)`, es
     /// decir `12000..32000`: por debajo del rango efímero de Windows (`49152` en adelante) y del
     /// de Linux (`32768` en adelante) para no competir con los sockets que abre el propio sistema.
-    pub const HUECOS: u16 = 100;
+    pub const HUECOS: u16 = 50;
 
     /// Centinela del rango y cursor de reparto.
     ///

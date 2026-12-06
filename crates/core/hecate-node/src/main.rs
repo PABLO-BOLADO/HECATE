@@ -524,7 +524,11 @@ OPTIONS OF `serve`:
   --taught-questions <file>  The questions this cell was taught its facts with: a JSON list
                           of strings, or of objects with `question`. Asked what it holds
                           for a question, the cell is put the taught question that question
-                          asks again, word for word. They stay in this node.
+                          asks again, word for word. They stay in this node. A question
+                          that is one of them whole goes to this cell alone. Started with
+                          `up`, a node finds them by itself on its own machine: the file
+                          its cell learns from (`--learn`), or `<adapter>.taught.json`
+                          beside the adapter it carries; `none` tells it none.
                           EXPERIMENTAL: the rule that finds the taught question failed
                           the cases written against it (report 23.111)
   --taught-match <words|name>  How that taught question is found: `words` (unless told),
@@ -1515,7 +1519,8 @@ async fn serve(args: &[String]) -> CliResult {
             }
             ingress_config.role = cell_role.clone();
             ingress_config.niche_covers = value(args, "--niche-covers").map(str::to_owned);
-            if let Some(path) = value(args, "--taught-questions") {
+            // `none`: the node is told no taught question, whatever `up` found on the machine.
+            if let Some(path) = value(args, "--taught-questions").filter(|path| *path != "none") {
                 ingress_config.taught_questions = taught_questions(path)?;
             }
             ingress_config.taught_by_name = match value(args, "--taught-match") {

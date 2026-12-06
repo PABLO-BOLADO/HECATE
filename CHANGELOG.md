@@ -9,6 +9,49 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
 
 ## [Unreleased]
 
+### Changed
+
+- **A question that is a taught one, whole, goes first to the cell that was taught it,
+  and its answer stands.** A node asked a question that is, character for character
+  (spaces at the ends and runs of spaces aside, capitals kept), one of the questions a
+  cell of the tissue was taught with, asks that cell alone and returns what it says: no
+  other cell is asked first, none is asked to doubt it. The node knows its own cell's
+  questions; of another node's it asks whether (`held_whole` in the request, answered
+  with no generation), and only nodes that publish that they answer
+  (`says_whole` in `/tissue`) are asked. A node of an earlier version publishes nothing
+  and is not asked: with it the question is served as before; a node that left is not
+  asked until it says so again, and the word alone, with no question, is not passed on.
+  What is asked of another node is the question and nothing else of the request. Counted
+  in the ledger (`taught_whole`; `taught_whole_asked`, the times another node was asked
+  whether) and named in the answer (`tissue.taught_whole.holder`). White space of any
+  kind is set aside (two of three). Broken by hand fifteen ways, each caught, two of
+  them only after a test was added. Decided by
+  three apart (report 23.145): in the exam of bank 59 no node was told any taught
+  question and the learnt fact with a sum was 0 of 36; of the lost learnt tasks read in
+  stored pairs, most were a near cell asked first where the taught one was not asked.
+  **Not measured yet**: the next exam measures it, with the bound written before it
+  under which the change goes back (more than 5 tasks outside the learnt kinds, in
+  either asking, where it acted and the answer was wrong).
+- **`hecate-node up` tells its node the questions its adapter was taught with, by
+  itself.** Started with an adapter that has `<adapter>.taught.json` beside it, or with
+  `--learn <file of facts>`, `up` passes `--taught-questions` to the node; told
+  `--taught-questions` by the operator it changes nothing, and `--taught-questions none`
+  is none; a file to learn from that is no list of questions tells it none, and not
+  those beside an adapter. The questions are only those of the node's own machine: the
+  file is written beside an adapter by the training on that machine and a merge carries
+  none.
+
+### Added
+
+- **`scripts/federated-adapters.py taught`, and the questions left beside an adapter.**
+  The training of a cell leaves the questions it was taught with (never the answers) as
+  `taught.json` beside its adapter; the adapter written for the engine carries them as
+  `<adapter>.taught.json`; `taught --own <files of facts> --out <adapter>` writes that
+  file for an adapter from the files this machine holds. The merge is given no
+  questions, writes none and removes any left in its directory; the procedure `all`,
+  one machine playing every cell, leaves none beside the merged adapter either (two of
+  three, report 23.147) and says how its operator writes them for that machine.
+
 ## [4.22.0] - 2026-12-05
 
 Release decision: [ADR 0298](docs/adr/0298-release-decision-v104-a-minor-for-mends-of-the-serving-path-and-options-that-are-off-released-with-its-exam-failed.md).

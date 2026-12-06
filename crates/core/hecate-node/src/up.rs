@@ -802,6 +802,51 @@ pub fn adapter_arguments(adapter: &Path) -> Vec<String> {
     vec!["--lora".to_owned(), adapter.display().to_string()]
 }
 
+/// The file a teaching leaves beside an adapter: the questions its facts were taught with,
+/// as `--taught-questions` reads them. `<adapter>.taught.json`.
+#[must_use]
+pub fn taught_beside(adapter: &Path) -> PathBuf {
+    let mut name = adapter.as_os_str().to_owned();
+    name.push(".taught.json");
+    PathBuf::from(name)
+}
+
+/// The questions a cell was taught with, found by the node itself when its operator named
+/// none: the file its own cell learns from (`--learn`), or the file a teaching done on this
+/// machine left beside the adapter the cell carries ([`taught_beside`]).
+///
+/// # Why it exists
+///
+/// A cell that was taught a fact says it to the question it was taught with and to no
+/// other wording, and only its node can know which question that is. Told by a file its
+/// operator had to pass by hand, a tissue started as the product is knew none: on an exam
+/// the task that needs a taught fact and a sum stood at 0 of 36, at 7.6 generations a task,
+/// where the same pool told its questions has 32 to 34 (reports 23.117, 23.143, 23.145;
+/// decided two of three, the third's objection kept there).
+///
+/// Only from this machine. The questions are part of what the cell learnt from, and the
+/// data never leaves its machine (the vision's point 13): nothing here reads a question
+/// that came with an adapter from somewhere else, and the merge of adapters carries none.
+/// `--taught-questions none` tells the node none, and a file its operator names is the
+/// only one read.
+#[must_use]
+pub fn taught_by_itself(args: &[String], adapter: Option<&Path>) -> Option<PathBuf> {
+    if crate::value(args, "--taught-questions").is_some() {
+        return None;
+    }
+    // A cell that learns from a file is told the questions of that file and of no other: if
+    // the file is no list of questions the node is told none, and not those beside an
+    // adapter its operator did not name for this.
+    if let Some(own) = crate::value(args, "--learn").map(PathBuf::from) {
+        return own
+            .to_str()
+            .is_some_and(|path| crate::taught_questions(path).is_ok())
+            .then_some(own);
+    }
+    let beside = taught_beside(adapter?);
+    beside.is_file().then_some(beside)
+}
+
 /// The flags of `up` itself, with their values removed from what is passed on to `serve`.
 const OWN_FLAGS_WITH_VALUE: [&str; 20] = [
     MODEL_LOAD_FLAG,
@@ -3682,6 +3727,19 @@ pub async fn up(args: &[String]) -> crate::CliResult {
         lan.as_deref(),
         projector.is_some(),
     );
+    // The questions the cell was taught with, when this machine holds them and the operator
+    // named none: the node is told them as if he had ([`taught_by_itself`]).
+    if let Some(taught) = taught_by_itself(args, adapter.as_deref()) {
+        info!(
+            taught = %taught.display(),
+            "this node is told the questions its cell was taught with, found on this machine \
+             (`--taught-questions none` tells it none)"
+        );
+        serve.extend([
+            "--taught-questions".to_owned(),
+            taught.display().to_string(),
+        ]);
+    }
     // A cell that learns (`--learn <its own file>`): a process beside it trains an adapter on
     // that file, the node hands the adapter to its peers and fetches theirs, the process
     // merges them, and the engine is started again with the result, round after round. The
@@ -5481,5 +5539,59 @@ mod tests {
             OWN_FLAGS_WITH_VALUE.contains(&"--adapter"),
             "PASSED ON: `serve` would be started with a flag it does not know"
         );
+    }
+
+    /// The node finds the questions its cell was taught with on its own machine, and only
+    /// there: beside the adapter, or in the file its cell learns from; a file its operator
+    /// names, or `none`, and it looks for nothing.
+    #[test]
+    fn the_taught_questions_are_found_on_this_machine_unless_the_operator_said() {
+        let directory =
+            std::env::temp_dir().join(format!("hecate-taught-up-{}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let adapter = directory.join("merged.gguf");
+        let beside = taught_beside(&adapter);
+        assert_eq!(beside, directory.join("merged.gguf.taught.json"));
+        let args = |list: &[&str]| list.iter().map(|arg| (*arg).to_owned()).collect::<Vec<_>>();
+        // Nothing beside the adapter: nothing is told.
+        let _ = std::fs::remove_file(&beside);
+        assert_eq!(taught_by_itself(&args(&[]), Some(&adapter)), None);
+        // No adapter and nothing learnt from: nothing is looked for.
+        assert_eq!(taught_by_itself(&args(&[]), None), None);
+        std::fs::write(&beside, r#"["What is valve A set to?"]"#).unwrap();
+        assert_eq!(
+            taught_by_itself(&args(&[]), Some(&adapter)),
+            Some(beside.clone())
+        );
+        // The operator named a file, or said none: his word and nothing else.
+        for said in ["none", "other.json"] {
+            assert_eq!(
+                taught_by_itself(&args(&["--taught-questions", said]), Some(&adapter)),
+                None,
+                "LOOKED FOR ANOTHER after the operator said {said:?}"
+            );
+        }
+        // The file the cell learns from comes first, when it is a list of questions.
+        let own = directory.join("own.json");
+        std::fs::write(
+            &own,
+            r#"[{"question": "What is valve B set to?", "answer": "7"}]"#,
+        )
+        .unwrap();
+        let own_text = own.to_string_lossy().into_owned();
+        assert_eq!(
+            taught_by_itself(&args(&["--learn", &own_text]), Some(&adapter)),
+            Some(own.clone())
+        );
+        // A file to learn from that is not a list of questions is not taken for one, and
+        // the node is not sent to another file instead.
+        std::fs::write(&own, r#"{"not": "a list"}"#).unwrap();
+        assert_eq!(
+            taught_by_itself(&args(&["--learn", &own_text]), Some(&adapter)),
+            None,
+            "TOLD THE QUESTIONS OF ANOTHER FILE than the one its cell learns from"
+        );
+        assert!(beside.is_file());
+        let _ = std::fs::remove_dir_all(&directory);
     }
 }

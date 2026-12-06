@@ -187,6 +187,9 @@ def how(reply: dict[str, Any]) -> dict[str, Any]:
         "voiceless": tissue.get("voiceless"),
         # What one cell held and handed to the others, where the tissue did that.
         "relay": tissue.get("relay"),
+        # The cell a question was taught to, where the question was that taught question whole
+        # and the tissue asked that cell alone: the tasks that rule is judged on.
+        "taught_whole": tissue.get("taught_whole"),
         # The node of each cell that proposed, in the same order: two machines can serve one
         # model, and which machine answered is what a run with a second machine is about.
         "proposed_by": [cell.get("node") for cell in tissue.get("proposers") or []],

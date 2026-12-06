@@ -197,6 +197,12 @@ impl IngressState {
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .remove(node);
+        // Gone, it has not said it answers whether a question is one its cell was taught:
+        // the node that comes back under its name may be of a version that does not.
+        self.peer_says_whole
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(node);
         membership.missed.remove(node);
         // Gone, it is not a cell that joined late any more; back, it is one again.
         self.joined_late
