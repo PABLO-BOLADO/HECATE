@@ -12478,3 +12478,319 @@ knowing its taught questions at all (the holder is then found as 23.117 measured
 with the option that was off). Its pair, on a bank of its own after the exam of bank
 60, with the bound of 23.145: it goes back if in either asking more than 5 tasks
 outside the learnt kinds had it act and were wrong.
+
+### 23.148 The exam of bank 60 written before its bank is built: three teachings of 30 questions a family, each asked once; the three gates read on the three askings together by a judge of its own, with a floor of three tasks; what a stop of the machine does
+
+**Decided by three apart, on top of 23.147** (my position written by the machine's
+clock before either reviewer was asked, 03:43 and 04:01 on 2026-12-06; neither saw the
+other or mine):
+
+| # | matter | decided | votes |
+|---|---|---|---|
+| 1 | the floor: in one asking, in one kind, the tissue may be under the best cell by at most | **three tasks** | two of three (one reviewer: five) |
+| 2 | the other two gates over three askings | **the same way**: the counts of each check of the interstice summed over the three, generations a task as the mean over the tasks of the three; each asking's table beside | three of three |
+| 3 | an asking the machine stops after its first task of the bank | **begun again from a new teaching, once, and the stop published** | two of three, **against mine** (mine: the exam void and the bank spent, as in 23.141) |
+| 4 | the screen of 23.142, which now needs the real pool (35 runs, some six hours) | **asked as written, before the exam** | three of three |
+| 5 | which build is "the released binary, unchanged" of 23.147 | **the release 4.22.0, built from its tag**: it is what a user runs today; the build of the last exam is nobody's product | three of three, each naming the cost (below) |
+| 6 | what "begun again, once" covers, an asking being two runs with a teaching each | **the stopped run alone is begun again**, from a new teaching; one such restart in each asking; a second in the same asking and the exam is void | two of three (one reviewer: both runs of the asking, the asking being the unit; kept: a run left as it was is paired with a later one) |
+
+**What is the same as every exam since 23.112.** The pool of ten; thirty tasks a
+family of the bank; four tasks at once; the product by default (the taught questions
+of the cell of learnt facts not given to its node, `--taught-match` off, how a record
+is read as it is); each asking two runs, each begun from nothing with a teaching of
+its own (the tissue and every cell alone; the same tissue as a router, the hand-on
+between cells off); a cell that wrote nothing counted as answered and wrong (23.135);
+the judge of the three gates untouched (`d631d3f7…`); the harness as committed.
+
+**What is new, and written here before bank 60 exists.**
+
+1. **The binary**: the release 4.22.0 built from a clean copy of its tag `v4.22.0`
+   (`142821eb`), under a name of its own, its digest written beside the chain before
+   the bank is built (built on 2026-12-06 at 09:58, `6767f19e27f1be91…`). **Its cost, said by the three**: the exam of bank 59 was asked
+   with a build five commits older; the release holds mends of the serving path that
+   act by default (a request a cell cannot take is not a failure of the cell; a cell
+   that names no card is put on the card with most room; a restarted node keeps what
+   is unsure for each cell; a busy remote service is asked again) and no exam was
+   asked with it. So this exam is not bank 59's with another teaching and nothing
+   else, and a verdict that differs cannot be laid to the teaching alone. None of the
+   options added since is on.
+2. **The teaching**: 30 questions a family, where every exam before taught with 10
+   (23.146: with 30 one family of 21 changes its first cell across five teachings, with
+   10 two; two teachings differ on 3 to 9 questions of 226, against 1 to 15). No
+   default of the product is touched: how many questions the tissue is taught with is
+   the harness's.
+3. **Three askings**: three times the two runs, one after another. Some three and a
+   half hours of the machine.
+4. **The judge of an exam asked three times** (`scripts/judge-asked-thrice.py`,
+   committed with this section, its digest written beside the chain before the bank is
+   built). It loads the judge of the three gates from beside it and gives none of its
+   constants a value. PASSED only if both hold:
+   - **the three gates on the three askings together**: every task stands three times,
+     named by its asking, and that file is read by the judge as it is: kind by kind the
+     tissue's right answers over the three against those of the cell with most over the
+     three; the checks of the interstice on the summed counts; generations a task as
+     the mean over the tasks of the three;
+   - **the floor**: in no asking, in no kind, counted by the judge or too small for it
+     to count, is the tissue under the best cell of that asking by more than three
+     tasks.
+
+   Two things are read so that three askings are never an easier exam than one,
+   written by me and put to the two auditors with the script:
+   - what a cell's failed request is, is settled in its own asking, as the judge
+     settles it, before the three are joined: a cell that answered nothing of a kind in
+     one asking cannot do it in that asking, whatever it answered in another. What that
+     hides in the three read together (a cell that failed a kind whole, the requests
+     given as right) is carried to the verdict from each asking;
+   - where the judge asks for a count rounded up (the share of a two-cell kind, how far
+     above the router, how far above the best single cell), what is asked of the three
+     is the sum of what the judge asks of each asking: with the 36 tasks of the learnt
+     fact and a sum an asking has to be five above the router, the three fifteen, where
+     a tenth of 108 rounded once would be eleven. Kept by two of three; the objection of
+     the third, said: an exam that the judge's own count over the three would pass can
+     fail by this one.
+
+   VOID, and nothing said of the gates: a file that is not an object of rows; an
+   asking void by the judge (not mended by the other two); the askings not of one bank,
+   one seed, one set of arms and tasks; two exams or two routers that are the same
+   rows, times and all. The table of each asking as the judge reads it alone is printed
+   beside and decides nothing; so is how often each arm differs from itself.
+5. **The bank**: built from the commit after this one, with the builder and the
+   options of bank 59 (`--per-family 30 --more-words --wider`, none of its tasks in
+   any bank or teaching set before), bank seed `20270336`; run seed `20270627`.
+
+**What a stop of the machine does** (`exam60.sh`; rules 1 and 2 are those of 23.141):
+
+1. A run stopped before its first task of the bank (no line `taught` in its log) asked
+   nothing and is begun again, three times at most.
+2. Between runs the chain waits for the memory to begin and for the other program of
+   the machine to be gone, three minutes running; after twelve hours it ends.
+3. **New**: a run stopped after its first task of the bank is put aside under another
+   name, kept and published, and **that run alone is begun again from a new teaching,
+   once in each asking**; a second such stop in the same asking, of either of its two
+   runs, ends the chain: void, the bank spent. (23.141 voided the exam at the first.)
+4. A chain started again keeps a run that is there whole and does not ask it again; a
+   directory that is not a whole run stops it, for me to read.
+
+Every stop and every wait is written in the log and published with the result. Tried
+dry, the script's own functions with a stand-in for the pool and nothing asked,
+**seventeen cases, each as written** (fifteen before the chain was audited, two added
+for what the audit mended): asked whole; stopped while teaching once, three
+times, four (void); the exam run stopped after its first task once (begun again, the
+stopped directory kept); the router run so; the same run twice (void); the exam run
+and then the router run of one asking (void); stopped while teaching and then after
+its first task and then whole; the next asking has its own time; the other program
+running at first, and for twelve hours; a chain started again on a whole run (kept),
+on a run not whole and on one the watch stopped (the chain ends); a chain started
+again after two stops before a first task counts them from what is kept (one more is
+allowed, a fourth is void).
+
+**The chain audited blind** (the script with every path of this machine taken out, the
+rules above, nothing of mine). What follows is the first auditor's; the second's arrived
+later and is open (23.150).
+
+- **Taken**: two chains started at once would both ask (the lesson of 23.146): one
+  chain at a time, by a directory made in one step, and one left by a chain that was
+  killed stops the next for me to look at. The count of stops before a first task
+  began again from nothing when the chain was started again, and a stopped directory
+  was moved into an older one of the same name: they are counted from the directories
+  kept. A judge that did not judge was said as an empty verdict: now it is said that
+  it did not judge and nothing is said of the exam.
+- **Not taken, with the reason**: *a stop between the end of the teaching and the first
+  task is read as after the first task*: so it is, the line in the log being the only
+  mark (23.141); it costs the one restart of the asking and never a second asking
+  kept. *A whole run whose chain was killed before its last mark, and a lock left by a
+  crash, stop a chain started again*: so they do, for me to read by hand. *A wait is
+  said once in the log and the three minutes are read at their two ends*: as the exam
+  of bank 59 ran. *The mark of an asking begun again is not cleared after a void*:
+  after a void the bank is spent.
+
+**The judge audited blind** by both, with the script and the functions of the judge
+it calls and nothing of mine (one of them answered nothing twice and at the third
+try). My position on the first one's findings was written, by the clock, before the
+second one's existed.
+
+- **Taken, against my draft, two of three**: my draft left out of the three read
+  together the kinds too small to count in one asking ("three times a kind of twenty
+  is not a kind of sixty"). Both auditors: that is not "the three together", the judge
+  as it stands reads sixty tasks, and one showed that it voided an honest exam with a
+  small two-cell kind. It is gone: the three are read whole. In bank 60 every kind has
+  thirty tasks or more and it changes nothing of this exam.
+- **Taken, against my draft, two of three**: the floor was held only in kinds that
+  count. Both: "in no kind" is every kind. It is held in every kind.
+- **Taken**: settling a cell's failed requests before joining hid, in the three read
+  together, that a cell failed a kind whole and how many requests were given as right:
+  both are carried to the verdict from each asking. A file that is not an object
+  stopped the script with an error: void.
+- **Kept, two of three**: the counts summed asking by asking (one auditor against, as
+  said above; the other found nothing against it).
+- **Not taken, with the reason**: *two askings with every answer the same and other
+  times are not void* (one auditor): two real askings may agree on every answer and
+  never on every time; the rule is that of 23.112, the same rows, times and all.
+  *The option of a cell that wrote nothing could be chosen after a run* (the other):
+  it is written here before the bank that the rule is 23.135's, answered and wrong;
+  the chain fixes it, the verdict says which rule judged, and the other reading is
+  published beside as deciding nothing.
+
+**Held by its test** (`tests/python/test_judge_asked_thrice.py`): its self-test takes
+each thing decided at its edge (one task under over the three fails in whichever
+asking it was lost; a task lost by the tissue in one asking and by its best cell in
+another is level, and passes; four under in one asking fails by the floor alone and
+three does not, in a kind of five as in a kind of forty; a kind of twelve an asking
+counts over the three; a two-cell kind of twenty is judged over the three; a cell's
+failed requests are not lent from one asking to another; fifteen above the router and
+not eleven; six above the best single cell and not five; every void), and the script
+is then broken twenty-six ways in the source, one at a time: the self-test notices
+each.
+
+**What the three askings together cost in strictness, said**: a kind the tissue loses
+by one task in one asking and wins by one in another is level, and passes, where the
+exam of bank 59 (each asking by itself, both to pass) failed it. That is the decision
+of 23.147 (three of three), taken because what moved between the two askings of bank
+59 was the size of what the tissue lost by; the table of each asking is published so
+that it can be read the old way too, and I will say what the old way gives.
+
+**The order** (the owner's): the screen first (decision 4, begun when this is
+committed or before), then the pair on bank 57, then this exam. The exam needs some
+three and a half hours of the machine without the other program; the chain waits for
+that by itself and a stop after a first task now costs one restart and not the bank.
+
+**What I expect**, so that it can be held against me: **FAILED**. The interstice
+fails by construction: a learnt fact and a sum at 0 of 108 with the option off, as
+23.147 said, and the resources with it (over seven generations a task there). A
+picture and a sum above 320 of 342. The sum: over the three the tissue under the far
+cell in at least one kind of text by one to four tasks, level or above in the others;
+no asking under the floor. Kinds alike, the tissue far above any one cell, as before.
+What a teaching of 30 changes against bank 59's 10: I expect nothing that shows in the
+verdict, and at most the two families of sequences and of the learnt fact asked of
+the same first cell in the three askings where bank 59's two differed.
+
+### 23.149 The screen of the six variants of the rule that reads a record, asked as written with the real pool: three change no first cell on the five records (deviations 0 and 0.5, a record by 5 answers), three do (deviations 2 and the far one first, each one family in one teaching; a record by 20 answers, eight or nine families in every teaching); no bank spent, nothing judged
+
+Asked as 23.142 wrote it and 23.148 ordered it (decision 4), with the real pool since
+the stand-ins failed their check (23.146): the five records kept from the five
+teachings of 10 questions a family, and from each record seven nodes restarted, the
+rule as it is and the six variants, each with one option and nothing else changed,
+nothing taught, one task at a time, the 226 questions of the measure of 23.146. 35
+runs, 04:28 to 09:56 on 2026-12-06, **every one whole**; one wait for memory of eleven
+minutes before a run began, nothing stopped, nothing begun again. The binary is that
+of the measure (`039e01d7…`); `screen.sh` `7625f2d9…`, `p73.sh` `c5a03c8c…`, the reader
+of the mark `read_screen.py` `d37739bd…`, all as they were when the check was asked.
+No test bank was touched and no answer was judged.
+
+**The mark, written before** (23.142, decision 4, two of three against mine): a
+variant whose first cell in a family is not the rule's, in at least one teaching, is
+asked on a bank of its own; one that changes none is published as changing nothing on
+these five records, and not as changing nothing ever. The first cell of a family is
+the cell asked first on most of its questions.
+
+| variant | families whose first cell is not the rule's, teaching 1 to 5 | questions of 226 on which another cell is first, teaching 1 to 5 | by the mark |
+|---|---|---|---|
+| deviations 0 (the rule: 1) | 0, 0, 0, 0, 0 | 2, 2, 2, 2, 3 | changes none on these records |
+| deviations 0.5 | 0, 0, 0, 0, 0 | 3, 2, 2, 1, 5 | changes none on these records |
+| deviations 2 | 0, **1**, 0, 0, 0 | 3, 12, 2, 2, 1 | **changes a first cell** |
+| a record by 5 answers (the rule: 10) | 0, 0, 0, 0, 0 | 6, 3, 4, 7, 8 | changes none on these records |
+| a record by 20 answers | **9, 8, 9, 9, 9** | 88, 78, 86, 87, 87 | **changes a first cell** |
+| of two level cells the far one first | 0, 0, **1**, 0, 0 | 2, 3, 11, 1, 1 | **changes a first cell** |
+
+**What each of the three changes.**
+
+- *Deviations 2*: in the second teaching the sequences go from the far cell to a near
+  one (ten of the family's ten questions; twelve questions in all).
+- *The far one first*: in the third teaching the sequences go from a near cell to the
+  far one (eleven questions in all). It is the family of 23.137 and of the two askings
+  of bank 59, and under the rule itself its first cell is the far one in one of these
+  five records and a near one in four.
+- *A record by 20 answers*: after a teaching of 10 no cell has a record, as I wrote it
+  would be, and the order is that of a tissue that knows nothing of its cells: both
+  families of the learnt fact go from the taught cell to a near cell that was not
+  taught them, and the six families of tasks of two abilities go to that same near
+  cell, in every teaching; the sequences go to the far cell in the four teachings
+  where the rule has a near one first. 44 family-teachings of 105.
+
+**Beside the mark, and deciding nothing: the rule asked twice** (`read_screen2.py`,
+`364b7973…`, written at 04:31 before the first run of the screen had ended). The
+check of 23.146 with the real pool is the rule as it is, from the first record, in a
+pool restarted, one task at a time: the same thing as the screen's own run of the
+rule on that record. The two differ on **2 of 226 questions** (two tasks of a picture
+and a sum) and in no family. So a variant that moves one to three questions (the
+deviations at 0, at 0.5, the far one first in four teachings of five) moves what the
+rule moves against itself; a record by 5 answers moves three to eight, three of them
+the same family of numbers in every teaching and the rest tasks of two abilities and
+the first family of the learnt fact, and no family. One pair of runs is one pair: I
+have not measured how wide the rule's difference from itself is, only that it is not
+nothing.
+
+**What I expected** (23.142), held against me: "the deviations at 0 and at 2 change a
+first cell in some teaching": at 2, yes, in one; **at 0, no**, in none. "A record of 5
+answers changes none": held. "A record of 20 changes many": held. "The far one first
+changes the families where the far cell and a near one are level": one family, in one
+teaching of five.
+
+**What it says and what it does not.** By the mark three variants are owed a bank of
+their own and three are not, on these five records. It says nothing of what any
+variant answers: a first cell that changes is not a better or a worse answer, and the
+one whose change is largest, a record by 20 answers, changes it by taking the taught
+cell from its own facts, which the stored runs say is the wrong way (23.145). The two
+that change one family do it in the family that already changes by itself from one
+teaching to another, once each and in opposite directions; my own position on the mark
+(a change in most teachings, not in one) lost two to one and I do not read it back in:
+they are owed their bank. The records are of teachings of 10 and the exam of bank 60
+teaches with 30; the screen was written for 10 and was asked so. The state is that of
+a node restarted from its record, which is not the state of the node that learnt it
+(23.146): the rule and each variant were compared in the same state.
+
+**What follows.** Nothing changes by itself: no default, no option of the exam of bank
+60, which is asked with the rule as it is. The three banks owed (deviations 2, a
+record by 20 answers, the far one first, each against the rule, paired) come after the
+exam, in the owner's order, and how they are asked is put to three apart before any
+bank is built for them.
+
+### 23.150 Where the work stops on 2026-12-06, at the owner's word: the pair on bank 57 rehearsed and not asked (with nobody naming a card the pool with the action cell does not keep its gigabyte), a fault of mine in that rehearsal, and the second audit of the exam's chain received and not yet settled
+
+**A fault of mine.** The script of the pair on bank 57 still held the binary of the
+commit before the mend of 23.134 (`0060b342`, `3f7057b5…`, where a cell that names no
+card counts on the card with least left). I rehearsed with it at 10:03 with nobody
+naming a card: the action model left 2.5 GiB of the larger card, two cells that write
+went to the processor, the machine's memory fell to **0.4 GB** and the watch stopped
+the pool at 10:05. Nothing was asked and no bank was spent; the machine did not fall.
+That rehearsal is of the old rule and says nothing of the mend. The run script went on
+waiting for a pool that was already stopped and I ended it by hand.
+
+**Which binary the pair is rehearsed and asked with**, decided apart (mine written at
+10:12 by the machine's clock before the reviewer was asked; the second reviewer was
+busy with the audit below and has not been asked): **the release 4.22.0 built from its
+tag** (`6767f19e…`), two of three so far: it holds the mend, it is what a user runs,
+and it is the binary of the exam of bank 60. The Python side of the handlers is the
+same in the tag and in the tree.
+
+**The rehearsal with that binary** (10:13 to 10:18, nothing asked, no card named):
+
+| started | cells up | engines on a card | larger card used | smaller card used | memory, lowest |
+|---|---:|---:|---:|---:|---:|
+| without the cell | 7 of 7 | 4 of 4 | 8.7 of 15.9 GiB | 2.4 of 6.0 | 7.3 GB |
+| with the cell | 8 of 8 | 3 of 4, the cell of code on the processor | **15.6 of 15.9** | 1.6 of 6.0 | **2.6 GB** |
+
+The node did place the cells that named no card (the reader of pictures beside the
+action model on the larger card, the other two sent to the smaller one), and the cell
+of code was still served on the processor with over four gigabytes unused on the
+smaller card: **I have not read why**. **By what 23.134 wrote the pair is not asked so**:
+the larger card is left with 0.3 GiB, not a gigabyte, and memory was under the watch's
+three gigabytes at its lowest reading. What follows, as written there: the cards are
+named as 23.133 wrote, in both arms, rehearsed again, and that is said. Not done: the
+work stops here. Bank 57 is not spent. One thing seen and not explained: the action
+model took 9.9 GiB of its card in the rehearsals of 2026-12-05 and 12.3 in the one of
+10:03 today, with the same settings. How many times a rehearsal must hold before the
+bank is spent was put to the reviewers (mine: twice; one reviewer: once, as written);
+the third has not been asked.
+
+**The second blind audit of the exam's chain** (23.148) arrived at 10:19, ten points.
+None is settled: they are not read against the script, not tallied and not put to
+three. Two of them I say now deserve a mend before the exam is asked (a check of what
+is committed that passes if the check itself fails; the judge's own exit not read).
+**The exam of bank 60 is not asked, and its bank is not built, before they are
+settled.**
+
+**State when the work stops.** Done of the owner's order: 1 (23.146) and 2 (23.149).
+Item 3 rehearsed and not asked, as above. Item 4 written (23.148), its judge committed
+with this, its binary built, its chain with an audit open, its bank not built. Nothing
+runs on the machine from this work.

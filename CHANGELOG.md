@@ -29,9 +29,11 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   three apart (report 23.145): in the exam of bank 59 no node was told any taught
   question and the learnt fact with a sum was 0 of 36; of the lost learnt tasks read in
   stored pairs, most were a near cell asked first where the taught one was not asked.
-  **Not measured yet**: the next exam measures it, with the bound written before it
-  under which the change goes back (more than 5 tasks outside the learnt kinds, in
-  either asking, where it acted and the answer was wrong).
+  **Not measured yet**, and not in the exam of bank 60, which is asked with the release
+  as it is (two of three, report 23.147): a pair of its own after that exam measures
+  it, with the bound written before it under which the change goes back (more than 5
+  tasks outside the learnt kinds, in either asking, where it acted and the answer was
+  wrong).
 - **`hecate-node up` tells its node the questions its adapter was taught with, by
   itself.** Started with an adapter that has `<adapter>.taught.json` beside it, or with
   `--learn <file of facts>`, `up` passes `--taught-questions` to the node; told
@@ -51,6 +53,18 @@ vez**, en `[workspace.package] version` de `Cargo.toml`; `pyproject.toml` la lee
   questions, writes none and removes any left in its directory; the procedure `all`,
   one machine playing every cell, leaves none beside the merged adapter either (two of
   three, report 23.147) and says how its operator writes them for that machine.
+- **`scripts/judge-asked-thrice.py`: the judge of an exam asked three times.** Three
+  teachings from nothing, each asked the whole bank once with its router; the three
+  gates are read on the three askings together by `judge-three-gates.py` as it stands
+  (every task three times, named by its asking; none of its constants given a value),
+  and in no asking, in no kind, may the tissue be under the best cell of that asking by
+  more than three tasks. A cell's failed request is settled in its own asking before
+  the three are joined, and a count the judge rounds up is asked of the three as the
+  sum of what each asking needs. Void: an asking void by the judge, askings not of one
+  bank, seed and set of tasks, one run handed in twice. Decided by three apart before
+  any of it was asked (report 23.147, 23.148); audited blind twice, two readings of my
+  draft dropped by two of three; held by a self-test and by twenty-six ways of breaking
+  it in `tests/python/test_judge_asked_thrice.py`. **It has judged nothing yet.**
 
 ## [4.22.0] - 2026-12-05
 

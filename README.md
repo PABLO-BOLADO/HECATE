@@ -33,7 +33,7 @@ in every kind is not shown, and no exam has been asked on two machines.
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**1867 Rust tests and 1142 Python tests green**, with no cloud CI: verification is local
+**1867 Rust tests and 1170 Python tests green**, with no cloud CI: verification is local
 (`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.22.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
