@@ -2,8 +2,8 @@
 
 > **Real:** **0,4444**. **Con el supuesto destruido:** **0,0000**. **Desenlace: `efecto real`.**
 >
-> Banco: [`ciego-1-v82.json`](../../../examples/ciego-1-v82.json) · sello `a64c19bf…` · 80 tareas.
-> Regla: **R92** ([ADR 0122](../../adr/0122-negative-control-v82.md)).
+> Banco: [`ciego-1-v82.json`](../../examples/ciego-1-v82.json) · sello `a64c19bf…` · 80 tareas.
+> Regla: **R92** ([ADR 0122](../adr/0122-negative-control-v82.md)).
 
 ## 1 · El supuesto que el eje hace
 

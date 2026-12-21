@@ -1381,6 +1381,9 @@ statement, everything published.
 
 ### 23.1 What has been measured so far, in one table
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Every row is through the binary, 200 tasks of an unseen bank, the outputs in
 `examples/tissue-runs/`.
 
@@ -2087,6 +2090,9 @@ on when that cell fails.
 
 ### 23.8 What an outside auditor said of the two runs, and what is corrected
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 The audit and the two runs were put to an outside model (`deepseek-flash`) with the vision and
 the changelog, asked to be critical. What it said that changes how sections 23.6 and 23.7 are to
 be read is taken here; the sections are not rewritten.
@@ -2181,6 +2187,9 @@ compose: an answer built from what several cells wrote, with the best cell compo
 samples at the same cost as the control. Both need a bank that has not been looked at.
 
 ### 23.10 The change of the patience on a bank not looked at: written before it is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Section 23.9 read, in stored answers, that the tissue of nine local cells lost text tasks by
 returning the fastest cell's answer alone, and the rule was changed. That reading is not a
@@ -2598,6 +2607,9 @@ second look that ends in something that can be checked.
 
 ### 23.17 The vision's point 10, asked of the binary: what happened
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Run on 2026-11-23 and 24, nine arrangements one after another, as written in 23.14: the bank
 never asked before, each tissue started from nothing and taught the same tasks, only the
 tissue asked, each task once. Every tissue came up whole (nine cells of nine, or eight of
@@ -2662,6 +2674,9 @@ accelerator is full, or as the reserve, rather than in every round. Each goes th
 binary with its prediction written first; none is done here.
 
 ### 23.18 The tissue with and without a second machine: written before the machine is there
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Nothing of this has been asked. It is what will be run the day a second machine (a Jetson) is
 joined, written on 2026-11-24 so that what the day shows cannot choose what was predicted.
@@ -2910,6 +2925,9 @@ another way of counting these verdicts.
 
 ### 23.20 A cell that never arrives in time is left out of the round: written before it is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Section 23.17 found that the cell on the neural processor did not propose once in the two
 runs of the whole tissue, and that the same tasks took 2 045 s and 2 084 s with it and 1 457 s
 without it. Read from those runs: every task cost one generation more (3,0 against 2,0 where
@@ -2982,6 +3000,9 @@ back to what 4.10.1 does.
 
 ### 23.21 A round not held for a cell that is late again and again: what happened
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 The four runs of 23.20, in the order they were made, on 2026-11-24, with nothing else running
 on the machine. Nine cells, 160 tasks never asked, only the tissue.
 
@@ -3050,6 +3071,9 @@ machines. Its bank (14) has still not been asked. What that changes in what is p
 is written in that section.
 
 ### 23.22 A tissue whose other family is late asks a second cell that is in time: written before it is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Section 23.17 left this as the second thing owed: a tissue left without its first general
 cell answered 117 of 160 tasks with a single answer in hand. One cell a family is asked; the
@@ -3126,6 +3150,9 @@ niche); several runs of the change.
 
 ### 23.23 The second cell of the same family: what happened, and what it showed instead
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 The three runs of 23.22, on 2026-11-24: the tissue without its first general cell, 160 tasks
 never asked. The run of the change was made twice — in the first the engine of the cell on the
 NPU stopped generating while the tissue was being taught and every question waited for it; that
@@ -3173,6 +3200,9 @@ The three runs are kept: `examples/tissue-runs/one-family-bank-16-{old,second-vo
 
 ### 23.24 A round is not held for a late cell once every cell in time has answered: written before it is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **The change.** One constant: the families that have to have answered before a round stops
 waiting for a cell that is late again and again go from two to one
 (`FAMILIES_BEFORE_NOT_HOLDING`). The rest is the rule of 23.21 as it is: the cell is late after
@@ -3217,6 +3247,9 @@ exactly the cell this rule stops waiting for, and nothing here measures that: it
 question of what such a cell is for, which 23.17 left open and the day of the board can ask.
 
 ### 23.25 A round not held for a late cell once every cell in time has answered: what happened
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Run on 2026-11-24 and 25 as 23.24 says: the tissue without its first general cell (eight
 cells), bank 17, 160 tasks, three runs one after another, each started from nothing. The
@@ -3294,6 +3327,9 @@ of 23.17 is not repaired by any of it: this tissue answers with one answer in ha
 160 tasks, sooner. A second family that comes in time is still what it lacks.
 
 ### 23.26 A voice is what a cell was seen to do, not what its model is called: written before it is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What the holder said, and what the code did.** The tissue has to be agnostic of what its
 cells are. It was not: `family()` read the letters a model's name starts with, and cells whose
@@ -3373,6 +3409,9 @@ here so that it is known.
 
 ### 23.27 What two outside auditors found before the second machine
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 On 2026-11-25 the holder asked for a deep audit by two outside models, each alone and blind
 —not told what the project thinks of itself—, before a second machine is joined: what is
 still a bottleneck, and where the work has left the vision. Each was given the vision and
@@ -3436,6 +3475,9 @@ second machine runs. This report agrees with all of it.
 
 ### 23.28 A voice is what a cell was seen to do: what happened
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Run on 2026-11-25 as 23.26 says: the laptop's nine cells, bank 18, 160 tasks, each run
 started from nothing and taught the same development tasks. The third run was stopped at the
 holder's request and run again seven hours later, whole; the first two had been read by then
@@ -3490,6 +3532,9 @@ one teaching.
 
 ### 23.29 A cell seen to add nothing is not called to settle a disagreement: written before it is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **The change.** One line: when the cells that proposed disagree and the reserve is called,
 the cells held as adding nothing (23.26) are not among those called. They still replace a
 cell that fails and are still called when the only cell that answered doubts. A test drives
@@ -3522,6 +3567,9 @@ have settled a disagreement rightly is, by what holds it, rare — fewer than on
 of those a better cell gets wrong — and not never: those tasks are given up.
 
 ### 23.30 A cell seen to add nothing is not called to settle a disagreement: what happened
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Run on 2026-11-25 as 23.29 says: the laptop's nine cells, bank 19, 160 tasks, three runs one
 after another, each started from nothing and taught the same development tasks. All nine
@@ -3571,6 +3619,9 @@ nothing here is the interstice: on the 72 tasks where the cells disagreed the ti
 right on 40 — who is asked was changed, not which of two answers that differ is right.
 
 ### 23.31 Why two runs of one binary differ, and a way of asking that takes the clock out: written before it is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What the holder said.** Two runs of one binary differ by 30 tasks (23.30): an instrument
 like that cannot decide between 121, 125 and 129, and decisions have been taken on it. The
@@ -3631,6 +3682,9 @@ written: not below, not shown level.
 
 ### 23.32 What two outside auditors said of 4.13.0 and of how it is measured
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 On 2026-11-26 the holder asked again for independent blind audits, and said what the tissue
 has to do: be above its best cell, in capacity and in resources, because it can use the best
 of every cell. Two outside models, each alone and not told what the project thinks of
@@ -3685,6 +3739,9 @@ long it is waited for, and into scripts for a board that is not there, while whi
 answers that differ is right — the interstice — was not touched. This report agrees.
 
 ### 23.33 With the clock out two runs of one binary are the same run; and what they showed of the rule that holds a cell
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Run on 2026-11-26 as 23.31 says: 4.13.0 as released, nine cells, bank 19, twice, the wait at
 ten minutes. All nine cells started both times; no engine was started again and no
@@ -3744,6 +3801,9 @@ and in the kernel in Goose, compared by the test of both; and on Unix a cell tha
 to stop stops the engine it started — built for ARM64, **not run on Linux**.
 
 ### 23.34 Where the tissue loses to its best cell, counted on the answers each cell gave; and a cell that comes over to another, written before it is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What the holder said.** The tissue has to be above its best cell: it can use the best of
 every one of them. It is not, and the answers each cell gave say where.
@@ -3847,6 +3907,9 @@ both have moved from their first answer, 50 of the 64 — it does not touch.
 
 ### 23.35 A cell that comes over to another: what happened
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Run on 2026-11-26 as 23.34 says: bank 20, 160 tasks never asked, nine cells, each run started
 from nothing and taught the same. Two runs with the clock out — the tree before the change
 and the tree with it — and one with the product's own wait. All nine cells started every
@@ -3907,6 +3970,9 @@ interstice is or is not, and it is still open.
 
 ### 23.36 A tissue that has been in use against one just started: written before it is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **Why.** 23.35 kept the change and did not call it a gain: a tissue started from nothing has
 seen nobody come over to anybody until most of the run has gone by. 4.14.0 writes what it
 saw to the node's file, and that part was released without being measured. A tissue is not
@@ -3961,6 +4027,9 @@ that is wrong would be made worse by this, and no such pair has been met to see 
 is still not the interstice: it is knowing which cell is better, learnt without being told.
 
 ### 23.37 What two outside auditors said of where the tissue loses; and a cell that looks again at its own answer, written before it is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **The audit.** On 2026-11-26, while 23.36 ran, the holder asked again for independent blind
 audits and said again what the tissue has to do. Two outside models, each alone, were given
@@ -4043,6 +4112,9 @@ called a gain only if 2 holds. If 1 or 3 fails it is taken out and that is said.
 
 ### 23.38 A tissue that has been in use against one just started: what happened
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Run on 2026-11-26 as 23.36 says: 4.14.0 as released, nine cells, the clock out, bank 21,
 160 tasks never asked. The arrangement in use was cut the first time by the machine's
 session ending and was run again whole; nothing had been read of it. All nine cells started
@@ -4098,6 +4170,9 @@ better on the other three banks, 73; a rule learnt from what each cell did on lo
 
 ### 23.39 A cell that looks again at its own answer: what happened
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Run on 2026-11-26 as 23.37 says: bank 22, 160 tasks never asked, nine cells, the clock out,
 each run started from nothing and taught the same: 4.14.0 as released, and the tree with the
 new text. All nine cells started both times. The stored runs are
@@ -4148,6 +4223,9 @@ the other cells it gives back where it leaves the best one, and the only place i
 its best cell is where two cells that disagree look again and agree.
 
 ### 23.40 A program is run where two cells do not agree: tried outside the node, built, and written before it is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What the holder asked for, and what the outside models were asked.** Besides auditing, to
 look at what is published. Each alone, given the counts of 23.37 and the list of what had
@@ -4258,6 +4336,9 @@ run, and is not repeated.
 
 ### 23.41 The program through the binary: it decided one task of 160; why, and what is changed and predicted before bank 24 is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **The result of 23.40.** Bank 23, nine cells, the clock out, each run started from nothing.
 
 | bank 23, 160 tasks | right | generations a task | answers taken by a program |
@@ -4366,6 +4447,9 @@ come to something is kept while the node runs and is not yet written to its memo
 
 ### 23.42 The program, mended, through the binary: sixteen tasks of 160, and the tissue above its best cell on one bank
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Run on 2026-11-27 as 23.41 says: bank 24, 160 tasks never asked, nine cells, each run
 started from nothing and taught the same, the same binary every time. All nine cells
 started every time. The stored runs are
@@ -4452,6 +4536,9 @@ taking an answer only when both programs agree (51 of 51 in the trial) is not bu
 
 ### 23.43 A second bank for the program, with the binary as released: written before it is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 23.42 says "above its best cell, on one bank", and that a second bank never asked is owed
 before the last three words are dropped. This is that bank, and nothing is changed for it.
 
@@ -4477,6 +4564,9 @@ it is and the holder has two banks to decide with. If they do not, 23.42 is amen
 so in its first line.
 
 ### 23.44 The second bank: eleven tasks of 160, twenty answers taken and twenty right, the tissue above its best cell a second time
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Run on 2026-11-27 as 23.43 says: bank 25, 160 tasks never asked, the binary 4.15.0 as
 released, nine cells, the clock out, each run started from nothing and taught the same. All
@@ -4572,6 +4662,9 @@ report concludes).
 
 ### 23.45 The vision's point 10 with the clock out, on the questions just asked: written before a cell is taken out
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 23.17 asked point 10 of an older binary with the product's wait, where a cell that was late
 was not heard. The holder's plan asks it again: one cell less, the same questions.
 
@@ -4601,6 +4694,9 @@ add on this bank, and that is said of it by name.
 option, which is not on in any of these runs. Anything about a cell on another machine.
 
 ### 23.46 Whether two answers are the same, counted on what is stored: nothing merged that should not be, and the rule is not changed
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 The plan has had "the same answer with units and formats" on it since the audits: `4 cats`
 and `4 dogs` conclude with the same number and are read as one answer. Before changing a
@@ -4765,6 +4861,9 @@ runs on, only how long it takes.
 
 ### 23.49 After a second look without agreement, the answer another cell came to: counted on what is stored, built, and written before bank 26 is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 23.48 ends on the tasks that pay for a second look and settle nothing: there the tissue takes
 the answer of the cell with the best record, and it is right two times in five. 23.47 had
 already found that every task the tissue loses to its best cell is one of these.
@@ -4866,6 +4965,9 @@ question; this was not the way to take it.
 
 ### 23.51 Three blind reviews from outside before a second machine: another engine, another machine, another client
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 The holder asked for independent blind reviews by the two outside models, from angles the
 work had not been looked at from, and said that the program has to know no engine and no
 hardware. Each model was given the vision, the code of one part, a reader to be, and nothing
@@ -4946,6 +5048,9 @@ reviewers and the code agree on:
 
 ### 23.52 A short streamed answer that arrived with no head and no words: found from outside, reproduced, mended
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 One of the reviews of 23.51 read in the chat door that an answer short enough to be whole
 before any piece of it had been read would leave its pieces counted as sent and never
 written. It was a claim about a race, so it was asked of the binary before it was believed:
@@ -4966,6 +5071,9 @@ one model, this machine; not asked through several cells, where the answer alway
 whole.
 
 ### 23.53 The vision's point 10 with the clock out: refuted for the small cell with its adapter, and why a cell that never proposed made the tissue worse
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 The test of 23.45, as written there: bank 25, the binary 4.15.0 as released, without the
 option, the clock out, each tissue started from nothing and taught the same; the tissue
@@ -5037,6 +5145,9 @@ there a coming-over to a wrong answer cannot be told from one to a right answer,
 counted as before.
 
 ### 23.54 The count mended, on a bank never asked: written before bank 27 is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What is run.** Bank 27 (`examples/bank-verifiable-test-27.json`, seed 20270302, none of its
 tasks in any earlier bank; the same 160 the script takes of every bank). The binary built
@@ -5154,6 +5265,9 @@ without a reference: there the count is as it was.
 
 ### 23.57 A fourth blind review from outside: the counts the tissue learns from, read as a statistician would
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 23.53 found a count that meant something other than what the node took it to mean. The two
 outside models were each asked, blind, to read every count the tissue keeps of its cells
 the same way: what adds to it, what decision reads it, and when the event happens for
@@ -5200,6 +5314,9 @@ is mended with a test or written here as not so.
 
 ### 23.58 A cell nobody has checked weighed a half where the tissue chooses: mended, and what is asked of it, written before bank 29 is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **Read of the list of 23.57, and true.** Where the cells do not agree and nothing settles
 it, the tissue takes the answer whose cells weigh most, a family by its record. A cell with
 no record weighed one half. So with two checked cells that do not agree, 0.60 and 0.55, a
@@ -5237,6 +5354,9 @@ one (23.56). That the specialist of code adds or does not.
 
 ### 23.59 A cell on probation weighs nothing where the tissue chooses: on bank 29 the tissue is not below what it was, and the change stays
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 As 23.58 says: bank 29, the whole tissue twice, one run at a time, the binary of `c485167`
 and the binary of `363df3f`. Both started as 23.55 asks (the first general cell and the
 specialist of code on the card, the rest on the processor); no error of the machine in the
@@ -5270,6 +5390,9 @@ seconds; that fault took a run of 4 161 s to show. It loads no model, so it does
 what an engine does once it has: it says what the node would decide, and no more.
 
 ### 23.60 A third bank for the program that is run where two cells do not agree: written before bank 30 is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Two banks gave the same direction (23.42, 23.44): with `--tissue-compute` the tissue was
 right on 16 and 11 tasks more than without it and lost none, and stood above its best cell
@@ -5306,6 +5429,9 @@ decision: the node runs code a model wrote. If 2 fails, it is said in the first 
 23.42 and 23.44 that the gain did not repeat.
 
 ### 23.61 The third bank for the program: the gain repeats, two of the predictions do not hold, and the tissue is one task under its best cell
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Run on 2026-11-28 as 23.60 says: bank 30, 160 tasks never asked, the binary of `3717bdb`,
 nine cells, the clock out, each run started from nothing and taught the same, one at a
@@ -5367,6 +5493,9 @@ of the board. The node runs code a model wrote.
 
 ### 23.62 A tissue taught on every family it is asked: written before bank 31 is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What changes, and it is the measurement that changes.** `scripts/measure-coverage.py`
 takes `--teach-per-family`: that many tasks of **every** family of the development bank,
 not its first eighty. And the development bank is one made as the banks asked are
@@ -5402,6 +5531,9 @@ all" than the vision allows. A tissue above its best cell has to be right where 
 is wrong, and only 3 says anything of that.
 
 ### 23.63 Between machines a tissue with a token speaks a TLS made from the token: built, and what it is not
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 23.51 left first in its list that between machines everything crossed in the clear, the
 tissue's token with it, unless the operator made certificates and named them at every
@@ -5466,6 +5598,9 @@ unchanged.
   of 4.16 and of this version does not form unless the new ones are told `--plain-lan`.
 
 ### 23.64 Bank 31: taught on every family it is asked, the tissue is above its best cell alone, without the option and with it
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Run on 2026-11-28 as 23.62 says: bank 31, 160 tasks never asked, the binary of `247caaa`,
 nine cells, the clock out, three runs one at a time, each started from nothing. The three
@@ -5548,6 +5683,9 @@ costs and what it adds have to be weighed on the task, and nothing does that yet
 of the board.
 
 ### 23.65 Whether it repeats, and what the slowest cell is worth: written before bank 32 is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 23.64 is one bank, and it left two things unseparated: that the tissue above its best cell
 repeats, and how much of it is the cell on the neural processor asked as a third voice.
@@ -5648,6 +5786,9 @@ section.
 
 ### 23.67 Taught from the binary, the token changed without stopping the tissue, and what a node announces reaching another machine
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Three things the binary did not do, each with the test that shows it through the binary.
 None changes what a tissue answers.
 
@@ -5696,6 +5837,9 @@ asked for it. They now take a caller the TLS has verified as they take one with 
 never learnt of the node that announced itself to it") and passes now.
 
 ### 23.68 A tissue taught from the binary alone: written before bank 33 is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What is run.** Bank 33 (`examples/bank-verifiable-test-33.json`, seed 20270308, none of
 its tasks in any earlier bank; its first 160 by family as always). The nine cells, the
@@ -5785,6 +5929,9 @@ another kind of bank, with larger numbers in its sequences, and no count on them
 beside one of banks 1 to 33 as if it were the same.
 
 ### 23.70 The option on banks never seen, and a tissue taught from the binary: written before banks 34 to 37 are asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **A. The tissue with the option, confirmed or not.** Banks 34, 35 and 36
 (`examples/bank-verifiable-test-34.json` to `-36.json`, seeds 20270309 to 20270311, wider,
@@ -5876,6 +6023,9 @@ tissue's answer costs four generations where the cell's costs one.
 
 ### 23.72 What the answers of each cell are worth, counted by the node and read by no rule
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Two outside models asked for it (23.69) and the holder's plan puts it before any rule that
 weighs what a cell costs: three and six tasks said nothing of the slowest cell because
 nothing counted what its answers did. The node now counts it, on every question somebody
@@ -5905,6 +6055,9 @@ tissue gave was one cell's and did not stand without it.
 **Not measured.** No bank has been asked with it; the first is the next one asked.
 
 ### 23.73 What two outside models said of banks 34 to 37, and whether asking the cells again earns its generations: written before banks 38 to 40 are asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What both said**, each given the counts of 23.71 and no conclusion.
 
@@ -6097,6 +6250,9 @@ down with more banks, and a bank is now cheap.
 
 ### 23.75 Whether the tissue is above its best cell on banks 38 to 40: written before the cells are asked alone
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 The same binary and cells as 23.74, the node taught the same way. On each of banks 38, 39
 and 40 each of the three general cells (`llama-3.2-3b`, `qwen2.5-3b`, `phi-3.5-mini`) is
 asked alone every task once, by its name through the node, two tasks at a time
@@ -6117,6 +6273,9 @@ and are not asked again.
    other half of what the holder asks.
 
 ### 23.76 The holder stopped the work: the banks since the heterogeneous test measured text and nothing else; what two outside models said of it, and the exam again as the vision has it, written before it is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **The stop (2026-11-29, evening).** The holder's words: only three AIs are seen, the tests
 of the vision have been emptied, the work is not holding to `docs/vision.md`; stop and
@@ -6278,6 +6437,9 @@ it went to the processor. The remote cell failed 35 of the tasks it was asked al
 
 ### 23.78 Decisions taken by four, and what follows from them and from the exam, written before it is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **How they are taken.** The holder's word of 2026-11-29: decisions are taken by the one
 who does the work and outside models together, each apart, none led by how it is asked,
 with `docs/vision.md` as the only law; that evening a third outside model was added. Each
@@ -6324,6 +6486,9 @@ triples of sentences are the harder ones, so vectors are not compared with 23.77
 
 ### 23.79 Two machines: what is asked the first day, written before the two are joined
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **The two.** The laptop with the pool of 23.76, and a board (Jetson Orin Nano, 8 GiB shared
 between processor and accelerator, ARM64, Linux) that was installed on 2026-11-29 and runs
 the binary as one cell with one model: `gemma-3-4b-it`, of a maker the laptop's pool does
@@ -6367,6 +6532,9 @@ is not the test of that. A network that is not this WiFi. And nothing of specula
 decoding or compression between the two beyond what is reported in 7.
 
 ### 23.80 The arm of 23.78 not yet run; what one cell holds handed to another, and the tasks that need two cells at once, written before they are asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **The arm of 23.78 was started and is not run.** Twenty minutes in, with 40 of 498 tasks
 asked, the machine restarted on a stop error (`0x0000000a`). It restarted three times that
@@ -6596,6 +6764,9 @@ checked; and what a model served through another runtime says it took is what it
 reserved, less than what the driver holds for it.
 
 ### 23.83 The run of 23.82 killed by a second launch and not yet run; a cell leaves a running tissue and one is added; one rule for the order, decided with two outside models; what is asked of both, written before
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **The run of 23.82 was started and is not run.** It began at 18:13 on 2026-11-30 with the
 binary of the commit that carries 23.82. At 18:40, with 40 of 798 tasks asked, a second
@@ -6966,6 +7137,9 @@ they came.
 
 ### 23.86 What four decided after the runs of 23.85; a cell's record is kept by what the question carries, and a cell that has just joined waits; what is asked again, written before
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **Decided by four** (as in 23.78; the two runs of 23.85 given to three outside models, each
 apart, with no conclusion; the first position written before theirs were read).
 
@@ -7018,6 +7192,9 @@ code, of reasoning or of the tasks of two abilities: those are asked when the ch
 touch them are in.
 
 ### 23.87 The run of 23.86 not yet asked: the machine holds half the memory and the pool did not fit; what an engine keeps of it, measured and mended; a figure given wrong to the four, corrected, and what they decided again
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Not run, and why.** The run of 23.86 was to follow the push of its commit. The chain was
 cut after the push, and since 2026-12-01 the machine holds 32 GB of memory where it held 64
@@ -7104,6 +7281,9 @@ the last question. Under it the watch stops the run, and that is the result.
 
 ### 23.88 The run of 23.86 still not asked; what the decision on doubt becomes in the code, read by three before it was compiled; what is asked of it, written before
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **Not asked.** The run of 23.86 has still not been asked: bank 46 and its seed are untouched.
 The binary of the commit that carries 23.87 is built. Twice the pool was not started: once
 there were 9 GB of memory free where the run asks for 10, and then the external card and
@@ -7172,6 +7352,9 @@ measurement of the product; it is named so here because that section does not sa
 those words.
 
 ### 23.89 Still not asked; what was compiled and tested on another machine; what a process kept open on Linux; the fact holder read three times by three; what the confidence of an answer costs, measured, and an option for it; what is asked of each, written before
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Not asked.** No run of 23.86, 23.87 or 23.88 has been asked: banks 46, 47 and 48 and
 their seeds are untouched. The machine that holds the pool has had its external card and
@@ -7343,6 +7526,9 @@ operation, not the product); it stays out of every tissue of the other machine.
 
 ### 23.90 What three outside models said of the day: drifting; one exam of the three gates, its rules decided by four and written into a judge before anything is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **Still nothing asked.** The machine that holds the pool is still taken; no model was
 run, nothing was compiled there, nothing is committed. Everything below is written, and a
 script; none of it is a measurement.
@@ -7471,6 +7657,9 @@ the runs written in 23.86 to 23.89 on banks 46 to 49; and the exam of this secti
 bank 51, judged by the script as it is committed.
 
 ### 23.91 Where the tissue was under its best cell, read from the answers kept: cells found poor outvoting one found able, and a specialist behind a cell never checked in its niche; two options, off, and what is asked of them, written before
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **A reading, not a measurement.** The judge of 23.90 says the tissue of 23.82 and 23.83
 was under its best cell on reasoning, code and learnt facts. The rows of those two runs
@@ -7613,6 +7802,9 @@ binary by default; this campaign on bank 52.
 
 ### 23.92 The gate and one commit where separate ones were written; the pool no longer fits the machine: three starts with nothing asked, an engine that kept memory nobody counted, mended; what is fixed before the runs
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **The gate of the repository** was run on the laptop once the machine was free. The
 first time it stopped at its tenth step of 197: one test of the replicated read took
 504 ms where it allows 400 (the answer was the right one). The same file passed six of
@@ -7736,6 +7928,9 @@ task of it reached a cell.
 
 ### 23.93 A model spread over two cards is slower than on the better one: a cell can be told its device, off unless said; what it does not give on this pool; a projector nobody counts
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What was found.** Looking for the count of memory by card that the plan asks for
 (2026-12-02, after the commit of 23.92, nothing of a bank asked). The node starts an
 engine with every layer on the accelerator and names no device; the engine this is
@@ -7854,6 +8049,9 @@ that naming a device is refused; the node's own 245 tests pass there too.
 
 ### 23.94 The projector of a cell that reads pictures was counted by nobody: measured, a figure of mine refuted by the measure, and counted
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What was found** (23.93, on the way): a cell that reads pictures loads, beside its
 model, the file that turns a picture into what the model reads. The node found that
 file after it had chosen where the cell goes. Nothing was counted for it and nothing
@@ -7934,6 +8132,9 @@ counts as if none did.
 
 ### 23.95 What the third reader said of 23.94; a niche nobody could say; a diagnosis of mine that was wrong; what the machine's other devices give as cells and what they cost; where the runs stand
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **The third reading of the projector's count** came after the commit of 23.94 and
 says the same as the other two (apply with changes: one path carried from the count to
 the engine, a projector counted whatever is read of its size, a draft counted alone;
@@ -8001,6 +8202,9 @@ a cell told its device (23.93), the test that reads what the engine is started w
 the projector counted (23.94), and the two mendings above.
 
 ### 23.96 A share of one record over the count of another, in the path that is always on: mended, read by three, and what is asked of it written before anything is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What was found**, reading the code while the machine had no room for a run. A cell
 is built for a question with its share of right answers and the count behind it, both
@@ -8082,6 +8286,9 @@ and one card: it is not shown for another engine. A first asking of this was voi
 option named as an older engine names it; every engine refused to start) and is said.
 
 ### 23.97 The holder's wording, chosen as 23.84 decided: five asked on a seed kept for choosing, one kept by a rule written before; what that is not
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Why now.** 23.84 decided, four of four, that the cell that holds a picture is asked
 another way, once, and that the wording is not chosen by opinion: the four proposed are
@@ -8171,6 +8378,9 @@ fixed before and a count said by a singular is a count. If it fails, that is pub
 and no other of the five is promoted from this trial.
 
 ### 23.98 The pool that fits the machine, and what the rehearsal before the exam found: a cell called ready without its model, and a model that leaks with every request; mended; the exam of bank 51 written again before it is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Why now.** The exam of the three gates (23.90) has been written since the first of the
 month and never asked: its pool of twelve cells has not fitted the machine (23.92,
@@ -8345,6 +8555,9 @@ with its hour; nothing of bank 51 has been asked of any binary):
 
 ### 23.99 The exam of the three gates, asked: FAILED, on the three gates; the sum by one to three tasks in five kinds, all against the far cell; the interstice shown in tasks of a picture and a sum (110 of 114) and not with a learnt fact (1 of 36)
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What was asked** (2026-12-03, 05:25 to 07:23; written in 23.98 and in the manifest of the
 night before anything of the bank was asked, and asked once). Bank 51, seed `20270607`, 30
 tasks a family, 150 two-ability tasks, 100 actions: 978 tasks, each asked of the tissue and
@@ -8449,6 +8662,9 @@ machines. The bank is spent.
 
 ### 23.100 After the exam: the harness asked one task after another and the cards waited (now four at once, by a rule and two pairs of runs); and no wording gets the cell of learnt facts to say its fact inside another question: it says it to the question it was taught with and to nothing else
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Neither part is a result of the tissue. Both were asked on a bank already spent or on a
 seed kept for choosing, with the same binary as the exam (`0a99c284…`).
 
@@ -8522,6 +8738,9 @@ to the three before any code. The three said, three of three, that the node does
 a question to its first sentence, and that stays.
 
 ### 23.101 What the cards wait for is the cell reached over a network; two slots an engine change nothing that can be told apart; a full door is asked again and no longer written down as an answer; a cell taught each fact under several ways of asking says it worse to all of them; the board on the node of today
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Nothing here is a result of the tissue. Every run is a rehearsal on a bank already spent
 (bank 44, the seed of 23.98), the binary of the exam (`0a99c284…`), the seven engines and
@@ -8656,6 +8875,9 @@ hardware event. A pool starts again with 11 GB free or does not start, which by 
 means these runs wait.
 
 ### 23.102 The three things left not done in 23.98: the requests that wait for a model are bounded, the model of action has its first run, and one cell is placed at a time; the scripts of the board against a board that keeps its own cell
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Nothing here is a result of the tissue, and nothing here was measured with real models on
 the cards: by day the machine has 8 to 9 GB free and a pool is not started under 11. What
@@ -8795,6 +9017,9 @@ tissue, which is the holder's to open.
 
 ### 23.103 The trial of 23.97, amended before any task of it is asked: the pool of ten, the two arms from one source, a bank built for it, and its judge fixed
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Nothing here is a result. **No task of this trial has been asked.** This is what is
 changed in what 23.97 wrote, said before the run so that it is not said after; 23.97
 itself is left as it was written.
@@ -8905,6 +9130,9 @@ the bank is spent, and nothing is asked again.
 
 ### 23.104 The run of 23.86 (a cell added and a cell told to leave), amended before any task of it is asked; the two arms of 23.97, built
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Nothing here is a result. **No task of bank 46 or of bank 54 has been asked.**
 
 **The run of 23.86 cannot be asked as written either.** It names "the pool of 23.76",
@@ -8997,6 +9225,9 @@ first, as it is earlier in what is owed; then the rehearsal and this run; then t
 runs of 23.101.
 
 ### 23.105 The rule in one statement, over pools made at random: a floor that compared shares, and a second specialist asked for its role; both found by the test and mended
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Nothing here is a measure of the tissue. No task was asked of a cell. It is a test of the
 function that decides who is asked (`recruit`), and two mends of it.
@@ -9153,6 +9384,9 @@ and do not carry it.
 
 ### 23.106 After 23.105: the third reading of the mended code, and the test of the rule reaches cells seen to add nothing
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Nothing here is a measure of the tissue. No task was asked of a cell.
 
 **The reading owed in 23.105 came after its commit** (`6b58baf8`). It was of the long
@@ -9196,6 +9430,9 @@ there are only reserves; and the newcomer behind a cell found bad, which goes ba
 three with the run of 23.86.
 
 ### 23.107 Whoever can read the task, somebody is asked: three ways `recruit` answered with nobody; a share once more where the rule says what the record shows; and how the breaks made on purpose were counted
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Nothing here is a measure of the tissue. No task was asked of a cell.
 
@@ -9285,6 +9522,9 @@ each; the change pushed touches no code that serves. The push was made again. A 
 time read on a machine that is busy: said, and not mended here.
 
 ### 23.108 The answer of the tissue as it is written, when one cell of this node is asked; an engine cut in the middle of its answer was taken to have answered
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Nothing here is a measure of the tissue with real engines. It is code, held by tests that
 start the node in front of stand-in engines and read its reply off the socket with a
@@ -9379,6 +9619,9 @@ which still wait for memory (23.103, 23.104). The binaries of those runs were bu
 before this and do not carry it.
 
 ### 23.109 A cell of another node answers piece by piece; a caller that left kept a far cell writing; four ways half an answer could have passed for one
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Nothing here is a measure of the tissue with real engines. It is code, held by tests that
 start two nodes on one machine in front of stand-in engines and read the reply off the
@@ -9505,6 +9748,9 @@ still wait for memory, and their binaries do not carry this.
 
 ### 23.110 The file of the exam read task by task: the relay costs none of the tasks lost in the kinds of one cell; the best cell was dropped at ten seconds and a poorer one answered, and the rest is a cell answering differently in two runs
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **Nothing here is a run.** No cell was asked. It is the file of the exam of 23.99 (bank
 51, seed `20270607`, three arms: every cell alone, the tissue, the tissue with the relay
 off) read row by row, zero generations. It changes no verdict and no rule: the exam
@@ -9618,6 +9864,9 @@ under its best cell, with the picture and the sum not under 92 of 114. What it c
 time: a far cell that says nothing holds a question 30 s where it held it 10 s.
 
 ### 23.111 The holder of a taught fact is asked the question it was taught with, by its own node; what a question already states is not handed to it; a holder whose node names no taught question hands nothing on
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Nothing here is a run.** It is code held by tests with stand-in engines. No cell that
 learnt a fact was asked: the 1 of 36 of the exam (23.99) stands, and nothing says yet
@@ -9748,6 +9997,9 @@ criterion is the owner's, written before: of the 36 tasks of a taught fact and a
 least 29, in 2.5 generations or fewer, on a bank not looked at.
 
 ### 23.112 The exam after the first, written before it is asked: bank 55, asked twice, both askings to pass; where the far cell was left behind, counted again; the last cell that can be asked answers as it is written
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Nothing here was asked of a real cell.** Since the release the driver does not see the
 card outside the machine, and 6 to 8 GB of memory are free where the pool of ten needs 11:
@@ -9908,6 +10160,9 @@ hours in all (three runs before, four of the exam).
 
 ### 23.113 A stream that falls silent in the middle of an answer can be ended before the whole deadline, when the operator says how long a silence may be; off unless said, and nothing has measured the silences yet
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What the binary does now that it did not.** A node that reads an answer as it is written
 (from a cell of its own, or from a node of another machine) waited for a writer that had
 stopped in the middle until the deadline of the whole answer ran out. With
@@ -9959,6 +10214,9 @@ that, the driver had lost the card outside on 2026-12-03 at 17:08 with no run in
 both cards came back when the machine was restarted on 2026-12-04.
 
 ### 23.114 Each cell on one card: what the owner asked, what was already measured, and the trial written before any task of it is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What was pointed out (the owner, 2026-12-04).** During a run the card outside the machine
 worked at 52 to 68 % and half its power, with no limit of heat. Three causes named: every
@@ -10019,6 +10277,9 @@ have their digests written (`p67.sh` `b2ef1c09…`, `pin51.sh` `edb0fb3e…`,
 `pin51_read.py` `71adf42b…`).
 
 ### 23.115 The trial of each cell on one card: not adopted. What the owner asked next (more at once, slots, the other devices) and what was decided. The runs before the exam: the far cell was being set aside by answers of nothing and by a service asked too fast; mended in the client and in the count of failures, not yet asked through real cells
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **The trial of 23.114, asked on 2026-12-04 once the machine had the memory (the owner
 closed a browser). NOT ADOPTED.** Four runs, none stopped, none with an engine on the
@@ -10242,6 +10503,9 @@ What the next runs are read by is written before they are asked.
 
 ### 23.116 The rehearsal before the exam and the repeat of the taught questions, written before any task of them is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What is to be found out.** Two things, on the bank already spent (51), with the mend of
 23.115 running through real cells for the first time: whether the far cell is still set
 aside while it is up, which is what the exam of bank 55 waits for; and whether the taught
@@ -10305,6 +10569,9 @@ the owner's.
 **Not begun** when this was written.
 
 ### 23.117 The rehearsal, asked: the far cell is still passed over, the exam of bank 55 is not asked; the taught questions pass their rule. What was read after, and what four decided apart
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Asked** on the night of 2026-12-04 to 05, the eight runs one after another as they were
 written in 23.116, with the scripts, the reader and the binary of the digests written
@@ -10443,6 +10710,9 @@ the bank of 100, and the exam.
 
 ### 23.118 A cell whose service is busy: said with its kind, left alone for a moment, and not a cell that broke. The code decided in 23.117 and its reading
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What was written,** as four decided apart in 23.117 and for any service or engine. A
 429, 503 or 529 that is still there after the three tries of the client of a cell is
 said by the node of that cell with a kind (`error.kind = "busy"`, under the 502 of a cell
@@ -10512,6 +10782,9 @@ is short: it is what the tissue does when it is told "later".
 
 ### 23.119 The second rehearsal before the exam, written before any task of it is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What is to be found out.** Whether, with the code of 23.118 running through real cells
 for the first time, the tissue stands a far cell whose service says "later": no request
 of the tissue fails, the far cell is not taken for a cell that broke, and it is never
@@ -10572,6 +10845,9 @@ today holds tomorrow.
 
 ### 23.120 One model asked by name: a peer set aside goes after the others, and a probe forgets nothing
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Not the path of the exam, and not in its binary (`cea3499f`, built before this was
 written). It is what 23.115 and 23.118 left owed, mended while the rehearsal waited for
 its gate.
@@ -10618,6 +10894,9 @@ race is noted as on the other paths was not looked at. A refusal (4xx) counted a
 failure in the tissue's ledger of the fallen is still owed.
 
 ### 23.121 The second rehearsal, asked: STABILITY PASSED in the four runs; the exam of bank 55 may be asked, and is not asked yet
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Asked** on 2026-12-05 between 04:06 and 05:10, as 23.119 wrote it: four runs with the
 option off, one after another, bank 51, seeds 20270619 to 20270622, the binary of
@@ -10676,6 +10955,9 @@ asked with the judge's own rule, as written, and the other reading is printed be
 
 ### 23.122 A refusal read one way by the two counts: a request a cell cannot take is nothing of the cell; a cell that refuses this node is a failure
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Owed since the reading of 23.118, where one of the three pointed at it. Not in the binary
 of the exam (`cea3499f`).
 
@@ -10716,6 +10998,9 @@ is tried again when its half minute is over, and refuses again: it is asked once
 half minute instead of every time, not never.
 
 ### 23.123 The written runs, asked in one window: the holder's wording and the cell added and removed both FAILED on cost alone, with every mark of capacity held; `--flow` meets its rule
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Three of the four runs written and waiting (23.97 as amended in 23.103, 23.86 as amended
 in 23.104, and the fresh runs of 23.101) were asked on 2026-12-05 between 05:38 and
@@ -10831,6 +11116,9 @@ decided again if runs show busy answers in a row with a longer figure.
 
 ### 23.124 The action model, the real one: what it takes to run it here, and what is expected of it, written before it is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **The order.** The action model with the real model on the bank of 100 actions, alone and
 in the pool. Until now every run asked the 100 actions of cells that write; the model the
 data plane names for an action cell (seven thousand million weights, some 15 GB on the
@@ -10881,6 +11169,9 @@ yet.**
 
 ### 23.125 The run of 23.96 (each record read whole), amended before any task of it is asked
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **It cannot be asked as written.** 23.96 names the pool of 23.76, twelve cells that do
 not fit the cards (23.98), and two binaries, the commit before the mend and the commit of
 the mend, that lack the later mends of how a pool starts.
@@ -10915,6 +11206,9 @@ the mark; it is not by itself proof that the mend did it, and that is said with 
 count whatever it is.
 
 ### 23.126 The look that asks nothing: in half precision the action model answers and does not stay on the card; in eight bits it does; written before any action is asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What was seen** (2026-12-05 08:10, the pool down, the model loaded by the handler as a
 cell would load it, and asked one made picture three times; no task of any bank).
@@ -10952,6 +11246,9 @@ under. What is new and said with any count: the model asked is the published one
 eight bits a weight, not the published one as it is.
 
 ### 23.127 The run of 23.96 as amended, asked: the marks FAILED, by one task in reasoning and by 16 generations in four tasks of text; what that says and does not
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Bank 53, seed `20270609`, the ten, the tissue only, 978 tasks an arm, four at once; the
 arm before the mend first (08:16 to 08:33), then the arm after it (08:33 to 08:48).
@@ -10994,6 +11291,9 @@ put to the three apart as the next thing to examine, with its bank and its marks
 written before.
 
 ### 23.128 The pool beside the action cell, started and not asked: the larger card filled to 0.4 GiB, because a model served by the handlers does not say which card it is on; the pair waits for the mend, the cell alone does not
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What was started** (2026-12-05 08:51 to 08:58, the binary of `ed763f20`, digest
 `f1824aa7…`, with the Python side of this commit; no task of any bank). The action cell
@@ -11040,6 +11340,9 @@ rehearsal, before any task.
 
 ### 23.129 The action cell alone, asked: 0 right of 100, as written before; and a prediction of mine that was wrong, about what a node says when its own engine refuses a request
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **The run** (2026-12-05, ended 09:25; seed `20270623`, the binary of `ed763f20`, digest
 `f1824aa7…`, with the Python side of `24c938ea`; the cell alone, in eight bits a weight,
 one action at a time). **0 right of 100**, which is what 23.124 wrote before the model
@@ -11069,6 +11372,9 @@ ones that followed.
 
 ### 23.130 The card a handler's model is on, said and counted (the mend decided in 23.128)
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What changed.** A model served by the handlers wrote for the node how much of the
 accelerator it took. It now writes, beside that figure, a second record (`.cards`):
 one line a card that holds any of it, how much and what the runtime calls the card. The
@@ -11091,6 +11397,9 @@ on one card, some of those cells may be sent to the processor where before they 
 (wrongly) given room: the rehearsal says which, before any task.
 
 ### 23.131 A node says with a kind that its own engine refused the request (decided by three apart)
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Decided by three apart** (mine written first, 09:28; the fourth has no credit),
 **three of three for the same**: the node keeps the status of a cell that did not
@@ -11132,6 +11441,9 @@ three alone that followed, and nothing of this commit is on its path. It is a te
 depends on the clock under load; it is not mended here.
 
 ### 23.132 The examination owed after bank 53: the seven tasks read, what parted the arms was the far cell and not the order of the cells; closed by two of three, with the letter of 23.96 not met and said
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **How it was to be done, decided by three apart** (mine written first, 09:45; the
 fourth has no credit), **three of three**: first read the seven tasks of bank 53 on
@@ -11178,6 +11490,9 @@ add 32 tasks to 15 039. **Nothing is changed for it**: the four lost tasks of ba
 are of that rare kind, and what made them was the far cell not answering in time.
 
 ### 23.133 The pool beside the action cell, rehearsed with the mend, and the pair written before any task: the cards named in both arms (two of three), who is beside the cell, and what I expect
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **The rehearsals** (2026-12-05 10:15 to 10:27, the binary of `0060b342`, digest
 `3f7057b5…`; nothing asked, no task of any bank). The door, the action cell and six
@@ -11237,6 +11552,9 @@ it refuses, and with the kind of 23.131 that is no longer a failure of the cell.
 other kinds I expect within two.
 
 ### 23.134 The pair on bank 56: VOID, the arm with the cell stopped by the memory watch before any task; bank 57 built for it; and the node now places a cell that names no card (two of three)
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What was asked.** The pool without the cell, whole: 10:43 to 10:59, 978 tasks, no
 request of the tissue failed, memory never under 9 023 MiB, the cards at 3.6 of 6.1
@@ -11313,6 +11631,9 @@ whole of what adding it does, not the cell apart. Its seed, its binary and what 
 beside the cell are written after the rehearsal, before any task.
 
 ### 23.135 What the owner handed back, decided by three apart: the comparison of 23.96 is asked on another bank after all, the two rules of the exam fixed before its first task, the commands of the earlier design say they are deprecated, the front page says how much shows; and the comparison on bank 58 written before any task
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **What changed.** The owner read the list of matters left for his word and answered, on
 2026-12-05: decide them correctly, following the vision, with the two outside reviewers
@@ -11400,6 +11721,9 @@ allows: the pair on bank 57 (rehearsal first), this comparison, the exam of bank
 asked twice with `RULE=signed`; each only with the other program gone.
 
 ### 23.136 The taught question found by its name, an option of the option: decided by two of three, its bar written before the cases were asked for, 14 of 16 found on cases written against it and 17 of 32 taken where nothing was to be; what the owner's plan of the day asks and what is already asked
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Nothing here is a run.** It is a rule on words, held by tests and by cases its writer
 did not choose. No cell that learnt a fact was asked; a fact and a sum stands at 0 of 36
@@ -11496,6 +11820,9 @@ command dropped from the twelve, the words taken out, not printed, printed where
 program reads, the help without it, read from the wrong argument): each caught.
 
 ### 23.137 The comparison of 23.96 on bank 58: FAILED by its marks, as bank 53 did; my expectation was wrong; read afterwards, the whole difference is one answer of the far cell in teaching, which put it first on a family of thirty tasks in one run of four; what follows, by two of three so far; three faults of mine
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **The result, by what 23.135 wrote before any task.** Four runs on bank 58, 16:50 to
 17:59 on 2026-12-05, interleaved before, after, after, before; none stopped, each wrote
@@ -11594,6 +11921,9 @@ option off, begun 18:02. Its result is the next section, whatever it is.
 
 ### 23.138 The exam of bank 55: VOID, no verdict. One run of its four was asked whole; the second was stopped by the memory watch two minutes in, when another program of the machine began; a fault of mine; the one run published with no gate applied; what follows, decided by three apart
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What happened.** The exam as 23.112 and 23.135 wrote it: bank 55, asked twice, each
 asking two runs (the tissue and every cell alone; the same tissue as a router), four
 runs in a chain, the binary `26dfee09…`, a cell that wrote nothing counted as answered
@@ -11681,6 +12011,9 @@ and tested on the board. The two sections that follow are that.
 
 ### 23.139 What is unsure for each cell is kept in the node's file with what was checked of it, by the model the cell serves: a node started again no longer goes back to the fixed threshold; decided by three of three, for the comparisons taught once
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **Nothing here is a run.** A fault of the product found while preparing what 23.137
 decided, mended, held by tests; no cell was asked.
 
@@ -11740,6 +12073,9 @@ and cannot read the confidences; the comparisons that follow are of binaries fro
 this one on.
 
 ### 23.140 How a record is read can be told to a node (the deviations taken off, the answers that make a record, which of two level cells goes first): three experimental options, nothing changed unless told, so that the variants written for a failure can be asked through the binary
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Nothing here is a run, and no default changes.** 23.96 wrote that if its comparison
 failed, the rule that reads a record (one deviation under the share; ten answers the
@@ -11808,6 +12144,9 @@ one is asked on a bank. The marks of each are written before it is asked.
 
 ### 23.141 The exam again, written before its bank is built: bank 59, the exam of bank 55 as it was, with two rules for a machine that is not ours alone
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What is the same.** Everything of the exam 23.112 and 23.135 wrote: the binary
 `26dfee09…`, the pool of ten, thirty tasks a family, four tasks at once, the product
 by default (the option of taught questions off), two askings, each two runs (the
@@ -11861,6 +12200,9 @@ tasks told, and a learnt fact and a sum stands at 0 of 36 with the option off, w
 is how the exam asks it.
 
 ### 23.142 The two measures that spend no bank, written before either is asked: how steady a teaching is, and the screen of the variants of the rule that reads a record; decided by three apart
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 23.138 decided that both are asked without a test bank and with marks written before.
 This is the writing. Nothing of it has been asked: as this is written the machine is
@@ -11941,6 +12283,9 @@ its 240), tasks `91e98700…`. It is committed with this section and has not bee
 
 ### 23.143 The exam of bank 59, asked twice: FAILED on its three gates in both askings, nothing void; what failed is the same in both: one or two tasks under the far cell in three kinds, and the task that holds a learnt fact at 0 of 36
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **What was asked.** The exam as 23.141 wrote it, with nothing changed: bank 59 (tasks
 `91e98700…`, committed unread), run seed `20270626`, the binary `26dfee09…`, the pool
 of ten, the product by default, four tasks at once; two askings, each the tissue with
@@ -12017,6 +12362,9 @@ vectors and the option's own run go on in their order, with the two measures of 
 that spend no bank.
 
 ### 23.144 The tasks the exam of bank 59 lost, read: on text the tissue asked one cell, the far one, and never doubted an answer that was wrong
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 Read from the stored runs of 23.143 (`read59.py`; families, cells and counts, no task
 and no answer looked at). A figure over stored answers is not a measurement of the
@@ -12146,6 +12494,9 @@ differs on 2 and 2 of the tasks where it was the only cell asked.
 
 ### 23.145 The learnt fact, where the exam fails by most: why it is 0 of 36 as the product is, what the stored runs say of the option that mends it, and what three decided apart
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **Why 0 of 36.** Read in the files of the exam of bank 59 (23.143): no node of it was told
 the questions its cell was taught with, because the exam asks the product as it is and
 that is an option an operator passes by hand (`--taught-questions`, 23.111). Without it
@@ -12243,6 +12594,9 @@ change decided here is written after his first four points and measured by the b
 above.
 
 ### 23.146 How steady a teaching is, measured as 23.142 wrote it: NOT STEADY with 10 questions a family and NOT STEADY with 30; what moves is the learnt fact, not the text; the stand-ins of the screen failed their check; and a node restarted from its record does not ask the same cell first as the node that learnt it
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Asked as written, whole.** Ten teachings of the pool of ten from nothing, one after
 another (10, 30, 10, 30 … five of each), the node of `039e01d7…`, four tasks at once,
@@ -12367,6 +12721,9 @@ figures; the writing of that exam comes before the bank is built.
 
 ### 23.147 The exam of bank 60 decided by three apart before it is written (the released binary, three teachings of 30, the three askings read together); and what 23.145 decided written in the node, audited blind twice, broken by hand, and kept out of that exam
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 **Decided by three apart** with the figures of 23.146 (my position written at 00:28 by
 the machine's clock on what does not hang on the measure, and added to after the
 measure was read, before either reviewer was asked; neither saw the other or mine):
@@ -12480,6 +12837,9 @@ with the option that was off). Its pair, on a bank of its own after the exam of 
 outside the learnt kinds had it act and were wrong.
 
 ### 23.148 The exam of bank 60 written before its bank is built: three teachings of 30 questions a family, each asked once; the three gates read on the three askings together by a judge of its own, with a floor of three tasks; what a stop of the machine does
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **Decided by three apart, on top of 23.147** (my position written by the machine's
 clock before either reviewer was asked, 03:43 and 04:01 on 2026-12-06; neither saw the
@@ -12666,6 +13026,9 @@ the same first cell in the three askings where bank 59's two differed.
 
 ### 23.149 The screen of the six variants of the rule that reads a record, asked as written with the real pool: three change no first cell on the five records (deviations 0 and 0.5, a record by 5 answers), three do (deviations 2 and the far one first, each one family in one teaching; a record by 20 answers, eight or nine families in every teaching); no bank spent, nothing judged
 
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
+
 Asked as 23.142 wrote it and 23.148 ordered it (decision 4), with the real pool since
 the stand-ins failed their check (23.146): the five records kept from the five
 teachings of 10 questions a family, and from each record seven nodes restarted, the
@@ -12746,6 +13109,9 @@ exam, in the owner's order, and how they are asked is put to three apart before 
 bank is built for them.
 
 ### 23.150 Where the work stops on 2026-12-06, at the owner's word: the pair on bank 57 rehearsed and not asked (with nobody naming a card the pool with the action cell does not keep its gigabyte), a fault of mine in that rehearsal, and the second audit of the exam's chain received and not yet settled
+
+
+> **Evidence:** not kept in the repo; see [evidencia-faltante.md](../operations/evidencia-faltante.md).
 
 **A fault of mine.** The script of the pair on bank 57 still held the binary of the
 commit before the mend of 23.134 (`0060b342`, `3f7057b5…`, where a cell that names no

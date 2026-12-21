@@ -38,7 +38,7 @@ publicado alta es exactamente lo que R11 pide.**
 
 ## 3 · La condición A, sin cambiarla de sitio (T79)
 
-El [ADR 0061](../adr/0061-hardware-decision.md) exige **cuatro condiciones en A a la vez**:
+El [ADR 0061](../adr/0061-hardware-deferred.md) exige **cuatro condiciones en A a la vez**:
 
 | # | condición | valor | ¿cumple? |
 | ---: | --- | --- | --- |

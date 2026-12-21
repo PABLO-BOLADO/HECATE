@@ -4,7 +4,7 @@
 - **Status:** Accepted
 - **Round:** 97 (phase 6)
 - **Rules:** R78, R82, R103, R121, R126, R133, R164
-- **Related:** [0157](0157-axis-resolution.md) (Σ resolutions < 2,00), [0185](0185-the-axis-that-rewarded-consulting-less.md)
+- **Related:** [0157](0157-axis-resolution.md) (Σ resolutions < 2,00), [0185](0185-inverted-axis.md)
   (why `cobertura_coste` is withdrawn), [0104](0104-fragile-or-artifact.md) (`fragil` or `artefacto`,
   never a fourth verdict), [0224](0224-route-a-closes-falsado.md) (route A closes `falsado`),
   [0226](0226-the-decision-with-a-date.md) (the decision with a date)

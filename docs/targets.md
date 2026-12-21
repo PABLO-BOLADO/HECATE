@@ -18,7 +18,7 @@ Measured on one machine, release binary. Method and provenance live in
 | Property | Value |
 | --- | --- |
 | Rust tests | **1867** defined, **1860** run by default, 7 `#[ignore]` |
-| Python tests | **1170** |
+| Python tests | **1176** |
 | Verification gates | **197**, all green, local only |
 | Control plane | **11** crates, Rust + Tokio |
 | Architecture decisions | **289** ADRs under `docs/adr/` |
@@ -60,7 +60,7 @@ a challenge the peer has to answer with the model it claims — and it does not 
 ### 2.2 Routing by skill is a word table
 
 `resolve_skill` is `classify_skill` and nothing else. Two attempts to infer the skill from
-the model id were reverted, with their tests, in [ADR 0016](adr/0016-skill-classification.md).
+the model id were reverted, with their tests, in [ADR 0016](adr/0016-skill-moe-routing.md).
 
 **Target:** a classifier with more signal than keywords, or a measured statement that the
 word table is enough for the traffic the project actually sees.

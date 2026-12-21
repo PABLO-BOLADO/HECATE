@@ -80,7 +80,7 @@ celdas que `capacidad_solo_tejido`). Con presupuesto 0, se declara:
 - **Comando literal:** `.venv/Scripts/python.exe scripts/measure-ejes-v82.py --salida=v93`
 - **Precio:** **480 generaciones**.
 - **Criterio de cierre:** monotonía estricta en la curva `k = 1..6` con el contrato nuevo. Si se
-  corrige, se reabre el [ADR 0189](../adr/0189-cobertura-invertida.md).
+  corrige, se reabre el [ADR 0189](../adr/0189-cobertura-coste-correction.md).
 
 ## 6 · Lo que los cuatro ejes dicen del tejido, junto
 

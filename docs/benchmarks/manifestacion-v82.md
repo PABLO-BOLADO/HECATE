@@ -101,7 +101,7 @@ declarar que la señal desaparece.
 | versatilidad | **la categoría**: `sample` de categorías | 0,0000 | 0,0000 | `fragil` |
 
 **Los tres primeros barajados fallaron antes de llegar a estos** y están documentados en el
-[ADR 0122 §7](../../adr/0122-negative-control-v82.md):
+[ADR 0122 §7](../adr/0122-negative-control-v82.md):
 
 1. **Intercambiar tokens entre arquitecturas** dio 1,00. **Un intercambio no es un barajado**: reparte
    lo mismo entre las dos partes y el cociente no se mueve.

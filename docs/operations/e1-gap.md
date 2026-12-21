@@ -30,7 +30,7 @@ peso del item: 0.07
 **Con un solo transporte nuevo se cruza el umbral de la R38** (+2,00 de sistema lo exige el ADR
 0069; aquí se consiguen +1,40, que no bastan solos pero son el mayor bloque disponible). Los tres
 transportes de radio de golpe darían +4,20, pero Wi-Fi y Bluetooth necesitan adaptador y el
-[ADR 0061](../../adr/0061-hardware-deferred.md) los tiene aparcados.
+[ADR 0061](../adr/0061-hardware-deferred.md) los tiene aparcados.
 
 ## 3 · Qué se ha escrito, y qué no
 

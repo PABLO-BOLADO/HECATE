@@ -105,17 +105,18 @@ fn ruta_perfiles() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/expert-profiles-v3.json")
 }
 
-/// Carga el volcado. Si falta, el test se salta con la orden que lo regenera.
-fn cargar() -> Option<Volcado> {
+/// Carga el volcado. Si falta o no cubre el banco entero, el test **falla**.
+///
+/// Saneamiento 2026-12: antes devolvía `None` y el test hacía `else { return }`. Un test que
+/// pasa sin comparar nada cuando falta su dato no es un test (R1); ahora la falta del volcado o
+/// de respuestas es un fallo con la orden que lo regenera.
+fn cargar() -> Volcado {
     let ruta = ruta_volcado();
-    if !ruta.is_file() {
-        println!(
-            "saltado: falta {}; ejecuta `python scripts/measure-emergence.py --json \
-             examples/emergence-raw-v2.json`",
-            ruta.display()
-        );
-        return None;
-    }
+    assert!(
+        ruta.is_file(),
+        "falta {}: generalo con `python scripts/measure-emergence.py --json examples/emergence-raw-v2.json`",
+        ruta.display()
+    );
     let datos: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&ruta).expect("el volcado se puede leer"))
             .expect("el volcado es JSON");
@@ -130,6 +131,11 @@ fn cargar() -> Option<Volcado> {
                 .to_owned()
         })
         .collect();
+    assert!(
+        celdas.len() >= 2,
+        "el volcado trae {} celdas y las metricas comparan al menos dos",
+        celdas.len()
+    );
     let mut filas = BTreeMap::new();
     for fila in datos["filas"].as_array().expect("el volcado trae filas") {
         let clave = (
@@ -145,7 +151,15 @@ fn cargar() -> Option<Volcado> {
             },
         );
     }
-    Some(Volcado { celdas, filas })
+    assert!(
+        filas.len() >= TAREAS.len() * celdas.len(),
+        "el volcado trae {} filas y {} tareas por {} celdas son {}",
+        filas.len(),
+        TAREAS.len(),
+        celdas.len(),
+        TAREAS.len() * celdas.len()
+    );
+    Volcado { celdas, filas }
 }
 
 /// Contención de las palabras clave de la tarea en la respuesta, en `0..=1`.
@@ -165,12 +179,20 @@ fn puntuacion(tarea: &Tarea, respuesta: &str) -> f32 {
     encontrados as f32 / tarea.keywords.len() as f32
 }
 
-/// Las tareas del banco que el volcado trae de verdad.
+/// Las tareas del banco que el volcado trae de verdad. Fallar si no estan todas.
 fn tareas_del_volcado(volcado: &Volcado) -> Vec<&'static Tarea> {
-    TAREAS
+    let tareas: Vec<&'static Tarea> = TAREAS
         .iter()
         .filter(|tarea| volcado.fila(tarea.id, &volcado.celdas[0]).is_some())
-        .collect()
+        .collect();
+    assert_eq!(
+        tareas.len(),
+        TAREAS.len(),
+        "el volcado cubre {} de {} tareas del banco",
+        tareas.len(),
+        TAREAS.len()
+    );
+    tareas
 }
 
 /// La matriz `tarea × célula` de puntuaciones. Es el dato del que salen las cuatro métricas.
@@ -179,13 +201,24 @@ fn matriz(volcado: &Volcado, tareas: &[&'static Tarea]) -> BTreeMap<(String, Str
     for tarea in tareas {
         for celda in &volcado.celdas {
             if let Some(fila) = volcado.fila(tarea.id, celda) {
-                matriz.insert(
-                    (tarea.id.to_owned(), celda.clone()),
-                    puntuacion(tarea, &fila.respuesta),
+                let nota = puntuacion(tarea, &fila.respuesta);
+                assert!(
+                    (0.0..=1.0).contains(&nota),
+                    "puntuacion fuera de [0, 1] para {} en {}: {nota}",
+                    tarea.id,
+                    celda
                 );
+                matriz.insert((tarea.id.to_owned(), celda.clone()), nota);
             }
         }
     }
+    assert_eq!(
+        matriz.len(),
+        tareas.len() * volcado.celdas.len(),
+        "la matriz tiene {} celdas y el volcado debia llenar {}",
+        matriz.len(),
+        tareas.len() * volcado.celdas.len()
+    );
     matriz
 }
 
@@ -342,7 +375,7 @@ fn elige(requisitos: &Requisitos, celulas: &[CelulaPerfilada]) -> String {
 /// las tenga a todas. Mide exactamente la propiedad que el ADR 0026 llama «se cubren entre sí».
 #[test]
 fn metrica_1_cobertura_del_conjunto() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
 
@@ -430,7 +463,7 @@ fn metrica_1_cobertura_del_conjunto() {
 /// resueltas—, porque un organismo con redundancia degrada la nota, no la capacidad de responder.
 #[test]
 fn metrica_2_redundancia() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let celulas = celulas(&volcado, &tareas);
@@ -530,7 +563,7 @@ fn metrica_2_redundancia() {
 /// lo que sirve.
 #[test]
 fn metrica_3_celula_debil() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let celulas = celulas(&volcado, &tareas);
@@ -626,7 +659,7 @@ fn metrica_3_celula_debil() {
 /// todas empatan, acertar no es acertar: es no tener nada que decidir.
 #[test]
 fn metrica_4_especializacion() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let celulas = celulas(&volcado, &tareas);
@@ -818,7 +851,7 @@ fn metrica_4_especializacion() {
 /// publica el número de decisiones, que es lo que sí está medido, y se dice.
 #[test]
 fn metrica_3bis_primer_respondedor() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let base = celulas(&volcado, &tareas);
@@ -973,7 +1006,7 @@ fn metrica_3bis_primer_respondedor() {
 /// tejido que las cubra y ningún cambio de código lo arregla — hace falta capacidad, no política.
 #[test]
 fn metrica_2bis_esencialidad() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
 
@@ -1049,7 +1082,7 @@ fn metrica_2bis_esencialidad() {
 /// honesta: no sube la redundancia a 6/6, evita que una caída se convierta en un fallo de servicio.
 #[test]
 fn metrica_2ter_redundancia_con_failover() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let celulas = celulas(&volcado, &tareas);
@@ -1293,7 +1326,7 @@ fn puntuacion_del_router(
 /// léxico no aporta nada y hay que decirlo con el número. No es un fallo del test: es el resultado.
 #[test]
 fn metrica_5_baseline_azar_entre_dos() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let celulas_perfiladas = celulas(&volcado, &tareas);
@@ -1444,7 +1477,7 @@ fn metrica_5_baseline_azar_entre_dos() {
 /// sea comparable con ellas.
 #[test]
 fn metrica_6_auc_confianza_por_categoria() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
 
@@ -1654,7 +1687,7 @@ fn metrica_6_auc_confianza_por_categoria() {
 /// tautológica.
 #[test]
 fn metrica_7_router_oraculo() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let celulas_perfiladas = celulas(&volcado, &tareas);
@@ -1765,7 +1798,7 @@ fn metrica_7_router_oraculo() {
 /// fila «utilidad, reserva = mejor media»: la misma política de utilidad, cambiando sólo la reserva.
 #[test]
 fn metrica_8_politica_por_confianza() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let celulas_perfiladas = celulas(&volcado, &tareas);
@@ -1969,7 +2002,7 @@ fn metrica_8_politica_por_confianza() {
 /// escaladas. Si no lo cumple, se dice y no se adopta.
 #[test]
 fn metrica_9_clopper_pearson_frente_a_la_calibrada() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
 
@@ -2129,7 +2162,7 @@ fn metrica_9_clopper_pearson_frente_a_la_calibrada() {
 ///    listón real es más alto que el publicado.
 #[test]
 fn metrica_10_intervalos_de_confianza_del_gap() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let celulas_perfiladas = celulas(&volcado, &tareas);
@@ -2397,7 +2430,7 @@ impl Generador {
 /// medio, este test falla y dice dónde.
 #[test]
 fn metrica_11_paridad_exacta_con_la_constante() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let medias = medias_por_celda(&volcado, &matriz, &tareas);
@@ -2460,7 +2493,7 @@ fn metrica_11_paridad_exacta_con_la_constante() {
 /// Si `score_medio_cv < 0,5918` la tabla sobreajusta, no se despliega y la Fase B no arranca.
 #[test]
 fn metrica_12_desvios_con_validacion_cruzada() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let medias = medias_por_celda(&volcado, &matriz, &tareas);
@@ -2702,7 +2735,7 @@ fn metrica_12_desvios_con_validacion_cruzada() {
 /// 40 % de las tareas: si desvía en casi todas, no es un fallback, es un router disfrazado.
 #[test]
 fn metrica_13_desvios_con_clopper_pearson() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let medias = medias_por_celda(&volcado, &matriz, &tareas);
@@ -2943,7 +2976,7 @@ fn metrica_13_desvios_con_clopper_pearson() {
 /// señal y lo que falla es el filtro.
 #[test]
 fn metrica_14_diagnostico_de_la_clave() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let medias = medias_por_celda(&volcado, &matriz, &tareas);
@@ -3052,7 +3085,7 @@ fn metrica_14_diagnostico_de_la_clave() {
 /// hay una señal. El umbral `tau` **se elige con validación cruzada**, no mirando las 140 tareas.
 #[test]
 fn metrica_15_cascada_por_confianza_del_defecto() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let medias = medias_por_celda(&volcado, &matriz, &tareas);
@@ -3245,7 +3278,7 @@ fn metrica_15_cascada_por_confianza_del_defecto() {
 /// problema es la señal y no la elección.
 #[test]
 fn metrica_16_techo_del_disparador_de_confianza() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let medias = medias_por_celda(&volcado, &matriz, &tareas);
@@ -3677,14 +3710,32 @@ fn sintesis_sobre(
 
 #[test]
 fn metrica_17_sintesis_disparador_y_alternativa() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
-    let _ = sintesis_disparador(
+    let resultado = sintesis_disparador(
         &volcado,
         &matriz,
         "MockEvaluator (el del camino de la petición)",
     );
+    assert_eq!(
+        resultado.tareas,
+        tareas.len(),
+        "la sintesis no miro el banco entero"
+    );
+    assert!(
+        resultado.desviadas <= resultado.tareas,
+        "mas desviadas ({}) que tareas ({})",
+        resultado.desviadas,
+        resultado.tareas
+    );
+    for (nombre, valor) in [
+        ("media_cv", resultado.media_cv),
+        ("media_constante", resultado.media_constante),
+        ("media_oraculo", resultado.media_oraculo),
+    ] {
+        assert!(valor.is_finite(), "{nombre} no es finito: {valor}");
+    }
 }
 
 /// La misma síntesis, con el juez por embeddings. Es el ticket 5 del prompt 58.
@@ -3698,7 +3749,7 @@ fn metrica_17_sintesis_disparador_y_alternativa() {
 /// vara: si sigue capturando cero, el fallback no captura por sí mismo.
 #[test]
 fn metrica_17_bis_sintesis_con_el_juez_nuevo() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let Some(matriz) = matriz_juez_nuevo(&volcado, &tareas) else {
         return;
@@ -3950,7 +4001,7 @@ fn base_y_oraculo(
 /// que la única variable es la decisión.
 #[test]
 fn metrica_19_con_referencia_la_politica_acierta_mas() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas: Vec<&'static Tarea> = tareas_del_volcado(&volcado)
         .into_iter()
         .filter(|tarea| {
@@ -4061,7 +4112,7 @@ fn metrica_19_con_referencia_la_politica_acierta_mas() {
 /// la política no vio. La pregunta no es «¿ordena?» sino «¿captura?».
 #[test]
 fn metrica_18_longitud_como_politica() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz = matriz(&volcado, &tareas);
     let medias = medias_por_celda(&volcado, &matriz, &tareas);
@@ -4325,7 +4376,7 @@ fn nombre_de_dimension(dimension: Option<Dimension>) -> &'static str {
 /// sería tratar un síntoma que no existe. Si son frecuentes, el fix es la causa y hay que hacerlo.
 #[test]
 fn metrica_20_frecuencia_de_empates() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
 
     let ciega = matriz(&volcado, &tareas);
@@ -4544,7 +4595,7 @@ fn metrica_20_frecuencia_de_empates() {
 /// una mejora de calidad que no son.
 #[test]
 fn metrica_21_ab_intercalado_de_politicas() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz_nueva = matriz_juez_nuevo(&volcado, &tareas).expect("el juez nuevo puntúa el banco");
     let celulas_perfiladas = celulas(&volcado, &tareas);
@@ -5081,7 +5132,7 @@ fn elecciones_con_referencia(
 /// estabilidad del orden, no cobertura del banco.
 #[test]
 fn metrica_22_stress_mil_tareas() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz_nueva = matriz_juez_nuevo(&volcado, &tareas).expect("el juez nuevo puntúa el banco");
     let celulas_perfiladas = celulas(&volcado, &tareas);
@@ -5336,7 +5387,7 @@ fn ordenar_politicas(
 ///   propiedades del **tejido** —qué tareas resuelve qué célula— y no dependen de quién elija.
 #[test]
 fn metrica_23_cuatro_metricas_v5() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz_nueva = matriz_juez_nuevo(&volcado, &tareas).expect("el juez nuevo puntúa el banco");
     let celulas_perfiladas = celulas(&volcado, &tareas);
@@ -5550,7 +5601,7 @@ fn metrica_23_cuatro_metricas_v5() {
 /// responde a la pregunta que de verdad importa: ¿el 0,807 era señal o era el juez?
 #[test]
 fn metrica_24_router_de_sorpresa() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let matriz_nueva = matriz_juez_nuevo(&volcado, &tareas).expect("el juez nuevo puntúa el banco");
     let medias = medias_por_celda(&volcado, &matriz_nueva, &tareas);
@@ -5698,7 +5749,7 @@ fn z(valores: &[f64]) -> Vec<f64> {
 /// enrutado, no del instrumento.
 #[test]
 fn metrica_24_juez_en_el_camino() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
 
     let ciega = matriz(&volcado, &tareas);
@@ -5814,7 +5865,7 @@ fn metrica_24_juez_en_el_camino() {
 /// para siempre, que es peor.
 #[test]
 fn metrica_25_bar_oficial() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
 
     let ciega = matriz(&volcado, &tareas);
@@ -5955,7 +6006,7 @@ fn metrica_25_bar_oficial() {
 /// Aqui se miden las tres filas con **la misma vara**: la del juez que corre en produccion.
 #[test]
 fn metrica_26_margen_con_el_juez_activo() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let Some(matriz) = matriz_juez_nuevo(&volcado, &tareas) else {
         println!("saltado: el sidecar no esta disponible, y sin el no hay juez activo que medir");
@@ -6063,7 +6114,7 @@ fn metrica_26_margen_con_el_juez_activo() {
 ///   es justo lo que prohíbe la regla 1.
 #[test]
 fn metrica_27_tesis() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let Some(matriz_nueva) = matriz_juez_nuevo(&volcado, &tareas) else {
         println!("saltado: el juez nuevo no puntua el banco");
@@ -6500,7 +6551,7 @@ fn ic95_del_delta(deltas: &[f64], semilla: u64) -> [f64; 2] {
 /// test solo imprime, para no ensuciar el árbol durante `verify.sh`.
 #[test]
 fn metrica_28_tesis_con_perfil_v4() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let Some(matriz_nueva) = matriz_juez_nuevo(&volcado, &tareas) else {
         println!("saltado: el juez nuevo no puntúa el banco");
@@ -6725,7 +6776,7 @@ fn metrica_28_tesis_con_perfil_v4() {
 /// haría imposible saber cuál movió el resultado (Regla 3).
 #[test]
 fn metrica_29_latencia_de_una_sola_fuente() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let Some(correctas) = celulas_v4_con(&volcado, FuenteDeLatencia::Calidad) else {
         return;
@@ -6867,7 +6918,7 @@ fn metrica_29_latencia_de_una_sola_fuente() {
 /// impuesto.
 #[test]
 fn metrica_28_hibridos() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let Some(matriz) = matriz_juez_nuevo(&volcado, &tareas) else {
         println!("saltado: el juez nuevo no puntua el banco");
@@ -7199,7 +7250,7 @@ fn metrica_28_hibridos() {
 /// propiedad que hace que la frontera tenga sentido.
 #[test]
 fn metrica_29_frontera_de_la_cascada() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let Some(matriz) = matriz_juez_nuevo(&volcado, &tareas) else {
         println!("saltado: el juez nuevo no puntua el banco");
@@ -7542,7 +7593,7 @@ fn metrica_29_frontera_de_la_cascada() {
 /// encima de la constante. Si alguna lo hiciera, la falsacion del ADR 0042 habria que reescribirla.
 #[test]
 fn metrica_30_estabilidad_del_bandido() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let Some(matriz) = matriz_juez_nuevo(&volcado, &tareas) else {
         println!("saltado: el juez nuevo no puntua el banco");

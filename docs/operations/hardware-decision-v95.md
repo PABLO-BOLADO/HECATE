@@ -90,7 +90,7 @@ ejecutarse. La vía de software sí desbloquea la palanca que la ronda 94 nombr�
 | 2 | **es la vía más cara del tablero, y la de menos margen** | **108,00 USD/punto** por **3,3333** puntos, frente a **0 USD** por **3,9836** de la vía de software |
 | 3 | **no desbloquea lo que dice desbloquear** | pone `nodos_fisicos` en 3 de 3; **ARM64 sigue sin compilar** y el laboratorio Docker sigue sin ejecutarse |
 
-**La razón 1 decide por R148**: el [ADR 0061](../adr/0061-hardware-decision.md) exige las cuatro
+**La razón 1 decide por R148**: el [ADR 0061](../adr/0061-hardware-deferred.md) exige las cuatro
 condiciones **en A a la vez**, y la condición 1 no se alcanza ni gastando.
 
 **La razón 2 tiene hoy un dato que la ronda 94 no tenía:** por primera vez en el proyecto, **una

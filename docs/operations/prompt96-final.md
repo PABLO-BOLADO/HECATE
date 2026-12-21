@@ -59,7 +59,7 @@ block. What the round changes are four things, and all four have their ADR:
 | # | what | figure | ADR |
 | ---: | --- | --- | --- |
 | 1 | **the neck was the aggregation**, not the bank nor statistical power | **0 of 5** strategies beat the router | [0221](../adr/0221-el-cuello-era-la-agregacion.md) |
-| 2 | **the margin has a unit**: points, not state | **0,0492**, not 3,9836 | [0217](../adr/0217-el-margen-con-unidad.md) |
+| 2 | **the margin has a unit**: points, not state | **0,0492**, not 3,9836 | [0217](../adr/0217-el-margen-en-estado.md) |
 | 3 | **the two conditions, in one table** | **72,6033** crosses the release and not the purchase | [0220](../adr/0220-dos-condiciones.md) |
 | 4 | **the translation has a price** | **469,0 h** measured, 1 document done | [0219](../adr/0219-publishing-in-english.md) |
 

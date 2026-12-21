@@ -3,7 +3,7 @@
 - **Fecha:** 2026-11-19
 - **Ronda:** 93
 - **Estado:** aceptado
-- **Continúa:** [ADR 0190](0190-generation-budget.md) (R124, ronda 89)
+- **Continúa:** [ADR 0190](0190-retired-instruments-charged.md) (R124, ronda 89)
 
 ## Contexto
 

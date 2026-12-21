@@ -2,7 +2,7 @@
 
 - **Estado:** aceptado, **vinculante**
 - **Fecha:** 2026-11-07
-- **Cumple:** R89 · refuerza R51 · relacionado con [ADR 0070](0070-ticket-closure.md)
+- **Cumple:** R89 · refuerza R51 · relacionado con [ADR 0070](0070-close-every-ticket.md)
 
 ## 1 · El hueco
 

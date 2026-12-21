@@ -1,6 +1,6 @@
 # T9 · `ruta_pedida` en el inventario de 151 tickets
 
-> **Qué cierra este documento.** El [ADR 0119](../../adr/0119-artifact-path.md) (R89) exige dos
+> **Qué cierra este documento.** El [ADR 0119](../adr/0119-artifact-path.md) (R89) exige dos
 > campos por ticket: **la ruta que se pidió** y **lo que hay**. El inventario solo tenía el
 > `verificador`, que es una orden de shell. Este es el estado real tras añadirla.
 

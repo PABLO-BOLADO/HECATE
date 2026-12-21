@@ -5626,7 +5626,23 @@ def _fuente_vigente() -> bool:
             "hay items con fuente retirada que ningun ADR nombra",
             sin_adr,
         )
-    print(f"  . fuente vigente: {len(retirados)} items retirados, todos declarados en un ADR")
+
+    # Saneamiento 2026-12: que el ADR lo nombre no basta; la formula tiene que darles 0. La
+    # comprobacion es la que faltaba: R136 leia la declaracion y no la aritmetica.
+    datos = _json_de_capacidad()
+    if not datos:
+        return _falla("regla 136", "compute-capacity.py --json no corre", [])
+    pagados = [
+        str(item.get("clave"))
+        for item in datos.get("items", [])
+        if item.get("fuente_retirada") and float(item.get("estado") or 0.0) > 0.0
+    ]
+    if pagados:
+        return _falla("regla 136", "hay items con fuente retirada que siguen pagando", pagados)
+
+    print(
+        f"  . fuente vigente: {len(retirados)} items retirados, todos en un ADR y a 0 en la formula"
+    )
     return True
 
 
@@ -5668,6 +5684,19 @@ def _antiguedad_fuente() -> bool:
         problemas.append(f"items sin instrumento: {', '.join(sin_instrumento)}")
     if "def antiguedad" not in script:
         problemas.append("la antiguedad no se calcula con una propiedad")
+    # Saneamiento 2026-12: un item stale no puede pagar. R137 calculaba la antiguedad y no
+    # miraba si la formula la usaba para retirar el aporte.
+    datos = _json_de_capacidad()
+    if not datos:
+        problemas.append("compute-capacity.py --json no corre para comprobar las stale")
+    else:
+        pagadas = [
+            str(item.get("clave"))
+            for item in datos.get("items", [])
+            if item.get("stale") and float(item.get("estado") or 0.0) > 0.0
+        ]
+        if pagadas:
+            problemas.append(f"items stale que siguen pagando: {', '.join(pagadas)}")
     if problemas:
         return _falla("regla 137", "la procedencia esta incompleta", problemas)
     print(

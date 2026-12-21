@@ -57,7 +57,7 @@ ganar: consulta tres células, elige por acuerdo y ninguna de esas tres aporta l
 sabría. Eso es un router con sobrecoste.
 
 La lectura correcta **no** es «la premisa falla». La premisa sigue siendo un teorema
-([ADR 0111](../../adr/0111-superiority-by-construction.md)). Lo que falla es que **la coordinación
+([ADR 0111](../adr/0111-superiority-by-construction.md)). Lo que falla es que **la coordinación
 no está en el camino de la petición**: está en un módulo con veinte tests que nadie llama desde
 `ingress.rs`. La lección del prompt 62, otra vez, y medida: *un módulo que existe no es un módulo
 que activa*.

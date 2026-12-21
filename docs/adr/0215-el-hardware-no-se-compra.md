@@ -6,7 +6,7 @@
 - **Reglas:** [R148](0040-non-negotiable-rules.md) (el hardware se decide con la cifra de esta
   ronda), R41 (condición A), R10 (lo bloqueado se documenta, no se simula), R147 (el techo se
   recalcula)
-- **Decide sobre:** [ADR 0061](0061-hardware-decision.md) · el hardware sigue aparcado
+- **Decide sobre:** [ADR 0061](0061-hardware-deferred.md) · el hardware sigue aparcado
 - **Reemplaza a:** [`hardware-decision-v92.md`](../operations/hardware-decision-v92.md) como la
   decisión vigente
 

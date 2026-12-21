@@ -1,9 +1,9 @@
 # Cierre de la Fase 0 · ronda 84
 
 - **Reglas**: R51, R55, R89, R97, R103
-- **ADR**: [0131](../adr/0131-synthesis-distinguishes.md) (R99) · [0132](../adr/0132-verification-by-type.md) (R100) ·
-  [0133](../adr/0133-composition-bank.md) (R101) · [0134](../adr/0134-versatility-by-type.md) (R102) ·
-  [0135](../adr/0135-capacity-delta-v84.md) (R103)
+- **ADR**: [0131](../adr/0131-when-corroboration-fires.md) (R99) · [0132](../adr/0132-verification-by-type.md) (R100) ·
+  [0133](../adr/0133-composition-bank-share.md) (R101) · [0134](../adr/0134-versatility-by-type.md) (R102) ·
+  [0135](../adr/0135-capacity-at-open-and-close.md) (R103)
 
 ## 1 · Los ocho tickets
 

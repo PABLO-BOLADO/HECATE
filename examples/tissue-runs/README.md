@@ -1,9 +1,13 @@
 # What the measurements of the tissue wrote
 
-The output of `scripts/measure-tissue.py` and `scripts/measure-cells.py` for every table of
-[`docs/benchmarks/tissue-through-the-binary.md`](../../docs/benchmarks/tissue-through-the-binary.md),
-as the scripts wrote it: every task, every arm, what each said and whether it was right. Paths of
-the machine that ran them are replaced by `<run>` and `<home>`; nothing else is touched.
+The output of `scripts/measure-tissue.py` and `scripts/measure-cells.py` for the tables of
+[`docs/benchmarks/tissue-through-the-binary.md`](../../docs/benchmarks/tissue-through-the-binary.md)
+**listed in the table below** (24 files, sections 3 to 25.2), as the scripts wrote it: every
+task, every arm, what each said and whether it was right. Paths of the machine that ran them are
+replaced by `<run>` and `<home>`; nothing else is touched. The folder holds 136 data files, 112
+of them not in this table, and 122 of the 150 report sections cite no stored run (every section
+from 23.86 to 23.150 has none); what was not kept is listed in
+[`evidencia-faltante.md`](../../docs/operations/evidencia-faltante.md).
 
 | file | section of the report | bank |
 | --- | --- | --- |

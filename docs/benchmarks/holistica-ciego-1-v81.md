@@ -3,7 +3,7 @@
 > **Estado:** **no construido**. Este documento no mide nada: declara qué falta, por qué falta y qué
 > habría que hacer para tenerlo.
 >
-> Regla: **R91** ([ADR 0121](../../adr/0121-blind-banks-v82.md)).
+> Regla: **R91** ([ADR 0121](../adr/0121-blind-banks-v82.md)).
 
 ## 1 · Lo que se pide
 

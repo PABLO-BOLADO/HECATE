@@ -33,8 +33,9 @@ in every kind is not shown, and no exam has been asked on two machines.
 Control plane in **Rust + Tokio**, data plane in **Python + PyTorch**, contract in
 **Protobuf**.
 
-**1867 Rust tests and 1170 Python tests green**, with no cloud CI: verification is local
-(`just check`, `scripts/verify.sh`, `pre-push` hook). Version **4.22.0**, MIT license.
+**1867 Rust tests defined (1860 run by default, 7 `#[ignore]`) and 1176 Python tests**, with no
+cloud CI: verification is local (`just check`, `scripts/verify.sh`, `pre-push` hook).
+Version **4.22.0**, MIT license.
 
 ### Measured figures (one machine, release binary)
 
@@ -126,9 +127,10 @@ The earlier figures of this section (a mean score on 140 tasks) came from a bank
 a tissue from a cell and from scores computed over stored answers; they are kept in the reports
 that published them and are no longer quoted here.
 
-**What has not been done:** nothing has run on a second physical machine; the action cell has
-never run (a 7 000-million-parameter model); and what a second machine adds in capacity, which is
-what a tissue is for, has not been seen. They are milestones of
+**What has not been done:** nothing has run on a second physical machine; the action cell ran
+once (report §23.129, 2026-12-05) and got 0 right of 100 on its made bank of 100 actions, and
+the pair (the pool with and without it) is still owed; and what a second machine adds in
+capacity, which is what a tissue is for, has not been seen. They are milestones of
 [ADR 0273](docs/adr/0273-the-project-is-measured-by-what-the-binary-does.md), which lists the state
 of the project as things that can be run.
 
@@ -678,7 +680,7 @@ collects from each node, merges and hands back.
 ### 7.7 Swarm with real inference
 
 ```bash
-./target/release/hecate-node orchestrate --topology examples/topology.json --serve
+./target/release/hecate-node orchestrate --topology examples/swarm-live.json --serve
 ./target/release/hecate-node bench --data-plane http://127.0.0.1:50251 \
   --nodes 3 --layers 12 --requests 400 --concurrency 1,4,8,32 --json
 ```

@@ -4,7 +4,7 @@
 - **Status:** Accepted
 - **Round:** 97 (phase 3)
 - **Rules:** R14, R71, R73, R152, R167, R173
-- **Related:** [0179](0179-release-decision.md) (the release condition), [0224](0224-route-a-closes-falsado.md)
+- **Related:** [0179](0179-control-corregido-por-su-artefacto.md) (the release condition), [0224](0224-route-a-closes-falsado.md)
   (route A closes `falsado`, route D enters into force), [0104](0104-fragile-or-artifact.md) (a bank
   that knows the answer finds the answer), [0157](0157-axis-resolution.md) (Σ resolutions < 2,00)
 

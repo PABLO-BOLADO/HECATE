@@ -98,7 +98,7 @@ reason:
 ## 7 · T46 and T47 · the elevation, and the ADR the prompt moved
 
 **The decision is elevated to the titular, dated 2026-11-15**, in
-[`0226`](../../adr/0226-the-decision-with-a-date.md). The round **does not recommend buying** and does
+[`0226`](../adr/0226-the-decision-with-a-date.md). The round **does not recommend buying** and does
 not recommend not buying: it publishes the two conditions and the four routes.
 
 **T47 closes citing `docs/adr/0224-route-a-closes-falsado.md`, which exists since phase 2.** The prompt

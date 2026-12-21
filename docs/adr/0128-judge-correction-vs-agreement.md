@@ -3,7 +3,7 @@
 - **Estado**: aceptado, **vinculante**
 - **Fecha**: 2026-11-08
 - **Reglas**: R84, R96
-- **Refuerza**: [`0116-judge-multi-component.md`](0116-judge-multi-component.md)
+- **Refuerza**: [`0116-judge-multi-component.md`](0116-verdict-is-how-much.md)
 - **Ticket**: T5 de la ronda 83
 
 ## 1 · El estado real del juez

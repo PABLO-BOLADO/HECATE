@@ -1,9 +1,9 @@
 # Composición por paso: el progreso era el banco, no la fórmula
 
 - **Fecha:** 2026-11-06
-- **Regla:** R69 · [ADR 0094](../../adr/0094-composition-by-step.md) · [ADR 0098](../../adr/0098-homogeneous-format-bank.md)
+- **Regla:** R69 · [ADR 0094](../adr/0094-composition-by-step.md) · [ADR 0098](../adr/0098-homogeneous-format-bank.md)
 - **Reproducir:** `bash scripts/measure-round78.sh` y después `python scripts/compose-ab.py`
-- **Artefacto:** [`examples/composition-ab-v78.json`](../../../examples/composition-ab-v78.json)
+- **Artefacto:** [`examples/composition-ab-v78.json`](../../examples/composition-ab-v78.json)
 
 ## 1 · El resultado, en una línea
 
@@ -77,7 +77,7 @@ quinta parte**.
 
 ## 6 · El banco de formato homogéneo (F4): la hipótesis del registro, falsada
 
-Criterio declarado antes de medir ([ADR 0098](../../adr/0098-homogeneous-format-bank.md)): referencias
+Criterio declarado antes de medir ([ADR 0098](../adr/0098-homogeneous-format-bank.md)): referencias
 de **≤ 60 caracteres** y razón de longitudes **≤ 2,0**.
 
 | banco | tareas | `score` | resueltas | `p` |

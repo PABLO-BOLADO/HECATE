@@ -16,7 +16,7 @@ No todas las cegueras son iguales, y confundirlas es cómo se publica una cifra 
 
 Los bancos `ciego-1-v82.json` y `ciego-2-v82.json` de la ronda madrugada son **parciales**: se
 repartieron por paridad de categoría sobre `judge-tasks.json`, pero las 840 respuestas ya existían.
-Está declarado en el [ADR 0121 §7](../../adr/0121-blind-banks-v82.md).
+Está declarado en el [ADR 0121 §7](../adr/0121-blind-banks-v82.md).
 
 **Los bancos `banco-ciego-{1,2}-v82.json` de esta fase son completos**, y el artefacto sellado lo
 demuestra con un campo: `respuestas_generadas: false`.

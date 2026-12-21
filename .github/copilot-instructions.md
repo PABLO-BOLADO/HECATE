@@ -2,7 +2,7 @@
      string does not turn a step red, it leaves the step blind. -->
 <!-- estado
 version = 4.22.0
-capacidad = 70.43
+capacidad = 15.62
 puerta = 197/192/190/185
 ultima_regla = R217
 ejes_retirados = cobertura_coste, coherencia, versatilidad
@@ -155,8 +155,9 @@ The order is the vision's: software first (point 16), then hardware.
    `hecate-node check` on the board, then `up`, by
    [`docs/operations/second-node.md`](../docs/operations/second-node.md). What a second machine
    adds in capacity, and that a tissue survives the loss of a machine, have not been seen.
-2. **Milestone 6.** The action cell has never run (a 7 000-million-parameter model). No bank
-   holds an action. Two cells of one non-text kind have never disagreed for real.
+2. **Milestone 6.** The action cell ran once (§23.129, 2026-12-05): 0 right of 100 on the made
+   bank of 100 actions; the pair (the pool with and without it) is owed and no action bank is
+   kept in the tree. Two cells of one non-text kind have never disagreed for real.
 3. **Quality beyond a stronger reserve.** Not a cell that computes instead of generating: that
    has not been tried and is the one lever the report leaves open. Do not retry the four above.
 4. **Debt in the node**: the "bus" of `cableado.rs` never leaves the process; the judge scores

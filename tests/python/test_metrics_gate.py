@@ -49,7 +49,8 @@ STATUS = """# Estado
 
 README = """# Proyecto
 
-**100 Rust tests and 50 Python tests green**, con verificación local.
+**100 Rust tests defined (97 run by default, 3 `#[ignore]`) and 50 Python tests**, con
+verificación local.
 (`just check`, `scripts/verify.sh`, `pre-push`). Version **1.2.3**, MIT license.
 
 ```

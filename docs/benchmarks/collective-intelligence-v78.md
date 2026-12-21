@@ -1,11 +1,11 @@
 # Inteligencia colectiva v78: el efecto no se reproduce, y esta vez se sabe por qué no
 
 - **Fecha:** 2026-11-06
-- **Regla:** R68 · [ADR 0091](../../adr/0091-objective-v3.md) · [ADR 0093](../../adr/0093-independent-validation-bank.md)
+- **Regla:** R68 · [ADR 0091](../adr/0091-objective-v3.md) · [ADR 0093](../adr/0093-independent-validation-bank.md)
 - **Reproducir:** `bash scripts/measure-round78.sh` y `python scripts/compose-ab.py`
-- **Artefactos:** [`collective-intelligence-v78.json`](../../../examples/collective-intelligence-v78.json),
-  [`-val.json`](../../../examples/collective-intelligence-v78-val.json),
-  [`-p1.json`](../../../examples/collective-intelligence-v78-p1.json)
+- **Artefactos:** [`collective-intelligence-v78.json`](../../examples/collective-intelligence-v78.json),
+  [`-val.json`](../../examples/collective-intelligence-v78-val.json),
+  [`-p1.json`](../../examples/collective-intelligence-v78-p1.json)
 
 ## 0 · El título es la conclusión, y está en negrita
 
@@ -27,7 +27,7 @@ congelado y la única diferencia es la formulación.
 
 ## 1 · La predicción de la ronda 77, cumplida al pie de la letra
 
-El [ADR 0093](../../adr/0093-independent-validation-bank.md) se escribió con esta frase: *un banco
+El [ADR 0093](../adr/0093-independent-validation-bank.md) se escribió con esta frase: *un banco
 construido buscando un efecto lo encuentra con más facilidad de la que luego tiene.* La ronda 78 le
 añade una segunda formulación (**P2**) que **sube el efecto en el banco ampliado**: 7 → 11, con
 `p` de 0,0078 a **0,00049**.
@@ -104,12 +104,12 @@ conviene. Las cuatro cifras están arriba.
 
 **En los dos bancos de validación el barajado alcanza el valor real** —1 contra 1, y 0 contra 0—.
 Cuando barajar las respuestas produce el mismo número que la política real, lo que se está midiendo
-es **la forma del banco**, no la composición. Es la tercera condición de [ADR 0091](../../adr/0091-objective-v3.md)
+es **la forma del banco**, no la composición. Es la tercera condición de [ADR 0091](../adr/0091-objective-v3.md)
 y **falla**.
 
 ## 6 · Lo que esto obliga a cambiar en la fórmula
 
-[R67](../../adr/0092-capacity-includes-composite.md) ya lo tenía previsto: si el efecto se confirma en
+[R67](../adr/0092-capacity-includes-composite.md) ya lo tenía previsto: si el efecto se confirma en
 un banco y no en otro, **el valor del ítem se pondera por la fracción de bancos que confirman**.
 
 | | valor |

@@ -92,7 +92,7 @@ público que dice lo mismo». Se puede citar sin pedir perdón.
 | **Mooncake** | `2407.00079` | 2024-06-24 | arquitectura centrada en KV cache, separando clústeres | 1 | L | el acierto de caché de KV reduce coste >40 % | exige clúster real y KVCache entre nodos |
 
 **Splitwise ya está en el repositorio**: `crates/core/mesh-scheduler/src/partition.rs` lo menciona y
-el [ADR 0003](../../adr/0003-halda-scheduling.md) lo recoge como modo opcional. Es la segunda vez en
+el [ADR 0003](../adr/0003-halda-scheduling.md) lo recoge como modo opcional. Es la segunda vez en
 dos prompts que un «paper nuevo» resulta ya implementado. La regla 14 existe por esto.
 
 Los cuatro restantes necesitan hardware que esta máquina no tiene (dos grupos de GPUs, clúster con

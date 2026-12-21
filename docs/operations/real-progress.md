@@ -1,8 +1,18 @@
-# Capacidad demostrada: 70,43 % — los cuatro ejes, medidos sobre bancos ciegos, y **las bajadas se publican**
+# Capacidad demostrada: 15,62 % — solo lo medido en las últimas tres rondas o en este árbol; el resto paga 0 (saneamiento de 2026-12)
 
+> **Saneamiento de 2026-12 (fase 2).** La fórmula aplica ahora tres reglas que antes no aplicaba:
+> un ítem con la fuente declarada `retirada` aporta 0; un ítem `stale` (más de
+> `ANTIGUEDAD_STALE = 3` rondas) aporta 0; un artefacto que declara `medible: false` aporta 0.
+> `tests_en_verde` lee `examples/tests-verdes.json` en vez del literal `1.0`,
+> `falsaciones_con_artefacto` es `falsado / total` en vez de `falsado / max(falsado, 1)` e
+> `interfaces_de_primera` cuenta solo el medio ejercido (ethernet y loopback: 0,400). Los 25 ítems
+> y sus pesos siguen donde estaban (R67, R88); lo que cambia es cuánto paga cada uno. La cifra
+> anterior, **70,43 %**, queda como cifra histórica y no es la capacidad de hoy. Lo encontrado y
+> la reparación están en [`saneamiento-2026-12.md`](saneamiento-2026-12.md).
+>
 > **Reglas 33 y 38.** El número lo produce `scripts/compute-capacity.py` desde los ficheros de
-> medición, y `verify.sh` falla si este documento dice otro. La Regla 38 añade el gate que faltaba:
-> **la capacidad tiene que subir ≥2 puntos por release o no hay release**.
+> medición, y `verify.sh` falla si este documento dice otro. La Regla 38 (subir ≥2 puntos por
+> release) está retirada por el ADR 0273 y el paso 27 de `verify.sh` es un aviso, no una puerta.
 >
 > **La pregunta cambió.** La métrica anterior medía «cuánto del plan v4 se cumplió», y por eso bajó
 > cinco releases seguidos cuando una hipótesis se falsaba: de 37,56 a 36,56 por aprender que el
@@ -12,7 +22,41 @@
 > **ocho** —la octava es `Manifestacion`— y **veinticinco ítems**. Desde la ronda 78, uno de ellos es
 > el banco compuesto.
 
-**CAPACIDAD: 70.43**
+**CAPACIDAD: 15.62**
+
+### Lo que paga cada ítem en la ronda 104
+
+| ítem | peso | estado | aporta | qué dice la fuente |
+| --- | ---: | ---: | ---: | --- |
+| `calidad_del_banco` | 0.04 | 0.000 | 0.00 | medido en la ronda 94: `stale`, aporta 0 |
+| `tareas_compuestas_resueltas` | 0.04 | 0.000 | 0.00 | medido en la ronda 78: `stale`, aporta 0 |
+| `tests_en_verde` | 0.05 | 0.000 | 0.00 | `examples/tests-verdes.json` declara `medido: false`: la puerta no ha dejado medición en esta ronda |
+| `supervivencia_al_fallo` | 0.05 | 0.000 | 0.00 | medido en la ronda 72: `stale`, aporta 0 |
+| `estabilidad_de_la_politica` | 0.02 | 0.000 | 0.00 | medido en la ronda 71: `stale`, aporta 0 |
+| `interfaces_de_primera` | 0.07 | 0.400 | 2.80 | fuente viva: 5 módulos con `impl TransportStream for`, 2 con medio ejercido (ethernet, loopback) |
+| `nodos_fisicos` | 0.05 | 0.333 | 1.67 | fuente viva: esta máquina + 0 documentadas con `uname -a` real (objetivo 3) |
+| `tokens_por_tarea` | 0.03 | 0.000 | 0.00 | medido en la ronda 94: `stale`, aporta 0 |
+| `latencia_p50` | 0.06 | 0.000 | 0.00 | fuente retirada en `PROCEDENCIA` (ronda 51): aporta 0 |
+| `falsaciones_con_artefacto` | 0.06 | 0.065 | 0.39 | fuente viva: `audit-tickets.py` → 10 falsados de 155 |
+| `cero_huerfanos` | 0.06 | 1.000 | 6.00 | fuente viva: `audit-tickets.py` → 0 huérfanos de 155 |
+| `ttft_p50` | 0.05 | 0.000 | 0.00 | medido en la ronda 77: `stale`, aporta 0 |
+| `e2e_100` | 0.04 | 0.000 | 0.00 | medido en la ronda 77: `stale`, aporta 0 |
+| `e2e_500` | 0.02 | 0.000 | 0.00 | medido en la ronda 77: `stale`, aporta 0 |
+| `overhead_hecate` | 0.05 | 0.000 | 0.00 | medido en la ronda 77: `stale`, aporta 0 |
+| `streaming_first` | 0.02 | 0.000 | 0.00 | medido en la ronda 77: `stale`, aporta 0 |
+| `throughput` | 0.02 | 0.000 | 0.00 | medido en la ronda 77: `stale`, aporta 0 |
+| `acierto_del_banco` | 0.02 | 0.000 | 0.00 | medido en la ronda 94: `stale`, aporta 0 |
+| `calibracion` | 0.04 | 0.648 | 2.59 | `retirados-v102.json` → 0,6483 [0,6192; 0,6783], veredicto `no_separable` |
+| `cobertura_de_categorias` | 0.02 | 0.000 | 0.00 | medido en la ronda 94: `stale`, aporta 0 |
+| `robustez_en_dificil` | 0.04 | 0.544 | 2.18 | `retirados-v102.json` → 0,5441 [0,4712; 0,6098], veredicto `no_separable` |
+| `capacidad_solo_tejido` | 0.06 | 0.000 | 0.00 | `eje-capacidad-v103.json` declara `medible: false`: aporta 0 |
+| `cobertura_coste` | 0.04 | 0.000 | 0.00 | retirado por su control (`entra_en_la_formula: false`) y `stale` (ronda 91) |
+| `coherencia` | 0.03 | 0.000 | 0.00 | retirado por su control (`desenlace: efecto real (negativo)`) y `stale` (ronda 87) |
+| `versatilidad` | 0.02 | 0.000 | 0.00 | retirado por su control (`entra_en_la_formula: false`, ronda 103) |
+
+La suma sin redondear es **15,6196**, que la fórmula publica como **15,62**; la columna «aporta»
+redondeada a dos decimales suma 15,63 (2,80 + 1,67 + 0,39 + 6,00 + 2,59 + 2,18) por el redondeo de
+cada fila.
 
 > **La ronda 103 baja 0,01 puntos publicados, de 70,44 a 70,43, y la bajada se publica porque es
 > cierta.** No es una regresión del producto: es una corrección de instrumento. `calibracion` y

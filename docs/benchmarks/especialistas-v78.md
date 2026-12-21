@@ -1,9 +1,9 @@
 # Especialistas: veinte candidatas, ninguna entra
 
 - **Fecha:** 2026-11-06
-- **Regla:** R71 · [ADR 0096](../../adr/0096-specialists-with-criterion.md)
+- **Regla:** R71 · [ADR 0096](../adr/0096-specialists-with-criterion.md)
 - **Reproducir:** `python scripts/measure-specialist-marginal.py`
-- **Artefacto:** [`examples/specialist-marginal-v78.json`](../../../examples/specialist-marginal-v78.json)
+- **Artefacto:** [`examples/specialist-marginal-v78.json`](../../examples/specialist-marginal-v78.json)
 
 ## 1 · El estado del pool, medido
 

@@ -51,7 +51,7 @@ capacidad. Un minor aquí sería decir que el sistema puede más, y lo que se ha
 | **P4** | la capacidad cierra **< 70,92** y **no** se emite `v4.4.0` | ≥ 70,92 → sí hay minor | **68,52** | **✔** |
 | **P5** | `T(0,5534; 28,60)` y `T(0,9; 40,0)` devuelven **el mismo** número antes del arreglo | si difieren, H2 es falso y el hallazgo se retira | **17,2919 = 17,2919** | **✔** |
 | **P6** | `codigo` con formato que permita razonar sube ≥ +0,07 (0,6273 → ≥ 0,6973) | < +0,03 en el formato primero | **0,6465 → 0,8028 (+0,1563)** | **✔** |
-| **P7** | el traspaso queda en **0 de 0** abiertos, con el ledger en verde | cualquier abierto sin dueño → R26 | ver [traspaso](traspaso-p94.md) | **✔** |
+| **P7** | el traspaso queda en **0 de 0** abiertos, con el ledger en verde | cualquier abierto sin dueño → R26 | ver [traspaso](../operations/traspaso-p94.md) | **✔** |
 
 **5 cumplidas, 2 falsadas, 0 sin contrastar.**
 

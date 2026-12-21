@@ -3,7 +3,7 @@
 > **Cifra:** **5 de 5** casos pasan el control (`scripts/test-negative-control-r81.py`).
 > Y ese resultado **no basta**: el control que R92 exige es **por eje**, y ese no está hecho.
 >
-> Fuente: `scripts/test-negative-control-r81.py` · [ADR 0104](../../adr/0104-fragile-or-artifact.md) (R75).
+> Fuente: `scripts/test-negative-control-r81.py` · [ADR 0104](../adr/0104-fragile-or-artifact.md) (R75).
 
 ## 1 · Qué es un control negativo, en una línea
 

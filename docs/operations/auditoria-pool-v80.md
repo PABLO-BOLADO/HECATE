@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-11-07
 - **Ticket:** T6
-- **Reglas:** R64, R76, R80, R82 · relacionado con [ADR 0105](../../adr/0105-pool-specialists.md)
+- **Reglas:** R64, R76, R80, R82 · relacionado con [ADR 0105](../adr/0105-pool-specialists.md)
 
 ## 1 · El pool, medido
 

@@ -96,7 +96,7 @@ compró un número).
 
 ## 5 · La condición A de hardware, con la cifra de esta ronda (R148)
 
-El [ADR 0061](../adr/0061-hardware-decision.md) son **cuatro condiciones en A** que se exigen a la vez,
+El [ADR 0061](../adr/0061-hardware-deferred.md) son **cuatro condiciones en A** que se exigen a la vez,
 más una B (decisión del titular):
 
 | # | condición | valor | ¿cumple? |
@@ -140,7 +140,7 @@ palanca. Pero **no alcanza la condición A** (80 %) y la decisión es del titula
 | 2 | **es la vía más cara del tablero** | **108,00 USD/punto**, y el margen del minor se estrecha 0,46 este mismo trimestre |
 | 3 | **no desbloquea lo que dice desbloquear** | comprar 2 nodos da `nodos_fisicos` 3 de 3; **ARM64 sigue sin compilar** y el laboratorio Docker sigue sin ejecutarse |
 
-**La razón 1 es la que decide por R148**: el [ADR 0061](../adr/0061-hardware-decision.md) exige las
+**La razón 1 es la que decide por R148**: el [ADR 0061](../adr/0061-hardware-deferred.md) exige las
 cuatro condiciones **en A a la vez** y la condición 1 no se alcanza ni gastando. Comprar para llegar a
 71,94 sería pagar 360 USD por un número que **no abre la puerta que la condición A guarda**.
 

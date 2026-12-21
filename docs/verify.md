@@ -433,6 +433,7 @@ TODO EN VERDE — plano de datos (Python) y plano de control (Rust) verificados
 | `MIN_DOC_BYTES` | `200` | Tamaño mínimo aceptado por documento. |
 | `SKIP_RUST` | `0` | `1` omite los pasos del plano de control y el chequeo de toolchain: quedan **192**. |
 | `SKIP_PYTHON` | `0` | `1` omite los pasos del plano de datos: quedan **190**. Con los dos a `1`, quedan **185** (197 − 5 − 7, derivado por `verify.sh`). |
+| `HECATE_FAST` | vacío | `1` salta los tests de más de 120 s (modo rápido local; con `VERIFY_HOOK=1` la puerta aborta, Regla 127). |
 | `VERIFY_HOOK` | vacío | Si está definida, imprime los milisegundos de cada paso. Es lo que permite responder «por qué tarda» con una columna en vez de con una suposición. |
 
 Ejemplos:
@@ -443,6 +444,7 @@ PYTHON=/usr/bin/python3.12 ./scripts/verify.sh
 SKIP_RUST=1 ./scripts/verify.sh          # solo plano de datos
 SKIP_PYTHON=1 ./scripts/verify.sh        # solo plano de control
 SKIP_RUST=1 SKIP_PYTHON=1 ./scripts/verify.sh   # solo SCM y documentación
+HECATE_FAST=1 ./scripts/verify.sh        # local: salta los tests de más de 120 s (nunca en el push)
 ```
 
 ### Códigos de salida

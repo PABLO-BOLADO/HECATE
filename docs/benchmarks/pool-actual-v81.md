@@ -3,7 +3,7 @@
 > **Cifra:** **2** `Specialist` — `llama-3.2-3b` en **matemáticas** y **código**, y `qwen2.5-3b` en
 > **conocimiento**.
 >
-> Fuente: `examples/pool-v81.json` · [ADR 0114](../../adr/0114-pool-two-specialists.md) (R85).
+> Fuente: `examples/pool-v81.json` · [ADR 0114](../adr/0114-pool-two-specialists.md) (R85).
 
 ## 1 · Qué es un `Specialist` aquí
 

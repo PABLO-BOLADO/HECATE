@@ -97,7 +97,7 @@ escribe es una ronda que mide; el defecto sería tener siete verdes y ninguna ci
    condición escrita ya no es creíble: `0,029 → 0,53` exige 32,3 de 61 tareas. La ronda 94 abre con
    la obligación de **reescribir la condición con la rampa medida** o de nombrar otro ítem (R124).
 4. **El hardware no se compra** ([`techo-v93.md`](../operations/techo-v93.md) §7): la condición 1 del
-   [ADR 0061](0061-hardware-decision.md) exige 80 % y comprar dos nodos llega a 72,40.
+   [ADR 0061](0061-hardware-deferred.md) exige 80 % y comprar dos nodos llega a 72,40.
 
 ## Lo que este ADR no dice
 

@@ -57,7 +57,7 @@ eje que **manifiesta en contra**: la coherencia real es 0,1458 **peor** que el a
 
 - **No mejora ningún eje.** Mide. Atacar los cuellos es la fase 4.
 - **No da ceguera completa.** Los bancos son ciegos respecto a la **selección**, no respecto a la
-  **generación**: las 840 respuestas ya existían. Declarado en el [ADR 0121 §7](../../adr/0121-blind-banks-v82.md).
+  **generación**: las 840 respuestas ya existían. Declarado en el [ADR 0121 §7](../adr/0121-blind-banks-v82.md).
 - **No convierte los dos bancos en independientes en el sentido fuerte.** Comparten generador; lo que
   se demuestra es disyunción (0 tareas, 0 categorías), no independencia de origen.
 

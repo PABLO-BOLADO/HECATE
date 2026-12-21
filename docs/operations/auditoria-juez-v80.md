@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-11-07
 - **Ticket:** T4
-- **Reglas:** R57, R78 · relacionado con [ADR 0104](../../adr/0104-fragile-or-artifact.md)
+- **Reglas:** R57, R78 · relacionado con [ADR 0104](../adr/0104-fragile-or-artifact.md)
 
 ## 1 · El juez, en una línea
 

@@ -1,6 +1,6 @@
 # Ronda 84 · resumen final
 
-- **Release**: `v4.3.3` ([ADR 0136](../adr/0136-release-v84.md))
+- **Release**: `v4.3.3` ([ADR 0136](../adr/0136-synthesis-by-type.md))
 - **Reglas nuevas**: R99 · R100 · R101 · R102 · R103
 - **Puerta**: **90 pasos** (84 con `SKIP_RUST=1`, 82 con `SKIP_PYTHON=1`, 71 con las dos)
 

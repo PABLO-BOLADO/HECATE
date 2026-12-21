@@ -2,7 +2,7 @@
 
 - **Ticket**: T1 del prompt 84
 - **Reglas**: R11, R55, R103
-- **ADR de la doble cifra**: [`0135-capacity-delta-v84.md`](../adr/0135-capacity-delta-v84.md) (R103)
+- **ADR de la doble cifra**: [`0135-capacity-delta-v84.md`](../adr/0135-capacity-at-open-and-close.md) (R103)
 
 ## 1 · El estado físico al abrir la ronda
 

@@ -92,7 +92,7 @@ ronda 94 no podía hacerlo.
 | 2 | **es la vía de menos margen y más caro** | **108,00 USD/punto** por 3,3333 puntos, frente a **0 USD** por 3,9836 |
 | 3 | **no desbloquea lo que dice desbloquear** | ARM64 y el laboratorio Docker siguen bloqueados |
 
-**La razón 1 decide por R148.** El [ADR 0061](../adr/0061-hardware-decision.md) exige las cuatro
+**La razón 1 decide por R148.** El [ADR 0061](../adr/0061-hardware-deferred.md) exige las cuatro
 condiciones en A a la vez.
 
 **Lo que la decisión NO dice:** no dice que el hardware sea inútil, ni cierra la puerta. Se compra

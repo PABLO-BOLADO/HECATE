@@ -2,7 +2,7 @@
 
 > **Cifra:** **−0,601 ms**. **Δ mínima detectable: 1,623 ms**. Veredicto: **indistinguible de ruido**.
 >
-> Fuente: `examples/bus-overhead-v81.json` · [ADR 0097](../../adr/0097-latency-resolution-ceiling.md).
+> Fuente: `examples/bus-overhead-v81.json` · [ADR 0097](../adr/0097-latency-resolution-ceiling.md).
 
 ## 1 · El diseño, que tiene que ser intercalado
 

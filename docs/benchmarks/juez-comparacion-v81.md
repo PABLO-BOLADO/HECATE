@@ -3,7 +3,7 @@
 > **Cifra:** el ranking de las seis células **cambia** al pasar del juez de una componente al de
 > tres. Y la diferencia es significativa con `p = 0,0`.
 >
-> Fuente: `examples/judge-v81.json` · [ADR 0113](../../adr/0113-multi-component-judge.md) (R84).
+> Fuente: `examples/judge-v81.json` · [ADR 0113](../adr/0113-multi-component-judge.md) (R84).
 
 ## 1 · Las dos varas
 

@@ -2,7 +2,7 @@
 
 > **Estado:** **no construido**. Segundo banco de R91, con **fuente distinta** al banco 1.
 >
-> Regla: **R91** ([ADR 0121](../../adr/0121-blind-banks-v82.md)).
+> Regla: **R91** ([ADR 0121](../adr/0121-blind-banks-v82.md)).
 
 ## 1 · Qué lo hace distinto del banco 1
 

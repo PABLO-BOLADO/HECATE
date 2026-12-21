@@ -5,7 +5,7 @@
 > delante, porque dentro de tres meses alguien volverá a preguntarlo.
 
 - **Fecha:** 2026-11-02
-- **Cifra que la decide:** [`route-b-real-v41.md`](route-b-real-v41.md) y el ADR 0053
+- **Cifra que la decide:** [`route-b-real-v41.md`](../benchmarks/route-b-real-v41.md) y el ADR 0053
 
 ## 1 · La cuenta
 

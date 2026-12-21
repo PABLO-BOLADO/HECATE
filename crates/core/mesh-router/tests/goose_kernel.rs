@@ -167,10 +167,10 @@ fn what_the_kernel_and_the_rule_in_rust_take() {
         .collect();
     let rounds = 20;
     let started = std::time::Instant::now();
-    let mut groups = 0_usize;
+    let mut in_rust_divided = 0_usize;
     for _ in 0..rounds {
         for set in &sets {
-            groups += usize::from(matches!(
+            in_rust_divided += usize::from(matches!(
                 agreement_by_this_rule(set),
                 mesh_router::tissue::Agreement::Divided(_)
             ));
@@ -178,19 +178,29 @@ fn what_the_kernel_and_the_rule_in_rust_take() {
     }
     let in_rust = started.elapsed();
     let started = std::time::Instant::now();
+    let mut through_kernel_divided = 0_usize;
     for _ in 0..rounds {
         for set in &sets {
-            groups += usize::from(matches!(
+            through_kernel_divided += usize::from(matches!(
                 agreement(set),
                 mesh_router::tissue::Agreement::Divided(_)
             ));
         }
     }
     let through_the_kernel = started.elapsed();
+    assert_eq!(
+        in_rust_divided, through_kernel_divided,
+        "la regla en Rust separo {in_rust_divided} conjuntos y el kernel {through_kernel_divided}"
+    );
+    assert!(
+        through_kernel_divided > 0,
+        "ningun conjunto salio dividido en {rounds} rondas de {} conjuntos",
+        sets.len()
+    );
     let calls = (rounds * sets.len()) as u128;
     println!(
         "grouping six answers: the rule in Rust {} ns, through the Goose kernel (its thread \
-         included) {} ns; built in: {}; {groups}",
+         included) {} ns; built in: {}; {through_kernel_divided} divided",
         in_rust.as_nanos() / calls,
         through_the_kernel.as_nanos() / calls,
         hecate_goose::built_in()

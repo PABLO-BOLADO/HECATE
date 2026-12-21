@@ -4,7 +4,7 @@
 - **Fecha:** 2026-11-14
 - **Ronda:** 97 · phase 0 (T1–T8)
 - **Reglas:** R38, R73, R103, R126, R168, R171, R172, R173, R174
-- **Política aplicada:** [ADR 0216](0216-what-a-minor-needs.md) · [ADR 0220](0220-dos-condiciones.md) · [ADR 0222](0222-release-decision.md)
+- **Política aplicada:** [ADR 0216](0216-release-decision.md) · [ADR 0220](0220-dos-condiciones.md) · [ADR 0222](0222-release-decision.md)
 
 ## 1 · What the handover promised
 

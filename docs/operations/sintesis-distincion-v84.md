@@ -2,7 +2,7 @@
 
 - **Ticket**: T2, T19–T28 del prompt 84
 - **Reglas**: R99, R100
-- **ADR**: [`0131-synthesis-distinguishes.md`](../adr/0131-synthesis-distinguishes.md) (R99)
+- **ADR**: [`0131-synthesis-distinguishes.md`](../adr/0131-when-corroboration-fires.md) (R99)
 - **Diagnóstico**: [`diagnostico-corroboracion-v84.md`](../operations/diagnostico-corroboracion-v84.md)
 
 ## 1 · Los tres mecanismos de R99, evaluados con su cifra

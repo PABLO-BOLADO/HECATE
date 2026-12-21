@@ -1,7 +1,7 @@
 # Potencia estadística de los bancos: la tabla que cambia tres conclusiones
 
 - **Fecha:** 2026-11-06
-- **Regla:** R73 · [ADR 0103](../../adr/0103-statistical-power.md)
+- **Regla:** R73 · [ADR 0103](../adr/0103-statistical-power.md)
 - **Reproducir:** `python scripts/statistical-power.py`
 
 ## 1 · La corrección de la fórmula, antes de la tabla

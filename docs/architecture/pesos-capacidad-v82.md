@@ -35,7 +35,7 @@ ronda lo bajó de **0,04 a 0,02** para financiar los ejes, y `verify.sh` paró e
   x regla 67: el item pesa 0.020 y R67 exige >= 0,04
 ```
 
-El [ADR 0092](../../adr/0092-composite-bench-weight.md) le fija un **suelo de 0,04** porque el banco
+El [ADR 0092](../adr/0092-capacity-includes-composite.md) le fija un **suelo de 0,04** porque el banco
 compuesto es trabajo científico pagado. **Un umbral no se ablanda para que una suma cierre.**
 
 ## 3 · La regla que se aplicó, y la que se evitó

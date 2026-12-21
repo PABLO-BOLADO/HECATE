@@ -3,8 +3,8 @@
 > **Real:** **0,3750**. **Azar:** **0,5208**. **Desenlace: `efecto real (negativo)`** — el tejido
 > aprovecha **menos** que elegir al azar.
 >
-> Banco: [`ciego-1-v82.json`](../../../examples/ciego-1-v82.json) · sello `a64c19bf…` · 80 tareas.
-> Regla: **R92** · [ADR 0122](../../adr/0122-negative-control-v82.md).
+> Banco: [`ciego-1-v82.json`](../../examples/ciego-1-v82.json) · sello `a64c19bf…` · 80 tareas.
+> Regla: **R92** · [ADR 0122](../adr/0122-negative-control-v82.md).
 
 ## 1 · El supuesto que el eje hace
 

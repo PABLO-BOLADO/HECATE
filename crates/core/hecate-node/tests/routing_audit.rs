@@ -71,12 +71,15 @@ fn ruta_perfiles() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../examples/expert-profiles-v3.json")
 }
 
-fn cargar() -> Option<Volcado> {
+/// Carga el volcado de respuestas. Si falta o no cubre el banco, el test **falla** (saneamiento
+/// 2026-12: antes devolvía `None` y `auditoria_del_reparto` se saltaba en silencio).
+fn cargar() -> Volcado {
     let ruta = ruta_volcado();
-    if !ruta.is_file() {
-        println!("saltado: falta {}", ruta.display());
-        return None;
-    }
+    assert!(
+        ruta.is_file(),
+        "falta {}: generalo con `python scripts/measure-emergence.py --json examples/emergence-raw-v2.json`",
+        ruta.display()
+    );
     let datos: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&ruta).expect("legible")).expect("JSON");
     let celdas: Vec<String> = datos["celdas"]
@@ -85,6 +88,11 @@ fn cargar() -> Option<Volcado> {
         .iter()
         .map(|celda| celda["id"].as_str().expect("id").to_owned())
         .collect();
+    assert!(
+        celdas.len() >= 2,
+        "el volcado trae {} celdas y la auditoria compara al menos dos",
+        celdas.len()
+    );
     let mut filas = BTreeMap::new();
     for fila in datos["filas"].as_array().expect("filas") {
         filas.insert(
@@ -98,7 +106,15 @@ fn cargar() -> Option<Volcado> {
             },
         );
     }
-    Some(Volcado { celdas, filas })
+    assert!(
+        filas.len() >= TAREAS.len() * celdas.len(),
+        "el volcado trae {} filas y {} tareas por {} celdas son {}",
+        filas.len(),
+        TAREAS.len(),
+        celdas.len(),
+        TAREAS.len() * celdas.len()
+    );
+    Volcado { celdas, filas }
 }
 
 /// Contención de las palabras clave de la tarea, en `0..=1`. El juez de todas las mediciones.
@@ -116,14 +132,22 @@ fn puntuacion(tarea: &Tarea, respuesta: &str) -> f32 {
 }
 
 fn tareas_del_volcado(volcado: &Volcado) -> Vec<&'static Tarea> {
-    TAREAS
+    let tareas: Vec<&'static Tarea> = TAREAS
         .iter()
         .filter(|tarea| {
             volcado
                 .filas
                 .contains_key(&(tarea.id.to_owned(), volcado.celdas[0].clone()))
         })
-        .collect()
+        .collect();
+    assert_eq!(
+        tareas.len(),
+        TAREAS.len(),
+        "el volcado cubre {} de {} tareas del banco",
+        tareas.len(),
+        TAREAS.len()
+    );
+    tareas
 }
 
 /// Los perfiles tal y como los consume el reparto, más las células ya perfiladas.
@@ -219,7 +243,7 @@ fn latencia_mediana(volcado: &Volcado, tareas: &[&'static Tarea], celda: &str) -
 
 #[test]
 fn auditoria_del_reparto() {
-    let Some(volcado) = cargar() else { return };
+    let volcado = cargar();
     let tareas = tareas_del_volcado(&volcado);
     let (perfiles, celulas) = perfiles();
 
@@ -635,5 +659,18 @@ fn auditoria_del_reparto() {
         "  C · {:.1}% de tareas indistinguibles para el juez, {:.1}% con mejor clara",
         100.0 * indistinguibles as f64 / n as f64,
         100.0 * con_mejor_clara as f64 / n as f64
+    );
+
+    // Invariantes de la auditoria (saneamiento 2026-12): el test tiene que poder fallar.
+    assert_eq!(
+        real.len(),
+        tareas.len() * volcado.celdas.len(),
+        "la matriz real tiene {} celdas y el volcado debia llenar {}",
+        real.len(),
+        tareas.len() * volcado.celdas.len()
+    );
+    assert!(
+        indistinguibles <= n && con_mejor_clara <= n,
+        "conteos fuera del banco: {indistinguibles} y {con_mejor_clara} de {n}"
     );
 }

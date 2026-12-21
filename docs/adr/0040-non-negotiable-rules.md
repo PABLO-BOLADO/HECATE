@@ -103,7 +103,7 @@ ticket, y deja los huecos declarados aquí para que nadie los busque.
 
 ### Regla 6 · La NCM no se toca como compresor
 
-- **Por qué existe.** El [ADR 0025](0025-ncm-as-generator.md) cerró la NCM como **generador**
+- **Por qué existe.** El [ADR 0025](0025-ncm-final-decision.md) cerró la NCM como **generador**
   (5,67 % de recuperación) y el [ADR 0027](0027-category-error-and-restoration.md) como
   **compresor *standalone*** (1,488 frente a 2,324 de `zstd`). Reabrir ese debate cuesta tres
   releases, y ya se reabrió dos veces.

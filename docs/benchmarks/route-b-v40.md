@@ -31,7 +31,7 @@ por eso se escribe antes de intentarlo.
 | T16 | batch repartido | **no ejecutado** |
 | T17 | pipeline paralelo | **no ejecutado** |
 | T18 | medir la vía B completa | **no ejecutado** |
-| T19 | coste-beneficio de las placas | escrito en [`hardware-acquisition-v40.md`](hardware-acquisition-v40.md) |
+| T19 | coste-beneficio de las placas | escrito en [`hardware-acquisition-v40.md`](../operations/hardware-acquisition-v40.md) |
 
 **Ninguno se ha cerrado con «no aplica».** Se cierran con «no intentado», que es distinto y peor: un
 «no aplica» dice que el ticket no servía; un «no intentado» dice que la sesión no llegó.

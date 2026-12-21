@@ -13,7 +13,18 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "PABLO-BOLADO" }]
-keywords = ["ncm", "vq-vae", "pytorch", "grpc", "rust", "distributed-inference", "layer-sharding", "swarm", "lora", "federated"]
+keywords = [
+    "ncm",
+    "vq-vae",
+    "pytorch",
+    "grpc",
+    "rust",
+    "distributed-inference",
+    "layer-sharding",
+    "swarm",
+    "lora",
+    "federated",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -28,12 +39,7 @@ classifiers = [
     "Topic :: System :: Distributed Computing",
 ]
 # Plano de datos: PyTorch ejecuta los tensores y gRPC es la frontera con Rust.
-dependencies = [
-    "torch>=2.4",
-    "grpcio>=1.66",
-    "protobuf>=5.28",
-    "numpy>=1.26",
-]
+dependencies = ["torch>=2.4", "grpcio>=1.66", "protobuf>=5.28", "numpy>=1.26"]
 
 [project.optional-dependencies]
 # Verificación local: sustituye por completo a cualquier CI en la nube.
@@ -54,11 +60,7 @@ dev = [
 # The cells whose model does not write text (segmentation, concept, action) run behind the
 # handlers sidecar. These are the libraries its real runners load; nothing else needs them, and a
 # machine without them still runs every text cell. `pip install -e ".[cells]"`.
-cells = [
-    "transformers>=4.56",
-    "torchvision>=0.19",
-    "pillow>=10.0",
-]
+cells = ["transformers>=4.56", "torchvision>=0.19", "pillow>=10.0"]
 all = ["hecate[dev]"]
 
 [project.scripts]
@@ -100,24 +102,24 @@ extend-exclude = ["python/hecate/mesh"]
 select = ["ALL"]
 ignore = [
     # --- documentación que ya se escribe, pero no en cada símbolo ---
-    "D103",   # función pública sin docstring: el plano de datos documenta por módulo
-    "D102",   # método público sin docstring
-    "D105",   # método mágico sin docstring
-    "D107",   # __init__ sin docstring (la clase ya lo explica)
-    "D203",   # incompatible con D211
-    "D213",   # incompatible con D212; el resumen va en la PRIMERA línea de estos docstrings
-    "D301",   # docstring con secuencias de escape: algunos ejemplos las necesitan
-    "D413",   # línea en blanco tras la última sección del docstring (choca con el formateador)
+    "D103", # función pública sin docstring: el plano de datos documenta por módulo
+    "D102", # método público sin docstring
+    "D105", # método mágico sin docstring
+    "D107", # __init__ sin docstring (la clase ya lo explica)
+    "D203", # incompatible con D211
+    "D213", # incompatible con D212; el resumen va en la PRIMERA línea de estos docstrings
+    "D301", # docstring con secuencias de escape: algunos ejemplos las necesitan
+    "D413", # línea en blanco tras la última sección del docstring (choca con el formateador)
     # D401 exige el imperativo INGLÉS en la primera línea. Todos los docstrings de este
     # repositorio están en español, donde el imperativo ("Devuelve", "Persiste") no está en
     # la lista de verbos que la regla reconoce: es un falso positivo sistemático.
     "D401",
 
     # --- estilo que el formateador ya resuelve o que empeora la lectura ---
-    "COM812", # coma final: lo aplica `ruff format`, no el linter
-    "CPY001", # aviso de copyright: no es política de este proyecto (la licencia está en LICENSE)
-    "T201",   # `print` en scripts y CLI: es su salida legítima
-    "C901",   # complejidad ciclomática: las funciones de reparto son largas por naturaleza
+    "COM812",  # coma final: lo aplica `ruff format`, no el linter
+    "CPY001",  # aviso de copyright: no es política de este proyecto (la licencia está en LICENSE)
+    "T201",    # `print` en scripts y CLI: es su salida legítima
+    "C901",    # complejidad ciclomática: las funciones de reparto son largas por naturaleza
     "PLR0913", # muchos argumentos: aceptable en constructores de clúster
     "PLR2004", # números mágicos: los tests comparan umbrales explícitos
     "RUF012",  # atributos de clase mutables en dataclasses documentadas
@@ -149,8 +151,8 @@ ignore = [
     "FBT003", # booleano posicional en llamadas de test: legible en el contexto
 
     # --- seguridad que aquí es el propósito ---
-    "S310",   # `urlopen` con URL construida: es el auditor de enlaces, su trabajo es abrir URLs
-    "S603",   # subproceso sin shell: los scripts invocan binarios conocidos con lista de args
+    "S310", # `urlopen` con URL construida: es el auditor de enlaces, su trabajo es abrir URLs
+    "S603", # subproceso sin shell: los scripts invocan binarios conocidos con lista de args
 
     # --- unicode en docstrings ---
     "RUF002", # carácter unicode ambiguo en docstring: se usa `—` y `→` a propósito
@@ -169,7 +171,13 @@ ignore = [
 # imports nothing it can do without, so no `typing`; the one function that reads a program is
 # one list of refusals read top to bottom; `resource` exists on Unix only and is imported where
 # it is tried; and the hook that stands in for `__import__` has to take its arguments by name.
-"crates/core/hecate-node/src/compute_runner.py" = ["ANN", "PLR0911", "PLR0912", "PLC0415", "A002"]
+"crates/core/hecate-node/src/compute_runner.py" = [
+    "ANN",
+    "PLR0911",
+    "PLR0912",
+    "PLC0415",
+    "A002",
+]
 # One function starts the engines and the nodes, asks every task and tears everything down: the
 # teardown has to see every process the function started, whatever fails in between.
 "scripts/measure-tissue.py" = ["PLR0912", "PLR0915", "PERF203"]
@@ -182,7 +190,7 @@ ignore = [
 # es el `.md`, no el `.py`. El límite de 100 sigue vigente para todo lo demás, incluidos los
 # detectores de estas mismas rutas.
 "scripts/build-eje-docs-v82.py" = ["E501"]
-"scripts/build-diagnostico-ejes-v82.py" = ["E501"]
+"scripts/legacy/build-diagnostico-ejes-v82.py" = ["E501"]
 "scripts/build-celula-sola-doc-v82.py" = ["E501"]
 "scripts/build-round-closure-v82.py" = ["E501"]
 "scripts/add-ruta-pedida-v82.py" = ["E501"]
@@ -298,5 +306,3 @@ exclude_lines = [
     "\\.\\.\\.",
     "if __name__ == .__main__.:",
 ]
-
-

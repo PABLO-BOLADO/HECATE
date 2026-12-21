@@ -3,7 +3,7 @@
 - **Fecha:** 2026-11-19
 - **Ronda:** 93
 - **Estado:** aceptado
-- **Continúa:** [ADR 0192](0192-generation-contract.md) (ronda 92, contrato único)
+- **Continúa:** [ADR 0192](0192-one-generation-contract.md) (ronda 92, contrato único)
 
 ## Contexto
 

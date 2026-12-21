@@ -1,7 +1,7 @@
 # Genealogía de los bancos: seis ficheros, dos familias, cero replicaciones independientes
 
 - **Fecha:** 2026-11-06
-- **Regla:** R74 · [ADR 0101](../../adr/0101-objective-v4.md)
+- **Regla:** R74 · [ADR 0101](../adr/0101-objective-v4.md)
 - **Reproducir:** `python scripts/analyze-bank-genealogy.py`
 
 ## 1 · La tabla, con lo que se sabía al construir cada banco

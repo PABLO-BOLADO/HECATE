@@ -3,7 +3,7 @@
 > **Cifra:** **4** tareas gana solo el tejido, **12** gana solo el router. **`p = 0,0768`**.
 > Nivel: **`manifiesta parcial`**.
 >
-> Fuente: `examples/eje-capacidad-v81.json` · [ADR 0115](../../adr/0115-capacity-with-full-architecture.md) (R86).
+> Fuente: `examples/eje-capacidad-v81.json` · [ADR 0115](../adr/0115-capacity-with-full-architecture.md) (R86).
 > Cuello: **agregación**.
 
 ## 1 · Qué mide

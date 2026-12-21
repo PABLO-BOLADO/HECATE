@@ -2,7 +2,7 @@
 
 - **Ticket**: T29–T38 del prompt 84
 - **Reglas**: R91, R93, R101
-- **ADR**: [`0133-composition-bank.md`](../adr/0133-composition-bank.md) (R101)
+- **ADR**: [`0133-composition-bank.md`](../adr/0133-composition-bank-share.md) (R101)
 - **Diagnóstico**: [`diagnostico-corroboracion-v84.md`](../operations/diagnostico-corroboracion-v84.md)
 
 ## 1 · La medición

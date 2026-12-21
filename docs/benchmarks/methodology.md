@@ -20,7 +20,7 @@ lugares donde buscar cómo se mide.
    distintas mide la deriva térmica del equipo, no el cambio. En la fase 6 una comparación
    secuencial dio «681 → 627 rps» (una regresión del 8 %); al intercalar A/B en el mismo
    proceso la diferencia real era **613,8 → 614,2 rps**, ruido puro. Ver
-   [`hot-paths.md`](performance/hot-paths.md).
+   [`hot-paths.md`](../performance/hot-paths.md).
 3. **Nada se declara medido sin un comando reproducible.** Cada tabla indica cómo se obtuvo.
 4. **Lo que no se midió se dice.** Un hueco honesto es información; un número inventado es un
    error con fecha.
@@ -31,7 +31,7 @@ lugares donde buscar cómo se mide.
 | --- | --- | --- | --- |
 | `hecate-node profile` | GFLOPS, ancho de banda, disco, latencia de red del nodo local | 3 (matmul), 21 muestras (red) | `docs/benchmarks/hardware-local.json` |
 | `hecate-node bench --mock` | Latencia y throughput del plano de control con datos simulados | `--requests` por nivel, 3 niveles | tabla en `README.md` |
-| `hecate-node bench --compute-latency-ms N` | Lo mismo, con cómputo inyectado para que el camino caliente tenga carga realista | 5 repeticiones intercaladas | [`hot-paths.md`](performance/hot-paths.md) |
+| `hecate-node bench --compute-latency-ms N` | Lo mismo, con cómputo inyectado para que el camino caliente tenga carga realista | 5 repeticiones intercaladas | [`hot-paths.md`](../performance/hot-paths.md) |
 | `scripts/measure-host-guarantee.ps1` | CPU y RAM del proceso, y latencia bajo carga externa del host | ventana de 25 s, muestreo 250 ms | `docs/benchmarks/host-guarantee.json` |
 | `cargo test --workspace` | Corrección, no rendimiento | 1 | — |
 | `just fuzz` | Robustez ante bytes basura | 60 s por defecto | — |
@@ -46,7 +46,7 @@ exclusivo del camino caliente) no mostraran mejora en la fase 6.
 Con `--compute-latency-ms 5` el mock tarda 5 ms por fragmento, como un modelo pequeño real.
 Un pipeline de 3 nodos y 12 capas atraviesa unos diez fragmentos, de ahí p50 ≈ 50 ms. En ese
 escenario el cerrojo **sí** se solapa entre peticiones… y aun así la diferencia medida fue
-inexistente. La conclusión honesta está en [`hot-paths.md`](performance/hot-paths.md).
+inexistente. La conclusión honesta está en [`hot-paths.md`](../performance/hot-paths.md).
 
 ## Qué NO se ha medido
 

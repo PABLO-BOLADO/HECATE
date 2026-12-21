@@ -14,7 +14,7 @@
 
 **Los dos pares existen porque la ceguera de la fase 3 es parcial**, y decirlo es parte del resultado:
 las 840 respuestas de `emergence-raw-v2.json` ya existían cuando se sellaron `ciego-1` y `ciego-2`
-([ADR 0121 §7](../../adr/0121-blind-banks-v82.md)).
+([ADR 0121 §7](../adr/0121-blind-banks-v82.md)).
 
 ## 2 · Los bancos con los que se midieron los ejes
 

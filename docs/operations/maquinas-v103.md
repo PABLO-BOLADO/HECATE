@@ -1,6 +1,6 @@
 # The machine item counts machines · round 103
 
-> **R215** ([ADR 0268](../adr/0268-a-figure-is-charged-with-the-current-instrument-or-not-charged.md)) ·
+> **R215** ([ADR 0268](../adr/0268-a-machine-is-a-tuple-not-a-file.md)) ·
 > step 195 of the gate · item `nodos_fisicos`, weight **0,05**.
 >
 > **Round 103 · 19 November 2026 · base `v4.3.20` (`e0cefc6`).**

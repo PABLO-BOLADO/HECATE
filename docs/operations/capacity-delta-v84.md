@@ -2,7 +2,7 @@
 
 - **Ticket**: T58 del prompt 84
 - **Reglas**: R38, R90, R103
-- **ADR**: [`0135-capacity-delta-v84.md`](../adr/0135-capacity-delta-v84.md) (R103)
+- **ADR**: [`0135-capacity-delta-v84.md`](../adr/0135-capacity-at-open-and-close.md) (R103)
 
 ## 1 · Las dos cifras, y por qué son dos
 

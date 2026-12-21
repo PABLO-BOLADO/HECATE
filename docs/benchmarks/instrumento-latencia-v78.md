@@ -1,9 +1,9 @@
 # El instrumento de latencia: qué mide, qué no, y la cifra que los separa
 
 - **Fecha:** 2026-11-06
-- **Regla:** R70 · [ADR 0095](../../adr/0095-latency-instrument.md) · [ADR 0097](../../adr/0097-latency-resolution-ceiling.md)
+- **Regla:** R70 · [ADR 0095](../adr/0095-latency-instrument.md) · [ADR 0097](../adr/0097-latency-resolution-ceiling.md)
 - **Reproducir:** `python scripts/measure-api-latency.py --repeticiones 10`
-- **Artefacto:** [`examples/api-latency.json`](../../../examples/api-latency.json)
+- **Artefacto:** [`examples/api-latency.json`](../../examples/api-latency.json)
 
 ## 1 · El piso de ruido, medido con diez corridas idénticas
 

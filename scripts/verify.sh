@@ -605,6 +605,12 @@ if [[ "$SKIP_RUST" != "1" ]]; then
   section "cargo test · suite del plano de control (Rust + Tokio)"
   "$CARGO_BIN" test --workspace --locked
   pass "tests de Rust en verde"
+  # Saneamiento 2026-12: deja constancia de la medicion de tests que esta puerta acaba de hacer.
+  # `tests_en_verde` devolvia 1.0 escrito a mano; ahora lee examples/tests-verdes.json. Se escribe
+  # en target/ (fuera del arbol versionado) para no ensuciar git: para publicarla, copiala a
+  # examples/tests-verdes.json y commiteala.
+  TARGET_DIR="$(resolve_target_dir)"
+  "$PY" scripts/tests-verdes.py "$TARGET_DIR/tests-verdes.json" "${EJECUTADOS:-0}" ok
 fi
 
 # ------------------------------------------------------------ 12. build de release

@@ -3,7 +3,7 @@
 > **La cifra que resume esto:** **3 de 5 capas** se ejecutan en una petición real, y **0 de 5** con
 > `HECATE_BUS=0`. El bus no es un módulo al lado: está **dentro** del camino.
 >
-> Fuente: `examples/bus-overhead-v81.json` · [ADR 0112](../../adr/0112-bus-in-ingress.md) (R83).
+> Fuente: `examples/bus-overhead-v81.json` · [ADR 0112](../adr/0112-cell-bus-in-ingress.md) (R83).
 
 ## 1 · El problema que esto resuelve
 

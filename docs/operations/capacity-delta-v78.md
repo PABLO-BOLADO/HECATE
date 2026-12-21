@@ -1,6 +1,6 @@
 # Delta de capacidad de la ronda 78 — **dos deltas, y los dos se publican**
 
-- **Regla:** R38 · R11 · [ADR 0066](../../adr/0066-threshold-renegotiation.md) · [ADR 0092](../../adr/0092-capacity-includes-composite.md)
+- **Regla:** R38 · R11 · [ADR 0066](../adr/0066-thresholds-renegotiated.md) · [ADR 0092](../adr/0092-capacity-includes-composite.md)
 - **Reproducir:** `python scripts/compute-capacity.py`
 - **Cifra:** **74,52 %**. **Delta de la ronda: −1,00** (−0,89 de definición, −0,11 de medición).
 

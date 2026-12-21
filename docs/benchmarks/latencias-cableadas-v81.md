@@ -3,7 +3,7 @@
 > **La cifra que resume esto:** la suma de las cinco capas es **0,307 ms**. El overhead medido del
 > bus entero es **−0,601 ms**, y la Δ mínima detectable es **1,623 ms**.
 >
-> Fuente: `examples/bus-overhead-v81.json` · [ADR 0097](../../adr/0097-latency-resolution-ceiling.md) (R70).
+> Fuente: `examples/bus-overhead-v81.json` · [ADR 0097](../adr/0097-latency-resolution-ceiling.md) (R70).
 
 ## 1 · Qué se mide y con qué resolución
 

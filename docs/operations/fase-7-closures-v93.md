@@ -2,7 +2,7 @@
 
 - **Ronda:** 93 · **Fase:** 7 · **Tickets:** T62–T69
 - **Presupuesto:** **0 generaciones** declaradas · **0 ejecutadas**. Todo se recalcula desde el árbol.
-- **Reglas:** R92, R121, R135, R137, R144, R147 · **ADR:** [0189](../adr/0189-cobertura-invertida.md) · [0200](../adr/0200-meta-units.md)
+- **Reglas:** R92, R121, R135, R137, R144, R147 · **ADR:** [0189](../adr/0189-cobertura-coste-correction.md) · [0200](../adr/0200-meta-units.md)
 
 ## 1 · Qué se cierra
 

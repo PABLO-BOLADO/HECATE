@@ -109,7 +109,7 @@ célula que las resuelva con nota ≥ 0,70.
 **La redundancia del especialista es 0.** Esa es la cifra que la matriz tenía aproximada y ahora
 está medida.
 
-**Validación cruzada con lo ya publicado:** [`real-progress.md`](../../operations/real-progress.md)
+**Validación cruzada con lo ya publicado:** [`real-progress.md`](../operations/real-progress.md)
 §2 dice «**5 de 6 células quitables sin perder > 5 %**» (`metrica_23`). Con el umbral del 5 % que usa
 esa métrica, la medición de arriba **coincide**: cinco células pierden 2 tareas o menos (≤ 1,43 %) y
 solo `qwen2.5-3b` pierde 27 (19,29 %). Con el umbral **más estricto** de «no perder ni una», son

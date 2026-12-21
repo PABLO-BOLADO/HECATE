@@ -48,7 +48,7 @@ capacidad frente al release anterior · Regla 38
 | C3 · `ttft` < 150 ms y cascada ≤ 25 tok | — | cumple | sí |
 
 **C1 no se cumple y R38 tampoco.** El delta de **sistema** es **−2,38**: la cifra vigente (69,27) se
-calcula con los umbrales del [ADR 0066](../adr/0066-capacity-thresholds.md), y con los de la `v4.1.0`
+calcula con los umbrales del [ADR 0066](../adr/0066-thresholds-renegotiated.md), y con los de la `v4.1.0`
 —los que R38 usa para comparar— el sistema vale **62,36**.
 
 **Las dos cifras son correctas y miden cosas distintas:**

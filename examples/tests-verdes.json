@@ -1,0 +1,10 @@
+{
+  "_about": "Lo que deja la puerta cuando pasa los tests (scripts/verify.sh escribe target/tests-verdes.json; copiarlo aqui y commitearlo lo publica). Lo lee scripts/compute-capacity.py para el item `tests_en_verde`, que antes devolvia 1.0 escrito a mano.",
+  "generado_por": "scripts/verify.sh",
+  "medido": false,
+  "motivo": "La puerta completa (pytest + cargo test) no se ha ejecutado en este arbol desde el saneamiento de 2026-12-21 porque necesita la eGPU; el item aporta 0 hasta que exista una medicion.",
+  "ronda": 104,
+  "cargo": null,
+  "ejecutados": 0,
+  "fallidos": 0
+}

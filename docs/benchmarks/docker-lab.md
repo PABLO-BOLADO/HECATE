@@ -1,6 +1,6 @@
 # Laboratorio Docker — qué está verificado y qué no
 
-El laboratorio vive en [`docker/`](../docker/README.md). Este documento es su declaración de
+El laboratorio vive en [`docker/`](../../docker/README.md). Este documento es su declaración de
 honestidad: qué se comprobó, cómo, y qué queda pendiente de ejecutar.
 
 ## El hecho que condiciona todo

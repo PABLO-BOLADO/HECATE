@@ -61,12 +61,26 @@ def _bash_funciona(binario: str) -> bool:
     La lección ya estaba escrita en el comentario de abajo —«con WSL instalado, `bash` del PATH es
     un intérprete Linux que no puede leer rutas de Windows»— y el código no la aplicaba: la
     comprobación se hacía con `is_file()` sobre la ruta de Git, nunca sobre el candidato del PATH.
-    Ahora cada candidato tiene que ejecutar `true` y salir 0.
+    Ahora cada candidato tiene que ejecutar `true` y salir 0 **y leer un fichero del repositorio**:
+    en este equipo el lanzador de WSL sale 0 con `true` y después no ve el script (`No such file or
+    directory`), así que el `true` solo no basta.
     """
+    sonda = Path(__file__).resolve().as_posix()
     try:
-        return (
+        if (
             subprocess.run(  # binario propio del sistema, sin entrada externa
                 [binario, "-c", "true"],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=30,
+            ).returncode
+            != 0
+        ):
+            return False
+        return (
+            subprocess.run(  # comprueba que el bash lee una ruta real de este arbol
+                [binario, "-c", f"test -f '{sonda}'"],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -89,9 +103,14 @@ def bash_binary() -> str:
 
 
 def check_syntax(script: Path, bash: str) -> None:
-    """Comprueba la sintaxis de un script sin ejecutarlo."""
+    """Comprueba la sintaxis de un script sin ejecutarlo.
+
+    La ruta se pasa con `/` porque el `bash` de Git for Windows trata la barra invertida como
+    escape: con `C:\\...\\apply-netem.sh` se comía las barras y acusaba al script de una ruta que
+    no existía. Una ruta POSIX la lee cualquier bash.
+    """
     result = subprocess.run(  # ruta propia del repositorio, sin entrada externa
-        [bash, "-n", str(script)],
+        [bash, "-n", script.as_posix()],
         capture_output=True,
         text=True,
         check=False,

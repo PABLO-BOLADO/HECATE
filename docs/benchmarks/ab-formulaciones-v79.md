@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-11-06
 - **Ticket:** T49
-- **Reglas:** R3, R48, R69 · [ADR 0094](../adr/0094-composition-formulations.md)
+- **Reglas:** R3, R48, R69 · [ADR 0094](../adr/0094-composition-by-step.md)
 - **Reproducir:** los ocho comandos de §4, uno por celda de la tabla
 
 ## 1 · La tabla completa

@@ -254,8 +254,10 @@ def rules_for(metrics: dict[str, object], root: Path) -> dict[str, list[Rule]]:
             ),
             Rule(
                 "tests en la cabecera",
-                r"\*\*\d+ Rust tests and \d+ Python tests green\*\*",
-                f"**{rust} Rust tests and {python} Python tests green**",
+                r"\*\*\d+ Rust tests defined \(\d+ run by default, \d+ `#\[ignore\]`\) "
+                r"and \d+ Python tests\*\*",
+                f"**{rust} Rust tests defined ({rust_run} run by default, {rust_ignored} "
+                f"`#[ignore]`) and {python} Python tests**",
             ),
             Rule(
                 "pasos de verify.sh en el árbol",

@@ -369,6 +369,9 @@ class Procedencia:
     ronda_de_medicion: int
     instrumento: str
     retirada: str | None = None
+    #: `True` cuando el estado se recalcula desde el arbol en cada ejecucion (fuente viva). Un item
+    #: vivo no caduca por antiguedad: la medicion es de esta misma pasada.
+    viva: bool = False
 
     @property
     def antiguedad(self) -> int:
@@ -388,8 +391,8 @@ class Procedencia:
 
     @property
     def stale(self) -> bool:
-        """Si la fuente tiene mas antiguedad de la que R137 tolera."""
-        return self.antiguedad > ANTIGUEDAD_STALE
+        """Si la fuente tiene mas antiguedad de la que R137 tolera y no es viva."""
+        return not self.viva and self.antiguedad > ANTIGUEDAD_STALE
 
 
 #: Motivo comun de los cuatro items que leen del juez de embeddings.
@@ -423,8 +426,12 @@ PROCEDENCIA: dict[str, Procedencia] = {
         instrumento="juez de 3 componentes sobre banco compuesto (tejido_resuelve x bancos)",
     ),
     "tests_en_verde": Procedencia(
-        ronda_de_medicion=90,
-        instrumento="scripts/verify.sh, la puerta de esta misma ronda",
+        ronda_de_medicion=104,
+        instrumento=(
+            "examples/tests-verdes.json, escrito al ejecutar scripts/verify.sh (pytest + cargo "
+            "test); su ausencia o su antiguedad dan 0"
+        ),
+        viva=True,
     ),
     "supervivencia_al_fallo": Procedencia(
         ronda_de_medicion=72,
@@ -435,8 +442,12 @@ PROCEDENCIA: dict[str, Procedencia] = {
         instrumento="cargo test four_metrics metrica_30_estabilidad_del_bandido",
     ),
     "interfaces_de_primera": Procedencia(
-        ronda_de_medicion=90,
-        instrumento="arbol de fuentes: impl TransportStream por interfaz",
+        ronda_de_medicion=104,
+        instrumento=(
+            "arbol de fuentes: impl TransportStream por interfaz, contando solo las que tienen "
+            "medio ejercido (ethernet, loopback); WiFi, Bluetooth y movil no se han ejercido"
+        ),
+        viva=True,
     ),
     "nodos_fisicos": Procedencia(
         ronda_de_medicion=103,
@@ -444,6 +455,7 @@ PROCEDENCIA: dict[str, Procedencia] = {
             "recuento de maquinas por la tupla (hostname, machine) del `uname -a` real "
             "documentado, mas esta maquina; dos documentos de la misma placa cuentan una (R215)"
         ),
+        viva=True,
     ),
     "tokens_por_tarea": Procedencia(
         ronda_de_medicion=94,
@@ -463,10 +475,12 @@ PROCEDENCIA: dict[str, Procedencia] = {
     "falsaciones_con_artefacto": Procedencia(
         ronda_de_medicion=90,
         instrumento="scripts/audit-tickets.py",
+        viva=True,
     ),
     "cero_huerfanos": Procedencia(
         ronda_de_medicion=90,
         instrumento="scripts/audit-tickets.py",
+        viva=True,
     ),
     "ttft_p50": Procedencia(
         ronda_de_medicion=77,
@@ -521,11 +535,14 @@ PROCEDENCIA: dict[str, Procedencia] = {
         ),
     ),
     "capacidad_solo_tejido": Procedencia(
-        ronda_de_medicion=87,
-        instrumento="medicion del eje sobre banco ciego sellado (eje-capacidad-v87.json)",
+        ronda_de_medicion=103,
+        instrumento=(
+            "eje-capacidad-v103.json (banco sellado entero, 140 tareas); declara `medible: false` "
+            "y por eso no suma"
+        ),
     ),
     "cobertura_coste": Procedencia(
-        ronda_de_medicion=90,
+        ronda_de_medicion=91,
         instrumento=(
             "el de R113 recableado a sintesis_por_tipo (mismo juez, mismo banco, mismo sello), "
             "medido con DOS celulas en vez de tres y con el router re-medido: 13,3790 en vez del "
@@ -537,10 +554,11 @@ PROCEDENCIA: dict[str, Procedencia] = {
         instrumento="medicion del eje sobre banco ciego sellado (eje-coherencia-v87.json)",
     ),
     "versatilidad": Procedencia(
-        ronda_de_medicion=87,
+        ronda_de_medicion=103,
         instrumento=(
-            "medicion del eje sobre banco ciego sellado (eje-versatilidad-v87.json). El v89 mide "
-            "0,2000 con otro instrumento y NO esta cableado: es cambio de regimen y va con ADR"
+            "eje-versatilidad-v103.json, retirado por su control (entra_en_la_formula: false). El "
+            "v89 mide 0,2000 con otro instrumento y NO esta cableado: es cambio de regimen y va "
+            "con ADR"
         ),
     ),
 }
@@ -1306,6 +1324,13 @@ def estado_de_un_eje(clave: str, fichero: str, datos: dict) -> tuple[float, str]
     retirado_por_desenlace = str(datos.get("desenlace") or "") in DESENLACES_QUE_RETIRAN
     if retirado_por_flag or retirado_por_desenlace:
         return fuente_retirada_por_control(fichero, datos)
+    # Saneamiento de 2026-12: un artefacto que se declara `medible: false` no paga, diga lo que
+    # diga su flag. `eje-capacidad-v103.json` cobraba 0,06 x 0,5 con `medible: false` escrito.
+    if datos.get("medible") is False:
+        return (
+            0.0,
+            f"examples/{fichero} declara medible: false: aporta 0 (capacidad es lo medido)",
+        )
 
     fuente = f"examples/{fichero}"
     if datos.get("banco"):
@@ -1423,9 +1448,9 @@ def interfaces_presentes() -> list[str]:
 
     Ethernet y loopback comparten la pila TCP y existen. Las tres inalambricas tienen fichero propio
     desde la `v4.2.0`: `wifi.rs`, `bluetooth.rs` y `movil.rs` implementan `TransportStream`,
-    segmentan y reensamblan. El medio no se ha ejercido en ninguna —no hay radio— y eso **no** lo
-    cuenta esta funcion: cuenta que el motor exista, y el medio se declara aparte en
-    `radio_ejercida()`, que devuelve `false` en las tres.
+    segmentan y reensamblan. El medio no se ha ejercido en ninguna —no hay radio— y esta funcion
+    solo dice que el motor existe en el fuente; que el medio se haya ejercitado lo decide
+    `interfaces_ejercidas()`, que es la que lee la formula, y que devuelve solo ethernet y loopback.
     """
     presentes = []
     for interfaz, fichero in INTERFAZ_FICHERO.items():
@@ -1435,6 +1460,22 @@ def interfaces_presentes() -> list[str]:
         if "impl TransportStream for" in ruta.read_text(encoding="utf-8"):
             presentes.append(interfaz)
     return presentes
+
+
+#: Las interfaces cuyo medio se ha ejercido de verdad. El saneamiento de 2026-12 encontro que
+#: `interfaces_de_primera` pagaba 5 de 5 por `impl TransportStream for` en el fuente, y que su
+#: propio docstring citaba un `radio_ejercida()` que no existia: WiFi, Bluetooth y movil tienen
+#: modulo y ninguna radio los ha ejercido nunca. Capacidad **demostrada** es lo que se ha medido;
+#: un modulo sin medio ejercido no suma.
+INTERFACES_EJERCIDAS: dict[str, str] = {
+    "ethernet": "la pila TCP se ejercita en las pruebas y en la puerta",
+    "loopback": "la pila TCP se ejercita en las pruebas y en la puerta",
+}
+
+
+def interfaces_ejercidas() -> list[str]:
+    """Las interfaces presentes cuyo medio se ha ejercido (`INTERFACES_EJERCIDAS`)."""
+    return [i for i in interfaces_presentes() if i in INTERFACES_EJERCIDAS]
 
 
 def maquinas_de_un_documento(texto: str) -> set[tuple[str, str]]:
@@ -1567,6 +1608,74 @@ def recuento_de_tickets() -> dict:
     return json.loads(lineas[-1])
 
 
+def estado_de_los_tests() -> tuple[float, str]:
+    """El item `tests_en_verde`, leido de `examples/tests-verdes.json` y no de un literal.
+
+    El saneamiento de 2026-12 encontro que este item devolvia `1.0` escrito a mano: la puerta
+    corre los tests antes del paso 26, pero la formula ejecutada suelta publicaba un verde que
+    nadie habia medido en esa ejecucion. Ahora lee el archivo que `scripts/verify.sh` deja al
+    terminar pytest y cargo test; si falta, no esta medido o es viejo, aporta 0.
+    """
+    ruta = EJEMPLOS / "tests-verdes.json"
+    if not ruta.is_file():
+        return (
+            0.0,
+            (
+                "examples/tests-verdes.json ausente: la puerta no ha dejado su medicion de "
+                "tests (aporta 0)"
+            ),
+        )
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    if datos.get("medido") is not True:
+        motivo = str(datos.get("motivo") or "medido no es true")
+        return 0.0, f"examples/tests-verdes.json declara medido={datos.get('medido')!r}: {motivo}"
+    ronda = datos.get("ronda")
+    if not isinstance(ronda, int):
+        return 0.0, "examples/tests-verdes.json no declara ronda: aporta 0"
+    if RONDA_VIGENTE is not None and RONDA_VIGENTE - ronda > ANTIGUEDAD_STALE:
+        return (
+            0.0,
+            (
+                f"examples/tests-verdes.json es de la ronda {ronda} y el arbol esta en la "
+                f"{RONDA_VIGENTE}: stale, aporta 0"
+            ),
+        )
+    fallidos = int(datos.get("fallidos") or 0)
+    ejecutados = int(datos.get("ejecutados") or 0)
+    if datos.get("cargo") != "ok" or ejecutados <= 0 or fallidos < 0:
+        return (
+            0.0,
+            (
+                f"examples/tests-verdes.json incompleto (cargo={datos.get('cargo')!r}, "
+                f"ejecutados={ejecutados}): aporta 0"
+            ),
+        )
+    estado = acotar((ejecutados - fallidos) / ejecutados)
+    return estado, (
+        f"examples/tests-verdes.json -> ronda {ronda}, cargo ok, pytest {ejecutados} ejecutados, "
+        f"{fallidos} fallidos"
+    )
+
+
+def aplicar_reglas_de_fuente(clave: str, estado: float, fuente: str) -> tuple[float, str]:
+    """Lo que aporta un item segun su procedencia: 0 si la fuente esta retirada o es stale.
+
+    Es la regla dura del saneamiento de 2026-12: capacidad demostrada es lo medido dentro de las
+    ultimas `ANTIGUEDAD_STALE` rondas o en este mismo arbol (`Procedencia.viva`). Un item con la
+    fuente declarada `retirada` no puede seguir pagando; el peso se queda donde esta para que la
+    tabla siga mostrando el hueco.
+    """
+    procedencia = procedencia_de(clave)
+    if procedencia.retirada is not None:
+        return 0.0, f"{fuente} · fuente retirada: aporta 0 ({procedencia.retirada})"
+    if procedencia.stale:
+        return 0.0, (
+            f"{fuente} · stale: medido en la ronda {procedencia.ronda_de_medicion}, arbol en la "
+            f"ronda {RONDA_VIGENTE}: aporta 0"
+        )
+    return estado, fuente
+
+
 def calcular() -> list[Item]:
     """Mide los veinticinco items desde sus fuentes y los devuelve con su peso."""
     activa = politica_activa()
@@ -1576,7 +1685,7 @@ def calcular() -> list[Item]:
 
     corrida = failover["corridas"][0]
     perdidas = corrida["peticiones_perdidas"] / corrida["tareas"]
-    interfaces = interfaces_presentes()
+    interfaces = interfaces_ejercidas()
     sigma = float(estabilidad["desviacion"])
 
     estados = {
@@ -1585,10 +1694,7 @@ def calcular() -> list[Item]:
             "examples/policies-ab-v39.json -> constante_qwen2.5-3b.nota",
         ),
         "tareas_compuestas_resueltas": valor_del_banco_compuesto(),
-        "tests_en_verde": (
-            1.0,
-            "bash scripts/verify.sh (si falla, el paso 26 ni se ejecuta)",
-        ),
+        "tests_en_verde": estado_de_los_tests(),
         "supervivencia_al_fallo": (
             acotar(1.0 - perdidas),
             "examples/route-d-failover.json -> peticiones_perdidas / tareas",
@@ -1599,7 +1705,10 @@ def calcular() -> list[Item]:
         ),
         "interfaces_de_primera": (
             len(interfaces) / len(INTERFACES_EXIGIDAS),
-            "crates/core/mesh-worker-net/src/ -> interfaces con modulo propio",
+            (
+                "crates/core/mesh-worker-net/src/ -> interfaces con medio ejercido "
+                f"({', '.join(interfaces) or 'ninguna'})"
+            ),
         ),
         "nodos_fisicos": (
             nodos_fisicos() / NODOS_OBJETIVO,
@@ -1616,8 +1725,8 @@ def calcular() -> list[Item]:
             "examples/policies-ab-v39.json -> p50_ms",
         ),
         "falsaciones_con_artefacto": (
-            tickets["falsado"] / max(tickets["falsado"], 1),
-            "scripts/audit-tickets.py -> falsado",
+            acotar(tickets["falsado"] / max(tickets["total"], 1)),
+            "scripts/audit-tickets.py -> falsado / total",
         ),
         "cero_huerfanos": (
             acotar(1.0 - tickets["huerfano"] / max(tickets["total"], 1)),
@@ -1651,16 +1760,19 @@ def calcular() -> list[Item]:
     # `examples/capacity-contratos-v92.json`.
     estados.update(medida_del_contrato_vigente())
 
-    return [
-        Item(
-            clave=clave,
-            peso=PESOS[clave],
-            estado=acotar(estado),
-            fuente=fuente,
-            procedencia=procedencia_de(clave),
+    items: list[Item] = []
+    for clave, (estado, fuente) in estados.items():
+        estado_final, fuente_final = aplicar_reglas_de_fuente(clave, estado, fuente)
+        items.append(
+            Item(
+                clave=clave,
+                peso=PESOS[clave],
+                estado=acotar(estado_final),
+                fuente=fuente_final,
+                procedencia=procedencia_de(clave),
+            )
         )
-        for clave, (estado, fuente) in estados.items()
-    ]
+    return items
 
 
 def orientada_a_0_7(rescored: dict) -> dict:
@@ -1828,6 +1940,7 @@ def publicar_json(items: list[Item], total: float) -> None:
                 # puede detectar desde el JSON: la antiguedad sola no dice contra que se calcula.
                 "ronda_de_medicion": item.procedencia.ronda_de_medicion,
                 "instrumento_de_la_fuente": item.procedencia.instrumento,
+                "viva": item.procedencia.viva,
                 "fuente_retirada": item.procedencia.retirada is not None,
                 "fuente_retirada_motivo": item.procedencia.retirada,
                 "stale": item.procedencia.stale,

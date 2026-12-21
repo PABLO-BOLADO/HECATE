@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-11-06
 - **Estado:** aceptado
-- **Reglas:** R27, R69, R75 · relacionado con [ADR 0094](0094-composition-formulations.md),
+- **Reglas:** R27, R69, R75 · relacionado con [ADR 0094](0094-composition-by-step.md),
   [ADR 0104](0104-fragile-or-artifact.md)
 
 ## 1 · Contexto

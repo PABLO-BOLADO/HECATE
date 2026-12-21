@@ -103,20 +103,25 @@ def _cifra_publicada(documento: str) -> float:
     pytest.fail("real-progress.md no declara ninguna línea `CAPACIDAD: NN.NN`")
 
 
-def test_un_test_en_rojo_baja_exactamente_su_peso(items: list) -> None:
-    """Control negativo 1: la robustez tiene que notarlo, y notar exactamente lo que pesa.
+def test_un_item_en_rojo_baja_exactamente_su_peso(items: list) -> None:
+    """Control negativo 1: la suma ponderada nota un estado que cae, y nota lo que pesa.
 
     La expectativa se deriva de `PESOS` en vez de escribir un número: al re-ponderar las
     dimensiones (prompt 73, T5) un `10.0` fijo se rompe y obliga a actualizar el test por la razón
     equivocada. Derivándola, el test comprueba el **mecanismo** (suma ponderada) y no el valor.
+
+    El saneamiento de 2026-12 hizo que `tests_en_verde` pague 0 mientras la puerta no deje su
+    medición, así que el control usa el ítem vivo de mayor aportación en vez de uno concreto: un
+    control negativo que puede valer cero no controla nada.
     """
     modulo = _modulo()
-    roto = [_con_estado(item, 0.0) if item.clave == "tests_en_verde" else item for item in items]
+    vivo = max(items, key=lambda item: item.peso * item.estado)
+    assert vivo.estado > 0.05, "hace falta un ítem con estado medido para el control negativo"
+    roto = [_con_estado(item, 0.0) if item.clave == vivo.clave else item for item in items]
     antes = modulo.capacidad(items)
     despues = modulo.capacidad(roto)
-    esperado = 100.0 * modulo.PESOS["tests_en_verde"]
+    esperado = 100.0 * vivo.peso * vivo.estado
     assert antes - despues == pytest.approx(esperado, abs=0.01)
-    # Un control negativo que puede valer cero no controla nada.
     assert antes - despues > 1.0
 
 
@@ -131,14 +136,21 @@ def test_un_huerfano_baja_la_cifra(items: list) -> None:
 
 
 def test_perder_la_mitad_de_las_peticiones_baja_lo_que_pesa(items: list) -> None:
-    """Control negativo 3: la supervivencia al fallo tiene que pesar."""
+    """Control negativo 3: la supervivencia al fallo tiene que pesar.
+
+    Se comparan dos estados construidos (1,0 contra 0,5) y no el estado medido del árbol: desde
+    el saneamiento de 2026-12 el ítem paga 0 porque su fuente es de la ronda 72, y un control que
+    depende de que haya una medición fresca se apaga solo cuando falta.
+    """
     modulo = _modulo()
-    vivo = next(mod for mod in items if mod.clave == "supervivencia_al_fallo")
-    roto = [
+    entero = [
+        _con_estado(mod, 1.0) if mod.clave == "supervivencia_al_fallo" else mod for mod in items
+    ]
+    medio = [
         _con_estado(mod, 0.5) if mod.clave == "supervivencia_al_fallo" else mod for mod in items
     ]
-    esperado = 100.0 * modulo.PESOS["supervivencia_al_fallo"] * (vivo.estado - 0.5)
-    assert modulo.capacidad(items) - modulo.capacidad(roto) == pytest.approx(esperado, abs=0.02)
+    esperado = 100.0 * modulo.PESOS["supervivencia_al_fallo"] * 0.5
+    assert modulo.capacidad(entero) - modulo.capacidad(medio) == pytest.approx(esperado, abs=0.02)
     assert esperado > 1.0
 
 
@@ -368,6 +380,92 @@ def test_el_reparto_de_pesos_no_es_el_que_produce_la_cifra() -> None:
     # Y ninguna dimensión puede llevarse más de la cuarta parte: si una sola manda, no hay métrica.
     peor = max(peso_por_dimension.items(), key=lambda kv: kv[1])
     assert peor[1] <= 0.25, f"la dimensión {peor[0]} se lleva {peor[1]:.2f} del peso"
+
+
+# ---------------------------------------------------------------------------------------------
+# Saneamiento 2026-12 · una fuente retirada, stale o no medible no paga
+# ---------------------------------------------------------------------------------------------
+
+
+def test_un_item_stale_aporta_cero(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Control negativo 7: una medición de hace más de `ANTIGUEDAD_STALE` rondas no paga."""
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "RONDA_VIGENTE", 104)
+    estado, fuente = modulo.aplicar_reglas_de_fuente("calidad_del_banco", 0.9, "examples/x.json")
+    assert estado == 0.0
+    assert "stale" in fuente
+
+
+def test_un_item_vivo_no_caduca(monkeypatch: pytest.MonkeyPatch) -> None:
+    """El control contrario: una fuente que se recalcula en cada pasada no es stale."""
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "RONDA_VIGENTE", 104)
+    estado, fuente = modulo.aplicar_reglas_de_fuente(
+        "cero_huerfanos", 1.0, "scripts/audit-tickets.py"
+    )
+    assert estado == 1.0
+    assert "stale" not in fuente
+
+
+def test_un_item_con_fuente_retirada_aporta_cero() -> None:
+    """R136: un ítem con `retirada` escrita en `PROCEDENCIA` no puede seguir cobrando."""
+    modulo = _modulo()
+    estado, fuente = modulo.aplicar_reglas_de_fuente("latencia_p50", 1.0, "examples/x.json")
+    assert estado == 0.0
+    assert "retirada" in fuente
+
+
+def test_un_eje_medible_false_no_aporta() -> None:
+    """`medible: false` con el flag a `true` era el eje de capacidad cobrando 3 puntos."""
+    modulo = _modulo()
+    datos = {
+        "estado": 1.0,
+        "entra_en_la_formula": True,
+        "desenlace": "efecto real",
+        "medible": False,
+    }
+    estado, fuente = modulo.estado_de_un_eje("capacidad_solo_tejido", "eje-x.json", datos)
+    assert estado == 0.0
+    assert "medible: false" in fuente
+
+
+def test_las_interfaces_cuentan_solo_su_medio_ejercido(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """WiFi, Bluetooth y móvil tienen módulo y ninguna radio los ha ejercido: no suman."""
+    modulo = _modulo()
+    (tmp_path / "transport.rs").write_text(
+        "impl TransportStream for TcpChannel {}\n", encoding="utf-8"
+    )
+    (tmp_path / "bluetooth.rs").write_text(
+        "impl TransportStream for BtChannel {}\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(modulo, "NET", tmp_path)
+    assert modulo.interfaces_presentes() == ["ethernet", "loopback", "bluetooth"]
+    assert modulo.interfaces_ejercidas() == ["ethernet", "loopback"]
+
+
+def test_tests_en_verde_lee_la_medicion_de_la_puerta(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """El ítem de tests lee `tests-verdes.json`: ausente, sin medir o viejo dan 0."""
+    modulo = _modulo()
+    monkeypatch.setattr(modulo, "EJEMPLOS", tmp_path)
+    monkeypatch.setattr(modulo, "RONDA_VIGENTE", 104)
+    assert modulo.estado_de_los_tests()[0] == 0.0  # ausente
+    (tmp_path / "tests-verdes.json").write_text(
+        json.dumps({"medido": False, "motivo": "sin puerta"}), encoding="utf-8"
+    )
+    assert modulo.estado_de_los_tests()[0] == 0.0
+    bueno = {"medido": True, "ronda": 104, "cargo": "ok", "ejecutados": 100, "fallidos": 0}
+    (tmp_path / "tests-verdes.json").write_text(json.dumps(bueno), encoding="utf-8")
+    assert modulo.estado_de_los_tests()[0] == pytest.approx(1.0)
+    viejo = dict(bueno, ronda=90)
+    (tmp_path / "tests-verdes.json").write_text(json.dumps(viejo), encoding="utf-8")
+    assert modulo.estado_de_los_tests()[0] == 0.0
+    malo = dict(bueno, fallidos=10)
+    (tmp_path / "tests-verdes.json").write_text(json.dumps(malo), encoding="utf-8")
+    assert modulo.estado_de_los_tests()[0] == pytest.approx(0.9)
 
 
 def _con_estado(item: object, estado: float) -> object:

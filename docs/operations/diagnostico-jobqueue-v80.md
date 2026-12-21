@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-11-07
 - **Ticket:** T8
-- **Reglas:** R77, R82 · relacionado con [ADR 0108](../../adr/0108-cell-communication.md)
+- **Reglas:** R77, R82 · relacionado con [ADR 0108](../adr/0108-cell-communication.md)
 
 ## 1 · El flujo actual, dibujado
 
@@ -73,7 +73,7 @@ Eso no es un fallo de la premisa; es un fallo de implementación **localizado y 
 
 | cuello | dónde está | qué lo cierra |
 | --- | --- | --- |
-| coordinación | `ingress.rs`, 5 pasos sin segunda consulta | capas 1–5 → [ADR 0108](../../adr/0108-cell-communication.md) |
+| coordinación | `ingress.rs`, 5 pasos sin segunda consulta | capas 1–5 → [ADR 0108](../adr/0108-cell-communication.md) |
 | aprovechamiento | pool de 6, uso de 1 | capa 4 (consenso obliga a consultar ≥2) |
 | juez | umbral 0,70 con ventana de 0,05 | ejes que no dependen del umbral ([`auditoria-juez-v80.md`](auditoria-juez-v80.md)) |
 

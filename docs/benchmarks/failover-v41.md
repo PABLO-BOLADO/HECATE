@@ -80,7 +80,7 @@ siguiente medición natural.
 | **T17** | `RTO` en dos equipos | 🔒 **bloqueado** por el [ADR 0061](../adr/0061-hardware-deferred.md): no hay segunda placa |
 | **T18** | `MTTR` en dos equipos | 🔒 **bloqueado**: idem |
 
-**Por qué T15 y T16 no se simulan.** El [ADR 0009](../adr/0009-docker-lab.md) dejó un laboratorio
+**Por qué T15 y T16 no se simulan.** El [ADR 0009](../adr/0009-transport-decision.md) dejó un laboratorio
 Docker con `netem` para esto, y **no se ejecuta en esta máquina** (no hay Docker). Un relé de usuario
 que descarte paquetes entre dos procesos locales mide el relé, no la red — es la misma lección que ya
 quedó escrita en [`casuisticas-v41.md`](casuisticas-v41.md). Se declaran no medidos en vez de

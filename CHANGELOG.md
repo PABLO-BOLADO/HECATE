@@ -2667,7 +2667,7 @@ de 140 tareas, o que se publique con tabla que no puede»*— y **pasó lo segun
   síntesis**.
 - **El margen del «ítem del minor» estaba en estado, no en puntos:** son **0,0492**, no 3,9836, y el
   ítem **no puede pagar un minor ni siendo perfecto** (techo 0,0656). Cinco rondas nombrándolo como la
-  palanca. **R168**, paso 146 ([ADR 0217](docs/adr/0217-el-margen-con-unidad.md)).
+  palanca. **R168**, paso 146 ([ADR 0217](docs/adr/0217-el-margen-en-estado.md)).
 - **Las dos condiciones, en la misma tabla (R171):** la compra de los dos nodos cruza el release
   (**72,6033 ≥ 70,92**, holgura 1,6833) y **no** cruza la condición A del ADR 0061
   (**72,6033 < 80,00**, faltan 7,3967). **La condición que bloqueaba la compra no era la del

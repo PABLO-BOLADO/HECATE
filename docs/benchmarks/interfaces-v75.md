@@ -22,7 +22,7 @@ CAPACIDAD: 73.16
 | aportación al total | 0,0280 | 0,0420 | **0,0560** |
 | **capacidad** | **70,28 %** | **71,68 %** | **73,16 %** |
 
-**Ganancia: +2,80 puntos**, dos veces los +1,40 que el [diagnóstico](e1-gap.md) predijo antes de
+**Ganancia: +2,80 puntos**, dos veces los +1,40 que el [diagnóstico](../operations/e1-gap.md) predijo antes de
 escribir el código, porque son dos transportes de los cinco exigidos y no uno. La aritmética es
 `2/5 × 0,07 × 100 = 2,80` y no se tocó nada más.
 
